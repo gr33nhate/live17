@@ -1,0 +1,91 @@
+from inkemu import Emu
+from tempfile import TemporaryDirectory
+from pathlib import Path
+def click(x,y,expect='',delay=2200):
+ e.tap(x,y)
+ e.advance(delay)
+ lines=[t['text'] for t in e.texts()]
+ assert not e.errors and e.running and not any('index.lua' in t or 'attempt to' in t or 'stack traceback' in t for t in lines),str(lines)[:320]
+ assert any(expect in t for t in lines),(x,y,expect,str(lines)[:300])
+def saved():
+ return [e.lua_eval("return ctx.storage:read('world%d.txt')"%i) for i in range(2)]
+with TemporaryDirectory() as tmp:
+ e=Emu('Life17',fresh=True,state_dir=tmp)
+ click(100,420)
+ for _ in range(11):click(430,535)
+ click(220,661,'Новый герой')
+ click(298,744,'2005',22000)
+ click(410,605,'Обзор')
+ click(180,177,'Бюджет')
+ click(42,744)
+ click(410,605)
+ click(300,174,'Жители')
+ click(42,744)
+ click(410,605)
+ click(408,184)
+ click(42,744)
+ click(410,605)
+ click(375,670,'Производство')
+ click(130,744,'Государство')
+ click(380,668)
+ click(231,754,'Профиль')
+ for x in (148,294,412,74):click(x,180)
+ click(338,755,'Источники')
+ for x in (148,294,412,74):click(x,180)
+ click(211,250)
+ click(430,744,'Хроника')
+ for x in (148,264,323,417,50):click(x,180)
+ click(42,744)
+ click(447,486)
+ click(447,441)
+ click(440,56,'Путевой дневник')
+ click(235,660,'02.07.2005')
+ click(33,52,'Диагностика')
+ click(144,83,'GC')
+ click(204,575,'GC')
+ e.leave()
+ e=Emu('Life17',state_dir=tmp)
+ click(210,342,'02.07.2005',22000)
+ print('UI and restart ok')
+if Path('../v16/Life17').exists():
+ with TemporaryDirectory() as tmp:
+  e=Emu('../v16/Life17',fresh=True,state_dir=tmp)
+  click(120,570)
+  click(120,530,'Меню',20000)
+  e.leave()
+  e=Emu('Life17',state_dir=tmp)
+  click(210,342,'2026',22000)
+  print('v16 restore ok')
+for size in range(4):
+ with TemporaryDirectory() as tmp:
+  e=Emu('Life17',fresh=True,state_dir=tmp)
+  click(80,424)
+  for i in range(size):click(99,425)
+  if size==3:
+   for i in range(3):click(90,479)
+   for i in range(2):click(355,479)
+  click(240,530,'1850')
+  click(239,662,'Новый герой')
+  click(290,744,'1850',45000)
+  click(34,48,'Диагностика')
+  click(117,145)
+  old=saved()
+  click(215,654,'Новый герой')
+  click(298,741,'Создание мира',30)
+  click(233,750,'Продолжить')
+  assert saved()==old
+  click(220,335,'1850',45000)
+  print('generation / cancel / restore',size+1,flush=True)
+if Path('../v1/Life17').exists():
+ with TemporaryDirectory() as tmp:
+  e=Emu('../v1/Life17',fresh=True,state_dir=tmp)
+  click(80,424)
+  click(50,175)
+  click(240,530,'1850')
+  click(239,662,'1850',45000)
+  e.leave()
+  e=Emu('Life17',state_dir=tmp)
+  click(220,335,'1850',45000)
+  click(240,750,'Биография')
+  click(230,445,'Биография')
+  print('1.0 restored')

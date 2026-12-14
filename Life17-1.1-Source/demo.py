@@ -1,0 +1,41 @@
+from inkemu import Emu
+from tempfile import TemporaryDirectory
+tmp=TemporaryDirectory()
+e=Emu('Life17',fresh=True,state_dir=tmp.name)
+def tap(x,y,name='',ms=1800):
+ e.tap(x,y);e.advance(ms)
+ a=[t['text'] for t in e.texts()]
+ assert e.running and not e.errors and not any('lua:' in t or 'attempt to' in t or 'stack traceback' in t for t in a),str(a)[:500]
+ if name:
+  print(name,str(a)[:360])
+  e.shot().save(name+'.png')
+tap(70,420)
+for x in (50,140,235):tap(x,176)
+tap(240,660)
+tap(111,268)
+if e.has_text('Женщина'):tap(345,268)
+tap(210,150)
+tap(122,640)
+for j in [12,16,15,19,20,1,15,20,10,15]:
+ tap(33+(j-1)%7*67,201+(j-1)//7*73)
+tap(320,740,'editor')
+tap(280,750,'map',20000)
+tap(222,750,'profile')
+tap(94,421,'bio')
+tap(55,757)
+tap(33,115)
+tap(48,743)
+tap(442,490)
+tap(168,204)
+tap(385,660)
+tap(400,95,'trip')
+tap(334,665,'day')
+if e.has_text('День >'): tap(400,663,'day2')
+tap(435,750)
+tap(424,184,'history')
+e.leave()
+e=Emu('Life17',state_dir=tmp.name)
+tap(220,345,'resume',20000)
+tap(231,760)
+print('saved',str([t['text'] for t in e.texts()])[-220:])
+assert e.has_text('Константин')
