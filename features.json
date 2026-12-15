@@ -1,0 +1,61 @@
+{
+  "version": "2.0.0",
+  "modules": {
+    "core": true,
+    "storage": true,
+    "world": true,
+    "civic": true,
+    "knowledge": true,
+    "hero_health": true,
+    "items_housing": true,
+    "time_week": true,
+    "jobs_career": true,
+    "transit": true,
+    "edu_law": true,
+    "business": true,
+    "underworld": true,
+    "ui_shell": true
+  },
+  "balance": {
+    "minStartYear": 1910,
+    "maxStartYear": 2005,
+    "defaultStartYear": 1932,
+    "baseBagLiters": 4,
+    "baseCarryKg": 6,
+    "strCarryMult": 2,
+    "sleepHours": 8,
+    "sleepHome": 75,
+    "sleepDorm": 60,
+    "sleepTent": 48,
+    "sleepOpen": 24,
+    "napEnergy": 12,
+    "energyWarn": 20,
+    "energyStop": 10,
+    "healthHeavyLock": 30,
+    "burnoutStress": 70,
+    "burnoutHappy": 35,
+    "rentShareOfWage": 0.22,
+    "wages": {
+      "apprentice": 0.55,
+      "helper": 0.70,
+      "worker": 1.00,
+      "master": 1.25,
+      "engineer": 1.60
+    },
+    "jobThresholds": [25, 50, 75],
+    "techYears": {
+      "pavedRoad": 1925,
+      "autoDealer": 1930,
+      "highway": 1935,
+      "highwayNet": 1955,
+      "nuclear": 1960,
+      "dnaLab": 1992,
+      "internet": 1995,
+      "mobile": 2000
+    },
+    "vacancyFreshDays": 1,
+    "priceFreshDays": 7,
+    "salesTaxDefault": 5,
+    "mafiaTermWeeks": 13
+  }
+}
