@@ -6,6 +6,7 @@
     "world": true,
     "civic": true,
     "knowledge": true,
+    "social": true,
     "hero_health": true,
     "items_housing": true,
     "time_week": true,

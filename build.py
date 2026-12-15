@@ -24,6 +24,7 @@ MODULE_ORDER = [
     ("world",         "01_world.lua",         True),
     ("civic",         "02_civic.lua",         True),
     ("knowledge",     "03_knowledge.lua",     True),
+    ("social",        "03b_social.lua",       True),
     ("hero_health",   "04_hero_health.lua",   True),
     ("items_housing", "05_items_housing.lua", True),
     ("time_week",     "06_time_week.lua",     True),

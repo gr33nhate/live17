@@ -24,36 +24,65 @@ local Jobs = {
 
 function Jobs.roleDef(id) return ROLES[id] end
 
--- Build real available vacancies in city `t` from actual open plants, shops, services & rural farms
+-- Map factory good ID (`1..33`) to specialized Craft ID (`1..10`)
+local GOOD_CRAFT = {
+  [1]=3,[2]=3,[3]=3,[4]=6,[5]=7,[6]=3,[7]=6,[8]=2,[9]=1,[10]=2,[11]=1,[12]=1,[13]=4,[14]=7,
+  [15]=3,[16]=5,[17]=5,[18]=3,[19]=3,[20]=6,[21]=6,[22]=5,[23]=4,[24]=4,[25]=5,[26]=3,[27]=6,
+  [28]=2,[29]=2,[30]=1,[31]=3,[32]=6,[33]=6,
+}
+
+function Jobs.craftForCityPlant(t)
+  local g = t and t.items and t.items[1] or 1
+  return GOOD_CRAFT[g] or 3
+end
+
+function Jobs.effectivePay(p, basePay, craftId)
+  local bonusPct = Hero.craftWageBonusPct(p, craftId)
+  return round(basePay * (1.0 + bonusPct / 100.0)), bonusPct
+end
+
+-- Build real available vacancies in city `t` from actual open plants, tanneries, shops, services & rural farms
 function Jobs.listVacancies(cid)
   local t = W.Cities()[cid]
   if not t or t.ghost then return {} end
   local baseW = Civic.meanWeeklyWage(t)
   if not baseW then return {} end
+  local p = V.person
   local out = {}
   local shortage = (t.d and t.d.jobs > t.d.work) and 1.12 or 1.0
-  local function offer(roleId, empName)
+  local function offer(roleId, empName, craftId, customTitle)
     local r = ROLES[roleId]
-    local wkPay = max(12, round(baseW * r[6] * shortage))
-    out[#out + 1] = { cid = cid, roleId = roleId, title = L(r[4], r[5]), employer = empName, weeklyPay = wkPay, reqEdu = r[7], load = r[8], thresh = r[9] }
+    local rawPay = max(12, round(baseW * r[6] * shortage))
+    local wkPay, bPct = Jobs.effectivePay(p, rawPay, craftId)
+    out[#out + 1] = {
+      cid = cid, roleId = roleId, craftId = craftId,
+      title = customTitle or L(r[4], r[5]), employer = empName,
+      basePay = rawPay, weeklyPay = wkPay, bonusPct = bPct,
+      reqEdu = r[7], load = r[8], thresh = r[9]
+    }
   end
   if t.class == 1 or W.farmAt(t.cells[1]) then
-    offer(1, L('Местное хозяйство', 'Local farm'))
+    offer(1, L('Местное хозяйство', 'Local farm'), 8)
+  end
+  -- Leatherworking / Tannery guild in towns with pastures, livestock or footwear/apparel workshops!
+  if W.B(t.cells[1]) == 3 or t.class >= 2 then
+    offer(3, L('Кожевенная мастерская', 'Tannery & leather shop'), 1, L('Кожевник-скорняк', 'Tanner & leatherworker'))
   end
   if t.services and t.services[18] and t.services[18].open > 0 then
-    offer(2, L('Городская управа', 'Town public works'))
+    offer(2, L('Городская управа', 'Town public works'), 10)
   end
   if t.business and t.business[19] and t.business[19].open > 0 then
     local _, sname = Civic.shopProfile(t, 1)
-    offer(4, sname)
-    if t.class >= 2 then offer(6, sname) end
+    offer(4, sname, 9)
+    if t.class >= 2 then offer(6, sname, 9) end
   end
   if t.now > 0 then
+    local cr = Jobs.craftForCityPlant(t)
     local pname = W.product(t, 1) .. ' №1'
-    offer(3, pname)
-    offer(5, pname)
-    if t.now >= 2 then offer(7, pname); offer(8, pname) end
-    if t.class >= 3 then offer(9, pname) end
+    offer(3, pname, cr, Hero.craftName(cr) .. L(' (ученик)',' (apprentice)'))
+    offer(5, pname, cr, Hero.craftName(cr))
+    if t.now >= 2 then offer(7, pname, cr); offer(8, pname, 6) end
+    if t.class >= 3 then offer(9, pname, 6) end
   end
   return out
 end
@@ -69,7 +98,8 @@ function Jobs.evaluate(p, vac)
       or L('нужен школьный аттестат', 'school certificate required')
     return false, 0, L('Отказ: ', 'Refused: ') .. needTxt
   end
-  local sk = min(35, round((p.skills and p.skills.work or 5) * 0.5))
+  local craftLvl = Hero.craftLevel(p, vac.craftId or 3)
+  local sk = min(35, round(max(p.skills and p.skills.work or 5, craftLvl) * 0.5))
   local ex = min(25, (p.weeksExp or 0) * 3)
   local ed = min(15, ((p.edu or 1) - 1) * 5)
   local rc = (p.hasRec and 15 or 0)
@@ -90,7 +120,8 @@ function Jobs.apply(vac)
   return App.tx(function()
     if Jobs.current then Jobs.quit() end
     Jobs.current = {
-      cid = vac.cid, roleId = vac.roleId, employer = vac.employer,
+      cid = vac.cid, roleId = vac.roleId, craftId = vac.craftId or 3,
+      employer = vac.employer, basePay = vac.basePay or vac.weeklyPay,
       weeklyPay = vac.weeklyPay, hireDay = V.elapsed or 0,
       shiftsDone = 0, weeksWorked = 0, load = vac.load,
     }
@@ -135,8 +166,11 @@ function Jobs.workShift(tempo)
   end
   p.energy = max(0, p.energy - totalE)
   if tempo == 'hard' then p.stress = clamp((p.stress or 0) + 6, 0, 100) end
-  local gainMult = (p.stress or 0) >= App.cfg.burnoutStress and 0.5 or (tempo == 'mentor' and 1.4 or 1.0)
-  p.skills.work = (p.skills.work or 5) + round(2 * gainMult)
+  local gainMult = (p.stress or 0) >= App.cfg.burnoutStress and 0.5 or (tempo == 'mentor' and 1.5 or 1.0)
+  local gainPts = max(1, round(2 * gainMult))
+  Hero.gainCraft(p, j.craftId or 3, gainPts)
+  -- Recompute weekly pay dynamically so growing your craft skill raises your income automatically!
+  j.weeklyPay = Jobs.effectivePay(p, j.basePay or j.weeklyPay, j.craftId or 3)
   j.shiftsDone = (j.shiftsDone or 0) + 1
   V.hour = min(22, (V.hour or 8) + 8)
 
@@ -194,10 +228,12 @@ local function drawJobsScreen()
   V.header(L('Биржа труда · ', 'Jobs · ') .. W.title(t))
   if Jobs.current then
     local j = Jobs.current
-    V.card(8, 66, 464, 96)
-    V.bold(16, 74, p.jobTitle or L('Работа','Job'), 310, 19)
-    V.text(16, 104, L('Оклад: $','Pay: $') .. j.weeklyPay .. L('/нед · Смен: ','/wk · Shifts: ') .. j.shiftsDone .. '/5', 310, 18)
-    V.text(16, 130, L('Стаж: ','Weeks: ') .. (p.weeksExp or 0) .. L(' нед.',' wk') .. (p.hasRec and L(' · [Есть рекомендация]',' · [Recommended]') or ''), 310, 17)
+    local crLvl = Hero.craftLevel(p, j.craftId or 3)
+    local crBonus = Hero.craftWageBonusPct(p, j.craftId or 3)
+    V.card(8, 66, 464, 98)
+    V.bold(16, 72, p.jobTitle or L('Работа','Job'), 310, 18)
+    V.text(16, 98, L('Оклад: $','Pay: $') .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%) · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 310, 17)
+    V.text(16, 124, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 (' .. Hero.craftRankTitle(crLvl) .. ')', 310, 17)
     V.btn(334, 86, 128, 56, L('Уволиться','Resign'), function()
       App.tx(function() Jobs.quit() end)
     end)
@@ -209,8 +245,9 @@ local function drawJobsScreen()
     local v = vacs[i]
     local y = startY + (i - 1) * 76
     V.card(8, y, 464, 70)
-    V.bold(16, y + 6, v.title .. '  ·  $' .. v.weeklyPay .. L('/нед','/wk'), 320, 19)
-    V.text(16, y + 36, v.employer, 320, 17)
+    local bTag = (v.bonusPct or 0) > 0 and (' (+' .. v.bonusPct .. '%)') or ''
+    V.bold(16, y + 6, v.title .. ' · $' .. v.weeklyPay .. L('/нед','/wk') .. bTag, 320, 18)
+    V.text(16, y + 36, v.employer .. ' · ' .. Hero.craftName(v.craftId), 320, 16)
     V.btn(342, y + 10, 120, 50, L('Устроиться','Apply'), function()
       local ok, msg = Jobs.apply(v)
       V.err = not ok and msg or nil
@@ -222,23 +259,26 @@ end
 function Jobs.pack()
   local j = Jobs.current
   if not j then return '' end
-  return table.concat({j.cid, j.roleId, esc(j.employer), j.weeklyPay, j.hireDay, j.shiftsDone, j.weeksWorked, j.load}, ':')
+  return table.concat({j.cid, j.roleId, esc(j.employer), j.weeklyPay, j.hireDay, j.shiftsDone, j.weeksWorked, j.load, j.craftId or 3, j.basePay or j.weeklyPay}, ':')
 end
 
 function Jobs.unpack(raw)
   Jobs.current = nil; Jobs.pendingEvent = nil
   if not raw or raw == '' then return end
-  local cid, rid, emp, wp, hd, sd, ww, ld = raw:match('^(%d+):(%d+):([^:]*):(%d+):(%d+):(%d+):(%d+):(%d+)$')
-  if cid then
-    local r = ROLES[tonumber(rid)] or ROLES[1]
+  local p = {}
+  for x in (raw .. ':'):gmatch('([^:]*):') do p[#p + 1] = x end
+  if #p >= 8 and p[1] ~= '' then
+    local rid = tonumber(p[2]) or 1
+    local r = ROLES[rid] or ROLES[1]
     Jobs.current = {
-      cid = tonumber(cid), roleId = tonumber(rid), employer = unesc(emp),
-      weeklyPay = tonumber(wp), hireDay = tonumber(hd), shiftsDone = tonumber(sd),
-      weeksWorked = tonumber(ww), load = tonumber(ld),
+      cid = tonumber(p[1]), roleId = rid, employer = unesc(p[3]),
+      weeklyPay = tonumber(p[4]), hireDay = tonumber(p[5]), shiftsDone = tonumber(p[6]),
+      weeksWorked = tonumber(p[7]), load = tonumber(p[8]),
+      craftId = tonumber(p[9]) or 3, basePay = tonumber(p[10]) or tonumber(p[4]),
     }
     if V.person then
       V.person.job = Jobs.current.roleId
-      V.person.jobTitle = L(r[4], r[5]) .. ' (' .. Jobs.current.employer .. ')'
+      V.person.jobTitle = Hero.craftName(Jobs.current.craftId) .. ' (' .. Jobs.current.employer .. ')'
     end
   end
 end

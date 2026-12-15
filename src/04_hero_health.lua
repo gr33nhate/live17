@@ -135,6 +135,7 @@ function Hero.spawn(cand)
   p.meds = p.chronic > 0 and 1 or 0
   p.bagType = 1       -- 0=none(4L), 1=shoulder(8L), 2=city(18L), 3=hike(40L), 4=expedition(65L)
   p.skills = { work = p.edu >= 3 and 20 or 5, nav = 5, drive = 0, count = p.stats[4] * 4 }
+  p.crafts = p.crafts or {} -- Specialized craft levels (1..10 -> 0..100): Leatherworker, Tailor, Metalworker, etc.
   p.travel = 0
   p.alive = true
 
@@ -267,17 +268,55 @@ function Hero.bioLines(p)
   }
 end
 
+-- ============================================================================
+-- SPECIALIZED CRAFT PROFESSIONS (Leatherworker, Tailor, Metalworker... -> Wage Bonus!)
+-- ============================================================================
+local CRAFTS_RU = {
+  'Кожевник', 'Ткач и портной', 'Слесарь-металлист', 'Столяр-плотник', 'Гончар-стекольщик',
+  'Механик-сборщик', 'Часовщик-ювелир', 'Земледелец', 'Торговец', 'Городской мастер'
+}
+local CRAFTS_EN = {
+  'Leatherworker', 'Weaver & Tailor', 'Metalworker', 'Carpenter', 'Potter & Glazier',
+  'Mechanic', 'Watchmaker', 'Farmer', 'Merchant', 'Public Worker'
+}
+
+function Hero.craftName(cid) return (V.ru and CRAFTS_RU or CRAFTS_EN)[cid or 3] or CRAFTS_RU[3] end
+function Hero.craftCount() return #CRAFTS_RU end
+function Hero.craftLevel(p, cid) return (p and p.crafts and p.crafts[cid]) or 0 end
+function Hero.craftWageBonusPct(p, cid) return fl(Hero.craftLevel(p, cid) * 0.6) end -- up to +60% pay at 100!
+
+function Hero.craftRankTitle(lvl)
+  if lvl >= 90 then return L('Виртуоз','Grandmaster')
+  elseif lvl >= 70 then return L('Старший мастер','Senior Master')
+  elseif lvl >= 45 then return L('Мастер','Master')
+  elseif lvl >= 20 then return L('Подмастерье','Journeyman')
+  else return L('Ученик','Apprentice') end
+end
+
+function Hero.gainCraft(p, cid, pts)
+  if not p or not cid or cid < 1 or cid > #CRAFTS_RU then return 0 end
+  p.crafts = p.crafts or {}
+  local cur = p.crafts[cid] or 0
+  local nxt = clamp(cur + (pts or 1), 0, 100)
+  p.crafts[cid] = nxt
+  p.skills.work = max(p.skills.work or 5, nxt)
+  return nxt
+end
+
 function Hero.pack()
   local p = V.person
   if not p then return '' end
   local s = p.stats or {5,5,5,5,5,5}
+  local cr = {}
+  for k, v in pairs(p.crafts or {}) do if v > 0 then cr[#cr + 1] = k .. ':' .. v end end
   return table.concat({
     esc(p.name or ''), p.sex or 1, p.age or 22, p.m or 7, p.day or 1, p.birthY or 1910,
     s[1], s[2], s[3], s[4], s[5], s[6],
     p.home or 1, p.startCid or 1, p.start or 1, p.familyTier or 2, p.edu or 1,
     p.cash or 0, p.chronic or 0, esc(p.housing or 'none'), p.homeCid or 0,
     p.health or 90, p.energy or 90, p.satiety or 80, p.mood or 70, p.stress or 0, p.happy or 70,
-    p.illness or 0, p.rations or 0, p.meds or 0, p.bagType or 1, p.tent and 1 or 0, p.alive and 1 or 0
+    p.illness or 0, p.rations or 0, p.meds or 0, p.bagType or 1, p.tent and 1 or 0, p.alive and 1 or 0,
+    esc(table.concat(cr, ';'))
   }, ',')
 end
 
@@ -286,6 +325,13 @@ function Hero.unpack(raw)
   local t = {}
   for tok in (raw .. ','):gmatch('([^,]*),') do t[#t + 1] = tok end
   if #t < 30 then Hero.spawn(); return end
+  local crafts = {}
+  if t[34] and t[34] ~= '' then
+    for pair in unesc(t[34]):gmatch('[^;]+') do
+      local k, v = pair:match('^(%d+):(%d+)$')
+      if k then crafts[tonumber(k)] = tonumber(v) end
+    end
+  end
   V.person = {
     name = unesc(t[1]), sex = tonumber(t[2]) or 1, age = tonumber(t[3]) or 22,
     m = tonumber(t[4]) or 7, day = tonumber(t[5]) or 1, birthY = tonumber(t[6]) or 1910,
@@ -299,6 +345,7 @@ function Hero.unpack(raw)
     illness = tonumber(t[28]) or 0, rations = tonumber(t[29]) or 0, meds = tonumber(t[30]) or 0,
     bagType = tonumber(t[31]) or 1, tent = tonumber(t[32]) == 1, alive = tonumber(t[33]) ~= 0,
     skills = { work = 10, nav = 10, drive = 0, count = 20 },
+    crafts = crafts,
   }
 end
 

@@ -823,10 +823,291 @@ function World.upgradeRoadsYearly()
   end
 end
 
+-- Monochrome woodcut resource/facility stamps (11x10 bitmasks from 1.1)
+local STAMPS = {
+  {2047,1022,508,248,112,112,248,508,1022},
+  {1022,1795,1277,1493,1493,1501,1217,1279,768,510},
+  {112,504,1020,1018,2041,2047,2047,1022,508},
+  {16,56,124,254,511,254,124,56,16},
+  {248,508,1022,2047,1365,762,372,168,32},
+  {508,1022,771,891,891,891,771,1022,508},
+  {112,248,508,1022,2047,1795,1915,1795,2047},
+  {28,62,127,957,2046,1787,2047,991,462},
+  {112,248,886,1795,1025,1795,1022,376,112,32},
+  {32,112,248,508,1022,2047,1987,1022,508,248},
+  {112,248,508,1022,2047,508,1022,2047,112,112},
+  {32,178,250,32,438,254,32,438,254,32,32},
+  {0,124,766,2047,2039,2047,766,124,0},
+  {0,12,62,126,252,504,1008,2046,2047},
+  {16,48,120,120,252,510,1023,1023,510,252},
+  {32,112,112,248,2047,2047,112,112,508,216},
+  {1022,2047,1795,1795,2047,1911,2047,1022,396,774},
+}
+
+local function drawBadge(x, y, k, s)
+  local mask = STAMPS[k]
+  if not mask then return end
+  for b, v in ipairs(mask) do
+    local a = 0
+    while v > 0 do
+      if v % 2 == 0 then a = a + 1; v = fl(v / 2)
+      else
+        local st = a
+        repeat a = a + 1; v = fl(v / 2) until v % 2 == 0
+        V.ink(x + (st - 5) * s, y + (b - 6) * s, (a - st) * s, s)
+      end
+    end
+  end
+end
+
+local function resourceId(i)
+  if ore and ore[i] then return ore[i] end
+  local wi = W(i)
+  if wi and wi ~= 0 and roll(i, 47, 100) <= 2 then return 15 end
+  if farms and farms[i] then return farms[i] - 20 end
+  if wi ~= nil then return 13 end
+  if not S(i) then
+    local bi = B(i)
+    if bi == 1 then return 11
+    elseif bi == 2 and roll(i, 11, 6) <= 4 then return 12
+    elseif bi == 4 then return 14 end
+  end
+  return nil
+end
+
+local function drawWeather(x, y, k)
+  V.cut(x - 9, y - 9, 19, 19)
+  if k == 1 then
+    V.ink(x - 1, y - 8, 3, 17)
+    for d = -1, 1, 2 do
+      V.line(x - 7, y - 4 * d, x + 7, y + 4 * d)
+      V.line(x - 4, y + 7 * d, x, y + 4 * d); V.line(x + 4, y + 7 * d, x, y + 4 * d)
+    end
+  elseif k == 2 then
+    V.ink(x - 6, y, 13, 5); V.ink(x - 4, y - 3, 9, 4); V.cut(x - 4, y + 1, 9, 2)
+  else
+    V.ink(x - 4, y - 2, 9, 5); V.ink(x - 2, y - 4, 5, 9)
+    for a = -1, 1, 2 do V.ink(x - 1, y + 7 * a - 1, 3, 3); V.ink(x + 7 * a - 1, y - 1, 3, 3) end
+  end
+end
+
+-- 2.5D Engraved Woodcut Hex Relief & Architecture Renderer (0 KB RAM overhead — rendered into cached 1-bit layer!)
+local function drawWoodcutGlyph(i, x, y, chosen)
+  local town = V.on[1] and World.city(i) or nil
+  local wi = W(i)
+  local land = V.on[5]
+  local relief = T(i)
+  local biome = B(i)
+  local district = N(i)
+
+  local function p(a, b, w, h)
+    if chosen then V.cut(x + a, y + b, w, h) else V.ink(x + a, y + b, w, h) end
+  end
+  local function erase(a, b, w, h)
+    if chosen then V.ink(x + a, y + b, w, h) else V.cut(x + a, y + b, w, h) end
+  end
+
+  -- 2.5D Shaded Woodcut Mountain Peak (sunlit left face with ridge lines, dark shaded right slope)
+  local function peak(a, b, r)
+    if not chosen then V.cut(x + a - fl(r * 0.7), y + b - 2, fl(r * 1.4) + 2, r + 2) end
+    for k = 0, r, 2 do
+      local w = round(k * 0.84)
+      p(a - w, b + k, 2 * w + 1, 2)
+      if k > 3 then
+        erase(a - w + 2, b + k, max(1, w - 1), 2)
+        if k % 6 == 0 and w > 5 then p(a - fl(w * 0.55), b + k, 2, 1) end
+      end
+      if k > 8 and k % 4 == 0 then erase(a + 3, b + k, max(1, w - 4), 1) end
+    end
+    p(a - 1, b, 3, r) -- crisp central ridge line
+  end
+
+  local function pine(a, b, h)
+    for k = 0, 2 do
+      local w = h + k
+      for t = 0, w - 1, 2 do p(a - t, b + k * h + t, 2 * t + 1, 2) end
+    end
+    p(a - 1, b + 3 * h, 3, 5)
+  end
+
+  -- 1. Ghost town ruins
+  if town and town.ghost then
+    for j = -2, 2 do
+      local w = 7 + (j * j * 7) % 13
+      p(j * 8, -w + 7, 6, w + 8); erase(j * 8 + 2, 10 - w, 2, 4)
+    end
+    p(-14, 15, 29, 2)
+    return
+  end
+
+  -- 2. Ocean waves + occasional woodcut sailing ship
+  if wi == 0 then
+    for j = -2, 2 do
+      local w = abs(j) == 2 and 1 or 2
+      for a = -w, w - 1 do
+        local u = a * 16 + (j % 2) * 3 - 1
+        p(u, j * 10, 4, 2); p(u + 4, j * 10 - 2, 3, 2); p(u + 7, j * 10 - 3, 4, 2); p(u + 11, j * 10 - 2, 3, 2)
+      end
+    end
+    if not chosen and roll(i, 71, 38) == 1 then
+      erase(-14, -15, 29, 24)
+      p(-10, 3, 21, 4); p(-7, 7, 15, 2) -- hull
+      p(-1, -13, 2, 16) -- mast
+      for k = 0, 10 do p(1, -11 + k, min(9, k + 2), 1); p(-2 - fl(k * 0.6), -9 + k, fl(k * 0.6) + 1, 1) end -- sails
+      p(-1, -14, 6, 2) -- pennant
+    end
+    return
+  end
+
+  -- 3. Lakes & winter ice
+  if wi then
+    for j = -3, 3 do
+      local w = 26 - abs(j) * 3
+      for a = -w, w, 8 do p(a, 5 * j, 5, 2); p(a + 4, 5 * j - 1, 3, 1) end
+    end
+    if ice(i) then
+      erase(-10, -11, 21, 23); p(-1, -10, 3, 21)
+      for a = -7, 7 do p(a, a, 2, 2); p(a, -a, 2, 2) end
+    end
+    return
+  end
+
+  -- 4. Settlements (2.5D Village Cottage vs Citadel/Town Skyline + Industrial Smokestack)
+  if town then
+    erase(-22, -16, 44, 32)
+    if town.class == 1 then
+      -- 2.5D gabled village cottage + chimney + small shed
+      p(-15, 1, 22, 13); erase(-13, 3, 12, 10)
+      p(-9, 6, 4, 8); p(2, -10, 4, 9) -- door & chimney
+      for k = 0, 9 do p(-4 - k - 3, -8 + k, 18 + k * 2, 1); erase(-3 - k - 3, -8 + k, k + 2, 1) end
+      p(10, 5, 9, 9); erase(12, 7, 5, 5) -- side barn
+      p(-20, 14, 40, 2)
+    else
+      -- 2.5D Town Skyline / Towers with battlements, spire & lit windows
+      for a = -1, 1 do
+        local h = a == 0 and 26 or a == 1 and 16 or 19
+        p(a * 12 - 5, 13 - h, 11, h)
+        p(a * 12 - 3, 10 - h, 7, 3)
+        if a == 0 then p(-1, -18, 3, 6) end -- central spire
+        for b = 3, h - 4, 5 do
+          erase(a * 12 - 3, 13 - h + b, 2, 3)
+          erase(a * 12 + 1, 13 - h + b, 2, 3)
+        end
+      end
+      -- Smokestack with smoke puffs for industrial towns!
+      if town.now > 0 and district == 1 then
+        p(18, -8, 4, 21)
+        p(20, -13, 5, 3); p(24, -16, 6, 3)
+      end
+      p(-22, 13, 44, 2)
+      if World.country(i).cap == S(i) and district == 1 then
+        p(-1, -27, 2, 12); p(1, -27, 10, 6) -- Capital flag!
+      end
+      if #town.cells > 1 then
+        for j = 1, district do p(j * 5 - 3 - fl(district * 2.5), 17, 3, 3) end
+      end
+    end
+    return
+  end
+
+  if not land then return end
+
+  -- 5. Relief: 2.5D Mountain Peaks, Rolling Hills, Coastal Lighthouses & Mine Pickaxes
+  if relief == 3 and biome ~= 1 then
+    peak(-13, -17, 23); peak(4, -31, 32); peak(16, -11, 19)
+    p(-16, 16, 32, 1); p(-8, 19, 15, 1)
+  elseif relief == 3 then
+    peak(-10, -27, 18); peak(6, -31, 22)
+    pine(-16, -2, 4); pine(15, -1, 4); pine(0, 0, 5)
+  elseif relief == 2 then
+    -- Engraved rounded 2.5D hills
+    for k = 0, 6 do
+      local a = fl((36 - k * k) ^ 0.5 * 2.1)
+      p(-10 - a, -10 - k, a * 2 + 1, 1); p(9 - a, -13 - k, a * 2 + 1, 1)
+      if k % 2 == 0 then erase(-10, -10 - k, a + 1, 1) end
+    end
+    -- Coastal lighthouse on hilly promontory next to open sea!
+    local bySea = false
+    for d = 1, 6 do local nb = near(i, d); if nb and W(nb) == 0 then bySea = true; break end end
+    if bySea and roll(i, 73, 5) == 1 then
+      erase(10, -24, 14, 26); p(14, -20, 6, 18); erase(16, -16, 2, 4); p(13, -23, 8, 3)
+    end
+  end
+
+  -- Crossed pickaxes emblem on mineral mine hexes!
+  if ore and ore[i] and relief < 3 then
+    erase(-11, -24, 23, 16)
+    V.line(x - 8, y - 10, x + 8, y - 22); V.line(x + 8, y - 10, x - 8, y - 22)
+    V.line(x - 9, y - 20, x - 4, y - 23); V.line(x + 4, y - 23, x + 9, y - 20)
+  end
+
+  -- 6. Biomes: Pine Forests, Isometric Plowed Fields, Meadow Grass, Sand Dunes
+  if relief < 3 then
+    if biome == 1 then
+      if relief == 1 then
+        pine(-11, -23, 4); pine(9, -25, 5)
+        pine(-19, -8, 5); pine(18, -7, 5); pine(0, -10, 6)
+        pine(-9, 7, 5); pine(10, 8, 4)
+      else
+        pine(-14, -3, 5); pine(14, -4, 5); pine(0, -8, 6)
+      end
+    elseif biome == 2 then
+      -- Diagonal isometric plowed field furrows
+      for k = -3, 3 do
+        V.line(x - 18 + k * 3, y + 12 + k * 2, x + 6 + k * 3, y - 4 + k * 2)
+      end
+      p(-16, 15, 33, 1)
+    elseif biome == 3 then
+      -- Meadow grass tufts
+      for j = -1, 1 do
+        local b = j == 0 and 6 or 0; local a = j * 13
+        p(a, b - 4, 1, 8)
+        for k = 0, 3 do p(a - 4 + k, b + k, 1, 2); p(a + 4 - k, b - 1 + k, 1, 2) end
+      end
+      p(-12, 13, 24, 1)
+    elseif biome == 4 then
+      for k = 0, 7 do p(-21 + k * 2, 6 - k, 12, 1); p(2 + k * 2, k, 6, 1) end
+      for j = 0, 6 do p(j * 5 - 14, 10 + j % 3 * 2, 2, 1) end
+    else
+      peak(-8, -2, 12); peak(6, 1, 10)
+    end
+  end
+
+  if frozen(i) and not V.on[6] then
+    p(19, 18, 9, 1); p(23, 14, 1, 9); p(21, 16, 5, 5)
+  end
+end
+
+-- Mini icon renderer for the bottom map inspection card (like the castle/mountain icon in the mockup!)
+function World.drawMiniIcon(i, cx, cy)
+  if not G1 or not G1[i] then return end
+  local t = World.city(i); local wi = W(i)
+  if wi ~= nil then
+    for r = -1, 1 do V.ink(cx - 14, cy + r * 7, 10, 2); V.ink(cx - 2, cy + r * 7 - 2, 10, 2); V.ink(cx + 10, cy + r * 7, 6, 2) end
+  elseif t then
+    if t.class == 1 then
+      V.ink(cx - 12, cy, 24, 14); V.cut(cx - 9, cy + 3, 10, 10)
+      for k = 0, 8 do V.ink(cx - 15 + k, cy - k, 30 - k * 2, 2) end
+    else
+      for a = -1, 1 do
+        local h = a == 0 and 28 or 19
+        V.ink(cx + a * 11 - 5, cy + 15 - h, 10, h)
+        for b = 4, h - 5, 6 do V.cut(cx + a * 11 - 2, cy + 15 - h + b, 4, 3) end
+      end
+      V.ink(cx - 1, cy - 19, 2, 7); V.ink(cx + 1, cy - 19, 7, 4)
+      V.ink(cx - 18, cy + 15, 36, 2)
+    end
+  elseif T(i) == 3 then
+    for k = 0, 22, 2 do local w = round(k * 0.8); V.ink(cx - w, cy - 12 + k, 2 * w + 1, 2); if k > 4 then V.cut(cx - w + 2, cy - 12 + k, max(1, w - 1), 2) end end
+  else
+    for k = 0, 2 do for s = 0, 5, 2 do V.ink(cx - s, cy - 12 + k * 6 + s, 2 * s + 1, 2) end end
+    V.ink(cx - 2, cy + 8, 5, 7)
+  end
+end
+
 -- Contrasting '17' Hero Road-Marker Pin (TZ specification: 28x34 on local map, 9x9 diamond on world map!)
 local function drawHeroPin17(x, y, onSettlement)
-  local py = onSettlement and (y - 16) or y
-  -- White 2px halo + Black 28x34 marker body tapering to tip at (x, py + 17)
+  local py = onSettlement and (y - 18) or y
   V.cut(x - 16, py - 21, 33, 30)
   V.ink(x - 14, py - 19, 29, 25)
   for k = 0, 8 do
@@ -834,11 +1115,10 @@ local function drawHeroPin17(x, y, onSettlement)
     V.cut(x - w - 2, py + 6 + k, 2 * w + 5, 1)
     V.ink(x - w, py + 6 + k, 2 * w + 1, 1)
   end
-  -- Crisp white '17' monogram (stroke >= 2px)
-  V.cut(x - 8, py - 13, 3, 14) -- '1' stem
-  V.cut(x - 10, py - 11, 2, 3) -- '1' serif
-  V.cut(x - 1, py - 13, 10, 3) -- '7' top bar
-  for k = 0, 10 do V.cut(x + 6 - fl(k * 0.55), py - 10 + k, 3, 2) end -- '7' diagonal
+  V.cut(x - 8, py - 13, 3, 14)
+  V.cut(x - 10, py - 11, 2, 3)
+  V.cut(x - 1, py - 13, 10, 3)
+  for k = 0, 10 do V.cut(x + 6 - fl(k * 0.55), py - 10 + k, 3, 2) end
 end
 
 local function drawTile(packedTile, big)
@@ -847,80 +1127,191 @@ local function drawTile(packedTile, big)
   local i = (packedTile >> 19) & 0xFFF
   if big then
     local sx, sy = 460 / V.cols, 452 / V.rows
-    local wi = W(i)
-    if wi == 0 then V.line(x - sx * 0.4, y, x + sx * 0.4, y) end
-    for d = 1, 3 do
+    local wi = W(i); local zone = C(i)
+    if wi == 0 then
+      for a = -1, 1 do
+        local v = y + a * sy * 0.27
+        V.line(x - sx * 0.48, v, x - sx * 0.15, v - 1); V.line(x - sx * 0.15, v - 1, x + sx * 0.46, v + 1)
+      end
+    elseif V.on[5] then
+      if zone == 1 then V.ink(x, y, 1, 1)
+      elseif zone == 2 then V.line(x - 1, y - 1, x + 1, y + 1)
+      elseif zone == 3 then V.ink(x - 1, y, 3, 1)
+      elseif zone == 4 then V.ink(x, y - 1, 1, 3)
+      elseif zone == 5 then V.line(x - 1, y + 1, x + 1, y - 1) end
+    end
+    for d = 1, 6 do
       local j = near(i, d)
       if j then
-        local e = d % 6 + 1
+        local e = d % 6 + 1; local ek = ekey(i, j)
         if C(i) ~= C(j) then V.line(x + VX[d]*sx/80, y + VY[d]*sy/69, x + VX[e]*sx/80, y + VY[e]*sy/69) end
-        if V.on[2] and D[ekey(i, j)] then V.line(x, y, x + (VX[d]+VX[e])*sx/80, y + (VY[d]+VY[e])*sy/69) end
+        if d < 4 and R[ek] then
+          for h = 0, 1 do V.line(x + VX[d]*sx/80 + h, y + VY[d]*sy/69, x + VX[e]*sx/80 + h, y + VY[e]*sy/69) end
+        end
+        if d < 4 and V.on[3] and rail[ek] and V.quality(D[ek]) ~= 6 then
+          V.line(x + 1, y + 1, x + 1 + (VX[d]+VX[e])*sx/80, y + 1 + (VY[d]+VY[e])*sy/69)
+        end
+        if d < 4 and V.on[2] and D[ek] and V.quality(D[ek]) ~= 6 then
+          V.line(x, y, x + (VX[d]+VX[e])*sx/80, y + (VY[d]+VY[e])*sy/69)
+        end
+        if trace[ek] then V.ink(x - 1, y - 1, 3, 3) end
       end
     end
-    if V.on[1] and S(i) then V.ink(x - 1, y - 1, 3, 3) end
+    if wi and wi ~= 0 then V.line(x - 3, y, x + 3, y); V.line(x - 3, y + 2, x + 3, y + 2)
+    elseif V.on[1] and S(i) then
+      V.ink(x - 1, y - 1, 3, 3)
+      if World.country(i).cap == S(i) then V.box(x - 4, y - 4, 8, 8) end
+    end
     if i == V.hero then
-      -- TZ: Contrasting 9x9 diamond with white center on world map
       for r = -4, 4 do local w = 4 - abs(r); V.ink(x - w, y + r, 2 * w + 1, 1) end
       V.cut(x - 1, y - 1, 3, 3)
     end
     if i == V.sel then V.box(x - 6, y - 6, 13, 13) end
     return
   end
-  -- Local hex map
+
+  -- Local Engraved 2.5D Hex Map
+  local full = (x >= 34 and x <= 445)
+  local wi = W(i); local s = S(i)
+  local bare = not V.on[5] and not (V.on[1] and s) and i ~= V.hero and wi == nil
+  local reach = bare and 0 or 0.44
+
+  if full then
+    if V.on[5] and V.sel ~= i and wi ~= 0 then
+      -- Stippled shoulders around coasts, forests & uplands (engraved map texture!)
+      local step = wi and 5 or frozen(i) and 11 or B(i) == 1 and 9 or T(i) == 3 and 7 or 10
+      for b = -28, 28, step do
+        local w = min(30, fl((36 - abs(b)) * 1.7))
+        for a = -w + (fl(b / step) % 2) * 2, w, max(4, step) do
+          if abs(a) > 18 or abs(b) > 16 then V.ink(x + a, y + b, step < 5 and 2 or 1, 1) end
+        end
+      end
+    end
+    if V.sel == i then
+      -- Inverted dark selection hex highlight
+      for h = -19, 19 do
+        local w = min(34, fl((39 - abs(h) * 2) * 1.72))
+        V.ink(x - w, y + h * 2, 2 * w + 1, 2)
+      end
+    elseif V.on[5] and wi ~= 0 and (T(i) == 3 or B(i) == 1 or wi) then
+      -- Engraved hatching along mountain/forest/lake hex shoulders
+      for j = -3, 3 do
+        local w = abs(j) * 2
+        for a = -1, 1, 2 do
+          local u = x + a * (30 - w)
+          V.line(u - 3, y + j * 6 + 2, u + 2, y + j * 6 - 3)
+          if T(i) == 3 or wi then V.line(u - 2, y + j * 6 + 4, u + 3, y + j * 6 - 1) end
+        end
+      end
+    end
+  end
+
   for d = 1, 6 do
     local j = near(i, d); local e = d % 6 + 1
     local a, b, u, v = VX[d], VY[d], VX[e], VY[e]
     local k = j and ekey(i, j)
-    if not j or not R[k] then V.line(x + a, y + b, x + u, y + v) end
+    local function edge(scale, f, t)
+      V.line(x + scale*(a+(u-a)*f), y + scale*(b+(v-b)*f), x + scale*(a+(u-a)*t), y + scale*(b+(v-b)*t))
+    end
+    if not j or not R[k] then edge(1, 0, 1) end
+    if V.sel == i then edge(0.95, 0, 1) end
     if j then
+      -- Bold dashed national border
       if C(i) ~= C(j) then
-        for h = 0, 2 do V.line(x + 0.89*(a+(u-a)*h/3), y + 0.89*(b+(v-b)*h/3), x + 0.89*(a+(u-a)*(h/3+0.2)), y + 0.89*(b+(v-b)*(h/3+0.2))) end
+        for h = 0, 2 do for th = 0, 2 do edge(0.88 + th * 0.027, h / 3, h / 3 + 0.20) end end
       end
+      local m, n = (a + u) / 2, (b + v) / 2
+      -- Double-banked winding streams with current ripples & coastlines
       if R[k] then
         for h = 0, 4 do
           local f, z = h / 5, h / 5 + 0.2
           local k1, k2 = BANK_K[h + 1], BANK_K[h + 2]
-          V.line(x + k1*(a+(u-a)*f), y + k1*(b+(v-b)*f), x + k2*(a+(u-a)*z), y + k2*(b+(v-b)*z))
+          for w = 0, 1 do
+            V.line(x + (k1 - w*0.024)*(a+(u-a)*f), y + (k1 - w*0.024)*(b+(v-b)*f), x + (k2 - w*0.024)*(a+(u-a)*z), y + (k2 - w*0.024)*(b+(v-b)*z))
+          end
         end
+        edge(0.97, 0.22, 0.36); edge(0.98, 0.61, 0.76)
+      elseif wi == 0 and W(j) ~= 0 then
+        edge(0.96, 0, 1); edge(0.93, 0, 1) -- Engraved double coastline!
       end
+
+      -- Double-edged Roads, Wooden Bridges & Railway Sleepers!
       local rid = V.on[2] and D[k]
-      if rid then
-        local m, n = (a + u) / 2, (b + v) / 2
-        local rk = roads[rid][3]
-        if roads[rid].building then
-          for h = 2, 4 do V.line(x + m*h*0.2, y + n*h*0.2, x + m*(h*0.2+0.1), y + n*(h*0.2+0.1)) end
-        elseif rk >= 4 then
-          for s = -1, 1, 2 do V.line(x + m*0.44 + (u-a)*0.05*s, y + n*0.44 + (v-b)*0.05*s, x + m + (u-a)*0.05*s, y + n + (v-b)*0.05*s) end
-        elseif rk == 3 then
-          for s = -1, 1, 2 do V.line(x + m*0.44 + (u-a)*0.07*s, y + n*0.44 + (v-b)*0.07*s, x + m + (u-a)*0.07*s, y + n + (v-b)*0.07*s) end
-        else
-          V.line(x + m*0.45, y + n*0.45, x + m, y + n)
+      local hasRl = V.on[3] and rail[k]
+      if rid or hasRl then
+        local function strip(off, l, r)
+          V.line(x + m * l + (u - a) * off, y + n * l + (v - b) * off, x + m * r + (u - a) * off, y + n * r + (v - b) * off)
         end
-        if V.on[3] and rail[k] then
-          V.line(x + m*0.45 + (u-a)*0.16, y + n*0.45 + (v-b)*0.16, x + m + (u-a)*0.16, y + n + (v-b)*0.16)
+        if rid then
+          local rk = roads[rid][3]
+          if roads[rid].building or V.quality(rid) == 6 then
+            for h = 2, 4 do strip(0, h * 0.21, h * 0.21 + 0.08) end
+          elseif i ~= V.sel then
+            for side = -1, 1, 2 do strip(0.064 * side, reach, 1); strip(0.086 * side, reach, 1) end
+            if rk >= 3 then strip(-0.025, reach, 1); strip(0.025, reach, 1)
+            else strip(0, 0.54, 0.67); strip(0, 0.82, 0.93) end
+            -- Bridge planks across river!
+            if R[k] then
+              for h = 0, 3 do edge(0.69 + h * 0.09, 0.37, 0.63) end
+            end
+          else
+            for h = bare and 0 or 17, 39 do
+              local px = x + m * h / 40
+              if px > 3 and px < 477 then V.cut(px - 2, y + n * h / 40 - 2, 5, 5) end
+            end
+            strip(0, reach, 1)
+          end
+        end
+        if hasRl and (not rid or V.quality(rid) ~= 6) then
+          local side = i < j and 1 or -1
+          local offset = rid and (side * 0.193) or 0
+          for h = -1, 1, 2 do strip(offset + h * 0.038, 0.43, 1) end
+          for h = 4, 8 do edge(h / 8, 0.5 + offset - 0.072, 0.5 + offset + 0.072) end
         end
       end
+
+      -- Planned travel route dots
       if trace[k] and i ~= V.sel then
-        local m, n = (a + u) / 2, (b + v) / 2
-        V.ink(x + m * 0.7 - 2, y + n * 0.7 - 2, 5, 5)
+        for h = bare and 0 or 3, 5 do
+          local px, py = round(x + m * h / 5), round(y + n * h / 5)
+          if px >= 3 and px < 477 then V.ink(px - 2, py - 2, 5, 5) end
+        end
       end
     end
   end
-  if i == V.sel then V.box(x - 24, y - 24, 49, 49) end
-  local wi = W(i); local s = S(i)
-  if wi == 0 then V.text(x - 14, y - 10, '~~~', 28, 18, true)
-  elseif wi then V.text(x - 14, y - 10, ice(i) and '*~*' or '~~', 28, 18, true)
-  elseif s and V.on[1] then
-    local t = Cities[s]
-    if t.ghost then V.box(x - 12, y - 8, 24, 16)
-    elseif t.class == 1 then V.ink(x - 9, y - 4, 18, 12); V.cut(x - 6, y - 1, 12, 8)
-    else V.ink(x - 14, y - 10, 11, 20); V.ink(x + 2, y - 6, 11, 16) end
-  elseif V.on[5] then
-    local b, tr = B(i), T(i)
-    if tr == 3 then V.line(x - 12, y + 8, x, y - 12); V.line(x, y - 12, x + 12, y + 8)
-    elseif b == 1 then V.ink(x - 5, y - 8, 11, 12); V.ink(x - 1, y + 4, 3, 5) end
+
+  if full then
+    if V.on[7] and V.on[2] and i ~= V.hero and not (V.on[1] and s) then
+      local bestId
+      for d = 1, 6 do
+        local j = near(i, d); local rd = j and D[ekey(i, j)]
+        if rd and (not bestId or roads[rd][3] > roads[bestId][3]) then bestId = rd end
+      end
+      if bestId then
+        V.cut(x - 26, y - 14, 53, 29); V.box(x - 26, y - 14, 53, 29)
+        V.text(x - 25, y - 11, World.roadname(bestId), 51, 18, true)
+      else
+        drawWoodcutGlyph(i, x, y, V.sel == i)
+      end
+    else
+      drawWoodcutGlyph(i, x, y, V.sel == i)
+    end
+    -- Resource & station badges + weather overlay
+    if V.on[1] and V.on[3] and s and not Cities[s].ghost and Cities[s].stop == i and i ~= V.hero then
+      V.cut(x + 6, y + 11, 22, 17); drawBadge(x + 16, y + 19, 17, 1)
+    end
+    local resK = V.on[4] and resourceId(i)
+    if resK then
+      V.cut(x - 24, y + 9, 22, 19); V.box(x - 24, y + 9, 22, 19); drawBadge(x - 15, y + 19, resK, 1)
+      if deposits and deposits[i] then V.ink(x - 8, y + 17, 5, 1); V.ink(x - 6, y + 15, 1, 5) end
+      if dry and dry[i] then V.line(x - 23, y + 26, x - 4, y + 10) end
+    end
+    if V.on[6] then
+      local ht = V.heat(i)
+      drawWeather(x + 17, y - 17, ht <= 0 and 1 or ht < 25 and 2 or 3)
+    end
+    if i == V.hero then drawHeroPin17(x, y, s ~= nil) end
   end
-  if i == V.hero then drawHeroPin17(x, y, s ~= nil) end
 end
 
 function World.prepare()
@@ -984,16 +1375,35 @@ function World.showmap(big)
   else
     for k = 1, cacheN do drawTile(cache[k], big) end
   end
-  if not big and V.on[1] then
-    for k = 1, cacheN do
-      local pt = cache[k]
-      local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
-      if S(i) and N(i) == 1 and y >= 118 and y <= 530 then
-        local bx = clamp(x - 52, 5, 368); local by = y + 18
-        V.cut(bx, by, 106, 25); V.card(bx, by, 105, 24, function() V.sel = i; V.layerKey = nil end)
-        V.bold(bx + 3, by + 2, World.title(World.city(i)), 99, 17, true)
+  if big and V.on[1] then
+    for n, l in ipairs(labels) do
+      if l.k > 0 then
+        local x, y = clamp(round(l.x / l.k), 62, 418), clamp(round(l.y / l.k), 130, 520)
+        V.cut(x - 58, y - 13, 117, 27); V.box(x - 58, y - 13, 117, 27)
+        V.bold(x - 55, y - 10, World.title(Countries[n]), 111, 17, true)
       end
     end
+  elseif not big then
+    if V.on[1] then
+      for k = 1, cacheN do
+        local pt = cache[k]
+        local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
+        if S(i) and N(i) == 1 and y >= 118 and y <= 524 then
+          local bx = clamp(x - 52, 6, 366); local by = y + 18
+          V.cut(bx - 1, by - 1, 107, 26); V.card(bx, by, 105, 24, function() V.sel = i; V.layerKey = nil end)
+          V.bold(bx + 3, by + 2, World.title(World.city(i)), 99, 17, true)
+        end
+      end
+    end
+    -- Country banner at top-left + 10 km engraved scale bar at bottom-left!
+    local curC = W(V.center) == nil and Countries[C(V.center)] or nil
+    if curC then
+      V.cut(10, 84, 134, 30); V.card(10, 84, 133, 29)
+      V.ink(16, 90, 6, 17); V.ink(22, 90, 5, 8)
+      V.bold(32, 87, World.title(curC), 106, 19)
+    end
+    V.cut(10, 544, 78, 24); V.box(10, 544, 78, 24)
+    V.text(12, 546, L('10 км','10 km'), 74, 16, true)
   end
 end
 

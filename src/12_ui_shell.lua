@@ -333,9 +333,11 @@ local function drawMapScreen()
     V.text(425, y + 6, idx == 1 and '+' or idx == 2 and '−' or '17', 48, 22, true)
   end
   V.cut(0, 576, 480, 128); V.card(7, 580, 466, 118)
+  if W.drawMiniIcon then W.drawMiniIcon(V.sel, 38, 636) end
+  V.line(68, 590, 68, 688)
   local t = W.city(V.sel)
   local cid = W.S(V.sel)
-  V.bold(18, 588, t and W.title(t) or W.name(V.sel), 282, 24)
+  V.bold(78, 588, t and W.title(t) or W.name(V.sel), 222, 23)
   -- Knowledge protection: do NOT show population number unless in Debug mode or confirmed report!
   local subInfo
   if t then
@@ -344,11 +346,11 @@ local function drawMapScreen()
   else
     subInfo = W.temp(V.sel) .. '  ·  #' .. V.sel
   end
-  V.text(18, 622, subInfo, 282, 18)
+  V.text(78, 622, subInfo, 222, 18)
   local stp = W.routeSteps(V.sel)
   local cost = W.routeCost(V.sel)
-  V.text(18, 656, V.sel == V.hero and L('Вы здесь','You are here')
-    or stp and (stp .. L(' ш. · ',' st · ') .. cost .. L(' оч.',' pts')) or L('Нет пешего пути','No foot route'), 282, 19)
+  V.text(78, 656, V.sel == V.hero and L('Вы здесь','You are here')
+    or stp and (stp .. L(' ш. · ',' st · ') .. cost .. L(' оч.',' pts')) or L('Нет пешего пути','No foot route'), 222, 18)
   V.btn(306, 586, 160, 50, t and L('О городе >','Town >') or L('Осмотр >','Inspect >'), function()
     if cid == W.S(V.hero) then V.screen = 'place' else V.screen = 'inspect' end
   end)
@@ -430,55 +432,149 @@ local function drawPlaceScreen()
       if V.page < pages then V.btn(362, 578, 110, 48, '>', function() V.page = V.page + 1 end) end
     end
   else
-    V.btn(8, 214, 464, 64, L('Приёмная мэра: ','Mayor office: ') .. Civic.mayor(t), function()
+    V.btn(8, 206, 464, 52, L('Приёмная мэра: ','Mayor office: ') .. Civic.mayor(t), function()
       Know.record(cid, 'mayor', Civic.mayor(t), L('приёмная','town hall'), true)
       if App.screens.mayor then V.err = nil; V.screen = 'mayor' end
     end)
-    local row = 0
-    for _, c in ipairs(Know.contacts) do
-      if c.cid == cid and row < 5 then
-        row = row + 1
-        V.card(8, 286 + (row - 1) * 76, 464, 68)
-        V.bold(18, 294 + (row - 1) * 76, c.name .. ' · ' .. c.role, 320, 19)
-        V.text(18, 322 + (row - 1) * 76, L('Доверие: ','Trust: ') .. c.trust .. '/100', 320, 18)
+    if V.Social and V.Social.townPeople then
+      local ppl = V.Social.townPeople(cid)
+      for i = 1, min(5, #ppl) do
+        local npc = ppl[i]
+        local y = 266 + (i - 1) * 84
+        V.card(8, y, 464, 78)
+        V.bold(16, y + 6, npc.name .. ' · [' .. npc.place .. ']', 316, 18)
+        V.text(16, y + 32, npc.role, 316, 16)
+        V.text(16, y + 54, V.Social.friendTier(npc.trust) .. ' (' .. npc.trust .. '/100)', 316, 15)
+        V.btn(334, y + 14, 128, 50, L('Говорить','Talk'), function() V.Social.openTalk(npc) end)
+      end
+    else
+      local row = 0
+      for _, c in ipairs(Know.contacts) do
+        if c.cid == cid and row < 5 then
+          row = row + 1
+          V.card(8, 286 + (row - 1) * 76, 464, 68)
+          V.bold(18, 294 + (row - 1) * 76, c.name .. ' · ' .. c.role, 320, 19)
+          V.text(18, 322 + (row - 1) * 76, L('Доверие: ','Trust: ') .. c.trust .. '/100', 320, 18)
+        end
       end
     end
   end
   UI.dock()
 end
 
--- TAB 3: HERO ("Герой" — Organism, 6 Stats, Bag kg/L, Biography)
+-- TAB 3: HERO ("Герой" — Clear Human-Readable Passport, Crafts & Stats, Bag, Life Story)
 local function drawHeroScreen()
   UI.topBar(false)
   local p = V.person
-  V.bold(16, 84, p.name .. '  ·  ' .. Hero.age(p) .. L(' л.',' y') .. '  ·  ' .. V.dollars(p.cash), 448, 23)
-  V.tabs({L('Организм','Condition'), L('Качества','Stats'), L('Багаж','Bag'), L('Биография','Bio')})
+  V.bold(16, 84, p.name .. ' · ' .. Hero.age(p) .. L(' л. · ',' y · ') .. V.dollars(p.cash), 448, 23)
+  V.tabs({L('Паспорт','Summary'), L('Ремёсла','Crafts'), L('Сумка','Bag'), L('Досье','Story')})
+
   if V.filter == 1 then
-    V.bar(220, L('Здоровье','Health'), p.health, 100)
-    V.bar(266, L('Энергия','Energy'), p.energy, 100)
-    V.bar(312, L('Сытость','Satiety'), p.satiety, 100)
-    V.bar(358, L('Настроение','Mood'), p.mood, 100)
-    V.bar(404, L('Напряжение','Stress'), p.stress, 100)
-    V.bar(450, L('Счастье (28д)','Happiness'), p.happy, 100)
-    V.text(18, 506, L('Состояние: ','Health status: ') .. Hero.illName(p.illness), 444, 20)
-    V.text(18, 540, L('Жильё: ','Housing: ') .. (p.housing == 'relatives' and L('у родных','with relatives') or p.housing == 'rent' and L('съёмное','rented') or p.housing == 'own' and L('свой дом','owned home') or L('нет адреса','no address')), 444, 20)
-    if App.screens.clinic then
-      V.btn(8, 586, 464, 58, L('Где лечиться? (поиск врача и больниц)', 'Where to get treated? (find doctor)'), V.go('clinic'))
+    -- Top Passport Card: Who am I, what do I do, where do I sleep?
+    local jobStr = p.jobTitle or L('Свободный заработок (без контракта)', 'Unemployed / day work')
+    local homeStr = p.housing == 'relatives' and L('У родных','With relatives')
+      or p.housing == 'rent' and L('Съёмное жильё','Rented room')
+      or p.housing == 'own' and L('Собственный дом','Owned home')
+      or L('Без крыши (ночлег в пути)','No fixed address')
+    V.card(8, 204, 464, 90)
+    V.bold(16, 212, L('Занятие: ','Occupation: ') .. jobStr, 444, 18)
+    V.text(16, 240, L('Крыша над головой: ','Housing: ') .. homeStr, 444, 17)
+    V.text(16, 266, L('Здоровье: ','Condition: ') .. Hero.illName(p.illness), 444, 17)
+
+    -- 4 Clear Human-Word Bars instead of 6 cryptic numbers!
+    local enWord = p.energy >= 70 and L('Полон сил','Fresh') or p.energy >= 35 and L('Норма','Okay') or L('Устал','Tired')
+    local satWord = p.satiety >= 65 and L('Сыт','Fed') or p.satiety >= 30 and L('Пора поесть','Hungry') or L('Голодает!','Starving!')
+    local calm = clamp(100 - (p.stress or 0), 0, 100)
+    local calmWord = calm >= 65 and L('Спокоен','Calm') or calm >= 35 and L('Утомлён','Tense') or L('Выгорание!','Burnout!')
+
+    V.bar(310, L('Здоровье','Health'), p.health, 100)
+    V.bar(360, L('Бодрость (','Energy (') .. enWord .. ')', p.energy, 100)
+    V.bar(410, L('Сытость (','Food (') .. satWord .. ')', p.satiety, 100)
+    V.bar(460, L('Душевный покой (','Peace (') .. calmWord .. ')', calm, 100)
+
+    -- Quick self-care actions right on the Passport tab!
+    if (p.rations or 0) > 0 and p.satiety < 95 then
+      V.btn(8, 526, 228, 56, L('Съесть паёк (ост. ','Eat ration (') .. p.rations .. ')', function()
+        App.tx(function() p.rations = p.rations - 1; p.satiety = clamp(p.satiety + 40, 0, 100) end)
+      end)
+      if App.screens.clinic then V.btn(244, 526, 228, 56, L('Где лечиться?','Find Doctor'), V.go('clinic')) end
+    elseif App.screens.clinic then
+      V.btn(8, 526, 464, 56, L('Где лечиться? (поиск врача и больницы)', 'Where to get treated? (find clinic)'), V.go('clinic'))
     end
+    V.text(16, 600, L('Подсказка: работайте по специальности и общайтесь с мастерами, чтобы растить доход.',
+                      'Tip: keep working a craft and talk to artisans to raise your skill & pay.'), 448, 16)
+
   elseif V.filter == 2 then
-    local sn = Hero.statNames()
-    for i = 1, 6 do V.bar(220 + (i - 1) * 56, sn[i], p.stats[i], 10) end
+    -- Practiced Crafts & Wage Bonuses at the top!
+    V.bold(16, 204, L('Освоенные профессии и ремёсла:', 'Practiced Crafts & Wage Bonus:'), 448, 19)
+    local shown = 0
+    for cid = 1, Hero.craftCount() do
+      local lvl = Hero.craftLevel(p, cid)
+      if lvl > 0 and shown < 3 then
+        shown = shown + 1
+        local y = 234 + (shown - 1) * 62
+        local bPct = Hero.craftWageBonusPct(p, cid)
+        V.card(8, y, 464, 56)
+        V.bold(16, y + 6, Hero.craftName(cid) .. ' · ' .. Hero.craftRankTitle(lvl) .. ' (' .. lvl .. '/100)', 444, 18)
+        V.text(16, y + 31, L('Прибавка к оплате в этом деле: +','Wage bonus in this trade: +') .. bPct .. '%', 444, 16)
+      end
+    end
+    if shown == 0 then
+      V.card(8, 236, 464, 68)
+      V.wrap(L('Пока нет освоенного ремесла. Устройтесь в мастерскую/цех (например, кожевником или слесарем) или поговорите с мастерами в городе!',
+               'No craft practiced yet. Take a workshop/plant job or chat with local artisans to learn a trade!'), 244, 440, 20)
+      shown = 1
+    end
+
+    -- Clean 2-column grid of the 6 innate attributes with plain-language role hints!
+    local baseY = 244 + shown * 64
+    V.bold(16, baseY, L('Природные данные героя (1–10):', 'Personal Qualities (1–10):'), 448, 18)
+    local hintsRu = {'Сила (вес сумки)','Выносл. (усталость)','Ловкость (руки)','Интеллект (учёба)','Харизма (люди)','Внимат. (детали)'}
+    local hintsEn = {'Strength (carry)','Endurance (stamina)','Agility (hands)','Intellect (study)','Charisma (people)','Perception (detail)'}
+    for i = 1, 6 do
+      local col = (i - 1) % 2; local row = fl((i - 1) / 2)
+      local x = 8 + col * 234; local y = baseY + 28 + row * 52
+      V.card(x, y, 228, 46)
+      V.text(x + 10, y + 12, (V.ru and hintsRu or hintsEn)[i], 172, 16)
+      V.bold(x + 184, y + 10, tostring(p.stats[i]), 36, 20, true)
+    end
+
   elseif V.filter == 3 then
-    V.bold(18, 220, L('Масса: ','Weight: ') .. Hero.curWeight(p) .. ' / ' .. Hero.maxWeight(p) .. L(' кг',' kg'), 444, 22)
-    V.bold(18, 258, L('Объём: ','Volume: ') .. Hero.curVolume(p) .. ' / ' .. Hero.maxVolume(p) .. L(' л',' L'), 444, 22)
-    V.line(14, 298, 466, 298)
-    V.text(18, 314, L('Провизия в дороге: ','Rations: ') .. (p.rations or 0) .. L(' дн.',' days'), 444, 20)
-    V.text(18, 352, L('Лекарство в сумке: ','Medicine: ') .. (p.meds or 0) .. L(' уп.',' pk'), 444, 20)
-    V.text(18, 390, L('Палатка: ','Tent: ') .. (p.tent and L('есть','yes') or L('нет','none')), 444, 20)
+    local bagNamesRu = {[0]='Карманы (4 л)','Наплечная сумка (+8 л)','Городской ранец (+18 л)','Походный рюкзак (+40 л)','Экспедиционный (+65 л)'}
+    local bagNamesEn = {[0]='Pockets (4L)','Shoulder bag (+8L)','City pack (+18L)','Hiking pack (+40L)','Expedition (+65L)'}
+    V.card(8, 204, 464, 96)
+    V.bold(16, 212, (V.ru and bagNamesRu or bagNamesEn)[p.bagType or 0], 444, 19)
+    V.text(16, 242, L('Вес ноши: ','Weight: ') .. Hero.curWeight(p) .. ' / ' .. Hero.maxWeight(p) .. L(' кг',' kg'), 220, 18)
+    V.text(244, 242, L('Объём: ','Volume: ') .. Hero.curVolume(p) .. ' / ' .. Hero.maxVolume(p) .. L(' л',' L'), 220, 18)
+    V.text(16, 270, L('Палатка: ','Tent: ') .. (p.tent and L('есть','yes') or L('нет','no')) .. '   ·   ' .. L('Провизия: ','Rations: ') .. (p.rations or 0) .. L(' дн.',' d'), 444, 17)
+
+    local y = 314
+    if (p.meds or 0) > 0 then
+      V.btn(8, y, 464, 54, L('Принять лекарство из сумки (ост. ','Take medicine (left: ') .. p.meds .. ')', function()
+        App.tx(function()
+          p.meds = p.meds - 1
+          if (p.illness or 0) > 0 then p.illness = p.illness - 1 end
+          p.health = clamp(p.health + 10, 1, 100)
+        end)
+      end)
+      y = y + 62
+    end
+    if V.Items then
+      for id, qty in pairs(V.Items.bag) do
+        if qty > 0 and y <= 610 then
+          local d = V.Items.def(id)
+          if d then
+            V.card(8, y, 464, 48)
+            V.text(16, y + 12, L(d[2], d[3]) .. '  x' .. qty .. '  (' .. (d[4] * qty) .. L(' кг)',' kg)'), 444, 18)
+            y = y + 54
+          end
+        end
+      end
+    end
   else
     local lines = Hero.bioLines(p)
-    local y = 216
-    for i = 1, #lines do y = V.wrap(lines[i], y, 442, 26) + 10 end
+    local y = 212
+    for i = 1, #lines do y = V.wrap(lines[i], y, 442, 25) + 10 end
   end
   UI.dock()
 end
