@@ -78,6 +78,21 @@ end
 function App.markDirty()
   V.dirty = true
 end
+V.markDirty = App.markDirty
+
+-- Universal Life Chronicle Logger (paged to SD card via Store so RAM stays tiny!)
+function V.log(tag, text)
+  V.logbook = V.logbook or {}
+  local stamp = V.stamp and V.stamp(0) or ''
+  local prefix = (tag and tag ~= '') and ('[' .. tag .. '] ') or ''
+  local entry = stamp .. ' · ' .. prefix .. tostring(text or '')
+  if V.Store and V.Store.pushPagedEntry then
+    V.Store.pushPagedEntry(V.logbook, 'logPages', 'lg', entry)
+  else
+    V.logbook[#V.logbook + 1] = entry
+    if #V.logbook > 40 then table.remove(V.logbook, 1) end
+  end
+end
 
 -- Transactional wrapper: assigns unique txId, runs fn(), marks dirty, and commits once.
 function App.tx(fn)

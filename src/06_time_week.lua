@@ -176,13 +176,14 @@ function Week.advanceTurn(forcedDays)
       if res == 'paused' or res == 'dead' then
         Week.remainingDays = max(0, targetDays - d)
         Week.lastReport = led; Week.acc = nil
-        V.screen = 'week_report'
+        V.screen = (V.Social and V.Social.pendingReq) and 'friend_req' or 'week_report'
         return
       end
     end
     Week.remainingDays = 0
     Week.lastReport = led; Week.acc = nil
-    if targetDays > 1 then V.screen = 'week_report' end
+    if V.Social and V.Social.pendingReq then V.screen = 'friend_req'
+    elseif targetDays > 1 then V.screen = 'week_report' end
   end)
 end
 

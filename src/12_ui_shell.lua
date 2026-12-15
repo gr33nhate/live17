@@ -726,39 +726,43 @@ local function drawDealsScreen()
   UI.dock()
 end
 
--- TAB 5: JOURNAL ("Дневник" — Known facts notebook + Paged SD-card travel/life log)
+-- TAB 5: JOURNAL ("Дневник" — Default Tab 1 = Rich Life Chronicle! Tab 2 = City Notes, Tab 3 = Contacts)
 local function drawJournalScreen()
   UI.topBar(false)
-  V.bold(16, 84, L('Дневник и Блокнот', 'Journal & Notebook'), 448, 24)
-  V.tabs({L('Блокнот фактов','City notes'), L('Дневник дней','Daily log'), L('Знакомства','Contacts')})
+  V.bold(16, 84, L('Дневник жизни и Заметки', 'Life Chronicle & Notes'), 448, 23)
+  V.tabs({L('Хроника жизни','Chronicle'), L('Сведения','City notes'), L('Друзья','Contacts')})
   local cid = W.S(V.sel) or W.S(V.hero)
   if V.filter == 1 then
+    local book = V.logbook or {}
+    if #book == 0 then
+      V.text(18, 250, L('Событий пока нет — начните действовать в городе.', 'No events recorded yet.'), 444, 19)
+    else
+      local y = 204
+      for i = #book, max(1, #book - 6), -1 do
+        if y <= 630 then
+          V.card(8, y, 464, 68)
+          V.wrap(book[i], y + 8, 444, 18)
+          y = y + 74
+        end
+      end
+    end
+  elseif V.filter == 2 then
     local box = cid and Know.ensureCity(cid) or {}
     local t = cid and W.Cities()[cid]
-    V.bold(18, 214, t and W.title(t) or W.shortPlace(V.sel), 444, 21)
+    V.bold(18, 210, t and W.title(t) or W.shortPlace(V.sel), 444, 20)
     local row = 0
     for k, f in pairs(box) do
       if row < 5 then
-        local y = 250 + row * 84; row = row + 1
+        local y = 244 + row * 84; row = row + 1
         V.card(8, y, 464, 76)
         local stale = Know.isStale(f, k == 'jobs' and 'vacancy' or 'price') and L(' [устарело]',' [stale]') or ''
-        V.bold(18, y + 8, k .. ': ' .. f.val .. stale, 440, 19)
-        V.text(18, y + 38, L('Источник: ','Source: ') .. f.src .. L(' · день ',' · day ') .. f.obsDay, 440, 17)
+        V.bold(18, y + 8, k .. ': ' .. f.val .. stale, 440, 18)
+        V.text(18, y + 38, L('Источник: ','Source: ') .. f.src .. L(' · день ',' · day ') .. f.obsDay, 440, 16)
       end
     end
     if row == 0 then
-      V.text(18, 280, L('Точных цифр пока не записано («Нет сведений»).', 'No verified figures recorded yet ("No data").'), 444, 19)
-    end
-  elseif V.filter == 2 then
-    local book = V.logbook or {}
-    if #book == 0 then
-      V.text(18, 260, L('Записей хода пока нет.', 'No daily entries yet.'), 444, 20)
-    else
-      for i = #book, max(1, #book - 6), -1 do
-        local idx = #book - i + 1
-        V.text(16, 214 + (idx - 1) * 64, book[i], 448, 18)
-        V.line(14, 254 + (idx - 1) * 64, 466, 254 + (idx - 1) * 64)
-      end
+      V.wrap(L('Точных цен по этому городу пока нет. Прогуляйтесь по вывескам («Пойти гулять») или купите газету!',
+               'No verified prices recorded yet. Walk downtown signs or read a newspaper!'), 264, 444, 21)
     end
   else
     local row = 0
@@ -766,10 +770,13 @@ local function drawJournalScreen()
       if row < 6 then
         row = row + 1
         local t = W.Cities()[c.cid]
-        V.text(18, 214 + (row - 1) * 66, c.name .. ' (' .. c.role .. ', ' .. (t and W.title(t) or '?') .. ') · ' .. c.trust .. '/100', 444, 19)
+        local tier = V.Social and V.Social.friendTier(c.trust) or ''
+        V.card(8, 206 + (row - 1) * 74, 464, 66)
+        V.bold(16, 212 + (row - 1) * 74, c.name .. ' · ' .. (t and W.title(t) or '?'), 444, 18)
+        V.text(16, 238 + (row - 1) * 74, c.role .. ' · ' .. tier .. ' (' .. c.trust .. '/100)', 444, 16)
       end
     end
-    if row == 0 then V.text(18, 260, L('Знакомых пока нет.', 'No contacts yet.'), 444, 20) end
+    if row == 0 then V.text(18, 260, L('Знакомых пока нет — загляните во вкладку Место -> Люди.', 'No contacts yet — visit Place -> People.'), 444, 19) end
   end
   UI.dock()
 end

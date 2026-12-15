@@ -190,6 +190,7 @@ function Jobs.apply(vac)
     p.jobTitle = vac.title .. ' · ' .. vac.employer
     Know.record(vac.cid, 'jobs', vac.title .. ' $' .. vac.weeklyPay .. L('/нед','/wk'), vac.employer, true)
     V.lastMsg = L('Вы приняты: ','Hired as: ') .. vac.title .. ' ($' .. vac.weeklyPay .. L('/нед)','/wk)')
+    if V.log then V.log(L('Работа','Job'), L('Устроился на должность: ' .. vac.title .. ' (' .. vac.employer .. ', $' .. vac.weeklyPay .. '/нед).', 'Hired as ' .. vac.title)) end
     return true
   end), msg
 end

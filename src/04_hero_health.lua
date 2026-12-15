@@ -140,7 +140,11 @@ function Hero.spawn(cand)
   p.alive = true
 
   V.person = p
-  V.logbook = V.logbook or {}
+  V.logbook = {}
+  if V.log then
+    V.log(L('Старт','Start'), L(p.name .. ' начинает самостоятельную жизнь в г. ' .. W.title(Cities[startId]) .. ' ($' .. p.cash .. ').',
+                                p.name .. ' begins adult life in ' .. W.title(Cities[startId]) .. ' ($' .. p.cash .. ').'))
+  end
   if V.Know then V.Know.onArrive(startId) end
   if V.Store then V.Store.swapActiveTown(startId) end
   return p
