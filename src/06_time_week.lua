@@ -15,8 +15,9 @@ V.weekTempo = 'normal'
 
 local function freshLedger(p)
   return {
-    startCash = p.cash, earned = 0, foodSpent = 0, rentAccrued = 0,
-    transitSpent = 0, daysWorked = 0, daysLived = 0, stopReason = nil,
+    startCash = p.cash, earned = 0, bizProfit = 0, bizDivs = 0,
+    foodSpent = 0, rentAccrued = 0, transitSpent = 0,
+    daysWorked = 0, daysLived = 0, stopReason = nil,
   }
 end
 
@@ -151,6 +152,7 @@ function Week.advanceTurn(forcedDays)
   local p = V.person
   if not p or not p.alive then return end
   if V.Jobs and V.Jobs.pendingEvent then V.screen = 'shift_event'; return end
+  if V.Biz and V.Biz.pendingEvent then V.screen = 'biz_event'; return end
 
   App.tx(function()
     local hasJob = (V.Jobs and V.Jobs.current ~= nil) or (V.Politics and V.Politics.mayorCid > 0) or (V.Biz and #V.Biz.firms > 0)
@@ -176,13 +178,16 @@ function Week.advanceTurn(forcedDays)
       if res == 'paused' or res == 'dead' then
         Week.remainingDays = max(0, targetDays - d)
         Week.lastReport = led; Week.acc = nil
-        V.screen = (V.Social and V.Social.pendingReq) and 'friend_req' or 'week_report'
+        V.screen = (V.Biz and V.Biz.pendingEvent) and 'biz_event'
+          or (V.Social and V.Social.pendingReq) and 'friend_req'
+          or 'week_report'
         return
       end
     end
     Week.remainingDays = 0
     Week.lastReport = led; Week.acc = nil
-    if V.Social and V.Social.pendingReq then V.screen = 'friend_req'
+    if V.Biz and V.Biz.pendingEvent then V.screen = 'biz_event'
+    elseif V.Social and V.Social.pendingReq then V.screen = 'friend_req'
     elseif targetDays > 1 then V.screen = 'week_report' end
   end)
 end
@@ -235,14 +240,16 @@ local function drawWeekReport()
   local r = Week.lastReport; local p = V.person
   if not r then V.screen = 'deals'; return end
   V.header(L('Итог периода · ', 'Period Summary · ') .. V.stamp(0))
+  local bizLine = ((r.bizProfit or 0) >= 0 and '+' or '') .. V.dollars(r.bizProfit or 0)
+    .. ((r.bizDivs or 0) > 0 and (L(' (на руки +',' (div +') .. V.dollars(r.bizDivs) .. ')') or '')
   local rows = {
     { L('Прожито дней / смен','Days lived / shifts'), r.daysLived .. ' / ' .. r.daysWorked },
-    { L('Было в кошельке','Starting cash'), V.dollars(r.startCash) },
-    { L('Начислено за труд','Wages earned'), '+' .. V.dollars(r.earned) },
+    { L('Зарплата и посты','Wages & office'), '+' .. V.dollars(r.earned) },
+    { L('Прибыль моего дела','Business profit'), bizLine },
     { L('Питание и проезд','Food & commute'), '-' .. V.dollars(r.foodSpent + r.transitSpent) },
-    { L('Накоплено аренды','Rent accrued'), V.dollars(round(r.rentAccrued)) },
-    { L('Остаток сейчас','Current cash'), V.dollars(p.cash) .. ' (' .. (p.cash >= r.startCash and '+' or '') .. V.dollars(p.cash - r.startCash) .. ')' },
-    { L('Здоровье / Энергия / Счастье','Health / Energy / Happy'), p.health .. ' / ' .. p.energy .. ' / ' .. p.happy },
+    { L('Начислено аренды','Rent accrued'), V.dollars(round(r.rentAccrued)) },
+    { L('Кошелёк сейчас','Wallet now'), V.dollars(p.cash) .. ' (' .. (p.cash >= r.startCash and '+' or '') .. V.dollars(p.cash - r.startCash) .. ')' },
+    { L('Здоровье / Бодрость','Health / Energy'), p.health .. ' / ' .. p.energy },
   }
   for i, rw in ipairs(rows) do
     local y = 74 + (i - 1) * 52
