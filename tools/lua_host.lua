@@ -179,6 +179,11 @@ for line in io.lines() do
       V.screen = a2; V.layerKey = nil; if V.World then V.World.prepare() end
     end
     io.write(dumpStateJson(), '\n'); io.flush()
+  elseif cmd == 'EVAL' then
+    local code = line:match('^EVAL%s+(.+)$') or ''
+    local fn = load(code)
+    if fn then pcall(fn) end
+    io.write(dumpStateJson(), '\n'); io.flush()
   elseif cmd == 'QUIT' then
     break
   end

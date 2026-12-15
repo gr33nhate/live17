@@ -2843,7 +2843,31 @@ end
 V.census = Civic.census
 function Civic.meanWeeklyWage(t)
 if not t or t.ghost or not t.d or t.d.work <= 0 then return nil end
-return max(24, round((t.d.pay / t.d.work) * 12 / 52))
+return clamp(round((t.d.pay / t.d.work) / 34), 22, 68)
+end
+function Civic.econState(t)
+if not t or t.ghost or not t.d then
+return { id = 'ghost', tag = L('Заброшен','Abandoned'), mult = 0, ratio = 0,
+desc = L('Поселение опустело, предприятия закрыты.','Settlement stands abandoned.') }
+end
+local totLab = max(1, (t.d.work or 0) + (t.d.seek or 0))
+local unemp = (t.d.seek or 0) / totLab
+local struct = 22 + (t.cover or 72) * 0.22 + (1.0 - unemp) * 16 + min(10, (t.now or 0) * 3) + ((t.class or 1) >= 3 and 4 or 0)
+local cycle = (((V.seed or 1) + (t.id or 1) * 37 + fl((V.year or 1932) / 2) * 13) % 41) - 20
+local score = round(struct + cycle)
+if score >= 66 then
+return { id = 'boom', tag = L('На подъёме','Booming'), mult = 1.18, ratio = 1.0,
+desc = L('Процветание и подъём: цеха и конторы активно ищут людей (+18% к окладам).','Economic boom: plants and offices are actively hiring (+18% pay).') }
+elseif score >= 51 then
+return { id = 'stable', tag = L('Стабильно','Stable'), mult = 1.00, ratio = 0.80,
+desc = L('Спокойная жизнь: работа в городе есть, расценки обычные.','Steady local economy with normal wages and openings.') }
+elseif score >= 39 then
+return { id = 'stagnant', tag = L('Застой','Stagnant'), mult = 0.88, ratio = 0.45,
+desc = L('В экономике застой: свободных вакансий мало, оклады скромные (-12%).','Local stagnation: few open positions and modest pay (-12%).') }
+else
+return { id = 'decline', tag = L('В упадке','In decline'), mult = 0.75, ratio = 0.22,
+desc = L('Упадок и безработица: мест почти нет (-25% к оплате), жители ищут работу у соседей.','Economic decline: scarce jobs (-25% pay); locals look to neighboring towns.') }
+end
 end
 function Civic.monthlyRoomRent(t)
 local w = Civic.meanWeeklyWage(t)
@@ -3031,6 +3055,88 @@ if not Know.visited[cid] then Know.visited[cid] = V.elapsed or 0 end
 Know.seenDay[cid] = V.elapsed or 0
 Know.ensureCity(cid)
 end
+function Know.level(cid)
+local t = cid and W.Cities()[cid]
+if not t then return 0 end
+if Know.visited[cid] or W.S(V.hero) == cid or (V.year or 1932) >= 1990 then return 2 end
+if Know.seenDay[cid] or (V.year or 1932) >= 1920 then return 1 end
+if t.country == W.C(V.hero) or (t.pop or 0) >= 18000 or (t.class or 1) >= 3 then return 1 end
+local Countries = W.Countries()
+if Countries[t.country] and Countries[t.country].cap == cid then return 1 end
+if V.hero and t.cells and t.cells[1] then
+local hx, hy = W.xy(V.hero); local cx, cy = W.xy(t.cells[1])
+if (math.abs(hx - cx) + math.abs(hy - cy)) <= 20 then return 1 end
+end
+return 0
+end
+function Know.approxPop(t, lvl)
+if not t or t.ghost then return L('безлюдно','deserted') end
+local p = t.pop or 0
+if (lvl or 1) >= 2 or V.debug then
+if p >= 1000 then
+local k = round(p / 100) / 10
+local s = (k == fl(k)) and tostring(fl(k)) or string.format('%.1f', k)
+return s .. L(' тыс.','k')
+end
+return p .. L(' жит.',' pop.')
+elseif lvl == 1 then
+if p >= 90000 then return '~' .. (round(p / 10000) * 10) .. L(' тыс.','k')
+elseif p >= 10000 then return '~' .. (round(p / 5000) * 5) .. L(' тыс.','k')
+elseif p >= 1500 then return '~' .. max(2, round(p / 1000)) .. L(' тыс.','k')
+else return L('<1.5 тыс.','<1.5k') end
+end
+return p >= 15000 and L('крупный','large') or L('небольшое','small')
+end
+function Know.publicSummary(cid)
+local t = cid and W.Cities()[cid]
+if not t then return nil end
+local Civic = V.Civic
+local lvl = Know.level(cid)
+local popStr = Know.approxPop(t, lvl)
+local ec = Civic and Civic.econState and Civic.econState(t) or { id = 'stable', tag = L('Обычно','Normal'), desc = '' }
+local kindWord = t.ghost and L('Руины','Ruins') or t.class == 1 and L('Село','Village') or L('Город','City')
+local fullKind = t.ghost and L('Руины','Ruins') or t.class == 1 and L('Село','Village') or t.class >= 3 and L('Крупный город','Major city') or L('Город','Town')
+if t.ghost then
+return {
+lvl = lvl, popStr = popStr, econTag = ec.tag,
+mapSub = kindWord .. ' · ' .. popStr,
+lines = {
+L('Когда-то здесь жили люди, но теперь дома заброшены и работы нет.', 'Once inhabited, the settlement now stands deserted.'),
+L('Больницы, лавки и школы закрыты.', 'Clinics, shops and schools are closed.'),
+}
+}
+end
+local hasDoc = t.services and t.services[3] and t.services[3].open > 0
+local hasUni = t.services and t.services[2] and t.services[2].open > 0
+local hasCol = (t.class or 1) >= 2
+local hasSch = t.services and t.services[1] and t.services[1].open > 0
+local tags = {}
+if hasDoc then tags[#tags + 1] = L('Врач','Clinic') end
+if hasUni then tags[#tags + 1] = L('ВУЗ','Uni') elseif hasCol then tags[#tags + 1] = L('Училище','College') end
+if t.station then tags[#tags + 1] = L('Ж/Д','Rail') end
+local wage = Civic and Civic.meanWeeklyWage and Civic.meanWeeklyWage(t) or 28
+local adjWage = round(wage * (ec.mult or 1.0))
+local line1 = fullKind .. ' (' .. popStr .. L(' жит.). ',' pop.). ') .. (ec.desc or '')
+.. (lvl >= 1 and (L(' Средний оклад: ~$',' Avg pay: ~$') .. adjWage .. L('/нед.','/wk.')) or '')
+local docLine = hasDoc and L('Медицина: работает больница, есть врачи.', 'Healthcare: hospital is open with doctors on duty.')
+or (t.services and t.services[3]) and L('Медицина: местная больница сейчас закрыта.', 'Healthcare: local hospital is currently closed.')
+or L('Медицина: своей больницы нет — ездят лечиться к соседям.', 'Healthcare: no hospital here — locals travel to nearby towns.')
+local eduLine = hasUni and L('Образование: есть школа, училище и Университет!', 'Education: has school, college, and a University!')
+or hasCol and L('Образование: есть школа и ремесленное училище (ВУЗа нет).', 'Education: school and trade college open (no University).')
+or hasSch and L('Образование: работает только школа.', 'Education: local school only.')
+or L('Образование: учебных заведений нет.', 'Education: no schools or colleges here.')
+local indPart = (t.now or 0) > 0 and (L('Производство: ','Industry: ') .. W.product(t, 1) .. ((t.now or 0) > 1 and (', ' .. W.product(t, 2)) or ''))
+or L('Хозяйство: мелкие лавки и окрестные фермы', 'Economy: small shops and local farms')
+local trPart = t.air and L(' · Вокзал и аэропорт',' · Rail & airport')
+or t.station and L(' · Есть ж/д вокзал',' · Rail station')
+or L(' · Автобусы / дороги',' · Road access')
+return {
+lvl = lvl, popStr = popStr, econTag = ec.tag,
+badge = table.concat(tags, ' · '),
+mapSub = kindWord .. ' · ' .. popStr .. ' · ' .. ec.tag,
+lines = { line1, docLine, eduLine, indPart .. trPart },
+}
+end
 function Know.verbalThemes(t)
 if not t then return {} end
 if t.ghost then
@@ -3144,6 +3250,11 @@ local CHAT_LINES_RU = {
 '«Вечером в кафе после смены самое то посидеть — и новости узнаешь, и отдохнёшь.»',
 '«Дружба не за чаем познаётся, а когда выручить надо в трудный день.»',
 '«Будешь искать жильё — спрашивай сначала у своих, по объявлениям дороже просят.»',
+'«Читал свежую газету? Пишут, в соседних городах открывают новые цеха и платят выше.»',
+'«Без диплома сейчас выше бригадира не прыгнешь — присмотрись, в каких городах есть ВУЗ.»',
+'«Если копишь капитал — лучше своё дело с цехами открыть, чем всю жизнь на чужого дядю.»',
+'«Следи за напряжением: если работать на износ без отдыха, здоровье мигом посадишь.»',
+'«В Ратуше опять спорят из-за налогов. Был бы толковый мэр из наших — навёл бы порядок!»',
 '«Хорошо поговорили! Заходи ещё, не чужие ведь теперь люди.»',
 }
 local CHAT_LINES_EN = {
@@ -3152,14 +3263,22 @@ local CHAT_LINES_EN = {
 '"Stopping by the cafe after a shift is the best way to hear news and unwind."',
 '"True friendship is tested when someone actually needs a hand in tough times."',
 '"When looking for a room, ask folks you know first—street signs cost more."',
+'"Read the paper lately? Booming neighbor towns are hiring at higher wages."',
+'"Without a diploma you hit a ceiling fast — check which nearby cities have a University."',
+'"Once you save up capital, opening your own workshop beats wage labor."',
+'"Watch your stress and health — burnout sneaks up if you never rest."',
+'"City Hall is arguing over taxes again. Someone sensible ought to run for Mayor!"',
 '"Good talking with you! Drop by anytime, friend."',
 }
 local Social = {
 selectedNpc = nil,
 lastLine = nil,
 helpedDay = {},
-pendingReq = nil, -- Reciprocal friendship test! { contactIdx, name, role, cid, kind='money'|'help'|'favor', amt, dueReturnDay }
-owedReturns = {}, -- { { name, amt, dueDay } }
+lastReqDay = -40,
+lastReqTpl = 0,
+friendReqDay = {},
+pendingReq = nil,
+owedReturns = {},
 }
 function Social.friendTier(trust)
 trust = trust or 10
@@ -3223,27 +3342,48 @@ end
 end
 return list
 end
-function Social.tryTriggerFriendRequest(led)
+function Social.tryTriggerFriendRequest(led, forceForTest)
 if Social.pendingReq then return true end
+local nowEl = V.elapsed or 0
+if not forceForTest and (nowEl - (Social.lastReqDay or -40)) < 28 then return false end
 local curCid = W.S(V.hero)
 local candidates = {}
 for idx, c in ipairs(Know.contacts) do
-if (c.trust or 0) >= 30 and c.cid == curCid then candidates[#candidates + 1] = { idx = idx, c = c } end
+local lastForNpc = Social.friendReqDay[c.name] or -99
+if (c.trust or 0) >= 32 and c.cid == curCid and (forceForTest or (nowEl - lastForNpc) >= 56) then
+candidates[#candidates + 1] = { idx = idx, c = c }
+end
 end
 if #candidates == 0 then return false end
-if V.rollHero(100) > 42 then return false end
-local pick = candidates[(V.rollHero(#candidates))]
+if not forceForTest and V.rollHero(100) > 22 then return false end
+local pick = candidates[V.rollHero(#candidates)]
 local c = pick.c
+local p = V.person
 local isMayor = V.Politics and V.Politics.mayorCid == curCid
-local r = V.rollHero(3)
-local kind = (isMayor and r == 3) and 'favor' or (r == 1 and 'money' or 'labor')
-local amt = kind == 'money' and (14 + (V.rollHero(4) * 5)) or 24
+local hasJob = V.Jobs and V.Jobs.current ~= nil
+local pool = { 1, 2, 3, 4 }
+if hasJob then pool[#pool + 1] = 5 end
+if isMayor or (p and p.hasRec) then pool[#pool + 1] = 6 end
+local tpl = pool[V.rollHero(#pool)]
+if tpl == Social.lastReqTpl and #pool > 1 then
+tpl = pool[1] == tpl and pool[2] or pool[1]
+end
+Social.lastReqTpl = tpl
+Social.lastReqDay = nowEl
+Social.friendReqDay[c.name] = nowEl
+local dayWage = (hasJob and max(6, round(V.Jobs.current.weeklyPay / 5))) or 10
+local amt = tpl == 1 and (24 + V.rollHero(5) * 6)
+or tpl == 2 and 30
+or tpl == 3 and 10
+or tpl == 4 and 8
+or tpl == 5 and dayWage
+or 16
 Social.pendingReq = {
 idx = pick.idx, name = c.name, role = c.role, cid = c.cid,
-kind = kind, amt = amt,
+tpl = tpl, amt = amt,
 }
 if led then
-led.stopReason = L('Просьба друга (' .. c.name .. ') — требуется ваш ответ!', 'A friend (' .. c.name .. ') asks for your help!')
+led.stopReason = L('Обращение знакомого (' .. c.name .. ') — нужно решение!', 'Friend (' .. c.name .. ') asks for help!')
 end
 V.screen = 'friend_req'
 return true
@@ -3253,60 +3393,155 @@ local req = Social.pendingReq; local p = V.person
 if not req or not p then V.screen = 'place'; return end
 local c = Know.contacts[req.idx]
 local curTrust = c and c.trust or 40
-V.header(L('Проверка дружбы · ', 'Friendship Test · ') .. req.name)
-V.card(8, 68, 464, 152)
-V.bold(16, 76, req.name .. ' (' .. req.role .. ') · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100', 444, 18)
-local desc, yesLbl, canAfford
-if req.kind == 'money' then
-desc = L('«Слушай, беда дома — срочно нужно перехватить $' .. req.amt .. ' на лекарства и ремонт до получки! Через две недели верну всё до копейки. Выручишь по-дружески?»',
-'"Things got rough at home — I urgently need to borrow $' .. req.amt .. ' for two weeks. Can you help a friend out?"')
-canAfford = (p.cash >= req.amt)
-yesLbl = canAfford and L('Выручить деньгами (-$' .. req.amt .. ', вернёт через 2 нед., +14 дружбы)', 'Lend $' .. req.amt .. ' (+14 friendship, repaid in 2 wk)')
-or L('Не хватает денег в кошельке (нужно $' .. req.amt .. ')', 'Not enough money (need $' .. req.amt .. ')')
-elseif req.kind == 'labor' then
-desc = L('«В эти выходные крыша потекла и дрова разгрузить некому — один не справлюсь! Поможешь полдня руками? Понимаю, что устал, но больше просить некого.»',
-'"My roof is leaking and I cannot haul the timber alone! Can you spare half a day and 24 energy to help me?"')
-canAfford = (p.energy >= 24)
-yesLbl = canAfford and L('Прийти и помочь руками (-24 бодрости, +12 дружбы)', 'Help out (-24 energy, +12 friendship)')
-or L('Нет сил помочь (нужно 24 бодрости, сейчас ' .. p.energy .. ')', 'Too exhausted (need 24 energy, have ' .. p.energy .. ')')
-else
-desc = L('«Ты теперь большой человек в Ратуше! Можешь замять штраф лавке моего брата и подвинуть очередь? По закону нельзя, но мы же свои люди...»',
-'"You run City Hall now! Can you waive my brother\'s shop fine quietly? It bends the rules, but we are friends..."')
-canAfford = true
-yesLbl = L('Помочь по блату (+12 дружбы, но -8% одобрения в городе!)', 'Pull strings (+12 friendship, -8% town approval!)')
+local tpl = req.tpl or 1
+local amt = req.amt or 24
+local halfAmt = max(4, round(amt * 0.4))
+V.header(L('Просьба друга · ', 'Friend Request · ') .. req.name)
+V.card(8, 66, 464, 144)
+V.bold(16, 74, req.name .. ' (' .. req.role .. ') · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100', 444, 17)
+local desc, yesLbl, midLbl, canYes, canMid, onYes, onMid
+if tpl == 1 then
+desc = L('«В семье беда — нужны деньги на врача и лекарства ($' .. amt .. '). Через две недели постараюсь вернуть, хотя сейчас времена тяжёлые. Выручишь?»',
+'"Family medical emergency — I urgently need $' .. amt .. ' for two weeks. Times are tight, can you lend it?"')
+canYes = p.cash >= amt
+canMid = p.cash >= halfAmt
+yesLbl = L('Взаймы -$' .. amt .. ' (+14 дружбы, есть риск)', 'Lend $' .. amt .. ' (+14 trust, delay risk)')
+midLbl = L('Помочь подарком -$' .. halfAmt .. ' (+4 дружбы)', 'Give $' .. halfAmt .. ' gift (+4 trust)')
+onYes = function()
+p.cash = p.cash - amt
+local reliable = (curTrust >= 72) or (V.rollHero(100) <= 75)
+Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = reliable and amt or round(amt * 0.5), fullAmt = amt, dueDay = (V.elapsed or 0) + 14 }
+if c then c.trust = clamp(c.trust + 14, 0, 100) end
+V.log(L('Друзья','Friends'), L('Одолжил ' .. req.name .. ' $' .. amt .. ' на лечение.', 'Lent $' .. amt .. ' to ' .. req.name))
 end
-V.wrap(desc, 108, 444, 21)
-V.btn(8, 240, 464, 68, yesLbl, function()
-if not canAfford then
-V.err = L('У вас физически нет ресурса — придётся извиниться и отказать!', 'You lack the cash/energy — you have to refuse!')
+onMid = function()
+p.cash = p.cash - halfAmt
+if c then c.trust = clamp(c.trust + 4, 0, 100) end
+end
+elseif tpl == 2 then
+desc = L('«Хозяин грозит выселить из комнаты за просрочку, не хватает $' .. amt .. ' на залог в лавке! Поручишься деньгами на пару недель?»',
+'"Landlord threatens eviction — need a $' .. amt .. ' guarantee deposit for two weeks!"')
+canYes = p.cash >= amt
+canMid = p.cash >= 10
+yesLbl = L('Внести залог -$' .. amt .. ' (+10 напр., +15 дружбы)', 'Post $' .. amt .. ' deposit (+10 stress, +15 trust)')
+midLbl = L('Помочь мелкой суммой -$10 (-2 дружбы)', 'Chip in -$10 only (-2 trust)')
+onYes = function()
+p.cash = p.cash - amt; p.stress = clamp((p.stress or 0) + 10, 0, 100)
+local back = (V.rollHero(100) <= 80) and amt or round(amt * 0.6)
+Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = back, fullAmt = amt, dueDay = (V.elapsed or 0) + 14 }
+if c then c.trust = clamp(c.trust + 15, 0, 100) end
+V.log(L('Друзья','Friends'), L('Поручился деньгами ($' .. amt .. ') за жильё для ' .. req.name .. '.', 'Backed ' .. req.name .. ' with $' .. amt))
+end
+onMid = function()
+p.cash = p.cash - 10; if c then c.trust = max(0, c.trust - 2) end
+end
+elseif tpl == 3 then
+desc = L('«Лопнула балка в мастерской и залило двор! Нужно весь выходной таскать брёвна и купить скобы ($' .. amt .. '). Спину сорвать легко, но одному край...»',
+'"Workshop beam cracked! Need heavy hauling all weekend plus $' .. amt .. ' in hardware — exhausting work..."')
+canYes = p.cash >= amt and p.energy >= 30 and p.health > 25
+canMid = p.cash >= (amt + 8)
+yesLbl = L('Работать самому (-$' .. amt .. ', -34 сил, +18 напр.)', 'Haul yourself (-$' .. amt .. ', -34 en, +18 stress)')
+midLbl = L('Нанять ему рабочих (-$' .. (amt + 8) .. ', беречь силы)', 'Pay movers (-$' .. (amt + 8) .. ', save health)')
+onYes = function()
+p.cash = p.cash - amt; p.energy = max(0, p.energy - 34)
+p.stress = clamp((p.stress or 0) + 18, 0, 100); p.health = max(1, p.health - 4)
+if c then c.trust = clamp(c.trust + 14, 0, 100) end
+V.log(L('Друзья','Friends'), L('Проработал весь день на ремонте у ' .. req.name .. ' (-$' .. amt .. ', +18 напр.).', 'Heavy repair for ' .. req.name))
+end
+onMid = function()
+p.cash = p.cash - (amt + 8); if c then c.trust = clamp(c.trust + 8, 0, 100) end
+end
+elseif tpl == 4 then
+desc = L('«Перевозим стариков на новую квартиру — нужна телега/машина за $' .. amt .. ' и полдня таскать узлы по лестницам. Выручишь?»',
+'"Moving elderly parents across town — need $' .. amt .. ' for transport and heavy lifting on stairs."')
+canYes = p.cash >= amt and p.energy >= 26
+canMid = p.energy >= 18
+yesLbl = L('Оплатить и помочь (-$' .. amt .. ', -28 сил, +14 напр.)', 'Pay & lift (-$' .. amt .. ', -28 en, +14 stress)')
+midLbl = L('Помочь 1 час (-16 сил, +6 напр., -3 дружбы)', 'Help 1h (-16 en, +6 stress, -3 trust)')
+onYes = function()
+p.cash = p.cash - amt; p.energy = max(0, p.energy - 28); p.stress = clamp((p.stress or 0) + 14, 0, 100)
+if V.EduLaw and V.EduLaw.course then V.EduLaw.course.missed = (V.EduLaw.course.missed or 0) + 1 end
+if c then c.trust = clamp(c.trust + 12, 0, 100) end
+V.log(L('Друзья','Friends'), L('Помог с тяжёлым переездом семьи ' .. req.name .. '.', 'Helped ' .. req.name .. ' move house.'))
+end
+onMid = function()
+p.energy = max(0, p.energy - 16); p.stress = clamp((p.stress or 0) + 6, 0, 100)
+if c then c.trust = max(0, c.trust - 3) end
+end
+elseif tpl == 5 then
+desc = L('«Начальник грозит увольнением, а мне нужно срочно уехать к родным! Прикроешь мою смену за счёт своего выходного/заработка (-$' .. amt .. ')?»',
+'"Boss will fire me if I miss tomorrow — can you cover for me at the cost of your own shift pay (-$' .. amt .. ')?"')
+canYes = (p.cash >= amt or (V.Jobs and V.Jobs.current and (V.Jobs.current.shiftsDone or 0) >= 1)) and p.energy >= 24
+canMid = true
+yesLbl = L('Подменить смену (-$' .. amt .. ', +15 напр., +15 дружбы)', 'Cover shift (-$' .. amt .. ', +15 stress, +15 trust)')
+midLbl = L('Попросить отгул у мастера (+8 напр., -4 дружбы)', 'Plead with foreman (+8 stress, -4 trust)')
+onYes = function()
+if V.Jobs and V.Jobs.current and (V.Jobs.current.shiftsDone or 0) >= 1 then
+V.Jobs.current.shiftsDone = V.Jobs.current.shiftsDone - 1
+else
+p.cash = max(0, p.cash - amt)
+end
+p.energy = max(0, p.energy - 24); p.stress = clamp((p.stress or 0) + 15, 0, 100)
+if c then c.trust = clamp(c.trust + 15, 0, 100) end
+V.log(L('Друзья','Friends'), L('Отработал чужую смену ради ' .. req.name .. ' (потеря своей выработки).', 'Covered shift for ' .. req.name))
+end
+onMid = function()
+p.stress = clamp((p.stress or 0) + 8, 0, 100); if c then c.trust = max(0, c.trust - 4) end
+end
+else
+local isMayor = V.Politics and V.Politics.mayorCid == req.cid
+desc = isMayor
+and L('«Ты теперь глава города! Можешь списать городской штраф лавке моего брата? Горожанам кумовство не понравится, но мы же друзья...»',
+'"You are Mayor now! Can you quietly cancel a shop fine for my brother? Folks dislike nepotism..."')
+or L('«У тебя отличная репутация в городе! Поручишься за моего племянника перед начальством? Рискуешь своим добрым именем!»',
+'"You have a solid reputation! Will you stake your good name to vouch for my nephew?"')
+canYes = true
+canMid = p.cash >= 14
+yesLbl = isMayor and L('Списать по блату (-8% одобрения, +14 дружбы)', 'Waive fine (-8% approval, +14 trust)')
+or L('Дать рекомендацию (+12 напр., +14 дружбы)', 'Spend recommendation (+12 stress, +14 trust)')
+midLbl = L('Дать $14 на оплату штрафа честно (+5 дружбы)', 'Give $14 toward the fine honestly (+5 trust)')
+onYes = function()
+if isMayor and V.Politics and V.Politics.changeApproval then
+V.Politics.changeApproval(req.cid, -8)
+else
+p.hasRec = false; p.stress = clamp((p.stress or 0) + 12, 0, 100)
+end
+if c then c.trust = clamp(c.trust + 14, 0, 100) end
+V.log(L('Друзья','Friends'), L('Рискнул репутацией ради просьбы ' .. req.name .. '.', 'Risked reputation for ' .. req.name))
+end
+onMid = function()
+p.cash = p.cash - 14; if c then c.trust = clamp(c.trust + 5, 0, 100) end
+end
+end
+V.wrap(desc, 104, 444, 19)
+local function finishReq()
+Social.pendingReq = nil
+if V.Week and V.Week.lastReport and not V.Week.lastReport.seen then
+V.screen = 'week_report'
+else
+V.screen = 'place'
+end
+end
+V.btn(8, 224, 464, 62, yesLbl, function()
+if not canYes then
+V.err = L('Не хватает денег или сил для полной помощи — выберите компромисс или отказ!', 'Not enough cash/stamina — pick compromise or refuse!')
 return
 end
-App.tx(function()
-if req.kind == 'money' then
-p.cash = p.cash - req.amt
-Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = req.amt, dueDay = (V.elapsed or 0) + 14 }
-if c then c.trust = clamp(c.trust + 14, 0, 100) end
-V.log(L('Друзья','Friends'), L('Выручил друга (' .. req.name .. ') суммой $' .. req.amt .. ' до получки.', 'Lent friend ' .. req.name .. ' $' .. req.amt .. '.'))
-elseif req.kind == 'labor' then
-p.energy = max(0, p.energy - 24); V.hour = min(23, (V.hour or 8) + 4)
-if c then c.trust = clamp(c.trust + 12, 0, 100) end
-V.log(L('Друзья','Friends'), L('Помог другу (' .. req.name .. ') с тяжёлой работой по дому (+дружба).', 'Helped ' .. req.name .. ' with heavy repairs.'))
-else
-if c then c.trust = clamp(c.trust + 12, 0, 100) end
-if V.Politics and V.Politics.changeApproval then V.Politics.changeApproval(req.cid, -8) end
-V.log(L('Мэрия','Politics'), L('Пошёл навстречу просьбе друга (' .. req.name .. ') в обход правил (-8% одобрения).', 'Granted favor to ' .. req.name .. ' (-8% approval).'))
+App.tx(function() onYes(); finishReq() end)
+end)
+V.btn(8, 296, 464, 58, midLbl, function()
+if not canMid then
+V.err = L('Даже на частичную помощь сейчас нет средств — придётся отказать.', 'Cannot afford partial help either — must refuse.')
+return
 end
-Social.pendingReq = nil
-V.screen = 'place'
+App.tx(function() onMid(); finishReq() end)
 end)
-end)
-local drop = req.kind == 'favor' and 22 or 18
-V.btn(8, 322, 464, 68, L('Отказать («Не могу сейчас» · -' .. drop .. ' к дружбе!)', 'Refuse ("I cannot right now" · -' .. drop .. ' friendship!)'), function()
+local drop = (tpl == 6) and 20 or 18
+V.btn(8, 364, 464, 58, L('Отказать прямо (-' .. drop .. ' к дружбе, сберечь своё)', 'Refuse ("Cannot help" · -' .. drop .. ' trust)'), function()
 App.tx(function()
 if c then c.trust = max(0, c.trust - drop) end
-V.log(L('Друзья','Friends'), L('Пришлось отказать в просьбе (' .. req.name .. ') — отношения заметно охладели (-' .. drop .. ').', 'Refused ' .. req.name .. '\'s request (-' .. drop .. ' trust).'))
-Social.pendingReq = nil
-V.screen = 'place'
+V.log(L('Друзья','Friends'), L('Отказал в трудной просьбе (' .. req.name .. ') — дружба упала (-' .. drop .. ').', 'Refused ' .. req.name .. ' (-' .. drop .. ' trust).'))
+finishReq()
 end)
 end)
 end
@@ -3412,7 +3647,11 @@ for i = #Social.owedReturns, 1, -1 do
 local ow = Social.owedReturns[i]
 if (V.elapsed or 0) >= ow.dueDay then
 p.cash = p.cash + ow.amt
-V.log(L('Друзья','Friends'), L(ow.name .. ' честно вернул долг +$' .. ow.amt .. ' с благодарностью!', ow.name .. ' repaid $' .. ow.amt .. '!'))
+if ow.fullAmt and ow.amt < ow.fullAmt then
+V.log(L('Друзья','Friends'), L(ow.name .. ' смог вернуть только $' .. ow.amt .. ' из $' .. ow.fullAmt .. ', извинившись за трудные дела.', ow.name .. ' could only repay $' .. ow.amt .. ' of $' .. ow.fullAmt .. '.'))
+else
+V.log(L('Друзья','Friends'), L(ow.name .. ' вернул весь долг +$' .. ow.amt .. ' с благодарностью!', ow.name .. ' repaid $' .. ow.amt .. '!'))
+end
 table.remove(Social.owedReturns, i)
 end
 end
@@ -4168,7 +4407,7 @@ local function freshLedger(p)
 return {
 startCash = p.cash, earned = 0, bizProfit = 0, bizDivs = 0,
 foodSpent = 0, rentAccrued = 0, transitSpent = 0,
-daysWorked = 0, daysLived = 0, stopReason = nil,
+daysWorked = 0, daysLived = 0, stopReason = nil, seen = false,
 }
 end
 function Week.finishDayEvening(led)
@@ -4362,6 +4601,7 @@ end
 local function drawWeekReport()
 local r = Week.lastReport; local p = V.person
 if not r then V.screen = 'deals'; return end
+r.seen = true
 V.header(L('Итог периода · ', 'Period Summary · ') .. V.stamp(0))
 local bizLine = ((r.bizProfit or 0) >= 0 and '+' or '') .. V.dollars(r.bizProfit or 0)
 .. ((r.bizDivs or 0) > 0 and (L(' (на руки +',' (div +') .. V.dollars(r.bizDivs) .. ')') or '')
@@ -4459,9 +4699,11 @@ local GOOD_CRAFT = {
 local Jobs = {
 current = nil,       -- { cid, roleId, craftId, posTitle, employer, basePay, weeklyPay, hireDay, shiftsDone, weeksWorked, load, leaveUntil }
 pendingEvent = nil,
+lastEventDay = -30,
+lastEventIdx = 0,
 leaveCallback = nil, -- pending travel action blocked by active job!
 leaveDestName = '',
-tabMode = 1,         -- 1 = Manual/Trade, 2 = Educated/White-Collar, 3 = Town Hall/Politics
+tabMode = 1,
 }
 function Jobs.roleDef(id) return ROLES[id] end
 function Jobs.craftForCityPlant(t) return GOOD_CRAFT[t and t.items and t.items[1] or 1] or 3 end
@@ -4475,21 +4717,23 @@ elseif tier == 3 then return L('Старший специалист (3/4)','Seni
 elseif tier == 2 then return L('Специалист (2/4)','Specialist (2/4)')
 else return L('Начальная позиция (1/4)','Entry level (1/4)') end
 end
-function Jobs.listVacancies(cid, categoryFilter)
+function Jobs.listVacancies(cid, categoryFilter, rawAll)
 local t = W.Cities()[cid]
 if not t or t.ghost then return {} end
 local baseW = Civic.meanWeeklyWage(t)
 if not baseW then return {} end
 local p = V.person
-local out = {}
-local shortage = (t.d and t.d.jobs > t.d.work) and 1.12 or 1.0
+local ec = Civic.econState and Civic.econState(t) or { id = 'stable', mult = 1.0, ratio = 0.85 }
+local shortage = ((t.d and t.d.jobs > t.d.work) and 1.08 or 1.0) * (ec.mult or 1.0)
+local weekBucket = fl((V.elapsed or 0) / 7)
+local cand = {}
 local function offer(roleId, empName, craftOverride, customTitle, cat)
 if categoryFilter and categoryFilter ~= cat then return end
 local r = ROLES[roleId]
 local craftId = craftOverride or r[10]
 local rawPay = max(10, round(baseW * r[6] * shortage))
 local wkPay, bPct = Jobs.effectivePay(p, rawPay, craftId)
-out[#out + 1] = {
+cand[#cand + 1] = {
 cid = cid, roleId = roleId, craftId = craftId, tier = r[3], cat = cat,
 title = customTitle or L(r[4], r[5]), employer = empName,
 basePay = rawPay, weeklyPay = wkPay, bonusPct = bPct,
@@ -4546,7 +4790,65 @@ end
 if t.class >= 3 then
 offer(24, L('Магистрат города','City Magistrate'), 16, nil, 3)
 end
+if rawAll or ec.id == 'boom' then return cand end
+local out = {}
+local pct = round((ec.ratio or 0.8) * 100)
+for idx, v in ipairs(cand) do
+local h = roll(cid * 43 + v.roleId * 7 + idx, weekBucket + 301, 100)
+if h <= pct then out[#out + 1] = v end
+end
+if #out == 0 and #cand > 0 and (t.now or 0) > 0 then
+out[1] = cand[(weekBucket % #cand) + 1]
+end
 return out
+end
+function Jobs.findRegionalLeads(fromCid, preferredCat)
+local leads = {}
+local hx, hy = W.xy(V.hero)
+for cid, c in ipairs(W.Cities()) do
+if cid ~= fromCid and not c.ghost then
+local ec = Civic.econState and Civic.econState(c) or { id = 'stable', tag = '' }
+if ec.id ~= 'decline' then
+local vacs = Jobs.listVacancies(cid, preferredCat, false)
+if #vacs == 0 then vacs = Jobs.listVacancies(cid, nil, false) end
+if #vacs > 0 then
+local eligible = {}
+for _, v in ipairs(vacs) do
+if not V.person or (V.person.edu or 1) >= (v.reqEdu or 1) then eligible[#eligible + 1] = v end
+end
+local pool = #eligible > 0 and eligible or vacs
+table.sort(pool, function(a, b) return a.weeklyPay > b.weeklyPay end)
+local best = pool[((cid - 1) % min(3, #pool)) + 1]
+local cx, cy = W.xy(c.cells[1])
+local distKm = max(5, (math.abs(hx - cx) + math.abs(hy - cy)) * 5)
+local cost = W.routeCost(c.cells[1]) or (distKm * 3)
+local hasUni = (c.services and c.services[2] and c.services[2].open > 0) and true or false
+local tierBonus = ec.id == 'boom' and 220 or ec.id == 'stable' and 120 or 40
+leads[#leads + 1] = {
+cid = cid, city = c, hex = c.cells[1], distKm = distKm,
+econId = ec.id, econTag = ec.tag, count = #vacs,
+sample = best, hasUni = hasUni,
+score = tierBonus + best.weeklyPay - fl(cost * 0.8),
+}
+end
+end
+end
+end
+table.sort(leads, function(a, b) return a.score > b.score end)
+return leads
+end
+function Jobs.findPromotion()
+local j = Jobs.current; local p = V.person
+if not j or not p or (j.weeksWorked or 0) < 2 then return nil end
+local all = Jobs.listVacancies(j.cid, nil, true)
+local best = nil
+for _, v in ipairs(all) do
+if v.craftId == j.craftId and (v.tier or 1) > (j.tier or 1) and v.weeklyPay > j.weeklyPay then
+local ok = Jobs.evaluate(p, v)
+if ok and (not best or v.weeklyPay > best.weeklyPay) then best = v end
+end
+end
+return best
 end
 function Jobs.evaluate(p, vac)
 if (p.health or 90) < App.cfg.healthHeavyLock and vac.load == 3 then
@@ -4672,31 +4974,107 @@ if (j.craftId == 15 or j.craftId == 16) and V.Politics and V.Politics.addFame th
 V.Politics.addFame(j.cid, j.roleId == 23 and 2 or 1)
 end
 V.hour = min(22, (V.hour or 8) + 8)
-if V.weekday() == 3 and not Jobs.pendingEvent and V.rollHero(100) <= 65 then
-local extraPay = max(4, round(j.weeklyPay * 0.12))
+local nowEl = V.elapsed or 0
+if V.weekday() == 3 and not Jobs.pendingEvent and (nowEl - (Jobs.lastEventDay or -30)) >= 21 and V.rollHero(100) <= 28 then
+Jobs.lastEventDay = nowEl
+local extraPay = max(5, round(j.weeklyPay * 0.16))
 local halfPay = max(2, round(extraPay * 0.5))
+local pick = (((Jobs.lastEventIdx or 1) - 1 + V.rollHero(3)) % 4) + 1
+Jobs.lastEventIdx = pick
+if pick == 1 then
 Jobs.pendingEvent = {
-title = L('Среда, 16:00 · Срочное поручение', 'Wed 16:00 · Urgent Task'),
-desc = L('Руководитель просит задержаться на 2 часа за +$' .. extraPay .. '. Полная задержка сорвёт вечерние занятия.',
-'Supervisor offers 2 overtime hours for +$' .. extraPay .. '. Full overtime conflicts with evening classes.'),
+title = L('Срочный заказ на участке', 'Urgent Order on Shift'),
+desc = L('Поступил горящий заказ (' .. j.employer .. '). Начальник предлагает двойную оплату за вечер (+$' .. extraPay .. '), но полная задержка сорвёт вечерние занятия.',
+'A rush order arrived. Boss offers +$' .. extraPay .. ' for evening overtime, which conflicts with evening study.'),
 opts = {
-{ L('Остаться на 2 часа (+$' .. extraPay .. ', +6 напр.)', 'Stay 2h (+$' .. extraPay .. ', +6 stress)'), function()
+{ L('Взять подработку (+$' .. extraPay .. ', -' .. (ePerHour * 2) .. ' сил, +7 напр.)', 'Work late (+$' .. extraPay .. ', +7 stress)'), function()
 App.tx(function()
-p.cash = p.cash + extraPay; p.energy = max(0, p.energy - ePerHour * 2)
-p.stress = clamp((p.stress or 0) + 6, 0, 100); p.hasRec = true; Jobs.pendingEvent = nil
+p.cash = p.cash + extraPay; p.energy = max(0, p.energy - ePerHour * 2); V.hour = 20
+p.stress = clamp((p.stress or 0) + 7, 0, 100); p.hasRec = true; Jobs.pendingEvent = nil
 end)
 end },
-{ L('Договориться на 1 час (+$' .. halfPay .. ', успеть везде)', 'Negotiate 1h (+$' .. halfPay .. ', keep evening)'), function()
+{ L('Помочь 1 час (+$' .. halfPay .. ', успеть на учёбу)', 'Help 1h (+$' .. halfPay .. ', keep evening)'), function()
 App.tx(function()
 p.cash = p.cash + halfPay; p.energy = max(0, p.energy - ePerHour)
 p.stress = clamp((p.stress or 0) + 3, 0, 100); Jobs.pendingEvent = nil
 end)
 end },
-{ L('Уйти вовремя (сохранить вечер и силы)', 'Leave on time (save evening & energy)'), function()
+{ L('Отказаться и уйти вовремя', 'Decline & leave on time'), function()
 App.tx(function() Jobs.pendingEvent = nil end)
 end },
 }
 }
+elseif pick == 2 then
+Jobs.pendingEvent = {
+title = L('Обучение стажёра', 'Mentoring a Newcomer'),
+desc = L('В ' .. j.employer .. ' прислали неопытного новичка. Если взяться его обучать — потеряете темп, но заработаете авторитет и рост мастерства.',
+'A green rookie joined your unit. Coaching them takes patience, but earns respect and skill mastery.'),
+opts = {
+{ L('Взять шефство (+4 к навыку, рекомендация, +5 напр.)', 'Mentor rookie (+4 skill, rec, +5 stress)'), function()
+App.tx(function()
+Hero.gainCraft(p, j.craftId or 3, 4); p.hasRec = true
+p.stress = clamp((p.stress or 0) + 5, 0, 100); Jobs.pendingEvent = nil
+end)
+end },
+{ L('Показать только основы (+2 к навыку)', 'Show basics (+2 skill)'), function()
+App.tx(function() Hero.gainCraft(p, j.craftId or 3, 2); Jobs.pendingEvent = nil end)
+end },
+{ L('Заниматься только своей нормой', 'Focus on own quota'), function()
+App.tx(function() Jobs.pendingEvent = nil end)
+end },
+}
+}
+elseif pick == 3 then
+local fine = max(4, round(j.weeklyPay * 0.12))
+Jobs.pendingEvent = {
+title = L('Брак в партии / Ошибка в отчёте', 'Batch Defect / Audit Glitch'),
+desc = L('Перед сдачей обнаружилась чужая недоделка. Если промолчать — могут оштрафовать всю смену на $' .. fine .. '; если исправить самому — потратите силы.',
+'Someone left a flaw before inspection. Fixing it yourself costs stamina; ignoring it risks a $' .. fine .. ' shift fine.'),
+opts = {
+{ L('Исправить самому (-14 сил, +3 к навыку, премия +$' .. halfPay .. ')', 'Fix it yourself (-14 en, +3 skill, +$' .. halfPay .. ')'), function()
+App.tx(function()
+p.energy = max(0, p.energy - 14); p.cash = p.cash + halfPay
+Hero.gainCraft(p, j.craftId or 3, 3); Jobs.pendingEvent = nil
+end)
+end },
+{ L('Доложить старшему по инструкции (+4 напр.)', 'Report formally (+4 stress)'), function()
+App.tx(function() p.stress = clamp((p.stress or 0) + 4, 0, 100); Jobs.pendingEvent = nil end)
+end },
+{ L('Авось пронесёт (риск вычета -$' .. fine .. ')', 'Hope nobody notices (risk -$' .. fine .. ')'), function()
+App.tx(function()
+if V.rollHero(100) <= 55 then p.cash = max(0, p.cash - fine) end
+Jobs.pendingEvent = nil
+end)
+end },
+}
+}
+else
+Jobs.pendingEvent = {
+title = L('Рацпредложение на работе', 'Efficiency Idea at Work'),
+desc = L('Вы заметили, как ускорить процесс в «' .. j.employer .. '». Оформление займёт вечер, зато поднимет оклад и репутацию!',
+'You spotted a way to streamline work at ' .. j.employer .. '. Drafting it raises your base pay!'),
+opts = {
+{ L('Внедрить идею (-12 сил, постоянный оклад +$3/нед!)', 'Implement idea (-12 en, base pay +$3/wk!)'), function()
+App.tx(function()
+p.energy = max(0, p.energy - 12); j.basePay = (j.basePay or j.weeklyPay) + 3
+j.weeklyPay = Jobs.effectivePay(p, j.basePay, j.craftId or 3)
+V.log(L('Карьера','Career'), L('Рацпредложение принято! Новый оклад: $' .. j.weeklyPay .. '/нед.', 'Pay raised to $' .. j.weeklyPay .. '/wk!'))
+Jobs.pendingEvent = nil
+end)
+end },
+{ L('Поделиться с коллегами (+дружба на работе)', 'Share with coworkers (+trust)'), function()
+App.tx(function()
+p.mood = clamp((p.mood or 60) + 8, 0, 100)
+for _, c in ipairs(Know.contacts) do if c.cid == j.cid then c.trust = clamp((c.trust or 20) + 6, 0, 100) end end
+Jobs.pendingEvent = nil
+end)
+end },
+{ L('Не высовываться (сберечь силы)', 'Keep quiet (save energy)'), function()
+App.tx(function() Jobs.pendingEvent = nil end)
+end },
+}
+}
+end
 return 1, 'event'
 end
 return 1, nil
@@ -4726,20 +5104,48 @@ end
 local function drawJobsScreen()
 local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
 if not cid or not t then V.screen = 'place'; return end
-V.header(L('Работа и карьера · ', 'Jobs & Career · ') .. W.title(t))
-V.tabs({L('Ремёсла','Trades'), L('Специалисты','Educated'), L('Ратуша','Gov/Pol')})
+local ec = Civic.econState and Civic.econState(t) or { id = 'stable', tag = L('Стабильно','Stable') }
+V.header(L('Работа · ', 'Jobs · ') .. W.title(t) .. ' [' .. ec.tag .. ']')
+V.tabs({L('Ремёсла','Trades'), L('ВУЗ/Офис','Educated'), L('Ратуша','Gov'), L('Газета','Region')})
 local cat = V.filter or 1
+if cat == 4 then
+V.bold(16, 202, L('Из свежих газет: где сейчас ищут людей', 'Regional Newspaper: Booming Towns & Jobs'), 448, 17)
+local leads = Jobs.findRegionalLeads(cid, nil)
+if #leads == 0 then
+V.wrap(L('В ближайших городах сейчас тихо — новых крупных наборов в прессе не отмечено.', 'No major hiring waves reported in nearby cities right now.'), 238, 444, 20)
+else
+for i = 1, min(4, #leads) do
+local ld = leads[i]; local y = 232 + (i - 1) * 96
+local uniStr = ld.hasUni and L(' · ВУЗ',' · Uni') or ''
+V.card(8, y, 464, 88)
+V.bold(16, y + 7, W.title(ld.city) .. ' [' .. ld.econTag .. '] · ~' .. ld.distKm .. L(' км',' km') .. uniStr, 322, 17)
+V.text(16, y + 34, ld.sample.title .. ' · $' .. ld.sample.weeklyPay .. L('/нед','/wk'), 322, 16)
+V.text(16, y + 56, ld.sample.employer .. L(' (всего вакансий: ',' (openings: ') .. ld.count .. ')', 322, 14)
+V.btn(338, y + 18, 124, 52, L('В путь >','Travel >'), function()
+V.sel = ld.hex; V.screen = 'trip'
+end)
+end
+end
+V.bottom(V.go('place'))
+return
+end
 if Jobs.current then
 local j = Jobs.current
 local crLvl = Hero.craftLevel(p, j.craftId or 3)
 local crBonus = Hero.craftWageBonusPct(p, j.craftId or 3)
+local promo = Jobs.findPromotion()
 V.card(8, 200, 464, 90)
-V.bold(16, 206, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 17)
-V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%)', 320, 17)
-V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 16)
-V.btn(336, 216, 126, 56, L('Уволиться','Resign'), function()
-App.tx(function() Jobs.quit() end)
+V.bold(16, 206, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 16)
+V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%)', 320, 16)
+V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 15)
+if promo then
+V.btn(334, 206, 130, 38, L('Повышение!','Promote!'), function()
+Jobs.apply(promo)
 end)
+V.btn(334, 248, 130, 36, L('Уволиться','Resign'), function() App.tx(function() Jobs.quit() end) end)
+else
+V.btn(336, 216, 126, 56, L('Уволиться','Resign'), function() App.tx(function() Jobs.quit() end) end)
+end
 end
 local vacs = Jobs.listVacancies(cid, cat)
 local startY = Jobs.current and 298 or 204
@@ -4767,9 +5173,27 @@ if pages > 1 then
 if V.page > 1 then V.btn(8, 598, 110, 44, '<', function() V.page = V.page - 1 end) end
 V.text(124, 608, V.page .. ' / ' .. pages, 232, 18, true)
 if V.page < pages then V.btn(362, 598, 110, 44, '>', function() V.page = V.page + 1 end) end
-elseif #vacs == 0 then
-V.wrap(L('В этом поселении нет открытых мест данной категории — загляните в крупный город.',
-'No open positions in this category here — check a larger town.'), startY + 20, 444, 22)
+elseif #vacs <= 1 then
+local yNews = startY + (#vacs * 74) + 8
+if #vacs == 0 then
+V.wrap(L('В этом поселении сейчас нет открытых вакансий по профилю (' .. ec.tag .. '). Объявления из свежей газеты по соседним городам:',
+'No local openings in this category (' .. ec.tag .. '). Regional newspaper job ads nearby:'), yNews, 444, 18)
+yNews = yNews + 48
+else
+V.bold(16, yNews, L('В газете пишут — больше вакансий у соседей:', 'Newspaper ads — booming neighbor towns:'), 448, 16)
+yNews = yNews + 26
+end
+local leads = Jobs.findRegionalLeads(cid, cat)
+for i = 1, min(2, #leads) do
+local ld = leads[i]
+if yNews + 76 <= 618 then
+V.card(8, yNews, 464, 72)
+V.bold(16, yNews + 6, W.title(ld.city) .. ' [' .. ld.econTag .. '] · ~' .. ld.distKm .. L(' км',' km'), 320, 16)
+V.text(16, yNews + 34, ld.sample.title .. ' · $' .. ld.sample.weeklyPay .. L('/нед','/wk'), 320, 15)
+V.btn(336, yNews + 11, 126, 50, L('Ехать >','Go >'), function() V.sel = ld.hex; V.screen = 'trip' end)
+yNews = yNews + 78
+end
+end
 end
 V.bottom(V.go('place'))
 end
@@ -5096,23 +5520,25 @@ return App.tx(function()
 p.cash = p.cash - 1
 local delay = t.class >= 3 and 0 or t.class == 2 and 1 or 3
 local obsDay = max(0, (V.elapsed or 0) - delay)
+local leads = (V.Jobs and V.Jobs.findRegionalLeads) and V.Jobs.findRegionalLeads(cid, nil) or {}
+local unis = (V.EduLaw and V.EduLaw.findNearestSchools) and V.EduLaw.findNearestSchools(4) or {}
+local headline
+if #leads > 0 then
+local ld = leads[((V.elapsed or 0) % min(3, #leads)) + 1]
+headline = W.title(ld.city) .. ' [' .. ld.econTag .. ']: ' .. ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед (~','/wk (~') .. ld.distKm .. L(' км)',' km)')
+Know.record(ld.cid, 'jobs', ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
+if unis[1] then
+Know.record(unis[1].cid, 'edu', L('Открыт Университет ($','University open ($') .. unis[1].crs.fee .. ')', L('газета','newspaper'), true, obsDay)
+end
+else
 local cities = W.Cities()
 local pick = ((cid + (V.elapsed or 0)) % #cities) + 1
 local tc = cities[pick]
-local headline
-if tc.ghost then
-headline = W.title(tc) .. L(': жители покинули поселение', ': settlement stands deserted')
-Know.record(pick, 'status', L('заброшен','abandoned'), L('газета','newspaper'), true, obsDay)
-elseif tc.now > 0 then
-local w = Civic.meanWeeklyWage(tc) or 25
-headline = W.title(tc) .. L(': набор на ',' : hiring at ') .. W.product(tc, 1) .. ' (~$' .. w .. L('/нед)','/wk)')
-Know.record(pick, 'jobs', W.product(tc, 1) .. ' ~$' .. w .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
-else
-local r = Civic.monthlyRoomRent(tc) or 20
-headline = W.title(tc) .. L(': комнаты по $', ': rooms around $') .. r .. L('/мес','/mo')
-Know.record(pick, 'rent', '$' .. r .. L('/мес','/mo'), L('газета','newspaper'), true, obsDay)
+local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(tc)) or 8
+headline = W.title(tc) .. L(': комнаты от $', ': rooms from $') .. wkRent .. L('/нед','/wk')
+Know.record(pick, 'rent', '$' .. wkRent .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
 end
-local entry = V.stamp(0) .. L(' [сводка -',' [obs -') .. delay .. L('д] ','d] ') .. headline
+local entry = V.stamp(0) .. L(' [газета] ',' [press] ') .. headline
 if Store then Store.pushPagedEntry(V.press, 'pressPages', 'pr', entry) else V.press[#V.press + 1] = entry end
 return true, entry
 end)
@@ -5692,6 +6118,7 @@ loans = {},       -- list of { id, country, principal, rate, accruedInt, weeklyP
 legalCase = nil,  -- { country, cid, charge, dueDay, fine, prisonDays, hasLawyer }
 prisonDays = 0,
 bioSaved = false,
+lastSelfStudyDay = -1,
 }
 function EduLaw.countryLaw(countryId)
 countryId = countryId or 1
@@ -5754,26 +6181,57 @@ Know.record(cid, 'clinic', L('Осмотр $','Visit $') .. fee, L('больни
 return true
 end)
 end
-function EduLaw.availableCourse(cid)
+function EduLaw.availableCourse(cid, forTier)
 local p = V.person; local t = W.Cities()[cid]
-if not p or not t or t.ghost then return nil end
-local nextTier = (p.edu or 1) + 1
+if not t or t.ghost then return nil end
+local nextTier = forTier or ((p and p.edu or 1) + 1)
 if nextTier > 4 then return nil end
 if nextTier == 2 then
+if (t.services and t.services[1] and t.services[1].open > 0) or (t.class or 1) >= 2 then
 return { targetEdu = 2, name = L('Вечерняя школа (аттестат)','Evening school (certificate)'), classes = 8, fee = 18 }
+end
 elseif nextTier == 3 then
-if t.class >= 2 or (V.year >= 1930) then
-local mode = t.class >= 2 and L('Ремесленное училище','Trade college') or L('Заочный техникум','Correspondence college')
-return { targetEdu = 3, name = mode, classes = 12, fee = 42 }
+if (t.class or 1) >= 2 then
+return { targetEdu = 3, name = L('Ремесленное училище / Колледж','Trade & technical college'), classes = 12, fee = 42 }
+elseif (V.year or 1932) >= 1978 and (t.services and t.services[10] and t.services[10].open > 0) then
+return { targetEdu = 3, name = L('Заочный техникум (по почте)','Correspondence college'), classes = 14, fee = 46 }
 end
 elseif nextTier == 4 then
 if t.services and t.services[2] and t.services[2].open > 0 then
-return { targetEdu = 4, name = L('Университетский курс','University degree'), classes = 18, fee = 95 }
-elseif V.year >= 1995 and (t.power or 0) >= 60 then
-return { targetEdu = 4, name = L('Дистанционный факультет (Интернет)','Online university (>=1995)'), classes = 20, fee = 85 }
+return { targetEdu = 4, name = L('Государственный Университет (ВУЗ)','State University degree'), classes = 18, fee = 95 }
+elseif (V.year or 1932) >= 1998 and (t.power or 0) >= 65 and (t.class or 1) >= 2 then
+return { targetEdu = 4, name = L('Дистанционный ВУЗ (Интернет)','Online university (>=1998)'), classes = 20, fee = 85 }
 end
 end
 return nil
+end
+function EduLaw.findNearestSchools(minTier)
+local out = {}
+local hx, hy = W.xy(V.hero)
+local curCid = W.S(V.hero)
+for cid, c in ipairs(W.Cities()) do
+if cid ~= curCid and not c.ghost then
+local crs = EduLaw.availableCourse(cid, minTier)
+if crs then
+local cx, cy = W.xy(c.cells[1])
+local distHex = math.abs(hx - cx) + math.abs(hy - cy)
+local stp = W.routeSteps(c.cells[1])
+local cost = W.routeCost(c.cells[1])
+local hasUni = (c.services and c.services[2] and c.services[2].open > 0) and true or false
+local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(c)) or 8
+local ec = Civic and Civic.econState and Civic.econState(c)
+out[#out + 1] = {
+cid = cid, city = c, hex = c.cells[1],
+distKm = max(5, distHex * 5), steps = stp,
+sortKey = (cost or (distHex * 12)) - (hasUni and 8 or 0),
+crs = crs, hasUni = hasUni, wkRent = wkRent,
+econTag = ec and ec.tag or '',
+}
+end
+end
+end
+table.sort(out, function(a, b) return a.sortKey < b.sortKey end)
+return out
 end
 function EduLaw.enroll(crs, sponsorByEmployer)
 local p = V.person
@@ -6000,30 +6458,111 @@ local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
 V.header(L('Учёба, кредиты и связь', 'Education, Loans & Comms'))
 V.tabs({L('Образование','Study'), L('Банк и кредиты','Loans'), L('Закон и суд','Law')})
 if V.filter == 1 then
-V.info(0, L('Текущая ступень: ','Current tier: ') .. (p.edu or 1) .. '/4')
+local eduTitlesRu = {'Грамотность (1/4)','Школа (2/4)','Училище/Колледж (3/4)','Университет (4/4)'}
+local eduTitlesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
+V.info(0, L('Образование: ','Education: ') .. (V.ru and eduTitlesRu or eduTitlesEn)[p.edu or 1] .. '  ·  ' .. L('Интеллект: ','Intellect: ') .. (p.stats and p.stats[4] or 5))
 if EduLaw.course then
 local c = EduLaw.course
-V.card(8, 210, 464, 110)
-V.bold(16, 220, c.name, 444, 19)
-V.text(16, 252, L('Занятий пройдено: ','Classes: ') .. c.classesDone .. '/' .. c.classesNeed .. L(' · Пропусков: ',' · Missed: ') .. c.missed, 444, 18)
-V.btn(8, 336, 464, 58, L('Уйти в академический отпуск','Take academic leave'), function() App.tx(function() EduLaw.course = nil end) end)
-elseif cid then
-local crs = EduLaw.availableCourse(cid)
-if crs then
-V.card(8, 210, 464, 86)
-V.bold(16, 220, crs.name .. ' · $' .. crs.fee, 444, 19)
-V.text(16, 252, L('Вечерние занятия (Вт–Чт) · нужно уроков: ','Evening classes (Tue-Thu) · classes: ') .. crs.classes, 444, 17)
-V.btn(8, 310, 464, 58, L('Оплатить курс и записаться ($','Pay & enroll ($') .. crs.fee .. ')', function()
-local ok, m = EduLaw.enroll(crs, false); V.err = not ok and m or nil
+local cTown = W.Cities()[c.cid]
+local sameTown = (cid == c.cid)
+V.card(8, 206, 464, 108)
+V.bold(16, 214, c.name .. ' (' .. (cTown and W.title(cTown) or '?') .. ')', 444, 18)
+V.text(16, 242, L('Уроков пройдено: ','Classes done: ') .. c.classesDone .. '/' .. c.classesNeed .. L(' · Пропусков: ',' · Missed: ') .. c.missed, 444, 17)
+V.text(16, 268, sameTown and L('Вечерние пары Вт–Чт (или занимайтесь сами ниже)','Evening classes Tue-Thu (or self-study below)')
+or L('ВНИМАНИЕ: вы не в городе учёбы — пары пропускаются!','WARNING: away from campus town — missing classes!'), 444, 15)
+if sameTown then
+local studiedToday = (EduLaw.lastSelfStudyDay == (V.elapsed or 0))
+V.btn(8, 326, 464, 56, studiedToday and L('Сегодня доп. занятие уже пройдено','Extra study already done today')
+or L('Заниматься дополнительно (2 ч, -16 сил, +1 урок)','Extra evening study (2h, -16 en, +1 class)'), function()
+if studiedToday then V.err = L('Доп. занятие доступно раз в день','Once per day'); return end
+if p.energy < 24 then V.err = L('Нужно хотя бы 24 бодрости для учёбы','Need at least 24 energy'); return end
+App.tx(function()
+EduLaw.lastSelfStudyDay = V.elapsed or 0
+p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 2)
+c.classesDone = c.classesDone + 1
+if c.classesDone >= c.classesNeed then
+p.edu = max(p.edu or 1, c.targetEdu)
+if p.stats then
+p.stats[4] = min(10, (p.stats[4] or 5) + 1)
+if c.targetEdu >= 4 then p.stats[6] = min(10, (p.stats[6] or 5) + 1) end
+end
+V.log(L('Диплом','Diploma'), L('Окончен курс «' .. c.name .. '»! Интеллект вырос до ' .. p.stats[4] .. '.', 'Completed ' .. c.name))
+EduLaw.course = nil
+V.err = L('Поздравляем! Диплом получен, Интеллект +1!','Graduated! Intelligence +1!')
+end
 end)
-if V.Jobs and V.Jobs.current then
-V.btn(8, 376, 464, 58, L('Договор с заводом (бесплатно за 8 нед. стажа)','Employer tuition bond (8 wk service)'), function()
-local ok, m = EduLaw.enroll(crs, true); V.err = not ok and m or nil
+end)
+elseif cid and EduLaw.availableCourse(cid, c.targetEdu) then
+V.btn(8, 326, 464, 56, L('Перевести документы в этот город ($12)','Transfer enrollment to this town ($12)'), function()
+if p.cash < 12 then V.err = L('Нужно $12 за перевод','Need $12 transfer fee'); return end
+App.tx(function() p.cash = p.cash - 12; c.cid = cid end)
+end)
+elseif cTown then
+V.btn(8, 326, 464, 56, L('Маршрут обратно в г. ','Route back to ') .. W.title(cTown) .. ' >', function()
+V.sel = cTown.cells[1]; V.screen = 'trip'
 end)
 end
+V.btn(8, 392, 464, 54, L('Уйти в академический отпуск','Drop / pause course'), function() App.tx(function() EduLaw.course = nil end) end)
+elseif (p.edu or 1) >= 4 then
+V.card(8, 210, 464, 92)
+V.bold(16, 220, L('Высшее образование (4/4) получено!','University degree (4/4) completed!'), 444, 19)
+V.text(16, 250, L('Вам открыты все высшие должности врачей, юристов, учёных и банкиров.','All top intellectual & executive careers are unlocked.'), 444, 16)
+if cid and t and (t.services and t.services[2] and t.services[2].open > 0) then
+V.btn(8, 316, 464, 58, L('Научный практикум при ВУЗе ($35 · +5 к науке/праву)','Postgrad seminar ($35 · +5 science/law skill)'), function()
+if p.cash < 35 or p.energy < 20 then V.err = L('Нужно $35 и 20 бодрости','Need $35 and 20 energy'); return end
+App.tx(function()
+p.cash = p.cash - 35; p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 3)
+Hero.gainCraft(p, 13, 5); Hero.gainCraft(p, 14, 3)
+end)
+end)
+end
+elseif cid then
+local nextTier = (p.edu or 1) + 1
+local crs = EduLaw.availableCourse(cid, nextTier)
+if crs then
+V.card(8, 206, 464, 84)
+V.bold(16, 214, crs.name .. ' · $' .. crs.fee, 444, 18)
+V.text(16, 244, L('Вечерние пары (Вт–Чт) · уроков: ','Evening classes (Tue-Thu) · lessons: ') .. crs.classes .. L(' · даёт +1 Интеллекта',' · grants +1 Intellect'), 444, 15)
+V.btn(8, 298, 464, 54, L('Оплатить курс и записаться ($','Pay & enroll ($') .. crs.fee .. ')', function()
+local ok, m = EduLaw.enroll(crs, false); V.err = not ok and m or nil
+end)
+local yNext = 360
+if V.Jobs and V.Jobs.current then
+V.btn(8, 360, 464, 54, L('Целевой договор от работы ($0 за 8 нед. стажа)','Employer tuition bond ($0 for 8 wk service)'), function()
+local ok, m = EduLaw.enroll(crs, true); V.err = not ok and m or nil
+end)
+yNext = 424
+end
+if nextTier < 4 and not (t.services and t.services[2] and t.services[2].open > 0) then
+local unis = EduLaw.findNearestSchools(4)
+if unis[1] then
+local u = unis[1]
+V.card(8, yNext + 6, 464, 72)
+V.bold(16, yNext + 14, L('Где есть ВУЗ (4/4): г. ','Nearest University: ') .. W.title(u.city) .. ' (~' .. u.distKm .. L(' км)',' km)'), 320, 16)
+V.text(16, yNext + 40, u.econTag .. L(' · жильё ~$',' · rent ~$') .. u.wkRent .. L('/нед','/wk'), 320, 15)
+V.btn(336, yNext + 16, 126, 50, L('На карте >','Route >'), function() V.sel = u.hex; V.screen = 'trip' end)
+end
+end
 else
-V.wrap(L('Для следующей ступени здесь нет открытого училища или университета — проверьте крупные города.',
-'No open college or university here for your next tier — check larger cities.'), 220, 444, 24)
+local needWord = nextTier == 4 and L('Университета (ВУЗа)','University')
+or nextTier == 3 and L('училища / колледжа','trade college') or L('вечерней школы','evening school')
+V.bold(16, 206, L('Здесь нет ','No local ') .. needWord .. L('. Ближайшие города для учёбы:',' — nearest cities to study:'), 448, 17)
+local near = EduLaw.findNearestSchools(nextTier)
+if #near == 0 then
+V.wrap(L('Подходящих открытых учебных заведений на континенте сейчас не найдено.','No open institutions of this tier found.'), 244, 444, 20)
+else
+for i = 1, min(3, #near) do
+local s = near[i]; local y = 236 + (i - 1) * 96
+local uniBadge = s.hasUni and L(' [Школа+Колледж+ВУЗ]',' [Full University]') or L(' [Училище]',' [College]')
+V.card(8, y, 464, 88)
+V.bold(16, y + 8, W.title(s.city) .. uniBadge, 320, 17)
+V.text(16, y + 34, '~' .. s.distKm .. L(' км · ',' km · ') .. W.title(W.Countries()[s.city.country]) .. ' · ' .. s.econTag, 320, 15)
+V.text(16, y + 56, L('Курс $','Tuition $') .. s.crs.fee .. L(' · аренда ~$',' · rent ~$') .. s.wkRent .. L('/нед','/wk'), 320, 15)
+V.btn(336, y + 18, 126, 52, L('Ехать >','Travel >'), function()
+V.sel = s.hex; V.screen = 'trip'
+end)
+end
+end
 end
 end
 elseif V.filter == 2 then
@@ -6236,7 +6775,7 @@ return max(1, d[5] * (f.level or 1))
 end
 function Biz.workerWeeklyWage(f)
 local t = W.Cities()[f.cid]
-return clamp(round((Civic.meanWeeklyWage(t) or 28) * 0.18), 14, 38)
+return clamp(round((Civic.meanWeeklyWage(t) or 34) * 0.58), 14, 38)
 end
 function Biz.cityProducesBranch(cid, bid)
 local c = W.Cities()[cid]
@@ -6871,7 +7410,9 @@ local y = V.wrap(ev.desc, 80, 444, 23)
 for i, opt in ipairs(ev.opts) do
 V.btn(8, max(230, y + 22) + (i - 1) * 80, 464, 70, opt[1], function()
 opt[2]()
-if V.Week and V.Week.remainingDays > 0 then V.Week.advanceTurn() else V.screen = 'business' end
+if V.Week and V.Week.lastReport and not V.Week.lastReport.seen then V.screen = 'week_report'
+elseif V.Week and V.Week.remainingDays > 0 then V.Week.advanceTurn()
+else V.screen = 'business' end
 end)
 end
 end
@@ -7755,19 +8296,14 @@ if W.drawMiniIcon then W.drawMiniIcon(V.sel, 38, 636) end
 V.line(68, 590, 68, 688)
 local t = W.city(V.sel)
 local cid = W.S(V.sel)
-V.bold(78, 588, t and W.title(t) or W.name(V.sel), 222, 23)
-local subInfo
-if t then
-local knownPop = V.debug and (' · ' .. V.num(t.pop)) or (Know and Know.visited[cid] and L(' · посещён',' · visited') or L(' · нет сведений',' · unknown'))
-subInfo = (t.ghost and L('Руины','Ruins') or t.class == 1 and L('Деревня','Village') or L('Город','Town')) .. knownPop
-else
-subInfo = W.temp(V.sel) .. '  ·  #' .. V.sel
-end
-V.text(78, 622, subInfo, 222, 18)
+V.bold(78, 588, t and W.title(t) or W.name(V.sel), 222, 22)
+local pub = (t and cid and Know and Know.publicSummary) and Know.publicSummary(cid) or nil
+local subInfo = pub and pub.mapSub or (t and ((t.ghost and L('Руины','Ruins') or L('Поселение','Settlement'))) or (W.temp(V.sel) .. '  ·  #' .. V.sel))
+V.text(78, 620, subInfo, 222, 16)
 local stp = W.routeSteps(V.sel)
-local cost = W.routeCost(V.sel)
-V.text(78, 656, V.sel == V.hero and L('Вы здесь','You are here')
-or stp and (stp .. L(' ш. · ',' st · ') .. cost .. L(' оч.',' pts')) or L('Нет пешего пути','No foot route'), 222, 18)
+local badge = (pub and pub.badge and pub.badge ~= '') and (' · ' .. pub.badge) or ''
+V.text(78, 652, V.sel == V.hero and (L('Вы здесь','Here') .. badge)
+or (stp and stp > 0) and (stp .. L(' ш.',' st') .. badge) or (L('Вокзал/море','Transit') .. badge), 222, 15)
 V.btn(306, 586, 160, 50, t and L('О городе >','Town >') or L('Осмотр >','Inspect >'), function()
 if cid == W.S(V.hero) then V.screen = 'place' else V.screen = 'inspect' end
 end)
@@ -7892,7 +8428,9 @@ end
 UI.dock(); return
 end
 Know.onArrive(cid)
-V.bold(16, 84, W.title(t) .. '  ·  ' .. (t.class == 1 and L('Деревня','Village') or L('Город','City')) .. (V.debug and (' [pop ' .. t.pop .. ']') or ''), 448, 23)
+local pubHere = Know.publicSummary and Know.publicSummary(cid) or nil
+local subHdr = pubHere and (pubHere.popStr .. ' · ' .. pubHere.econTag) or (t.class == 1 and L('Деревня','Village') or L('Город','City'))
+V.bold(16, 84, W.title(t) .. '  ·  ' .. subHdr, 448, 21)
 V.tabs({L('Куда пойти','Places'), L('О городе','Impression'), L('Люди','People')})
 if V.filter == 1 then
 local tiles = {
@@ -8216,20 +8754,30 @@ end)
 V.bottom(V.go('map'))
 end
 local function drawInspect()
-local i = V.sel; local t = W.city(i)
-V.header(W.name(i))
-V.info(0, W.title(W.country(i)) .. '   ·   #' .. i)
-V.info(1, W.climate(i) .. '   ·   ' .. W.temp(i))
-V.info(2, W.W(i) ~= nil and L('Водная поверхность','Water') or (W.terrain(i) .. ' / ' .. W.cover(i)))
-if t then
-local cid = W.S(i)
-if V.debug then
-V.info(4, '[DEBUG] Pop: ' .. V.num(t.pop) .. ' · Tax: ' .. V.dollars(t.tax or 0))
-V.info(5, string.format('[DEBUG] Safe %d · Care %d · Clean %d · Jobs %d/%d', t.d.safe, t.d.care, t.d.clean, t.d.work, t.d.jobs))
-else
-V.info(4, Know.visited[cid] and L('Вы уже бывали здесь (см. Блокнот).','Visited earlier (see Notebook).')
-or L('Численность и цены: Нет сведений (приедьте или узнайте из газет).','Figures & prices: No data yet.'))
+local i = V.sel; local t = W.city(i); local cid = W.S(i)
+V.header(t and (L('О городе · ','Town Info · ') .. W.title(t)) or W.name(i))
+V.info(0, W.title(W.country(i)) .. '   ·   ' .. W.climate(i) .. ' (' .. W.temp(i) .. ')')
+if t and cid and Know.publicSummary then
+local pub = Know.publicSummary(cid)
+local y = 112
+for idx, ln in ipairs(pub.lines or {}) do
+local ch = idx == 1 and 98 or 76
+V.card(8, y, 464, ch)
+V.wrap(ln, y + 8, 444, 18)
+y = y + ch + 8
 end
+if V.debug then
+V.text(16, y + 4, string.format('[DEBUG] Pop %d · Safe %d · Care %d · Jobs %d/%d', t.pop, t.d.safe, t.d.care, t.d.work, t.d.jobs), 448, 15)
+end
+if V.sel ~= V.hero then
+V.btn(8, 560, 228, 60, L('Пеший маршрут >','Foot route >'), V.go('trip'))
+V.btn(244, 560, 228, 60, L('Билеты / Вокзал >','Tickets / Station >'), function()
+V.filter = 1; V.err = nil; V.screen = 'transit'
+end)
+end
+else
+V.info(1, W.W(i) ~= nil and L('Водная поверхность','Water') or (W.terrain(i) .. ' / ' .. W.cover(i)))
+V.info(2, L('Дикая местность (поселений на этом гексе нет).','Wilderness hex (no settlement here).'))
 end
 V.bottom(V.go('map'))
 end

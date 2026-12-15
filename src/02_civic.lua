@@ -382,10 +382,36 @@ function Civic.census(t)
 end
 V.census = Civic.census
 
--- Mean weekly wage formula directly from TZ ("Как город формирует предложение": d.pay / d.work * 12 / 52)
+-- Mean weekly wage calibrated to Life17 purchasing power ($22..$68/wk: food $14-$28/wk, rent $5-$15/wk, uni $95, car $320)
 function Civic.meanWeeklyWage(t)
   if not t or t.ghost or not t.d or t.d.work <= 0 then return nil end
-  return max(24, round((t.d.pay / t.d.work) * 12 / 52))
+  return clamp(round((t.d.pay / t.d.work) / 34), 22, 68)
+end
+
+-- Dynamic City Economic Climate: 'boom' | 'stable' | 'stagnant' | 'decline' | 'ghost'
+function Civic.econState(t)
+  if not t or t.ghost or not t.d then
+    return { id = 'ghost', tag = L('Заброшен','Abandoned'), mult = 0, ratio = 0,
+      desc = L('Поселение опустело, предприятия закрыты.','Settlement stands abandoned.') }
+  end
+  local totLab = max(1, (t.d.work or 0) + (t.d.seek or 0))
+  local unemp = (t.d.seek or 0) / totLab
+  local struct = 22 + (t.cover or 72) * 0.22 + (1.0 - unemp) * 16 + min(10, (t.now or 0) * 3) + ((t.class or 1) >= 3 and 4 or 0)
+  local cycle = (((V.seed or 1) + (t.id or 1) * 37 + fl((V.year or 1932) / 2) * 13) % 41) - 20
+  local score = round(struct + cycle)
+  if score >= 66 then
+    return { id = 'boom', tag = L('На подъёме','Booming'), mult = 1.18, ratio = 1.0,
+      desc = L('Процветание и подъём: цеха и конторы активно ищут людей (+18% к окладам).','Economic boom: plants and offices are actively hiring (+18% pay).') }
+  elseif score >= 51 then
+    return { id = 'stable', tag = L('Стабильно','Stable'), mult = 1.00, ratio = 0.80,
+      desc = L('Спокойная жизнь: работа в городе есть, расценки обычные.','Steady local economy with normal wages and openings.') }
+  elseif score >= 39 then
+    return { id = 'stagnant', tag = L('Застой','Stagnant'), mult = 0.88, ratio = 0.45,
+      desc = L('В экономике застой: свободных вакансий мало, оклады скромные (-12%).','Local stagnation: few open positions and modest pay (-12%).') }
+  else
+    return { id = 'decline', tag = L('В упадке','In decline'), mult = 0.75, ratio = 0.22,
+      desc = L('Упадок и безработица: мест почти нет (-25% к оплате), жители ищут работу у соседей.','Economic decline: scarce jobs (-25% pay); locals look to neighboring towns.') }
+  end
 end
 
 function Civic.monthlyRoomRent(t)

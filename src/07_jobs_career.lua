@@ -45,9 +45,11 @@ local GOOD_CRAFT = {
 local Jobs = {
   current = nil,       -- { cid, roleId, craftId, posTitle, employer, basePay, weeklyPay, hireDay, shiftsDone, weeksWorked, load, leaveUntil }
   pendingEvent = nil,
+  lastEventDay = -30,
+  lastEventIdx = 0,
   leaveCallback = nil, -- pending travel action blocked by active job!
   leaveDestName = '',
-  tabMode = 1,         -- 1 = Manual/Trade, 2 = Educated/White-Collar, 3 = Town Hall/Politics
+  tabMode = 1,
 }
 
 function Jobs.roleDef(id) return ROLES[id] end
@@ -65,15 +67,18 @@ function Jobs.tierLabel(tier)
   else return L('Начальная позиция (1/4)','Entry level (1/4)') end
 end
 
--- Build real available vacancies in city `t` across Manual, Intellectual & Government sectors
-function Jobs.listVacancies(cid, categoryFilter)
+-- Build real available vacancies in city `t` across Manual, Intellectual & Government sectors,
+-- dynamically modulated by the settlement's economic state ('boom' / 'stable' / 'stagnant' / 'decline')!
+function Jobs.listVacancies(cid, categoryFilter, rawAll)
   local t = W.Cities()[cid]
   if not t or t.ghost then return {} end
   local baseW = Civic.meanWeeklyWage(t)
   if not baseW then return {} end
   local p = V.person
-  local out = {}
-  local shortage = (t.d and t.d.jobs > t.d.work) and 1.12 or 1.0
+  local ec = Civic.econState and Civic.econState(t) or { id = 'stable', mult = 1.0, ratio = 0.85 }
+  local shortage = ((t.d and t.d.jobs > t.d.work) and 1.08 or 1.0) * (ec.mult or 1.0)
+  local weekBucket = fl((V.elapsed or 0) / 7)
+  local cand = {}
 
   local function offer(roleId, empName, craftOverride, customTitle, cat)
     if categoryFilter and categoryFilter ~= cat then return end
@@ -81,7 +86,7 @@ function Jobs.listVacancies(cid, categoryFilter)
     local craftId = craftOverride or r[10]
     local rawPay = max(10, round(baseW * r[6] * shortage))
     local wkPay, bPct = Jobs.effectivePay(p, rawPay, craftId)
-    out[#out + 1] = {
+    cand[#cand + 1] = {
       cid = cid, roleId = roleId, craftId = craftId, tier = r[3], cat = cat,
       title = customTitle or L(r[4], r[5]), employer = empName,
       basePay = rawPay, weeklyPay = wkPay, bonusPct = bPct,
@@ -145,7 +150,73 @@ function Jobs.listVacancies(cid, categoryFilter)
     offer(24, L('Магистрат города','City Magistrate'), 16, nil, 3)
   end
 
+  if rawAll or ec.id == 'boom' then return cand end
+
+  -- Filter vacancies by city economic health so depressed villages/towns truly lack jobs!
+  local out = {}
+  local pct = round((ec.ratio or 0.8) * 100)
+  for idx, v in ipairs(cand) do
+    local h = roll(cid * 43 + v.roleId * 7 + idx, weekBucket + 301, 100)
+    if h <= pct then out[#out + 1] = v end
+  end
+  -- Active industrial cities keep at least 1 opening so major factories aren't completely locked
+  if #out == 0 and #cand > 0 and (t.now or 0) > 0 then
+    out[1] = cand[(weekBucket % #cand) + 1]
+  end
   return out
+end
+
+-- Regional Newspaper Job Bulletin: suggests booming / hiring neighbor cities when local jobs are scarce or low-paid!
+function Jobs.findRegionalLeads(fromCid, preferredCat)
+  local leads = {}
+  local hx, hy = W.xy(V.hero)
+  for cid, c in ipairs(W.Cities()) do
+    if cid ~= fromCid and not c.ghost then
+      local ec = Civic.econState and Civic.econState(c) or { id = 'stable', tag = '' }
+      if ec.id ~= 'decline' then
+        local vacs = Jobs.listVacancies(cid, preferredCat, false)
+        if #vacs == 0 then vacs = Jobs.listVacancies(cid, nil, false) end
+        if #vacs > 0 then
+          -- Highlight diverse signature openings per city (factory/clinic/university/office) instead of identical titles!
+          local eligible = {}
+          for _, v in ipairs(vacs) do
+            if not V.person or (V.person.edu or 1) >= (v.reqEdu or 1) then eligible[#eligible + 1] = v end
+          end
+          local pool = #eligible > 0 and eligible or vacs
+          table.sort(pool, function(a, b) return a.weeklyPay > b.weeklyPay end)
+          local best = pool[((cid - 1) % min(3, #pool)) + 1]
+          local cx, cy = W.xy(c.cells[1])
+          local distKm = max(5, (math.abs(hx - cx) + math.abs(hy - cy)) * 5)
+          local cost = W.routeCost(c.cells[1]) or (distKm * 3)
+          local hasUni = (c.services and c.services[2] and c.services[2].open > 0) and true or false
+          local tierBonus = ec.id == 'boom' and 220 or ec.id == 'stable' and 120 or 40
+          leads[#leads + 1] = {
+            cid = cid, city = c, hex = c.cells[1], distKm = distKm,
+            econId = ec.id, econTag = ec.tag, count = #vacs,
+            sample = best, hasUni = hasUni,
+            score = tierBonus + best.weeklyPay - fl(cost * 0.8),
+          }
+        end
+      end
+    end
+  end
+  table.sort(leads, function(a, b) return a.score > b.score end)
+  return leads
+end
+
+-- Check if employed hero qualifies for a direct promotion in current city!
+function Jobs.findPromotion()
+  local j = Jobs.current; local p = V.person
+  if not j or not p or (j.weeksWorked or 0) < 2 then return nil end
+  local all = Jobs.listVacancies(j.cid, nil, true)
+  local best = nil
+  for _, v in ipairs(all) do
+    if v.craftId == j.craftId and (v.tier or 1) > (j.tier or 1) and v.weeklyPay > j.weeklyPay then
+      local ok = Jobs.evaluate(p, v)
+      if ok and (not best or v.weeklyPay > best.weeklyPay) then best = v end
+    end
+  end
+  return best
 end
 
 function Jobs.evaluate(p, vac)
@@ -286,31 +357,109 @@ function Jobs.workShift(tempo)
   end
   V.hour = min(22, (V.hour or 8) + 8)
 
-  if V.weekday() == 3 and not Jobs.pendingEvent and V.rollHero(100) <= 65 then
-    local extraPay = max(4, round(j.weeklyPay * 0.12))
+  -- Varied workplace situations with a 21-day cooldown (no repetitive every-Wednesday spam!)
+  local nowEl = V.elapsed or 0
+  if V.weekday() == 3 and not Jobs.pendingEvent and (nowEl - (Jobs.lastEventDay or -30)) >= 21 and V.rollHero(100) <= 28 then
+    Jobs.lastEventDay = nowEl
+    local extraPay = max(5, round(j.weeklyPay * 0.16))
     local halfPay = max(2, round(extraPay * 0.5))
-    Jobs.pendingEvent = {
-      title = L('Среда, 16:00 · Срочное поручение', 'Wed 16:00 · Urgent Task'),
-      desc = L('Руководитель просит задержаться на 2 часа за +$' .. extraPay .. '. Полная задержка сорвёт вечерние занятия.',
-               'Supervisor offers 2 overtime hours for +$' .. extraPay .. '. Full overtime conflicts with evening classes.'),
-      opts = {
-        { L('Остаться на 2 часа (+$' .. extraPay .. ', +6 напр.)', 'Stay 2h (+$' .. extraPay .. ', +6 stress)'), function()
-          App.tx(function()
-            p.cash = p.cash + extraPay; p.energy = max(0, p.energy - ePerHour * 2)
-            p.stress = clamp((p.stress or 0) + 6, 0, 100); p.hasRec = true; Jobs.pendingEvent = nil
-          end)
-        end },
-        { L('Договориться на 1 час (+$' .. halfPay .. ', успеть везде)', 'Negotiate 1h (+$' .. halfPay .. ', keep evening)'), function()
-          App.tx(function()
-            p.cash = p.cash + halfPay; p.energy = max(0, p.energy - ePerHour)
-            p.stress = clamp((p.stress or 0) + 3, 0, 100); Jobs.pendingEvent = nil
-          end)
-        end },
-        { L('Уйти вовремя (сохранить вечер и силы)', 'Leave on time (save evening & energy)'), function()
-          App.tx(function() Jobs.pendingEvent = nil end)
-        end },
+    local pick = (((Jobs.lastEventIdx or 1) - 1 + V.rollHero(3)) % 4) + 1
+    Jobs.lastEventIdx = pick
+
+    if pick == 1 then
+      Jobs.pendingEvent = {
+        title = L('Срочный заказ на участке', 'Urgent Order on Shift'),
+        desc = L('Поступил горящий заказ (' .. j.employer .. '). Начальник предлагает двойную оплату за вечер (+$' .. extraPay .. '), но полная задержка сорвёт вечерние занятия.',
+                 'A rush order arrived. Boss offers +$' .. extraPay .. ' for evening overtime, which conflicts with evening study.'),
+        opts = {
+          { L('Взять подработку (+$' .. extraPay .. ', -' .. (ePerHour * 2) .. ' сил, +7 напр.)', 'Work late (+$' .. extraPay .. ', +7 stress)'), function()
+            App.tx(function()
+              p.cash = p.cash + extraPay; p.energy = max(0, p.energy - ePerHour * 2); V.hour = 20
+              p.stress = clamp((p.stress or 0) + 7, 0, 100); p.hasRec = true; Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Помочь 1 час (+$' .. halfPay .. ', успеть на учёбу)', 'Help 1h (+$' .. halfPay .. ', keep evening)'), function()
+            App.tx(function()
+              p.cash = p.cash + halfPay; p.energy = max(0, p.energy - ePerHour)
+              p.stress = clamp((p.stress or 0) + 3, 0, 100); Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Отказаться и уйти вовремя', 'Decline & leave on time'), function()
+            App.tx(function() Jobs.pendingEvent = nil end)
+          end },
+        }
       }
-    }
+    elseif pick == 2 then
+      Jobs.pendingEvent = {
+        title = L('Обучение стажёра', 'Mentoring a Newcomer'),
+        desc = L('В ' .. j.employer .. ' прислали неопытного новичка. Если взяться его обучать — потеряете темп, но заработаете авторитет и рост мастерства.',
+                 'A green rookie joined your unit. Coaching them takes patience, but earns respect and skill mastery.'),
+        opts = {
+          { L('Взять шефство (+4 к навыку, рекомендация, +5 напр.)', 'Mentor rookie (+4 skill, rec, +5 stress)'), function()
+            App.tx(function()
+              Hero.gainCraft(p, j.craftId or 3, 4); p.hasRec = true
+              p.stress = clamp((p.stress or 0) + 5, 0, 100); Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Показать только основы (+2 к навыку)', 'Show basics (+2 skill)'), function()
+            App.tx(function() Hero.gainCraft(p, j.craftId or 3, 2); Jobs.pendingEvent = nil end)
+          end },
+          { L('Заниматься только своей нормой', 'Focus on own quota'), function()
+            App.tx(function() Jobs.pendingEvent = nil end)
+          end },
+        }
+      }
+    elseif pick == 3 then
+      local fine = max(4, round(j.weeklyPay * 0.12))
+      Jobs.pendingEvent = {
+        title = L('Брак в партии / Ошибка в отчёте', 'Batch Defect / Audit Glitch'),
+        desc = L('Перед сдачей обнаружилась чужая недоделка. Если промолчать — могут оштрафовать всю смену на $' .. fine .. '; если исправить самому — потратите силы.',
+                 'Someone left a flaw before inspection. Fixing it yourself costs stamina; ignoring it risks a $' .. fine .. ' shift fine.'),
+        opts = {
+          { L('Исправить самому (-14 сил, +3 к навыку, премия +$' .. halfPay .. ')', 'Fix it yourself (-14 en, +3 skill, +$' .. halfPay .. ')'), function()
+            App.tx(function()
+              p.energy = max(0, p.energy - 14); p.cash = p.cash + halfPay
+              Hero.gainCraft(p, j.craftId or 3, 3); Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Доложить старшему по инструкции (+4 напр.)', 'Report formally (+4 stress)'), function()
+            App.tx(function() p.stress = clamp((p.stress or 0) + 4, 0, 100); Jobs.pendingEvent = nil end)
+          end },
+          { L('Авось пронесёт (риск вычета -$' .. fine .. ')', 'Hope nobody notices (risk -$' .. fine .. ')'), function()
+            App.tx(function()
+              if V.rollHero(100) <= 55 then p.cash = max(0, p.cash - fine) end
+              Jobs.pendingEvent = nil
+            end)
+          end },
+        }
+      }
+    else
+      Jobs.pendingEvent = {
+        title = L('Рацпредложение на работе', 'Efficiency Idea at Work'),
+        desc = L('Вы заметили, как ускорить процесс в «' .. j.employer .. '». Оформление займёт вечер, зато поднимет оклад и репутацию!',
+                 'You spotted a way to streamline work at ' .. j.employer .. '. Drafting it raises your base pay!'),
+        opts = {
+          { L('Внедрить идею (-12 сил, постоянный оклад +$3/нед!)', 'Implement idea (-12 en, base pay +$3/wk!)'), function()
+            App.tx(function()
+              p.energy = max(0, p.energy - 12); j.basePay = (j.basePay or j.weeklyPay) + 3
+              j.weeklyPay = Jobs.effectivePay(p, j.basePay, j.craftId or 3)
+              V.log(L('Карьера','Career'), L('Рацпредложение принято! Новый оклад: $' .. j.weeklyPay .. '/нед.', 'Pay raised to $' .. j.weeklyPay .. '/wk!'))
+              Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Поделиться с коллегами (+дружба на работе)', 'Share with coworkers (+trust)'), function()
+            App.tx(function()
+              p.mood = clamp((p.mood or 60) + 8, 0, 100)
+              for _, c in ipairs(Know.contacts) do if c.cid == j.cid then c.trust = clamp((c.trust or 20) + 6, 0, 100) end end
+              Jobs.pendingEvent = nil
+            end)
+          end },
+          { L('Не высовываться (сберечь силы)', 'Keep quiet (save energy)'), function()
+            App.tx(function() Jobs.pendingEvent = nil end)
+          end },
+        }
+      }
+    end
     return 1, 'event'
   end
   return 1, nil
@@ -343,21 +492,51 @@ end
 local function drawJobsScreen()
   local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
   if not cid or not t then V.screen = 'place'; return end
-  V.header(L('Работа и карьера · ', 'Jobs & Career · ') .. W.title(t))
-  V.tabs({L('Ремёсла','Trades'), L('Специалисты','Educated'), L('Ратуша','Gov/Pol')})
+  local ec = Civic.econState and Civic.econState(t) or { id = 'stable', tag = L('Стабильно','Stable') }
+  V.header(L('Работа · ', 'Jobs · ') .. W.title(t) .. ' [' .. ec.tag .. ']')
+  V.tabs({L('Ремёсла','Trades'), L('ВУЗ/Офис','Educated'), L('Ратуша','Gov'), L('Газета','Region')})
   local cat = V.filter or 1
+
+  -- Tab 4: Regional Newspaper Job Bulletin across neighboring cities!
+  if cat == 4 then
+    V.bold(16, 202, L('Из свежих газет: где сейчас ищут людей', 'Regional Newspaper: Booming Towns & Jobs'), 448, 17)
+    local leads = Jobs.findRegionalLeads(cid, nil)
+    if #leads == 0 then
+      V.wrap(L('В ближайших городах сейчас тихо — новых крупных наборов в прессе не отмечено.', 'No major hiring waves reported in nearby cities right now.'), 238, 444, 20)
+    else
+      for i = 1, min(4, #leads) do
+        local ld = leads[i]; local y = 232 + (i - 1) * 96
+        local uniStr = ld.hasUni and L(' · ВУЗ',' · Uni') or ''
+        V.card(8, y, 464, 88)
+        V.bold(16, y + 7, W.title(ld.city) .. ' [' .. ld.econTag .. '] · ~' .. ld.distKm .. L(' км',' km') .. uniStr, 322, 17)
+        V.text(16, y + 34, ld.sample.title .. ' · $' .. ld.sample.weeklyPay .. L('/нед','/wk'), 322, 16)
+        V.text(16, y + 56, ld.sample.employer .. L(' (всего вакансий: ',' (openings: ') .. ld.count .. ')', 322, 14)
+        V.btn(338, y + 18, 124, 52, L('В путь >','Travel >'), function()
+          V.sel = ld.hex; V.screen = 'trip'
+        end)
+      end
+    end
+    V.bottom(V.go('place'))
+    return
+  end
 
   if Jobs.current then
     local j = Jobs.current
     local crLvl = Hero.craftLevel(p, j.craftId or 3)
     local crBonus = Hero.craftWageBonusPct(p, j.craftId or 3)
+    local promo = Jobs.findPromotion()
     V.card(8, 200, 464, 90)
-    V.bold(16, 206, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 17)
-    V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%)', 320, 17)
-    V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 16)
-    V.btn(336, 216, 126, 56, L('Уволиться','Resign'), function()
-      App.tx(function() Jobs.quit() end)
-    end)
+    V.bold(16, 206, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 16)
+    V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%)', 320, 16)
+    V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 15)
+    if promo then
+      V.btn(334, 206, 130, 38, L('Повышение!','Promote!'), function()
+        Jobs.apply(promo)
+      end)
+      V.btn(334, 248, 130, 36, L('Уволиться','Resign'), function() App.tx(function() Jobs.quit() end) end)
+    else
+      V.btn(336, 216, 126, 56, L('Уволиться','Resign'), function() App.tx(function() Jobs.quit() end) end)
+    end
   end
 
   local vacs = Jobs.listVacancies(cid, cat)
@@ -386,9 +565,28 @@ local function drawJobsScreen()
     if V.page > 1 then V.btn(8, 598, 110, 44, '<', function() V.page = V.page - 1 end) end
     V.text(124, 608, V.page .. ' / ' .. pages, 232, 18, true)
     if V.page < pages then V.btn(362, 598, 110, 44, '>', function() V.page = V.page + 1 end) end
-  elseif #vacs == 0 then
-    V.wrap(L('В этом поселении нет открытых мест данной категории — загляните в крупный город.',
-             'No open positions in this category here — check a larger town.'), startY + 20, 444, 22)
+  elseif #vacs <= 1 then
+    -- Automatically surface newspaper leads from booming neighboring cities when local vacancies are scarce!
+    local yNews = startY + (#vacs * 74) + 8
+    if #vacs == 0 then
+      V.wrap(L('В этом поселении сейчас нет открытых вакансий по профилю (' .. ec.tag .. '). Объявления из свежей газеты по соседним городам:',
+               'No local openings in this category (' .. ec.tag .. '). Regional newspaper job ads nearby:'), yNews, 444, 18)
+      yNews = yNews + 48
+    else
+      V.bold(16, yNews, L('В газете пишут — больше вакансий у соседей:', 'Newspaper ads — booming neighbor towns:'), 448, 16)
+      yNews = yNews + 26
+    end
+    local leads = Jobs.findRegionalLeads(cid, cat)
+    for i = 1, min(2, #leads) do
+      local ld = leads[i]
+      if yNews + 76 <= 618 then
+        V.card(8, yNews, 464, 72)
+        V.bold(16, yNews + 6, W.title(ld.city) .. ' [' .. ld.econTag .. '] · ~' .. ld.distKm .. L(' км',' km'), 320, 16)
+        V.text(16, yNews + 34, ld.sample.title .. ' · $' .. ld.sample.weeklyPay .. L('/нед','/wk'), 320, 15)
+        V.btn(336, yNews + 11, 126, 50, L('Ехать >','Go >'), function() V.sel = ld.hex; V.screen = 'trip' end)
+        yNews = yNews + 78
+      end
+    end
   end
   V.bottom(V.go('place'))
 end

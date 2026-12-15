@@ -342,20 +342,14 @@ local function drawMapScreen()
   V.line(68, 590, 68, 688)
   local t = W.city(V.sel)
   local cid = W.S(V.sel)
-  V.bold(78, 588, t and W.title(t) or W.name(V.sel), 222, 23)
-  -- Knowledge protection: do NOT show population number unless in Debug mode or confirmed report!
-  local subInfo
-  if t then
-    local knownPop = V.debug and (' · ' .. V.num(t.pop)) or (Know and Know.visited[cid] and L(' · посещён',' · visited') or L(' · нет сведений',' · unknown'))
-    subInfo = (t.ghost and L('Руины','Ruins') or t.class == 1 and L('Деревня','Village') or L('Город','Town')) .. knownPop
-  else
-    subInfo = W.temp(V.sel) .. '  ·  #' .. V.sel
-  end
-  V.text(78, 622, subInfo, 222, 18)
+  V.bold(78, 588, t and W.title(t) or W.name(V.sel), 222, 22)
+  local pub = (t and cid and Know and Know.publicSummary) and Know.publicSummary(cid) or nil
+  local subInfo = pub and pub.mapSub or (t and ((t.ghost and L('Руины','Ruins') or L('Поселение','Settlement'))) or (W.temp(V.sel) .. '  ·  #' .. V.sel))
+  V.text(78, 620, subInfo, 222, 16)
   local stp = W.routeSteps(V.sel)
-  local cost = W.routeCost(V.sel)
-  V.text(78, 656, V.sel == V.hero and L('Вы здесь','You are here')
-    or stp and (stp .. L(' ш. · ',' st · ') .. cost .. L(' оч.',' pts')) or L('Нет пешего пути','No foot route'), 222, 18)
+  local badge = (pub and pub.badge and pub.badge ~= '') and (' · ' .. pub.badge) or ''
+  V.text(78, 652, V.sel == V.hero and (L('Вы здесь','Here') .. badge)
+    or (stp and stp > 0) and (stp .. L(' ш.',' st') .. badge) or (L('Вокзал/море','Transit') .. badge), 222, 15)
   V.btn(306, 586, 160, 50, t and L('О городе >','Town >') or L('Осмотр >','Inspect >'), function()
     if cid == W.S(V.hero) then V.screen = 'place' else V.screen = 'inspect' end
   end)
@@ -503,7 +497,9 @@ local function drawPlaceScreen()
     UI.dock(); return
   end
   Know.onArrive(cid)
-  V.bold(16, 84, W.title(t) .. '  ·  ' .. (t.class == 1 and L('Деревня','Village') or L('Город','City')) .. (V.debug and (' [pop ' .. t.pop .. ']') or ''), 448, 23)
+  local pubHere = Know.publicSummary and Know.publicSummary(cid) or nil
+  local subHdr = pubHere and (pubHere.popStr .. ' · ' .. pubHere.econTag) or (t.class == 1 and L('Деревня','Village') or L('Город','City'))
+  V.bold(16, 84, W.title(t) .. '  ·  ' .. subHdr, 448, 21)
   V.tabs({L('Куда пойти','Places'), L('О городе','Impression'), L('Люди','People')})
 
   if V.filter == 1 then
@@ -853,20 +849,30 @@ local function drawTrip()
 end
 
 local function drawInspect()
-  local i = V.sel; local t = W.city(i)
-  V.header(W.name(i))
-  V.info(0, W.title(W.country(i)) .. '   ·   #' .. i)
-  V.info(1, W.climate(i) .. '   ·   ' .. W.temp(i))
-  V.info(2, W.W(i) ~= nil and L('Водная поверхность','Water') or (W.terrain(i) .. ' / ' .. W.cover(i)))
-  if t then
-    local cid = W.S(i)
-    if V.debug then
-      V.info(4, '[DEBUG] Pop: ' .. V.num(t.pop) .. ' · Tax: ' .. V.dollars(t.tax or 0))
-      V.info(5, string.format('[DEBUG] Safe %d · Care %d · Clean %d · Jobs %d/%d', t.d.safe, t.d.care, t.d.clean, t.d.work, t.d.jobs))
-    else
-      V.info(4, Know.visited[cid] and L('Вы уже бывали здесь (см. Блокнот).','Visited earlier (see Notebook).')
-        or L('Численность и цены: Нет сведений (приедьте или узнайте из газет).','Figures & prices: No data yet.'))
+  local i = V.sel; local t = W.city(i); local cid = W.S(i)
+  V.header(t and (L('О городе · ','Town Info · ') .. W.title(t)) or W.name(i))
+  V.info(0, W.title(W.country(i)) .. '   ·   ' .. W.climate(i) .. ' (' .. W.temp(i) .. ')')
+  if t and cid and Know.publicSummary then
+    local pub = Know.publicSummary(cid)
+    local y = 112
+    for idx, ln in ipairs(pub.lines or {}) do
+      local ch = idx == 1 and 98 or 76
+      V.card(8, y, 464, ch)
+      V.wrap(ln, y + 8, 444, 18)
+      y = y + ch + 8
     end
+    if V.debug then
+      V.text(16, y + 4, string.format('[DEBUG] Pop %d · Safe %d · Care %d · Jobs %d/%d', t.pop, t.d.safe, t.d.care, t.d.work, t.d.jobs), 448, 15)
+    end
+    if V.sel ~= V.hero then
+      V.btn(8, 560, 228, 60, L('Пеший маршрут >','Foot route >'), V.go('trip'))
+      V.btn(244, 560, 228, 60, L('Билеты / Вокзал >','Tickets / Station >'), function()
+        V.filter = 1; V.err = nil; V.screen = 'transit'
+      end)
+    end
+  else
+    V.info(1, W.W(i) ~= nil and L('Водная поверхность','Water') or (W.terrain(i) .. ' / ' .. W.cover(i)))
+    V.info(2, L('Дикая местность (поселений на этом гексе нет).','Wilderness hex (no settlement here).'))
   end
   V.bottom(V.go('map'))
 end

@@ -17,7 +17,7 @@ local function freshLedger(p)
   return {
     startCash = p.cash, earned = 0, bizProfit = 0, bizDivs = 0,
     foodSpent = 0, rentAccrued = 0, transitSpent = 0,
-    daysWorked = 0, daysLived = 0, stopReason = nil,
+    daysWorked = 0, daysLived = 0, stopReason = nil, seen = false,
   }
 end
 
@@ -239,6 +239,7 @@ end
 local function drawWeekReport()
   local r = Week.lastReport; local p = V.person
   if not r then V.screen = 'deals'; return end
+  r.seen = true
   V.header(L('Итог периода · ', 'Period Summary · ') .. V.stamp(0))
   local bizLine = ((r.bizProfit or 0) >= 0 and '+' or '') .. V.dollars(r.bizProfit or 0)
     .. ((r.bizDivs or 0) > 0 and (L(' (на руки +',' (div +') .. V.dollars(r.bizDivs) .. ')') or '')

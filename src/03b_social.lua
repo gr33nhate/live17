@@ -18,6 +18,11 @@ local CHAT_LINES_RU = {
   '«Вечером в кафе после смены самое то посидеть — и новости узнаешь, и отдохнёшь.»',
   '«Дружба не за чаем познаётся, а когда выручить надо в трудный день.»',
   '«Будешь искать жильё — спрашивай сначала у своих, по объявлениям дороже просят.»',
+  '«Читал свежую газету? Пишут, в соседних городах открывают новые цеха и платят выше.»',
+  '«Без диплома сейчас выше бригадира не прыгнешь — присмотрись, в каких городах есть ВУЗ.»',
+  '«Если копишь капитал — лучше своё дело с цехами открыть, чем всю жизнь на чужого дядю.»',
+  '«Следи за напряжением: если работать на износ без отдыха, здоровье мигом посадишь.»',
+  '«В Ратуше опять спорят из-за налогов. Был бы толковый мэр из наших — навёл бы порядок!»',
   '«Хорошо поговорили! Заходи ещё, не чужие ведь теперь люди.»',
 }
 local CHAT_LINES_EN = {
@@ -26,6 +31,11 @@ local CHAT_LINES_EN = {
   '"Stopping by the cafe after a shift is the best way to hear news and unwind."',
   '"True friendship is tested when someone actually needs a hand in tough times."',
   '"When looking for a room, ask folks you know first—street signs cost more."',
+  '"Read the paper lately? Booming neighbor towns are hiring at higher wages."',
+  '"Without a diploma you hit a ceiling fast — check which nearby cities have a University."',
+  '"Once you save up capital, opening your own workshop beats wage labor."',
+  '"Watch your stress and health — burnout sneaks up if you never rest."',
+  '"City Hall is arguing over taxes again. Someone sensible ought to run for Mayor!"',
   '"Good talking with you! Drop by anytime, friend."',
 }
 
@@ -33,8 +43,11 @@ local Social = {
   selectedNpc = nil,
   lastLine = nil,
   helpedDay = {},
-  pendingReq = nil, -- Reciprocal friendship test! { contactIdx, name, role, cid, kind='money'|'help'|'favor', amt, dueReturnDay }
-  owedReturns = {}, -- { { name, amt, dueDay } }
+  lastReqDay = -40,
+  lastReqTpl = 0,
+  friendReqDay = {},
+  pendingReq = nil,
+  owedReturns = {},
 }
 
 function Social.friendTier(trust)
@@ -107,29 +120,54 @@ end
 -- ============================================================================
 -- FRIENDSHIP TEST / INCOMING REQUESTS ("Проверка на дружбу": деньги, силы, блат!)
 -- ============================================================================
-function Social.tryTriggerFriendRequest(led)
+function Social.tryTriggerFriendRequest(led, forceForTest)
   if Social.pendingReq then return true end
+  local nowEl = V.elapsed or 0
+  if not forceForTest and (nowEl - (Social.lastReqDay or -40)) < 28 then return false end
+
   local curCid = W.S(V.hero)
   local candidates = {}
   for idx, c in ipairs(Know.contacts) do
-    if (c.trust or 0) >= 30 and c.cid == curCid then candidates[#candidates + 1] = { idx = idx, c = c } end
+    local lastForNpc = Social.friendReqDay[c.name] or -99
+    if (c.trust or 0) >= 32 and c.cid == curCid and (forceForTest or (nowEl - lastForNpc) >= 56) then
+      candidates[#candidates + 1] = { idx = idx, c = c }
+    end
   end
   if #candidates == 0 then return false end
-  if V.rollHero(100) > 42 then return false end
+  if not forceForTest and V.rollHero(100) > 22 then return false end
 
-  local pick = candidates[(V.rollHero(#candidates))]
+  local pick = candidates[V.rollHero(#candidates)]
   local c = pick.c
+  local p = V.person
   local isMayor = V.Politics and V.Politics.mayorCid == curCid
-  local r = V.rollHero(3)
-  local kind = (isMayor and r == 3) and 'favor' or (r == 1 and 'money' or 'labor')
-  local amt = kind == 'money' and (14 + (V.rollHero(4) * 5)) or 24
+  local hasJob = V.Jobs and V.Jobs.current ~= nil
+
+  local pool = { 1, 2, 3, 4 }
+  if hasJob then pool[#pool + 1] = 5 end
+  if isMayor or (p and p.hasRec) then pool[#pool + 1] = 6 end
+  local tpl = pool[V.rollHero(#pool)]
+  if tpl == Social.lastReqTpl and #pool > 1 then
+    tpl = pool[1] == tpl and pool[2] or pool[1]
+  end
+
+  Social.lastReqTpl = tpl
+  Social.lastReqDay = nowEl
+  Social.friendReqDay[c.name] = nowEl
+
+  local dayWage = (hasJob and max(6, round(V.Jobs.current.weeklyPay / 5))) or 10
+  local amt = tpl == 1 and (24 + V.rollHero(5) * 6)
+    or tpl == 2 and 30
+    or tpl == 3 and 10
+    or tpl == 4 and 8
+    or tpl == 5 and dayWage
+    or 16
 
   Social.pendingReq = {
     idx = pick.idx, name = c.name, role = c.role, cid = c.cid,
-    kind = kind, amt = amt,
+    tpl = tpl, amt = amt,
   }
   if led then
-    led.stopReason = L('Просьба друга (' .. c.name .. ') — требуется ваш ответ!', 'A friend (' .. c.name .. ') asks for your help!')
+    led.stopReason = L('Обращение знакомого (' .. c.name .. ') — нужно решение!', 'Friend (' .. c.name .. ') asks for help!')
   end
   V.screen = 'friend_req'
   return true
@@ -140,64 +178,161 @@ local function drawFriendRequestScreen()
   if not req or not p then V.screen = 'place'; return end
   local c = Know.contacts[req.idx]
   local curTrust = c and c.trust or 40
+  local tpl = req.tpl or 1
+  local amt = req.amt or 24
+  local halfAmt = max(4, round(amt * 0.4))
 
-  V.header(L('Проверка дружбы · ', 'Friendship Test · ') .. req.name)
-  V.card(8, 68, 464, 152)
-  V.bold(16, 76, req.name .. ' (' .. req.role .. ') · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100', 444, 18)
+  V.header(L('Просьба друга · ', 'Friend Request · ') .. req.name)
+  V.card(8, 66, 464, 144)
+  V.bold(16, 74, req.name .. ' (' .. req.role .. ') · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100', 444, 17)
 
-  local desc, yesLbl, canAfford
-  if req.kind == 'money' then
-    desc = L('«Слушай, беда дома — срочно нужно перехватить $' .. req.amt .. ' на лекарства и ремонт до получки! Через две недели верну всё до копейки. Выручишь по-дружески?»',
-             '"Things got rough at home — I urgently need to borrow $' .. req.amt .. ' for two weeks. Can you help a friend out?"')
-    canAfford = (p.cash >= req.amt)
-    yesLbl = canAfford and L('Выручить деньгами (-$' .. req.amt .. ', вернёт через 2 нед., +14 дружбы)', 'Lend $' .. req.amt .. ' (+14 friendship, repaid in 2 wk)')
-                       or L('Не хватает денег в кошельке (нужно $' .. req.amt .. ')', 'Not enough money (need $' .. req.amt .. ')')
-  elseif req.kind == 'labor' then
-    desc = L('«В эти выходные крыша потекла и дрова разгрузить некому — один не справлюсь! Поможешь полдня руками? Понимаю, что устал, но больше просить некого.»',
-             '"My roof is leaking and I cannot haul the timber alone! Can you spare half a day and 24 energy to help me?"')
-    canAfford = (p.energy >= 24)
-    yesLbl = canAfford and L('Прийти и помочь руками (-24 бодрости, +12 дружбы)', 'Help out (-24 energy, +12 friendship)')
-                       or L('Нет сил помочь (нужно 24 бодрости, сейчас ' .. p.energy .. ')', 'Too exhausted (need 24 energy, have ' .. p.energy .. ')')
+  local desc, yesLbl, midLbl, canYes, canMid, onYes, onMid
+  if tpl == 1 then
+    desc = L('«В семье беда — нужны деньги на врача и лекарства ($' .. amt .. '). Через две недели постараюсь вернуть, хотя сейчас времена тяжёлые. Выручишь?»',
+             '"Family medical emergency — I urgently need $' .. amt .. ' for two weeks. Times are tight, can you lend it?"')
+    canYes = p.cash >= amt
+    canMid = p.cash >= halfAmt
+    yesLbl = L('Взаймы -$' .. amt .. ' (+14 дружбы, есть риск)', 'Lend $' .. amt .. ' (+14 trust, delay risk)')
+    midLbl = L('Помочь подарком -$' .. halfAmt .. ' (+4 дружбы)', 'Give $' .. halfAmt .. ' gift (+4 trust)')
+    onYes = function()
+      p.cash = p.cash - amt
+      local reliable = (curTrust >= 72) or (V.rollHero(100) <= 75)
+      Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = reliable and amt or round(amt * 0.5), fullAmt = amt, dueDay = (V.elapsed or 0) + 14 }
+      if c then c.trust = clamp(c.trust + 14, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Одолжил ' .. req.name .. ' $' .. amt .. ' на лечение.', 'Lent $' .. amt .. ' to ' .. req.name))
+    end
+    onMid = function()
+      p.cash = p.cash - halfAmt
+      if c then c.trust = clamp(c.trust + 4, 0, 100) end
+    end
+  elseif tpl == 2 then
+    desc = L('«Хозяин грозит выселить из комнаты за просрочку, не хватает $' .. amt .. ' на залог в лавке! Поручишься деньгами на пару недель?»',
+             '"Landlord threatens eviction — need a $' .. amt .. ' guarantee deposit for two weeks!"')
+    canYes = p.cash >= amt
+    canMid = p.cash >= 10
+    yesLbl = L('Внести залог -$' .. amt .. ' (+10 напр., +15 дружбы)', 'Post $' .. amt .. ' deposit (+10 stress, +15 trust)')
+    midLbl = L('Помочь мелкой суммой -$10 (-2 дружбы)', 'Chip in -$10 only (-2 trust)')
+    onYes = function()
+      p.cash = p.cash - amt; p.stress = clamp((p.stress or 0) + 10, 0, 100)
+      local back = (V.rollHero(100) <= 80) and amt or round(amt * 0.6)
+      Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = back, fullAmt = amt, dueDay = (V.elapsed or 0) + 14 }
+      if c then c.trust = clamp(c.trust + 15, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Поручился деньгами ($' .. amt .. ') за жильё для ' .. req.name .. '.', 'Backed ' .. req.name .. ' with $' .. amt))
+    end
+    onMid = function()
+      p.cash = p.cash - 10; if c then c.trust = max(0, c.trust - 2) end
+    end
+  elseif tpl == 3 then
+    desc = L('«Лопнула балка в мастерской и залило двор! Нужно весь выходной таскать брёвна и купить скобы ($' .. amt .. '). Спину сорвать легко, но одному край...»',
+             '"Workshop beam cracked! Need heavy hauling all weekend plus $' .. amt .. ' in hardware — exhausting work..."')
+    canYes = p.cash >= amt and p.energy >= 30 and p.health > 25
+    canMid = p.cash >= (amt + 8)
+    yesLbl = L('Работать самому (-$' .. amt .. ', -34 сил, +18 напр.)', 'Haul yourself (-$' .. amt .. ', -34 en, +18 stress)')
+    midLbl = L('Нанять ему рабочих (-$' .. (amt + 8) .. ', беречь силы)', 'Pay movers (-$' .. (amt + 8) .. ', save health)')
+    onYes = function()
+      p.cash = p.cash - amt; p.energy = max(0, p.energy - 34)
+      p.stress = clamp((p.stress or 0) + 18, 0, 100); p.health = max(1, p.health - 4)
+      if c then c.trust = clamp(c.trust + 14, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Проработал весь день на ремонте у ' .. req.name .. ' (-$' .. amt .. ', +18 напр.).', 'Heavy repair for ' .. req.name))
+    end
+    onMid = function()
+      p.cash = p.cash - (amt + 8); if c then c.trust = clamp(c.trust + 8, 0, 100) end
+    end
+  elseif tpl == 4 then
+    desc = L('«Перевозим стариков на новую квартиру — нужна телега/машина за $' .. amt .. ' и полдня таскать узлы по лестницам. Выручишь?»',
+             '"Moving elderly parents across town — need $' .. amt .. ' for transport and heavy lifting on stairs."')
+    canYes = p.cash >= amt and p.energy >= 26
+    canMid = p.energy >= 18
+    yesLbl = L('Оплатить и помочь (-$' .. amt .. ', -28 сил, +14 напр.)', 'Pay & lift (-$' .. amt .. ', -28 en, +14 stress)')
+    midLbl = L('Помочь 1 час (-16 сил, +6 напр., -3 дружбы)', 'Help 1h (-16 en, +6 stress, -3 trust)')
+    onYes = function()
+      p.cash = p.cash - amt; p.energy = max(0, p.energy - 28); p.stress = clamp((p.stress or 0) + 14, 0, 100)
+      if V.EduLaw and V.EduLaw.course then V.EduLaw.course.missed = (V.EduLaw.course.missed or 0) + 1 end
+      if c then c.trust = clamp(c.trust + 12, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Помог с тяжёлым переездом семьи ' .. req.name .. '.', 'Helped ' .. req.name .. ' move house.'))
+    end
+    onMid = function()
+      p.energy = max(0, p.energy - 16); p.stress = clamp((p.stress or 0) + 6, 0, 100)
+      if c then c.trust = max(0, c.trust - 3) end
+    end
+  elseif tpl == 5 then
+    desc = L('«Начальник грозит увольнением, а мне нужно срочно уехать к родным! Прикроешь мою смену за счёт своего выходного/заработка (-$' .. amt .. ')?»',
+             '"Boss will fire me if I miss tomorrow — can you cover for me at the cost of your own shift pay (-$' .. amt .. ')?"')
+    canYes = (p.cash >= amt or (V.Jobs and V.Jobs.current and (V.Jobs.current.shiftsDone or 0) >= 1)) and p.energy >= 24
+    canMid = true
+    yesLbl = L('Подменить смену (-$' .. amt .. ', +15 напр., +15 дружбы)', 'Cover shift (-$' .. amt .. ', +15 stress, +15 trust)')
+    midLbl = L('Попросить отгул у мастера (+8 напр., -4 дружбы)', 'Plead with foreman (+8 stress, -4 trust)')
+    onYes = function()
+      if V.Jobs and V.Jobs.current and (V.Jobs.current.shiftsDone or 0) >= 1 then
+        V.Jobs.current.shiftsDone = V.Jobs.current.shiftsDone - 1
+      else
+        p.cash = max(0, p.cash - amt)
+      end
+      p.energy = max(0, p.energy - 24); p.stress = clamp((p.stress or 0) + 15, 0, 100)
+      if c then c.trust = clamp(c.trust + 15, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Отработал чужую смену ради ' .. req.name .. ' (потеря своей выработки).', 'Covered shift for ' .. req.name))
+    end
+    onMid = function()
+      p.stress = clamp((p.stress or 0) + 8, 0, 100); if c then c.trust = max(0, c.trust - 4) end
+    end
   else
-    desc = L('«Ты теперь большой человек в Ратуше! Можешь замять штраф лавке моего брата и подвинуть очередь? По закону нельзя, но мы же свои люди...»',
-             '"You run City Hall now! Can you waive my brother\'s shop fine quietly? It bends the rules, but we are friends..."')
-    canAfford = true
-    yesLbl = L('Помочь по блату (+12 дружбы, но -8% одобрения в городе!)', 'Pull strings (+12 friendship, -8% town approval!)')
+    local isMayor = V.Politics and V.Politics.mayorCid == req.cid
+    desc = isMayor
+      and L('«Ты теперь глава города! Можешь списать городской штраф лавке моего брата? Горожанам кумовство не понравится, но мы же друзья...»',
+            '"You are Mayor now! Can you quietly cancel a shop fine for my brother? Folks dislike nepotism..."')
+      or L('«У тебя отличная репутация в городе! Поручишься за моего племянника перед начальством? Рискуешь своим добрым именем!»',
+           '"You have a solid reputation! Will you stake your good name to vouch for my nephew?"')
+    canYes = true
+    canMid = p.cash >= 14
+    yesLbl = isMayor and L('Списать по блату (-8% одобрения, +14 дружбы)', 'Waive fine (-8% approval, +14 trust)')
+      or L('Дать рекомендацию (+12 напр., +14 дружбы)', 'Spend recommendation (+12 stress, +14 trust)')
+    midLbl = L('Дать $14 на оплату штрафа честно (+5 дружбы)', 'Give $14 toward the fine honestly (+5 trust)')
+    onYes = function()
+      if isMayor and V.Politics and V.Politics.changeApproval then
+        V.Politics.changeApproval(req.cid, -8)
+      else
+        p.hasRec = false; p.stress = clamp((p.stress or 0) + 12, 0, 100)
+      end
+      if c then c.trust = clamp(c.trust + 14, 0, 100) end
+      V.log(L('Друзья','Friends'), L('Рискнул репутацией ради просьбы ' .. req.name .. '.', 'Risked reputation for ' .. req.name))
+    end
+    onMid = function()
+      p.cash = p.cash - 14; if c then c.trust = clamp(c.trust + 5, 0, 100) end
+    end
   end
-  V.wrap(desc, 108, 444, 21)
+  V.wrap(desc, 104, 444, 19)
 
-  V.btn(8, 240, 464, 68, yesLbl, function()
-    if not canAfford then
-      V.err = L('У вас физически нет ресурса — придётся извиниться и отказать!', 'You lack the cash/energy — you have to refuse!')
+  local function finishReq()
+    Social.pendingReq = nil
+    if V.Week and V.Week.lastReport and not V.Week.lastReport.seen then
+      V.screen = 'week_report'
+    else
+      V.screen = 'place'
+    end
+  end
+
+  V.btn(8, 224, 464, 62, yesLbl, function()
+    if not canYes then
+      V.err = L('Не хватает денег или сил для полной помощи — выберите компромисс или отказ!', 'Not enough cash/stamina — pick compromise or refuse!')
       return
     end
-    App.tx(function()
-      if req.kind == 'money' then
-        p.cash = p.cash - req.amt
-        Social.owedReturns[#Social.owedReturns + 1] = { name = req.name, amt = req.amt, dueDay = (V.elapsed or 0) + 14 }
-        if c then c.trust = clamp(c.trust + 14, 0, 100) end
-        V.log(L('Друзья','Friends'), L('Выручил друга (' .. req.name .. ') суммой $' .. req.amt .. ' до получки.', 'Lent friend ' .. req.name .. ' $' .. req.amt .. '.'))
-      elseif req.kind == 'labor' then
-        p.energy = max(0, p.energy - 24); V.hour = min(23, (V.hour or 8) + 4)
-        if c then c.trust = clamp(c.trust + 12, 0, 100) end
-        V.log(L('Друзья','Friends'), L('Помог другу (' .. req.name .. ') с тяжёлой работой по дому (+дружба).', 'Helped ' .. req.name .. ' with heavy repairs.'))
-      else
-        if c then c.trust = clamp(c.trust + 12, 0, 100) end
-        if V.Politics and V.Politics.changeApproval then V.Politics.changeApproval(req.cid, -8) end
-        V.log(L('Мэрия','Politics'), L('Пошёл навстречу просьбе друга (' .. req.name .. ') в обход правил (-8% одобрения).', 'Granted favor to ' .. req.name .. ' (-8% approval).'))
-      end
-      Social.pendingReq = nil
-      V.screen = 'place'
-    end)
+    App.tx(function() onYes(); finishReq() end)
   end)
 
-  local drop = req.kind == 'favor' and 22 or 18
-  V.btn(8, 322, 464, 68, L('Отказать («Не могу сейчас» · -' .. drop .. ' к дружбе!)', 'Refuse ("I cannot right now" · -' .. drop .. ' friendship!)'), function()
+  V.btn(8, 296, 464, 58, midLbl, function()
+    if not canMid then
+      V.err = L('Даже на частичную помощь сейчас нет средств — придётся отказать.', 'Cannot afford partial help either — must refuse.')
+      return
+    end
+    App.tx(function() onMid(); finishReq() end)
+  end)
+
+  local drop = (tpl == 6) and 20 or 18
+  V.btn(8, 364, 464, 58, L('Отказать прямо (-' .. drop .. ' к дружбе, сберечь своё)', 'Refuse ("Cannot help" · -' .. drop .. ' trust)'), function()
     App.tx(function()
       if c then c.trust = max(0, c.trust - drop) end
-      V.log(L('Друзья','Friends'), L('Пришлось отказать в просьбе (' .. req.name .. ') — отношения заметно охладели (-' .. drop .. ').', 'Refused ' .. req.name .. '\'s request (-' .. drop .. ' trust).'))
-      Social.pendingReq = nil
-      V.screen = 'place'
+      V.log(L('Друзья','Friends'), L('Отказал в трудной просьбе (' .. req.name .. ') — дружба упала (-' .. drop .. ').', 'Refused ' .. req.name .. ' (-' .. drop .. ' trust).'))
+      finishReq()
     end)
   end)
 end
@@ -309,12 +444,15 @@ App.reg('social', {
   openTalk = Social.openTalk,
   tryTriggerFriendRequest = Social.tryTriggerFriendRequest,
   day_step = function(p, led)
-    -- Repay friend loans on due date!
     for i = #Social.owedReturns, 1, -1 do
       local ow = Social.owedReturns[i]
       if (V.elapsed or 0) >= ow.dueDay then
         p.cash = p.cash + ow.amt
-        V.log(L('Друзья','Friends'), L(ow.name .. ' честно вернул долг +$' .. ow.amt .. ' с благодарностью!', ow.name .. ' repaid $' .. ow.amt .. '!'))
+        if ow.fullAmt and ow.amt < ow.fullAmt then
+          V.log(L('Друзья','Friends'), L(ow.name .. ' смог вернуть только $' .. ow.amt .. ' из $' .. ow.fullAmt .. ', извинившись за трудные дела.', ow.name .. ' could only repay $' .. ow.amt .. ' of $' .. ow.fullAmt .. '.'))
+        else
+          V.log(L('Друзья','Friends'), L(ow.name .. ' вернул весь долг +$' .. ow.amt .. ' с благодарностью!', ow.name .. ' repaid $' .. ow.amt .. '!'))
+        end
         table.remove(Social.owedReturns, i)
       end
     end

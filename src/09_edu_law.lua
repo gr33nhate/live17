@@ -13,6 +13,7 @@ local EduLaw = {
   legalCase = nil,  -- { country, cid, charge, dueDay, fine, prisonDays, hasLawyer }
   prisonDays = 0,
   bioSaved = false,
+  lastSelfStudyDay = -1,
 }
 
 -- Deterministic per-country legal code (betting rules, court independence, debt arrest)
@@ -87,28 +88,61 @@ function EduLaw.visitClinic(cid)
 end
 
 -- ============================================================================
--- 2. EDUCATION LADDER ("Учиться можно в любом возрасте" + Employer Tuition Bond)
+-- 2. EDUCATION LADDER ("Учиться можно в любом возрасте" + Nearest Universities + Self-Study)
 -- ============================================================================
-function EduLaw.availableCourse(cid)
+function EduLaw.availableCourse(cid, forTier)
   local p = V.person; local t = W.Cities()[cid]
-  if not p or not t or t.ghost then return nil end
-  local nextTier = (p.edu or 1) + 1
+  if not t or t.ghost then return nil end
+  local nextTier = forTier or ((p and p.edu or 1) + 1)
   if nextTier > 4 then return nil end
   if nextTier == 2 then
-    return { targetEdu = 2, name = L('Вечерняя школа (аттестат)','Evening school (certificate)'), classes = 8, fee = 18 }
+    if (t.services and t.services[1] and t.services[1].open > 0) or (t.class or 1) >= 2 then
+      return { targetEdu = 2, name = L('Вечерняя школа (аттестат)','Evening school (certificate)'), classes = 8, fee = 18 }
+    end
   elseif nextTier == 3 then
-    if t.class >= 2 or (V.year >= 1930) then
-      local mode = t.class >= 2 and L('Ремесленное училище','Trade college') or L('Заочный техникум','Correspondence college')
-      return { targetEdu = 3, name = mode, classes = 12, fee = 42 }
+    if (t.class or 1) >= 2 then
+      return { targetEdu = 3, name = L('Ремесленное училище / Колледж','Trade & technical college'), classes = 12, fee = 42 }
+    elseif (V.year or 1932) >= 1978 and (t.services and t.services[10] and t.services[10].open > 0) then
+      return { targetEdu = 3, name = L('Заочный техникум (по почте)','Correspondence college'), classes = 14, fee = 46 }
     end
   elseif nextTier == 4 then
     if t.services and t.services[2] and t.services[2].open > 0 then
-      return { targetEdu = 4, name = L('Университетский курс','University degree'), classes = 18, fee = 95 }
-    elseif V.year >= 1995 and (t.power or 0) >= 60 then
-      return { targetEdu = 4, name = L('Дистанционный факультет (Интернет)','Online university (>=1995)'), classes = 20, fee = 85 }
+      return { targetEdu = 4, name = L('Государственный Университет (ВУЗ)','State University degree'), classes = 18, fee = 95 }
+    elseif (V.year or 1932) >= 1998 and (t.power or 0) >= 65 and (t.class or 1) >= 2 then
+      return { targetEdu = 4, name = L('Дистанционный ВУЗ (Интернет)','Online university (>=1998)'), classes = 20, fee = 85 }
     end
   end
   return nil
+end
+
+-- Find nearest cities with an open School / College / University so player never searches blindly!
+function EduLaw.findNearestSchools(minTier)
+  local out = {}
+  local hx, hy = W.xy(V.hero)
+  local curCid = W.S(V.hero)
+  for cid, c in ipairs(W.Cities()) do
+    if cid ~= curCid and not c.ghost then
+      local crs = EduLaw.availableCourse(cid, minTier)
+      if crs then
+        local cx, cy = W.xy(c.cells[1])
+        local distHex = math.abs(hx - cx) + math.abs(hy - cy)
+        local stp = W.routeSteps(c.cells[1])
+        local cost = W.routeCost(c.cells[1])
+        local hasUni = (c.services and c.services[2] and c.services[2].open > 0) and true or false
+        local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(c)) or 8
+        local ec = Civic and Civic.econState and Civic.econState(c)
+        out[#out + 1] = {
+          cid = cid, city = c, hex = c.cells[1],
+          distKm = max(5, distHex * 5), steps = stp,
+          sortKey = (cost or (distHex * 12)) - (hasUni and 8 or 0),
+          crs = crs, hasUni = hasUni, wkRent = wkRent,
+          econTag = ec and ec.tag or '',
+        }
+      end
+    end
+  end
+  table.sort(out, function(a, b) return a.sortKey < b.sortKey end)
+  return out
 end
 
 function EduLaw.enroll(crs, sponsorByEmployer)
@@ -369,30 +403,113 @@ local function drawEduLoanScreen()
   V.tabs({L('Образование','Study'), L('Банк и кредиты','Loans'), L('Закон и суд','Law')})
 
   if V.filter == 1 then
-    V.info(0, L('Текущая ступень: ','Current tier: ') .. (p.edu or 1) .. '/4')
+    local eduTitlesRu = {'Грамотность (1/4)','Школа (2/4)','Училище/Колледж (3/4)','Университет (4/4)'}
+    local eduTitlesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
+    V.info(0, L('Образование: ','Education: ') .. (V.ru and eduTitlesRu or eduTitlesEn)[p.edu or 1] .. '  ·  ' .. L('Интеллект: ','Intellect: ') .. (p.stats and p.stats[4] or 5))
     if EduLaw.course then
       local c = EduLaw.course
-      V.card(8, 210, 464, 110)
-      V.bold(16, 220, c.name, 444, 19)
-      V.text(16, 252, L('Занятий пройдено: ','Classes: ') .. c.classesDone .. '/' .. c.classesNeed .. L(' · Пропусков: ',' · Missed: ') .. c.missed, 444, 18)
-      V.btn(8, 336, 464, 58, L('Уйти в академический отпуск','Take academic leave'), function() App.tx(function() EduLaw.course = nil end) end)
+      local cTown = W.Cities()[c.cid]
+      local sameTown = (cid == c.cid)
+      V.card(8, 206, 464, 108)
+      V.bold(16, 214, c.name .. ' (' .. (cTown and W.title(cTown) or '?') .. ')', 444, 18)
+      V.text(16, 242, L('Уроков пройдено: ','Classes done: ') .. c.classesDone .. '/' .. c.classesNeed .. L(' · Пропусков: ',' · Missed: ') .. c.missed, 444, 17)
+      V.text(16, 268, sameTown and L('Вечерние пары Вт–Чт (или занимайтесь сами ниже)','Evening classes Tue-Thu (or self-study below)')
+        or L('ВНИМАНИЕ: вы не в городе учёбы — пары пропускаются!','WARNING: away from campus town — missing classes!'), 444, 15)
+
+      if sameTown then
+        local studiedToday = (EduLaw.lastSelfStudyDay == (V.elapsed or 0))
+        V.btn(8, 326, 464, 56, studiedToday and L('Сегодня доп. занятие уже пройдено','Extra study already done today')
+          or L('Заниматься дополнительно (2 ч, -16 сил, +1 урок)','Extra evening study (2h, -16 en, +1 class)'), function()
+          if studiedToday then V.err = L('Доп. занятие доступно раз в день','Once per day'); return end
+          if p.energy < 24 then V.err = L('Нужно хотя бы 24 бодрости для учёбы','Need at least 24 energy'); return end
+          App.tx(function()
+            EduLaw.lastSelfStudyDay = V.elapsed or 0
+            p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 2)
+            c.classesDone = c.classesDone + 1
+            if c.classesDone >= c.classesNeed then
+              p.edu = max(p.edu or 1, c.targetEdu)
+              if p.stats then
+                p.stats[4] = min(10, (p.stats[4] or 5) + 1)
+                if c.targetEdu >= 4 then p.stats[6] = min(10, (p.stats[6] or 5) + 1) end
+              end
+              V.log(L('Диплом','Diploma'), L('Окончен курс «' .. c.name .. '»! Интеллект вырос до ' .. p.stats[4] .. '.', 'Completed ' .. c.name))
+              EduLaw.course = nil
+              V.err = L('Поздравляем! Диплом получен, Интеллект +1!','Graduated! Intelligence +1!')
+            end
+          end)
+        end)
+      elseif cid and EduLaw.availableCourse(cid, c.targetEdu) then
+        V.btn(8, 326, 464, 56, L('Перевести документы в этот город ($12)','Transfer enrollment to this town ($12)'), function()
+          if p.cash < 12 then V.err = L('Нужно $12 за перевод','Need $12 transfer fee'); return end
+          App.tx(function() p.cash = p.cash - 12; c.cid = cid end)
+        end)
+      elseif cTown then
+        V.btn(8, 326, 464, 56, L('Маршрут обратно в г. ','Route back to ') .. W.title(cTown) .. ' >', function()
+          V.sel = cTown.cells[1]; V.screen = 'trip'
+        end)
+      end
+      V.btn(8, 392, 464, 54, L('Уйти в академический отпуск','Drop / pause course'), function() App.tx(function() EduLaw.course = nil end) end)
+    elseif (p.edu or 1) >= 4 then
+      V.card(8, 210, 464, 92)
+      V.bold(16, 220, L('Высшее образование (4/4) получено!','University degree (4/4) completed!'), 444, 19)
+      V.text(16, 250, L('Вам открыты все высшие должности врачей, юристов, учёных и банкиров.','All top intellectual & executive careers are unlocked.'), 444, 16)
+      if cid and t and (t.services and t.services[2] and t.services[2].open > 0) then
+        V.btn(8, 316, 464, 58, L('Научный практикум при ВУЗе ($35 · +5 к науке/праву)','Postgrad seminar ($35 · +5 science/law skill)'), function()
+          if p.cash < 35 or p.energy < 20 then V.err = L('Нужно $35 и 20 бодрости','Need $35 and 20 energy'); return end
+          App.tx(function()
+            p.cash = p.cash - 35; p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 3)
+            Hero.gainCraft(p, 13, 5); Hero.gainCraft(p, 14, 3)
+          end)
+        end)
+      end
     elseif cid then
-      local crs = EduLaw.availableCourse(cid)
+      local nextTier = (p.edu or 1) + 1
+      local crs = EduLaw.availableCourse(cid, nextTier)
       if crs then
-        V.card(8, 210, 464, 86)
-        V.bold(16, 220, crs.name .. ' · $' .. crs.fee, 444, 19)
-        V.text(16, 252, L('Вечерние занятия (Вт–Чт) · нужно уроков: ','Evening classes (Tue-Thu) · classes: ') .. crs.classes, 444, 17)
-        V.btn(8, 310, 464, 58, L('Оплатить курс и записаться ($','Pay & enroll ($') .. crs.fee .. ')', function()
+        V.card(8, 206, 464, 84)
+        V.bold(16, 214, crs.name .. ' · $' .. crs.fee, 444, 18)
+        V.text(16, 244, L('Вечерние пары (Вт–Чт) · уроков: ','Evening classes (Tue-Thu) · lessons: ') .. crs.classes .. L(' · даёт +1 Интеллекта',' · grants +1 Intellect'), 444, 15)
+        V.btn(8, 298, 464, 54, L('Оплатить курс и записаться ($','Pay & enroll ($') .. crs.fee .. ')', function()
           local ok, m = EduLaw.enroll(crs, false); V.err = not ok and m or nil
         end)
+        local yNext = 360
         if V.Jobs and V.Jobs.current then
-          V.btn(8, 376, 464, 58, L('Договор с заводом (бесплатно за 8 нед. стажа)','Employer tuition bond (8 wk service)'), function()
+          V.btn(8, 360, 464, 54, L('Целевой договор от работы ($0 за 8 нед. стажа)','Employer tuition bond ($0 for 8 wk service)'), function()
             local ok, m = EduLaw.enroll(crs, true); V.err = not ok and m or nil
           end)
+          yNext = 424
+        end
+        -- If town lacks a University (4/4), proactively show the nearest University city!
+        if nextTier < 4 and not (t.services and t.services[2] and t.services[2].open > 0) then
+          local unis = EduLaw.findNearestSchools(4)
+          if unis[1] then
+            local u = unis[1]
+            V.card(8, yNext + 6, 464, 72)
+            V.bold(16, yNext + 14, L('Где есть ВУЗ (4/4): г. ','Nearest University: ') .. W.title(u.city) .. ' (~' .. u.distKm .. L(' км)',' km)'), 320, 16)
+            V.text(16, yNext + 40, u.econTag .. L(' · жильё ~$',' · rent ~$') .. u.wkRent .. L('/нед','/wk'), 320, 15)
+            V.btn(336, yNext + 16, 126, 50, L('На карте >','Route >'), function() V.sel = u.hex; V.screen = 'trip' end)
+          end
         end
       else
-        V.wrap(L('Для следующей ступени здесь нет открытого училища или университета — проверьте крупные города.',
-                 'No open college or university here for your next tier — check larger cities.'), 220, 444, 24)
+        local needWord = nextTier == 4 and L('Университета (ВУЗа)','University')
+          or nextTier == 3 and L('училища / колледжа','trade college') or L('вечерней школы','evening school')
+        V.bold(16, 206, L('Здесь нет ','No local ') .. needWord .. L('. Ближайшие города для учёбы:',' — nearest cities to study:'), 448, 17)
+        local near = EduLaw.findNearestSchools(nextTier)
+        if #near == 0 then
+          V.wrap(L('Подходящих открытых учебных заведений на континенте сейчас не найдено.','No open institutions of this tier found.'), 244, 444, 20)
+        else
+          for i = 1, min(3, #near) do
+            local s = near[i]; local y = 236 + (i - 1) * 96
+            local uniBadge = s.hasUni and L(' [Школа+Колледж+ВУЗ]',' [Full University]') or L(' [Училище]',' [College]')
+            V.card(8, y, 464, 88)
+            V.bold(16, y + 8, W.title(s.city) .. uniBadge, 320, 17)
+            V.text(16, y + 34, '~' .. s.distKm .. L(' км · ',' km · ') .. W.title(W.Countries()[s.city.country]) .. ' · ' .. s.econTag, 320, 15)
+            V.text(16, y + 56, L('Курс $','Tuition $') .. s.crs.fee .. L(' · аренда ~$',' · rent ~$') .. s.wkRent .. L('/нед','/wk'), 320, 15)
+            V.btn(336, y + 18, 126, 52, L('Ехать >','Travel >'), function()
+              V.sel = s.hex; V.screen = 'trip'
+            end)
+          end
+        end
       end
     end
   elseif V.filter == 2 then

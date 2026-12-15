@@ -99,7 +99,7 @@ end
 
 function Biz.workerWeeklyWage(f)
   local t = W.Cities()[f.cid]
-  return clamp(round((Civic.meanWeeklyWage(t) or 28) * 0.18), 14, 38)
+  return clamp(round((Civic.meanWeeklyWage(t) or 34) * 0.58), 14, 38)
 end
 
 -- Check if city `cid` produces raw/intermediate inputs for branch `bid`
@@ -814,7 +814,9 @@ local function drawBizEventScreen()
   for i, opt in ipairs(ev.opts) do
     V.btn(8, max(230, y + 22) + (i - 1) * 80, 464, 70, opt[1], function()
       opt[2]()
-      if V.Week and V.Week.remainingDays > 0 then V.Week.advanceTurn() else V.screen = 'business' end
+      if V.Week and V.Week.lastReport and not V.Week.lastReport.seen then V.screen = 'week_report'
+      elseif V.Week and V.Week.remainingDays > 0 then V.Week.advanceTurn()
+      else V.screen = 'business' end
     end)
   end
 end

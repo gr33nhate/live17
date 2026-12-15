@@ -300,23 +300,25 @@ function Transit.buyNewspaper()
     p.cash = p.cash - 1
     local delay = t.class >= 3 and 0 or t.class == 2 and 1 or 3
     local obsDay = max(0, (V.elapsed or 0) - delay)
-    local cities = W.Cities()
-    local pick = ((cid + (V.elapsed or 0)) % #cities) + 1
-    local tc = cities[pick]
+    local leads = (V.Jobs and V.Jobs.findRegionalLeads) and V.Jobs.findRegionalLeads(cid, nil) or {}
+    local unis = (V.EduLaw and V.EduLaw.findNearestSchools) and V.EduLaw.findNearestSchools(4) or {}
     local headline
-    if tc.ghost then
-      headline = W.title(tc) .. L(': жители покинули поселение', ': settlement stands deserted')
-      Know.record(pick, 'status', L('заброшен','abandoned'), L('газета','newspaper'), true, obsDay)
-    elseif tc.now > 0 then
-      local w = Civic.meanWeeklyWage(tc) or 25
-      headline = W.title(tc) .. L(': набор на ',' : hiring at ') .. W.product(tc, 1) .. ' (~$' .. w .. L('/нед)','/wk)')
-      Know.record(pick, 'jobs', W.product(tc, 1) .. ' ~$' .. w .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
+    if #leads > 0 then
+      local ld = leads[((V.elapsed or 0) % min(3, #leads)) + 1]
+      headline = W.title(ld.city) .. ' [' .. ld.econTag .. ']: ' .. ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед (~','/wk (~') .. ld.distKm .. L(' км)',' km)')
+      Know.record(ld.cid, 'jobs', ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
+      if unis[1] then
+        Know.record(unis[1].cid, 'edu', L('Открыт Университет ($','University open ($') .. unis[1].crs.fee .. ')', L('газета','newspaper'), true, obsDay)
+      end
     else
-      local r = Civic.monthlyRoomRent(tc) or 20
-      headline = W.title(tc) .. L(': комнаты по $', ': rooms around $') .. r .. L('/мес','/mo')
-      Know.record(pick, 'rent', '$' .. r .. L('/мес','/mo'), L('газета','newspaper'), true, obsDay)
+      local cities = W.Cities()
+      local pick = ((cid + (V.elapsed or 0)) % #cities) + 1
+      local tc = cities[pick]
+      local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(tc)) or 8
+      headline = W.title(tc) .. L(': комнаты от $', ': rooms from $') .. wkRent .. L('/нед','/wk')
+      Know.record(pick, 'rent', '$' .. wkRent .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
     end
-    local entry = V.stamp(0) .. L(' [сводка -',' [obs -') .. delay .. L('д] ','d] ') .. headline
+    local entry = V.stamp(0) .. L(' [газета] ',' [press] ') .. headline
     if Store then Store.pushPagedEntry(V.press, 'pressPages', 'pr', entry) else V.press[#V.press + 1] = entry end
     return true, entry
   end)
