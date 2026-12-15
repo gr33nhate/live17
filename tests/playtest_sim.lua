@@ -228,4 +228,35 @@ assert(p.alive, "Hero should survive 52 balanced weeks of work, rent, food, and 
 
 print(string.format("[Playtest 4] 52-week loop: friendReqs=%d (0 repeats), jobEvents=%d (0 repeats), hero cash=$%d, health=%d OK",
   friendReqCount, jobEventCount, p.cash, p.health))
+
+-- ============================================================================
+-- SCENARIO 5: Exhaustion, Homelessness, Overtime, Illness & Burnout Advisor Verification
+-- ============================================================================
+p.housing = "none"; p.tent = false; Items.lease = nil
+p.energy = 32; p.illness = 0; p.satiety = 80; p.stress = 15
+Week.advanceTurn(7)
+assert(Week.lastReport and Week.lastReport.stopCode == "exhausted", "Homeless worker must pause with 'exhausted' stopCode!")
+local diagOpen = Week.diagnose(p, Week.lastReport)
+assert(diagOpen.title:find("НЕТ ЖИЛЬЯ"), "Diagnosis must pinpoint missing housing when sleeping outdoors!")
+V.screen = "week_report"; checkHitboxes("week_report_homeless_exhaustion")
+
+-- Rent a room -> run a full week -> verify zero exhaustion!
+assert(Items.startLease(W.S(V.hero), "room"))
+p.energy = 90; Week.tempo = "normal"; Week.remainingDays = 0
+Week.advanceTurn(7)
+if Jobs.pendingEvent then Jobs.pendingEvent.opts[3][2](); Week.advanceTurn() end
+if Social.pendingReq then Social.pendingReq = nil end
+assert(p.energy >= 55, "Housed worker on normal tempo must finish the week well-rested!")
+
+-- Test Illness, Hunger & Burnout diagnoses + Hero & Week Plan screens
+p.illness = 2
+assert(Week.diagnose(p, nil).title:find("ЛЕЧЕНИЕ"), "Illness diagnosis must advise doctor/medicine!")
+p.illness = 0; p.energy = 80; p.satiety = 20
+assert(Week.diagnose(p, nil).title:find("НЕДОЕДАНИЕ"), "Low satiety diagnosis must advise eating!")
+p.satiety = 80; p.stress = 68
+assert(Week.diagnose(p, nil).title:find("ВЫГОРАНИЕ"), "High stress diagnosis must advise park/bar!")
+p.stress = 15
+V.screen = "week_plan"; checkHitboxes("week_plan_with_forecast")
+V.filter = 1; V.screen = "hero"; checkHitboxes("hero_with_advisor")
+print("[Playtest 5] Exhaustion root-cause diagnosis (housing/tempo/illness/hunger/burnout) & hitboxes OK")
 print("=== ALL DEEP PLAYTEST SCENARIOS PASSED ===")

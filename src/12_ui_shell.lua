@@ -557,7 +557,7 @@ local function drawHeroScreen()
   local eduNamesRu = {'Грамотность (1/4)','Школа (2/4)','Колледж (3/4)','Университет (4/4)'}
   local eduNamesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
   V.bold(16, 84, p.name .. ' · ' .. Hero.age(p) .. L(' л. · ',' y · ') .. (V.ru and eduNamesRu or eduNamesEn)[p.edu or 1], 448, 21)
-  V.tabs({L('Паспорт','Summary'), L('Работа и Дело','Work & Biz'), L('Сумка','Bag'), L('Досье','Story')})
+  V.tabs({L('Паспорт','Summary'), L('Дело/Проф.','Career/Biz'), L('Сумка','Bag'), L('Досье','Story')})
 
   if V.filter == 1 then
     -- 1. EXPLICIT CURRENT JOB, POSITION & RENT CARD!
@@ -604,14 +604,38 @@ local function drawHeroScreen()
     V.bar(474, L('Покой (','Peace (') .. calmWord .. ')', calm, 100)
 
     if (p.rations or 0) > 0 and p.satiety < 95 then
-      V.btn(8, 536, 228, 56, L('Съесть паёк (ост. ','Eat ration (') .. p.rations .. ')', function()
+      V.btn(8, 526, 228, 50, L('Съесть паёк (ост. ','Eat ration (') .. p.rations .. ')', function()
         App.tx(function() p.rations = p.rations - 1; p.satiety = clamp(p.satiety + 40, 0, 100) end)
       end)
-      if App.screens.clinic then V.btn(244, 536, 228, 56, L('Где лечиться?','Find Doctor'), V.go('clinic')) end
+      if App.screens.clinic then V.btn(244, 526, 228, 50, L('Где лечиться?','Find Doctor'), V.go('clinic')) end
     elseif App.screens.clinic then
-      V.btn(8, 536, 464, 56, L('Где лечиться? (поиск врача и больниц)', 'Where to get treated? (find clinic)'), V.go('clinic'))
+      V.btn(8, 526, 464, 50, L('Где лечиться? (поиск врача и больниц)', 'Where to get treated? (find clinic)'), V.go('clinic'))
     end
-    V.text(16, 608, L('Кошелёк: ','Cash: ') .. V.dollars(p.cash) .. L('   ·   Известность: ','   ·   Town fame: ') .. ((V.Politics and V.Politics.getFame(W.S(V.hero))) or 0) .. '/100', 448, 17)
+
+    -- Clear, actionable hint explaining WHAT restores each bar right now!
+    local tip
+    if (p.illness or 0) > 0 then
+      tip = L('Совет: вы больны! Сон и еда болезнь не снимут — идите в больницу или примите лекарство в «Сумке».',
+              'Tip: You are ill! Visit a hospital doctor or take medicine from your Bag.')
+    elseif p.energy < 45 then
+      tip = (p.housing == 'none' and not p.tent)
+        and L('Совет: мало сил! На улице сон даёт лишь +24 бодрости. Снимите комнату/общежитие («Место -> Жильё»)!',
+              'Tip: Exhausted! Sleeping outdoors gives only +24 energy. Rent a dorm or room in Place -> Housing!')
+        or L('Совет: мало бодрости! Еда и бар силы не вернут — нужен СОН под крышей или «Обычный» темп работы.',
+             'Tip: Low energy! Food/bars do not restore stamina — sleep under a roof or lower work tempo.')
+    elseif p.satiety < 40 then
+      tip = L('Совет: голод режет сон и здоровье! Поешьте в кафе ($2) или поднимите бюджет еды в «Плане недели».',
+              'Tip: Hunger hurts sleep and health! Eat at a cafe ($2) or raise your daily food budget.')
+    elseif (p.stress or 0) >= 55 then
+      tip = L('Совет: высокое напряжение замедляет рост навыков! Сходите в парк (0$) или бар ($4) в «Пойти гулять».',
+              'Tip: High stress slows skill growth! Unwind at the town park ($0) or bar ($4).')
+    else
+      tip = L('Памятка: Бодрость = сон в жилье · Сытость = еда/кафе · Покой = парк/бар · Болезнь = врач.',
+              'Guide: Energy = sleep in housing · Food = meals/cafe · Peace = park/bar · Illness = clinic.')
+    end
+    V.card(8, 584, 464, 74)
+    V.wrap(tip, 591, 418, 18)
+    V.text(16, 666, L('Кошелёк: ','Cash: ') .. V.dollars(p.cash) .. L('   ·   Известность в городе: ','   ·   Town fame: ') .. ((V.Politics and V.Politics.getFame(W.S(V.hero))) or 0) .. '/100', 448, 16)
 
   elseif V.filter == 2 then
     -- 1. Own Business / Underground Enterprise box right at top of "Работа и Дело"!

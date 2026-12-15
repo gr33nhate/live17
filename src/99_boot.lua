@@ -80,13 +80,21 @@ function V.busy(gg)
   local STAGES_RU = {'Подготовка','Ландшафт','Границы','Поселения','Дороги','Производство','Бюджеты','Население','Маршруты','Карта'}
   local STAGES_EN = {'Preparing','Terrain','Borders','Settlements','Roads','Industry','Budgets','Population','Routes','Map'}
   if not j.building and App.mods.ui_shell then
-    -- Keep top bar & bottom dock intact during multi-week/month simulation!
+    -- Keep top bar & bottom dock intact during multi-week/month simulation + show LIVE vitals!
     pcall(drawDispatch)
-    V.cut(36, 250, 408, 190); V.box(36, 250, 408, 190); V.box(38, 252, 404, 186)
-    V.bold(48, 278, L('Идёт время...', 'Advancing calendar...'), 384, 24, true)
-    V.text(48, 322, V.stamp(0), 384, 21, true)
-    V.box(80, 372, 320, 44)
-    V.text(84, 382, L('Остановить (касание внизу)', 'Tap bottom to pause'), 312, 18, true)
+    V.cut(24, 236, 432, 214); V.box(24, 236, 432, 214); V.box(26, 238, 428, 210)
+    local sub = V.busySub and (' · ' .. V.busySub) or ''
+    V.bold(36, 256, L('Идёт время', 'Advancing time') .. sub, 408, 22, true)
+    V.text(36, 292, V.stamp(0), 408, 19, true)
+    local p = V.person
+    if p then
+      local vit = string.format('$%d · %s %d · %s %d · %s %d · %s %d',
+        p.cash or 0, L('Зд','HP'), p.health or 0, L('Бодр','En'), p.energy or 0,
+        L('Сыт','Fd'), p.satiety or 0, L('Напр','Str'), p.stress or 0)
+      V.bold(34, 330, vit, 412, 16, true)
+    end
+    V.box(76, 382, 328, 46)
+    V.text(80, 393, L('Остановить (касание внизу)', 'Tap bottom to pause'), 320, 17, true)
     return
   end
   V.header('Life17   /   ' .. V.seed)
