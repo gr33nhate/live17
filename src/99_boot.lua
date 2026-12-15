@@ -79,6 +79,16 @@ function V.busy(gg)
   end
   local STAGES_RU = {'Подготовка','Ландшафт','Границы','Поселения','Дороги','Производство','Бюджеты','Население','Маршруты','Карта'}
   local STAGES_EN = {'Preparing','Terrain','Borders','Settlements','Roads','Industry','Budgets','Population','Routes','Map'}
+  if not j.building and App.mods.ui_shell then
+    -- Keep top bar & bottom dock intact during multi-week/month simulation!
+    pcall(drawDispatch)
+    V.cut(36, 250, 408, 190); V.box(36, 250, 408, 190); V.box(38, 252, 404, 186)
+    V.bold(48, 278, L('Идёт время...', 'Advancing calendar...'), 384, 24, true)
+    V.text(48, 322, V.stamp(0), 384, 21, true)
+    V.box(80, 372, 320, 44)
+    V.text(84, 382, L('Остановить (касание внизу)', 'Tap bottom to pause'), 312, 18, true)
+    return
+  end
   V.header('Life17   /   ' .. V.seed)
   V.text(10, 200, j.building and L('Создание мира', 'Building world') or L('Расчёт хода', 'Calculating'), 460, 30, true)
   V.text(12, 285, (V.ru and STAGES_RU or STAGES_EN)[j.phase] or '...', 456, 23, true)
@@ -111,12 +121,16 @@ local function drawDispatch()
     V.info(2, L('Модуль экрана не загружен: ', 'Screen not loaded: ') .. tostring(V.screen))
     V.bottom(V.go('start'))
   end
-  if V.err then V.text(8, 684, V.err, 464, 16) end
+  if V.err then
+    V.cut(8, 654, 464, 44); V.box(8, 654, 464, 44)
+    V.bold(16, 665, V.err, 448, 17, true)
+  end
 end
 
 local dx, dy
 local function handleInput(e)
   if e.type == 'key' and e.key == 'back' and e.phase == 'up' then
+    V.err = nil
     if V.screen == 'map' or V.screen == 'start' then return false end
     V.screen = V.World and V.World.Cities() and #V.World.Cities() > 0 and 'map' or 'start'
     return true
@@ -125,6 +139,8 @@ local function handleInput(e)
   local x, y = e.x or 0, e.y or 0
   if e.phase == 'down' then dx, dy = x, y; return true end
   if e.phase ~= 'up' then return true end
+  -- Auto-clear any previous toast/error on the next tap so messages never stick across menus!
+  V.err = nil
   local u, v = x - (dx or e.down_x or x), y - (dy or e.down_y or y)
   dx, dy = nil, nil
   -- Map swipe

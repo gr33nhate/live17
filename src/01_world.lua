@@ -1354,15 +1354,12 @@ function World.prepare()
     local old = V.g
     local ok = pcall(function()
       if not layer then layer = ctx.layers:create(480, 576) end
-      layer:draw(function(lg) lg:clear(0) end)
-      local batch = big and 24 or 4
-      for first = 1, cacheN, batch do
-        V.pause(big and 18 or 8)
-        layer:draw(function(lg)
-          V.g = lg
-          for k = first, min(first + batch - 1, cacheN) do drawTile(cache[k], big) end
-        end)
-      end
+      -- Single-pass draw into cached 1-bit layer: ZERO V.pause yields -> instant map pan & zero "Расчёт хода" flicker!
+      layer:draw(function(lg)
+        lg:clear(0)
+        V.g = lg
+        for k = 1, cacheN do drawTile(cache[k], big) end
+      end)
     end)
     V.g = old
     if ok then V.layerKey = keyNow else layer = false end

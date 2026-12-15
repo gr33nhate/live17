@@ -146,27 +146,34 @@ function Week.resolveShiftChoice(choiceFn)
   end)
 end
 
--- Context Turn Entry: runs remaining paused days or 7-day week (if employed) or 1 day ("До утра")
-function Week.advanceTurn()
+-- Context Turn Entry: runs `forcedDays` (e.g. 30 for Month!) or remaining paused days or 7-day week / 1 day
+function Week.advanceTurn(forcedDays)
   local p = V.person
   if not p or not p.alive then return end
   if V.Jobs and V.Jobs.pendingEvent then V.screen = 'shift_event'; return end
 
   App.tx(function()
-    local hasJob = V.Jobs and V.Jobs.current ~= nil
-    local targetDays = Week.remainingDays > 0 and Week.remainingDays or (hasJob and 7 or 1)
+    local hasJob = (V.Jobs and V.Jobs.current ~= nil) or (V.Politics and V.Politics.mayorCid > 0) or (V.Biz and #V.Biz.firms > 0)
+    local targetDays = forcedDays or (Week.remainingDays > 0 and Week.remainingDays) or (hasJob and 7 or 1)
     local led = Week.acc or freshLedger(p)
     Week.acc = led
     V.weekTempo = Week.tempo
 
     for d = 1, targetDays do
-      V.pause(12)
+      if d % 10 == 0 then V.pause(6) end
+      -- During 30-day fast-forward, auto-resolve routine Wednesday 1h overtime so month doesn't nag every week!
       local res = Week.stepOneDay(led)
       if res == 'event' then
-        Week.remainingDays = targetDays - d
-        V.screen = 'shift_event'
-        return
-      elseif res == 'paused' or res == 'dead' then
+        if targetDays >= 20 and V.Jobs and V.Jobs.pendingEvent then
+          V.Jobs.pendingEvent.opts[3][2]() -- Leave on time so evening study isn't missed!
+          res = Week.finishDayEvening(led)
+        else
+          Week.remainingDays = targetDays - d
+          V.screen = 'shift_event'
+          return
+        end
+      end
+      if res == 'paused' or res == 'dead' then
         Week.remainingDays = max(0, targetDays - d)
         Week.lastReport = led; Week.acc = nil
         V.screen = 'week_report'
@@ -214,7 +221,10 @@ local function drawWeekPlan()
   if Week.remainingDays > 0 then
     V.info(6, L('Незавершённая неделя: осталось дней — ', 'Paused week: remaining days — ') .. Week.remainingDays)
   end
-  V.btn(8, 558, 464, 72, (V.Jobs and V.Jobs.current) and L('Прожить неделю (7 дн.)  >','Run Week (7d)  >') or L('Закончить день (До утра)  >','End Day (Until dawn)  >'), function()
+  V.btn(8, 492, 464, 62, L('Промотать месяц (30 дней по плану)  >>','Fast-forward 1 Month (30 days)  >>'), function()
+    Week.advanceTurn(30)
+  end)
+  V.btn(8, 562, 464, 68, (V.Jobs and V.Jobs.current) and L('Прожить неделю (7 дн.)  >','Run Week (7d)  >') or L('Закончить день (До утра)  >','End Day (Until dawn)  >'), function()
     Week.advanceTurn()
   end)
   V.bottom(V.go('deals'))

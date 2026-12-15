@@ -37,6 +37,9 @@ function UI.topBar(onMap)
   if onMap then
     V.card(288, 39, 76, 35, V.go('layers'))
     V.text(290, 45, L('Слои','Layers'), 72, 18, true)
+  elseif V.Week then
+    V.card(282, 39, 82, 35, function() V.Week.advanceTurn(30) end)
+    V.text(284, 45, L('Месяц','Month'), 78, 17, true)
   end
   local hasJob = p and (p.job ~= nil or (V.Politics and V.Politics.mayorCid > 0))
   local actLbl = (onMap and V.sel ~= V.hero and W.routeSteps(V.sel)) and L('В путь','Go')
@@ -558,7 +561,7 @@ local function drawHeroScreen()
   local eduNamesRu = {'Грамотность (1/4)','Школа (2/4)','Колледж (3/4)','Университет (4/4)'}
   local eduNamesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
   V.bold(16, 84, p.name .. ' · ' .. Hero.age(p) .. L(' л. · ',' y · ') .. (V.ru and eduNamesRu or eduNamesEn)[p.edu or 1], 448, 21)
-  V.tabs({L('Паспорт','Summary'), L('Навыки','Skills'), L('Сумка','Bag'), L('Досье','Story')})
+  V.tabs({L('Паспорт','Summary'), L('Работа и Дело','Work & Biz'), L('Сумка','Bag'), L('Досье','Story')})
 
   if V.filter == 1 then
     -- 1. EXPLICIT CURRENT JOB, POSITION & RENT CARD!
@@ -615,36 +618,51 @@ local function drawHeroScreen()
     V.text(16, 608, L('Кошелёк: ','Cash: ') .. V.dollars(p.cash) .. L('   ·   Известность: ','   ·   Town fame: ') .. ((V.Politics and V.Politics.getFame(W.S(V.hero))) or 0) .. '/100', 448, 17)
 
   elseif V.filter == 2 then
-    V.bold(16, 204, L('Профессии и навыки (+% к окладу):', 'Professions & Skills (+% wage):'), 448, 19)
+    -- 1. Own Business / Underground Enterprise box right at top of "Работа и Дело"!
+    if V.Biz and #V.Biz.firms > 0 then
+      local f = V.Biz.firms[1]
+      local tag = f.illegal and L('[Подпольное]','[Shadow]') or L('[Легальное]','[Legal]')
+      V.card(8, 200, 464, 72)
+      V.bold(16, 208, f.name .. ' Ур.' .. (f.level or 1) .. ' ' .. tag, 314, 17)
+      V.text(16, 236, L('Касса: ','Cash: ') .. V.dollars(f.cash) .. L(' · Прибыль: ',' · Profit: ') .. V.dollars(f.lastProfit), 314, 16)
+      V.btn(330, 210, 132, 52, L('Управлять >','Manage >'), function() V.filter = 1; V.screen = 'business' end)
+    else
+      V.btn(8, 200, 464, 54, L('Открыть своё дело (магазин, мастерская, контора) >','Open own enterprise (legal or shadow) >'), function()
+        V.filter = 2; V.screen = 'business'
+      end)
+    end
+
+    -- 2. Practiced Professions & Wage Bonuses
+    local yProf = (V.Biz and #V.Biz.firms > 0) and 280 or 262
+    V.bold(16, yProf, L('Опыт в профессиях (+% к окладу):', 'Career Experience (+% wage):'), 448, 18)
     local shown = 0
     for cid = 1, Hero.craftCount() do
       local lvl = Hero.craftLevel(p, cid)
-      if lvl > 0 and shown < 3 then
+      if lvl > 0 and shown < 2 then
         shown = shown + 1
-        local y = 234 + (shown - 1) * 62
+        local y = yProf + 26 + (shown - 1) * 56
         local bPct = Hero.craftWageBonusPct(p, cid)
-        V.card(8, y, 464, 56)
-        V.bold(16, y + 6, Hero.craftName(cid) .. ' · ' .. Hero.craftRankTitle(lvl) .. ' (' .. lvl .. '/100)', 444, 18)
-        V.text(16, y + 31, L('Надбавка к зарплате: +','Salary bonus: +') .. bPct .. '%', 444, 16)
+        V.card(8, y, 464, 50)
+        V.bold(16, y + 5, Hero.craftName(cid) .. ' · ' .. Hero.craftRankTitle(lvl) .. ' (' .. lvl .. '/100)', 310, 17)
+        V.text(328, y + 14, '+' .. bPct .. '% $', 130, 17, true)
       end
     end
     if shown == 0 then
-      V.card(8, 236, 464, 68)
-      V.wrap(L('Навыки качаются на сменах (ремёсла, медицина, финансы, ратуша) и в беседах с мастерами города.',
-               'Skills level up during work shifts (crafts, medicine, finance, town hall) and artisan chats.'), 244, 440, 20)
+      V.text(16, yProf + 28, L('Устройтесь на работу или общайтесь с мастерами для роста профессии.', 'Work shifts or chat with artisans to build career skill.'), 448, 16)
       shown = 1
     end
 
-    local baseY = 244 + shown * 64
-    V.bold(16, baseY, L('Личные качества (1–10):', 'Personal Qualities (1–10):'), 448, 18)
-    local hintsRu = {'Сила (вес сумки)','Выносл. (бодрость)','Ловкость (руки)','Интеллект (ВУЗ/ум)','Харизма (выборы)','Внимат. (детали)'}
-    local hintsEn = {'Strength (carry)','Endurance (stamina)','Agility (hands)','Intellect (study)','Charisma (votes)','Perception (detail)'}
+    -- 3. 2-Column Personal Stats Grid (grows from School/University, Work & Politics!)
+    local baseY = yProf + 32 + shown * 56
+    V.bold(16, baseY, L('Характеристики (растут от ВУЗа и труда):', 'Attributes (grow from study & work):'), 448, 17)
+    local hintsRu = {'Сила (вес)','Выносл. (бодрость)','Ловкость (руки)','Интеллект (+ВУЗ)','Харизма (выборы)','Внимат. (детали)'}
+    local hintsEn = {'Strength','Endurance','Agility','Intellect (+Uni)','Charisma','Perception'}
     for i = 1, 6 do
       local col = (i - 1) % 2; local row = fl((i - 1) / 2)
-      local x = 8 + col * 234; local y = baseY + 28 + row * 52
-      V.card(x, y, 228, 46)
-      V.text(x + 10, y + 12, (V.ru and hintsRu or hintsEn)[i], 172, 16)
-      V.bold(x + 184, y + 10, tostring(p.stats[i]), 36, 20, true)
+      local x = 8 + col * 234; local y = baseY + 24 + row * 48
+      V.card(x, y, 228, 42)
+      V.text(x + 10, y + 10, (V.ru and hintsRu or hintsEn)[i], 172, 16)
+      V.bold(x + 184, y + 8, tostring(p.stats[i]), 36, 19, true)
     end
 
   elseif V.filter == 3 then

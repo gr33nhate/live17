@@ -324,8 +324,16 @@ function Jobs.closePayWeek()
   j.shiftsDone = 0
   j.weeksWorked = (j.weeksWorked or 0) + 1
   p.weeksExp = (p.weeksExp or 0) + 1
+  -- Long-term work trains physical or mental attributes (+1 every 4 weeks, cap 10)!
   if j.weeksWorked % 4 == 0 then
     p.hasRec = true
+    if p.stats then
+      if j.load == 3 then p.stats[1] = min(10, (p.stats[1] or 5) + 1) -- Strength from heavy work
+      elseif j.load == 2 then p.stats[2] = min(10, (p.stats[2] or 5) + 1) -- Endurance
+      elseif (j.craftId or 0) == 16 or (j.craftId or 0) == 15 then p.stats[5] = min(10, (p.stats[5] or 5) + 1) -- Charisma
+      elseif (j.craftId or 0) >= 11 then p.stats[4] = min(10, (p.stats[4] or 5) + 1) -- Intellect
+      else p.stats[3] = min(10, (p.stats[3] or 5) + 1) end -- Agility
+    end
     Know.addContact(L('Наставник ','Supervisor ') .. Civic.mayor({originId = j.cid + 3}), j.employer, j.cid, 10)
   end
   return pay

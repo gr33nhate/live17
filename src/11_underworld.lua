@@ -52,28 +52,31 @@ function Under.placeBet(cid, stake, odds10, matchDay)
   end)
 end
 
--- Resolve match once (`forcedOutcome`: 'win' | 'loss' | 'cancel' | nil for deterministic world match result)
+-- Resolve match once (`forcedOutcome`: 'win' | 'loss' | 'cancel' | nil for fair random match outcome!)
 function Under.settleBet(b, forcedOutcome)
   local p = V.person
   if not b or b.status ~= 'open' or not p then return false end
   return App.tx(function()
     local res = forcedOutcome
     if not res then
-      local r = roll(b.cid * 23 + b.matchDay, b.matchDay + 404, 100)
-      res = r <= 8 and 'cancel' or r <= 46 and 'win' or 'loss'
+      -- Fair sportsbook probability at 2.4x odds: 6% cancelled, 36% win, 58% loss (no deterministic same-day repeat!)
+      local r = V.rollHero(100)
+      res = r <= 6 and 'cancel' or r <= 42 and 'win' or 'loss'
     end
     if res == 'cancel' then
-      -- Cancelled match refunds stake exactly once!
       p.cash = p.cash + b.stake
       b.status = 'cancelled'
+      Under.lastBetMsg = L('Матч отменён из-за ливня — взнос $' .. b.stake .. ' возвращён.', 'Match rained out — $' .. b.stake .. ' stake refunded.')
     elseif res == 'win' then
       local payout = round(b.stake * b.odds10 / 10.0)
       p.cash = p.cash + payout
       Under.betNet4w = (Under.betNet4w or 0) + (payout - b.stake)
       b.status = 'won'
+      Under.lastBetMsg = L('ПОБЕДА 2:1! Выплата +$' .. payout .. ' (чистыми +$' .. (payout - b.stake) .. ')!', 'WIN 2:1! Payout +$' .. payout .. '!')
     else
       Under.betNet4w = (Under.betNet4w or 0) - b.stake
       b.status = 'lost'
+      Under.lastBetMsg = L('ПРОИГРЫШ 0:2! Ставка -$' .. b.stake .. ' ушла букмекеру.', 'LOSS 0:2! Lost stake -$' .. b.stake .. '.')
     end
     return true, b.status
   end)
@@ -81,11 +84,18 @@ end
 
 function Under.openBookie(cid, licensed, capital)
   local p = V.person
-  local fee = (licensed and 60 or 15) + (capital or 100)
+  local cap = capital or 60
+  if V.Biz and V.Biz.openNew then
+    local ok, f = V.Biz.openNew(cid, 6, cap, licensed and L('Букмекерская касса','Licensed Bookie') or L('Подпольный тотализатор','Shadow Bookie'), licensed)
+    if not ok then return false, f end
+    Under.bookie = { cid = cid, licensed = licensed and true or false, cash = cap, reserved = 0, firmId = f.id }
+    return true
+  end
+  local fee = (licensed and 60 or 15) + cap
   if not p or p.cash < fee then return false, L('Нужно ','Need ') .. V.dollars(fee) end
   return App.tx(function()
     p.cash = p.cash - fee
-    Under.bookie = { cid = cid, licensed = licensed and true or false, cash = capital or 100, reserved = 0 }
+    Under.bookie = { cid = cid, licensed = licensed and true or false, cash = cap, reserved = 0 }
     return true
   end)
 end
@@ -338,32 +348,34 @@ local function drawUnderScreen()
   if V.filter == 1 then
     local cLaw = V.EduLaw and V.EduLaw.countryLaw(W.C(V.hero))
     if V.debug and cLaw then V.info(0, '[DEBUG] BetRule=' .. cLaw.betRule .. ' · 4wNet=' .. V.dollars(Under.betNet4w)) end
-    V.text(16, 206, L('4-нед. итог ставок: ','4-wk net: ') .. V.dollars(Under.betNet4w) .. ((V.elapsed or 0) < Under.selfBanUntil and L(' [Самозапрет]',' [Self-banned]') or ''), 448, 18)
+    V.text(16, 202, L('4-нед. итог ставок: ','4-wk net: ') .. V.dollars(Under.betNet4w) .. ((V.elapsed or 0) < Under.selfBanUntil and L(' [Самозапрет]',' [Self-banned]') or ''), 448, 17)
+    if Under.lastBetMsg then
+      V.card(8, 226, 464, 44)
+      V.bold(16, 236, Under.lastBetMsg, 444, 16)
+    end
     if cid and t and not t.ghost then
-      V.btn(8, 240, 464, 58, L('Поставить $5 на субботний матч (коэф. 2.4 → $12)','Bet $5 on Saturday match (2.4x -> $12)'), function()
-        local ok, m = Under.placeBet(cid, 5, 24)
-        if not ok then V.err = m else V.err = nil end
+      V.btn(8, 278, 464, 54, L('Поставить $5 на матч (коэф. 2.4 · шанс ~36%)','Bet $5 on match (2.4x · ~36% win)'), function()
+        local ok, b = Under.placeBet(cid, 5, 24)
+        if not ok then V.err = b else V.err = nil; Under.settleBet(b) end
       end)
-      V.btn(8, 306, 464, 58, L('Вечерняя смена в конторе (+$7, 3 ч)','Work evening shift at bookmaker (+$7, 3h)'), function()
+      V.btn(8, 340, 464, 54, L('Вечерняя подработка в конторе (+$7, 3 ч)','Work evening shift at bookmaker (+$7, 3h)'), function()
         if (V.hour or 8) <= 19 then
-          App.tx(function() V.hour = (V.hour or 8) + 3; p.cash = p.cash + 7; p.energy = max(0, p.energy - 9) end)
+          App.tx(function() V.hour = (V.hour or 8) + 3; p.cash = p.cash + 7; p.energy = max(0, p.energy - 9); Under.lastBetMsg = L('Отработали вечер в конторе (+$7).','Worked evening shift (+$7).') end)
         else V.err = L('Вечер уже занят','Evening already spent') end
       end)
       if not Under.bookie then
-        V.btn(8, 372, 464, 58, L('Открыть свою букмекерскую кассу ($160)','Open own bookmaker office ($160)'), function()
-          local ok, m = Under.openBookie(cid, cLaw and cLaw.betRule ~= 2, 100); V.err = not ok and m or nil
+        V.btn(8, 402, 464, 54, L('Открыть свою букмекерскую контору ($220)','Open own bookmaker office ($220)'), function()
+          local ok, m = Under.openBookie(cid, cLaw and cLaw.betRule == 0, 60)
+          if ok then V.filter = 1; V.screen = 'business' else V.err = m end
+        end)
+      else
+        V.btn(8, 402, 464, 54, L('Управлять своей конторой («Моё дело») >','Manage your bookmaker office >'), function()
+          V.filter = 1; V.screen = 'business'
         end)
       end
-      V.btn(8, 438, 464, 54, L('Добровольно закрыть себе ставки на 28 дней','Voluntary 28-day self-exclusion'), function()
+      V.btn(8, 464, 464, 50, L('Добровольно закрыть себе ставки на 28 дней','Voluntary 28-day self-exclusion'), function()
         App.tx(function() Under.selfBanUntil = (V.elapsed or 0) + 28 end)
       end)
-    end
-    for i = #Under.bets, max(1, #Under.bets - 2), -1 do
-      local b = Under.bets[i]
-      if b.status == 'open' then
-        V.btn(8, 504, 464, 54, L('Проверить исход матча (ставка $','Settle match (stake $') .. b.stake .. ')', function() Under.settleBet(b) end)
-        break
-      end
     end
   elseif V.filter == 2 then
     local y = 206

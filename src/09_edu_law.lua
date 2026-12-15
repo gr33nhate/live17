@@ -251,8 +251,13 @@ local function onDayStep(p, led)
       crs.classesDone = crs.classesDone + 1
       if crs.classesDone >= crs.classesNeed then
         p.edu = max(p.edu or 1, crs.targetEdu)
+        -- Graduating school/college/university permanently raises Intelligence (+1 per tier, up to 10)!
+        if p.stats then
+          p.stats[4] = min(10, (p.stats[4] or 5) + 1)
+          if crs.targetEdu >= 4 then p.stats[6] = min(10, (p.stats[6] or 5) + 1) end
+        end
         EduLaw.course = nil
-        if led then led.stopReason = L('Экзамен сдан! Получена ступень образования: ', 'Exam passed! New education tier: ') .. p.edu end
+        if led then led.stopReason = L('Диплом получен (ступень ' .. p.edu .. '/4)! Интеллект вырос до ' .. p.stats[4] .. '!', 'Graduated (tier ' .. p.edu .. '/4)! Intelligence rose to ' .. p.stats[4] .. '!') end
       end
     else
       crs.missed = (crs.missed or 0) + 1
