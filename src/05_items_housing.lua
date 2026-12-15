@@ -154,39 +154,45 @@ function Items.sell(cid, itemId)
 end
 
 -- ============================================================================
--- ROOM RENTAL & AUTOMATIC SETTLEMENT-EXIT TERMINATION (TZ Exact Fractional Math!)
+-- WEEKLY ROOM RENTAL & AUTOMATIC SETTLEMENT-EXIT TERMINATION (Unified $/week!)
 -- ============================================================================
+function Items.weeklyRoomRent(t)
+  local mo = Civic.monthlyRoomRent(t)
+  if not mo then return nil end
+  return max(4, round(mo * 7 / 30))
+end
+
 function Items.startLease(cid, kind)
   local p = V.person; local t = W.Cities()[cid]
   if not p or not t or t.ghost then return false end
-  local baseRent = Civic.monthlyRoomRent(t)
-  if not baseRent then return false end
-  local monthly = kind == 'dorm' and max(12, round(baseRent * 0.65))
-    or kind == 'apt' and round(baseRent * 1.65) or baseRent
-  local dep = kind == 'dorm' and 0 or round(monthly * 0.25)
-  if p.cash < dep then return false, L('Нужен залог ','Deposit needed: ') .. V.dollars(dep) end
+  local baseWk = Items.weeklyRoomRent(t)
+  if not baseWk then return false end
+  local weekly = kind == 'dorm' and max(3, round(baseWk * 0.65))
+    or kind == 'apt' and round(baseWk * 1.65) or baseWk
+  local dep = kind == 'dorm' and 0 or weekly
+  if p.cash < dep then return false, L('Нужен залог за 1 нед.: ','1-week deposit needed: ') .. V.dollars(dep) end
   return App.tx(function()
     if Items.lease and Items.lease.cid ~= cid then Items.terminateLease() end
     p.cash = p.cash - dep
     Items.lease = {
-      cid = cid, kind = kind or 'room', monthly = monthly,
-      startDay = V.elapsed or 0, unpaidExact = 0.0, deposit = dep, nightsInMonth = 0
+      cid = cid, kind = kind or 'room', weekly = weekly, monthly = weekly * 4,
+      startDay = V.elapsed or 0, unpaidExact = 0.0, deposit = dep, nightsLived = 0
     }
     p.housing = 'rent'; p.homeCid = cid
-    Know.record(cid, 'rent', '$' .. monthly .. L('/мес','/mo'), L('договор аренды','lease'), true)
+    Know.record(cid, 'rent', '$' .. weekly .. L('/нед','/wk'), L('договор аренды','lease'), true)
     return true
   end)
 end
 
--- Accrue one night of rent with exact fractional carry (28, 29, 30, 31 day months!)
+-- Accrue one night of weekly rent (`weekly / 7.0`), settling cleanly every 7 nights!
 function Items.accrueRentNight()
   local ls = Items.lease
   if not ls then return 0 end
-  local dim = V.length(V.current(), V.year)
-  ls.unpaidExact = (ls.unpaidExact or 0.0) + (ls.monthly / dim)
-  ls.nightsInMonth = (ls.nightsInMonth or 0) + 1
-  -- Settle at end of calendar month so a full month equals `ls.monthly` to the exact dollar!
-  if V.day == dim then
+  local wk = ls.weekly or max(4, round((ls.monthly or 28) / 4))
+  ls.weekly = wk
+  ls.unpaidExact = (ls.unpaidExact or 0.0) + (wk / 7.0)
+  ls.nightsLived = (ls.nightsLived or 0) + 1
+  if ls.nightsLived % 7 == 0 then
     return Items.settleAccruedRent()
   end
   return 0
@@ -311,44 +317,49 @@ end
 local function drawHousingScreen()
   local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
   if not cid or not t then V.screen = 'place'; return end
-  local rent = Civic.monthlyRoomRent(t) or 30
+  local wkRent = Items.weeklyRoomRent(t) or 8
   local st = Store.swapActiveTown(cid)
   V.header(L('Жильё и хранение · ', 'Housing · ') .. W.title(t))
   local ls = Items.lease
   local own = Items.ownedHome[cid]
   if own then
     V.info(0, L('Собственный дом (износ ','Owned house (cond ') .. own.cond .. '/10)')
-    V.info(1, L('Содержание: $','Upkeep: $') .. own.upkeep .. L('/мес · Сдача: ','/mo · Tenant: ') .. (own.tenant and ('$' .. own.rentRate) or L('нет','no')))
-    V.btn(8, 160, 464, 58, own.tenant and L('Расторгнуть сдачу (жить самому)','Move back in') or L('Сдать жильцам ($' .. own.rentRate .. '/мес)','Rent out ($' .. own.rentRate .. '/mo)'), function()
+    V.info(1, L('Содержание: $','Upkeep: $') .. max(1, round(own.upkeep / 4)) .. L('/нед · Сдача: ','/wk · Tenant: ') .. (own.tenant and ('$' .. wkRent .. L('/нед','/wk')) or L('нет','no')))
+    V.btn(8, 160, 464, 58, own.tenant and L('Расторгнуть сдачу (жить самому)','Move back in') or L('Сдать жильцам ($' .. wkRent .. '/нед)','Rent out ($' .. wkRent .. '/wk)'), function()
       App.tx(function() own.tenant = not own.tenant; p.housing = own.tenant and 'none' or 'own' end)
     end)
   elseif ls and ls.cid == cid then
-    V.info(0, L('Аренда активна: $','Active lease: $') .. ls.monthly .. L('/мес (накоплено $','/mo (accrued $') .. round(ls.unpaidExact) .. ')')
+    local wk = ls.weekly or wkRent
+    V.info(0, L('Аренда: $','Lease: $') .. wk .. L('/нед · Накоплено за дни: $','/wk · Accrued: $') .. round(ls.unpaidExact))
     V.info(1, L('Залог: $','Deposit: $') .. ls.deposit .. L(' · Выезд из города закроет договор!',' · Leaving town ends lease!'))
     V.btn(8, 160, 228, 58, L('Оплатить сейчас','Pay accrued'), function() App.tx(Items.settleAccruedRent) end)
     V.btn(244, 160, 228, 58, L('Съехать','End lease'), function() App.tx(Items.terminateLease) end)
   else
-    V.info(0, p.housing == 'relatives' and L('Сейчас: койка у родственников','Current: staying with relatives') or L('Сейчас: постоянного жилья здесь нет','Current: no housing here'))
-    local dormP = max(12, round(rent * 0.65))
-    V.btn(8, 130, 464, 58, L('Койка в общежитии · $','Dorm bed · $') .. dormP .. L('/мес (без залога)','/mo (no deposit)'), function()
+    V.info(0, p.housing == 'relatives' and L('Сейчас: койка у родственников (бесплатно)','Current: staying with relatives (free)') or L('Сейчас: своего жилья здесь нет','Current: no housing here'))
+    local dormWk = max(3, round(wkRent * 0.65))
+    local aptWk = round(wkRent * 1.65)
+    V.btn(8, 122, 464, 54, L('Койка в общежитии · $','Dorm bed · $') .. dormWk .. L('/нед (без залога)','/wk (no deposit)'), function()
       local ok, m = Items.startLease(cid, 'dorm'); if not ok then V.err = m else V.err = nil end
     end)
-    V.btn(8, 196, 464, 58, L('Снять комнату · $','Rent room · $') .. rent .. L('/мес + залог $','/mo + dep $') .. round(rent * 0.25), function()
+    V.btn(8, 182, 464, 54, L('Снять комнату · $','Rent room · $') .. wkRent .. L('/нед + залог $','/wk + dep $') .. wkRent, function()
       local ok, m = Items.startLease(cid, 'room'); if not ok then V.err = m else V.err = nil end
     end)
-    V.btn(8, 262, 464, 58, L('Купить дом в собственность · ','Buy house · ') .. V.dollars(rent * 36), function()
+    V.btn(8, 242, 464, 54, L('Снять квартиру · $','Rent apartment · $') .. aptWk .. L('/нед + залог $','/wk + dep $') .. aptWk, function()
+      local ok, m = Items.startLease(cid, 'apt'); if not ok then V.err = m else V.err = nil end
+    end)
+    V.btn(8, 302, 464, 52, L('Купить дом навсегда · ','Buy house · ') .. V.dollars(wkRent * 144), function()
       local ok, m = Items.buyHome(cid); if not ok then V.err = m else V.err = nil end
     end)
   end
   -- Local storage locker
-  V.line(14, 340, 466, 340)
-  V.bold(16, 352, L('Вещи на хранении в этом городе:', 'Stored items in this town:'), 448, 20)
+  V.line(14, 364, 466, 364)
+  V.bold(16, 372, L('Вещи на хранении в этом городе:', 'Stored items in this town:'), 448, 19)
   local r = 0
   for id, qty in pairs(st.locker or {}) do
     if qty > 0 and r < 3 then
       r = r + 1; local d = ITEMS[id]
-      local y = 388 + (r - 1) * 58
-      V.btn(8, y, 464, 52, L(d[2], d[3]) .. ' x' .. qty .. L('  [Забрать в сумку]','  [Take]'), function()
+      local y = 402 + (r - 1) * 56
+      V.btn(8, y, 464, 50, L(d[2], d[3]) .. ' x' .. qty .. L('  [Забрать в сумку]','  [Take]'), function()
         if Hero.curWeight(p) + d[4] <= Hero.maxWeight(p) and Hero.curVolume(p) + d[5] <= Hero.maxVolume(p) then
           App.tx(function()
             st.locker[id] = qty - 1; st.dirty = true
@@ -361,7 +372,7 @@ local function drawHousingScreen()
       end)
     end
   end
-  if r == 0 then V.text(18, 404, L('На местном складе пусто.', 'Nothing stored in this town.'), 444, 19) end
+  if r == 0 then V.text(18, 412, L('На местном складе пусто.', 'Nothing stored in this town.'), 444, 18) end
   V.bottom(V.go('place'))
 end
 
@@ -369,7 +380,7 @@ function Items.pack()
   local b = {}
   for k, v in pairs(Items.bag) do if v > 0 then b[#b + 1] = k .. ':' .. v end end
   local ls = Items.lease
-  local lstr = ls and table.concat({ls.cid, ls.kind, ls.monthly, ls.startDay, string.format('%.4f', ls.unpaidExact or 0), ls.deposit or 0}, ':') or ''
+  local lstr = ls and table.concat({ls.cid, ls.kind, ls.weekly or 8, ls.startDay, string.format('%.4f', ls.unpaidExact or 0), ls.deposit or 0}, ':') or ''
   local oh = {}
   for cid, h in pairs(Items.ownedHome) do
     oh[#oh + 1] = table.concat({cid, h.cond, h.upkeep, h.tenant and 1 or 0, h.rentRate}, ':')
@@ -383,9 +394,10 @@ function Items.unpack(raw)
   local bpart, lpart, opart = raw:match('^([^|]*)|([^|]*)|(.*)$')
   for tok in (bpart or ''):gmatch('[^,]+') do local k, v = tok:match('^(%d+):(%d+)$'); if k then Items.bag[tonumber(k)] = tonumber(v) end end
   if lpart and lpart ~= '' then
-    local cid, knd, mo, sd, unp, dep = lpart:match('^(%d+):([^:]+):(%d+):(%d+):([%d%.]+):(%d+)$')
+    local cid, knd, wk, sd, unp, dep = lpart:match('^(%d+):([^:]+):(%d+):(%d+):([%d%.]+):(%d+)$')
     if cid then
-      Items.lease = { cid = tonumber(cid), kind = knd, monthly = tonumber(mo), startDay = tonumber(sd), unpaidExact = tonumber(unp), deposit = tonumber(dep) }
+      local wkn = tonumber(wk)
+      Items.lease = { cid = tonumber(cid), kind = knd, weekly = wkn, monthly = wkn * 4, startDay = tonumber(sd), unpaidExact = tonumber(unp), deposit = tonumber(dep) }
     end
   end
   for tok in (opart or ''):gmatch('[^,]+') do
@@ -398,6 +410,7 @@ V.Items = Items
 App.reg('items_housing', {
   bagWeight = Items.bagWeight,
   bagVolume = Items.bagVolume,
+  weeklyRoomRent = Items.weeklyRoomRent,
   initTownState = Items.initTownState,
   packTownState = Items.packTownState,
   unpackTownState = Items.unpackTownState,
@@ -415,7 +428,7 @@ App.reg('items_housing', {
     if Items.lease then
       local t = W.Cities()[Items.lease.cid]
       cards[#cards + 1] = {
-        L('Аренда (', 'Lease (') .. (t and W.title(t) or '?') .. '): $' .. Items.lease.monthly .. L('/мес · долг $', '/mo · due $') .. round(Items.lease.unpaidExact),
+        L('Аренда (', 'Lease (') .. (t and W.title(t) or '?') .. '): $' .. (Items.lease.weekly or 8) .. L('/нед · начислено $', '/wk · due $') .. round(Items.lease.unpaidExact),
         V.go('housing')
       }
     end

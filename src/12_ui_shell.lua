@@ -4,17 +4,20 @@ local fl, abs, min, max, round, clamp = App.math.fl, App.math.abs, App.math.min,
 local L = V.L
 local W, Civic, Know, Hero, Store = V.World, V.Civic, V.Know, V.Hero, V.Store
 
-local UI = { edit = '', lat = false, cap = true }
+local UI = { edit = '', lat = false, cap = true, walkMsg = nil }
 
--- Top status bar (Menu, Date + Time, Context Turn Button, Battery, Debug stripe)
+-- Top status bar (Menu, Date + Clock, Wallet + Energy, Context Turn Button, Battery)
 function UI.topBar(onMap)
   V.cut(0, 0, 480, 78)
+  local p = V.person
   if V.debug then
     V.ink(0, 0, 480, 34)
     V.cut(8, 5, 134, 24); V.text(10, 7, L('ОТЛАДКА','DEBUG'), 130, 18, true)
     V.hit(0, 0, 150, 34, function() V.debug = false; V.layerKey = nil end)
   else
-    V.bold(12, 5, 'Life17', 160, 22)
+    local clk = string.format('%02d:%02d', V.hour or 8, V.minute or 0)
+    local stat = p and (clk .. '  ·  ' .. V.dollars(p.cash) .. '  ·  ' .. L('Сил ','En ') .. p.energy) or 'Life17'
+    V.bold(12, 6, stat, 348, 19)
   end
   local okB, bat = pcall(function() return ctx.device:battery().percent end)
   bat = okB and tonumber(bat) or nil
@@ -28,17 +31,16 @@ function UI.topBar(onMap)
   V.hit(0, 35, 60, 43, V.go('menu'))
 
   local wd = V.weekdays()[V.weekday()]
-  V.bold(68, 44, wd .. ' ' .. V.stamp(0), 215, 21)
+  V.bold(68, 44, wd .. ' ' .. V.stamp(0), 215, 20)
   V.hit(62, 36, 220, 41, V.go('season'))
 
   if onMap then
     V.card(288, 39, 76, 35, V.go('layers'))
     V.text(290, 45, L('Слои','Layers'), 72, 18, true)
   end
-  -- Context time action button ("До утра" / "Неделя" / "В путь")
-  local hasJob = V.person and V.person.job ~= nil
+  local hasJob = p and (p.job ~= nil or (V.Politics and V.Politics.mayorCid > 0))
   local actLbl = (onMap and V.sel ~= V.hero and W.routeSteps(V.sel)) and L('В путь','Go')
-    or hasJob and L('Неделя','Week') or L('До утра','Until dawn')
+    or hasJob and L('Неделя','Week') or L('До утра','Next day')
   V.card(368, 39, 106, 35, function() UI.contextTurnAction(onMap) end)
   V.bold(370, 45, actLbl, 102, 18, true)
 end
@@ -360,7 +362,124 @@ local function drawMapScreen()
   UI.dock()
 end
 
--- TAB 2: PLACE ("Место" — Verbal "О городе" 4 themes + dynamic actions from enabled modules!)
+-- INTERACTIVE "КУДА ПОЙТИ" VENUE & STROLL MENU (Гулять / Расспросить / Кафе / Бар / Ресторан / Парк)
+local function addTimeMinutes(mins)
+  V.minute = (V.minute or 0) + mins
+  while V.minute >= 60 do V.minute = V.minute - 60; V.hour = min(23, (V.hour or 8) + 1) end
+end
+
+local function drawWalkMenuScreen()
+  local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
+  if not cid or not t then V.screen = 'place'; return end
+  V.header(L('Пойти в город · ', 'Go Out · ') .. W.title(t) .. string.format(' (%02d:%02d)', V.hour or 8, V.minute or 0))
+
+  -- Always display immediate vivid feedback card at top!
+  V.card(8, 66, 464, 106)
+  local msg = UI.walkMsg or L('Выберите, куда заглянуть: прогулка по вывескам, разговор с прохожими, обед в кафе, вечер в баре или ресторан.',
+                              'Choose where to go: walk downtown signs, ask locals, eat at the cafe, unwind at a bar, or dine out.')
+  V.wrap(msg, 76, 444, 21)
+
+  -- 1. Walk downtown & read signs
+  V.btn(8, 182, 464, 58, L('Гулять по центру и читать вывески (1 ч)', 'Walk downtown & read street signs (1h)'), function()
+    if p.energy < 5 then UI.walkMsg = L('Вы слишком устали для пешей прогулки — отдохните.', 'Too tired to walk — get some rest.'); return end
+    App.tx(function()
+      addTimeMinutes(60); p.energy = max(0, p.energy - 4); p.mood = clamp((p.mood or 60) + 3, 0, 100)
+      local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(t)) or 8
+      Know.record(cid, 'rent', '$' .. wkRent .. L('/нед','/wk'), L('вывеска','street sign'), true)
+      local wage = Civic.meanWeeklyWage(t) or 20
+      local jobNote = t.now > 0 and (W.product(t, 1) .. ' ~$' .. wage .. L('/нед','/wk')) or (L('Подработка ~$','Odd jobs ~$') .. round(wage * 0.6) .. L('/нед','/wk'))
+      Know.record(cid, 'jobs', jobNote, L('объявление','notice board'), true)
+      UI.walkMsg = L('Прошлись по главной улице: комнаты сдают по $' .. wkRent .. '/нед, на доске объявлений — ' .. jobNote .. '. (Записано в Блокнот)',
+                     'Walked Main Street: rooms rent for $' .. wkRent .. '/wk; job board lists ' .. jobNote .. '. (Saved to Notebook)')
+    end)
+  end)
+
+  -- 2. Ask passers-by / locals
+  V.btn(8, 248, 464, 58, L('Расспросить местных жителей (30 мин)', 'Ask local passers-by (30m)'), function()
+    if p.energy < 3 then UI.walkMsg = L('Нет сил — пора отдохнуть.', 'Too exhausted right now.'); return end
+    App.tx(function()
+      addTimeMinutes(30); p.energy = max(0, p.energy - 2)
+      local ppl = V.Social and V.Social.townPeople and V.Social.townPeople(cid) or {}
+      local npc = ppl[((V.hour or 8) % max(1, #ppl)) + 1]
+      local npcName = npc and npc.name or Civic.mayor({ originId = cid * 7 + (V.day % 5) })
+      Know.addContact(npcName, npc and npc.role or L('житель','resident'), cid, 6)
+      local hasDoc = t.services and t.services[3] and t.services[3].open > 0
+      local docMsg = hasDoc and L('больница работает (осмотр от $6)', 'clinic is open (from $6)') or L('своей больницы нет, ездят к соседям', 'no open clinic here')
+      Know.record(cid, 'clinic', docMsg, npcName, false)
+      UI.walkMsg = L('Разговорились на улице (' .. npcName .. '): «Глава у нас — ' .. Civic.mayor(t) .. ', а ' .. docMsg .. '. Заглядывай во вкладку Люди!»',
+                     'Spoke with ' .. npcName .. ': "Our mayor is ' .. Civic.mayor(t) .. ', and ' .. docMsg .. '."')
+    end)
+  end)
+
+  -- 3. Cafe / Diner ($2)
+  V.btn(8, 314, 228, 58, L('Кафе / Столовая ($2)', 'Cafe / Diner ($2)'), function()
+    if p.cash < 2 then UI.walkMsg = L('В кошельке меньше $2.', 'Need $2 for the cafe.'); return end
+    App.tx(function()
+      p.cash = p.cash - 2; addTimeMinutes(45)
+      p.satiety = clamp(p.satiety + 42, 0, 100); p.mood = clamp(p.mood + 6, 0, 100)
+      UI.walkMsg = L('Горячий обед в кафе (+42 сытости, +6 настроения). За соседним столиком обсуждали вакансии и цены.',
+                     'Had a warm lunch at the cafe (+42 food, +6 mood).')
+    end)
+  end)
+
+  -- 4. Evening Bar ($4 -> relieves stress & makes acquaintances!)
+  V.btn(244, 314, 228, 58, L('Зайти в бар ($4)', 'Visit Bar ($4)'), function()
+    if p.cash < 4 then UI.walkMsg = L('Нужно $4 для бара.', 'Need $4 for the bar.'); return end
+    App.tx(function()
+      p.cash = p.cash - 4; addTimeMinutes(90)
+      p.stress = max(0, (p.stress or 0) - 16); p.mood = clamp(p.mood + 12, 0, 100); p.satiety = clamp(p.satiety + 15, 0, 100)
+      local ppl = V.Social and V.Social.townPeople and V.Social.townPeople(cid) or {}
+      if ppl[4] then Know.addContact(ppl[4].name, ppl[4].role, cid, 10) end
+      UI.walkMsg = L('Посидели вечером в баре (-16 напряжения, +12 настроения) и перекинулись парой слов с завсегдатаями!',
+                     'Unwound at the bar (-16 stress, +12 mood) and met local regulars!')
+    end)
+  end)
+
+  -- 5. Restaurant ($9 -> great meal, mood & town fame!)
+  V.btn(8, 380, 228, 58, L('Ресторан ($9)', 'Restaurant ($9)'), function()
+    if t.class < 2 then UI.walkMsg = L('В маленькой деревне нет ресторана — только кафе.', 'No restaurant in a small village — try the cafe.'); return end
+    if p.cash < 9 then UI.walkMsg = L('Нужно $9 для ужина в ресторане.', 'Need $9 for restaurant.'); return end
+    App.tx(function()
+      p.cash = p.cash - 9; addTimeMinutes(90)
+      p.satiety = clamp(p.satiety + 65, 0, 100); p.mood = clamp(p.mood + 18, 0, 100); p.stress = max(0, (p.stress or 0) - 14)
+      if V.Politics and V.Politics.addFame then V.Politics.addFame(cid, 2) end
+      UI.walkMsg = L('Прекрасный ужин в ресторане (+65 сытости, +18 настроения, +2 к известности в городе)!',
+                     'Fine dinner at the restaurant (+65 food, +18 mood, +2 town fame)!')
+    end)
+  end)
+
+  -- 6. Park / Riverfront stroll (Free -> calms nerves)
+  V.btn(244, 380, 228, 58, L('Парк / Сквер (0$)', 'Town Park ($0)'), function()
+    App.tx(function()
+      addTimeMinutes(60); p.stress = max(0, (p.stress or 0) - 10); p.mood = clamp(p.mood + 7, 0, 100)
+      UI.walkMsg = L('Прогулялись на свежем воздухе в парке (-10 напряжения, +7 настроения).',
+                     'Enjoyed fresh air in the park (-10 stress, +7 mood).')
+    end)
+  end)
+
+  -- Quick jump to Shops or People right from here!
+  V.btn(8, 452, 228, 56, L('Магазины >', 'Shops >'), function() V.page = 1; V.err = nil; V.screen = 'shop' end)
+  V.btn(244, 452, 228, 56, L('Люди города >', 'Town People >'), function() V.filter = 3; V.screen = 'place' end)
+
+  V.bottom(V.go('place'))
+end
+
+local function drawCityMoreHub()
+  local cid = W.S(V.hero); local t = W.city(V.hero)
+  if not cid or not t then V.screen = 'place'; return end
+  V.header(L('Транспорт, пресса, бизнес и клуб · ', 'City Hub · ') .. W.title(t))
+  local items = {}
+  if App.screens.transit then items[#items + 1] = { L('Вокзал, билеты, личный транспорт и автостоп', 'Station, tickets, vehicles & hitchhiking'), function() V.filter = 1; V.err = nil; V.screen = 'transit' end } end
+  if App.screens.press then items[#items + 1] = { L('Газетный киоск и архив прессы ($1)', 'Newspaper stand & press ($1)'), function() V.err = nil; V.screen = 'press' end } end
+  if App.screens.business then items[#items + 1] = { L('Своё дело: от ларька до завода', 'Own Business: stall to factory'), function() V.filter = (V.Biz and #V.Biz.firms > 0) and 1 or 2; V.err = nil; V.screen = 'business' end } end
+  if App.screens.underworld then items[#items + 1] = { L('Клуб: ставки на матчи, частные займы и подполье', 'Club: sports betting, private loans & syndicate'), function() V.filter = 1; V.err = nil; V.screen = 'underworld' end } end
+  for i, it in ipairs(items) do
+    V.btn(8, 86 + (i - 1) * 76, 464, 66, it[1], it[2])
+  end
+  V.bottom(V.go('place'))
+end
+
+-- TAB 2: PLACE ("Место" — Clear 2x4 City Hub Grid + "О городе" + "Люди")
 local function drawPlaceScreen()
   UI.topBar(false)
   local p = V.person
@@ -375,66 +494,46 @@ local function drawPlaceScreen()
     V.btn(8, 250, 464, 60, p.tent and L('Ночевать в палатке (+48 эн.)','Sleep in tent (+48 en.)') or L('Ночёвка под небом (+24 эн.)','Sleep outdoors (+24 en.)'), function()
       UI.contextTurnAction(false)
     end)
+    if App.screens.transit then
+      V.btn(8, 320, 464, 60, L('Автостоп / Проверить транспорт','Hitchhike / Check vehicle'), function() V.filter = 3; V.screen = 'transit' end)
+    end
     UI.dock(); return
   end
   Know.onArrive(cid)
-  V.bold(16, 84, W.title(t) .. '  ·  ' .. (V.debug and ('[ID ' .. cid .. ' pop ' .. t.pop .. ']') or L('О городе','About town')), 448, 24)
-  V.tabs({L('Впечатление','Impression'), L('Улица и дела','Actions'), L('Люди','People')})
+  V.bold(16, 84, W.title(t) .. '  ·  ' .. (t.class == 1 and L('Деревня','Village') or L('Город','City')) .. (V.debug and (' [pop ' .. t.pop .. ']') or ''), 448, 23)
+  V.tabs({L('Куда пойти','Places'), L('О городе','Impression'), L('Люди','People')})
 
   if V.filter == 1 then
-    local themes = Know.verbalThemes(t)
-    for i = 1, #themes do
-      local y = 212 + (i - 1) * 116
-      V.card(8, y, 464, 108)
-      V.bold(18, y + 6, themes[i][1], 440, 19)
-      V.wrap(themes[i][2], y + 34, 436, 24)
+    -- Clean 2x4 Tile Grid of all City Districts (Zero pagination clutter!)
+    local tiles = {
+      { L('Пойти гулять / Кафе','Walk / Cafe / Bar'),   L('Улицы, кафе, бар, опрос','Stroll, dine, ask locals'), function() V.err = nil; V.screen = 'go_walk' end },
+      { L('Работа и карьера','Jobs & Career'),          (V.Jobs and V.Jobs.current) and ('$' .. V.Jobs.current.weeklyPay .. L('/нед','/wk')) or L('Ремёсла, ВУЗ, Ратуша','Trades & white-collar'), function() V.filter = 1; V.err = nil; V.screen = 'jobs' end },
+      { L('Магазины и вещи','Shops & Gear'),            L('Еда, одежда, сумки','Food, clothes, bags'), function() V.page = 1; V.err = nil; V.screen = 'shop' end },
+      { L('Жильё ($/нед)','Housing ($/wk)'),            (V.Items and V.Items.lease) and ('$' .. (V.Items.lease.weekly or 8) .. L('/нед','/wk')) or L('Комната, дом, склад','Rent, buy, storage'), function() V.err = nil; V.screen = 'housing' end },
+      { L('Учёба и Кредиты','Study & Bank'),            L('Школа, ВУЗ, займы','Courses, diplomas, loans'), function() V.filter = 1; V.err = nil; V.screen = 'edu_law' end },
+      { L('Больница и врач','Hospital & Care'),         L('Осмотр и лечение','Doctor & recovery'), function() V.err = nil; V.screen = 'clinic' end },
+      { L('Ратуша и Выборы','Town Hall / Mayor'),       (V.Politics and V.Politics.mayorCid == cid) and L('Кабинет Мэра!','Your Mayor Office!') or L('Политика, пост мэра','Politics & elections'), function() V.err = nil; V.screen = 'politics' end },
+      { L('Вокзал / Бизнес','Transit / Biz / Club'),    L('Билеты, дело, ставки','Trains, firms, club'), function() V.err = nil; V.screen = 'city_more' end },
+    }
+    for idx, tl in ipairs(tiles) do
+      local col = (idx - 1) % 2; local row = fl((idx - 1) / 2)
+      local x = 8 + col * 234; local y = 204 + row * 116
+      V.card(x, y, 228, 106, tl[3])
+      V.bold(x + 12, y + 18, tl[1], 204, 19)
+      V.text(x + 12, y + 54, tl[2], 204, 16)
     end
   elseif V.filter == 2 then
-    -- Dynamic action list contributed by loaded modules + core street actions
-    local acts = {
-      { L('Обойти район (1 ч · вывески и цены)', 'Walk district (1h · signs & prices)'), function()
-        App.tx(function()
-          V.hour = min(23, (V.hour or 8) + 1); p.energy = max(0, p.energy - 4)
-          local rent = Civic.monthlyRoomRent(t)
-          if rent then Know.record(cid, 'rent', '$' .. rent .. L('/мес','/mo'), L('объявление на улице','street sign'), true) end
-          local wage = Civic.meanWeeklyWage(t)
-          if wage and t.now > 0 then Know.record(cid, 'jobs', W.product(t, 1) .. ' (~$' .. wage .. L('/нед','/wk') .. ')', L('проходная','factory gate'), true) end
-        end)
-      end },
-      { L('Расспросить местных (30 мин)', 'Talk to locals (30m)'), function()
-        App.tx(function()
-          V.minute = (V.minute or 0) + 30; if V.minute >= 60 then V.minute = V.minute - 60; V.hour = min(23, (V.hour or 8) + 1) end
-          local npc = Civic.mayor({ originId = cid * 7 + (V.day % 5) })
-          Know.addContact(npc, L('житель','resident'), cid, 4)
-          local docMsg = (t.services[3] and t.services[3].open > 0) and L('Приём врача от $6', 'Clinic visit from $6') or L('Больницы нет, ездят к соседям', 'No clinic here')
-          Know.record(cid, 'clinic', docMsg, npc, false)
-        end)
-      end },
-      { L('Кафе · поесть и послушать новости ($3)', 'Cafe · hot meal & local news ($3)'), function()
-        if p.cash >= 3 then
-          App.tx(function()
-            p.cash = p.cash - 3; p.satiety = clamp(p.satiety + 45, 0, 100); p.mood = clamp(p.mood + 6, 0, 100)
-          end)
-        end
-      end },
-    }
-    App.emit('place_actions', t, acts)
-    local perPage = 5
-    local pages = max(1, math.ceil(#acts / perPage))
-    V.page = clamp(V.page or 1, 1, pages)
-    for k = 1, perPage do
-      local a = acts[(V.page - 1) * perPage + k]
-      if a then V.btn(8, 210 + (k - 1) * 72, 464, 64, a[1], a[2]) end
-    end
-    if pages > 1 then
-      if V.page > 1 then V.btn(8, 578, 110, 48, '<', function() V.page = V.page - 1 end) end
-      V.text(124, 590, V.page .. ' / ' .. pages, 232, 19, true)
-      if V.page < pages then V.btn(362, 578, 110, 48, '>', function() V.page = V.page + 1 end) end
+    local themes = Know.verbalThemes(t)
+    for i = 1, #themes do
+      local y = 210 + (i - 1) * 116
+      V.card(8, y, 464, 108)
+      V.bold(18, y + 6, themes[i][1], 440, 19)
+      V.wrap(themes[i][2], y + 34, 436, 23)
     end
   else
-    V.btn(8, 206, 464, 52, L('Приёмная мэра: ','Mayor office: ') .. Civic.mayor(t), function()
+    V.btn(8, 206, 464, 52, L('Ратуша · Мэр: ','Town Hall · Mayor: ') .. Civic.mayor(t), function()
       Know.record(cid, 'mayor', Civic.mayor(t), L('приёмная','town hall'), true)
-      if App.screens.mayor then V.err = nil; V.screen = 'mayor' end
+      if App.screens.politics then V.err = nil; V.screen = 'politics' elseif App.screens.mayor then V.screen = 'mayor' end
     end)
     if V.Social and V.Social.townPeople then
       local ppl = V.Social.townPeople(cid)
@@ -447,66 +546,76 @@ local function drawPlaceScreen()
         V.text(16, y + 54, V.Social.friendTier(npc.trust) .. ' (' .. npc.trust .. '/100)', 316, 15)
         V.btn(334, y + 14, 128, 50, L('Говорить','Talk'), function() V.Social.openTalk(npc) end)
       end
-    else
-      local row = 0
-      for _, c in ipairs(Know.contacts) do
-        if c.cid == cid and row < 5 then
-          row = row + 1
-          V.card(8, 286 + (row - 1) * 76, 464, 68)
-          V.bold(18, 294 + (row - 1) * 76, c.name .. ' · ' .. c.role, 320, 19)
-          V.text(18, 322 + (row - 1) * 76, L('Доверие: ','Trust: ') .. c.trust .. '/100', 320, 18)
-        end
-      end
     end
   end
   UI.dock()
 end
 
--- TAB 3: HERO ("Герой" — Clear Human-Readable Passport, Crafts & Stats, Bag, Life Story)
+-- TAB 3: HERO ("Герой" — Explicit Job & Position Card + Clear Human-Readable Passport, Skills, Bag, Story)
 local function drawHeroScreen()
   UI.topBar(false)
   local p = V.person
-  V.bold(16, 84, p.name .. ' · ' .. Hero.age(p) .. L(' л. · ',' y · ') .. V.dollars(p.cash), 448, 23)
-  V.tabs({L('Паспорт','Summary'), L('Ремёсла','Crafts'), L('Сумка','Bag'), L('Досье','Story')})
+  local eduNamesRu = {'Грамотность (1/4)','Школа (2/4)','Колледж (3/4)','Университет (4/4)'}
+  local eduNamesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
+  V.bold(16, 84, p.name .. ' · ' .. Hero.age(p) .. L(' л. · ',' y · ') .. (V.ru and eduNamesRu or eduNamesEn)[p.edu or 1], 448, 21)
+  V.tabs({L('Паспорт','Summary'), L('Навыки','Skills'), L('Сумка','Bag'), L('Досье','Story')})
 
   if V.filter == 1 then
-    -- Top Passport Card: Who am I, what do I do, where do I sleep?
-    local jobStr = p.jobTitle or L('Свободный заработок (без контракта)', 'Unemployed / day work')
-    local homeStr = p.housing == 'relatives' and L('У родных','With relatives')
-      or p.housing == 'rent' and L('Съёмное жильё','Rented room')
-      or p.housing == 'own' and L('Собственный дом','Owned home')
-      or L('Без крыши (ночлег в пути)','No fixed address')
-    V.card(8, 204, 464, 90)
-    V.bold(16, 212, L('Занятие: ','Occupation: ') .. jobStr, 444, 18)
-    V.text(16, 240, L('Крыша над головой: ','Housing: ') .. homeStr, 444, 17)
-    V.text(16, 266, L('Здоровье: ','Condition: ') .. Hero.illName(p.illness), 444, 17)
+    -- 1. EXPLICIT CURRENT JOB, POSITION & RENT CARD!
+    local j = V.Jobs and V.Jobs.current
+    local isMayor = V.Politics and V.Politics.mayorCid > 0
+    local homeStr = p.housing == 'relatives' and L('У родных ($0/нед)','Relatives ($0/wk)')
+      or (p.housing == 'rent' and V.Items and V.Items.lease) and (L('Аренда $','Rent $') .. (V.Items.lease.weekly or 8) .. L('/нед','/wk'))
+      or p.housing == 'own' and L('Свой дом','Owned home')
+      or L('Нет жилья','No address')
 
-    -- 4 Clear Human-Word Bars instead of 6 cryptic numbers!
-    local enWord = p.energy >= 70 and L('Полон сил','Fresh') or p.energy >= 35 and L('Норма','Okay') or L('Устал','Tired')
-    local satWord = p.satiety >= 65 and L('Сыт','Fed') or p.satiety >= 30 and L('Пора поесть','Hungry') or L('Голодает!','Starving!')
+    local illTxt = (p.illness or 0) == 0 and L('Здоров','Healthy') or Hero.illName(p.illness)
+    V.card(8, 200, 464, 114)
+    if isMayor then
+      local mt = W.Cities()[V.Politics.mayorCid]
+      V.bold(16, 208, L('Должность: Мэр г. ','Position: Mayor of ') .. (mt and W.title(mt) or ''), 326, 18)
+      V.text(16, 236, L('Выборный глава города · $','Elected Mayor · $') .. V.Politics.mayorSalary() .. L('/нед','/wk'), 326, 17)
+      V.text(16, 262, L('Жильё: ','Housing: ') .. homeStr .. '  ·  ' .. illTxt, 326, 16)
+      V.btn(342, 220, 120, 68, L('Мэрия >','Office >'), V.go('politics'))
+    elseif j then
+      local jt = W.Cities()[j.cid]
+      V.bold(16, 208, (j.posTitle or L('Сотрудник','Worker')) .. ' · ' .. (V.Jobs.tierLabel(j.tier or 1)), 326, 17)
+      V.text(16, 234, j.employer .. ' (' .. (jt and W.title(jt) or '') .. ')', 326, 16)
+      V.text(16, 258, '$' .. j.weeklyPay .. L('/нед · Смен ','/wk · Shifts ') .. j.shiftsDone .. '/5 · ' .. homeStr, 326, 16)
+      V.text(16, 282, L('Стаж: ','Tenure: ') .. (p.weeksExp or 0) .. L(' нед. · ',' wk · ') .. illTxt, 326, 15)
+      V.btn(342, 224, 120, 66, L('Карьера >','Job >'), function() V.filter = 1; V.screen = 'jobs' end)
+    else
+      V.bold(16, 208, L('Работа: Не трудоустроен', 'Job: Unemployed'), 320, 18)
+      V.text(16, 236, L('Позиция: без постоянного места', 'Position: no active contract'), 320, 16)
+      V.text(16, 262, L('Жильё: ','Housing: ') .. homeStr .. '  ·  ' .. illTxt, 320, 16)
+      if W.S(V.hero) then
+        V.btn(336, 222, 126, 66, L('Вакансии','Jobs >'), function() V.filter = 1; V.screen = 'jobs' end)
+      end
+    end
+
+    -- 2. Four Clear Human-Word Condition Bars
+    local enWord = p.energy >= 70 and L('Бодр','Fresh') or p.energy >= 35 and L('Норма','Okay') or L('Устал','Tired')
+    local satWord = p.satiety >= 65 and L('Сыт','Fed') or p.satiety >= 30 and L('Проголодался','Hungry') or L('Голод!','Starving!')
     local calm = clamp(100 - (p.stress or 0), 0, 100)
-    local calmWord = calm >= 65 and L('Спокоен','Calm') or calm >= 35 and L('Утомлён','Tense') or L('Выгорание!','Burnout!')
+    local calmWord = calm >= 65 and L('Спокоен','Calm') or calm >= 35 and L('Напряжён','Tense') or L('Выгорание!','Burnout!')
 
-    V.bar(310, L('Здоровье','Health'), p.health, 100)
-    V.bar(360, L('Бодрость (','Energy (') .. enWord .. ')', p.energy, 100)
-    V.bar(410, L('Сытость (','Food (') .. satWord .. ')', p.satiety, 100)
-    V.bar(460, L('Душевный покой (','Peace (') .. calmWord .. ')', calm, 100)
+    V.bar(330, L('Здоровье','Health'), p.health, 100)
+    V.bar(378, L('Бодрость (','Energy (') .. enWord .. ')', p.energy, 100)
+    V.bar(426, L('Сытость (','Food (') .. satWord .. ')', p.satiety, 100)
+    V.bar(474, L('Покой (','Peace (') .. calmWord .. ')', calm, 100)
 
-    -- Quick self-care actions right on the Passport tab!
     if (p.rations or 0) > 0 and p.satiety < 95 then
-      V.btn(8, 526, 228, 56, L('Съесть паёк (ост. ','Eat ration (') .. p.rations .. ')', function()
+      V.btn(8, 536, 228, 56, L('Съесть паёк (ост. ','Eat ration (') .. p.rations .. ')', function()
         App.tx(function() p.rations = p.rations - 1; p.satiety = clamp(p.satiety + 40, 0, 100) end)
       end)
-      if App.screens.clinic then V.btn(244, 526, 228, 56, L('Где лечиться?','Find Doctor'), V.go('clinic')) end
+      if App.screens.clinic then V.btn(244, 536, 228, 56, L('Где лечиться?','Find Doctor'), V.go('clinic')) end
     elseif App.screens.clinic then
-      V.btn(8, 526, 464, 56, L('Где лечиться? (поиск врача и больницы)', 'Where to get treated? (find clinic)'), V.go('clinic'))
+      V.btn(8, 536, 464, 56, L('Где лечиться? (поиск врача и больниц)', 'Where to get treated? (find clinic)'), V.go('clinic'))
     end
-    V.text(16, 600, L('Подсказка: работайте по специальности и общайтесь с мастерами, чтобы растить доход.',
-                      'Tip: keep working a craft and talk to artisans to raise your skill & pay.'), 448, 16)
+    V.text(16, 608, L('Кошелёк: ','Cash: ') .. V.dollars(p.cash) .. L('   ·   Известность: ','   ·   Town fame: ') .. ((V.Politics and V.Politics.getFame(W.S(V.hero))) or 0) .. '/100', 448, 17)
 
   elseif V.filter == 2 then
-    -- Practiced Crafts & Wage Bonuses at the top!
-    V.bold(16, 204, L('Освоенные профессии и ремёсла:', 'Practiced Crafts & Wage Bonus:'), 448, 19)
+    V.bold(16, 204, L('Профессии и навыки (+% к окладу):', 'Professions & Skills (+% wage):'), 448, 19)
     local shown = 0
     for cid = 1, Hero.craftCount() do
       local lvl = Hero.craftLevel(p, cid)
@@ -516,21 +625,20 @@ local function drawHeroScreen()
         local bPct = Hero.craftWageBonusPct(p, cid)
         V.card(8, y, 464, 56)
         V.bold(16, y + 6, Hero.craftName(cid) .. ' · ' .. Hero.craftRankTitle(lvl) .. ' (' .. lvl .. '/100)', 444, 18)
-        V.text(16, y + 31, L('Прибавка к оплате в этом деле: +','Wage bonus in this trade: +') .. bPct .. '%', 444, 16)
+        V.text(16, y + 31, L('Надбавка к зарплате: +','Salary bonus: +') .. bPct .. '%', 444, 16)
       end
     end
     if shown == 0 then
       V.card(8, 236, 464, 68)
-      V.wrap(L('Пока нет освоенного ремесла. Устройтесь в мастерскую/цех (например, кожевником или слесарем) или поговорите с мастерами в городе!',
-               'No craft practiced yet. Take a workshop/plant job or chat with local artisans to learn a trade!'), 244, 440, 20)
+      V.wrap(L('Навыки качаются на сменах (ремёсла, медицина, финансы, ратуша) и в беседах с мастерами города.',
+               'Skills level up during work shifts (crafts, medicine, finance, town hall) and artisan chats.'), 244, 440, 20)
       shown = 1
     end
 
-    -- Clean 2-column grid of the 6 innate attributes with plain-language role hints!
     local baseY = 244 + shown * 64
-    V.bold(16, baseY, L('Природные данные героя (1–10):', 'Personal Qualities (1–10):'), 448, 18)
-    local hintsRu = {'Сила (вес сумки)','Выносл. (усталость)','Ловкость (руки)','Интеллект (учёба)','Харизма (люди)','Внимат. (детали)'}
-    local hintsEn = {'Strength (carry)','Endurance (stamina)','Agility (hands)','Intellect (study)','Charisma (people)','Perception (detail)'}
+    V.bold(16, baseY, L('Личные качества (1–10):', 'Personal Qualities (1–10):'), 448, 18)
+    local hintsRu = {'Сила (вес сумки)','Выносл. (бодрость)','Ловкость (руки)','Интеллект (ВУЗ/ум)','Харизма (выборы)','Внимат. (детали)'}
+    local hintsEn = {'Strength (carry)','Endurance (stamina)','Agility (hands)','Intellect (study)','Charisma (votes)','Perception (detail)'}
     for i = 1, 6 do
       local col = (i - 1) % 2; local row = fl((i - 1) / 2)
       local x = 8 + col * 234; local y = baseY + 28 + row * 52
@@ -677,43 +785,44 @@ local function drawTrip()
     V.Transit.tripOptions(yWarn)
   end
   V.btn(8, 558, 464, 72, L('Выйти в путь (пешком)','Depart on foot'), function()
-    App.tx(function()
-      -- Step hex-by-hex until destination or energy threshold (TZ: interruptible!)
-      local path = {}
-      local cur = V.sel
-      while cur and cur ~= V.hero do path[#path + 1] = cur; cur = W.routeParent(cur) end
-      for idx = #path, 1, -1 do
-        local nxt = path[idx]
-        local stepC = V.cost(V.hero, nxt, V.boat) or 8
-        local stepE = Hero.stepEnergy(p, stepC)
-        if p.energy - stepE < App.cfg.energyStop and W.W(nxt) ~= nil then
-          break -- TZ: Never start water crossing without enough energy!
+    local doDepart = function()
+      App.tx(function()
+        local path = {}
+        local cur = V.sel
+        while cur and cur ~= V.hero do path[#path + 1] = cur; cur = W.routeParent(cur) end
+        for idx = #path, 1, -1 do
+          local nxt = path[idx]
+          local stepC = V.cost(V.hero, nxt, V.boat) or 8
+          local stepE = Hero.stepEnergy(p, stepC)
+          if p.energy - stepE < App.cfg.energyStop and W.W(nxt) ~= nil then
+            break
+          end
+          if p.energy - stepE < App.cfg.energyStop then
+            Hero.sleepNight(p, p.tent and 'tent' or 'open')
+            local d, m, y = V.future(1)
+            local prevY = V.year
+            V.day = d; V.date(m); V.year = y; V.elapsed = V.elapsed + 1; V.hour = 8
+            if V.year > prevY then App.emit('year_end', V.year) end
+            if not p.alive or (p.illness or 0) >= 2 then break end
+          end
+          p.energy = max(0, p.energy - stepE)
+          V.hour = min(23, (V.hour or 8) + max(1, round(stepC / 5)))
+          V.hero = nxt
+          if V.Items then V.Items.onHexEnter(nxt) end
         end
-        if p.energy - stepE < App.cfg.energyStop then
-          -- Camp overnight on current hex
-          Hero.sleepNight(p, p.tent and 'tent' or 'open')
-          local d, m, y = V.future(1)
-          local prevY = V.year
-          V.day = d; V.date(m); V.year = y; V.elapsed = V.elapsed + 1; V.hour = 8
-          if V.year > prevY then App.emit('year_end', V.year) end
-          if not p.alive or (p.illness or 0) >= 2 then break end
+        V.sel, V.center = V.hero, V.hero
+        W.updateRoutes()
+        local newCid = W.S(V.hero)
+        if newCid then
+          Know.onArrive(newCid)
+          if Store then Store.swapActiveTown(newCid) end
+          V.screen = 'place'
+        else
+          V.screen = 'map'
         end
-        p.energy = max(0, p.energy - stepE)
-        V.hour = min(23, (V.hour or 8) + max(1, round(stepC / 5)))
-        V.hero = nxt
-        if V.Items then V.Items.onHexEnter(nxt) end
-      end
-      V.sel, V.center = V.hero, V.hero
-      W.updateRoutes()
-      local newCid = W.S(V.hero)
-      if newCid then
-        Know.onArrive(newCid)
-        if Store then Store.swapActiveTown(newCid) end
-        V.screen = 'place'
-      else
-        V.screen = 'map'
-      end
-    end)
+      end)
+    end
+    if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(V.sel, doDepart) else doDepart() end
   end)
   V.bottom(V.go('map'))
 end
@@ -823,6 +932,8 @@ App.reg('ui_shell', {
     map = drawMapScreen,
     world = drawMapScreen,
     place = drawPlaceScreen,
+    go_walk = drawWalkMenuScreen,
+    city_more = drawCityMoreHub,
     hero = drawHeroScreen,
     deals = drawDealsScreen,
     journal = drawJournalScreen,

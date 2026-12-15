@@ -65,7 +65,7 @@ assert(Hero.stepEnergy(pA, 5) == 12, "Expected severe illness step energy 12")
 pA.illness = 0; pA.rations = 2; pA.bagType = 2
 print("[3] Illness step energy (6 -> 8 -> 12) OK")
 
--- 4. Exact Rent across 28, 29, 30, 31-day months & District vs Border Exit
+-- 4. Exact Weekly Rent ($/wk over 7 nights) & District vs Border Exit + Travel Job Guard
 pA.cash = 10000
 local multiCid = startCid
 for id, c in ipairs(W.Cities()) do
@@ -73,19 +73,36 @@ for id, c in ipairs(W.Cities()) do
 end
 V.hero = W.Cities()[multiCid].cells[1]; V.sel = V.hero
 assert(Items.startLease(multiCid, "room"))
-local mo = Items.lease.monthly
-for _, mtest in ipairs({{2,1955,28}, {2,1956,29}, {4,1955,30}, {1,1955,31}}) do
-  V.date(mtest[1]); V.year = mtest[2]; Items.lease.unpaidExact = 0
-  local totalPaid = 0
-  for d = 1, mtest[3] do V.day = d; totalPaid = totalPaid + Items.accrueRentNight() end
-  assert(totalPaid == mo, "Exact monthly rent failed for " .. mtest[3] .. "d")
-end
+local wkRate = Items.lease.weekly
+Items.lease.unpaidExact = 0; Items.lease.nightsLived = 0
+local totalPaid = 0
+for d = 1, 7 do V.day = d; totalPaid = totalPaid + Items.accrueRentNight() end
+assert(totalPaid == wkRate, "7 nights of weekly rent must equal exact weekly rate: got " .. totalPaid .. " vs " .. wkRate)
 Items.onHexEnter(W.Cities()[multiCid].cells[2])
 assert(Items.lease ~= nil, "Moving between districts of same city must keep lease!")
 for h = 1, V.totalHex do if W.S(h) ~= multiCid then Items.onHexEnter(h); break end end
 assert(Items.lease == nil, "Leaving city border must close lease once!")
 V.hero = W.Cities()[multiCid].cells[1]; Items.onHexEnter(V.hero)
-print("[4] Exact fractional monthly rent & settlement border termination OK")
+
+-- Verify employed hero cannot silently depart to another city without job_leave prompt!
+local vacsAll = Jobs.listVacancies(multiCid, 1)
+assert(#vacsAll > 0 and Jobs.apply(vacsAll[1]))
+local otherCityHex = nil
+for id, c in ipairs(W.Cities()) do if id ~= multiCid and not c.ghost then otherCityHex = c.cells[1]; break end end
+local departed = false
+Jobs.guardLeaveTown(otherCityHex, function() departed = true end)
+assert(not departed and V.screen == "job_leave", "Employed hero must see job_leave prompt before leaving town!")
+Jobs.quit()
+
+-- Verify Politics & Mayor election + educated jobs
+pA.edu = 4; pA.stats = {6,6,6,8,9,6}
+local eduVacs = Jobs.listVacancies(multiCid, 2)
+assert(#eduVacs > 0, "Expected educated white-collar jobs in industrial city!")
+V.Politics.addFame(multiCid, 85)
+assert(V.Politics.runForMayor(multiCid) and Civic.mayor(W.Cities()[multiCid]) == pA.name, "Elected hero must become Mayor of city!")
+V.Politics.mayorDecree(multiCid, "care")
+V.Politics.mayorCid = 0
+print("[4] Weekly rent, travel job guard, white-collar jobs & Mayor election OK")
 
 -- 5. Exact Loan Interest ($1000 @ 10.4% -> $1.99 / 7d -> $976.99 after $25)
 Items.ownedHome[multiCid] = { cond = 8, upkeep = 10, tenant = false, rentRate = 40 }
@@ -163,9 +180,9 @@ print("[9] Dangerous mission confirmation, permanent NPC removal & save/load ide
 
 -- 10. UI Screen Sweep & Hitbox Bounds Check (480x800 e-ink screen)
 local allScreens = {
-  "start", "slots", "roster", "new", "creator", "map", "world", "place", "hero",
+  "start", "slots", "roster", "new", "creator", "map", "world", "place", "go_walk", "city_more", "hero",
   "deals", "journal", "trip", "inspect", "layers", "season", "menu", "diagnostics",
-  "shop", "housing", "jobs", "week_plan", "transit", "press", "mayor", "clinic",
+  "shop", "housing", "jobs", "week_plan", "transit", "press", "politics", "clinic",
   "edu_law", "business", "underworld"
 }
 for _, s in ipairs(allScreens) do

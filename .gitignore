@@ -1,5 +1,6 @@
 .DS_Store
 .venv/
+.sim_sd/
 __pycache__/
 *.pyc
 /out/

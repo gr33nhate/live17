@@ -273,17 +273,24 @@ end
 -- ============================================================================
 local CRAFTS_RU = {
   'Кожевник', 'Ткач и портной', 'Слесарь-металлист', 'Столяр-плотник', 'Гончар-стекольщик',
-  'Механик-сборщик', 'Часовщик-ювелир', 'Земледелец', 'Торговец', 'Городской мастер'
+  'Механик-сборщик', 'Часовщик-ювелир', 'Земледелец', 'Торговец', 'Городской мастер',
+  'Учёт и финансы', 'Лечебное дело', 'Наука и школа', 'Право и закон', 'Журналистика', 'Госслужба и политика'
 }
 local CRAFTS_EN = {
   'Leatherworker', 'Weaver & Tailor', 'Metalworker', 'Carpenter', 'Potter & Glazier',
-  'Mechanic', 'Watchmaker', 'Farmer', 'Merchant', 'Public Worker'
+  'Mechanic', 'Watchmaker', 'Farmer', 'Merchant', 'Public Worker',
+  'Accounting & Finance', 'Medicine', 'Teaching & Science', 'Law & Justice', 'Journalism', 'Politics & Governance'
 }
 
 function Hero.craftName(cid) return (V.ru and CRAFTS_RU or CRAFTS_EN)[cid or 3] or CRAFTS_RU[3] end
 function Hero.craftCount() return #CRAFTS_RU end
 function Hero.craftLevel(p, cid) return (p and p.crafts and p.crafts[cid]) or 0 end
-function Hero.craftWageBonusPct(p, cid) return fl(Hero.craftLevel(p, cid) * 0.6) end -- up to +60% pay at 100!
+function Hero.craftWageBonusPct(p, cid)
+  local lvl = Hero.craftLevel(p, cid)
+  -- Manual crafts cap at +45%; Intellectual & political professions scale up to +80%!
+  local mult = (cid and cid >= 11) and 0.80 or 0.45
+  return fl(lvl * mult)
+end
 
 function Hero.craftRankTitle(lvl)
   if lvl >= 90 then return L('Виртуоз','Grandmaster')

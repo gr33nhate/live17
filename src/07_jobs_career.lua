@@ -1,48 +1,72 @@
--- 07_jobs_career.lua: Real vacancies, 100-pt hiring check, Worker & Engineer career tracks, shift choices & 4-week reviews
+-- 07_jobs_career.lua: Manual Crafts, Educated White-Collar & Town Hall Careers, Position Ladder & Travel Leave Guard
 local V = App.V
 local fl, min, max, round, clamp = App.math.fl, App.math.min, App.math.max, App.math.round, App.math.clamp
-local L, Ltbl, esc, unesc, roll = V.L, V.Ltbl, V.esc, V.unesc, V.roll
+local L, esc, unesc, roll = V.L, V.esc, V.unesc, V.roll
 local W, Civic, Know, Hero = V.World, V.Civic, V.Know, V.Hero
 
--- Career roles: { id, track, tier, ru, en, coeff, minEdu, loadType(1=light,2=normal,3=heavy), threshold }
+-- Roles: { id, track, tier(1..4), ru, en, coeff, minEdu(1..4), loadType(1=light,2=normal,3=heavy), threshold, defaultCraft }
 local ROLES = {
-  {1, 'farm',  1, 'Подёнщик на ферме',  'Farm day-laborer', 0.55, 1, 3,  0},
-  {2, 'work',  1, 'Дворник службы',     'Municipal janitor',0.60, 1, 2,  0},
-  {3, 'work',  1, 'Ученик слесаря',     'Apprentice fitter',0.55, 1, 2,  0},
-  {4, 'trade', 1, 'Подсобник лавки',    'Shop helper',      0.65, 1, 2, 20},
-  {5, 'work',  2, 'Слесарь цеха',       'Workshop fitter',  1.00, 1, 3, 25},
-  {6, 'trade', 2, 'Продавец-кассир',    'Shop clerk',       0.90, 2, 1, 25},
-  {7, 'work',  3, 'Мастер смены',       'Shift master',     1.25, 2, 2, 50},
-  {8, 'eng',   2, 'Техник производства','Plant technician', 1.15, 3, 2, 50},
-  {9, 'eng',   3, 'Инженер цеха',       'Plant engineer',   1.60, 4, 1, 75},
+  -- Manual & Trade Roles (fast entry without diplomas, heavier stamina cost, moderate pay ceiling)
+  {1,  'farm',  1, 'Подёнщик на ферме',     'Farm day-laborer',  0.55, 1, 3,  0,  8},
+  {2,  'work',  1, 'Дворник службы',        'Municipal janitor', 0.60, 1, 2,  0, 10},
+  {3,  'work',  1, 'Ученик мастерской',     'Workshop apprentice',0.58, 1, 2,  0,  3},
+  {4,  'trade', 1, 'Подсобник лавки',       'Shop helper',       0.65, 1, 2, 15,  9},
+  {5,  'work',  2, 'Мастер участка',        'Workshop artisan',  0.98, 1, 3, 25,  3},
+  {6,  'trade', 2, 'Продавец-приказчик',    'Senior shop clerk', 0.92, 2, 1, 25,  9},
+  {7,  'work',  3, 'Бригадир смены',        'Shift foreman',     1.22, 2, 2, 48,  3},
+  -- Technical & Engineering (College / University)
+  {8,  'eng',   2, 'Техник производства',   'Plant technician',  1.35, 3, 2, 45,  6},
+  {9,  'eng',   3, 'Главный инженер цеха',  'Chief engineer',    1.95, 4, 1, 70,  6},
+  -- Intellectual / White-Collar Professions (Require Education 2..4! Light stamina, high prestige & high income!)
+  {10, 'fin',   2, 'Счетовод конторы',      'Junior bookkeeper', 1.20, 2, 1, 28, 11},
+  {11, 'fin',   3, 'Бухгалтер предприятия', 'Senior accountant', 1.75, 3, 1, 52, 11},
+  {12, 'fin',   4, 'Главный экономист',     'Chief economist',   2.55, 4, 1, 76, 11},
+  {13, 'med',   2, 'Фельдшер приёмного',    'Clinic paramedic',  1.45, 3, 2, 42, 12},
+  {14, 'med',   3, 'Лечащий врач',          'Attending doctor',  2.35, 4, 1, 68, 12},
+  {15, 'med',   4, 'Главврач больницы',     'Chief physician',   3.10, 4, 1, 86, 12},
+  {16, 'edu',   2, 'Школьный учитель',      'School teacher',    1.38, 3, 1, 40, 13},
+  {17, 'edu',   4, 'Профессор кафедры',     'University professor',2.60,4, 1, 78, 13},
+  {18, 'law',   3, 'Помощник адвоката',     'Legal counsel',     1.65, 3, 1, 50, 14},
+  {19, 'law',   4, 'Городской прокурор',    'City prosecutor',   2.75, 4, 1, 80, 14},
+  {20, 'press', 2, 'Репортёр газеты',       'Newspaper reporter',1.25, 2, 1, 30, 15},
+  -- Civil Service & Politics Ladder (leads to Mayor candidacy!)
+  {21, 'gov',   1, 'Писарь городской управы','Town hall clerk',  1.12, 2, 1, 22, 16},
+  {22, 'gov',   2, 'Помощник чиновника',    'Official aide',     1.50, 3, 1, 44, 16},
+  {23, 'gov',   3, 'Помощник мэра города',  'Deputy mayor aide', 2.05, 3, 1, 62, 16},
+  {24, 'gov',   4, 'Глава гор. департамента','Department head',  2.65, 4, 1, 80, 16},
 }
 
-local Jobs = {
-  current = nil, -- { cid, roleId, employer, weeklyPay, hireDay, shiftsDone, weeksWorked, recBonus }
-  pendingEvent = nil, -- mid-week interactive shift event { title, desc, opts={ {lbl, fn} } }
-}
-
-function Jobs.roleDef(id) return ROLES[id] end
-
--- Map factory good ID (`1..33`) to specialized Craft ID (`1..10`)
 local GOOD_CRAFT = {
   [1]=3,[2]=3,[3]=3,[4]=6,[5]=7,[6]=3,[7]=6,[8]=2,[9]=1,[10]=2,[11]=1,[12]=1,[13]=4,[14]=7,
   [15]=3,[16]=5,[17]=5,[18]=3,[19]=3,[20]=6,[21]=6,[22]=5,[23]=4,[24]=4,[25]=5,[26]=3,[27]=6,
   [28]=2,[29]=2,[30]=1,[31]=3,[32]=6,[33]=6,
 }
 
-function Jobs.craftForCityPlant(t)
-  local g = t and t.items and t.items[1] or 1
-  return GOOD_CRAFT[g] or 3
-end
+local Jobs = {
+  current = nil,       -- { cid, roleId, craftId, posTitle, employer, basePay, weeklyPay, hireDay, shiftsDone, weeksWorked, load, leaveUntil }
+  pendingEvent = nil,
+  leaveCallback = nil, -- pending travel action blocked by active job!
+  leaveDestName = '',
+  tabMode = 1,         -- 1 = Manual/Trade, 2 = Educated/White-Collar, 3 = Town Hall/Politics
+}
+
+function Jobs.roleDef(id) return ROLES[id] end
+function Jobs.craftForCityPlant(t) return GOOD_CRAFT[t and t.items and t.items[1] or 1] or 3 end
 
 function Jobs.effectivePay(p, basePay, craftId)
   local bonusPct = Hero.craftWageBonusPct(p, craftId)
   return round(basePay * (1.0 + bonusPct / 100.0)), bonusPct
 end
 
--- Build real available vacancies in city `t` from actual open plants, tanneries, shops, services & rural farms
-function Jobs.listVacancies(cid)
+function Jobs.tierLabel(tier)
+  if tier >= 4 then return L('Руководитель (4/4)','Executive (4/4)')
+  elseif tier == 3 then return L('Старший специалист (3/4)','Senior (3/4)')
+  elseif tier == 2 then return L('Специалист (2/4)','Specialist (2/4)')
+  else return L('Начальная позиция (1/4)','Entry level (1/4)') end
+end
+
+-- Build real available vacancies in city `t` across Manual, Intellectual & Government sectors
+function Jobs.listVacancies(cid, categoryFilter)
   local t = W.Cities()[cid]
   if not t or t.ghost then return {} end
   local baseW = Civic.meanWeeklyWage(t)
@@ -50,67 +74,103 @@ function Jobs.listVacancies(cid)
   local p = V.person
   local out = {}
   local shortage = (t.d and t.d.jobs > t.d.work) and 1.12 or 1.0
-  local function offer(roleId, empName, craftId, customTitle)
+
+  local function offer(roleId, empName, craftOverride, customTitle, cat)
+    if categoryFilter and categoryFilter ~= cat then return end
     local r = ROLES[roleId]
-    local rawPay = max(12, round(baseW * r[6] * shortage))
+    local craftId = craftOverride or r[10]
+    local rawPay = max(10, round(baseW * r[6] * shortage))
     local wkPay, bPct = Jobs.effectivePay(p, rawPay, craftId)
     out[#out + 1] = {
-      cid = cid, roleId = roleId, craftId = craftId,
+      cid = cid, roleId = roleId, craftId = craftId, tier = r[3], cat = cat,
       title = customTitle or L(r[4], r[5]), employer = empName,
       basePay = rawPay, weeklyPay = wkPay, bonusPct = bPct,
       reqEdu = r[7], load = r[8], thresh = r[9]
     }
   end
-  if t.class == 1 or W.farmAt(t.cells[1]) then
-    offer(1, L('Местное хозяйство', 'Local farm'), 8)
-  end
-  -- Leatherworking / Tannery guild in towns with pastures, livestock or footwear/apparel workshops!
+
+  -- Category 1: Manual, Crafts & Trade
+  if t.class == 1 or W.farmAt(t.cells[1]) then offer(1, L('Местное хозяйство','Local farm'), 8, nil, 1) end
   if W.B(t.cells[1]) == 3 or t.class >= 2 then
-    offer(3, L('Кожевенная мастерская', 'Tannery & leather shop'), 1, L('Кожевник-скорняк', 'Tanner & leatherworker'))
+    offer(3, L('Кожевенная мастерская','Tannery & leather shop'), 1, L('Кожевник-скорняк','Tanner & leatherworker'), 1)
   end
-  if t.services and t.services[18] and t.services[18].open > 0 then
-    offer(2, L('Городская управа', 'Town public works'), 10)
-  end
+  if t.services and t.services[18] and t.services[18].open > 0 then offer(2, L('Городская служба','Public works'), 10, nil, 1) end
   if t.business and t.business[19] and t.business[19].open > 0 then
     local _, sname = Civic.shopProfile(t, 1)
-    offer(4, sname, 9)
-    if t.class >= 2 then offer(6, sname, 9) end
+    offer(4, sname, 9, nil, 1)
+    if t.class >= 2 then offer(6, sname, 9, nil, 1) end
   end
   if t.now > 0 then
     local cr = Jobs.craftForCityPlant(t)
     local pname = W.product(t, 1) .. ' №1'
-    offer(3, pname, cr, Hero.craftName(cr) .. L(' (ученик)',' (apprentice)'))
-    offer(5, pname, cr, Hero.craftName(cr))
-    if t.now >= 2 then offer(7, pname, cr); offer(8, pname, 6) end
-    if t.class >= 3 then offer(9, pname, 6) end
+    offer(3, pname, cr, Hero.craftName(cr) .. L(' (ученик)',' (apprentice)'), 1)
+    offer(5, pname, cr, Hero.craftName(cr), 1)
+    if t.now >= 2 then offer(7, pname, cr, nil, 1) end
   end
+
+  -- Category 2: Educated / Intellectual Professions (Finance, Medicine, Education, Law, Engineering, Press)
+  if t.class >= 2 or t.now > 0 then
+    offer(10, L('Торговая контора','Trade office'), 11, nil, 2)
+    offer(20, L('Редакция вестника','Town Gazette'), 15, nil, 2)
+  end
+  if t.now > 0 then
+    local pname = W.product(t, 1) .. ' №1'
+    offer(11, pname, 11, nil, 2)
+    if t.now >= 2 then offer(8, pname, 6, nil, 2); offer(9, pname, 6, nil, 2) end
+    if t.class >= 3 then offer(12, L('Городской банк','City Bank'), 11, nil, 2) end
+  end
+  if t.services and t.services[3] and t.services[3].open > 0 then
+    offer(13, L('Городская больница','City Hospital'), 12, nil, 2)
+    offer(14, L('Городская больница','City Hospital'), 12, nil, 2)
+    if t.class >= 3 then offer(15, L('Городская больница','City Hospital'), 12, nil, 2) end
+  end
+  if t.services and t.services[1] and t.services[1].open > 0 then
+    offer(16, L('Городская школа','Town School'), 13, nil, 2)
+  end
+  if t.services and t.services[2] and t.services[2].open > 0 then
+    offer(17, L('Университет','University'), 13, nil, 2)
+  end
+  if t.class >= 2 then
+    offer(18, L('Судебная палата','Court chamber'), 14, nil, 2)
+    if t.class >= 3 then offer(19, L('Прокуратура города','Prosecutor office'), 14, nil, 2) end
+  end
+
+  -- Category 3: Civil Service & Politics (Town Hall -> Mayor's Assistant -> Department Head)
+  offer(21, L('Ратуша и управа','Town Hall'), 16, nil, 3)
+  if t.class >= 2 then
+    offer(22, L('Аппарат управы','Municipal office'), 16, nil, 3)
+    offer(23, L('Приёмная мэра','Mayor office'), 16, nil, 3)
+  end
+  if t.class >= 3 then
+    offer(24, L('Магистрат города','City Magistrate'), 16, nil, 3)
+  end
+
   return out
 end
 
--- TZ Candidate Scoring: up to 35 skill + 25 exp + 15 edu + 15 rec + 10 charisma (deterministic per day!)
 function Jobs.evaluate(p, vac)
   if (p.health or 90) < App.cfg.healthHeavyLock and vac.load == 3 then
     return false, 0, L('Отказ: здоровье ниже 30 для тяжёлого труда', 'Refused: health < 30 for heavy labor')
   end
   if (p.edu or 1) < vac.reqEdu then
-    local needTxt = vac.reqEdu == 4 and L('нужен диплом университета', 'university degree required')
-      or vac.reqEdu == 3 and L('нужно училище/техникум', 'trade college required')
-      or L('нужен школьный аттестат', 'school certificate required')
+    local needTxt = vac.reqEdu == 4 and L('нужен диплом университета (4/4)', 'university degree (4/4) required')
+      or vac.reqEdu == 3 and L('нужен колледж/училище (3/4)', 'college diploma (3/4) required')
+      or L('нужен школьный аттестат (2/4)', 'school certificate (2/4) required')
     return false, 0, L('Отказ: ', 'Refused: ') .. needTxt
   end
   local craftLvl = Hero.craftLevel(p, vac.craftId or 3)
-  local sk = min(35, round(max(p.skills and p.skills.work or 5, craftLvl) * 0.5))
+  local intBonus = (vac.craftId and vac.craftId >= 11) and ((p.stats and p.stats[4] or 5) * 2) or 0
+  local sk = min(35, round(max(p.skills and p.skills.work or 5, craftLvl) * 0.5) + intBonus)
   local ex = min(25, (p.weeksExp or 0) * 3)
   local ed = min(15, ((p.edu or 1) - 1) * 5)
   local rc = (p.hasRec and 15 or 0)
   local ch = clamp(p.stats and p.stats[5] or 5, 1, 10)
-  -- Reproducible daily tie-breaker per vacancy (reopening menu on same day gives exact same result!)
   local tie = roll(vac.cid * 31 + vac.roleId, (V.elapsed or 0) + 500, 8) - 4
   local score = sk + ex + ed + rc + ch + tie
   if vac.thresh > 0 and score < vac.thresh then
-    return false, score, L('Не хватило опыта/навыка (балл ', 'Need more skill/experience (score ') .. score .. '/' .. vac.thresh .. ')'
+    return false, score, L('Не хватило квалификации/стажа (балл ', 'Need more skill/tenure (score ') .. score .. '/' .. vac.thresh .. ')'
   end
-  return true, score, L('Принят!', 'Hired!')
+  return true, score, L('Принят на должность!', 'Hired!')
 end
 
 function Jobs.apply(vac)
@@ -121,18 +181,19 @@ function Jobs.apply(vac)
     if Jobs.current then Jobs.quit() end
     Jobs.current = {
       cid = vac.cid, roleId = vac.roleId, craftId = vac.craftId or 3,
+      posTitle = vac.title, tier = vac.tier or 1,
       employer = vac.employer, basePay = vac.basePay or vac.weeklyPay,
       weeklyPay = vac.weeklyPay, hireDay = V.elapsed or 0,
-      shiftsDone = 0, weeksWorked = 0, load = vac.load,
+      shiftsDone = 0, weeksWorked = 0, load = vac.load, leaveUntil = 0,
     }
     p.job = vac.roleId
-    p.jobTitle = vac.title .. ' (' .. vac.employer .. ')'
+    p.jobTitle = vac.title .. ' · ' .. vac.employer
     Know.record(vac.cid, 'jobs', vac.title .. ' $' .. vac.weeklyPay .. L('/нед','/wk'), vac.employer, true)
+    V.lastMsg = L('Вы приняты: ','Hired as: ') .. vac.title .. ' ($' .. vac.weeklyPay .. L('/нед)','/wk)')
     return true
   end), msg
 end
 
--- Early quit pays earned shifts proportionally without double-paying!
 function Jobs.quit()
   local j = Jobs.current; local p = V.person
   if not j or not p then return 0 end
@@ -144,17 +205,65 @@ function Jobs.quit()
   return earned
 end
 
--- Execute 1 work shift (8h) + check interactive shift event ("Смена, в которой есть выбор")
+-- ============================================================================
+-- INTERCITY TRAVEL GUARD WHEN EMPLOYED ("Почему дворник может молча уехать?")
+-- ============================================================================
+function Jobs.guardLeaveTown(destHex, proceedFn)
+  local j = Jobs.current
+  local destCid = destHex and W.S(destHex) or nil
+  if not j or destCid == j.cid or (V.elapsed or 0) < (j.leaveUntil or 0) then
+    return proceedFn()
+  end
+  Jobs.leaveCallback = proceedFn
+  Jobs.leaveDestName = W.shortPlace(destHex)
+  V.err = nil
+  V.screen = 'job_leave'
+  return false
+end
+
+local function drawJobLeavePrompt()
+  local j = Jobs.current; local p = V.person
+  if not j or not Jobs.leaveCallback then V.screen = 'map'; return end
+  local earnedNow = round(j.weeklyPay * min(5, j.shiftsDone or 0) / 5)
+  V.header(L('Работа держит в городе!', 'Active Job in Town!'))
+  V.card(8, 72, 464, 128)
+  V.bold(16, 82, (j.posTitle or L('Сотрудник','Employee')) .. ' (' .. j.employer .. ')', 444, 19)
+  V.wrap(L('Вы числитесь на работе в этом городе ($' .. j.weeklyPay .. '/нед). Нельзя просто бросить смены и уехать в ' .. Jobs.leaveDestName .. ' без решения:',
+           'You are employed in this town ($' .. j.weeklyPay .. '/wk). Choose how to handle your job before leaving for ' .. Jobs.leaveDestName .. ':'), 114, 444, 21)
+
+  V.btn(8, 224, 464, 68, L('Уволиться, получить расчёт (+$' .. earnedNow .. ') и ехать', 'Resign, collect earned pay (+$' .. earnedNow .. ') & depart'), function()
+    local cb = Jobs.leaveCallback; Jobs.leaveCallback = nil
+    App.tx(function() Jobs.quit() end)
+    cb()
+  end)
+
+  local canLeave7 = (j.weeksWorked or 0) >= 1 or (j.tier or 1) >= 2 or p.hasRec
+  V.btn(8, 304, 464, 68, canLeave7 and L('Взять отпуск без оплаты на 7 дней и ехать', 'Take 7-day unpaid leave & depart')
+                                   or L('Отпуск недоступен (нужна хотя бы 1 отработанная нед.)', 'Unpaid leave locked (work 1 full week first)'), function()
+    if not canLeave7 then V.err = L('Отработайте хотя бы 1 неделю для отпуска','Work at least 1 week first'); return end
+    local cb = Jobs.leaveCallback; Jobs.leaveCallback = nil
+    App.tx(function() j.leaveUntil = (V.elapsed or 0) + 7 end)
+    cb()
+  end)
+
+  V.btn(8, 384, 464, 64, L('Остаться в городе (отменить поездку)', 'Stay in town (cancel trip)'), function()
+    Jobs.leaveCallback = nil; V.screen = 'place'
+  end)
+  V.bottom(function() Jobs.leaveCallback = nil; V.screen = 'map' end)
+end
+
+-- Execute 1 work shift (8h) + level up specific craft/profession + check Wednesday choice
 function Jobs.workShift(tempo)
   local j = Jobs.current; local p = V.person
   if not j or not p then return 0, false end
-  -- Check if plant/employer closed
+  if (V.elapsed or 0) < (j.leaveUntil or 0) and W.S(V.hero) ~= j.cid then
+    return 0, nil -- On approved unpaid leave!
+  end
   local t = W.Cities()[j.cid]
   if not t or t.ghost or W.S(V.hero) ~= j.cid then
     Jobs.quit()
-    return 0, L('Работа прервана (вы не в городе работодателя)', 'Work stopped (left employer town)')
+    return 0, L('Уволен за неявку (вы не вернулись в город работы)', 'Dismissed for absence (left employer town)')
   end
-  -- Barn/workshop dust trigger for chronic trait
   if (p.chronic or 0) > 0 and j.load == 3 and V.rollHero(100) <= 18 then
     p.illness = max(p.illness or 0, 1)
     return 0, L('Приступ кашля от пыли в цехе — смена прервана!', 'Dust triggered a coughing fit — shift interrupted!')
@@ -167,21 +276,22 @@ function Jobs.workShift(tempo)
   p.energy = max(0, p.energy - totalE)
   if tempo == 'hard' then p.stress = clamp((p.stress or 0) + 6, 0, 100) end
   local gainMult = (p.stress or 0) >= App.cfg.burnoutStress and 0.5 or (tempo == 'mentor' and 1.5 or 1.0)
-  local gainPts = max(1, round(2 * gainMult))
-  Hero.gainCraft(p, j.craftId or 3, gainPts)
-  -- Recompute weekly pay dynamically so growing your craft skill raises your income automatically!
+  Hero.gainCraft(p, j.craftId or 3, max(1, round(2 * gainMult)))
   j.weeklyPay = Jobs.effectivePay(p, j.basePay or j.weeklyPay, j.craftId or 3)
   j.shiftsDone = (j.shiftsDone or 0) + 1
+  -- Working in Journalism (15) or Town Hall/Politics (16) builds public fame in town!
+  if (j.craftId == 15 or j.craftId == 16) and V.Politics and V.Politics.addFame then
+    V.Politics.addFame(j.cid, j.roleId == 23 and 2 or 1)
+  end
   V.hour = min(22, (V.hour or 8) + 8)
 
-  -- Mid-week shift choice on Wednesday (weekday == 3) once per week
   if V.weekday() == 3 and not Jobs.pendingEvent and V.rollHero(100) <= 65 then
     local extraPay = max(4, round(j.weeklyPay * 0.12))
     local halfPay = max(2, round(extraPay * 0.5))
     Jobs.pendingEvent = {
-      title = L('Среда, 16:00 · Срочный заказ', 'Wed 16:00 · Urgent Order'),
-      desc = L('Мастер предлагает 2 сверхурочных часа за $' .. extraPay .. '. Если у вас вечерние занятия, полный сверхурочный вечер их сорвёт.',
-               'Foreman offers 2 overtime hours for $' .. extraPay .. '. Full overtime will conflict with evening classes.'),
+      title = L('Среда, 16:00 · Срочное поручение', 'Wed 16:00 · Urgent Task'),
+      desc = L('Руководитель просит задержаться на 2 часа за +$' .. extraPay .. '. Полная задержка сорвёт вечерние занятия.',
+               'Supervisor offers 2 overtime hours for +$' .. extraPay .. '. Full overtime conflicts with evening classes.'),
       opts = {
         { L('Остаться на 2 часа (+$' .. extraPay .. ', +6 напр.)', 'Stay 2h (+$' .. extraPay .. ', +6 stress)'), function()
           App.tx(function()
@@ -205,7 +315,6 @@ function Jobs.workShift(tempo)
   return 1, nil
 end
 
--- Settle 7-day pay cycle + 4-week career evaluation
 function Jobs.closePayWeek()
   local j = Jobs.current; local p = V.person
   if not j or not p then return 0 end
@@ -217,7 +326,7 @@ function Jobs.closePayWeek()
   p.weeksExp = (p.weeksExp or 0) + 1
   if j.weeksWorked % 4 == 0 then
     p.hasRec = true
-    Know.addContact(L('Мастер ','Foreman ') .. Civic.mayor({originId = j.cid + 3}), j.employer, j.cid, 10)
+    Know.addContact(L('Наставник ','Supervisor ') .. Civic.mayor({originId = j.cid + 3}), j.employer, j.cid, 10)
   end
   return pay
 end
@@ -225,33 +334,52 @@ end
 local function drawJobsScreen()
   local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
   if not cid or not t then V.screen = 'place'; return end
-  V.header(L('Биржа труда · ', 'Jobs · ') .. W.title(t))
+  V.header(L('Работа и карьера · ', 'Jobs & Career · ') .. W.title(t))
+  V.tabs({L('Ремёсла','Trades'), L('Специалисты','Educated'), L('Ратуша','Gov/Pol')})
+  local cat = V.filter or 1
+
   if Jobs.current then
     local j = Jobs.current
     local crLvl = Hero.craftLevel(p, j.craftId or 3)
     local crBonus = Hero.craftWageBonusPct(p, j.craftId or 3)
-    V.card(8, 66, 464, 98)
-    V.bold(16, 72, p.jobTitle or L('Работа','Job'), 310, 18)
-    V.text(16, 98, L('Оклад: $','Pay: $') .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%) · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 310, 17)
-    V.text(16, 124, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 (' .. Hero.craftRankTitle(crLvl) .. ')', 310, 17)
-    V.btn(334, 86, 128, 56, L('Уволиться','Resign'), function()
+    V.card(8, 200, 464, 90)
+    V.bold(16, 206, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 17)
+    V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. L('/нед (+','/wk (+') .. crBonus .. '%)', 320, 17)
+    V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 16)
+    V.btn(336, 216, 126, 56, L('Уволиться','Resign'), function()
       App.tx(function() Jobs.quit() end)
     end)
   end
-  local vacs = Jobs.listVacancies(cid)
-  local startY = Jobs.current and 172 or 72
-  local limit = Jobs.current and 5 or 6
-  for i = 1, min(limit, #vacs) do
-    local v = vacs[i]
-    local y = startY + (i - 1) * 76
-    V.card(8, y, 464, 70)
-    local bTag = (v.bonusPct or 0) > 0 and (' (+' .. v.bonusPct .. '%)') or ''
-    V.bold(16, y + 6, v.title .. ' · $' .. v.weeklyPay .. L('/нед','/wk') .. bTag, 320, 18)
-    V.text(16, y + 36, v.employer .. ' · ' .. Hero.craftName(v.craftId), 320, 16)
-    V.btn(342, y + 10, 120, 50, L('Устроиться','Apply'), function()
-      local ok, msg = Jobs.apply(v)
-      V.err = not ok and msg or nil
-    end)
+
+  local vacs = Jobs.listVacancies(cid, cat)
+  local startY = Jobs.current and 298 or 204
+  local perPage = Jobs.current and 4 or 5
+  local pages = max(1, math.ceil(#vacs / perPage))
+  V.page = clamp(V.page or 1, 1, pages)
+  local eduNames = {'Грамота','Школа','Колледж','ВУЗ'}
+  local eduNamesEn = {'Basic','School','College','Univ.'}
+  for k = 1, perPage do
+    local v = vacs[(V.page - 1) * perPage + k]
+    if v then
+      local y = startY + (k - 1) * 74
+      V.card(8, y, 464, 68)
+      local bTag = (v.bonusPct or 0) > 0 and (' (+' .. v.bonusPct .. '%)') or ''
+      local eduReq = (V.ru and eduNames or eduNamesEn)[v.reqEdu or 1]
+      V.bold(16, y + 6, v.title .. ' · $' .. v.weeklyPay .. L('/нед','/wk') .. bTag, 322, 17)
+      V.text(16, y + 34, v.employer .. ' · [' .. eduReq .. '] · ' .. Hero.craftName(v.craftId), 322, 15)
+      V.btn(340, y + 9, 122, 50, L('Устроиться','Apply'), function()
+        local ok, msg = Jobs.apply(v)
+        V.err = not ok and msg or nil
+      end)
+    end
+  end
+  if pages > 1 then
+    if V.page > 1 then V.btn(8, 598, 110, 44, '<', function() V.page = V.page - 1 end) end
+    V.text(124, 608, V.page .. ' / ' .. pages, 232, 18, true)
+    if V.page < pages then V.btn(362, 598, 110, 44, '>', function() V.page = V.page + 1 end) end
+  elseif #vacs == 0 then
+    V.wrap(L('В этом поселении нет открытых мест данной категории — загляните в крупный город.',
+             'No open positions in this category here — check a larger town.'), startY + 20, 444, 22)
   end
   V.bottom(V.go('place'))
 end
@@ -259,26 +387,32 @@ end
 function Jobs.pack()
   local j = Jobs.current
   if not j then return '' end
-  return table.concat({j.cid, j.roleId, esc(j.employer), j.weeklyPay, j.hireDay, j.shiftsDone, j.weeksWorked, j.load, j.craftId or 3, j.basePay or j.weeklyPay}, ':')
+  return table.concat({
+    j.cid, j.roleId, esc(j.employer), j.weeklyPay, j.hireDay, j.shiftsDone,
+    j.weeksWorked, j.load, j.craftId or 3, j.basePay or j.weeklyPay,
+    esc(j.posTitle or ''), j.tier or 1, j.leaveUntil or 0
+  }, ':')
 end
 
 function Jobs.unpack(raw)
-  Jobs.current = nil; Jobs.pendingEvent = nil
+  Jobs.current = nil; Jobs.pendingEvent = nil; Jobs.leaveCallback = nil
   if not raw or raw == '' then return end
   local p = {}
   for x in (raw .. ':'):gmatch('([^:]*):') do p[#p + 1] = x end
   if #p >= 8 and p[1] ~= '' then
     local rid = tonumber(p[2]) or 1
     local r = ROLES[rid] or ROLES[1]
+    local posT = (p[11] and p[11] ~= '') and unesc(p[11]) or L(r[4], r[5])
     Jobs.current = {
       cid = tonumber(p[1]), roleId = rid, employer = unesc(p[3]),
       weeklyPay = tonumber(p[4]), hireDay = tonumber(p[5]), shiftsDone = tonumber(p[6]),
       weeksWorked = tonumber(p[7]), load = tonumber(p[8]),
-      craftId = tonumber(p[9]) or 3, basePay = tonumber(p[10]) or tonumber(p[4]),
+      craftId = tonumber(p[9]) or r[10] or 3, basePay = tonumber(p[10]) or tonumber(p[4]),
+      posTitle = posT, tier = tonumber(p[12]) or r[3] or 1, leaveUntil = tonumber(p[13]) or 0,
     }
     if V.person then
       V.person.job = Jobs.current.roleId
-      V.person.jobTitle = Hero.craftName(Jobs.current.craftId) .. ' (' .. Jobs.current.employer .. ')'
+      V.person.jobTitle = posT .. ' · ' .. Jobs.current.employer
     end
   end
 end
@@ -288,18 +422,19 @@ App.reg('jobs_career', {
   workShift = Jobs.workShift,
   closePayWeek = Jobs.closePayWeek,
   quit = Jobs.quit,
+  guardLeaveTown = Jobs.guardLeaveTown,
   pack = Jobs.pack,
   unpack = Jobs.unpack,
   place_actions = function(t, acts)
-    acts[#acts + 1] = { L('Отдел кадров и вакансии', 'Job board & hiring'), function() V.err = nil; V.screen = 'jobs' end }
+    acts[#acts + 1] = { L('Биржа труда и карьера', 'Jobs & career ladder'), function() V.filter = 1; V.err = nil; V.screen = 'jobs' end }
   end,
   deal_cards = function(cards)
     if Jobs.current then
       cards[#cards + 1] = {
-        L('Работа: $', 'Job: $') .. Jobs.current.weeklyPay .. L('/нед (смен ', '/wk (shifts ') .. Jobs.current.shiftsDone .. '/5)',
+        (Jobs.current.posTitle or L('Работа','Job')) .. ': $' .. Jobs.current.weeklyPay .. L('/нед (', '/wk (') .. Jobs.current.shiftsDone .. '/5)',
         V.go('jobs')
       }
     end
   end,
-  screens = { jobs = drawJobsScreen },
+  screens = { jobs = drawJobsScreen, job_leave = drawJobLeavePrompt },
 })

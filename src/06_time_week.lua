@@ -49,7 +49,7 @@ function Week.finishDayEvening(led)
 
   local Items = V.Items
   if Items and Items.lease then
-    local nightly = Items.lease.monthly / V.length(V.current(), V.year)
+    local nightly = (Items.lease.weekly or 8) / 7.0
     Items.accrueRentNight()
     led.rentAccrued = led.rentAccrued + nightly
   end
@@ -194,18 +194,27 @@ end
 
 local function drawWeekPlan()
   local p = V.person
-  V.header(L('Моя неделя и режим', 'My Week & Schedule'))
+  V.header(L('Моя неделя и бюджет', 'My Week & Budget'))
+  local wkEarn = (V.Jobs and V.Jobs.current and V.Jobs.current.weeklyPay or 0)
+    + (V.Politics and V.Politics.mayorSalary and V.Politics.mayorSalary() or 0)
+  local wkRent = (V.Items and V.Items.lease and V.Items.lease.weekly) or 0
+  local wkFood = Week.foodPlan * 7
+  local netWk = wkEarn - wkRent - wkFood
   V.info(0, L('Наличные: ','Cash: ') .. V.dollars(p.cash) .. L('   ·   Напряжение: ','   ·   Stress: ') .. (p.stress or 0) .. '/100')
-  V.btn(8, 120, 464, 60, L('Темп смен: ', 'Work tempo: ') .. (Week.tempo == 'normal' and L('Обычный','Normal') or Week.tempo == 'mentor' and L('С наставником (+навык)','With mentor (+skill)') or L('Повышенный (+15% $, усталость)','Overtime (+15% $, stress)')), function()
+  V.card(8, 108, 464, 72)
+  V.bold(16, 116, L('Баланс за 7 дней: ','7-day net: ') .. (netWk >= 0 and '+' or '') .. V.dollars(netWk) .. L('/нед','/wk'), 444, 19)
+  V.text(16, 146, L('Доход +$','Pay +$') .. wkEarn .. L('  ·  Жильё -$','  ·  Rent -$') .. wkRent .. L('  ·  Еда -$','  ·  Food -$') .. wkFood, 444, 17)
+
+  V.btn(8, 194, 464, 58, L('Темп смен: ', 'Work tempo: ') .. (Week.tempo == 'normal' and L('Обычный','Normal') or Week.tempo == 'mentor' and L('Учиться у мастера (+навык)','Learn from master (+skill)') or L('Сверхурочный (+15% $, усталость)','Overtime (+15% $, stress)')), function()
     Week.tempo = Week.tempo == 'normal' and 'mentor' or Week.tempo == 'mentor' and 'hard' or 'normal'
   end)
-  V.btn(8, 190, 464, 60, L('План питания: $', 'Food budget: $') .. Week.foodPlan .. L(' в день', ' / day'), function()
+  V.btn(8, 260, 464, 58, L('Питание: $', 'Food plan: $') .. Week.foodPlan .. L('/день ($','/d ($') .. wkFood .. L('/нед)','/wk)'), function()
     Week.foodPlan = Week.foodPlan == 2 and 4 or Week.foodPlan == 4 and 7 or 2
   end)
   if Week.remainingDays > 0 then
-    V.info(4, L('Незавершённая неделя: осталось дней — ', 'Paused week: remaining days — ') .. Week.remainingDays)
+    V.info(6, L('Незавершённая неделя: осталось дней — ', 'Paused week: remaining days — ') .. Week.remainingDays)
   end
-  V.btn(8, 558, 464, 72, (V.Jobs and V.Jobs.current) and L('Прожить неделю  >','Run Week  >') or L('Закончить день (До утра)  >','End Day (Until dawn)  >'), function()
+  V.btn(8, 558, 464, 72, (V.Jobs and V.Jobs.current) and L('Прожить неделю (7 дн.)  >','Run Week (7d)  >') or L('Закончить день (До утра)  >','End Day (Until dawn)  >'), function()
     Week.advanceTurn()
   end)
   V.bottom(V.go('deals'))

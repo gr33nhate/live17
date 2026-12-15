@@ -30,6 +30,7 @@ MODULE_ORDER = [
     ("time_week",     "06_time_week.lua",     True),
     ("jobs_career",   "07_jobs_career.lua",   True),
     ("transit",       "08_transit.lua",       True),
+    ("politics",      "08b_politics.lua",     True),
     ("edu_law",       "09_edu_law.lua",       True),
     ("business",      "10_business.lua",      True),
     ("underworld",    "11_underworld.lua",    True),

@@ -58,6 +58,9 @@ end
 V.pickLocal = Civic.pickLocal
 
 function Civic.mayor(t)
+  if t and t.id and V.Politics and V.Politics.mayorCid == t.id and V.person then
+    return V.person.name
+  end
   local u = t.originId or t.id or 1
   local a = (V.seed + u * 5) % 16 + 1
   local b = (fl((V.seed % 256 + u * 5) / 16) + u * 3) % 16 + 1

@@ -376,8 +376,12 @@ local function drawTransitScreen()
         else
           V.text(16, y + 40, '$' .. tk.fare .. ' · ~' .. tk.hours .. L(' ч · мест: ',' h · seats: ') .. tk.seats, 316, 17)
           V.btn(334, y + 14, 128, 54, L('Купить','Book'), function()
-            local ok, msg = Transit.buyTicket(tk)
-            V.err = not ok and msg or nil
+            local destHex = W.Cities()[tk.toCid].cells[1]
+            local runBuy = function()
+              local ok, msg = Transit.buyTicket(tk)
+              V.err = not ok and msg or nil
+            end
+            if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(destHex, runBuy) else runBuy() end
           end)
         end
       end
@@ -486,8 +490,11 @@ function Transit.tripOptions(yStart)
     local nm = v.kind == 'car' and L('Поехать на автомобиле','Drive automobile')
       or v.kind == 'cart' and L('Ехать на повозке','Ride cart') or L('Плыть на лодке','Sail boat')
     V.btn(8, min(484, yStart + 8), 464, 62, nm, function()
-      local ok, m = Transit.driveTo(V.sel)
-      if not ok then V.err = m end
+      local runDrive = function()
+        local ok, m = Transit.driveTo(V.sel)
+        if not ok then V.err = m end
+      end
+      if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(V.sel, runDrive) else runDrive() end
     end)
   end
 end
