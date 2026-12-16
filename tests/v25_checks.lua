@@ -172,6 +172,8 @@ do
   for cid, t in ipairs(W.Cities()) do local c = W.routeCost(t.cells[1]); if c and c > best and c < 150 and not t.ghost then far, best = cid, c end end
   local e0 = V.elapsed
   V.sel = W.cityHex(far); V.screen = "trip"; draw(); V.UI.walkTo(V.sel)
+  for _ = 1, 300 do if not V.Way.cur then break end; V.err = nil; draw(); if not V.Way.go(1) and V.Way.cur then V.Way.night() end end
+  assert(not V.Way.cur and V.hero == V.sel, "never arrived")
   assert(V.elapsed > e0 or best < 60); assert(p.alive)
   App.handleKey("back")
   V.screen, V.filter, V.page = "hero", 1, 1; draw(); App.handleKey("down"); assert(V.filter == 2)

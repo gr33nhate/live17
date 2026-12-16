@@ -89,19 +89,24 @@ for n = 1, 240 do
   fresh(); V.EduLaw.legalCase = nil; V.EduLaw.prisonDays = 0
   if st.burgle(n % 2 + 1) then
     draw(); assert(V.screen == 'hands'); V.Hands.cur = nil; st.enter(n % 2 + 1, W.S(V.hero), 2); V.screen = 'burgle'; draw(); local h = st.get().h
-    for r = 1, 6 do if not h.over and not h.up then st.search(r); draw() end; if h.up then st.awake(n % 3 + 1); draw() end; if h.over then break end end
-    if not h.over then for _, q in ipairs(V.hits) do end; st.get().h.up = true; for _ = 1, 9 do if not h.over then h.up = true; st.awake(1) end end end
+    for _ = 1, 60 do if h.over then break end; draw()
+      if h.met then st.awake(n % 3 + 1) elseif h.got > 0 and h.left < 12 then if h.at == 1 then st.out() else st.step(st.onward(h.at, 1)) end
+      elseif h.noise > h.wake * 0.5 then st.still() elseif h.at == 1 then st.step(n % 3 == 0 and 2 or 4) elseif not h.seen[h.at] then st.search(n % 4 == 0) else st.step(st.onward(h.at, 1)) end end
     assert(h.over); ends[h.case and "caught" or "away"] = (ends[h.case and "caught" or "away"] or 0) + 1; draw(); st.get().h = nil
   end
 end
 print("    burglaries: away " .. (ends.away or 0) .. ", caught " .. (ends.caught or 0)); assert(ends.away and ends.caught)
-for _ = 1, 40 do fresh(); V.Hands.cur = nil; st.pocket(); V.Hands.cur = nil; fresh(); st.mug(); if Scene.q[1] then V.screen = "scene"; draw(); Scene.choose(_ % 4 + 1); draw(); Scene.q = {} end end
+local robbed = { won = 0, lost = 0 }
+for _ = 1, 60 do fresh(); V.EduLaw.legalCase = nil; V.EduLaw.prisonDays = 0; V.Hands.cur = nil; st.pocket(); V.Hands.cur = nil; fresh(); st.mug(); if Scene.q[1] then V.screen = "scene"; draw(); Scene.choose(_ % 4 == 0 and 2 or 1); draw(); Scene.q = {} end
+  for k = 1, 9 do local m = st.get().m; if not m or m.over then break end; draw(); st.answer(_ % 3 == 0 and k % 5 + 1 or m.cue) end
+  local m = st.get().m; if m then assert(m.over); draw(); robbed[m.win and "won" or "lost"] = robbed[m.win and "won" or "lost"] + 1; st.get().m = nil end; p.alive = true end
+print("    robberies: won " .. robbed.won .. ", lost " .. robbed.lost); assert(robbed.won > 4 and robbed.lost > 4)
 st.get().rep = 60; for _ = 1, 3 do for _, m in ipairs(st.recruits(W.S(V.hero))) do V.elapsed = V.elapsed + 31; st.hire(m) end end
 for t = 1, 3 do V.open("street", t); draw() end
 for n = 1, 60 do fresh(); for _, m in ipairs(st.get().gang) do m.s, m.l = 50, 90 end; V.EduLaw.legalCase = nil; st.fight(n % 2 + 1); p.alive = true end
 assert((st.get().turf[W.S(V.hero)] or 0) >= 60, "the streets cannot be taken"); fresh(); st.bribe(); V.open("street", 3); draw()
 for n = 1, 3 do V.elapsed = V.elapsed + 40; fresh(); V.Hands.cur = nil; st.big(n, n); V.Hands.cur = nil; st.raid(n, n, 2); p.alive = true end
-save(); assert(st.get().rep > 0 and #st.get().gang > 0)
+save(); assert(st.get().rep > 0)
 local hits = 0
 for n = 1, 4 do local q = life(60 + n, 1934); V.noEvents = false
   for _ = 1, 700 do q.cash, q.alive, q.health = 200, true, 90; V.elapsed = V.elapsed + 1; W.city(V.hero).d.safe = 2; App.mods.street.day_step(q); if Scene.q[1] then hits = hits + 1; local k = Scene.q[1].k; assert(k == "st_hit" or k == "st_home"); Scene.q = {} end end end

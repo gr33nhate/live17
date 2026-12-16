@@ -178,24 +178,37 @@ function M.play(k)
   return App.tx(function()
     p.cash = p.cash - h[3]
     local q = {}; for i = 1, 5 do q[i] = dice(#CUE); for j = 1, i - 1 do if q[j] == q[i] then q[i] = q[i] % #CUE + 1 end end end
-    B.gig = { c = cid, k = k, i = 1, q = q, p = 0, n = M.crowd(cid, k) }
+    B.gig = { c = cid, k = k, i = 1, q = q, p = 0, n = M.crowd(cid, k), hall = 12 + round(level()), air = 70 }
     V.screen = 'gig'; return true
   end)
+end
+-- what number a would give now: the hall, the strength of the group. A wish of the hall counts in full, anything else for a third
+function M.effect(a)
+  local g, p = B.gig, V.person
+  if not g.hall then g.hall, g.air = clamp(20 + g.p * 5, 5, 70), 60 end -- a concert from an older version
+  local want = CUE[g.q[g.i]][2] == a
+  local h = ({ 22, 14, 10 + round(level()), 9 + round(p.stats[5] * 0.7), g.hall >= 60 and 34 or 20 })[a]
+  local air = ({ -28, 16, -14, 8, -26 })[a]
+  if not want then h = round(h / 3) - 2 end
+  if a == 1 and g.prev == 2 then h = h + 9 end -- after a quiet song a fast one hits harder
+  if a == g.prev then h = round(h / 2) - 2 end
+  if g.air + air < 0 then h = -8 end -- out of breath
+  return h, air, want
 end
 function M.number(a)
   local g, p = B.gig, V.person
   if not g or g.done then return end
   App.tx(function()
-    local want = CUE[g.q[g.i]][2]
     if a == 5 then if g.big then V.err = L('Главную песню сегодня уже играли.', 'The big song has been played tonight.'); return false end; g.big = true end
-    local luck = dice(10) <= level() + (a == 4 and p.stats[5] / 2 - 2 or a == 5 and (hit().q - 5) / 2 or 0)
-    if a == want then g.p = g.p + (luck and 3 or 2); g.say = T(GOOD[a])
-    elseif a == 5 or luck then g.p = g.p + 1; g.say = L('Хлопают вежливо.', 'Polite applause.')
-    else g.p = g.p - 1; g.say = T(BAD[a]) end
+    local h, air, want = M.effect(a)
+    if g.air + air < 0 then g.say = L('Сил не хватило: сбились на середине и доиграли стоя.', 'No strength left: you lost it halfway and finished on your feet.')
+    elseif want then g.say = T(GOOD[a]) elseif h > 4 then g.say = L('Хлопают вежливо.', 'Polite applause.') else g.say = T(BAD[a]) end
+    h = h + dice(5) - 3
+    g.hall = clamp(g.hall + h, 0, 100); g.air = clamp(g.air + air, 0, 100); g.prev = a; g.p = g.p + (want and 3 or 0)
     g.i = g.i + 1
     if g.i > 5 then
       local h = HALL[g.k]
-      local grade = clamp((g.p + level()) / 23, 0, 1) -- 0..1
+      local grade = clamp(g.hall / 100, 0, 1) -- 0..1
       local old = B.last[g.c] and now() - B.last[g.c] < 28
       local got = round(g.n * h[4] / 100 * (g.k == 1 and grade * 1.6 or 1))
       local mine = round(got / (1 + #B.m * 0.2))
@@ -293,45 +306,98 @@ end
 
 -- ---------------------------------------------------------------- the screens
 -- the hall seen from the stage: rows of heads, the light and the player
-local function stage(y, g)
-  V.box(8, y, 464, 132); V.ink(8, y, 464, 5)
-  for k = 0, 8 do V.line(8 + k * 7, y + 5, 8 + k * 3, y + 92); V.line(472 - k * 7, y + 5, 472 - k * 3, y + 92) end
-  V.ink(34, y + 92, 412, 3)
-  local n = 1 + #B.m
-  for k = 1, n do local x = 240 + (k - (n + 1) / 2) * 70
-    for q = -7, 7 do local w = round((1 - (q / 7.6) ^ 2) ^ 0.5 * 6); V.ink(x - w, y + 33 + q, w * 2, 1) end
-    for q = 0, 32 do local w = q < 5 and 5 + q or 10 - fl(q / 12); V.ink(x - w, y + 41 + q, w * 2, 1) end
-    V.ink(x - 8, y + 74, 6, 18); V.ink(x + 2, y + 74, 6, 18)
-    if k % 2 == 0 then V.box(x - 34, y + 64, 22, 28); V.line(x - 34, y + 70, x - 13, y + 70); V.line(x - 34, y + 86, x - 13, y + 86); V.line(x - 38, y + 56, x - 18, y + 63); V.line(x - 10, y + 50, x - 22, y + 62)
-    else for q = -7, 7 do local w = round((1 - (q / 7.6) ^ 2) ^ 0.5 * 11); V.cut(x - 4 - w, y + 64 + q, w * 2, 1); V.ink(x - 4 - w, y + 64 + q, 2, 1); V.ink(x - 6 + w, y + 64 + q, 2, 1) end; V.line(x - 2, y + 62, x + 30, y + 46); V.line(x - 2, y + 63, x + 30, y + 47); V.line(x - 2, y + 64, x + 30, y + 48) end
+V.Rules.add('gig', {'Концерт','A concert'},
+  {'За пять номеров разогреть зал: полоска «Зал» должна подойти к краю.','Warm up the hall in five numbers: the bar "Hall" should come to its end.'},
+  {'Зал показывает, чего хочет, и этот номер помечен чёрным квадратом. Угодите, и он теплеет втрое сильнее. Быстрые песни отнимают силы, медленные и разговор возвращают. Быстрая сразу после медленной бьёт сильнее, повтор скучен. Главную песню берегите: когда зал уже за 60, она гремит.','The hall shows what it wants, and that number is marked by a black square. Please it and it warms three times as much. Fast songs take strength, slow ones and talking give it back. A fast one right after a slow one hits harder, a repeat is dull. Save the big song: when the hall is past 60 it thunders.'},
+  {'Чем теплее зал в конце, тем больше денег и славы. Кончились силы: номер сорвётся.','The warmer the hall at the end, the more money and fame. Without strength a number falls apart.'})
+local function instrument(i) -- held in front of the player
+  local Pen = V.Pen
+  return function(X, Y, k)
+    if i == 1 then Pen.limb(X(4), Y(70), 0.8 * k, X(30), Y(78), 0.8 * k, 1); Pen.ball(X(6), Y(70), 6 * k, 4, 4 * k); Pen.path({ X(0), Y(84), X(28), Y(62) })
+    elseif i == 2 then Pen.ball(X(-20), Y(52), 10 * k, 2, 2.5 * k); Pen.ball(X(20), Y(56), 12 * k, 2, 2 * k); Pen.ball(X(0), Y(26), 17 * k, 3); Pen.box(X(-30), Y(52), 20 * k, 22 * k); Pen.path({ X(20), Y(56), X(20), Y(4) })
+    elseif i == 3 then Pen.limb(X(14), Y(96), 1.4 * k, X(14), Y(54), 1.6 * k, 1); Pen.shape({ X(4), Y(58), X(24), Y(58), X(22), Y(42), X(30), Y(22), X(22), Y(4), X(6), Y(4), X(-2), Y(22), X(6), Y(42) }, 3, 2)
+    elseif i == 4 then Pen.shape({ X(8), Y(84), X(30), Y(84), X(38), Y(90), X(38), Y(76), X(30), Y(81), X(8), Y(81) }, 1); Pen.box(X(14), Y(82), 10 * k, 6 * k)
+    elseif i == 5 then for q = -3, 3 do Pen.path({ X(q * 3), Y(72), X(q * 3), Y(50) }) end; Pen.box(X(-12), Y(73), 24 * k, 24 * k); Pen.box(X(-18), Y(75), 6 * k, 28 * k); Pen.box(X(12), Y(75), 6 * k, 28 * k)
+    elseif i == 6 then Pen.box(X(-26), Y(44), 52 * k, 5 * k); for q = 0, 8 do Pen.path({ X(-24 + q * 6), Y(44), X(-24 + q * 6), Y(39) }) end; Pen.shape({ X(-28), Y(39), X(28), Y(39), X(28), Y(4), X(-28), Y(4) }, 4)
+    elseif i == 7 then Pen.ball(X(12), Y(80), 2.6 * k, 1); Pen.path({ X(12), Y(79), X(12), Y(2) }); Pen.path({ X(13), Y(79), X(13), Y(2) }); Pen.path({ X(4), Y(1), X(20), Y(1) })
+    else Pen.limb(X(6), Y(54), 1.2 * k, X(34), Y(72), 1.2 * k, 1); Pen.ball(X(4), Y(53), 4 * k, 1); Pen.ball(X(-3), Y(50), 9 * k, 3); Pen.ball(X(8), Y(56), 7 * k, 3) end
   end
-  local s = clamp(round((g and g.n or 8) ^ 0.5 * 1.2), 3, 24)
-  for k = 1, s do local x = 240 + (k - (s + 1) / 2) * 18; local up = g and g.i > 1 and g.p >= g.i and k % 3 == 0; for q = -5, 5 do local w = round((1 - (q / 5.6) ^ 2) ^ 0.5 * 5); V.ink(x - w, y + 115 + q - (up and 6 or 0), w * 2, 1) end; V.ink(x - 8, y + 122, 16, 9); if up then V.ink(x - 8, y + 103, 2, 18); V.ink(x + 7, y + 103, 2, 18) end end
+end
+-- y is kept for the callers: the picture takes 200 rows below it
+local function stage(y, g)
+  local Pen = V.Pen
+  local n = 1 + #B.m; local mood = g and fl((g.hall or 0) / 25) or 1
+  y = y + V.oy
+  local crowd = clamp(round((g and g.n or 8) ^ 0.5 * 1.3), 4, 17)
+  Pen.show('stage' .. n .. mood .. crowd .. (g and g.i or 0), 8, y, 471, y + 200, function()
+    -- the public: backs of heads, arms up when the hall is warm
+    for row = 0, 1 do for k = 1, crowd - row do
+      local x = 240 + (k - (crowd - row + 1) / 2) * 448 / crowd; local z = y + 186 - row * 13
+      if k * 7 % 5 < mood then local e = k % 2 == 0 and 1 or -1; Pen.limb(x + e * 8, z + 12, 3, x + e * 13, z - 17, 2.5, 1); Pen.ball(x + e * 13, z - 20, 3, 2) end
+      local hat = (k * 5 + row) % 4
+      if hat == 0 then Pen.shape({ x - 14, z - 3, x + 14, z - 3, x + 14, z - 5, x + 8, z - 5, x + 7, z - 12, x - 7, z - 12, x - 8, z - 5, x - 14, z - 5 }, 1) elseif hat == 1 then Pen.ball(x, z - 9, 4, 1) end
+      Pen.ball(x, z, 8, hat == 3 and 2 or 1); Pen.shape({ x - 14, z + 26, x - 13, z + 13, x - 5, z + 8, x + 5, z + 8, x + 13, z + 13, x + 14, z + 26 }, row == 0 and 1 or 4)
+    end end
+    Pen.lines(34, y + 148, 412, 12, 3); Pen.box(34, y + 146, 412, 16); Pen.solid(30, y + 143, 420, 4)
+    for k = 0, 8 do local x = 60 + k * 45; Pen.ball(x, y + 141, 6, 2, 4) end
+    -- the players
+    for k = 1, n do
+      local x = 240 + (k - (n + 1) / 2) * min(86, 330 / n); local m = B.m[k - (k > (n + 1) / 2 and 1 or 0)]; local hero = k == fl((n + 1) / 2)
+      local t = hero and V.person or m or B.m[1]; if hero then m = nil else m = B.m[k < fl((n + 1) / 2) and k or k - 1] end
+      Pen.man(x, y + 141, 92, { coat = hero and 1 or k % 2 == 0 and 3 or 2, legs = 1, fem = hero and V.person.female or m and m.f, hat = hero and 'bowler' or nil, arms = m and m.i == 6 and { 12, 46, -14, 46 } or m and m.i == 4 and { 16, 80, 10, 80 } or { 17, 62, -4, 54 }, hold = instrument(m and m.i or 8), step = k % 2 == 1 })
+    end
+    -- boards, the painted cloth, a chandelier
+    for k = 0, 10 do Pen.path({ 90 + k * 30, y + 122, 46 + k * 39, y + 143 }) end; Pen.path({ 80, y + 122, 400, y + 122 }); Pen.mark({ 80, y + 122, 400, y + 122, 450, y + 143, 30, y + 143 })
+    for e = -1, 1 do for q = 0, 1 do Pen.ball(240 + e * 30, y + 32 + q + (e == 0 and 5 or 0), 4, 2, 6) end end
+    Pen.shape({ 196, y + 40, 284, y + 40, 264, y + 50, 216, y + 50 }, 3); for k = 0, 6 do Pen.path({ 208 + k * 11, y + 50, 208 + k * 11, y + 56 }) end; Pen.path({ 240, y + 20, 240, y + 40 }); Pen.path({ 200, y + 40, 240, y + 20, 280, y + 40 })
+    -- curtains
+    for e = -1, 1, 2 do local x = 240 + e * 232
+      local p = { x, y + 6, x - e * 96, y + 6, x - e * 88, y + 50, x - e * 62, y + 92, x - e * 34, y + 108, x - e * 52, y + 143, x, y + 143 }
+      for k = 1, 8 do Pen.path({ x - e * k * 11, y + 20, x - e * k * 9, y + 56, x - e * k * 4.4, y + 106 }); Pen.path({ x - e * k * 4.4, y + 110, x - e * k * 6, y + 143 }) end
+      Pen.shape({ x, y + 103, x - e * 37, y + 104, x - e * 35, y + 111, x, y + 110 }, 1); Pen.shape(p, 2)
+    end
+    for k = 0, 7 do local x = 8 + k * 58; Pen.shape({ x, y + 5, x + 58, y + 5, x + 50, y + 18, x + 29, y + 25, x + 8, y + 18 }, 3, 1) end
+    Pen.solid(8, y, 464, 5)
+    Pen.path({ 120, y + 122, 120, y + 90, 170, y + 78, 210, y + 92, 262, y + 72, 310, y + 90, 360, y + 80, 360, y + 122 }) -- hills on the cloth
+    Pen.ball(318, y + 66, 12, 4); Pen.box(8, y, 463, 200)
+  end)
 end
 local function drawGig()
   local g = B.gig
   if not g then V.screen = 'band'; return end
+  if not g.done and V.Rules.gate('gig') then return end
+  if not g.done then M.effect(1) end
   V.header(W.title(W.Cities()[g.c]) .. ', ' .. V.lower(T(HALL[g.k][1])), L('публики ', 'public ') .. g.n .. (g.done and '' or L(' · номер ', ' · number ') .. g.i .. L(' из 5', ' of 5')))
-  stage(72, g)
+  stage(70, g)
+  if V.dry then return end
   if g.done then
-    V.bold(16, 222, g.gr > 0.75 and L('Не отпускали час','They would not let you go') or g.gr > 0.5 and L('Хороший вечер','A good night') or g.gr > 0.3 and L('Обошлось','It went off') or L('Провал','A flop'), 448, 28, true)
-    local y = V.wrap((g.say or '') .. ' ' .. L('Ваша доля ', 'Your share is ') .. V.dollars(g.got) .. L('. Известность в городе ', '. Fame in town ') .. (g.up >= 0 and '+' or '') .. g.up .. L(', теперь ', ', now ') .. round(B.pop[g.c] or 0) .. '.', 272, 444, 28)
+    V.bold(16, 290, g.gr > 0.75 and L('Не отпускали час','They would not let you go') or g.gr > 0.5 and L('Хороший вечер','A good night') or g.gr > 0.3 and L('Обошлось','It went off') or L('Провал','A flop'), 448, 28, true)
+    local y = V.wrap((g.say or '') .. ' ' .. L('Ваша доля ', 'Your share is ') .. V.dollars(g.got) .. L('. Известность в городе ', '. Fame in town ') .. (g.up >= 0 and '+' or '') .. g.up .. L(', теперь ', ', now ') .. round(B.pop[g.c] or 0) .. '.', 340, 444, 28)
     if g.tour then V.wrap(L('Пять городов за одну поездку: гастроли удались. Премия ', 'Five towns in one go: the tour is a success. A bonus of ') .. V.dollars(g.tour) .. L(', о вас говорят везде.', ', people talk of you everywhere.'), y + 8, 444, 28) end
     V.btn(8, 600, 464, 70, L('За кулисы', 'Backstage'), function() App.tx(function() B.gig = nil end); V.screen = 'band' end)
     return
   end
-  local y = 218
-  if g.say then y = V.wrap(g.say, y, 444, 24, 3) + 6 end
-  y = V.wrap(T(CUE[g.q[g.i]][1]), y, 444, 28, 3) + 10
-  y = max(y, 350)
-  for k, d in ipairs(DO) do local lbl = k == 5 and hit() and '«' .. hit().t .. '»' or T(d); V.btn(8, y + (k - 1) * 66, 464, 60, lbl, function() M.number(k) end) end
+  V.bar(278, L('Зал','Hall'), g.hall, 100); V.bar(304, L('Силы группы','Strength'), g.air, 100)
+  V.Rules.mark('gig', 440, 332)
+  V.wrap(g.say or L('Занавес пошёл. Пять номеров, и все ваши.', 'The curtain is up. Five numbers, all yours.'), 332, 414, 20, 2)
+  V.wrap(T(CUE[g.q[g.i]][1]), 378, 444, 23, 2)
+  local soon = g.i < 5 and CUE[g.q[g.i + 1]][2]
+  if soon then V.text(16, 428, L('А потом, похоже, захотят: ', 'After that they seem to want: ') .. V.lower(T(DO[soon])) .. '.', 448, 16) end
+  for k, d in ipairs(DO) do
+    local lbl = k == 5 and hit() and '«' .. hit().t .. '»' or T(d); local y = 452 + (k - 1) * 46
+    local h, air, want = M.effect(k)
+    V.card(8, y, 464, 43, function() M.number(k) end)
+    if want then V.ink(16, y + 15, 12, 12) end
+    V.bold(36, y + 10, lbl, 236, 18)
+    V.text(272, y + 11, k == 5 and g.big and L('уже звучала', 'already played') or L('зал ', 'hall ') .. (h >= 0 and '+' or '') .. h .. L(', силы ', ', strength ') .. (air > 0 and '+' or '') .. air, 190, 16)
+  end
 end
 
 local function startScreen()
   V.header(L('Музыка', 'Music'), L('своё имя на афише', 'your name on the poster'))
   B.pick = B.pick or { n = 1, s = 1 }
   stage(72)
-  local y = V.wrap(L('Песни, репетиции, концерты. В одном городе быстро надоедаешь, поэтому музыканты живут в дороге: чем больше городов, тем громче имя. Работу бросать не обязательно.', 'Songs, rehearsals, concerts. One town tires of you soon, so musicians live on the road: more towns, a bigger name. You need not leave your job.'), 220, 444, 25) + 8
+  local y = V.wrap(L('Песни, репетиции, концерты. В одном городе быстро надоедаешь, поэтому музыканты живут в дороге: чем больше городов, тем громче имя. Работу бросать не обязательно.', 'Songs, rehearsals, concerts. One town tires of you soon, so musicians live on the road: more towns, a bigger name. You need not leave your job.'), 278, 444, 24) + 8
   local st = STYLE[B.pick.s]
   V.btn(8, y, 464, 60, L('Название: ', 'Name: ') .. T(NAMES[B.pick.n]) .. ' ›', function() B.pick.n = B.pick.n % #NAMES + 1 end)
   V.btn(8, y + 68, 464, 60, L('Играть: ', 'Play: ') .. V.lower(T(st[1])) .. ' ›', function() repeat B.pick.s = B.pick.s % #STYLE + 1 until V.year >= STYLE[B.pick.s][2] and V.year <= STYLE[B.pick.s][3] end)

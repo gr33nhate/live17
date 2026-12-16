@@ -71,7 +71,7 @@ function M.shoplift()
 end
 local function ends()
   local E, N = V.Gigs.ENDS, V.Gigs.NAMES
-  N.purse, N.shelf, N.burgle, N.big = {'По карманам','Picking pockets'}, {'Кража в лавке','Shoplifting'}, {'Чёрный ход','The back door'}, {'Замок хранилища','The strongroom lock'}
+  N.purse, N.shelf, N.burgle, N.big = {'По карманам','Picking pockets'}, {'Кража в лавке','Shoplifting'}, {'Чёрный ход','The back door'}, {'Хранилище','The strongroom'}
   E.purse = function(c, stars, g)
     if stars > 0 then local n = loot(stars, 3 + dice(5) + W.Cities()[g.c].class * 4); take(V.person, n); name(1); return L('В кошельке ', 'The purse held ') .. V.dollars(n) .. L(' и чужая расчёска.', ' and a stranger\'s comb.') end
     if c.quit then return L('Зато совесть выспится.', 'At least your conscience will sleep.') end
@@ -90,7 +90,7 @@ local function ends()
     if c.quit then return '' end
     return caught(g.c, L('Попытка взлома','Attempted burglary'), 25, 9, 4) and L('На скрип вышел сосед с фонарём. Будет суд.', 'A neighbour with a lantern heard the creak. There will be a trial.') or L('Собака за забором одобрительно промолчала.', 'The dog behind the fence kept a tactful silence.')
   end
-  E.big = function(c, stars, g) return M.raid(g.k, g.p, stars) end
+  E.big = function(c, stars, g) return M.raid(g.k, g.p, stars, c) end
 end
 function M.mug()
   local cid, p = W.S(V.hero), V.person
@@ -101,40 +101,158 @@ function M.mug()
   Scene.push('st_mug' .. s, { m = S.mark.n }); V.screen = 'scene'
   return true
 end
--- how a robbery ends: hard = how far one is ready to go (0 words, 1 fists, 2 a knife)
-local function rob(hard)
-  return function(p)
-    local cid = W.S(V.hero) or 1
-    local n = S.mark and S.mark.n or 8
-    local r = dice(100)
-    local tough = ({ 20, 5, 45, 10, 60 })[S.mark and S.mark.k or 1]
-    warm(cid, 8 + hard * 8)
-    if hard == 2 and r <= 12 + fl(tough / 4) then
-      S.kills = S.kills + 1; name(8); take(p, n); warm(cid, 30); p.stress = clamp(p.stress + 35, 0, 100); p.mood = clamp((p.mood or 60) - 30, 0, 100); S.ghost = now() + 10 + dice(20)
-      local c = caught(cid, L('Убийство', 'Murder'), 200, 90, 25)
-      if V.Past then V.Past.add(L('Ночь, после которой вы перестали спать спокойно.', 'A night after which you no longer sleep well.'), true) end
-      return L('Человек упал и больше не встал. У вас ', 'The man fell and did not get up. You have ') .. V.dollars(n) .. L(' и его часы. Часы идут.', ' and his watch. It is still ticking.') .. (c and L(' Вас видели.', ' You were seen.') or '')
-    elseif r <= 48 + nerve(p) + hard * 14 + armed() - tough then
-      take(p, n); name(2 + hard); p.stress = clamp(p.stress + 6 + hard * 5, 0, 100)
-      local c = caught(cid, L('Грабёж', 'Robbery'), 40 + n, 10 + hard * 9)
-      return L('Добыча ', 'You took ') .. V.dollars(n) .. '. ' .. (c and L('На углу стоял постовой.', 'A policeman stood at the corner.') or L('Шаги стихли.', 'The steps died away.'))
-    end
-    p.health = max(6, p.health - 6 - fl(tough / 5)); name(-1)
-    local c = caught(cid, L('Попытка грабежа', 'Attempted robbery'), 30, 7, 12)
-    return L('Не на того напали. Вам разбили губу и самолюбие.', 'The wrong man. He broke your lip and your pride.') .. (c and L(' Потом был участок.', ' Then came the police station.') or '')
-  end
-end
 local MARK = {
-  { {'Клерк с портфелем. Прижимает его к груди, как ребёнка.','A clerk with a case. He holds it like a child.'} },
-  { {'Господин в хорошем пальто, навеселе. Поёт и здоровается с фонарями.','A gentleman in a good coat, tipsy. He sings and greets the lamps.'} },
-  { {'Грузчик после смены. Плечи не помещаются в переулок.','A docker after his shift. His shoulders do not fit the lane.'} },
-  { {'Старуха с узлом. Смотрит прямо на вас: «Ты чей будешь?»','An old woman with a bundle. She looks straight at you: "Whose boy are you?"'} },
-  { {'Отставной военный, идёт в ногу сам с собой.','A retired soldier, marching in step with himself.'} },
+  { {'Клерк с портфелем. Прижимает его к груди, как ребёнка.','A clerk with a case. He holds it like a child.'}, 20, 'bowler' },
+  { {'Господин в хорошем пальто, навеселе. Поёт и здоровается с фонарями.','A gentleman in a good coat, tipsy. He sings and greets the lamps.'}, 10, 'top' },
+  { {'Грузчик после смены. Плечи не помещаются в переулок.','A docker after his shift. His shoulders do not fit the lane.'}, 45, 'cap' },
+  { {'Старуха с узлом. Смотрит прямо на вас: «Ты чей будешь?»','An old woman with a bundle. She looks straight at you: "Whose boy are you?"'}, 15, 'scarf' },
+  { {'Отставной военный, идёт в ногу сам с собой.','A retired soldier, marching in step with himself.'}, 60, 'helm' },
 }
 for k, m in ipairs(MARK) do
-  Scene.add({ ['st_mug' .. k] = { t = {'Переулок','The lane'}, x = m[1], o = {
-    { {'Попросить по-хорошему','Ask nicely'}, rob(0) }, { {'Прижать к стене','Push against the wall'}, rob(1) }, { {'Достать нож','Draw a knife'}, rob(2) },
+  Scene.add({ ['st_mug' .. k] = { must = true, t = {'Переулок','The lane'}, x = m[1], o = {
+    { {'Преградить дорогу','Block the way'}, function() M.meet(k); return L('Вы вышли из тени.', 'You stepped out of the shadow.') end, {'',''} },
     k == 4 and { {'Донести ей узел до дома','Carry the bundle home for her'}, { mood = 14, honor = 2, satiety = 25 }, {'Дома она накормила вас и спрятала кошелёк при вас, не стесняясь.','She fed you at home and hid her purse before your eyes, without shame.'} } or { {'Пропустить','Let him pass'}, { stress = -2 }, {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } })
+end
+-- face to face: the stranger shows what he is about to do, and one answer fits it. Fear to the brim: he gives the purse; anger to the brim: he hits
+V.Rules.add('mug', {'Ограбление','A robbery'},
+  {'Довести страх прохожего до края раньше, чем его злость.','Fill the stranger\'s fear before his anger.'},
+  {'Смотрите, что он делает, и отвечайте на это. Руки дрожат: требуйте. Озирается: заслоните дорогу. Сжал кулаки: сбавьте тон. Лезет за пазуху: держите руку. Верный ответ удаётся не всегда, шанс зависит от вашей силы и имени.','Watch what he does and answer it. His hands shake: demand. He looks around: block the way. He clenches his fists: lower your tone. He reaches into his coat: hold the arm. The right answer does not always work: the odds depend on your strength and name.'},
+  {'Злость через край: он бьёт, и кошелька можете лишиться вы. Вышли ходы: идёт патруль.','Anger boils over: he strikes, and it may be you who loses the purse. Out of moves: the patrol comes.'})
+local CUE = {
+  { {'У него дрожат руки.','His hands are shaking.'}, {'Он сглотнул и попятился.','He swallowed and stepped back.'} },
+  { {'Он озирается: ищет, кого позвать.','He looks around for somebody to call.'}, {'Он косится на освещённую улицу.','He glances at the lit street.'} },
+  { {'Он сжал кулаки.','He clenched his fists.'}, {'Он шагнул вам навстречу.','He took a step towards you.'} },
+  { {'Он медленно лезет за пазуху.','He slowly reaches into his coat.'}, {'Его рука пропала в кармане.','His hand disappeared in a pocket.'} },
+}
+local ANSWER = { {'Требовать кошелёк','Demand the purse'}, {'Заслонить дорогу','Block the way'}, {'Сбавить тон','Lower your tone'}, {'Держать его руку','Hold his arm'} }
+function M.meet(k)
+  S.mark = S.mark or { k = k, n = 15 }; S.mark.k = k
+  S.m = { k = k, n = S.mark.n, fear = 0, rage = MARK[k][2] // 4, left = 7, cue = dice(4), v = dice(2) }
+  V.screen = 'mug'
+end
+-- the old woman is a woman in the words, too
+local SHE = { {'ему','ей'}, {'У него','У неё'}, {'Его рука','Её рука'}, {'Держать его','Держать её'}, {'его часы','её часы'}, {'с ним%.','с ней.'}, {'Упал и больше не встал','Упала и больше не встала'}, {'не разозлился','не разозлилась'}, {'разозлился','разозлилась'}, {'бросился','бросилась'}, {'попятился','попятилась'}, {'оказался сильнее','оказалась сильнее'}, {' сам%.',' сама.'}, {'побежал на','побежала на'} }
+for w in ('сглотнул сжал шагнул заговорил понял оттолкнул отдал принял разжал нашёл'):gmatch('%S+') do SHE[#SHE + 1] = { w .. '([ %.])', (w == 'нашёл' and 'нашла' or w .. 'а') .. '%1' } end
+SHE[#SHE + 1] = { 'Он ', 'Она ' }; SHE[#SHE + 1] = { ' он ', ' она ' }
+local function her(s) if V.ru and S.m and S.m.k == 4 then for _, p in ipairs(SHE) do s = s:gsub(p[1], p[2]) end elseif S.m and S.m.k == 4 then s = s:gsub('%f[%a]He%f[%A]', 'She'):gsub('%f[%a]he%f[%A]', 'she'):gsub('%f[%a]His%f[%A]', 'Her'):gsub('%f[%a]his%f[%A]', 'her'):gsub('%f[%a]him%f[%A]', 'her'):gsub('himself', 'herself') end; return s end
+function M.mugOdds() local m = S.m; return clamp(62 + round(nerve(V.person) / 2) + armed() - MARK[m.k][2], 15, 92) end
+local function mugEnd(m, win, text) text = her(text); m.over, m.win, m.say = true, win, text; V.log(L('Ночь','Night'), text); return true end
+function M.answer(a) -- 1..4 the answers, 5 a knife
+  local m, p, cid = S.m, V.person, W.S(V.hero) or 1
+  if not m or m.over then return false end
+  return App.tx(function()
+    local tough = MARK[m.k][2]
+    m.left = m.left - 1
+    if a == 5 then m.knife = true; m.fear = m.fear + 45; m.rage = m.rage + 8 + tough // 6; m.say = L('Лезвие поймало свет фонаря.', 'The blade caught the light of the lamp.')
+    elseif a == m.cue then
+      if dice(100) <= M.mugOdds() then m.fear = m.fear + 30; m.say = ({ L('Он заговорил тише.', 'He began to speak more quietly.'), L('Дороги нет, и он это понял.', 'There is no way out, and he knows it.'), L('Он разжал кулаки.', 'He opened his fists.'), L('В кармане был свисток. Теперь он у вас.', 'It was a whistle. Now you have it.') })[a]
+      else m.fear = m.fear + 10; m.rage = m.rage + 10; m.say = L('Верно поняли, но вышло неуверенно.', 'You read him right, but it came out shaky.') end
+    else m.rage = m.rage + 22 + tough // 5; m.say = ({ L('От крика он только разозлился.', 'Shouting only made him angry.'), L('Вы встали не там, и он вас оттолкнул.', 'You stood in the wrong place and he pushed you away.'), L('Он принял вежливость за слабость.', 'He took politeness for weakness.'), L('Вы схватили воздух.', 'You grabbed the air.') })[a] end
+    m.fear, m.rage = min(100, m.fear), min(100, m.rage)
+    local hard = m.knife and 2 or 1
+    if m.rage >= 100 then
+      warm(cid, 8 + hard * 6)
+      if m.knife and dice(100) <= 22 then
+        S.kills = S.kills + 1; name(8); take(p, m.n); warm(cid, 30); p.stress = clamp(p.stress + 35, 0, 100); p.mood = clamp((p.mood or 60) - 30, 0, 100); S.ghost = now() + 10 + dice(20)
+        local c = caught(cid, L('Убийство', 'Murder'), 200, 90, 25)
+        if V.Past then V.Past.add(L('Ночь, после которой вы перестали спать спокойно.', 'A night after which you no longer sleep well.'), true) end
+        return mugEnd(m, true, L('Он бросился на нож. Упал и больше не встал. У вас ', 'He threw himself at the knife, fell and did not get up. You have ') .. V.dollars(m.n) .. L(' и его часы. Часы идут.', ' and his watch. It is still ticking.') .. (c and L(' Вас видели.', ' You were seen.') or ''))
+      end
+      name(-1)
+      if dice(100) <= clamp(40 + tough - nerve(p) - armed(), 10, 90) then
+        local lost = min(p.cash, round(p.cash * 0.15) + dice(6)); p.cash = p.cash - lost; p.health = max(6, p.health - 12 - fl(tough / 4)); p.stress = clamp(p.stress + 12, 0, 100)
+        local c = caught(cid, L('Попытка грабежа', 'Attempted robbery'), 30, 7, 10)
+        return mugEnd(m, false, L('Он оказался сильнее. Вы лежите в луже', 'He was the stronger one. You lie in a puddle') .. (lost > 0 and L(', а ваши ', ', and your ') .. V.dollars(lost) .. L(' уходят вместе с ним.', ' walk away with him.') or '.') .. (c and L(' Потом был участок.', ' Then came the police station.') or ''))
+      end
+      p.health = max(6, p.health - 5)
+      return mugEnd(m, false, L('Он оттолкнул вас к стене и побежал на свет. Кошелёк убежал с ним.', 'He pushed you against the wall and ran for the light. The purse ran with him.') .. (caught(cid, L('Попытка грабежа', 'Attempted robbery'), 30, 7, 0) and L(' Через квартал он нашёл постового.', ' A block away he found a policeman.') or ''))
+    elseif m.fear >= 100 then
+      warm(cid, 8 + hard * 8); take(p, m.n); name(2 + hard); p.stress = clamp(p.stress + 6 + hard * 5, 0, 100)
+      local c = caught(cid, L('Грабёж', 'Robbery'), 40 + m.n, 10 + hard * 9)
+      return mugEnd(m, true, L('Он отдал кошелёк сам. Добыча ', 'He handed the purse over himself. You took ') .. V.dollars(m.n) .. '. ' .. (c and L('На углу стоял постовой.', 'A policeman stood at the corner.') or L('Шаги стихли.', 'The steps died away.')))
+    elseif m.left <= 0 then
+      warm(cid, 8); local run = dice(100) <= V.Odds.run(60)
+      local c = not run and caught(cid, L('Попытка грабежа', 'Attempted robbery'), 30, 7, 40)
+      return mugEnd(m, false, L('Из-за угла вышел патруль с фонарями. ', 'A patrol with lanterns turned the corner. ') .. (c and L('Убежать не вышло. Будет суд.', 'You did not get away. A trial follows.') or L('Вы ушли дворами, с пустыми руками.', 'You left through the yards, empty-handed.')))
+    end
+    m.cue, m.v = dice(4), dice(2)
+    return true
+  end)
+end
+-- a close view of the hands: 1 they shake, 2 a glance at the lit street, 3 fists, 4 a hand going into the coat; at the end a purse or a blow
+local function palm(Pen, x, y, e) -- an open hand, e = -1 or 1: the side of the thumb
+  Pen.lines(x - 15, y + 34, 30, 22, 3); Pen.box(x - 15, y + 34, 30, 22)
+  Pen.path({ x - e * 9, y + 4, x - e * 2, y + 14, x - e * 3, y + 26 }); Pen.path({ x + e * 12, y + 6, x + e * 2, y + 10 })
+  Pen.limb(x + e * 12, y + 16, 6, x + e * 26, y - 6, 5, 2)
+  Pen.shape(Pen.soft({ x - 18, y - 4, x + 18, y - 4, x + 15, y + 36, x - 15, y + 36 }, 2), 2)
+  for k = 0, 3 do local a = x - 13 + k * 9; Pen.limb(a, y + 2, 4.6, a + (k - 1.5) * 2.4, y - 28 - ({ 2, 7, 8, 1 })[e > 0 and k + 1 or 4 - k], 4, 2) end
+end
+local function fist(Pen, x, y, s)
+  Pen.path({ x + 4 * s, y + 5 * s, x + 9 * s, y + 9 * s }); Pen.limb(x - 18 * s, y + 13 * s, 7 * s, x + 8 * s, y + 8 * s, 6 * s, 2)
+  for k = 0, 3 do Pen.path({ x + (-19 + k * 12) * s, y - 2 * s, x + (-14 + k * 12) * s, y - 2 * s }); Pen.shape(Pen.soft({ x + (-25 + k * 12) * s, y - (20 + (k % 3 > 0 and 4 or 0)) * s, x + (-13 + k * 12) * s, y - (20 + (k % 3 > 0 and 4 or 0)) * s, x + (-13 + k * 12) * s, y + 8 * s, x + (-25 + k * 12) * s, y + 8 * s }), 2) end
+  Pen.lines(x - 16 * s, y + 24 * s, 34 * s, 26 * s, 3); Pen.box(x - 17 * s, y + 24 * s, 35 * s, 26 * s)
+  Pen.shape(Pen.soft({ x - 27 * s, y - 20 * s, x + 25 * s, y - 20 * s, x + 25 * s, y + 18 * s, x + 14 * s, y + 27 * s, x - 14 * s, y + 27 * s, x - 27 * s, y + 18 * s }, 2), 2)
+end
+function M.hands(Pen, c, over)
+  if over and c == 1 then -- the purse on a palm
+    Pen.ball(393, 262, 4); Pen.ball(401, 262, 4); Pen.solid(378, 268, 38, 4); Pen.shape(Pen.soft({ 380, 272, 414, 272, 426, 306, 368, 306 }, 2), 4)
+    for k = 0, 3 do Pen.limb(352 + k * 4, 318 - k * 4, 6, 420 + k * 6, 316 - k * 5, 5, 2) end
+    Pen.shape(Pen.soft({ 340, 312, 430, 310, 440, 322, 412, 342, 366, 344 }, 2), 3); Pen.lines(356, 344, 44, 22, 3); Pen.box(354, 344, 48, 22)
+  elseif over then fist(Pen, 392, 300, 1.25); for k = 0, 9 do local a = k * 0.6283; Pen.path({ 396 + math.cos(a) * 50, 292 + math.sin(a) * 46, 396 + math.cos(a) * (60 + k % 2 * 8), 292 + math.sin(a) * (56 + k % 2 * 8) }) end
+  elseif c == 1 then palm(Pen, 366, 296, 1); palm(Pen, 428, 302, -1)
+    for e = 0, 1 do for k = 0, 2 do local a, b = 340 + e * 114, 276 + k * 16; Pen.path({ a, b, a + (e == 0 and -5 or 5), b + 4, a, b + 8 }) end end
+  elseif c == 2 then -- the corner with a lamp and somebody under it
+    Pen.man(428, 346, 58, { coat = 1, legs = 1, hat = 'helm', belt = true }); Pen.lamp(396, 350, 104)
+    for k = 0, 8 do local a = k * 0.7; Pen.path({ 396 + math.cos(a) * 18, 254 + math.sin(a) * 16, 396 + math.cos(a) * 27, 254 + math.sin(a) * 24 }) end
+    for r = 0, 8 do Pen.path({ 330, 236 + r * 15, 366, 246 + r * 12 }) end; for r = 0, 8 do Pen.path({ 336 + r % 2 * 14, 238 + r * 15, 336 + r % 2 * 14, 252 + r * 14 }) end; Pen.path({ 366, 232, 366, 352 })
+    for r = 0, 2 do for k = 0, 4 do Pen.path({ 336 + k * 27 + r % 2 * 12, 354 + r * 6, 350 + k * 27 + r % 2 * 12, 354 + r * 6 }) end end
+  elseif c == 3 then fist(Pen, 364, 292, 0.98); fist(Pen, 430, 298, 0.98)
+  else -- the coat, its lapel, and a sleeve that ends behind it
+    Pen.shape({ 398, 232, 424, 232, 440, 262, 424, 268, 432, 276, 404, 330, 392, 300 }, 2)
+    for k = 0, 2 do Pen.path({ 386 + k * 5, 296 + k * 6, 396 + k * 3, 290 + k * 7 }) end
+    Pen.limb(352, 352, 17, 398, 304, 13, 3); Pen.ball(404, 344, 4); Pen.ball(404, 360, 4)
+    Pen.path({ 396, 232, 392, 366 }); Pen.lines(332, 234, 62, 132, 4); Pen.slope(396, 236, 66, 128, 7)
+  end
+end
+local function drawMug()
+  local m, Pen = S.m, V.Pen
+  if not m then V.screen = 'street'; return end
+  if V.Rules.gate('mug') then return end
+  V.header(L('Переулок', 'The lane'), m.over and (m.win and L('вышло', 'it worked') or L('не вышло', 'it failed')) or L('ходов до патруля: ', 'moves until the patrol: ') .. m.left)
+  local c = m.over and (m.win and 1 or 3) or m.cue
+  Pen.show('lane', 8, 92, 471, 372, function()
+    Pen.mark(Pen.oval(198, 264, 82, 108, 24)); Pen.mark({ 92, 376, 112, 342, 160, 328, 236, 328, 286, 342, 304, 376 }) -- clear air round the stranger
+    Pen.lamp(62, 346, 214)
+    -- brick walls running away, the moon, the cobbles
+    Pen.shape({ 366, 104, 374, 116, 386, 118, 376, 128, 362, 126, 356, 114 }, 2, 2)
+    for e = -1, 1, 2 do local x = 240 + e * 232
+      for r = 0, 12 do local a, b = 92 + r * 20, 150 + r * 12; Pen.path({ x, a, x - e * 150, b }); for q = 0, 3 do local t = (q + (r % 2) * 0.5) / 4; if t < 1 then Pen.path({ x - e * 150 * t, a + (b - a) * t, x - e * 150 * t, a + 20 + (b + 12 - a - 20) * t }) end end end
+      Pen.mark({ x, 92, x - e * 150, 150, x - e * 150, 300, x, 352 })
+    end
+    for k = 0, 2 do Pen.house(206 + k * 36, 300, 26 + k % 2 * 6, true) end
+    for r = 0, 5 do local y = 306 + r * r * 2.6; for k = 0, 11 do local s = 20 + r * 9; local x = 240 + (k - 5.5 + r % 2 * 0.5) * s; Pen.path({ x - s * 0.4, y + 2, x - s * 0.2, y, x + s * 0.2, y, x + s * 0.4, y + 2 }) end end
+  end)
+  -- the stranger, close enough to see the eyes, and what his hands are doing
+  V.rest()
+  local o = V.oy; V.oy = 0
+  V.Face.who(96, 160, 2.04, { name = 'stranger ' .. m.k .. m.n, fem = m.k == 4, age = ({ 34, 52, 41, 74, 61 })[m.k], craftId = ({ 11, 16, 21, 12, 14 })[m.k] }, (c == 3 or m.rage > m.fear + 25) and 2 or nil)
+  V.rest()
+  V.cut(0, 373, 480, 18); V.ink(8, 373, 464, 2)
+  V.cut(324, 226, 146, 146); V.box(324, 226, 146, 146); V.box(327, 229, 140, 140)
+  Pen.show('hands' .. c .. (m.over and 'x' or ''), 330, 232, 464, 366, function() V.pause(3); M.hands(Pen, c, m.over) end)
+  V.oy = o
+  if V.dry then return end
+  if m.over then
+    V.wrap(m.say, 372, 444, 28, 8)
+    V.btn(8, 610, 464, 68, L('Уйти', 'Leave'), function() App.tx(function() S.m = nil; return true end); V.screen = 'street' end); return
+  end
+  V.bar(358, L('Страх','Fear'), m.fear, 100); V.bar(388, L('Злость','Anger'), m.rage, 100)
+  local y = V.wrap(m.say and her(m.say) or '', 420, 404, 21, 2)
+  V.bold(16, 464, her(T(CUE[m.cue][m.v])), 448, 21)
+  for k, d in ipairs(ANSWER) do V.btn(8 + (k - 1) % 2 * 236, 498 + fl((k - 1) / 2) * 60, 228, 55, her(T(d)), function() M.answer(k) end) end
+  V.btn(8, 620, 228, 54, m.knife and L('Нож уже в руке', 'The knife is out') or L('Достать нож', 'Draw a knife'), function() if m.knife then V.err = L('Второго ножа у вас нет.', 'You have no second knife.') else M.answer(5) end end)
+  V.btn(244, 620, 228, 54, L('Отступить', 'Step back'), function() App.tx(function() S.m = nil; return true end); V.err = L('Вы извинились и спросили, который час.', 'You apologised and asked the time.'); V.screen = 'street' end)
+  V.Rules.mark('mug', 440, 420)
 end
 
 -- ---------------------------------------------------------------- other people's houses: rooms in the dark, a creaking floor and a sleeping owner
@@ -153,10 +271,25 @@ function M.burgle(k)
     return V.Hands.gig('lock', { id = 'burgle', c = cid, k = k, lv = k >= 3 and 2 or 1, dark = 1, back = 'street' })
   end)
 end
+V.Rules.add('burgle', {'Чужой дом','A stranger\'s house'},
+  {'Обойти комнаты, взять ценное и выйти через прихожую до рассвета.','Go through the rooms, take what is dear and leave by the hall before dawn.'},
+  {'Нажмите на соседнюю комнату, чтобы перейти: сплошные двери и лестница соединяют комнаты. Тихий обыск занимает два хода, быстрый один, но шумит втрое. Замрите, и шум уляжется. Лучшее лежит в спальне и кабинете, но хозяин спит в спальне.','Tap a neighbouring room to go there: doors and stairs join the rooms. A quiet search takes two moves, a quick one takes one but is three times as loud. Keep still and the noise settles. The best things are in the bedroom and the study, and the owner sleeps in the bedroom.'},
+  {'От шума хозяин просыпается и идёт на звук с лампой. Встретитесь в одной комнате: бежать, прятаться или драться. На рассвете просыпается весь дом.','Noise wakes the owner, who walks towards the sound with a lamp. Meet in one room and you must run, hide or fight. At dawn the whole house wakes.'})
+local NEAR = { { 2, 4 }, { 1, 3 }, { 2 }, { 1, 5 }, { 4, 6 }, { 5 } }
+local function joined(a, b) for _, k in ipairs(NEAR[a]) do if k == b then return true end end end
+-- the next room on the way from a to b
+local function onward(a, b)
+  if a == b then return a end
+  local from, q = { [a] = a }, { a }
+  for _, r in ipairs(q) do for _, k in ipairs(NEAR[r]) do if not from[k] then from[k] = r; q[#q + 1] = k end end end
+  while from[b] ~= a do b = from[b] end
+  return b
+end
+M.onward = onward
 -- inside; a clean lock lets the house sleep deeper
 function M.enter(k, cid, stars)
   return App.tx(function()
-    S.h = { k = k, c = cid, noise = 0, wake = 40 + dice(45) - k * 5 + (stars or 1) * 6, got = 0, seen = {}, dog = k >= 3 and dice(2) == 1 and dice(5) + 1 or nil, note = L('Окно поддалось. Дом спит. Слышно часы и чьё-то дыхание.', 'The window gave way. The house sleeps. A clock ticks and somebody breathes.') }
+    S.h = { k = k, c = cid, at = 1, own = 4, up = 0, noise = 0, wake = 52 - k * 5 + (stars or 1) * 7, left = 18, got = 0, n = 0, seen = {}, dog = k >= 3 and dice(2) == 1 and 2 + dice(2) - 1 or nil, note = L('Замок поддался. Вы в прихожей. Слышно часы и чьё-то дыхание наверху.', 'The lock gave way. You are in the hall. A clock ticks and somebody breathes upstairs.') }
     V.screen = 'burgle'; return true
   end)
 end
@@ -167,30 +300,66 @@ local function leaveHouse(h, why)
   h.case = caught(h.c, L('Кража со взломом', 'Burglary'), 40 + h.got, 12 + h.k * 4, why and 35 or -12)
   V.log(L('Ночь','Night'), L('Чужой дом. Унесено на ', 'A stranger\'s house. Taken: ') .. V.dollars(h.got) .. '.')
 end
-function M.search(i)
-  local h, p = S.h, V.person
-  if not h or h.over or h.seen[i] or h.up then return end
-  App.tx(function()
-    h.seen[i] = true
-    local quiet = V.Odds.s(3) * 1.5 + Hero.craftLevel(p, 24) / 10 + (V.Odds.has('soft') and 4 or 0)
-    h.noise = h.noise + max(3, ({ 5, 12, 12, 20, 14, 17 })[i] + dice(9) - round(quiet))
-    local v = round(LOOT[i][2] * (0.5 + h.k * 0.55) * (40 + dice(80)) / 100)
-    if h.dog == i then h.noise = h.noise + 18; h.note = L('В темноте открылись два глаза. Собака. Она пока думает.', 'Two eyes opened in the dark. A dog. It is still thinking.')
-    elseif dice(5) == 1 then h.note = L('Здесь пусто, только половица вздохнула.', 'Nothing here, only a floorboard sighed.')
+-- up: 0 asleep, 1 stirring, 2 walks with a lamp; a move of the thief is a move of the house
+local function tick(h, loud)
+  local p = V.person
+  h.left, h.n = h.left - 1, h.n + 1
+  if loud > 0 then h.noise = min(100, h.noise + loud) else h.noise = max(0, h.noise - 14) end
+  if h.up < 2 then
+    if h.noise >= h.wake then h.up = 2; h.calm = 0; h.goal = h.at; h.say = L('Наверху зажёгся свет. Хозяин идёт на звук.', 'A light came on upstairs. The owner is coming to the sound.')
+    else h.up = h.noise >= h.wake * 0.6 and 1 or 0 end
+  else
+    if loud >= 6 then h.goal = h.at; h.calm = 0 end
+    if h.own ~= h.goal then h.own = onward(h.own, h.goal)
+    else h.calm = h.calm + 1; if h.calm >= 2 then h.goal = 4; if h.own == 4 then h.up = 0; h.noise = min(h.noise, 12); h.say = L('Хозяин лёг. Пружины вздохнули, и всё стихло.', 'The owner went back to bed. The springs sighed and all was quiet.') end end end
+  end
+  if h.up == 2 and h.own == h.at then h.met = true; h.say = L('Дверь открылась, и лампа осветила вас обоих.', 'The door opened and the lamp lit you both.')
+  elseif h.left <= 0 then h.met = true; h.own = h.at; h.up = 2; h.say = L('Рассвело. Хозяин вышел варить кофе, а тут вы.', 'It is dawn. The owner came out to make coffee, and here you are.') end
+end
+local function quiet() return round(V.Odds.s(3) * 0.8 + Hero.craftLevel(V.person, 24) / 16 + (V.Odds.has('soft') and 4 or 0)) end
+function M.step(i)
+  local h = S.h
+  if not h or h.over or h.met or not joined(h.at, i) then return false end
+  return App.tx(function()
+    local loud = max(2, 9 + dice(5) - quiet() + ((h.at == 1 and i == 4 or h.at == 4 and i == 1 or i == 6 or h.at == 6) and 4 or 0))
+    h.note, h.say = L('Вы перешли: ', 'You moved to: ') .. V.lower(T(ROOM[i])) .. '.', nil; h.at = i
+    if h.dog == i then
+      h.dog = nil; local p = V.person
+      if (p.rations or 0) > 0 then p.rations = p.rations - 1; h.note = L('В темноте открылись два глаза. Собака взяла вашу еду и отвернулась.', 'Two eyes opened in the dark. The dog took your food and turned away.')
+      else loud = loud + 22; h.note = L('В темноте открылись два глаза. Собака гавкнула. Еды для неё у вас не было.', 'Two eyes opened in the dark. The dog barked. You had no food for it.') end
+    end
+    tick(h, loud); return true
+  end)
+end
+function M.search(fast)
+  local h = S.h
+  if not h or h.over or h.met then return false end
+  if h.seen[h.at] then V.err = L('Здесь вы уже всё обыскали.', 'You have searched this room.'); return false end
+  return App.tx(function()
+    local i = h.at; h.seen[i] = true; h.say = nil
+    local v = round(LOOT[i][2] * (0.5 + h.k * 0.55) * (40 + dice(80)) / 100 * (fast and 0.8 or 1))
+    if dice(7) == 1 then h.note = L('Здесь пусто, только половица вздохнула.', 'Nothing here, only a floorboard sighed.')
     else h.got = h.got + v; h.note = L('Нашли: ', 'Found: ') .. T(LOOT[i][1]) .. ', ' .. V.dollars(v) .. '.' end
-    if h.noise >= h.wake then h.up = true; h.note = h.note .. L(' Наверху скрипнула кровать. Зажёгся свет.', ' A bed creaked upstairs. A light came on.') end
+    local loud = max(fast and 14 or 4, (fast and 30 or 11) + (i == h.own and 6 or 0) + dice(5) - quiet())
+    tick(h, loud); if not fast and not h.met then tick(h, 1) end
     return true
   end)
+end
+function M.still() local h = S.h; if not h or h.over or h.met then return false end; return App.tx(function() h.note, h.say = L('Вы замерли и считаете чужие вздохи.', 'You keep still and count someone\'s breaths.'), nil; tick(h, 0); return true end) end
+function M.out()
+  local h = S.h; if not h or h.over or h.met then return false end
+  if h.at ~= 1 then V.err = L('Выход через прихожую. Сначала вернитесь туда.', 'The way out is through the hall. Go back there first.'); return false end
+  return App.tx(function() leaveHouse(h); h.note, h.say = L('Дверь закрыта за собой. Воспитание.', 'You closed the door behind you. Good manners.'), nil; return true end)
 end
 function M.awake(a) -- 1 run, 2 hide, 3 fight
   local h, p = S.h, V.person
   App.tx(function()
-    local r = dice(100)
+    local r = dice(100); h.say = nil
     if a == 1 then
-      if r <= V.Odds.run(68) then h.note = L('Забор, огород, чужое бельё на плечах. Ушли.', 'A fence, a garden, somebody\'s washing on your shoulders. Away.'); leaveHouse(h, dice(2) == 1)
+      if r <= V.Odds.run(h.at <= 3 and 72 or 52) then h.note = L('Забор, огород, чужое бельё на плечах. Ушли.', 'A fence, a garden, somebody\'s washing on your shoulders. Away.'); leaveHouse(h, dice(2) == 1)
       else h.got = fl(h.got / 2); p.health = max(5, p.health - 12); h.note = L('Прыгнули с окна неудачно, половина добычи осталась в клумбе.', 'A bad jump from the window, half of the loot stayed in the flower bed.'); leaveHouse(h, true) end
     elseif a == 2 then
-      if r <= V.Odds.sneak(52) then h.up, h.noise = nil, max(10, h.noise - 25); h.note = L('Хозяин постоял с лампой в двух шагах от вас, зевнул и ушёл.', 'The owner stood two steps away with a lamp, yawned and left.')
+      if r <= V.Odds.sneak(52) and h.left > 0 then h.met, h.calm, h.goal, h.noise = nil, 2, 4, max(0, h.noise - 30); h.own = onward(h.at, h.at == 4 and 5 or 4); h.note = L('Хозяин постоял с лампой в двух шагах от вас, зевнул и пошёл к себе.', 'The owner stood two steps away with a lamp, yawned and went back.')
       else h.note = L('Из-за шторы торчали ваши сапоги. Хозяин вежливо попросил их выйти.', 'Your boots showed under the curtain. The owner politely asked them to come out.'); h.got = 0; leaveHouse(h, true) end
     else
       warm(h.c, 15)
@@ -204,33 +373,65 @@ function M.awake(a) -- 1 run, 2 hide, 3 fight
     return true
   end)
 end
+-- rooms on the cut: x, floor line, width, height, furniture
+local PLACE = { { 34, 402, 118, 92, 'empty' }, { 152, 402, 132, 92, 'kitchen' }, { 284, 402, 162, 92, 'living' }, { 34, 310, 210, 92, 'bed' }, { 244, 310, 202, 92, 'books' }, { 146, 218, 190, 60, 'empty' } }
 local function drawHouse()
-  local h = S.h
+  local h, Pen = S.h, V.Pen
   if not h then V.screen = 'street'; return end
-  V.header(L('Чужой дом', 'A stranger\'s house'), T(DWELL[h.k]))
-  -- a cut through the house: the roof, two floors, beds and lamps; a searched room is lit
-  V.line(20, 150, 240, 78); V.line(240, 78, 460, 150); V.line(20, 151, 240, 79); V.line(240, 79, 460, 151); V.ink(372, 86, 22, 42)
-  local R = { { 34, 262, 130, 100 }, { 164, 262, 140, 100 }, { 304, 262, 142, 100 }, { 34, 152, 200, 110 }, { 234, 152, 212, 110 }, { 150, 100, 180, 52 } }
-  for i, r in ipairs(R) do
-    local x, y, w, q = r[1], r[2], r[3], r[4]
-    if i < 6 then V.box(x, y, w, q); V.box(x + 1, y + 1, w - 2, q - 2) end
-    if not h.seen[i] then for k = 1, fl((w + q) / 13) do local a = k * 13; local x1, y1 = min(a, w), max(0, a - w); local x2, y2 = max(0, a - q), min(a, q); if i < 6 then V.line(x + x1, y + y1, x + x2, y + y2) end end end
-    V.cut(x + w / 2 - 56, y + q / 2 - 15, 112, 30); V.text(x + w / 2 - 56, y + q / 2 - 11, T(ROOM[i]), 112, 18, true)
-    if h.seen[i] and i < 6 then V.ink(x + w / 2 - 1, y + 3, 2, 10); V.ink(x + w / 2 - 9, y + 13, 18, 4) end
-    if not h.over and not h.up then V.hit(x, y, w, q, function() M.search(i) end, T(ROOM[i])) end
-  end
-  V.ink(20, 362, 440, 4)
-  V.bar(378, L('Шум','Noise'), min(100, h.noise), 100)
-  V.bold(16, 406, L('В мешке: ', 'In the bag: ') .. V.dollars(h.got), 448, 20)
-  local y = V.wrap(h.note, 436, 444, 25, 4) + 8
+  if not h.left then local k, c = h.k, h.c; M.enter(k, c, 1); h = S.h end -- a night begun in an older version
+  if V.Rules.gate('burgle') then return end
+  V.header(L('Чужой дом', 'A stranger\'s house'), T(DWELL[h.k]) .. (h.over and '' or L(' · до рассвета ходов ', ' · moves until dawn ') .. h.left))
+  local lit = h.up == 2 and not h.over and h.own
+  Pen.show('house' .. h.k .. ':' .. h.at .. h.own .. h.up .. (h.over and 1 or 0), 4, 88, 475, 424, function()
+    local D = V.House.DRAW
+    local dark = h.over and 0 or 1
+    for i, r in ipairs(PLACE) do
+      local x, g, w, q = r[1], r[2], r[3], r[4]; local t = g - q
+      if i == h.at and not h.over then Pen.man(x + w / 2 - (i == h.own and 22 or 0), g - 3, 50, { coat = 1, hat = 'cap', arms = { 16, 48, -15, 40 }, hold = h.got > 0 and function(X, Y) Pen.ball(X(-18), Y(44), 7, 3) end or nil }) end
+      if i == h.own and h.up == 2 then Pen.man(x + w / 2 + 20, g - 3, 52, { coat = 2, legs = 2, hat = 'scarf', fem = true, face = -1, arms = { 24, 62, -14, 46 }, hold = function(X, Y)
+        for k = 0, 7 do local a = k * 0.785; Pen.path({ X(26) + math.cos(a) * 8, Y(60) + math.sin(a) * 8, X(26) + math.cos(a) * 17, Y(60) + math.sin(a) * 17 }) end; Pen.ball(X(26), Y(60), 5, 2) end }) end
+      if i == 4 and h.up < 2 and not h.over then Pen.ball(x + 18, g - 24, 4, 2); if h.up == 1 then for k = 0, 2 do Pen.path({ x + 30 + k * 8, g - 34 - k * 3, x + 34 + k * 8, g - 38 - k * 3, x + 38 + k * 8, g - 34 - k * 3 }) end else for k = 0, 2 do local a, b = x + 34 + k * 11, g - 36 - k * 9; Pen.path({ a, b, a + 6, b, a, b + 7, a + 6, b + 7 }) end end end
+      if h.dog == i then Pen.shape({ x + w - 34, g - 3, x + w - 34, g - 12, x + w - 16, g - 13, x + w - 14, g - 20, x + w - 6, g - 18, x + w - 6, g - 12, x + w - 11, g - 10, x + w - 11, g - 3 }, 1) end
+      if i == 1 then Pen.box(x + 4, g - 58, 24, 55); Pen.ball(x + 23, g - 30, 1.5); for k = 0, 4 do Pen.path({ x + 62 + k * 10, g - 3 - k * 17, x + 72 + k * 10, g - 3 - k * 17, x + 72 + k * 10, g - 20 - k * 17 }) end
+      elseif i == 6 then for k = 0, 2 do Pen.box(x + 22 + k * 48, g - 22 - k % 2 * 8, 30, 19 + k % 2 * 8); Pen.path({ x + 22 + k * 48, g - 12, x + 52 + k * 48, g - 12 }) end
+      else D[r[5]](x + 5, w - 9, t + 4, g - 4, h.k * 3 + i, V.year >= 1950) end
+      -- doorways between rooms
+      if i == 2 or i == 3 or i == 5 then Pen.shape({ x - 3, g - 48, x + 3, g - 48, x + 3, g - 3, x - 3, g - 3 }, 2) end
+      -- night: every room is in shadow but the one with a lamp
+      if dark == 1 and i ~= lit and i ~= h.at then Pen.slope(x + 2, t + 2, w - 4, q - 4, 9) end
+      if i < 6 then Pen.solid(x - 2, t, 4, q); Pen.solid(x + w - 2, t, 4, q) end
+      Pen.solid(x - 2, g - 3, w + 4, 4); if i == 4 or i == 5 then Pen.solid(x - 2, t - 2, w + 4, 4) end
+      Pen.mark({ x, t, x + w, t, x + w, g, x, g })
+    end
+    -- roof, chimney, garden, stars
+    for k = 0, 5 do local y = 206 - k * 17; local e = (218 - y) * 1.95; for q = 0, 10 do local a = 18 + e + q * ((444 - 2 * e) / 11); Pen.path({ a, y + 10, a, y, a + (444 - 2 * e) / 11, y }) end end
+    Pen.path({ 18, 218, 240, 104, 462, 218 }); Pen.path({ 18, 220, 240, 106, 462, 220 }); Pen.mark({ 18, 218, 240, 104, 462, 218 })
+    Pen.box(364, 112, 22, 60); Pen.solid(360, 108, 30, 5)
+    Pen.tree(462, 403, 120, true); Pen.tree(14, 403, 90)
+    Pen.shape({ 72, 106, 86, 110, 92, 124, 84, 138, 70, 142, 80, 126, 80, 114 }, 2, 1); for k = 0, 6 do local a, b = 120 + k * 53 % 230, 98 + k * 31 % 50; Pen.path({ a - 3, b, a + 3, b }); Pen.path({ a, b - 3, a, b + 3 }) end
+    Pen.solid(4, 403, 471, 3); V.Iso.hatch(4, 408, 475, 408, 466, 420, -5, 420, 9)
+  end)
+  if V.dry then return end
+  if not h.over and not h.met then for i, r in ipairs(PLACE) do
+    if joined(h.at, i) then
+      local x, y = r[1], r[2] - r[4] - 18; V.cut(x + r[3] / 2 - 50, y + 8, 100, 24); V.box(x + r[3] / 2 - 50, y + 8, 100, 24); V.text(x + r[3] / 2 - 48, y + 10, T(ROOM[i]), 96, 17, true)
+      V.hit(x, y, r[3], r[4], function() M.step(i) end, T(ROOM[i]))
+    end
+  end end
+  V.bar(408, h.up == 2 and L('Хозяин идёт','Owner is up') or h.up == 1 and L('Ворочается','He stirs') or L('Шум','Noise'), min(100, round(h.noise / h.wake * 100)), 100)
+  V.bold(16, 438, L('В мешке: ', 'In the bag: ') .. V.dollars(h.got), 400, 20)
+  if not h.over then V.Rules.mark('burgle', 440, 438) end
+  local y = V.wrap((h.say and h.say .. ' ' or '') .. h.note, 468, 444, 22, 3) + 4
   if h.over then
-    V.wrap(h.case and L('Вас узнали. Через три дня суд.', 'You were recognised. Court in three days.') or L('Утром в газете напишут «неизвестные». Это вы.', 'In the morning the paper will say "persons unknown". That is you.'), y, 444, 25)
+    V.wrap(h.case and L('Вас узнали. Через три дня суд.', 'You were recognised. Court in three days.') or L('Утром в газете напишут «неизвестные». Это вы.', 'In the morning the paper will say "persons unknown". That is you.'), y, 444, 22)
     V.btn(8, 610, 464, 68, L('Уйти в ночь', 'Into the night'), function() App.tx(function() S.h = nil end); V.screen = 'street' end)
-  elseif h.up then
-    for k, d in ipairs({ {'Бежать','Run'}, {'Спрятаться','Hide'}, {'Драться','Fight'} }) do V.btn(8, 548 + (k - 1) * 46, 464, 43, T(d), function() M.awake(k) end) end
+  elseif h.met then
+    for k, d in ipairs({ {'Бежать','Run'}, {'Спрятаться','Hide'}, {'Драться','Fight'} }) do V.btn(8 + (k - 1) * 156, 556, 152, 72, T(d), function() M.awake(k) end) end
   else
-    V.text(16, 580, L('Нажмите на комнату, чтобы обыскать её.', 'Tap a room to search it.'), 448, 18)
-    V.btn(8, 610, 464, 68, L('Хватит, уходим', 'Enough, we leave'), function() App.tx(function() leaveHouse(h); h.note = L('Окно закрыто за собой. Воспитание.', 'You closed the window behind you. Good manners.') return true end) end)
+    V.btn(8, 546, 228, 60, L('Обыскать тихо', 'Search quietly'), function() M.search() end)
+    V.btn(244, 546, 228, 60, L('Обыскать быстро', 'Search quickly'), function() M.search(true) end)
+    V.btn(8, 614, 228, 60, L('Замереть', 'Keep still'), M.still)
+    V.btn(244, 614, 228, 60, h.at == 1 and L('Уйти с добычей', 'Leave with the loot') or L('Выход: прихожая', 'Way out: the hall'), M.out)
   end
 end
 
@@ -261,18 +462,20 @@ function M.big(k, plan)
   if not can(35, 240) then return false end
   return App.tx(function()
     S.last, S.bigDay = now(), now(); S.jobs = S.jobs + 1; p.energy = p.energy - 35; S.pick = nil
-    return V.Hands.gig('lock', { id = 'big', c = cid, k = k, p = plan, lv = 2, dark = 1, back = 'street' })
+    return V.Hands.gig('safe', { id = 'big', c = cid, k = k, p = plan, lv = k, dark = 1, back = 'street' })
   end)
 end
-function M.raid(k, plan, stars) -- the lock was step two; the rest is people and luck
+function M.raid(k, plan, stars, c) -- the safe is open or not; the rest is people and luck. c.bags: how much was taken, c.alarm: the bell rang
   local cid, p = W.S(V.hero) or 1, V.person
   local b, q = BIG[k], PLAN[plan]
+  local bags = c and c.bags or 3
   return App.tx(function()
-    local ok = dice(100) <= clamp(34 + crew() - b[4] + nerve(p) / 2 - q[2] - fl(heat(cid) / 4) + (stars - 1) * 14 + (V.Odds.s(4) - 5) * 3, 6, 90)
+    if c and not c.alarm and bags == 0 then warm(cid, 6); return c.quit and L('Разошлись по одному, как пришли.', 'You left one by one, as you came.') or caught(cid, L('Попытка налёта', 'An attempted raid'), 60, 20, 10) and L('Сторож запомнил лица. Будет суд.', 'The watchman remembered your faces. A trial follows.') or L('Ушли через крышу, ни с чем.', 'You left by the roof with nothing.') end
+    local ok = dice(100) <= clamp(58 + crew() - b[4] + nerve(p) / 2 - q[2] - fl(heat(cid) / 4) - (c and c.alarm and 34 or 0) + (V.Odds.s(4) - 5) * 3, 6, 94)
     warm(cid, 25 + k * 10)
     local s = T(b[1]) .. '. '
     if ok then
-      local n = round(b[3] * q[3] * (70 + dice(60)) / 100); local mine = round(n / (1 + #S.gang * 0.5)); take(p, mine); name(6 + k * 4)
+      local n = round(b[3] * q[3] * (0.35 + bags * 0.25) * (80 + dice(40)) / 100); local mine = round(n / (1 + #S.gang * 0.5)); take(p, mine); name(6 + k * 4)
       for _, m in ipairs(S.gang) do m.l = min(100, m.l + 10); m.s = min(60, m.s + 2) end
       s = s .. L('Чисто. Всего ', 'Clean. In all ') .. V.dollars(n) .. L(', ваша доля ', ', your share ') .. V.dollars(mine) .. '.'
     else
@@ -453,5 +656,5 @@ App.reg('street', {
   extra = function() return S end,
   setExtra = function(x) S = blank(); for k, v in pairs(x) do S[k] = v end end,
   deal_cards = function(cards) cards[#cards + 1] = { L('Улица: ', 'The street: ') .. M.title(), function() if S.h then V.screen = 'burgle' else V.open('street', 1) end end } end,
-  screens = { street = draw, burgle = drawHouse },
+  screens = { street = draw, burgle = drawHouse, mug = drawMug },
 })

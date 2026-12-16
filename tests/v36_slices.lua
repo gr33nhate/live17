@@ -72,6 +72,21 @@ for _, size in ipairs({ 1, 4 }) do
   V.Jobs.current = { cid = best, roleId = 33, craftId = 19, posTitle = "x", tier = 2, employer = "y", basePay = 40, weeklyPay = 40, hireDay = -40, shiftsDone = 0, weeksWorked = 9, load = 2, lastShiftDay = -1 }
   p.energy, V.hour = 100, 8; local o = V.Runs.offers()
   if o[1] then tap("run", function() assert(V.Runs.start(o[1]), V.err) end); V.Runs.cur = nil end
+  -- the games and the roads of 3.2.0
+  V.Gigs.ENDS.test = function() return "x" end; V.Gigs.NAMES.test = { "Проверка", "Test" }
+  for k in pairs(V.Rules.PAGE) do V.Rules.seen[k] = 1 end
+  local keys = {}; for k in pairs(V.Hands.G) do keys[#keys + 1] = k end; table.sort(keys)
+  for _, k in ipairs(keys) do V.Hands.cur = nil; tap(k, function() V.Hands.gig(k, { id = "test", c = best, lv = 3, back = "place" }); V.Hands.cur.seenHow = 1; V.screen = "hands" end) end
+  V.Hands.cur = nil
+  tap("robbery", function() V.Street.meet(2) end); V.Street.get().m = nil
+  tap("burgle", function() V.Street.enter(1, best, 2); V.screen = "burgle" end); V.Street.get().h = nil
+  V.EduLaw.prisonDays = 20; V.Prison.enter(20); tap("escape", function() V.Prison.escape(); V.screen = "escape" end); V.EduLaw.prisonDays = 0; V.Prison.e = nil
+  V.screen = "place"; W.updateRoutes(); p.energy, V.hour = 100, 8
+  local to, far; for c, t in ipairs(W.Cities()) do local n = W.routeSteps(t.cells[1]); if c ~= best and not t.ghost and n and n > 2 and (not far or n > far) then to, far = t.cells[1], n end end
+  if to then tap("road", function() assert(V.Way.start("foot", to)) end); tap("step", function() V.Way.go(1) end); tap("onward", function() V.Way.onward() end); tap("night", function() V.Way.night() end); V.Way.cur = nil; V.Scene.q = {} end
+  V.hero = W.cityHex(best); V.Transit.syncHere(); V.noEvents = true; V.canFilm = true
+  for b, t in ipairs(W.Cities()) do if b ~= best and not t.ghost and not V.Way.film then for _, tk in ipairs(V.Transit.listTickets(best, b)) do if tk.mode == "rail" and tk.seats > 0 and not V.Way.film then V.hostFilm = true; tap("ticket", function() V.Transit.buyTicket(tk) end); if V.Way.film then tap("film", V.Way.tick) end end end end end
+  V.Way.film = nil; V.canFilm = nil; V.hero = W.cityHex(best); V.Transit.syncHere(); V.person.alive = true; p = V.person
   local top, all, at = 0, 0, ""
   for w = 1, 60 do
     p.health, p.energy, p.satiety, p.cash = 100, 100, 100, 5000; V.Scene.q = {}; V.Events.pending = nil; V.Jobs.pendingEvent = nil; V.Biz.pendingEvent = nil; V.Social.pendingReq = nil; V.Week.remainingDays = 0

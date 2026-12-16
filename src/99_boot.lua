@@ -165,7 +165,7 @@ local OWN = { start = 1, import11 = 1, new = 1, code = 1, creator = 1, pick = 1,
   map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1 }
 -- Must be answered with their own buttons: Back does nothing, the dock is hidden
 local MODAL = { shift_event = 1, week_report = 1, friend_req = 1, job_leave = 1, biz_event = 1,
-  confirm = 1, bio_end = 1, prison = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
+  confirm = 1, bio_end = 1, prison = 1, escape = 1, mug = 1, burgle = 1, way = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
 local ROOT = { map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1, start = 1 }
 local TABBED = { press = 1, jobs = 1, transit = 1, edu_law = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, wards = 1, housing = 1, life = 1, mayor_office = 1 }
 
@@ -186,13 +186,15 @@ App.screens.confirm = function()
 end
 
 -- Places a prisoner or a finished life may still open
-local FREE = { prison = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
+local FREE = { prison = 1, escape = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
   diagnostics = 1, confirm = 1, week_report = 1, friend_req = 1, biz_event = 1, story = 1, world_event = 1, scene = 1, heir = 1, help = 1 }
 local function forcedScreen(s)
+  if V.inGame and V.person and V.person.alive and V.Way and V.Way.film then local f = V.Way.force(s); if f then return f end end
   if FREE[s] or not V.inGame or not V.person then return nil end
   if not V.person.alive then return App.screens.bio_end and 'bio_end' end
   if V.EduLaw and (V.EduLaw.prisonDays or 0) > 0 then return 'prison' end
   if V.Runs and V.Runs.locked() then return 'run' end
+  if V.Way then return V.Way.force(s) end
 end
 
 local function drawOnce()
@@ -373,7 +375,7 @@ local function keyFires(e)
   return true
 end
 
-function on_load(c) ctx = c or ctx; V.home() end
+function on_load(c) ctx = c or ctx; V.canFilm = ctx and ctx.after ~= nil; V.home() end
 function on_tick(c) ctx = c or ctx; local j = V.task; if j and j.ticking then j.auto = j.auto + 1; V.step() end end
 function on_resume(c) ctx = c or ctx; if V.task then V.step() end end
 function on_draw(c, gg)
@@ -395,10 +397,12 @@ end
 -- Heavy pictures (plan of a town, a house in section, the road of a driver) are worked out here, where breaks are
 -- possible: the screen is drawn onto nothing up to the picture itself. The real drawing then finds it ready
 local NOTHING = setmetatable({}, { __index = function() return function() end end })
-local HEAVY = { town = 1, home_up = 1, plant = 1, run = 1, fight = 1 }
+local HEAVY = { town = 1, home_up = 1, plant = 1, run = 1, fight = 1, hands = 1, burgle = 1, mug = 1, gig = 1, escape = 1, way = 1 }
 local function warm()
   local j = V.task
-  if not HEAVY[V.screen] or not j then return end
+  if not j then return end
+  local f = forcedScreen(V.screen); if f then V.screen = f end -- a journey or a cell takes the screen
+  if not HEAVY[V.screen] then return end
   local s, g = V.screen, V.g
   j.hush, V.dry, V.g = true, true, NOTHING
   pcall(drawDispatch)

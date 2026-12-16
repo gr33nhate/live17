@@ -40,6 +40,7 @@ local function lamp(x, y, n) path({ x, y, x, y + n, x - 5, y + n + 5, x + 5, y +
 
 -- ---------------------------------------------------------------- rooms: x, w = the free width, t = ceiling, g = floor, s = variant
 local DRAW = {}
+House.DRAW = DRAW
 function DRAW.bed(x, w, t, g, s)
   local b = min(w - 4, 46)
   solid(x + 2, g - 20, 3, 20); frame(x + 5, g - 15, 9, 5); shade(x + 15, g - 14, b - 18, 8, 3); frame(x + 5, g - 14, b - 6, 9); solid(x + b - 2, g - 12, 2, 12); path({ x + 5, g - 4, x + b - 2, g - 4 })

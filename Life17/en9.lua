@@ -1,601 +1,163 @@
-local R=L17
+local H=L17
 do
-local d=R.V
-local ai,al=d.Iso,d.Home
-local z,F,x,ah,ay=R.math.fl,R.math.min,R.math.max,R.math.round,R.math.clamp
-local j,am=d.L,d.roll
-local B,bV=d.World,d.Items
-local function P(O)return j(O[1],O[2])end
-local G={f=1,c=1,up=nil,pick=false}
-d.House=G
-local m,aO,bt=ai.path,ai.mark,ai.tree
-local function A(a,c,f,v)m({a,c,a+f,c,a+f,c+v,a,c+v,a,c});aO({a,c,a+f,c,a+f,c+v,a,c+v})end
-local function y(a,c,f,v)local e,an={},false
-if f>=v then for h=0,v-1 do local i,l=a,a+f-1;if an then i,l=l,i end;an=not an;e[#e+1]=i;e[#e+1]=c+h;e[#e+1]=l;e[#e+1]=c+h end
-else for h=0,f-1 do local i,l=c,c+v-1;if an then i,l=l,i end;an=not an;e[#e+1]=a+h;e[#e+1]=i;e[#e+1]=a+h;e[#e+1]=l end end
-m(e);aO({a,c,a+f-1,c,a+f-1,c+v-1,a,c+v-1})end
-local function aB(a,c,f,v,bi)ai.hatch(a,c,a+f,c,a+f,c+v,a,c+v,bi or 3)end
-local function ak(a,c,f,v,bi)ai.hatch(a,c,a,c+v,a+f,c+v,a+f,c,bi or 3)end
-local function ax(a,c,q)local e,an={},false
-for h=-q,q do local k=z((q*q-h*h)^0.5+0.5);local i,l=a-k,a+k;if an then i,l=l,i end;an=not an;e[#e+1]=i;e[#e+1]=c+h;e[#e+1]=l;e[#e+1]=c+h end
-m(e);aO({a-q,c-q,a+q,c-q,a+q,c+q,a-q,c+q})end
-local function ab(a,c,q)local e={};for h=0,10 do local i=h*math.pi/5;e[#e+1]=a+q*math.cos(i);e[#e+1]=c+q*math.sin(i)end;m(e)end
-local function af(a,b,cY)ax(a,b-(cY and 15 or 20),2)if cY then y(a-2,b-12,5,7);m({a+2,b-6,a+7,b-6,a+7,b,a+8,b,a+8,b-7,a+2,b-7})
-else y(a-2,b-17,5,9);m({a-2,b-8,a-2,b,a-1,b,a-1,b-8,a+2,b-8,a+2,b,a+1,b,a+1,b-8})end
+local a=H.V
+local aq=a.Iso
+local ag,L,t,am,dL=H.math.fl,H.math.min,H.math.max,H.math.round,H.math.abs
+local c=a.L
+local ac,a5=aq.path,aq.mark
+local _={}a.Pen=_
+local ao,ay,be=math.sin,math.cos,math.pi
+local bD,bo={},{}
+function _.show(aa,dI,dJ,aW,aX,a2,bj)local P=bD[aa]if not P then
+bj=bj or{0.5,0.5,0,0}aq.begin(dI,dJ,aW,aX,bj[1],bj[2],bj[3],bj[4]);aq.at(0,0)local dl=aq.lod;aq.lod=0
+a2()aq.lod=dl
+P=aq.tidy(14);aq.out={}bD[aa]=P;bo[#bo+1]=aa
+if#bo>4 then bD[table.remove(bo,1)]=nil end
 end
-local function cQ(a,c,f,v)m({a+2,c+v-3,a+f*0.4,c+4,a+f*0.6,c+v-5,a+f*0.75,c+5,a+f-2,c+v-3});A(a,c,f,v)end
-local function bC(a,c,f,v)m({a+f/2,c,a+f/2,c+v,a+f/2,c+v*0.4,a,c+v*0.4,a+f,c+v*0.4})
-m({a+1,c,a+4,c+v*0.5,a+1,c+v,a+2,c,a+1,c+v});m({a+f-1,c,a+f-4,c+v*0.5,a+f-1,c+v,a+f-2,c,a+f-1,c+v})A(a,c,f,v);m({a-2,c+v+1,a+f+2,c+v+1})end
-local function ds(a,c,t)m({a,c,a,c+t,a-5,c+t+5,a+5,c+t+5,a,c+t,a-3,c+t+4,a+3,c+t+4})end
-local aq={}function aq.bed(a,f,o,b,p)local l=F(f-4,46)y(a+2,b-20,3,20);A(a+5,b-15,9,5);aB(a+15,b-14,l-18,8,3);A(a+5,b-14,l-6,9);y(a+l-2,b-12,2,12);m({a+5,b-4,a+l-2,b-4})if f>58 then A(a+f-12,b-11,10,11);m({a+f-7,b-11,a+f-7,b-16,a+f-11,b-16,a+f-9,b-22,a+f-5,b-22,a+f-3,b-16,a+f-7,b-16})end
-bC(a+z(f/2)-7,o+6,15,17)end
-function aq.kitchen(a,f,o,b,p,ce)m({a+9,b-27,a+7,b-31,a+10,b-34,a+8,b-38})y(a+6,b-25,9,4);A(a+2,b-20,17,20);y(a+6,b-12,9,7);m({a+4,b-16,a+17,b-16})if ce and f>50 then A(a+21,b-33,13,33);m({a+21,b-22,a+34,b-22});y(a+23,b-19,2,6);a,f=a+14,f-14 end
-local k=a+24
-if f>44 then m({k,b,k,b-13,k-2,b-13,a+f-3,b-13,a+f-3,b-14,k-2,b-14,k-2,b-13});m({a+f-6,b-13,a+f-6,b});ab(k+7,b-17,2);A(k+13,b-19,4,5)end
-local c=o+15
-for h=0,2 do A(a+f-8-h*7,c-6-h%2*2,4,6+h%2*2)end
-m({a+f-26,c,a+f-2,c,a+f-2,c+1,a+f-26,c+1})
+if a.dry then return end
+aq.show(P)end
+function _.forget()bD,bo={},{}end
+local function by(f,d,K,G)ac({f,d,f+K,d,f+K,d+G,f,d+G,f,d});a5({f,d,f+K,d,f+K,d+G,f,d+G})end
+local function cg(b,dB)
+for R=1,dB or 2 do
+local x,u={},#b
+for g=1,u,2 do
+local e,m=b[g],b[g+1];local k,y=b[g+2]or b[1],b[g+3]or b[2]local V=#x;x[V+1],x[V+2],x[V+3],x[V+4]=e*0.75+k*0.25,m*0.75+y*0.25,e*0.25+k*0.75,m*0.25+y*0.75
 end
-function aq.living(a,f,o,b,p)if f>60 then
-if d.year>=1955 then A(a+f-17,b-20,15,12);A(a+f-15,b-18,9,8);m({a+f-10,b-20,a+f-14,b-28,a+f-10,b-20,a+f-5,b-27})else A(a+f-16,b-20,14,12);ak(a+f-14,b-18,10,8,2)end
-m({a+f-15,b-8,a+f-15,b,a+f-15,b-8,a+f-4,b-8,a+f-4,b})
+b=x
 end
-af(a+16,b-2,true)local l=F(f-8,42)A(a+2,b-14,5,12);A(a+l-2,b-14,5,12);A(a+7,b-9,l-9,6);aB(a+8,b-19,l-11,9,5);A(a+7,b-20,l-9,12)m({a+4,b-2,a+4,b});m({a+l,b-2,a+l,b})cQ(a+z(f/2)-10,o+8,20,13)end
-function aq.books(a,f,o,b,p)
-local l=f>52 and f-22 or f-4
-if f>52 then af(a+f-11,b-1,true);A(a+f-17,b-10,12,9);m({a+f-18,b-10,a+f-18,b-22,a+f-15,b-22,a+f-15,b-10})end
-local t=x(3,z((b-o-10)/13))for h=0,t-1 do
-local c=b-2-h*13
-local e,an,k={},false,a+4
-while k<a+l-2 do
-local v=7+(k*7+h*5+p)%4
-if(k+h)%11~=0 then for C=0,1 do local i,r=c,c-v;if an then i,r=r,i end;an=not an;e[#e+1]=k+C;e[#e+1]=i;e[#e+1]=k+C;e[#e+1]=r end end
-k=k+3
+return b
 end
-m(e);m({a+2,c+1,a+l,c+1})end
-m({a+2,b,a+2,b-t*13,a+l,b-t*13,a+l,b,a+l-1,b,a+l-1,b-t*13})end
-function aq.work(a,f,o,b,p)
-local l=F(f-4,48)y(a+8,b-22,10,5);m({a+13,b-22,a+13,b-27,a+9,b-27,a+17,b-27});A(a+l-16,b-23,11,6)y(a+2,b-17,l,3);y(a+5,b-14,3,14);y(a+l-4,b-14,3,14);m({a+8,b-5,a+l-4,b-5})local c=o+10
-m({a+6,c,a+20,c+4,a+20,c+9,a+18,c+7,a+16,c+8,a+14,c+6,a+12,c+7,a+10,c+5,a+8,c+5,a+6,c})
-y(a+25,c,8,4);m({a+28,c+4,a+28,c+14,a+29,c+14,a+29,c+4});m({a+38,c,a+38,c+8,a+36,c+13,a+40,c+13,a+39,c+8,a+39,c})end
-function aq.nursery(a,f,o,b,p)local l=F(f-16,36)for h=0,5 do local k=a+3+h*l/5;m({k,b-4,k,b-20})end
-m({a+2,b-20,a+3+l,b-20,a+3+l,b,a+3+l,b-4,a+2,b-4,a+2,b,a+2,b-20});y(a+5,b-9,l-4,4)
-A(a+f-9,b-7,7,7);A(a+f-8,b-14,6,6);ax(a+f-14,b-3,3)local n=a+z(l/2)m({n,o,n,o+8,n-12,o+10,n-12,o+15,n-14,o+18,n-10,o+18,n-12,o+15,n-12,o+10,n,o+8,n,o+17,n-2,o+20,n+2,o+20,n,o+17,n,o+8,n+12,o+10,n+12,o+15,n+10,o+18,n+14,o+18,n+12,o+15})
+local function an(b,bg,cO,ai)
+local cb,b6=1e9,-1e9
+for g=2,#b,2 do cb=L(cb,b[g]);b6=t(b6,b[g])end
+local aR,b3,cv={},false,0
+local function P()if#aR>=4 then ac(aR)end;aR={}end
+for d=ag(cb)+1,ag(b6),bg do
+local aL,u={},#b
+for g=1,u,2 do
+local e,m,k,y=b[g],b[g+1],b[g+2]or b[1],b[g+3]or b[2]
+if(m<=d)~=(y<=d)then aL[#aL+1]=e+(k-e)*(d-m)/(y-m)end
 end
-function aq.gym(a,f,o,b,p)local n=a+13
-m({n,o,n,o+12});A(n-6,o+12,12,26);aB(n,o+13,6,24,2);af(a+29,b)if f>46 then local k=a+f-13;y(k-2,b-6,3,6);y(k+8,b-6,3,6);m({k,b-3,k+9,b-3})end
-m({a+f-12,o+8,a+f-12,b-12,a+f-4,b-12,a+f-4,o+8,a+f-4,o+14,a+f-12,o+14,a+f-12,o+20,a+f-4,o+20,a+f-4,o+26,a+f-12,o+26})
-end
-function aq.office(a,f,o,b,p)local l=F(f-6,44)af(a+12,b-1,true);A(a+23,b-22,12,6);m({a+25,b-22,a+25,b-28,a+33,b-28,a+33,b-22})y(a+16,b-16,l-14,3);A(a+l-10,b-13,11,12);m({a+l-10,b-7,a+l+1,b-7});m({a+18,b-13,a+18,b})
-cQ(a+z(f/2)-13,o+7,26,15)end
-function aq.rent(a,f,o,b,p)local l=F(f-14,36)y(a+2,b-16,2,16);A(a+4,b-13,7,4);A(a+4,b-11,l-4,6);aB(a+12,b-11,l-13,5,4);m({a+l,b-5,a+l,b})A(a+f-11,b-9,10,9);m({a+f-8,b-9,a+f-8,b-12,a+f-4,b-12,a+f-4,b-9})
-if p%2==0 then af(a+f-6,b-10)end
-bC(a+z(f/2)-8,o+6,15,16)end
-function aq.dorm(a,f,o,b,p)local t=f>62 and 2 or 1
-local l=t==2 and z((f-8)/2)or F(f-4,46)for h=0,t-1 do
-local k=a+2+h*(l+4)for C=0,1 do
-local c=b-6-C*20
-A(k+3,c-7,7,4);A(k+2,c-4,l-4,5)
-if(p+h+C)%3~=0 then ax(k+8,c-8,2);aB(k+12,c-9,l-17,6,2);m({k+11,c-4,k+12,c-9,k+l-5,c-8,k+l-3,c-4})end
-end
-y(k,b-36,2,36);y(k+l-2,b-36,2,36)end
-end
-function aq.shop(a,f,o,b,p)local l=F(f-6,40)af(a+l-8,b-10);A(a+8,b-24,10,3);m({a+13,b-21,a+13,b-17})
-y(a+3,b-17,l,2);ak(a+4,b-14,l-2,14,5);A(a+4,b-15,l-2,15)for h=0,1 do
-local c=o+13+h*12
-for k=0,z((f-8)/8)-1 do local v=4+(k*3+h+p)%4;if(k+h)%3==0 then y(a+4+k*8,c-v,5,v)else A(a+4+k*8,c-v,5,v)end end
-m({a+2,c,a+f-3,c,a+f-3,c+1,a+2,c+1})
+table.sort(aL)if#aL~=cv then P()end
+cv=#aL
+for g=1,#aL-1,2 do
+local e,m=aL[g],aL[g+1]if cO then e=e+(m-e)*(1-cO)*(1+(d*7%5-2)*0.12);if ai then m=m-(m-e)*ai end end
+if m-e>=1 then
+if b3 then e,m=m,e end;b3=not b3
+if#aL>2 then ac({e,d,m,d})else local V=#aR;aR[V+1],aR[V+2],aR[V+3],aR[V+4]=e,d,m,d end
 end
 end
-function aq.plant(a,f,o,b,p)local n=a+16
-ab(n,b-22,10);ab(n,b-22,4);for h=0,3 do local i=h*math.pi/4;m({n-10*math.cos(i),b-22-10*math.sin(i),n+10*math.cos(i),b-22+10*math.sin(i)})end
-m({n-4,b-32,a+f-14,o+9,a+f-12,o+13,n+8,b-14});ab(a+f-12,o+10,4)
-A(a+4,b-12,24,12);aB(a+5,b-11,22,10,3)if f>42 then af(a+f-12,b)end
-if f>60 then A(a+f-32,b-8,9,8);A(a+f-30,b-15,8,7)end
 end
-function aq.bath(a,f,o,b,p)m({a+9,b-25,a+9,o});m({a+11,b-25,a+11,o})for h=0,2 do ax(a+6+h*4,b-24-h%2*2,2)end
-y(a+5,b-11,9,6);A(a+2,b-21,16,21)for h=0,2 do local k=a+22+h*7;m({k,b-32,k+3,b-36,k,b-40,k+3,b-44,k,b-48})end
-local l=F(f-24,44)local k=a+f-l
-af(k+l-12,b-23,true)y(k+z(l/2),b-23,l-z(l/2),3);y(k,b-11,l,3)m({k+l-2,b-20,k+l-2,b});m({k+z(l/2)+1,b-20,k+z(l/2)+1,b-11});m({k+2,b-8,k+2,b})
-if f>52 then A(k+5,b-18,9,7);m({k+5,b-15,k+14,b-15});m({k+9,b-18,k+6,b-25,k+9,b-18,k+9,b-27,k+9,b-18,k+13,b-25})end
+P()end
+local function Z(b,ab,cT)if cT then b=cg(b,cT)end
+if ab==1 then an(b,1)elseif ab==3 then an(b,3,0.45)elseif ab==4 then an(b,3)end
+local x={};for g=1,#b do x[g]=b[g]end;x[#x+1]=b[1];x[#x+1]=b[2]ac(x);a5(b)end
+local function cM(f,d,e,m,u)local b={};u=u or 14;for g=0,u-1 do local h=g/u*2*be;b[#b+1]=f+e*ay(h);b[#b+1]=d+(m or e)*ao(h)end;return b end
+local function a0(f,d,E,ab,m)Z(cM(f,d,E,m,E>60 and 44 or E>12 and 20 or 12),ab or 1)end
+local function ca(aW,aX,aS,a9,ba,aG,ab)local y=t(1,((a9-aW)^2+(ba-aX)^2)^0.5);local e,m=(a9-aW)/y,(ba-aX)/y
+Z({aW-e*aS*0.6-m*aS,aX-m*aS*0.6+e*aS,a9+e*aG*0.6-m*aG,ba+m*aG*0.6+e*aG,a9+e*aG-0,ba+m*aG,a9+e*aG*0.6+m*aG,ba+m*aG*0.6-e*aG,aW-e*aS*0.6+m*aS,aX-m*aS*0.6-e*aS},ab)
 end
-function aq.garage(a,f,o,b,p)local l=F(f-4,66)local i=a+2
-ax(i+z(l*0.22),b-5,5);ax(i+z(l*0.78),b-5,5)m({i+l*0.34,b-17,i+l*0.4,b-25,i+l*0.68,b-25,i+l*0.76,b-17});m({i+l*0.54,b-25,i+l*0.54,b-8})
-y(i+l-3,b-14,3,3);m({i+l*0.46,b-13,i+l*0.5,b-13})m({i,b-7,i,b-15,i+4,b-17,i+l*0.3,b-18,i+l*0.38,b-27,i+l*0.7,b-27,i+l*0.8,b-18,i+l,b-16,i+l,b-7,i,b-7})aO({i,b-7,i,b-16,i+l*0.3,b-18,i+l*0.38,b-27,i+l*0.7,b-27,i+l*0.8,b-18,i+l,b-16,i+l,b-7})
-ab(a+8,o+11,6);ab(a+8,o+11,3)local c=o+16
-for h=0,2 do A(a+f-9-h*8,c-8,6,8)end
-m({a+f-28,c,a+f-2,c,a+f-2,c+1,a+f-28,c+1})end
-function aq.empty(a,f,o,b,p)m({a+f-14,b,a+f-9,b-34,a+f-8,b-34,a+f-3,b,a+f-8,b-34,a+f-6,b-14,a+f-12,b-14,a+f-10,b-24,a+f-7,b-24,a+f-5,b-6,a+f-13,b-6})
-A(a+8,b-8,9,8);m({a+8,b-8,a+12,b-14,a+17,b-8})m({a,o+8,a+8,o,a,o+4,a+4,o,a,o+12,a+12,o})end
-local E,bZ=404,88
-local at
-local function bz(v)local q=al.rooms(v)local _=0
-for H,g in ipairs(q)do _=x(_,#g)end
-local aK=d.Market.hasYard(v)
-local D=F(90,z(330/_))local K=F(76,z((E-bZ-(aK and 62 or 52))/#q))local V=240-z(_*D/2)return q,_,D,K,V,aK
+local function dv(f,d,K,G,bg)for e=bg,K+G-1,bg do ac({f+L(e,K),d+t(0,e-K),f+t(0,e-G),d+L(e,G)})end
 end
-local function dy(a,f,c,v,bq,df)local aJ=34
-local i,l=a-9,a+f+9
-local a4=F(z(f/2)-4,34)if df>=3 and d.Home.lit then local e={};for k=0,3 do local dh,di,q=a+f-18+k*8,c-aJ-14-k*5,2+k;for h=0,5 do e[#e+1]=dh-q*math.cos(h*1.05);e[#e+1]=di-q*math.sin(h*1.05)end end;m(e)end
-A(a+f-27,c-aJ-10,12,4);aB(a+f-21,c-aJ-6,5,22,2);A(a+f-25,c-aJ-6,8,24)ab(a+z(f/2),c-15,6);m({a+z(f/2)-6,c-15,a+z(f/2)+6,c-15,a+z(f/2),c-15,a+z(f/2),c-21,a+z(f/2),c-9});aO({a+z(f/2)-7,c-22,a+z(f/2)+7,c-22,a+z(f/2)+7,c-8,a+z(f/2)-7,c-8})
-for h=0,4 do
-local aT=c-3-h*7
-local aW,cU=i+a4*(c-aT)/aJ,l-a4*(c-aT)/aJ
-local e,k={aW,aT},aW+(h%2)*5
-while k<cU-4 do e[#e+1]=k;e[#e+1]=aT;e[#e+1]=k;e[#e+1]=aT-4;e[#e+1]=k;e[#e+1]=aT;k=k+9 end
-e[#e+1]=cU;e[#e+1]=aT
-m(e)end
-y(i-2,c-2,l-i+5,3)m({i,c,i+a4,c-aJ,l-a4,c-aJ,l,c});m({i+a4,c-aJ-1,l-a4,c-aJ-1})
-aO({i,c,i+a4,c-aJ,l-a4,c-aJ,l,c})end
-local function b2(v,I)local q,_,D,K,V,aK=bz(v)local aZ=v.up or{}local ce=d.modernTown(I)and d.year>=1950
-ai.begin(0,84,479,424,1,0,0,E)ai.at(0,0)local bq=z((v.rentRate or 7)*13+(v.tp or 0)*7)
-for g=#q,1,-1 do
-local Z=E-(g-1)*K
-local Q=Z-K
-for n,h in ipairs(q[g])do
-local a=V+(n-1)*D
-local p=bq+g*5+n*3
-if aZ.power then if h~='nursery'and h~='shop'and h~='books'then ds(a+z(D/2)+(h=='living'and 24 or h=='office'and 22 or 0),Q+4,3)end end
-if v.cond<5 then local k=a+8+p*7%(D-24);m({k,Q+4,k+5,Q+12,k+1,Q+18,k+7,Q+27,k+4,Q+34});m({k+5,Q+12,k+11,Q+15})end
-aq[h](a+5,D-9,Q+4,Z-5,p,ce)if aZ.stove and h~='kitchen'and h~='plant'and d.modernTown(I)and D>70 then aB(a+D-17,Z-14,11,8,2);m({a+D-17,Z-14,a+D-6,Z-14,a+D-6,Z-6,a+D-17,Z-6,a+D-17,Z-14})end
-local e={}for k=0,z((D-8)/7)do local i=a+4+k*7;for H,O in ipairs({i,Z-4,i+3,Z-1,i+3,Z-4})do e[#e+1]=O end end
-m(e)y(a-(n==1 and 2 or 1),Q,n==1 and 5 or 3,K)if n==#q[g]then y(a+D-2,Q,5,K)end
-y(a-2,Z-1,D+5,3)if g==#q or n>#q[g+1]then y(a-2,Q-1,D+5,4)end
-aO({a,Q,a+D,Q,a+D,Z,a,Z})end
-local aH=q[g+1]and#q[g+1]or 0
-if g<#q and#q[g]>aH then
-local i,l=V+aH*D+4,V+#q[g]*D
-local e={}for k=0,z((l-i)/8)do local O=i+k*8;for H,f in ipairs({O,Q-2,O,Q-13,F(l,O+8),Q-13,O,Q-13,O,Q-11,F(l,O+8),Q-11,O,Q-11,O,Q-2})do e[#e+1]=f end end
-m(e)end
+local function dj(f,d,K,G,bg)aq.hatch(f,d,f,d+G,f+K,d+G,f+K,d,bg or 3)end
+_.box,_.shape,_.ball,_.limb,_.slope,_.lines,_.oval,_.soft,_.path,_.mark=by,Z,a0,ca,dv,dj,cM,cg,ac,a5
+function _.solid(f,d,K,G)Z({f,d,f+K,d,f+K,d+G,f,d+G},1)end
+function _.tree(f,d,p,dd)aq.tree(f+d,d-f,p,dd)end
+function _.man(f,w,G,F)F=F or{}local g=G/100
+local function n(e)return f+e*g end
+local function o(m)return w-m*g end
+local y,a1=F.face or 1,F.coat or 1
+local bx=F.arms or{15,46,-15,46}local function cP(ci,bC,v,ab)local cH,cI=(ci+bC)/2+(bC>=ci and 3 or-3),(74+v)/2-5
+a0(n(bC),o(v),t(1,3.4*g),2);ca(n(cH),o(cI),3.8*g,n(bC),o(v),3*g,ab);ca(n(ci),o(73),4.8*g,n(cH),o(cI),4*g,ab)end
+if F.hold then F.hold(n,o,g)end
+cP(9*y,bx[1]*y,bx[2],a1)local v=89
+if F.hat=='cap'then Z({n(-8),o(v+3),n(-7),o(v+9),n(0),o(v+11),n(7),o(v+9),n(8),o(v+4),n(8+5*y),o(v+3),n(-8+5*L(0,y)),o(v+3)},1)elseif F.hat=='bowler'then Z({n(-12),o(v+3),n(12),o(v+3),n(12),o(v+5),n(7),o(v+5),n(6),o(v+11),n(-6),o(v+11),n(-7),o(v+5),n(-12),o(v+5)},1)
+elseif F.hat=='top'then Z({n(-12),o(v+3),n(12),o(v+3),n(12),o(v+5),n(7),o(v+5),n(7),o(v+18),n(-7),o(v+18),n(-7),o(v+5),n(-12),o(v+5)},1)elseif F.hat=='helm'then Z({n(-9),o(v+2),n(9),o(v+2),n(8),o(v+8),n(1),o(v+12),n(0),o(v+16),n(-1),o(v+12),n(-8),o(v+8)},3)
+elseif F.hat=='scarf'then Z({n(-8),o(v-8),n(-9),o(v+4),n(0),o(v+10),n(9),o(v+4),n(8),o(v-8),n(5),o(v-2),n(5),o(v+3),n(-5),o(v+3),n(-5),o(v-2)},4)elseif F.fem then Z({n(-9),o(v-6),n(-9),o(v+5),n(-3),o(v+10),n(4),o(v+10),n(9),o(v+5),n(9),o(v-6),n(6),o(v-2),n(5),o(v+4),n(-5),o(v+4),n(-6),o(v-2)},1)
+else Z({n(-8),o(v),n(-7),o(v+7),n(0),o(v+10),n(7),o(v+7),n(8),o(v),n(5),o(v+4),n(-5),o(v+4)},1)end
+if F.back then a0(n(0),o(v),7.4*g,1)else
+if G>=60 then ac({n(2*y-3),o(v),n(2*y-1),o(v)});ac({n(2*y+2),o(v),n(2*y+4),o(v)});ac({n(2*y),o(v-4),n(2*y+3),o(v-4)})end
+a0(n(0),o(v),7.4*g,2,8*g)end
+if a1~=2 and G>=56 and not F.back then Z({n(-3),o(80),n(3),o(80),n(1),o(66),n(0),o(64)},2)end
+if F.belt then Z({n(-9),o(53),n(9),o(53),n(9),o(50),n(-9),o(50)},a1==1 and 2 or 1)end
+if F.fem then Z({n(-9),o(78),n(9),o(78),n(8),o(60),n(15),o(16),n(-15),o(16),n(-8),o(60)},a1)
+else Z({n(-10),o(78),n(10),o(78),n(11),o(60),n(11),o(44),n(-11),o(44),n(-11),o(60)},a1)end
+local dk=F.legs or(a1==1 and 4 or 1)local dz=F.step and 7 or 0
+for p=-1,1,2 do local as=p*(5+dz)Z({n(as-3),o(3),n(as+3+4*t(0,y)),o(3),n(as+3+4*t(0,y)),o(0),n(as-3-4*t(0,-y)),o(0),n(as-3-4*t(0,-y)),o(3)},1)
+Z({n(p*5-4.4),o(F.fem and 17 or 45),n(p*5+4.4),o(F.fem and 17 or 45),n(as+3.4),o(3),n(as-3.4),o(3)},F.fem and 2 or dk)end
+cP(-9*y,bx[3]*y,bx[4],a1)end
+function _.house(f,w,p,ae)local K,y,G,E=p,p*0.6,p*(ae and 0.9 or 0.45),p*0.42
+Z({f-K*0.24,w-G*0.2-1,f-K*0.24,w,f-K*0.08,w,f-K*0.08,w-G*(ae and 0.35 or 0.7),f-K*0.24,w-G*(ae and 0.35 or 0.7)},1)
+for O=0,ae and 2 or 0 do for g=0,1 do local e,m=f-K*0.5+K*(0.12+g*0.5),w-G*(ae and 0.42+O*0.2 or 0.75);if not(O==0 and g==0 and not ae)then by(e,m,K*0.16,p*0.13)end end end
+by(f+K*0.2,w-G-E-p*0.16,p*0.1,E*0.7)local e,m,k=f-K*0.56,f+K*0.5,w-G
+Z({e,k,e+y*0.35,k-E,m+y*0.1,k-E,m,k},4)
+aq.hatch(m,k,m+y*0.5,k-3,m+y*0.5,w-3,m,w,3);ac({m,w,m+y*0.5,w-4,m+y*0.5,k-4,m+y*0.1,k-E});a5({m,w,m+y*0.5,w-4,m+y*0.5,k-4,m+y*0.1,k-E,m,k})by(f-K*0.5,k,K,G)end
+function _.water(f,d,e,m)for g=-1,1 do ac({f-e*0.5+g*5,d+g*m*0.42,f+e*0.4+g*4,d+g*m*0.42})end;Z(cg({f-e,d+2,f-e*0.5,d-m,f+e*0.4,d-m*0.8,f+e,d-2,f+e*0.6,d+m,f-e*0.5,d+m*0.8}),2)end
+function _.wheat(f,d)local b={};for g=-1,1 do local e=f+g*8;for x,z in ipairs({e,d,e,d-15,e-3,d-19,e,d-12,e+3,d-18,e,d-9,e-4,d-14,e,d-7,e,d})do b[#b+1]=z end end;ac(b)end
+function _.hill(f,d,K,G)local b={};for g=0,8 do local B=g/8;b[#b+1]=f-K+2*K*B;b[#b+1]=d-G*ao(be*B)end;for g=5,7 do local B=g/8;local e,m=f-K+2*K*B,d-G*ao(be*B);ac({e,m+2,e+4,m+G*0.55});ac({e-5,m+1,e,m+G*0.6})end;ac(b);a5(b)end
+function _.lamp(f,w,G)Z({f-7,w-G,f+7,w-G,f+5,w-G+14,f-5,w-G+14},2);Z({f-9,w-G,f,w-G-7,f+9,w-G},1)for g=0,6 do local e=be*(0.1+g*0.8/6);ac({f+ay(e)*14,w-G+8+ao(e)*12,f+ay(e)*30,w-G+8+ao(e)*26})end
+_.solid(f-1.5,w-G+14,3,G-14);_.solid(f-5,w-5,10,5)
 end
-local dG=E-#q*K
-if aK then
-al.lit=true
-dy(V,#q[#q]*D,dG,0,bq,v.cond)if aZ.garden then for h=0,11 do local a=70+h*31;m({a,E+14,a,E+9,a-4,E+6,a,E+9,a+4,E+6,a,E+9,a,E+5})end;m({60,E+15,420,E+15})end
-if aZ.garden then bt(60,0,46);bt(24,0,58)else bt(30,0,60);bt(54,0,40,true)end
-bt(452,0,64,true);bt(430,0,44,true)if aZ.power then m({400,E,400,E-150,402,E-150,402,E,402,E-142,390,E-142,413,E-142});m({413,E-142,440,E-132,479,E-136})end
-m({30,128,36,120,46,121,52,114,64,116,70,122,80,122,84,128,30,128});m({396,108,401,104,406,108,411,104,416,108});m({424,118,428,115,432,118,436,115,440,118})
-else
-local c=E-K
-for cL=0,4 do
-local b=E-cL*K
-for h=0,9 do
-local a=8+h*47
-if b-K>60 then
-if(h*3+cL+bq)%4==0 then aB(a+12,b-K+14,24,K-34,3)end
-m({a+24,b-20,a+24,b-K+14,a+24,b-K+26,a+12,b-K+26,a+36,b-K+26});m({a+12,b-K+14,a+36,b-K+14,a+36,b-20,a+12,b-20,a+12,b-K+14});m({a+9,b-19,a+39,b-19})
+local cs={{false,'It failed'},{false,'Done, without shine'},{false,'Well done'},{false,'Brilliant!'}}function _.seal(a8,dH)local f,d=240,190
+_.show('seal'..a8,60,92,420,290,function()if a8==0 then
+for h=-1,1,2 do local e=f+h*40
+for g=0,4 do ac({e-24,d-46+g*20+h*3,e+24,d-46+g*20+h*3})end
+local a4,cL=f+h*9,f+h*78
+Z({cL,d-72+h*4,a4+h*4,d-72-h*4,a4-4,d-50,a4+5,d-30,a4-5,d-8,a4+6,d+14,a4-4,d+36,a4+3,d+66,cL,d+70+h*4},h>0 and 3 or 2)
 end
+return
 end
-m({2,b,477,b});m({2,b-3,477,b-3})end
-m({2,E,2,84});m({477,E,477,84})end
-m({0,E+1,479,E+1});m({0,E+2,479,E+2})ai.hatch(0,E+4,479,E+4,470,E+18,-9,E+18,9)return ai.tidy(16)end
-local function bm(v,I)
-local o={I,v.cond,d.year,v.tp or 0,v.tenant and 1 or 0}for H,g in ipairs(al.rooms(v))do o[#o+1]=table.concat(g,',')end
-for H,ap in ipairs(al.UP)do o[#o+1]=v.up and v.up[ap[1]]and'1'or'0'end
-return table.concat(o,';')end
-function G.facade(a,c,bB,aK)local bd=d.oy
-c=c+bd;d.oy=0
-local _=0
-for H,t in ipairs(bB)do _=x(_,t)end
-local D,ba=F(20,z(80/_)),F(18,z(46/#bB))if not aK then
-d.box(a+8,c-62,68,62);for q=0,3 do for n=0,3 do if not(q==1 and n<#bB+_-1)then d.box(a+15+n*15,c-56+q*15,8,9)else d.ink(a+15+n*15,c-56+q*15,8,9)end end end
-d.oy=bd;return
+for x=0,5 do ac({f-19,d-8+x,f-6,d+8+x,f+22,d-22+x})end
+a5({f-20,d-8,f-6,d+14,f+23,d-22,f+22,d-16});a5({f-20,d-9,f-5,d+6,f-6,d+14})a0(f,d-2,33,2);a0(f,d-2,37,1)if a8==3 then a0(f,d-2,43,2)end
+if a8>=2 then for h=-1,1,2 do for g=0,8 do
+local e=be*(0.42-g*0.12);local aO,aP=f+h*ay(e)*60,d-2+ao(e)*60
+local dD,z=-ao(e)*h,-ay(e)*-1
+local aA,aB=h*(ay(e)*0.55+ao(e)*0.85),ao(e)*0.55-ay(e)*0.85
+Z({aO,aP,aO+aA*9-aB*5,aP+aB*9+aA*5,aO+aA*21,aP+aB*21,aO+aA*9+aB*5,aP+aB*9-aA*5},h*(dD+z)>0 and 1 or 3,1)
+aA,aB=h*(-ay(e)*0.5+ao(e)*0.8),-ao(e)*0.5-ay(e)*0.8
+Z({aO,aP,aO+aA*7-aB*4,aP+aB*7+aA*4,aO+aA*15,aP+aB*15,aO+aA*7+aB*4,aP+aB*7-aA*4},1,1)end end end
+for h=-1,1,2 do Z({f+h*4,d+36,f+h*26,d+30,f+h*40,d+84,f+h*27,d+78,f+h*20,d+90},h>0 and 4 or 2)end
+if a8==3 then for g=0,35 do local e=g*be/18;local E,p=g%2==0 and 92 or 100,g%2==0 and 112 or 106;if ao(e)<0.75 then ac({f+ay(e)*E,d+ao(e)*E*0.9,f+ay(e)*p,d+ao(e)*p*0.9})end end end
+end)a.bold(10,296-a.oy,dH or c(cs[a8+1][1],cs[a8+1][2]),460,30,true)
 end
-local V=a+42-z(_*D/2)for g,t in ipairs(bB)do
-d.box(V,c-g*ba,t*D,ba+1)for n=1,t do if g==1 and n==1 then d.ink(V+z(D/2)-3,c-ba+5,6,ba-5)else d.ink(V+(n-1)*D+z(D/2)-3,c-g*ba+5,6,x(4,ba-10))end end
-local aH=bB[g+1]or 0
-if t>aH then
-local i,l,aT=V+aH*D-3,V+t*D+3,c-g*ba
-local e,an={},false
-for h=0,aH==0 and 12 or 2 do local aW,q=i+h,l-h;if aW>q then break end;if an then aW,q=q,aW end;an=not an;e[#e+1]=aW;e[#e+1]=aT-h;e[#e+1]=q;e[#e+1]=aT-h end
-if d.g.polyline then d.g:polyline(e)end
+local af={over=nil,seen={}}a.Rules=af
+local bt={}af.PAGE=bt
+function af.add(aa,dn,...)bt[aa]={dn,...}end
+function af.page(aa,d)local cp={{false,'The aim'},{false,'How to play'},{false,'How it ends'}}
+local E=bt[aa]for g=2,#E do
+a.bold(16,d,c(cp[g-1][1],cp[g-1][2]),448,22);a.ink(16,d+30,60,2)d=a.wrap(c(E[g][1],E[g][2]),d+36,444,24)+12
 end
+return d
 end
-d.line(a,c,a+84,c)d.oy=bd
+function af.gate(aa)local E=bt[aa]if af.seen[aa]and af.over~=aa then return false end
+a.header(c(E[1][1],E[1][2]),c(false,'the rules'))af.page(aa,84)a.btn(8,600,464,70,c(false,'I see'),function()af.seen[aa]=1;af.over=nil;a.dirty=true end)return true
 end
-local function bM(a,c,b9)d.cut(a,c,36,36);d.box(a,c,36,36);d.box(a+1,c+1,34,34);d.ink(a+9,c+16,18,4);d.ink(a+16,c+9,4,18)d.hit(a,c,36,36,b9,'+')end
-function G.screen(v,I)local q,_,D,K,V,aK=bz(v)local e,o=d.person,B.Cities()[I]
-if G.h~=v then G.h,G.f,G.c,G.up,G.pick,G.add=v,1,1,nil,false,nil end
-G.f=ay(G.f,1,#q);G.c=ay(G.c,1,#q[G.f])d.header(d.Market.homeName(v),B.title(o)..j(false,' · condition ')..v.cond..j(false,'/10 · rooms ')..al.total(v)..(aK and j(false,' of 12')or''))
-local h=bm(v,I)if not at or at.k~=h then at={k=h,out=b2(v,I)}end
-local bd=d.oy
-d.oy=0
-ai.show(at.out)for g,ac in ipairs(q)do for n in ipairs(ac)do
-local a,c=V+(n-1)*D,E-g*K
-if not G.up and not G.add and g==G.f and n==G.c then for k=3,5 do d.box(a+k,c+k,D-2*k,K-2*k)end end
-d.hit(a,c,D,K,function()G.f,G.c,G.up,G.add,G.pick=g,n,nil,nil,false end,'room '..g..':'..n)end end
-if aK then for g=1,#q+1 do if al.canAdd(v,g)then
-local t=q[g]and#q[g]or 0
-local a,c=V+t*D+(g==1 and 8 or z(D/2)-18),E-g*K+z(K/2)-18
-if g==#q+1 then a,c=V-46>4 and V-46 or 6,x(88,E-#q*K-38)elseif g==1 then a=F(438,a)end
-bM(a,c,function()G.add,G.up,G.pick=g,nil,false end)end end end
-d.oy=bd
-if G.pick then
-local C=0
-for H,J in ipairs(al.ROOMS)do if aK or not J[7]then
-C=C+1
-local a,c=8+(C-1)%2*234,412+z((C-1)/2)*39
-d.btn(a,c,230,37,P(J[2])..' · $'..J[3],function()if al.setRoom(v,G.f,G.c,J[1])then G.pick=false end end)end end
-d.bottom(d.go('estate'));return
-end
-local t=0
-for H,ap in ipairs(al.UP)do
-if aK or ap[1]~='garden'then
-local a,c=8+t%4*117,412+z(t/4)*40
-local dp=v.up and v.up[ap[1]]local cP=({stove=j(false,'Heat'),garden=j(false,'Garden'),furn=j(false,'Furniture'),power=j(false,'Light'),pipes=j(false,'Water')})[ap[1]]d.box(a,c,113,37);if G.up==ap[1]then d.box(a+1,c+1,111,35);d.box(a+2,c+2,109,33)end
-d.text(a+4,c+8,cP..(dp and' ●'or' $'..ap[3]),105,17,true)d.hit(a,c,113,37,function()G.up,G.add=ap[1],nil end,cP)t=t+1
-end
-end
-local c=t>4 and 498 or 460
-if G.add and al.canAdd(v,G.add)then
-local n=al.addCost(I,G.add)d.bold(16,c,G.add==#q+1 and j(false,'A new floor')or G.add==1 and j(false,'An extension at the side')or j(false,'A room on floor ')..G.add,448,21)
-d.wrap(j(false,'The house grows by a room, up to 12. You decide later what it will be.'),c+27,444,21,2)d.btn(8,c+76,464,56,j(false,'Build the room · ')..d.dollars(n),function()
-local g=G.add
-if al.addRoom(v,I,g)then G.f,G.c,G.add=g,#v.r[g],nil end
-end)elseif G.up then
-local ap
-for H,r in ipairs(al.UP)do if r[1]==G.up then ap=r end end
-d.bold(16,c,al.upName(ap,I),448,21)d.wrap(d.upper(P(ap[4]))..(ap[5]and d.year<ap[5]and j(false,'. Available from ')..ap[5]..j(false,'')or'')..'.',c+27,444,21,2)
-if v.up and v.up[ap[1]]then d.text(16,c+90,j(false,'Already there.'),448,19)else d.btn(8,c+76,464,56,j(false,'Install · $')..ap[3],function()al.buildKey(ap[1])end)end
-else
-local Y=q[G.f][G.c]local J
-for H,r in ipairs(al.ROOMS)do if r[1]==Y then J=r end end
-d.bold(16,c,al.roomName(Y)..(#q>1 and j(false,' · floor ')..G.f or''),448,21)d.wrap(J and d.upper(P(J[4]))..'.'or j(false,'Bare walls and a bucket of paint. Decide what it will be.'),c+27,444,21,2)
-local cJ=Y=='work'and not v.tenant and v==bV.ownedHome[I]d.btn(8,c+76,cJ and 228 or 464,56,J and j(false,'Change purpose')or j(false,'What will it be?'),function()G.pick=true end)if cJ then d.btn(244,c+76,228,56,j(false,'An evening · 3 h'),al.evening)end
-local cM=al.roomIncome(v,o)d.text(16,c+142,cM>0 and j(false,'Rooms let bring in $')..cM..j(false,' a week.')or aK and j(false,'The + sign on the picture adds a room.')or j(false,'A flat cannot grow: there are neighbours.'),448,17)
-end
-d.bottom(d.go('estate'))end
-G.pen={frame=A,solid=y,shade=aB,rows=ak,ball=ax,ring=ab,person=af,window=bC,plus=bM,DRAW=aq}R.reg('house',{reset=function()at=nil;G.h=nil end})
+function af.mark(aa,f,d,a2)f,d=f or 440,d or 67
+a.cut(f,d,30,28);a.box(f,d,30,28);a.bold(f,d+3,'?',30,20,true)
+a.hit(f,d,30,28,a2 or function()af.over=aa end,'?')end
+H.reg('art',{reset=function()af.over,af.seen=nil,{}end,extra=function()return af.seen end,setExtra=function(f)af.over,af.seen=nil,f or{}end,})
 end
 do
-local d=R.V
-local G,aa,aU,ai=d.House,d.Biz,d.Works,d.Iso
-if not(G and aa and aU)then return end
-local z,F,x,ah,ay=R.math.fl,R.math.min,R.math.max,R.math.round,R.math.clamp
-local bv=math.ceil
-local j=d.L
-local B,dd=d.World,d.Town
-local function P(O)return j(O[1],O[2])end
-local s={f=1,c=1}d.Plant=s
-local aI=G.pen
-local A,y,aB,ak,ax,ab,af,bC,bM=aI.frame,aI.solid,aI.shade,aI.rows,aI.ball,aI.ring,aI.person,aI.window,aI.plus
-local m,aO=ai.path,ai.mark
-local cz,ct=6,4
-local cx={2,12,6,12,12,[9]=12}function s.limit(g)return cx[g.fmt]or 0 end
-function s.has(g)return g~=nil and not g.illegal and cx[g.fmt]~=nil end
-local c2={{'store',{false,'Storeroom'},{false,'supplies -5%'},{false,'supplies cost 5% less, up to two count'},0.10},
-{'office',{false,'Office'},{false,'keeps order'},{false,'two more workshops or six more departments run without losses, up to two count'},0.12},{'canteen',{false,'Canteen'},{false,'work +6%, calm'},{false,'people work 6% better, a third fewer accidents and strikes'},0.10},
-{'fix',{false,'Repair shop'},{false,'half the wear'},{false,'equipment wears out half as fast'},0.12},{'power',{false,'Engine house'},{false,'own power'},{false,'the plant runs on when the town has no power'},0.16},
-{'lab',{false,'Drawing office'},{false,'price +$1'},{false,'goods sell for $1 more, up to two count'},0.18},{'dock',{false,'Loading bay'},{false,'delivery -50%'},{false,'delivery at half price, 5% more buyers'},0.12},
-{'show',{false,'Show window'},{false,'buyers +8%'},{false,'8% more buyers, up to two count'},0.10},}local c5,c7={'store','office','canteen','fix','power','lab','dock'},{'store','office','canteen','show','dock'}
-local bF={{'bread',{false,'Bread and grocery'},'loaf',0.10,0,1.15,1},{'meat',{false,'Meat and fish'},'sausage',0.14,1,1.05,1},{'fruit',{false,'Fruit and greens'},'apple',0.08,0,1.05,1},{'wear',{false,'Clothes'},'coat',0.16,2,0.9,1},
-{'shoes',{false,'Shoes and bags'},'boot',0.16,2,0.85,1},{'ware',{false,'Household goods'},'pot',0.12,1,0.95,1},{'toys',{false,'Toys and books'},'ball',0.12,1,0.85,2},{'beauty',{false,'Perfume and haberdashery'},'bottle',0.16,3,0.75,2},
-{'furn',{false,'Furniture'},'chair',0.22,4,0.65,2},{'tech',{false,'Radio and appliances'},'radio',0.28,5,0.7,2,1925},{'jewel',{false,'Watches and gold'},'watch',0.34,7,0.5,3},{'cafe',{false,'Cafe'},'cup',0.14,1,1,1},
-}local c6={{'pot','radiator','tool'},{'roll','coat','boot'},{'crate','chair','roll'},{'loaf','can','bottle'},{'battery','radio','wheel'}}local as,a5={},{}for H,J in ipairs(bF)do as[J[1]]=J end
-for H,J in ipairs(c2)do a5[J[1]]=J end
-local a7={a=1,b=2,c=3}
-local c4={{1,1,0,1,1,0.04,0},{1,1.4,0,1,1.5,0.30,1870},{1,0.9,3,1,1,0.38,1860},{0.5,1.6,0,1,2,0.85,1955},}local c8={{1,1,0,1,1,0.04,0},{1,1,1,1.05,1,0.22,1880},{0.5,1.15,0,1.2,1.3,0.45,1950}}local cv={{{false,'Forge and anvil'},{false,'Lathes'},{false,'Precision machines'},{false,'Stamping line'}},
-{{false,'Hand looms'},{false,'Power looms'},{false,'Jacquard looms'},{false,'Automatic line'}},{{false,'Benches and saws'},{false,'Frame saw'},{false,'Joinery machines'},{false,'Cutting line'}},
-{{false,'Ovens and vats'},{false,'Steam boilers'},{false,'Copper vats'},{false,'Bottling line'}},{{false,'Assembly tables'},{false,'Winding machines'},{false,'Precision benches'},{false,'Assembly line'}},
-}local c9={{false,'Counter'},{false,'Glass cases and a till'},{false,'Self-service'}}function s.gears(g)return aa.retail(g)and c8 or c4 end
-function s.gearName(g,t)return P((aa.retail(g)and c9 or cv[g.prof or 1]or cv[1])[t])end
-local function aP(p)local h,b=p:match('^(%a+)(%d*)$');return h,tonumber(b)or 1 end
-s.split=aP
-function s.works(h)return a7[h]~=nil or as[h]~=nil end
-function s.name(g,h)if h=='empty'then return j(false,'Empty space')end
-if a7[h]then local l=aa.branchDef(g.prof or 1);return(d.ru and l[6]or l[7])[a7[h]]end
-return P((as[h]or a5[h])[2])end
-local da={'ware','wear','furn','bread','tech'}local function ch(g)return aa.FORMATS[g.fmt][4]end
-function s.rooms(g)if g.r then return g.r end
-local t,q=ay(g.level or 1,1,5),{{}}if g.fmt==9 then q={{'bread1','ware1','show'},{'wear1','shoes1','office'}}
-elseif aa.retail(g)then
-local bw=da[g.prof or 1]if bw=='tech'and d.year<1925 or g.fmt==1 and bw=='furn'then bw='ware'end
-q[1][1]=bw.. 1
-for H,J in ipairs(bF)do if#q[1]<t and J[1]~=bw and J[7]==1 then q[1][#q[1]+1]=J[1].. 1 end end
-else for h=1,t do q[1][h]=({'a','b','c','a','b'})[h].. 1 end end
-g.r=q
-if not aa.retail(g)then g.ext=g.ext or t-1 end
-s.sync(g)return q
-end
-function s.total(g)local t=0;for H,q in ipairs(s.rooms(g))do t=t+#q end;return t end
-function s.sync(g)local t=0
-for H,q in ipairs(g.r)do for H,p in ipairs(q)do if s.works(aP(p))then t=t+1 end end end
-g.level=x(1,t);g.st=nil
-end
-function s.stats(g)local q=s.rooms(g)local o=B.Cities()[g.cid]local b4=o and o.class or 1
-if g.st and g.st.y==d.year and g.st.cl==b4 then return g.st end
-local J,cu=aa.FORMATS[g.fmt],s.gears(g)local p={y=d.year,cl=b4,slots=0,cap=0,dem=0,val=0,n=0,kinds=0,wear=0,total=0}
-local bg,b1={},{}for H,ac in ipairs(q)do for H,r in ipairs(ac)do
-local h,b=aP(r)p.total=p.total+1
-if s.works(h)then
-local k,bk=cu[b]or cu[1],as[h]p.n=p.n+1
-bg[h]=(bg[h]or 0)+1
-if bg[h]==1 then p.kinds=p.kinds+1 end
-local b3=J[5]*J[6]*k[2]p.slots=p.slots+x(1,bv(J[5]*k[1]))
-p.cap=p.cap+b3
-local cn=b3*k[4]*x(0.35,1-0.09*(p.n-1))*(bg[h]>1 and(bk and 0.6 or 0.9)or 1)if bk then cn=cn*bk[6]*(b4<bk[7]and 0.5 or 1)end
-p.dem=p.dem+cn
-p.val=p.val+b3*(k[3]+(bk and bk[5]or 0))p.wear=p.wear+k[5]else b1[h]=(b1[h]or 0)+1 end
-end end
-local function i(h,av)return F(b1[h]or 0,av)end
-p.val=ah(p.val/x(1,p.cap))+(aa.retail(g)and 0 or(p.kinds-1))+i('lab',2)p.dem=p.dem*(1+0.08*i('show',2)+0.05*i('dock',1))p.work=1+0.06*i('canteen',1)p.calm=1-0.33*i('canteen',1)p.wear=p.wear/x(1,p.n)*(i('fix',1)>0 and 0.5 or 1)
-p.raw=1-0.05*i('store',2)p.del=i('dock',1)>0 and 0.5 or 1
-p.power=i('power',1)>0
-p.order=2*i('office',2)p.teams=aa.retail(g)and bv(p.n/3)or p.n
-p.keep=x(0,p.total-1)*x(1,ah(J[11]*0.25))g.st=p
-return p
-end
-function s.line(g)local L,bg={},{}for H,ac in ipairs(s.rooms(g))do for H,r in ipairs(ac)do local h=aP(r);if s.works(h)and not bg[h]then bg[h]=true;L[#L+1]=s.name(g,h)end end end
-return table.concat(L,', ')end
-local function bf(g)return d.person.cash+x(0,g.cash)end
-local function cZ(g,t,b9)if bf(g)<t then d.err=j(false,'You need ')..d.dollars(t)..j(false,' in the cash box and wallet together.');return false end
-return R.tx(function()aa.payFrom(g,t);b9();s.sync(g);return true end)end
-local function dB(g,h)if a7[h]then return 0.10+0.05*a7[h]end
-return as[h]and as[h][4]or a5[h][5]end
-function s.roomCost(g,h)return x(6,ah(ch(g)*dB(g,h)))end
-function s.gearCost(g,b)return x(5,ah(ch(g)*s.gears(g)[b][6]))end
-function s.setRoom(g,i,n,h)local ac=s.rooms(g)[i]if not ac or not ac[n]or not(s.works(h)or a5[h])then return false end
-local bP=aP(ac[n])if bP==h then return false end
-if as[h]and as[h][8]and d.year<as[h][8]then d.err=j(false,'Nobody sells that yet. Wait until ')..as[h][8]..j(false,'.');return false end
-if s.works(bP)and not s.works(h)and s.stats(g).n<=1 then d.err=j(false,'This is the last place where the business earns.');return false end
-return cZ(g,s.roomCost(g,h),function()ac[n]=s.works(h)and h.. 1 or h end)
-end
-function s.setGear(g,i,n,b)local ac=s.rooms(g)[i]local h,bP=aP(ac and ac[n]or'empty')local k=s.gears(g)[b]if not s.works(h)or not k or bP==b then return false end
-if d.year<k[7]then d.err=j(false,'No such equipment yet. Wait until ')..k[7]..j(false,'.');return false end
-return cZ(g,s.gearCost(g,b),function()ac[n]=h..b;g.cond=F(10,g.cond+1)d.log(j(false,'Business'),g.name..': '..d.lower(s.gearName(g,b))..', '..d.lower(s.name(g,h))..'.')end)end
-function s.canAdd(g,i)local q=s.rooms(g)if s.total(g)>=s.limit(g)or g.b then return false end
-if i==#q+1 then return i<=ct and s.limit(g)>2 end
-return q[i]~=nil and#q[i]<(i==1 and cz or#q[i-1])end
-function s.job(g,i)local t=s.total(g)local n=ah(ch(g)*0.36*(1+0.12*(t-1))*(i>1 and 1.15 or 1))local l=g.b
-if l then return{cid=g.cid,i=2000+g.id,a='sec',fid=g.id,fl=l.fl,mw=x(1,bv(l.mw)),mat=0}end
-return{cid=g.cid,i=2000+g.id,a='sec',fid=g.id,fl=i,mw=x(3,ah(n*0.5/aU.wage(g.cid))),mat=ah(n*0.3)}end
-function s.begin(au,ar)local g=aU.firm(au.fid)if not g or not g.b and not s.canAdd(g,au.fl)then return false end
-local a2=ar.crew and au.mat or ar.first
-if bf(g)<a2 then return false,j(false,'You need ')..d.dollars(a2)..'.'end
-if ar.crew and ar.crew>(g.workers or 0)-aU.away(g)then return false,j(false,'There are no free workers.')end
-return R.tx(function()aa.payFrom(g,a2)
-local U={k='shop',f=g.id,fl=au.fl,mw=au.mw}if ar.crew then U.cw={f=g.id,n=ar.crew};U.w=aU.crewWeeks(au.mw,ar.crew)else local cT=ar.price-ar.first;U.w=ar.weeks;U.ct={n=P(ar.name),p=ar.n,r=cT,q=bv(cT/ar.weeks),d=ar.late,s=ar.scam,e=ar.early,t=ar.weeks}end
-g.b=U
-d.log(j(false,'Building'),g.name..j(false,': the extension has begun, weeks: ')..U.w..'.')return true
-end)end
-local function cR(g,i,cq)local q=s.rooms(g)if i>1 and(not q[i-1]or#(q[i]or{})>=#q[i-1])then i=1 end
-q[i]=q[i]or{}
-q[i][#q[i]+1]=cq
-s.sync(g)end
-function s.grow(g)local q=s.rooms(g)if s.total(g)>=s.limit(g)then return false end
-local by={}for H,ac in ipairs(q)do for H,r in ipairs(ac)do by[aP(r)]=true end end
-local h=not by.a and'a'or not by.b and'b'or not by.c and'c'or'a'
-if aa.retail(g)then h='bread';for H,J in ipairs(bF)do if not by[J[1]]and J[7]==1 then h=J[1];break end end end
-for i=1,ct do if i==#q+1 or q[i]and#q[i]<(i==1 and cz or#q[i-1])then cR(g,i,h.. 1);return true end end
-end
-function s.shrink(g)local q=s.rooms(g)if s.total(g)<2 then return end
-local bs=q[#q]local h=aP(bs[#bs])if s.works(h)and s.stats(g).n<=1 then return end
-table.remove(bs);if#bs==0 then q[#q]=nil end
-s.sync(g)end
-local function cp(H,aN)for H,g in ipairs(aa.firms)do
-if g.b and g.cond>0 and aU.tick(g.cid,g.b,aN)then
-cR(g,g.b.fl,'empty');g.b=nil
-g.lastEvent=j(false,'The extension is ready. Decide what it will be.')d.log(j(false,'Building'),g.name..j(false,': the extension is ready.'))if aN and not aN.stopReason then aN.stopReason=g.name..j(false,': the extension is ready.')end
-end
-end
-end
-local T={}function T.loaf(a,c)m({a,c,a,c-4,a+2,c-7,a+8,c-7,a+10,c-4,a+10,c,a,c});m({a+3,c-6,a+4,c-3});m({a+6,c-6,a+7,c-3})end
-function T.sausage(a,c)for h=0,1 do y(a+1+h*5,c-9,3,8)end;m({a,c-11,a+10,c-11})end
-function T.apple(a,c)ax(a+4,c-3,3);m({a+4,c-6,a+6,c-9})end
-function T.coat(a,c)m({a+3,c-10,a+7,c-10,a+10,c-6,a+8,c-5,a+8,c,a+2,c,a+2,c-5,a,c-6,a+3,c-10});m({a+5,c-10,a+5,c})end
-function T.boot(a,c)y(a+1,c-9,4,7);y(a+1,c-3,9,3)end
-function T.pot(a,c)y(a+1,c-6,8,6);m({a-1,c-5,a+11,c-5});m({a+1,c-8,a+8,c-8,a+5,c-8,a+5,c-10})end
-function T.ball(a,c)ab(a+5,c-5,4);m({a+1,c-5,a+9,c-5})end
-function T.bottle(a,c)for h=0,1 do A(a+h*6,c-6,4,6);m({a+2+h*6,c-6,a+2+h*6,c-10})end end
-function T.chair(a,c)m({a+1,c,a+1,c-10,a+2,c-10,a+2,c-5,a+8,c-5,a+8,c,a+7,c,a+7,c-4,a+2,c-4,a+2,c})end
-function T.radio(a,c)A(a,c-8,11,8);ab(a+4,c-4,2);m({a+8,c-6,a+8,c-2})end
-function T.watch(a,c)ab(a+5,c-5,5);m({a+5,c-8,a+5,c-5,a+7,c-4})end
-function T.cup(a,c)A(a+1,c-5,6,5);m({a+7,c-4,a+9,c-4,a+9,c-1,a+7,c-1});m({a+3,c-7,a+4,c-10})end
-function T.radiator(a,c)for h=0,3 do m({a+h*3,c,a+h*3,c-9,a+h*3+1,c-9,a+h*3+1,c})end;m({a,c-8,a+10,c-8});m({a,c-2,a+10,c-2})end
-function T.tool(a,c)y(a,c-10,9,4);y(a+3,c-6,2,6)end
-function T.roll(a,c)ab(a+3,c-4,4);m({a+3,c-8,a+10,c-8,a+10,c,a+3,c})end
-function T.crate(a,c)A(a,c-9,10,9);m({a,c-9,a+10,c});m({a,c,a+10,c-9})end
-function T.can(a,c)for h=0,1 do A(a+h*6,c-8,5,8);y(a+h*6,c-6,5,3)end end
-function T.battery(a,c)A(a,c-7,10,7);y(a+1,c-9,3,2);y(a+7,c-9,3,2);m({a,c-4,a+10,c-4})end
-function T.wheel(a,c)ab(a+5,c-5,5);ax(a+5,c-5,1)end
-local function cj(a,f,c,aM,t,dC)local bi=14
-t=F(t or 9,z((f-6)/bi))local i=a+f-t*bi
-for h=0,t-1 do if(h+(dC or 1))%4~=0 then T[aM](i+h*bi,c-1)end end
-m({i-2,c,a+f-2,c});m({i-2,c+1,a+f-2,c+1})
-end
-local a8={}a8[1]={function(a,f,o,b)m({a+6,b-28,a+10,o,a+18,o,a+22,b-28,a+6,b-28});A(a+4,b-14,20,14);ak(a+5,b-13,18,12,4)m({a+8,b-14,a+11,b-21,a+13,b-16,a+16,b-23,a+20,b-14})local k=a+F(f-18,44);y(k-2,b-14,16,3);y(k+2,b-11,7,5);y(k-1,b-6,13,6);af(k-10,b)
-end,function(a,f,o,b)local l=F(f-18,40)A(a+3,b-34,l,34);for h=1,z(l/5)-1 do m({a+3+h*5,b-32,a+3+h*5,b-13})end
-y(a+1,b-35,l+4,3);y(a+1,b-14,l+4,4);aB(a+4,b-24,l-2,10,2);af(a+l+11,b-1,true)end,function(a,f,o,b)local l=F(f-14,44)
-y(a+2,b-16,l,3);m({a+5,b-13,a+5,b,a+8,b-13});m({a+l-2,b-13,a+l-2,b,a+l-5,b-13})A(a-1+6,b-21,l-2,4);m({a+22,b-21,a+32,b-33,a+37,b-30,a+28,b-21,a+26,b-23});af(a+l+7,b)end,function(a,f,o,b)m({a+2,b,a+2,b-22,a+6,b-29,a+15,b-32,a+24,b-29,a+28,b-22,a+28,b,a+2,b});m({a+9,b-6,a+9,b-15,a+15,b-19,a+21,b-15,a+21,b-6,a+9,b-6});aB(a+10,b-14,10,7,2)
-m({a+13,b-32,a+13,o});m({a+17,b-32,a+17,o})if f>56 then local k=a+f-20;m({k,b,k-2,b-8,k,b-17,k+14,b-17,k+16,b-8,k+14,b,k,b});m({k-1,b-5,k+15,b-5});m({k-1,b-12,k+15,b-12})end
-af(a+35,b)end,function(a,f,o,b)local l=F(f-6,54)y(a+3,b-15,l,3);m({a+6,b-12,a+6,b});m({a+l,b-12,a+l,b})
-for h=0,2 do ab(a+22+h*5,b-20,4)end
-m({a+l-6,b-15,a+l-6,b-28,a+l-14,b-32,a+l-18,b-26,a+l-11,b-26,a+l-14,b-32});af(a+12,b-1,true)end,}a8[2]=function(a,f,o,b,l)local k=a+F(f-12,46)y(a+2,o+5,f-6,2);ab(a+14,o+6,6);ab(a+14,b-20,6)m({a+8,o+6,a+8,b-20});m({a+20,o+6,a+20,b-20})
-y(a+5,b-13,40,4);y(a+7,b-9,5,9);y(a+37,b-9,5,9)A(a+8,b-26,13,13)if l==2 then for h=0,4 do m({a+24+h*4,b-13,a+24+h*4,b-25})end;m({a+22,b-25,a+42,b-25})elseif l==3 then ab(a+32,b-15,8);for h=0,5 do local i=h*1.05;m({a+32+8*math.cos(i),b-15+8*math.sin(i),a+32+10*math.cos(i+0.3),b-15+10*math.sin(i+0.3)})end
-elseif l==4 then m({a+24,b-13,a+24,b-25,a+28,b-30,a+38,b-30,a+42,b-25,a+42,b-13});ab(a+33,b-21,3);m({a+33,b-30,a+33,b-36,a+37,b-36})else y(a+21,b-21,12,2);A(a+33,b-24,8,11)end
-if f>58 then af(a+f-9,b)end
-end
-a8[3]=function(a,f,o,b,l)
-local n=a+10
-y(n-3,b-38,6,34);y(n-7,b-4,26,4);A(n+3,b-37,15,10);y(n+9,b-27,3,7);y(n+2,b-15,18,3);ab(n+22,b-32,4)if l==2 then ak(n+4,b-36,13,8,2)elseif l==4 then ab(n+11,b-18,5)else y(n+7,b-19,8,4)end
-if f>50 then af(n+32,b-1,true)end
-if f>70 then A(a+f-14,b-22,12,22);m({a+f-14,b-15,a+f-2,b-15});m({a+f-14,b-8,a+f-2,b-8})end
-end
-a8[4]=function(a,f,o,b,l,aM)y(a+2,b-14,f-5,2);y(a+2,b-7,f-5,2)for h=0,z((f-8)/9)-1 do ab(a+7+h*9,b-9,2)end
-m({a+6,b-5,a+6,b});m({a+f-8,b-5,a+f-8,b})
-for h=0,z((f-26)/17)do T[aM](a+4+h*17,b-15)end
-local k=a+f-12
-A(k-4,o+6,12,8);m({k+2,o+14,k+2,o+22,k-5,b-26,k-8,b-22,k-5,b-26,k-1,b-23})end
-local bH={}bH[1]=function(a,f,o,b,aM)local l=F(f-6,46)af(a+l-8,b-10);A(a+7,b-23,9,3);m({a+12,b-20,a+12,b-17})
-y(a+3,b-17,l,2);ak(a+4,b-14,l-2,14,5);A(a+4,b-15,l-2,15)end
-bH[2]=function(a,f,o,b,aM)local l=F(f-5,62)af(a+l-5,b-10);A(a+l-22,b-25,10,8);m({a+l-22,b-25,a+l-19,b-29,a+l-12,b-29,a+l-12,b-25})A(a+3,b-17,l,17);m({a+3,b-4,a+3+l,b-4})
-for h=0,z((l-6)/15)-1 do T[aM](a+7+h*15,b-5)end
-end
-bH[3]=function(a,f,o,b,aM)local l=f-22
-for C=0,1 do for h=0,z(l/14)-1 do T[aM](a+5+h*14,b-4-C*15)end;m({a+3,b-3-C*15,a+3+l,b-3-C*15})end
-m({a+2,b,a+2,b-32,a+4+l,b-32,a+4+l,b})af(a+f-7,b);m({a+f-17,b-11,a+f-15,b-4,a+f-11,b-4,a+f-10,b-11,a+f-17,b-11})
-end
-local aQ={}function aQ.store(a,f,o,b,p)for C=0,2 do for h=0,z((f-6)/13)-1 do if(h*2+C+p)%5~=0 and not(C==2 and h%2==1)then A(a+3+h*13,b-12-C*13,12,12);m({a+3+h*13,b-7-C*13,a+15+h*13,b-7-C*13})end end end
-end
-aQ.office=aI.DRAW.office
-function aQ.canteen(a,f,o,b,p)
-for h=0,f>60 and 1 or 0 do local k=a+6+h*34;af(k,b-1,true);y(k+9,b-13,14,2);m({k+16,b-11,k+16,b});T.cup(k+11,b-14)end
-m({a+f-12,b-20,a+f-3,b-20});bC(a+z(f/2)-8,o+6,16,14)end
-function aQ.fix(a,f,o,b,p)aI.DRAW.work(a,f,o,b,p);if f>58 then af(a+f-7,b)end
-end
-function aQ.power(a,f,o,b,p)local n=a+18
-ab(n,b-18,15);ab(n,b-18,12);ax(n,b-18,2)for h=0,2 do local i=h*1.05;m({n-12*math.cos(i),b-18-12*math.sin(i),n+12*math.cos(i),b-18+12*math.sin(i)})end
-m({n,b-18,a+f-22,b-16});A(a+f-24,b-23,20,14);y(a+f-26,b-9,24,9);m({a+f-8,b-23,a+f-8,o});m({a+f-12,b-23,a+f-12,o})
-end
-function aQ.lab(a,f,o,b,p)for h=0,f>62 and 1 or 0 do local k=a+4+h*36;m({k+12,b,k+17,b-14,k+22,b});m({k+8,b-12,k+24,b-32,k+28,b-28,k+12,b-8,k+8,b-12});m({k+14,b-16,k+22,b-26,k+23,b-21});af(k+3,b)end
-end
-function aQ.dock(a,f,o,b,p)A(a+f-34,b-40,32,40);ak(a+f-33,b-39,30,13,4)
-T.crate(a+f-29,b-1);T.crate(a+f-17,b-1);T.crate(a+f-23,b-11);af(a+f-44,b)if f>62 then T.crate(a+4,b-1);T.crate(a+4,b-11)end
-end
-function aQ.show(a,f,o,b,p)A(a+3,o+8,f-8,b-o-16);m({a+8,o+30,a+22,o+12});m({a+13,o+32,a+27,o+14})
-T.coat(a+14,b-12);ax(a+19,b-25,2);m({a+19,b-12,a+19,b-9});T.chair(a+f-26,b-9);m({a+3,b-9,a+f-5,b-9})m({a+f-12,o+8,a+f-12,o+14,a+f-16,o+18,a+f-8,o+18,a+f-12,o+14})end
-aQ.empty=aI.DRAW.empty
-local E,bZ=404,88
-local at
-local function bz(g)
-local q=s.rooms(g)local _=0
-for H,ac in ipairs(q)do _=x(_,#ac)end
-local D=F(90,z(336/_))local K=F(76,z((E-bZ-54)/#q))return q,_,D,K,240-z(_*D/2)end
-local function bs(g,a,f,c,dx)if dx then
-local t=x(1,ah(f/45))
-local p=f/t
-local v=a+f-20
-y(v,c-60,11,60);y(v-2,c-62,15,3)if g.cond>0 and not g.conserved then for h=0,2 do ab(v+10+h*9,c-66-h*5,4+h)end end
-aO({v-2,c-62,v+13,c-62,v+13,c,v-2,c})for h=0,t-1 do
-local i=a+h*p
-m({i,c,i,c-22,i+p,c,i,c});for k=1,3 do m({i+3,c-3-k*4,i+p*(1-(3+k*4)/22)-3,c-3-k*4})end
-m({i+1,c-22,i+1,c});aO({i,c,i,c-22,i+p,c})end
-y(a-4,c-2,f+8,4)else
-local l=F(f+6,150)local i=a+z((f-l)/2)A(i,c-30,l,20);A(i+2,c-28,l-4,16);m({i+10,c-10,i+10,c-4});m({i+l-10,c-10,i+l-10,c-4})y(a-5,c-4,f+10,5);m({a-2,c-7,a+f+2,c-7})
-end
-end
-local function b2(g)local q,_,D,K,V=bz(g)local bh=aa.retail(g)ai.begin(0,84,479,424,1,0,0,E)ai.at(0,0)for i=#q,1,-1 do
-local Z=E-(i-1)*K
-local Q=Z-K
-for n,r in ipairs(q[i])do
-local a,h,t=V+(n-1)*D,aP(r)local p=g.id*3+i*5+n*3
-local a1,f,o,b=a+5,D-9,Q+4,Z-5
-if g.cond<5 then local k=a+8+p*7%(D-24);m({k,Q+4,k+5,Q+12,k+1,Q+18,k+7,Q+27})end
-if a7[h]then
-local aM=c6[g.prof or 1][a7[h]]if t==1 then a8[1][g.prof or 1](a1,f,o,b)elseif t==4 then a8[4](a1,f,o,b,g.prof,aM)else a8[t](a1,f,o,b,g.prof)end
-if K>60 then cj(a1+f-(t==4 and 30 or 44),t==4 and 14 or 44,o+18,aM,t==4 and 0 or 3,0)end
-elseif as[h]then
-bH[t](a1,f,o,b,as[h][3])if t<3 then if K>58 then cj(a1,f,o+14,as[h][3],9,p);end;cj(a1,f,o+(K>58 and 29 or 14),as[h][3],9,p+2)end
-else aQ[h](a1,f,o,b,p)end
-if not bh then m({a+4,Z-4,a+D-4,Z-4})else local e={};for k=0,z((D-8)/8)do local O=a+4+k*8;for H,dM in ipairs({O,Z-4,O,Z-1,O,Z-4})do e[#e+1]=dM end end;m(e)end
-y(a-(n==1 and 2 or 1),Q,n==1 and 5 or 3,K)if n==#q[i]then y(a+D-2,Q,5,K)end
-y(a-2,Z-1,D+5,3)if i==#q or n>#q[i+1]then y(a-2,Q-1,D+5,4)end
-aO({a,Q,a+D,Q,a+D,Z,a,Z})end
-local aH=q[i+1]and#q[i+1]or 0
-if i<#q and#q[i]>aH then local e,l=V+aH*D+4,V+#q[i]*D;m({e,Q-9,l,Q-9,l,Q-2});m({e,Q-5,l,Q-5})end
-end
-bs(g,V,#q[#q]*D,E-#q*K,not bh)if g.b then
-local t=g.b.fl
-local a=V+#(q[t]or{})*D+6
-local c=E-(t-1)*K
-if a+46<478 then m({a,c,a,c-56});m({a+40,c,a+40,c-56});for h=1,3 do m({a-3,c-h*17,a+43,c-h*17})end;m({a,c,a+40,c-17,a,c-34,a+40,c-51});y(a+8,c-22,16,4)end
-end
-m({14,E,14,E-62,24,E-66,24,E-62})ai.tree(466,0,52)if V>70 then if bh then ai.tree(44,0,46,true)else local b=E;ax(28,b-4,4);ax(58,b-4,4);A(38,b-26,28,18);ak(39,b-25,26,16,6);m({20,b-5,20,b-14,25,b-22,37,b-22,37,b-5,20,b-5})end end
-m({0,E+1,479,E+1});m({0,E+2,479,E+2})ai.hatch(0,E+4,479,E+4,470,E+18,-9,E+18,9)return ai.tidy(16)end
-local function bm(g)local o={g.id,g.cond<5 and 1 or 0,g.conserved and 1 or 0,d.year,g.b and g.b.fl or 0}for H,ac in ipairs(s.rooms(g))do o[#o+1]=table.concat(ac,',')end
-return table.concat(o,';')end
-function s.open(g)s.h=nil;for t,r in ipairs(aa.firms)do if r==g then aa.selIdx=t end end;d.err=nil;d.screen='plant'end
-local function cX()local g=aa.firms[aa.selIdx];return s.has(g)and g or nil end
-local function ci()local g=cX()
-if not g then d.screen='business';return end
-local q,_,D,K,V=bz(g)if s.h~=g.id then s.h,s.f,s.c,s.add=g.id,1,1,nil end
-s.f=ay(s.f,1,#q);s.c=ay(s.c,1,#q[s.f])local bh=aa.retail(g)d.header(g.name,B.title(B.Cities()[g.cid])..j(false,' · rooms ')..s.total(g)..j(false,' of ')..s.limit(g)..j(false,' · equipment ')..g.cond..'/10')
-local h=bm(g)if not at or at.k~=h then at={k=h,out=b2(g)}end
-local bd=d.oy
-d.oy=0
-ai.show(at.out)if bh then d.bold(V+z(#q[#q]*D/2)-73,E-#q*K-29,g.fmt==9 and j(false,'STORE')or j(false,'SHOP'),146,15,true)end
-for i,ac in ipairs(q)do for n in ipairs(ac)do
-local a,c=V+(n-1)*D,E-i*K
-if not s.add and i==s.f and n==s.c then for k=3,5 do d.box(a+k,c+k,D-2*k,K-2*k)end end
-d.hit(a,c,D,K,function()s.f,s.c,s.add=i,n,nil end,'section '..i..':'..n)end end
-if g.cond>0 then for i=1,#q+1 do if s.canAdd(g,i)then
-local t=q[i]and#q[i]or 0
-local a,c=V+t*D+(i==1 and 8 or z(D/2)-18),E-i*K+z(K/2)-18
-if i==#q+1 then a,c=V-46>4 and V-46 or 6,x(88,E-#q*K-38)elseif i==1 then a=F(438,a)end
-bM(a,c,function()s.add=i end)end end end
-d.oy=bd
-local c=412
-local p=s.stats(g)local Y,b=aP(q[s.f][s.c])
-if s.add and s.canAdd(g,s.add)then
-local au=s.job(g,s.add)d.bold(16,c,s.add==#q+1 and j(false,'A new floor')or s.add==1 and j(false,'An extension at the side')or j(false,'An extension on floor ')..s.add,448,21)d.wrap(j(false,'Contractors or your own workers build it. You decide what goes in when it is done.'),c+28,444,21,2)
-d.btn(8,c+80,464,54,j(false,'Choose builders · about ')..d.dollars(aU.usual(g.cid,au)),function()aU.tender(au)end)else
-d.bold(16,c,s.name(g,Y)..(#q>1 and j(false,' · floor ')..s.f or''),448,21)local cm
-if s.works(Y)then
-local k,J=s.gears(g)[b],aa.FORMATS[g.fmt]cm=s.gearName(g,b)..j(false,'. Places: ')..x(1,bv(J[5]*k[1]))..j(false,', output up to ')..ah(J[5]*J[6]*k[2])..j(false,' a week.')..(as[Y]and(B.Cities()[g.cid].class or 1)<as[Y][7]and j(false,' The town is small, few buy.')or'')
-else cm=a5[Y]and d.upper(P(a5[Y][4]))..'.'or j(false,'Bare walls and an echo. Decide what it will be.')end
-d.wrap(cm,c+28,444,21,2)local c0=s.works(Y)d.btn(8,c+80,c0 and 228 or 464,54,Y=='empty'and j(false,'What will it be?')or j(false,'Purpose'),function()s.mode='room';d.screen='plant_pick'end)
-if c0 then d.btn(244,c+80,228,54,j(false,'Equipment'),function()s.mode='gear';d.screen='plant_pick'end)end
-end
-if g.b then
-local c_=g.b.st or g.b.cw and g.b.cw.n<1
-d.text(16,c+146,c_ and j(false,'The building has stopped.')or j(false,'Being built. Weeks left: ')..g.b.w..(g.b.ct and g.b.ct.r>0 and j(false,', still to pay ')..d.dollars(g.b.ct.r)or'')..'.',448,18)
-if c_ then d.btn(268,c+138,204,42,j(false,'Find people'),function()aU.tender(s.job(g,g.b.fl))end)end
-else d.text(16,c+146,j(false,'Places for workers ')..p.slots..j(false,', price bonus $')..p.val..'.',448,18)end
-local dv=(g.hasManager and({2,3,12})[g.mgrTier]or 1)+p.order
-d.wrap(p.teams>dv and j(false,'Too much for one: a third of the income is lost. Get a manager or an office.')or bh and j(false,'Different departments sell more than equal ones.')or j(false,'Different goods raise the price; the town buys less of the same.'),c+172,444,20,2)
-d.btn(8,c+218,228,52,j(false,'To a trade fair'),function()if d.Trip then d.Trip.owner(g)end end)if bh then d.btn(244,c+218,228,52,j(false,'Cash and staff'),function()d.open('business',1)end)else d.btn(244,c+218,228,52,j(false,'Land around'),function()dd.showFirm(g)end)end
-d.bottom(function()d.open('business',1)end)end
-local function bp()local g=cX()if not g then d.screen='business';return end
-local ac=s.rooms(g)[s.f]local r=ac and ac[s.c]if not r then d.screen='plant';return end
-local Y,b=aP(r)local cC=d.go('plant')if s.mode=='gear'and s.works(Y)then
-d.header(j(false,'Equipment'),s.name(g,Y))local c=78
-for t,k in ipairs(s.gears(g))do
-local dt=d.year<k[7]d.card(8,c,464,116)d.bold(18,c+8,s.gearName(g,t),440,20)local L=ah((k[2]-1)*100)local o={}if L~=0 then o[#o+1]=j(false,'output ')..(L>0 and'+'or'')..L..'%'end
-if k[1]<1 then o[#o+1]=j(false,'half the people')end
-if k[3]>0 then o[#o+1]=j(false,'price +$')..k[3]end
-if k[4]>1 then o[#o+1]=j(false,'buyers +')..ah((k[4]-1)*100)..'%'end
-if k[5]>1 and#o<3 then o[#o+1]=j(false,'faster wear')end
-d.wrap(#o>0 and d.upper(table.concat(o,', '))..'.'or j(false,'Cheap and simple. Nothing to break.'),c+34,440,18,2)if t==b then d.text(18,c+84,j(false,'Installed now'),440,18)elseif dt then d.text(18,c+84,j(false,'Available from ')..k[7]..j(false,''),440,18)
-else d.btn(264,c+70,200,42,j(false,'Buy · ')..d.dollars(s.gearCost(g,t)),function()if s.setGear(g,s.f,s.c,t)then d.screen='plant'end end)end
-c=c+124
-end
-d.wrap(j(false,'Old equipment goes for scrap. The firm pays first, then your wallet.'),c+4,444,21,2)
-d.bottom(cC);return
-end
-d.header(j(false,'What will it be?'),j(false,'cash and wallet: ')..d.dollars(bf(g)))local aj={}if aa.retail(g)then for H,J in ipairs(bF)do aj[#aj+1]={J[1],J[8]and d.year<J[8]and j(false,'from ')..J[8]..j(false,'')or(B.Cities()[g.cid].class or 1)<J[7]and j(false,'town too small')or J[5]>0 and j(false,'dearer by $')..J[5]or j(false,'bought daily')}end
-else for H,h in ipairs({'a','b','c'})do aj[#aj+1]={h,j(false,'workshop')}end end
-for H,h in ipairs(aa.retail(g)and c7 or c5)do aj[#aj+1]={h,P(a5[h][3])}end
-for C,J in ipairs(aj)do
-local a,c=8+(C-1)%2*234,76+z((C-1)/2)*67
-d.card(a,c,230,61,function()if J[1]==Y or s.setRoom(g,s.f,s.c,J[1])then d.screen='plant'end end)
-d.bold(a+10,c+7,s.name(g,J[1]),212,18)d.text(a+10,c+34,(J[1]==Y and j(false,'now')or d.dollars(s.roomCost(g,J[1])))..' · '..J[2],212,16)end
-d.bottom(cC)end
-R.reg('plant',{reset=function()at=nil;s.h=nil end,week_end=cp,extra=function()
-local L={}for H,g in ipairs(aa.firms)do if g.r then L[g.id]={r=g.r,b=g.b,x=g.ext,d=g.deal}end end
-return{f=L}end,setExtra=function(a)for H,g in ipairs(aa.firms)do local i=a.f and a.f[g.id];if i then g.r,g.b,g.ext,g.deal=i.r,i.b,i.x,i.d;s.sync(g)end end
-end,
-screens={plant=ci,plant_pick=bp},})
-end
-do
-local d=R.V
-local ad,aD,bI,de=d.Scene,d.Jobs,d.Transit,d.Week
-if not(ad and aD and bI)then return end
-local z,F,x,ah,ay=R.math.fl,R.math.min,R.math.max,R.math.round,R.math.clamp
-local j=d.L
-local B,bE,bX,ag=d.World,d.Civic,d.Know,d.Hero
-local W=ad.dice
-local function P(O)return j(O[1],O[2])end
-local function X()return d.elapsed or 0 end
-local w={cur=nil,next=21,no=0,road=0,work=14,count=0}d.Trip=w
-function w.away()local n=w.cur;return n~=nil and B.S(d.hero)==n.c end
-function w.hotel(I)local n=w.cur;if d.Runs and d.Runs.cur and d.Runs.cur.at and I==d.Runs.cur.to then return true end;return n~=nil and I~=nil and I==n.c and X()<=n.e+1 end
-local function bA()local n=w.cur;return n and x(0,n.e-X())or 0 end
-local a0={work={{false,'to another plant'},{false,'They are starting a new shop and need someone who has seen one run.'},5},
+local a=H.V
+local C,au,bv,c0=a.Scene,a.Jobs,a.Transit,a.Week
+if not(C and au and bv)then return end
+local ag,L,t,am,ah=H.math.fl,H.math.min,H.math.max,H.math.round,H.math.clamp
+local c=a.L
+local s,aH,aZ,T=a.World,a.Civic,a.Know,a.Hero
+local J=C.dice
+local function S(z)return c(z[1],z[2])end
+local function D()return a.elapsed or 0 end
+local r={cur=nil,next=21,no=0,road=0,work=14,count=0}a.Trip=r
+function r.away()local k=r.cur;return k~=nil and s.S(a.hero)==k.c end
+function r.hotel(j)local k=r.cur;if a.Runs and a.Runs.cur and a.Runs.cur.at and j==a.Runs.cur.to then return true end;return k~=nil and j~=nil and j==k.c and D()<=k.e+1 end
+local function ak()local k=r.cur;return k and t(0,k.e-D())or 0 end
+local aN={work={{false,'to another plant'},{false,'They are starting a new shop and need someone who has seen one run.'},5},
 study={{false,'on a course'},{false,'They teach new methods, feed you in a canteen and give a mark at the end.'},8},fair={{false,'to a trade fair'},{false,'Pavilions, a band and people with cards. Show the goods and look at what others have.'},4},
 audit={{false,'on an inspection'},{false,'The papers there do not add up. Sort it out quietly.'},5},aid={{false,'to help out'},{false,'They are short of hands: many sick and few doctors.'},6},
-}w.KIND=a0
-local db={eng={'work','study','fair'},mgr={'work','fair','audit','study'},fin={'audit','study'},med={'aid','study'},edu={'study','fair'},law={'audit'},press={'fair','audit'},gov={'audit','study'},trade={'fair'},work={'work','fair'},trd={'work','study'}}
-local bT={{{false,'Take their machine apart'},4,22,3,4,{craft=2},{false,'One part was left over. The machine runs faster.'},{stress=6},{false,'Seven parts were left over. The whole shop put it back by evening.'},'work'},
+}r.KIND=aN
+local cZ={eng={'work','study','fair'},mgr={'work','fair','audit','study'},fin={'audit','study'},med={'aid','study'},edu={'study','fair'},law={'audit'},press={'fair','audit'},gov={'audit','study'},trade={'fair'},work={'work','fair'},trd={'work','study'}}
+local bP={{{false,'Take their machine apart'},4,22,3,4,{craft=2},{false,'One part was left over. The machine runs faster.'},{stress=6},{false,'Seven parts were left over. The whole shop put it back by evening.'},'work'},
 {{false,'Tea with the local foremen'},2,6,2,5,'pal',{false,'By the third glass they told you what the drawings leave out.'},{mood=4},{false,'They talked about fishing. Useful too.'},'work'},
 {{false,'Stay for the night shift'},6,34,3,0,{stress=8},{false,'A plant is more honest at night. You found where the steam escapes.'},nil,nil,'work'},{{false,'Argue with the chief engineer'},2,10,4,4,{fame=2,mood=6},{false,'He took off his glasses, wiped them and said: "Do it."'},{stress=10,p=-1},{false,'He was right. All three shifts heard about it.'},'work'},
 {{false,'Write everything down'},5,14,2,0,{craft=2},{false,'The notebook ran out, so you went on writing on your cuff.'},nil,nil,'study'},{{false,'An evening in the reading room'},4,12,2,4,{craft=2},{false,'The right book was in the wrong place. A better one stood next to it.'},{energy=-4},{false,'You fell asleep on the contents page. The librarian covered you with a newspaper.'},'study'},
@@ -611,240 +173,240 @@ local bT={{{false,'Take their machine apart'},4,22,3,4,{craft=2},{false,'One par
 {{false,'See the whole queue'},6,28,3,0,{fame=3,craft=2},{false,'The last one in was the watchman. Just to talk.'},nil,nil,'aid'},{{false,'Visit the far farms'},5,22,3,2,{trust=3,mood=6},{false,'They paid in eggs, honey and their word.'},{health=-4},{false,'The road was washed out. The patients helped you back.'},'aid'},
 {{false,'Teach the local nurses'},3,12,2,5,'pal',{false,'A day later they were correcting you.'},{mood=2},{false,'They knew it all. What they lacked was bandages.'},'aid'},
 {{false,'Wander about the strange town'},2,6,0,0,{stress=-12,mood=8},{false,'You got lost exactly as much as you wanted to.'},nil,nil},{{false,'Postcards and presents for home · $4'},1,2,0,0,'gift',{false,'The shopkeeper chose for you. His taste is better.'},nil,nil},
-}w.ACT=bT
-local cy={{false,'engineer'},{false,'foreman'},{false,'bookkeeper'},{false,'buyer'},{false,'laboratory assistant'}}local function b5(i,l)local dI,Z=B.xy(B.Cities()[i].cells[1]);local dJ,dK=B.xy(B.Cities()[l].cells[1])
-return x(1,math.abs(dI-dJ)+math.abs(Z-dK))end
-local function cc(i,l)local a9
-for H,bO in ipairs(bI.listTickets(i,l))do if bO.hours>0 and bO.seats>=0 and(not a9 or bO.hours<a9)then a9=bO.hours end end
-return ay(a9 or ah(b5(i,l)*0.6),2,30)
+}r.ACT=bP
+local cq={{false,'engineer'},{false,'foreman'},{false,'bookkeeper'},{false,'buyer'},{false,'laboratory assistant'}}local function bY(e,m)local aW,aX=s.xy(s.Cities()[e].cells[1]);local a9,ba=s.xy(s.Cities()[m].cells[1])
+return t(1,math.abs(aW-a9)+math.abs(aX-ba))end
+local function b8(e,m)local aC
+for R,bK in ipairs(bv.listTickets(e,m))do if bK.hours>0 and bK.seats>=0 and(not aC or bK.hours<aC)then aC=bK.hours end end
+return ah(aC or am(bY(e,m)*0.6),2,30)
 end
-w.hours=cc
-function w.place(aA,Y)local dq=B.Cities()[aA]local aj={}for I,o in ipairs(B.Cities())do
-if I~=aA and not o.ghost and o.country==dq.country then
-local ae=Y=='work'and(o.now or 0)>0 or Y=='study'and o.services and o.services[2]and o.services[2].open>0
-or Y=='fair'and o.class>=2 or Y=='audit'or Y=='aid'if ae then aj[#aj+1]={I,b5(aA,I)-o.class*(Y=='fair'and 14 or 3)+W(16)}end
+r.hours=b8
+function r.place(ai,ab)local df=s.Cities()[ai]local al={}for j,B in ipairs(s.Cities())do
+if j~=ai and not B.ghost and B.country==df.country then
+local A=ab=='work'and(B.now or 0)>0 or ab=='study'and B.services and B.services[2]and B.services[2].open>0
+or ab=='fair'and B.class>=2 or ab=='audit'or ab=='aid'if A then al[#al+1]={j,bY(ai,j)-B.class*(ab=='fair'and 14 or 3)+J(16)}end
 end
 end
-if#aj==0 then return nil end
-table.sort(aj,function(i,l)return i[2]<l[2]end)return aj[W(F(3,#aj))][1]
+if#al==0 then return nil end
+table.sort(al,function(e,m)return e[2]<m[2]end)return al[J(L(3,#al))][1]
 end
-local function dw()local C,e=aD.current,d.person
-if not C or w.cur or X()<w.next or(C.weeksWorked or 0)<3 or(e.illness or 0)>0 or B.S(d.hero)~=C.cid then return false end
-if(d.Politics and d.Politics.mayorCid>0)or(C.tier or 1)<2 and W(4)>1 then return false end
-local cd=db[aD.role(C.roleId)[2]]if not cd then return false end
-local h=cd[W(#cd)]local I=w.place(C.cid,h)if not I then return false end
-w.next=X()+75+W(60)return ad.push('trip_offer',{c=I,k=h,m=x(2,ah(C.weeklyPay*0.06)),n=a0[h][3]+W(3)})
+local function dp()local Q,b=au.current,a.person
+if not Q or r.cur or D()<r.next or(Q.weeksWorked or 0)<3 or(b.illness or 0)>0 or s.S(a.hero)~=Q.cid then return false end
+if(a.Politics and a.Politics.mayorCid>0)or(Q.tier or 1)<2 and J(4)>1 then return false end
+local b9=cZ[au.role(Q.roleId)[2]]if not b9 then return false end
+local g=b9[J(#b9)]local j=r.place(Q.cid,g)if not j then return false end
+r.next=D()+75+J(60)return C.push('trip_offer',{c=j,k=g,m=t(2,am(Q.weeklyPay*0.06)),n=aN[g][3]+J(3)})
 end
-local function bJ(I,Y,bj,dj,b7)local aA=B.S(d.hero)local v=cc(aA,I)w.cur={c=I,h=aA,k=Y,s=X(),e=X()+bj+z(v/20),p=0,n=5+z(bj/2),d=-1,u={},f=b7,m=dj}local C=aD.current
-if C and not b7 then C.leaveUntil=w.cur.e+4 end
-w.quiet=true
-local ae=bI.ride(v,'ride',B.Cities()[I].cells[1])w.quiet=nil
-if not ae then w.cur=nil;return false end
-w.cur.e=X()+bj
-if C and not b7 then C.leaveUntil=w.cur.e+4 end
-d.Items.syncHousing()d.log(j(false,'Business trip'),B.title(B.Cities()[I])..', '..P(a0[Y][1])..j(false,', days: ')..bj..'.')
+local function bB(j,ab,az,c6,b1)local ai=s.S(a.hero)local G=b8(ai,j)r.cur={c=j,h=ai,k=ab,s=D(),e=D()+az+ag(G/20),p=0,n=5+ag(az/2),d=-1,u={},f=b1,m=c6}local Q=au.current
+if Q and not b1 then Q.leaveUntil=r.cur.e+4 end
+r.quiet=true
+local A=bv.ride(G,'ride',s.Cities()[j].cells[1])r.quiet=nil
+if not A then r.cur=nil;return false end
+r.cur.e=D()+az
+if Q and not b1 then Q.leaveUntil=r.cur.e+4 end
+a.Items.syncHousing()a.log(c(false,'Business trip'),s.title(s.Cities()[j])..', '..S(aN[ab][1])..c(false,', days: ')..az..'.')
 return true
 end
-w.go=bJ
-function w.shift()local n,C,e=w.cur,aD.current,d.person
-if not n or X()>n.e then return 0 end
-if C and not n.f then C.lastShiftDay=X();C.shiftsDone=(C.shiftsDone or 0)+1 end
-if n.d~=X()then n.p=n.p+1;e.energy=x(0,e.energy-14)end
-e.cash=e.cash+(n.m or 0)return 1
+r.go=bB
+function r.shift()local k,Q,b=r.cur,au.current,a.person
+if not k or D()>k.e then return 0 end
+if Q and not k.f then Q.lastShiftDay=D();Q.shiftsDone=(Q.shiftsDone or 0)+1 end
+if k.d~=D()then k.p=k.p+1;b.energy=t(0,b.energy-14)end
+b.cash=b.cash+(k.m or 0)return 1
 end
-function w.act(ao)local n,i,e=w.cur,bT[ao],d.person
-if not n or not w.away()or n.u[ao]then return false end
-if X()>n.e then d.err=j(false,'Time is up, go home.');return false end
-if e.energy<i[3]+4 then d.err=j(false,'Not enough energy. Sleep on it.');return false end
-if i[6]=='gift'and e.cash<4 then d.err=j(false,'You need $4.');return false end
-if not de.spend(i[2]*60)then return false end
-return R.tx(function()n.u[ao]=1
-e.energy=x(0,e.energy-i[3])local ae=i[5]==0 or W(12)<=(e.stats[i[5]]or 5)+2
-local bx,cl,be=ae and i[6]or i[8],ae and i[7]or i[9],ae and i[4]or 0
-local p=P(cl)local dg=aD.current and aD.current.craftId or 11
-if bx=='pal'then
-local t=bE.mayor({originId=n.c*31+ao*7+X()})bX.addContact(t,P(cy[W(#cy)]),n.c,14)p=p..j(false,' A new acquaintance: ')..t..'.'elseif bx=='bribe'then
-local t=8+W(10);e.cash=e.cash+t;e.mood=x(0,(e.mood or 60)-8);p=p..' +$'..t..'.'if W(100)<=25 and d.EduLaw then d.EduLaw.openCase(n.c,j(false,'A bribe at an inspection'),90,14,3);p=p..j(false,' You were seen.')end
-elseif bx=='gift'then e.cash=e.cash-4;n.g=1
-elseif bx then
-local r={}for h,O in pairs(bx)do if h=='p'then be=O elseif h=='craft'then r.craft={dg,O}else r[h]=O end end
-p=p..' '..ad.fx(e,r,{})end
-if be~=0 then n.p=x(0,n.p+be);if be>0 then n.d=X()end end
-w.msg=p..(be~=0 and j(false,' Task: ')..(be>0 and'+'or'')..be..'.'or'')
+function r.act(W)local k,e,b=r.cur,bP[W],a.person
+if not k or not r.away()or k.u[W]then return false end
+if D()>k.e then a.err=c(false,'Time is up, go home.');return false end
+if b.energy<e[3]+4 then a.err=c(false,'Not enough energy. Sleep on it.');return false end
+if e[6]=='gift'and b.cash<4 then a.err=c(false,'You need $4.');return false end
+if not c0.spend(e[2]*60)then return false end
+return H.tx(function()k.u[W]=1
+b.energy=t(0,b.energy-e[3])local A=e[5]==0 or J(12)<=(b.stats[e[5]]or 5)+2
+local as,cj,a7=A and e[6]or e[8],A and e[7]or e[9],A and e[4]or 0
+local p=S(cj)local c5=au.current and au.current.craftId or 11
+if as=='pal'then
+local u=aH.mayor({originId=k.c*31+W*7+D()})aZ.addContact(u,S(cq[J(#cq)]),k.c,14)p=p..c(false,' A new acquaintance: ')..u..'.'elseif as=='bribe'then
+local u=8+J(10);b.cash=b.cash+u;b.mood=t(0,(b.mood or 60)-8);p=p..' +$'..u..'.'if J(100)<=25 and a.EduLaw then a.EduLaw.openCase(k.c,c(false,'A bribe at an inspection'),90,14,3);p=p..c(false,' You were seen.')end
+elseif as=='gift'then b.cash=b.cash-4;k.g=1
+elseif as then
+local h={}for g,z in pairs(as)do if g=='p'then a7=z elseif g=='craft'then h.craft={c5,z}else h[g]=z end end
+p=p..' '..C.fx(b,h,{})end
+if a7~=0 then k.p=t(0,k.p+a7);if a7>0 then k.d=D()end end
+r.msg=p..(a7~=0 and c(false,' Task: ')..(a7>0 and'+'or'')..a7..'.'or'')
 return true
 end)end
-function w.grade()local n=w.cur;local k=n.p/n.n;return k<0.6 and 1 or k<1 and 2 or k<1.5 and 3 or 4 end
-local function dn()local n,C,e=w.cur,aD.current,d.person
-local b=w.grade()w.cur,w.msg=nil,nil
-w.count=w.count+1
+function r.grade()local k=r.cur;local x=k.p/k.n;return x<0.6 and 1 or x<1 and 2 or x<1.5 and 3 or 4 end
+local function dc()local k,Q,b=r.cur,au.current,a.person
+local w=r.grade()r.cur,r.msg=nil,nil
+r.count=r.count+1
 local p=''
-if n.g then
-for H,h in ipairs(bX.contacts)do if h.cid==n.h then h.trust=ay((h.trust or 20)+3,0,100)end end
-if d.Family and d.Family.p then d.Family.p.love=F(100,(d.Family.p.love or 50)+6)end
-e.mood=ay((e.mood or 60)+4,0,100)p=j(false,' The presents were welcome.')
+if k.g then
+for R,g in ipairs(aZ.contacts)do if g.cid==k.h then g.trust=ah((g.trust or 20)+3,0,100)end end
+if a.Family and a.Family.p then a.Family.p.love=L(100,(a.Family.p.love or 50)+6)end
+b.mood=ah((b.mood or 60)+4,0,100)p=c(false,' The presents were welcome.')
 end
-if n.f then
-for H,g in ipairs(d.Biz.firms)do if g.id==n.f then
-local av=({1,1.12,1.25,1.4})[b]if av>1 then g.deal={m=av,w=8};p=p..j(false,' Orders: sales +')..ah((av-1)*100)..j(false,'% for eight weeks.')end
+if k.f then
+for R,O in ipairs(a.Biz.firms)do if O.id==k.f then
+local V=({1,1.12,1.25,1.4})[w]if V>1 then O.deal={m=V,w=8};p=p..c(false,' Orders: sales +')..am((V-1)*100)..c(false,'% for eight weeks.')end
 end end
-elseif C then
-local cg=ah(C.weeklyPay*({0,0.1,0.25,0.45})[b])if cg>0 then e.cash=e.cash+cg;p=p..j(false,' Bonus $')..cg..'.'end
-local aZ=({0,1,3,6})[b]+(n.k=='study'and b>1 and 3 or 0)if aZ>0 then ag.gainCraft(e,C.craftId or 3,aZ);p=p..' '..ag.craftName(C.craftId or 3)..' +'..aZ..'.'end
-if b==4 or b==3 and n.k=='study'then
-e.hasRec=true
-if(C.raises or 0)<6 then C.basePay=(C.basePay or C.weeklyPay)+(b==4 and 3 or 2);C.raises=(C.raises or 0)+1;C.weeklyPay=aD.effectivePay(e,C.basePay,C.craftId or 3);p=p..j(false,' Your pay is now $')..C.weeklyPay..j(false,' a week.')end
-elseif b==1 then e.stress=F(100,(e.stress or 0)+10);w.next=X()+90 end
-C.leaveUntil=0
+elseif Q then
+local ce=am(Q.weeklyPay*({0,0.1,0.25,0.45})[w])if ce>0 then b.cash=b.cash+ce;p=p..c(false,' Bonus $')..ce..'.'end
+local ck=({0,1,3,6})[w]+(k.k=='study'and w>1 and 3 or 0)if ck>0 then T.gainCraft(b,Q.craftId or 3,ck);p=p..' '..T.craftName(Q.craftId or 3)..' +'..ck..'.'end
+if w==4 or w==3 and k.k=='study'then
+b.hasRec=true
+if(Q.raises or 0)<6 then Q.basePay=(Q.basePay or Q.weeklyPay)+(w==4 and 3 or 2);Q.raises=(Q.raises or 0)+1;Q.weeklyPay=au.effectivePay(b,Q.basePay,Q.craftId or 3);p=p..c(false,' Your pay is now $')..Q.weeklyPay..c(false,' a week.')end
+elseif w==1 then b.stress=L(100,(b.stress or 0)+10);r.next=D()+90 end
+Q.leaveUntil=0
 end
-d.log(j(false,'Business trip'),({j(false,'Back with nothing.'),j(false,'It went as usual.'),j(false,'The job is done.'),j(false,'A brilliant trip.')})[b])
-ad.push('trip_end',{c=n.c,g=b,m=p})end
-function w.back()local n=w.cur
-if not n then return false end
-return R.tx(function()local I=B.S(d.hero)w.quiet=true
-local ae=I==n.h or bI.ride(cc(I or n.c,n.h),'ride',B.Cities()[n.h].cells[1])w.quiet=nil
-if not ae then return true end
-dn();d.Items.syncHousing()d.screen=ad.q[1]and'scene'or'place'return true
+a.log(c(false,'Business trip'),({c(false,'Back with nothing.'),c(false,'It went as usual.'),c(false,'The job is done.'),c(false,'A brilliant trip.')})[w])
+C.push('trip_end',{c=k.c,g=w,m=p})end
+function r.back()local k=r.cur
+if not k then return false end
+return H.tx(function()local j=s.S(a.hero)r.quiet=true
+local A=j==k.h or bv.ride(b8(j or k.c,k.h),'ride',s.Cities()[k.h].cells[1])r.quiet=nil
+if not A then return true end
+dc();a.Items.syncHousing()a.screen=C.q[1]and'scene'or'place'return true
 end)end
-function w.owner(g)local aA,e=B.S(d.hero),d.person
-if w.cur then d.err=j(false,'You are on a trip already.');return false end
-if not aA or aA~=g.cid then d.err=j(false,'The samples are in the firm\'s store: go there first.');return false end
-if g.deal then d.err=j(false,'Orders from the last fair are not done yet.');return false end
-local I=w.place(aA,'fair')if not I then d.err=j(false,'No fairs nearby: it takes a bigger town in your country.');return false end
-local a2=14+ah(b5(aA,I)*1.2)+4*a0.fair[3]
-d.confirm(j(false,'Take the goods to a trade fair?'),B.title(B.Cities()[I])..j(false,', days: ')..a0.fair[3]..j(false,'. Tickets, a stall and a hotel: ')..d.dollars(a2)..j(false,'. The better it goes, the more orders you get for eight weeks.'),function()
-if e.cash+x(0,g.cash)<a2 then d.err=j(false,'You need ')..d.dollars(a2)..'.';return end
-aD.guardLeaveTown(B.Cities()[I].cells[1],function()R.tx(function()d.Biz.payFrom(g,a2);if bJ(I,'fair',a0.fair[3],0,g.id)then d.screen='mission'end;return true end)end)
-end,j(false,'Go'))end
-ad.add({trip_offer={must=true,t={false,'A business trip'},x={false,'You are called to the office. "Pack your things. The town is {c}. We pay the ticket and the hotel, plus a daily allowance, and your room at home will wait."'},
-o=function(H,i)local h=a0[i.k]return{{{'Ехать '..P(h[1])..' · дней '..i.n..', по $'..i.m,'Go '..(h[1][2]or'')..' · '..i.n..' days, $'..i.m..' each'},function()w.no=0;if not bJ(i.c,i.k,i.n,i.m)then return false end;if d.person.alive then d.screen='scene'end;return P(h[2])end,{false,'You have arrived. Your tasks are under "Place".'}},
-{{false,'Ask for a bigger allowance'},function(e)if W(12)<=(e.stats[5]or 5)+1 then i.m=i.m+x(1,ah(i.m*0.6))else e.stress=F(100,(e.stress or 0)+4)end
-if not bJ(i.c,i.k,i.n,i.m)then return false end;if e.alive then d.screen='scene'end;return j(false,'The allowance: $')..i.m..'. '..P(h[2])end,{false,'You bargained and went.'}},
-{{false,'Refuse'},function(e)w.no=w.no+1;w.next=X()+45*w.no;e.stress=F(100,(e.stress or 0)+3);return w.no>1 and j(false,'They wrote it down. You will be asked less often.')or''end,{false,'The director\'s nephew went. They lost both him and the suitcase.'}},
-}end},trip_end={must=true,quiet=true,t={false,'Home again'},x={false,'The town of {c} is behind the carriage window. {m}'},more=nil,o=function(H,i)return{{({{false,'Say nothing about it'},{false,'Tell it in two words'},{false,'Tell it over supper'},{false,'Tell it for a week'}})[i.g],{mood=i.g*3,stress=-4},({{false,'They only asked about the weather. It was good.'},{false,'"Fine," you said. They understood.'},{false,'Everyone listened. Even the kettle.'},{false,'By Friday the story had grown a bear.'}})[i.g]}}end},
+function r.owner(O)local ai,b=s.S(a.hero),a.person
+if r.cur then a.err=c(false,'You are on a trip already.');return false end
+if not ai or ai~=O.cid then a.err=c(false,'The samples are in the firm\'s store: go there first.');return false end
+if O.deal then a.err=c(false,'Orders from the last fair are not done yet.');return false end
+local j=r.place(ai,'fair')if not j then a.err=c(false,'No fairs nearby: it takes a bigger town in your country.');return false end
+local bA=14+am(bY(ai,j)*1.2)+4*aN.fair[3]
+a.confirm(c(false,'Take the goods to a trade fair?'),s.title(s.Cities()[j])..c(false,', days: ')..aN.fair[3]..c(false,'. Tickets, a stall and a hotel: ')..a.dollars(bA)..c(false,'. The better it goes, the more orders you get for eight weeks.'),function()
+if b.cash+t(0,O.cash)<bA then a.err=c(false,'You need ')..a.dollars(bA)..'.';return end
+au.guardLeaveTown(s.Cities()[j].cells[1],function()H.tx(function()a.Biz.payFrom(O,bA);if bB(j,'fair',aN.fair[3],0,O.id)then a.screen='mission'end;return true end)end)
+end,c(false,'Go'))end
+C.add({trip_offer={must=true,t={false,'A business trip'},x={false,'You are called to the office. "Pack your things. The town is {c}. We pay the ticket and the hotel, plus a daily allowance, and your room at home will wait."'},
+o=function(R,e)local g=aN[e.k]return{{{'Ехать '..S(g[1])..' · дней '..e.n..', по $'..e.m,'Go '..(g[1][2]or'')..' · '..e.n..' days, $'..e.m..' each'},function()r.no=0;if not bB(e.c,e.k,e.n,e.m)then return false end;if a.person.alive then a.screen='scene'end;return S(g[2])end,{false,'You have arrived. Your tasks are under "Place".'}},
+{{false,'Ask for a bigger allowance'},function(b)if J(12)<=(b.stats[5]or 5)+1 then e.m=e.m+t(1,am(e.m*0.6))else b.stress=L(100,(b.stress or 0)+4)end
+if not bB(e.c,e.k,e.n,e.m)then return false end;if b.alive then a.screen='scene'end;return c(false,'The allowance: $')..e.m..'. '..S(g[2])end,{false,'You bargained and went.'}},
+{{false,'Refuse'},function(b)r.no=r.no+1;r.next=D()+45*r.no;b.stress=L(100,(b.stress or 0)+3);return r.no>1 and c(false,'They wrote it down. You will be asked less often.')or''end,{false,'The director\'s nephew went. They lost both him and the suitcase.'}},
+}end},trip_end={must=true,quiet=true,t={false,'Home again'},x={false,'The town of {c} is behind the carriage window. {m}'},more=nil,o=function(R,e)return{{({{false,'Say nothing about it'},{false,'Tell it in two words'},{false,'Tell it over supper'},{false,'Tell it for a week'}})[e.g],{mood=e.g*3,stress=-4},({{false,'They only asked about the weather. It was good.'},{false,'"Fine," you said. They understood.'},{false,'Everyone listened. Even the kettle.'},{false,'By Friday the story had grown a bear.'}})[e.g]}}end},
 road_chess={t={false,'A fellow traveller with chess'},x={false,'The old man opposite sets up his chessmen. A salt cellar stands for a rook and a thimble for the queen.'},
-o={{{false,'Play'},function(e,i)local ae=W(12)<=(e.stats[4]or 5)+1;return ad.fx(e,{mood=ae and 10 or 5,stress=-8},i)..(ae and j(false,' You took the thimble. The old man raised his hat.')or j(false,' Checkmated by a salt cellar.'))end},{{false,'Ask about his life'},{trust=3,mood=6},{false,'He has travelled this road forty times and never once looked out of the window.'}},{{false,'Sleep'},{energy=10},{false,'You dreamt you were a knight.'}}}},
+o={{{false,'Play'},function(b,e)local A=J(12)<=(b.stats[4]or 5)+1;return C.fx(b,{mood=A and 10 or 5,stress=-8},e)..(A and c(false,' You took the thimble. The old man raised his hat.')or c(false,' Checkmated by a salt cellar.'))end},{{false,'Ask about his life'},{trust=3,mood=6},{false,'He has travelled this road forty times and never once looked out of the window.'}},{{false,'Sleep'},{energy=10},{false,'You dreamt you were a knight.'}}}},
 road_cards={t={false,'Merry company'},x={false,'Three men in caps offer a game, "just for fun, a dollar a go". They have their own pack, and it is warm.'},
-o={{{false,'Play · $6'},function(e,i)if e.cash<6 then d.err=j(false,'You need $6.');return false end;local ae=W(10)<=2;return ad.fx(e,{cash=ae and 14 or-6},i)..(ae and j(false,' They did not expect it. You got off early.')or j(false,' Five aces. You saw all five.'))end},{{false,'Call the conductor'},{fame=2,stress=3},{false,'The conductor sat down as the fourth.'}},{{false,'Turn to the window'},{mood=2},{false,'In the window there are a field, a cow and no tricks.'}}}},
+o={{{false,'Play · $6'},function(b,e)if b.cash<6 then a.err=c(false,'You need $6.');return false end;local A=J(10)<=2;return C.fx(b,{cash=A and 14 or-6},e)..(A and c(false,' They did not expect it. You got off early.')or c(false,' Five aces. You saw all five.'))end},{{false,'Call the conductor'},{fame=2,stress=3},{false,'The conductor sat down as the fourth.'}},{{false,'Turn to the window'},{mood=2},{false,'In the window there are a field, a cow and no tricks.'}}}},
 road_child={t={false,'Somebody\'s child'},x={false,'A boy of about five sat down and said his mother "will be right back". That was two stops ago.'},
 o={{{false,'Look for the mother'},{energy=-12,trust=5,fame=3,mood=8},{false,'You found her in the dining car. She was looking for him there.'}},{{false,'Feed him a pie and wait · $1'},{cash=-1,mood=10},{false,'The mother came. The boy introduced you as an old friend.'}},{{false,'Hand him to the guard'},{stress=3},{false,'The guard sighed and took out a second mug.'}}}},
 road_stop={t={false,'Not moving'},x={false,'Snow on the line ahead, or a fallen tree, or a sleeping signalman. Opinions differ. Two hours already.'},
 o={{{false,'Go and clear the way'},{energy=-20,fame=3,mood=6},{false,'It was the sleeping signalman. You cleared him too.'}},{{false,'Make tea for everybody'},{trust=4,mood=6,stress=-5},{false,'By the time you left, the carriage was one family. A rather loud one.'}},{{false,'Quarrel with the train master'},{stress=6},{false,'He agreed with everything. The train stayed where it was.'}}}},
 road_case={t={false,'The wrong suitcase'},x={false,'You open the suitcase and the things are not yours: sheet music, a tailcoat and a live tortoise.'},o={{{false,'Take it back to the station'},{mood=8,fame=3,energy=-6},{false,'The violinist wept and hugged the tortoise. You got tickets and your own case.'}},{{false,'Sell the tailcoat'},{cash=11,mood=-6},{false,'You let the tortoise go. It left without looking back, by evening.'}}}},
-road_song={t={false,'A song to the bend'},x={false,'Your companion sings. Loudly, and always the same song. The town is still far.'},o={{{false,'Sing along'},{mood=10,stress=-10},{false,'By the end of the road there were two voices and one sore throat.'}},{{false,'Suggest another song'},function(e,i)return ad.fx(e,W(2)==1 and{mood=8,trust=3}or{stress=4},i)..j(false,' He knew that one too. The tune was the same.')end},{{false,'Bear it'},{stress=5},{false,'At night you caught yourself on the second verse.'}}}},
+road_song={t={false,'A song to the bend'},x={false,'Your companion sings. Loudly, and always the same song. The town is still far.'},o={{{false,'Sing along'},{mood=10,stress=-10},{false,'By the end of the road there were two voices and one sore throat.'}},{{false,'Suggest another song'},function(b,e)return C.fx(b,J(2)==1 and{mood=8,trust=3}or{stress=4},e)..c(false,' He knew that one too. The tune was the same.')end},{{false,'Bear it'},{stress=5},{false,'At night you caught yourself on the second verse.'}}}},
 road_buffet={t={false,'A five-minute stop'},x={false,'Boiled potatoes with dill are sold on the platform. You can smell them from the last carriage. The whistle has gone once.'},
-o={{{false,'Run for the potatoes · $1'},function(e,i)if e.cash<1 then d.err=j(false,'You need $1.');return false end;local ae=W(12)<=(e.stats[3]or 5)+3;return ad.fx(e,ae and{cash=-1,satiety=35,mood=8}or{cash=-1,energy=-16,satiety=20},i)..(ae and j(false,' You made it. The whole carriage envies you.')or j(false,' You caught the train at a run, potatoes in your cap.'))end},{{false,'Buy from the window · $2'},{cash=-2,satiety=20,rations=1},{false,'You got a pickled cucumber and some advice.'}},{{false,'Just smell it'},{mood=2,satiety=-3},{false,'That is a little like eating.'}}}},
+o={{{false,'Run for the potatoes · $1'},function(b,e)if b.cash<1 then a.err=c(false,'You need $1.');return false end;local A=J(12)<=(b.stats[3]or 5)+3;return C.fx(b,A and{cash=-1,satiety=35,mood=8}or{cash=-1,energy=-16,satiety=20},e)..(A and c(false,' You made it. The whole carriage envies you.')or c(false,' You caught the train at a run, potatoes in your cap.'))end},{{false,'Buy from the window · $2'},{cash=-2,satiety=20,rations=1},{false,'You got a pickled cucumber and some advice.'}},{{false,'Just smell it'},{mood=2,satiety=-3},{false,'That is a little like eating.'}}}},
 road_talk={t={false,'Talk in the dark'},x={false,'The light went out. A voice from above suddenly asked: "Would you change your life if they let you?"'},
 o={{{false,'"I would"'},{mood=-3,stress=-8},{false,'"So would I," came the answer. It helped you both.'}},{{false,'"No"'},{mood=10},{false,'You were surprised how fast you said it.'}},{{false,'Pretend to be asleep'},{stress=2},{false,'In the morning everybody pretended they had slept.'}}}},
-job_boss={t={false,'In charge'},x={false,'The boss is ill and left you the keys, the stamp and a note: "Just don\'t touch anything."'},o={{{false,'Put things in order'},function(e,i)local ae=W(12)<=(e.stats[4]or 5)+2;return ad.fx(e,ae and{fame=3,cash=6,energy=-14}or{stress=10},i)..(ae and j(false,' The boss came back and could find nothing for a week. Then he saw that everything was in its place.')or j(false,' You touched something.'))end},{{false,'Touch nothing'},{stress=-4,mood=3},{false,'The stamp lay there for a week. The world did not end.'}},{{false,'Send everyone home early'},{trust=8,stress=-6},{false,'They will remember you at every anniversary.'}}}},
-job_new={t={false,'The new one'},x={false,'A newcomer has been put next to you. They write down every word you say, including "oops".'},o={{{false,'Teach properly'},function(e,i)local C=aD.current;return ad.fx(e,{energy=-10,trust=5,craft={C and C.craftId or 3,2}},i)end,{false,'While explaining you found your own mistake, ten years old.'}},{{false,'Send for a square drill'},{mood=10},{false,'Back by evening. With a square drill.'}},{{false,'Let them just watch'},{stress=-3},{false,'A month later they worked with your gestures.'}}}},
+job_boss={t={false,'In charge'},x={false,'The boss is ill and left you the keys, the stamp and a note: "Just don\'t touch anything."'},o={{{false,'Put things in order'},function(b,e)local A=J(12)<=(b.stats[4]or 5)+2;return C.fx(b,A and{fame=3,cash=6,energy=-14}or{stress=10},e)..(A and c(false,' The boss came back and could find nothing for a week. Then he saw that everything was in its place.')or c(false,' You touched something.'))end},{{false,'Touch nothing'},{stress=-4,mood=3},{false,'The stamp lay there for a week. The world did not end.'}},{{false,'Send everyone home early'},{trust=8,stress=-6},{false,'They will remember you at every anniversary.'}}}},
+job_new={t={false,'The new one'},x={false,'A newcomer has been put next to you. They write down every word you say, including "oops".'},o={{{false,'Teach properly'},function(b,e)local Q=au.current;return C.fx(b,{energy=-10,trust=5,craft={Q and Q.craftId or 3,2}},e)end,{false,'While explaining you found your own mistake, ten years old.'}},{{false,'Send for a square drill'},{mood=10},{false,'Back by evening. With a square drill.'}},{{false,'Let them just watch'},{stress=-3},{false,'A month later they worked with your gestures.'}}}},
 job_idea={t={false,'A mistake in the drawing'},x={false,'According to the drawing the pipe goes through the chief accountant. Three people have signed it.'},o={{{false,'Say it aloud'},{fame=4,stress=5,mood=6},{false,'Silence. Then the accountant shook your hand.'}},{{false,'Correct it quietly'},{energy=-8,craft={6,2}},{false,'The pipe went round. Nobody ever knew the risk.'}},{{false,'Sign as the fourth'},{stress=8},{false,'The pipe was laid. The accountant was moved.'}}}},
-job_feast={t={false,'The firm\'s anniversary'},x={false,'Tables are laid and the wall newspaper is up. It has your portrait. The nose is clearly not yours.'},o={{{false,'Propose a toast'},function(e,i)local ae=W(12)<=(e.stats[5]or 5)+2;return ad.fx(e,ae and{trust=8,fame=3,satiety=20}or{stress=6,satiety=20},i)..(ae and j(false,' Even the accounts office laughed.')or j(false,' The toast was longer than the patience.'))end},{{false,'Dance'},{mood=14,energy=-10,stress=-10},{false,'You did not know you could. Now everybody knows.'}},{{false,'Eat and watch'},{satiety=35,mood=4},{false,'The salad was the best speaker of the night.'}}}},
-})local bG={'chess','cards','child','stop','case','song','buffet','talk'}function w.met(v)if w.quiet or d.Runs and d.Runs.quiet or v<3 or X()<w.road or W(100)>55 or not d.person.alive then return end
-local h=bG[W(#bG)]if h==w.last then h=bG[W(#bG)]end
-if ad.push('road_'..h,{c=B.S(d.hero)})then w.last=h;w.road=X()+6;d.screen='scene'end
+job_feast={t={false,'The firm\'s anniversary'},x={false,'Tables are laid and the wall newspaper is up. It has your portrait. The nose is clearly not yours.'},o={{{false,'Propose a toast'},function(b,e)local A=J(12)<=(b.stats[5]or 5)+2;return C.fx(b,A and{trust=8,fame=3,satiety=20}or{stress=6,satiety=20},e)..(A and c(false,' Even the accounts office laughed.')or c(false,' The toast was longer than the patience.'))end},{{false,'Dance'},{mood=14,energy=-10,stress=-10},{false,'You did not know you could. Now everybody knows.'}},{{false,'Eat and watch'},{satiety=35,mood=4},{false,'The salad was the best speaker of the night.'}}}},
+})local bu={'chess','cards','child','stop','case','song','buffet','talk'}function r.met(G)if r.quiet or a.Runs and a.Runs.quiet or G<3 or D()<r.road or J(100)>55 or not a.person.alive then return end
+local g=bu[J(#bu)]if g==r.last then g=bu[J(#bu)]end
+if C.push('road_'..g,{c=s.S(a.hero)})then r.last=g;r.road=D()+6;a.screen='scene'end
 end
-local cA={'job_boss','job_new','job_idea','job_feast'}local function cp()if dw()then return end
-local C=aD.current
-if C and not w.cur and X()>=w.work and(C.weeksWorked or 0)>=2 and W(3)==1 then
-local h=cA[W(#cA)]if h~=w.lastw and ad.push(h,{f=W(2)==1})then w.lastw=h;w.work=X()+40+W(30)end
-end
-end
-local function dk(H,aN)local n=w.cur
-if not n then return end
-local aF=B.S(d.hero)if X()==n.e and aF==n.c and aN and not aN.stopReason then aN.stopReason=j(false,'The business trip is over. Time to go home.')end
-if X()>n.e+4 then
-w.cur=nil
-d.log(j(false,'Business trip'),j(false,'You did not come back in time.'))if aF~=n.h then d.Items.onHexEnter(d.hero)end
+local ct={'job_boss','job_new','job_idea','job_feast'}local function dF()if dp()then return end
+local Q=au.current
+if Q and not r.cur and D()>=r.work and(Q.weeksWorked or 0)>=2 and J(3)==1 then
+local g=ct[J(#ct)]if g~=r.lastw and C.push(g,{f=J(2)==1})then r.lastw=g;r.work=D()+40+J(30)end
 end
 end
-local function ci()local n=w.cur
-if not n then d.screen=B.S(d.hero)and'place'or'map';return end
-local aH=X()>=n.e
-d.header(j(false,'Business trip'),B.title(B.Cities()[n.c])..j(false,' · days left ')..bA())d.bold(16,76,j(false,'Done'),100,19)for h=1,n.n do local f=z(300/n.n);local a=120+(h-1)*f;if h<=n.p then d.ink(a,80,f-5,14)else d.box(a,80,f-5,14)end end
-d.bold(424,76,n.p..'/'..n.n,50,19)local c=d.wrap(w.msg or P(a0[n.k][2])..j(false,' A working day without extra tasks still gives one point.'),106,444,22,5)+8
-if w.away()then
-for ao,i in ipairs(bT)do
-if(not i[10]or i[10]==n.k)and c<560 then
-local cI=n.u[ao]d.card(8,c,464,58,not cI and not aH and function()w.act(ao)end or nil)d.bold(18,c+6,P(i[1]),440,18)d.text(18,c+31,cI and j(false,'done')or i[2]..j(false,' h · energy -')..i[3]..(i[4]>0 and j(false,' · task +')..i[4]or i[4]<0 and j(false,' · task ')..i[4]or'')..(i[5]>0 and j(false,' · with luck')or''),440,16)
-c=c+64
+local function bn(R,ax)local k=r.cur
+if not k then return end
+local aw=s.S(a.hero)if D()==k.e and aw==k.c and ax and not ax.stopReason then ax.stopReason=c(false,'The business trip is over. Time to go home.')end
+if D()>k.e+4 then
+r.cur=nil
+a.log(c(false,'Business trip'),c(false,'You did not come back in time.'))if aw~=k.h then a.Items.onHexEnter(a.hero)end
 end
 end
-else d.wrap(j(false,'You are not in the town you were sent to. You can go home from here, the fare is paid.'),c,444,24);c=c+80 end
-local b=w.grade()d.btn(8,622,464,58,j(false,'Go home · ')..({j(false,'failed'),j(false,'so-so'),j(false,'good'),j(false,'brilliant')})[b],function()
-if aH or b>=3 then w.back()else d.confirm(j(false,'Go home early?'),j(false,'The job is not done: there will be hardly any bonus.'),w.back,j(false,'Go home'))end
-end)d.bottom(d.go('place'))
+local function dt()local k=r.cur
+if not k then a.screen=s.S(a.hero)and'place'or'map';return end
+local cN=D()>=k.e
+a.header(c(false,'Business trip'),s.title(s.Cities()[k.c])..c(false,' · days left ')..ak())a.bold(16,76,c(false,'Done'),100,19)for g=1,k.n do local K=ag(300/k.n);local f=120+(g-1)*K;if g<=k.p then a.ink(f,80,K-5,14)else a.box(f,80,K-5,14)end end
+a.bold(424,76,k.p..'/'..k.n,50,19)local d=a.wrap(r.msg or S(aN[k.k][2])..c(false,' A working day without extra tasks still gives one point.'),106,444,22,5)+8
+if r.away()then
+for W,e in ipairs(bP)do
+if(not e[10]or e[10]==k.k)and d<560 then
+local cB=k.u[W]a.card(8,d,464,58,not cB and not cN and function()r.act(W)end or nil)a.bold(18,d+6,S(e[1]),440,18)a.text(18,d+31,cB and c(false,'done')or e[2]..c(false,' h · energy -')..e[3]..(e[4]>0 and c(false,' · task +')..e[4]or e[4]<0 and c(false,' · task ')..e[4]or'')..(e[5]>0 and c(false,' · with luck')or''),440,16)
+d=d+64
 end
-R.reg('trips',{reset=function()w.cur,w.msg,w.next,w.no,w.road,w.work,w.count=nil,nil,21,0,0,14,0 end,week_end=cp,day_step=dk,extra=function()return{c=w.cur,n=w.next,o=w.no,r=w.road,w=w.work,k=w.count}end,
-setExtra=function(a)w.msg=nil;w.cur,w.next,w.no,w.road,w.work,w.count=a.c,a.n or X()+21,a.o or 0,a.r or 0,a.w or X()+14,a.k or 0;if w.cur then d.Items.syncHousing()end end,deal_cards=function(cE)local n=w.cur
-if n then cE[#cE+1]={j(false,'Business trip, ')..B.title(B.Cities()[n.c])..': '..n.p..'/'..n.n..j(false,', days ')..bA(),d.go('mission')}end
-end,screens={mission=ci},})
+end
+else a.wrap(c(false,'You are not in the town you were sent to. You can go home from here, the fare is paid.'),d,444,24);d=d+80 end
+local w=r.grade()a.btn(8,622,464,58,c(false,'Go home · ')..({c(false,'failed'),c(false,'so-so'),c(false,'good'),c(false,'brilliant')})[w],function()
+if cN or w>=3 then r.back()else a.confirm(c(false,'Go home early?'),c(false,'The job is not done: there will be hardly any bonus.'),r.back,c(false,'Go home'))end
+end)a.bottom(a.go('place'))
+end
+H.reg('trips',{reset=function()r.cur,r.msg,r.next,r.no,r.road,r.work,r.count=nil,nil,21,0,0,14,0 end,week_end=dF,day_step=bn,extra=function()return{c=r.cur,n=r.next,o=r.no,r=r.road,w=r.work,k=r.count}end,
+setExtra=function(f)r.msg=nil;r.cur,r.next,r.no,r.road,r.work,r.count=f.c,f.n or D()+21,f.o or 0,f.r or 0,f.w or D()+14,f.k or 0;if r.cur then a.Items.syncHousing()end end,deal_cards=function(bm)local k=r.cur
+if k then bm[#bm+1]={c(false,'Business trip, ')..s.title(s.Cities()[k.c])..': '..k.p..'/'..k.n..c(false,', days ')..ak(),a.go('mission')}end
+end,screens={mission=dt},})
 end
 do
-local d=R.V
-local z,F,x,ah,ay=R.math.fl,R.math.min,R.math.max,R.math.round,R.math.clamp
-local j,am=d.L,d.roll
-local B,bE,bX,ag,bV,ad,bY=d.World,d.Civic,d.Know,d.Hero,d.Items,d.Scene,d.Story
-local W=ad.dice
-local function P(O)return j(O[1],O[2])end
-local u={own={},before={},life={},seen={},ruin=nil}d.Past=u
-local at,cF
-local function X()return d.elapsed or 0 end
-local function aX(t)local n=B.Countries()[t];return n and B.title(n)or'?'end
-local function ca(e,av,g)return e.sex==2 and g or av end
-local b_={{false,'over a disputed border'},{false,'over the mines'},{false,'over a strait and its duties'},{false,'after a shot at a parade'},{false,'over the grain lands'}}
-local aC={{false,'Grey fever'},{false,'Port influenza'},{false,'Red rash'},{false,'Winter plague'}}function u.world()local bm=d.seed..':'..d.base..':'..d.nations..':'..(d.totalHex or 0)if at and cF==bm then return at end
-local L,a_={},B.Countries()local t=#a_
-for h=1,4 do
-local c=d.base-84+(h-1)*20+am(h,901,13)if am(h,902,100)<=(h==4 and 85 or 72)and t>0 then
-local i,l=am(h,903,t),nil
-for C=0,t-1 do local a=(i+C+am(h,904,t))%t+1;if a~=i and(not l or a_[i].adj and a_[i].adj[a])then l=a;if a_[i].adj and a_[i].adj[a]then break end end end
-local r=F(d.base-1,c+1+am(h,905,5))if c<d.base-1 then L[#L+1]={k='war',y=c,e=r,a=i,b=l,w=l and(am(h,906,2)==1 and i or l)or i,why=am(h,907,#b_)}end
+local a=H.V
+local ag,L,t,am,ah=H.math.fl,H.math.min,H.math.max,H.math.round,H.math.clamp
+local c,ad=a.L,a.roll
+local s,aH,aZ,T,cY,C,bS=a.World,a.Civic,a.Know,a.Hero,a.Items,a.Scene,a.Story
+local J=C.dice
+local function S(z)return c(z[1],z[2])end
+local q={own={},before={},life={},seen={},ruin=nil}a.Past=q
+local bX,cy
+local function D()return a.elapsed or 0 end
+local function aJ(u)local k=s.Countries()[u];return k and s.title(k)or'?'end
+local function b4(b,V,O)return b.sex==2 and O or V end
+local bU={{false,'over a disputed border'},{false,'over the mines'},{false,'over a strait and its duties'},{false,'after a shot at a parade'},{false,'over the grain lands'}}
+local at={{false,'Grey fever'},{false,'Port influenza'},{false,'Red rash'},{false,'Winter plague'}}function q.world()local aa=a.seed..':'..a.base..':'..a.nations..':'..(a.totalHex or 0)if bX and cy==aa then return bX end
+local P,aM={},s.Countries()local u=#aM
+for g=1,4 do
+local d=a.base-84+(g-1)*20+ad(g,901,13)if ad(g,902,100)<=(g==4 and 85 or 72)and u>0 then
+local e,m=ad(g,903,u),nil
+for Q=0,u-1 do local f=(e+Q+ad(g,904,u))%u+1;if f~=e and(not m or aM[e].adj and aM[e].adj[f])then m=f;if aM[e].adj and aM[e].adj[f]then break end end end
+local h=L(a.base-1,d+1+ad(g,905,5))if d<a.base-1 then P[#P+1]={k='war',y=d,e=h,a=e,b=m,w=m and(ad(g,906,2)==1 and e or m)or e,why=ad(g,907,#bU)}end
 end
 end
-for h=1,3 do
-if am(h,911,100)<=80 then local c=d.base-76+(h-1)*25+am(h,912,18);if c<d.base then L[#L+1]={k='flu',y=c,e=F(d.base-1,c+am(h,913,2)-1),nm=am(h,914,#aC)}end end
-if am(h,915,100)<=70 then local c=d.base-70+(h-1)*24+am(h,916,16);if c<d.base then L[#L+1]={k='slump',y=c,e=F(d.base-1,c+1+am(h,917,3))}end end
+for g=1,3 do
+if ad(g,911,100)<=80 then local d=a.base-76+(g-1)*25+ad(g,912,18);if d<a.base then P[#P+1]={k='flu',y=d,e=L(a.base-1,d+ad(g,913,2)-1),nm=ad(g,914,#at)}end end
+if ad(g,915,100)<=70 then local d=a.base-70+(g-1)*24+ad(g,916,16);if d<a.base then P[#P+1]={k='slump',y=d,e=L(a.base-1,d+1+ad(g,917,3))}end end
 end
-for n=1,t do
-for h=1,2 do if am(n*10+h,921,100)<=45 then local c=d.base-66+(h-1)*32+am(n*10+h,922,26);if c<d.base then L[#L+1]={k='hunger',y=c,e=c,a=n}end end end
+for k=1,u do
+for g=1,2 do if ad(k*10+g,921,100)<=45 then local d=a.base-66+(g-1)*32+ad(k*10+g,922,26);if d<a.base then P[#P+1]={k='hunger',y=d,e=d,a=k}end end end
 end
-table.sort(L,function(a,c)if a.y==c.y then return a.k<c.k end;return a.y<c.y end)at,cF=L,bm
-return L
+table.sort(P,function(f,d)if f.y==d.y then return f.k<d.k end;return f.y<d.y end)bX,cy=P,aa
+return P
 end
-local function dE(r)return r.y==r.e and tostring(r.y)or r.y..'-'..r.e end
-function u.eventText(r)if r.k=='war'then
-if not r.b then return j(false,'Civil war, ')..aX(r.a)end
-return j(false,'War: ')..aX(r.a)..j(false,' against ')..aX(r.b)..', '..P(b_[r.why or 1])..j(false,'. Winner: ')..aX(r.w)elseif r.k=='flu'then return P(aC[r.nm])..j(false,', an epidemic in every country')
-elseif r.k=='slump'then return j(false,'World crisis, the factories stand idle')end
-return j(false,'Crop failure and hunger, ')..aX(r.a)end
-local function aF(r,n)return r.k=='war'and(r.a==n or r.b==n)or r.k=='hunger'and r.a==n or r.k=='flu'or r.k=='slump'end
-function u.recentWar(n,dL)local a9
-for H,aj in ipairs({u.world(),u.own})do for H,r in ipairs(aj)do if r.k=='war'and aF(r,n)and d.year-r.e<=dL then a9=r end end end
-return a9
+local function dx(h)return h.y==h.e and tostring(h.y)or h.y..'-'..h.e end
+function q.eventText(h)if h.k=='war'then
+if not h.b then return c(false,'Civil war, ')..aJ(h.a)end
+return c(false,'War: ')..aJ(h.a)..c(false,' against ')..aJ(h.b)..', '..S(bU[h.why or 1])..c(false,'. Winner: ')..aJ(h.w)elseif h.k=='flu'then return S(at[h.nm])..c(false,', an epidemic in every country')
+elseif h.k=='slump'then return c(false,'World crisis, the factories stand idle')end
+return c(false,'Crop failure and hunger, ')..aJ(h.a)end
+local function aw(h,k)return h.k=='war'and(h.a==k or h.b==k)or h.k=='hunger'and h.a==k or h.k=='flu'or h.k=='slump'end
+function q.recentWar(k,dK)local aC
+for R,al in ipairs({q.world(),q.own})do for R,h in ipairs(al)do if h.k=='war'and aw(h,k)and a.year-h.e<=dK then aC=h end end end
+return aC
 end
-local cr={war={false,'The front crossed the town twice. Hardly a roof is whole, and half of the people never came back.'},
+local cm={war={false,'The front crossed the town twice. Hardly a roof is whole, and half of the people never came back.'},
 quake={false,'The earthquake lasted forty seconds. The town hall stood, some walls, and those who were out in the fields.'},fire={false,'The fire went from warehouse to warehouse for three days. Two thirds of the houses burned.'},
-flood={false,'The dam broke at night. The water left in a week and took the lower streets and bridges with it.'},}local c3={war={false,'war'},quake={false,'earthquake'},fire={false,'the great fire'},flood={false,'a dam burst'}}
-function u.makeRuin(I)local o=B.Cities()[I]local co=u.recentWar(o.country,9)local h=co and'war'or({'quake','fire','flood'})[am(I,931,3)]u.ruin={cid=I,k=h,y=co and co.e or d.base-1,n=o.pop}local aF=#u.before+1;while aF>1 and u.before[aF-1][1]>u.ruin.y do aF=aF-1 end
-table.insert(u.before,aF,{u.ruin.y,B.title(o)..': '..P(cr[h])})o.basePop=o.basePop or o.pop
-o.live=x(60,z(o.pop*0.42));o.children,o.seniors=nil,nil
+flood={false,'The dam broke at night. The water left in a week and took the lower streets and bridges with it.'},}local cX={war={false,'war'},quake={false,'earthquake'},fire={false,'the great fire'},flood={false,'a dam burst'}}
+function q.makeRuin(j)local B=s.Cities()[j]local cl=q.recentWar(B.country,9)local g=cl and'war'or({'quake','fire','flood'})[ad(j,931,3)]q.ruin={cid=j,k=g,y=cl and cl.e or a.base-1,n=B.pop}local aw=#q.before+1;while aw>1 and q.before[aw-1][1]>q.ruin.y do aw=aw-1 end
+table.insert(q.before,aw,{q.ruin.y,s.title(B)..': '..S(cm[g])})B.basePop=B.basePop or B.pop
+B.live=t(60,ag(B.pop*0.42));B.children,B.seniors=nil,nil
 end
-function u.ruinText(I)local q=u.ruin
-if not q or q.cid~=I or u.ruinLevel(I)<=0 then return nil end
-return P(c3[q.k])..', '..q.y,P(cr[q.k])..j(false,' Before that ')..d.num(q.n)..j(false,' people lived here.')end
-function u.ruinLevel(I)for H,av in ipairs(bY.mods)do if av.cid==I and av.ruin and av.left>0 then return z(100*av.left/av.total)end end
+function q.ruinText(j)local E=q.ruin
+if not E or E.cid~=j or q.ruinLevel(j)<=0 then return nil end
+return S(cX[E.k])..', '..E.y,S(cm[E.k])..c(false,' Before that ')..a.num(E.n)..c(false,' people lived here.')end
+function q.ruinLevel(j)for R,V in ipairs(bS.mods)do if V.cid==j and V.ruin and V.left>0 then return ag(100*V.left/V.total)end end
 return 0
 end
-local function dA(o,J)local aG=u.ruinLevel(o.id or 0)if aG<=0 or o.ghost then return end
-for h,b in pairs(o.services)do
-local dr=h==1 and aG<85 or h==10 or h==4 and aG<70 or h==3 and aG<55 or h==16 or aG<25
-bE.setOpen(o,h,dr and x(1,b.open-z(b.open*aG/130))or 0)
+local function ds(B,y)local Y=q.ruinLevel(B.id or 0)if Y<=0 or B.ghost then return end
+for g,w in pairs(B.services)do
+local dg=g==1 and Y<85 or g==10 or g==4 and Y<70 or g==3 and Y<55 or g==16 or Y<25
+aH.setOpen(B,g,dg and t(1,w.open-ag(w.open*Y/130))or 0)
 end
 end
-local dc={{1,{false,'as a tanner'},1},{2,{false,'in a tailor\'s shop'},1},{3,{false,'as a fitter in a workshop'},1},{4,{false,'as a joiner'},1},{5,{false,'at a potter\'s'},1},{5,{false,'as a glazier'},1},{6,{false,'as a mechanic'},1,1905},{7,{false,'at a jeweller\'s'},1},{7,{false,'at a watchmaker\'s'},1},
+local c_={{1,{false,'as a tanner'},1},{2,{false,'in a tailor\'s shop'},1},{3,{false,'as a fitter in a workshop'},1},{4,{false,'as a joiner'},1},{5,{false,'at a potter\'s'},1},{5,{false,'as a glazier'},1},{6,{false,'as a mechanic'},1,1905},{7,{false,'at a jeweller\'s'},1},{7,{false,'at a watchmaker\'s'},1},
 {8,{false,'in the fields and the cattle yard'},1},{9,{false,'behind a counter'},1},{9,{false,'as a pedlar'},1},{10,{false,'as a yard keeper and lamplighter'},1},{11,{false,'as a bookkeeper'},2},{12,{false,'as a hospital orderly'},1},{12,{false,'as a paramedic'},3},{13,{false,'as a village teacher'},2},{14,{false,'as a notary\'s clerk'},2},
 {15,{false,'at a town paper'},2},{16,{false,'in the town council, papers and stamps'},2},{17,{false,'as a lineman'},1,1910,1},{18,{false,'as a plumber'},1,1900,1},{19,{false,'as a driver'},1,1925,1},{20,{false,'in a canteen kitchen'},1},{20,{false,'in a bakery, from three in the morning'},1},{21,{false,'on a building site'},1},{23,{false,'at a photographer\'s'},1,1895},
-{25,{false,'as a pianist at weddings'},1},{26,{false,'on a fishing boat'},1,1800,1},{22,{false,'at a computing centre'},3,1965},}local bU={village={fam=1,only=1,who={false,'farmers'},jobs={{8,{false,'in the fields and the cattle yard'}},{4,{false,'as a carpenter for the neighbours'}}}},
+{25,{false,'as a pianist at weddings'},1},{26,{false,'on a fishing boat'},1,1800,1},{22,{false,'at a computing centre'},3,1965},}local bQ={village={fam=1,only=1,who={false,'farmers'},jobs={{8,{false,'in the fields and the cattle yard'}},{4,{false,'as a carpenter for the neighbours'}}}},
 lame={fam=3,unfit=1,child={9,{false,'Fell off a horse. The leg healed in its own way.'}}},face={fam=3,last={2,{false,'A fire in the house. Carried out last, too late for the face.'}}},
 lungs={fam=2,unfit=1,jobs={{3,{false,'at the mill, by the furnaces'}},{6,{false,'with the machines in the workshop'}}},last={1,{false,'A cough from the mill smoke. The doctor wrote "change of air" and underlined it twice.'}}},
 deaf={unfit=1,jobs={{7,{false,'at a watchmaker\'s'}}},child={6,{false,'A fever took the hearing. The world grew quiet and the fingers grew clever.'}}},debt={fam=1,noDad=1,last={0,{false,'Father died. He left a name, a hat with a hole and a $180 debt.'}}},
@@ -855,178 +417,178 @@ outcast={fam=3,edu=3,who={false,'a factory owner'},jobs={{16,{false,'as honorary
 artist={fam=1,jobs={{5,{false,'Painted signs and stage sets'},0,1},{5,{false,'Painted cups at a penny a piece'},0,1}},last={1,{false,'A creditor took the best picture for a $12 debt.'}}},
 exile={fam=2,edu=3,jobs={{13,{false,'as a teacher of literature'}},{15,{false,'at a newspaper, a column on manners'}}},last={0,{false,'One article, one hearing, one suitcase. Deported.'}}},
 farmer={fam=1,who={false,'farmers'},jobs={{8,{false,'on the family land with grandfather'}}},last={1,{false,'Grandfather died. He left a field, a cow and a mortgage.'}}},
-}local cw={[1]=1,[2]=1,[3]=1,[4]=1,[5]=1,[6]=1,[8]=1,[10]=1,[17]=1,[18]=1,[19]=1,[20]=1,[21]=1,[26]=1}function u.noDad(a3)return bU[a3]and bU[a3].noDad~=nil end
-function u.compose(e,I,a3)local aS,ck,S=a3=='plain',a3=='soldier',bU[a3]or{}
-if S.fam then e.familyTier=S.fam end
-if S.only then e.edu=S.only elseif S.edu or e.familyTier==3 then e.edu=x(S.edu or 2,e.edu or 1)end
-u.before,e.vet,e.noDad={},nil,nil
-local L=u.before
-local cb=B.Cities()[e.home]local a_=cb.country
-local N=e.birthY
-local bq=N*13+(e.day or 1)*31+(e.m or 7)*7+e.stats[1]*3+e.stats[4]+(d.hr or 1)%997
-local h=0
-local function q(t)h=h+1;return am(bq+h*17,940+h%37,t)end
-local function M(c,dz,dm)L[#L+1]={c,j(dz,dm)}end
-local f=ca(e,'','а')local function b(av,g)return ca(e,av,g)end
-local cK=e.familyTier or 2
-local bQ=cK==1 and({{false,'a farm hand'},{false,'a docker and a laundress'},{false,'a miner'}})[q(3)]or cK==2 and({{false,'a fitter'},{false,'a schoolteacher'},{false,'a postman'},{false,'an engine driver'}})[q(4)]or({{false,'a doctor'},{false,'a shop owner'},{false,'an engineer'}})[q(3)]
-bQ=S.who or bQ
-M(N,'Родил'..b('ся','ась')..' в г. '..B.title(cb)..', в семье '..P(bQ)..'.','Born in '..B.title(cb)..', the child of '..tostring(bQ[2])..'.')local bc,bb,aR,bl=S.orphan~=nil,false,nil,nil
-local br=0
-local function bL(O)local p=P(O);if d.ru then p=p:gsub('{a}',f):gsub('{им}',b('им','ей'))end;return p end
-if S.child then L[#L+1]={N+S.child[1],bL(S.child[2])}end
-if bc then M(N+7,'Родителей не стало. С сестрой развели по разным приютам.','The parents were gone. The sister was sent to another orphanage.')end
-local aj={}for H,r in ipairs(u.world())do if aF(r,a_)and r.e>=N and r.y<d.year then aj[#aj+1]=r end end
-local function du(r)return r.k=='war'and r.b~=nil and r.w~=a_ end
-local cW=false
-local function cV(c)if cW then return end
-cW=true
-if(e.edu or 1)>=2 then M(F(c,N+16),'Окончил'..f..' школу.','Finished school.')else M(F(c,N+12),'Школу приш'..'лось бросить: надо было работать.','Had to leave school and work.')end
+}local co={[1]=1,[2]=1,[3]=1,[4]=1,[5]=1,[6]=1,[8]=1,[10]=1,[17]=1,[18]=1,[19]=1,[20]=1,[21]=1,[26]=1}function q.noDad(aQ)return bQ[aQ]and bQ[aQ].noDad~=nil end
+function q.compose(b,j,aQ)local aE,ch,U=aQ=='plain',aQ=='soldier',bQ[aQ]or{}
+if U.fam then b.familyTier=U.fam end
+if U.only then b.edu=U.only elseif U.edu or b.familyTier==3 then b.edu=t(U.edu or 2,b.edu or 1)end
+q.before,b.vet,b.noDad={},nil,nil
+local P=q.before
+local b7=s.Cities()[b.home]local aM=b7.country
+local N=b.birthY
+local du=N*13+(b.day or 1)*31+(b.m or 7)*7+b.stats[1]*3+b.stats[4]+(a.hr or 1)%997
+local g=0
+local function E(u)g=g+1;return ad(du+g*17,940+g%37,u)end
+local function M(d,dr,da)P[#P+1]={d,c(dr,da)}end
+local K=b4(b,'','а')local function w(V,O)return b4(b,V,O)end
+local cC=b.familyTier or 2
+local bL=cC==1 and({{false,'a farm hand'},{false,'a docker and a laundress'},{false,'a miner'}})[E(3)]or cC==2 and({{false,'a fitter'},{false,'a schoolteacher'},{false,'a postman'},{false,'an engine driver'}})[E(4)]or({{false,'a doctor'},{false,'a shop owner'},{false,'an engineer'}})[E(3)]
+bL=U.who or bL
+M(N,'Родил'..w('ся','ась')..' в г. '..s.title(b7)..', в семье '..S(bL)..'.','Born in '..s.title(b7)..', the child of '..tostring(bL[2])..'.')local a6,a3,aD,bb=U.orphan~=nil,false,nil,nil
+local bf=0
+local function bG(z)local p=S(z);if a.ru then p=p:gsub('{a}',K):gsub('{им}',w('им','ей'))end;return p end
+if U.child then P[#P+1]={N+U.child[1],bG(U.child[2])}end
+if a6 then M(N+7,'Родителей не стало. С сестрой развели по разным приютам.','The parents were gone. The sister was sent to another orphanage.')end
+local al={}for R,h in ipairs(q.world())do if aw(h,aM)and h.e>=N and h.y<a.year then al[#al+1]=h end end
+local function dm(h)return h.k=='war'and h.b~=nil and h.w~=aM end
+local cR=false
+local function cQ(d)if cR then return end
+cR=true
+if(b.edu or 1)>=2 then M(L(d,N+16),'Окончил'..K..' школу.','Finished school.')else M(L(d,N+12),'Школу приш'..'лось бросить: надо было работать.','Had to leave school and work.')end
 end
-local function dF(r,aE)bb=true
-local p,g=x(r.y,N+18),r.e
-aR,bl=p,g
-local aV=q(5)if e.sex==2 and aV<=2 then aV=3 end
-local au=({{false,'in the infantry'},{false,'as a scout'},{false,'as a medic'},{false,'with lorries and engines'},{false,'in the signals'}})[aV]
-if e.sex==2 and aV==3 then au={false,'as a nurse'}end
-if(e.edu or 1)>=3 and not S.edu and p<=N+22 and q(100)<=70 then
-e.edu=2
-M(p,'Учил'..b('ся','ась')..' в колледже, но война не дала закончить: фронт, '..P(au)..'.','Was at college, but the war cut it short: the front, '..tostring(au[2])..'.')
-else M(p,'Война: '..aX(r.a)..(r.b and' и '..aX(r.b)or'')..'. Уш'..b('ёл','ла')..' на фронт, '..P(au)..'.','War: '..aX(r.a)..(r.b and' and '..aX(r.b)or'')..'. Went to the front, '..tostring(au[2])..'.')end
-local bD=x(1,g-p+1)ag.gainCraft(e,24,F(46,16+bD*6+(aV==2 and 8 or 0)))
-if aV==3 then ag.gainCraft(e,12,14)elseif aV==4 then ag.gainCraft(e,6,12);ag.gainCraft(e,19,12)elseif aV==5 then ag.gainCraft(e,17,14)end
-e.stats[2]=F(10,e.stats[2]+1)local b6=ck and 60 or q(100)if b6<=28 then
-M(F(g,p+1),'Ранение. Четыре месяца в госпитале, потом снова строй.','Wounded. Four months in hospital, then back to the ranks.');if aS then e.health=84 end
-elseif b6<=38 and aS then
-M(F(g,p+1),'Контузия под обстрелом. С тех пор плохо спит'..b('ся','ся')..'.','Shell shock under fire. Sleep has been poor since.');e.traits.shell=true;e.stress=26
-elseif b6<=44 and aS then
-M(F(g,p+1),'Осколок в колене. Комиссовали, хромота осталась.','A splinter in the knee. Discharged with a limp.');e.traits.lame=true
+local function dC(h,av)a3=true
+local p,O=t(h.y,N+18),h.e
+aD,bb=p,O
+local aI=E(5)if b.sex==2 and aI<=2 then aI=3 end
+local aF=({{false,'in the infantry'},{false,'as a scout'},{false,'as a medic'},{false,'with lorries and engines'},{false,'in the signals'}})[aI]
+if b.sex==2 and aI==3 then aF={false,'as a nurse'}end
+if(b.edu or 1)>=3 and not U.edu and p<=N+22 and E(100)<=70 then
+b.edu=2
+M(p,'Учил'..w('ся','ась')..' в колледже, но война не дала закончить: фронт, '..S(aF)..'.','Was at college, but the war cut it short: the front, '..tostring(aF[2])..'.')
+else M(p,'Война: '..aJ(h.a)..(h.b and' и '..aJ(h.b)or'')..'. Уш'..w('ёл','ла')..' на фронт, '..S(aF)..'.','War: '..aJ(h.a)..(h.b and' and '..aJ(h.b)or'')..'. Went to the front, '..tostring(aF[2])..'.')end
+local bs=t(1,O-p+1)T.gainCraft(b,24,L(46,16+bs*6+(aI==2 and 8 or 0)))
+if aI==3 then T.gainCraft(b,12,14)elseif aI==4 then T.gainCraft(b,6,12);T.gainCraft(b,19,12)elseif aI==5 then T.gainCraft(b,17,14)end
+b.stats[2]=L(10,b.stats[2]+1)local b_=ch and 60 or E(100)if b_<=28 then
+M(L(O,p+1),'Ранение. Четыре месяца в госпитале, потом снова строй.','Wounded. Four months in hospital, then back to the ranks.');if aE then b.health=84 end
+elseif b_<=38 and aE then
+M(L(O,p+1),'Контузия под обстрелом. С тех пор плохо спит'..w('ся','ся')..'.','Shell shock under fire. Sleep has been poor since.');b.traits.shell=true;b.stress=26
+elseif b_<=44 and aE then
+M(L(O,p+1),'Осколок в колене. Комиссовали, хромота осталась.','A splinter in the knee. Discharged with a limp.');b.traits.lame=true
 end
-local c1=not du(r)local bo=q(100)<=24+(aV==2 and 14 or 0)e.vet={y=g,w=c1 and 1 or 0,m=bo and 1 or 0}if c1 then M(g,'Победа. Вернул'..b('ся','ась')..(bo and' с медалью: в городе здороваются первыми.'or' домой: ветеранов здесь уважают.'),'Victory. Came home'..(bo and' with a medal: people greet you first.'or': veterans are respected here.'))
-else M(g,'Война проиграна. Вернул'..b('ся','ась')..' тихо: о фронте здесь не спрашивают. Но стрелять и молчать науч'..b('ился','илась')..'.','The war was lost. Came back quietly: nobody asks about the front. But the skills stayed.')end
+local cV=not dm(h)local bd=E(100)<=24+(aI==2 and 14 or 0)b.vet={y=O,w=cV and 1 or 0,m=bd and 1 or 0}if cV then M(O,'Победа. Вернул'..w('ся','ась')..(bd and' с медалью: в городе здороваются первыми.'or' домой: ветеранов здесь уважают.'),'Victory. Came home'..(bd and' with a medal: people greet you first.'or': veterans are respected here.'))
+else M(O,'Война проиграна. Вернул'..w('ся','ась')..' тихо: о фронте здесь не спрашивают. Но стрелять и молчать науч'..w('ился','илась')..'.','The war was lost. Came back quietly: nobody asks about the front. But the skills stayed.')end
 end
-for H,r in ipairs(aj)do
-local aE=r.y-N
-local cB=r.e-N
-if r.k=='war'then
-local bN=e.familyTier==3
-if cB<16 then
-local k=q(100)if bN and(k>40 or not aS)then M(x(N+1,r.y),'Война. Рояль заколотили досками и год жили на даче.','War. The piano was boarded up and the family spent a year in the country.')
-elseif aS and k<=12 and not bc then
-bc=true;M(x(N,r.y),'В войну погибли родители. Дальше детский дом.','Both parents were killed in the war. Then came the orphanage.')elseif aS and k<=40 then M(x(N,r.y),'Отец ушёл на войну и не вернулся. Мать работала в две смены.','Father went to war and never returned. Mother worked two shifts.');e.noDad=true;e.familyTier=x(1,e.familyTier-1)
-elseif k<=70 then M(x(N+1,r.y),'Война. Эвакуация, чужой двор, хлеб по карточкам.','War. Evacuation, a strange yard, bread on coupons.');e.stats[2]=F(10,e.stats[2]+1)else M(x(N+1,r.y),'Война прошла стороной, но игрушки были из гильз.','The war passed at a distance, but the toys were shell cases.')end
-elseif not bb and cB>=18 and aE<=42 and e.age>r.e-N-1 then
-cV(r.y)local k=ck and(r.e>=d.year-3 and 1 or 75)or q(100)if S.unfit then M(x(r.y,N+18),'Война. Комиссия посмотрела, вздохнула и на фронт не взяла.','War. The medical board looked, sighed and did not send you to the front.')
-elseif k<=(e.sex==2 and 38 or 62)then dF(r,aE)elseif bN and k<=88 then M(x(r.y,N+16),'Войну прове'..b('л','ла')..' в отделе снабжения: бумаги, печати и чужие сапоги.','Spent the war in the supply office: papers, stamps and other people\'s boots.');ag.gainCraft(e,11,14)
-elseif bN then M(x(r.y,N+18),'На фронт не попал'..f..': семейный врач нашёл плоскостопие сразу трёх степеней.','Was spared the front: the family doctor found flat feet of three degrees at once.')elseif k<=88 and S.jobs then M(x(r.y,N+16),'Война. Работы прибавилось, людей убавилось.','War. More work and fewer people to do it.')
-elseif k<=88 then M(x(r.y,N+16),'Войну проработал'..f..' на заводе: двенадцать часов у станка.','Spent the war in a factory: twelve hours a day at the machine.');ag.gainCraft(e,3,16);e.stress=18
-else M(x(r.y,N+18),'От призыва скрыл'..b('ся','ась')..' у лесорубов. Об этом не рассказывает.','Hid from the draft with lumberjacks. Does not talk about it.');ag.gainCraft(e,4,14)end
-elseif not bb and aE>17 then M(r.y,'Война. Дежурства на крышах, письма и очереди.','War. Night watches on the roofs, letters and queues.')elseif not bb and bN then M(x(r.y,N+14),'Война. Уроки перенесли в подвал, диктанты писали под сирену.','War. Lessons moved to the cellar, dictation went on under the siren.')
-elseif not bb then M(x(r.y,N+14),'Военный завод, норма взрослого и паёк подростка.','A war plant: an adult quota and a teenager\'s ration.');ag.gainCraft(e,3,8)end
-elseif r.k=='flu'then
-local k=q(100)if aE<=15 and aS and k<=26 and not bc then bc=true;M(x(N+1,r.y),P(aC[r.nm])..' унесла родителей. Детский дом, койка у окна.',P(aC[r.nm])..' took both parents. An orphanage, a bed by the window.')
-elseif k<=50 and aS and k>42 then M(x(N+1,r.y),P(aC[r.nm])..': болел'..f..' тяжело, лёгкие остались слабыми.',P(aC[r.nm])..': a hard illness that left weak lungs.');e.traits.lungs=true
-elseif k<=75 and aE>17 then M(x(N+1,r.y),P(aC[r.nm])..'. Повязки, пустые улицы, работа через день.',P(aC[r.nm])..'. Masks, empty streets, work every other day.')
-elseif k<=75 then M(x(N+1,r.y),P(aC[r.nm])..'. Полгода без школы и гостей.',P(aC[r.nm])..'. Half a year without school or visitors.')elseif aE>=16 then M(r.y,P(aC[r.nm])..': помогал'..f..' в больнице, носил'..f..' вёдра и письма.',P(aC[r.nm])..': helped in the hospital, carrying buckets and letters.');ag.gainCraft(e,12,10)end
-elseif r.k=='slump'then
-if aE<=16 and aS and q(100)<=55 then M(x(N+1,r.y),'Кризис: отец потерял место, мебель продали.','The crisis: father lost his job and the furniture was sold.');e.familyTier=x(1,e.familyTier-1)elseif aE>16 and br>=1 then br=br+1;if br==2 then M(r.y,'Опять кризис. Сбережения сгорели за месяц, руки остались.','Another crisis. The savings were gone in a month, the hands remained.')end
-elseif aE>16 and e.familyTier==3 then br=1;M(r.y,'Кризис. Отец продал '..(r.y<1920 and'второй экипаж'or'вторую машину')..' и неделю ни с кем не разговаривал.','The crisis. Father sold the second '..(r.y<1920 and'carriage'or'car')..' and spoke to nobody for a week.')
-elseif aE>16 then br=1;M(r.y,'Кризис. Брал'..b('ся','ась')..' за любую работу: разгрузка, газеты, двор.','The crisis. Took any work: unloading, newspapers, yards.');ag.gainCraft(e,10,8)end
-elseif r.k=='hunger'and q(100)<=70 then
-if e.familyTier==3 then M(x(N+1,r.y),'Неурожай. К обеду подавали серый хлеб и делали вид, что так модно.','The crops failed. Grey bread was served at dinner, as if it were the fashion.')
-elseif e.familyTier==2 then M(x(N+1,r.y),'Голодный год. Хлеб резали ниткой, чтобы не было крошек.','A hungry year. Bread was cut with a thread to save the crumbs.')else M(x(N+1,r.y),'Голодный год. Варили лебеду и берегли соль.','A hungry year. Goosefoot soup, and salt was precious.')end
-if aE<=14 and e.familyTier<3 then e.stats[1]=x(2,e.stats[1]-1);e.stats[2]=F(10,e.stats[2]+1)end
+for R,h in ipairs(al)do
+local av=h.y-N
+local cu=h.e-N
+if h.k=='war'then
+local bI=b.familyTier==3
+if cu<16 then
+local x=E(100)if bI and(x>40 or not aE)then M(t(N+1,h.y),'Война. Рояль заколотили досками и год жили на даче.','War. The piano was boarded up and the family spent a year in the country.')
+elseif aE and x<=12 and not a6 then
+a6=true;M(t(N,h.y),'В войну погибли родители. Дальше детский дом.','Both parents were killed in the war. Then came the orphanage.')elseif aE and x<=40 then M(t(N,h.y),'Отец ушёл на войну и не вернулся. Мать работала в две смены.','Father went to war and never returned. Mother worked two shifts.');b.noDad=true;b.familyTier=t(1,b.familyTier-1)
+elseif x<=70 then M(t(N+1,h.y),'Война. Эвакуация, чужой двор, хлеб по карточкам.','War. Evacuation, a strange yard, bread on coupons.');b.stats[2]=L(10,b.stats[2]+1)else M(t(N+1,h.y),'Война прошла стороной, но игрушки были из гильз.','The war passed at a distance, but the toys were shell cases.')end
+elseif not a3 and cu>=18 and av<=42 and b.age>h.e-N-1 then
+cQ(h.y)local x=ch and(h.e>=a.year-3 and 1 or 75)or E(100)if U.unfit then M(t(h.y,N+18),'Война. Комиссия посмотрела, вздохнула и на фронт не взяла.','War. The medical board looked, sighed and did not send you to the front.')
+elseif x<=(b.sex==2 and 38 or 62)then dC(h,av)elseif bI and x<=88 then M(t(h.y,N+16),'Войну прове'..w('л','ла')..' в отделе снабжения: бумаги, печати и чужие сапоги.','Spent the war in the supply office: papers, stamps and other people\'s boots.');T.gainCraft(b,11,14)
+elseif bI then M(t(h.y,N+18),'На фронт не попал'..K..': семейный врач нашёл плоскостопие сразу трёх степеней.','Was spared the front: the family doctor found flat feet of three degrees at once.')elseif x<=88 and U.jobs then M(t(h.y,N+16),'Война. Работы прибавилось, людей убавилось.','War. More work and fewer people to do it.')
+elseif x<=88 then M(t(h.y,N+16),'Войну проработал'..K..' на заводе: двенадцать часов у станка.','Spent the war in a factory: twelve hours a day at the machine.');T.gainCraft(b,3,16);b.stress=18
+else M(t(h.y,N+18),'От призыва скрыл'..w('ся','ась')..' у лесорубов. Об этом не рассказывает.','Hid from the draft with lumberjacks. Does not talk about it.');T.gainCraft(b,4,14)end
+elseif not a3 and av>17 then M(h.y,'Война. Дежурства на крышах, письма и очереди.','War. Night watches on the roofs, letters and queues.')elseif not a3 and bI then M(t(h.y,N+14),'Война. Уроки перенесли в подвал, диктанты писали под сирену.','War. Lessons moved to the cellar, dictation went on under the siren.')
+elseif not a3 then M(t(h.y,N+14),'Военный завод, норма взрослого и паёк подростка.','A war plant: an adult quota and a teenager\'s ration.');T.gainCraft(b,3,8)end
+elseif h.k=='flu'then
+local x=E(100)if av<=15 and aE and x<=26 and not a6 then a6=true;M(t(N+1,h.y),S(at[h.nm])..' унесла родителей. Детский дом, койка у окна.',S(at[h.nm])..' took both parents. An orphanage, a bed by the window.')
+elseif x<=50 and aE and x>42 then M(t(N+1,h.y),S(at[h.nm])..': болел'..K..' тяжело, лёгкие остались слабыми.',S(at[h.nm])..': a hard illness that left weak lungs.');b.traits.lungs=true
+elseif x<=75 and av>17 then M(t(N+1,h.y),S(at[h.nm])..'. Повязки, пустые улицы, работа через день.',S(at[h.nm])..'. Masks, empty streets, work every other day.')
+elseif x<=75 then M(t(N+1,h.y),S(at[h.nm])..'. Полгода без школы и гостей.',S(at[h.nm])..'. Half a year without school or visitors.')elseif av>=16 then M(h.y,S(at[h.nm])..': помогал'..K..' в больнице, носил'..K..' вёдра и письма.',S(at[h.nm])..': helped in the hospital, carrying buckets and letters.');T.gainCraft(b,12,10)end
+elseif h.k=='slump'then
+if av<=16 and aE and E(100)<=55 then M(t(N+1,h.y),'Кризис: отец потерял место, мебель продали.','The crisis: father lost his job and the furniture was sold.');b.familyTier=t(1,b.familyTier-1)elseif av>16 and bf>=1 then bf=bf+1;if bf==2 then M(h.y,'Опять кризис. Сбережения сгорели за месяц, руки остались.','Another crisis. The savings were gone in a month, the hands remained.')end
+elseif av>16 and b.familyTier==3 then bf=1;M(h.y,'Кризис. Отец продал '..(h.y<1920 and'второй экипаж'or'вторую машину')..' и неделю ни с кем не разговаривал.','The crisis. Father sold the second '..(h.y<1920 and'carriage'or'car')..' and spoke to nobody for a week.')
+elseif av>16 then bf=1;M(h.y,'Кризис. Брал'..w('ся','ась')..' за любую работу: разгрузка, газеты, двор.','The crisis. Took any work: unloading, newspapers, yards.');T.gainCraft(b,10,8)end
+elseif h.k=='hunger'and E(100)<=70 then
+if b.familyTier==3 then M(t(N+1,h.y),'Неурожай. К обеду подавали серый хлеб и делали вид, что так модно.','The crops failed. Grey bread was served at dinner, as if it were the fashion.')
+elseif b.familyTier==2 then M(t(N+1,h.y),'Голодный год. Хлеб резали ниткой, чтобы не было крошек.','A hungry year. Bread was cut with a thread to save the crumbs.')else M(t(N+1,h.y),'Голодный год. Варили лебеду и берегли соль.','A hungry year. Goosefoot soup, and salt was precious.')end
+if av<=14 and b.familyTier<3 then b.stats[1]=t(2,b.stats[1]-1);b.stats[2]=L(10,b.stats[2]+1)end
 end
 end
-if N+16<d.year then cV(N+16)end
-if ck and not bb then
-aR,bl=d.year-2,d.year-1
-M(d.year-2,'Пограничная война. В газетах о ней три строки, вам хватило на всю жизнь.','A border war. Three lines in the papers, enough for a lifetime.');ag.gainCraft(e,24,24)
-elseif e.age>=20 and not bb and not S.unfit and not bc and e.sex~=2 and q(100)<=45 then M(N+19,'Отслужил срочную: караулы, картошка, стрельбы.','Served his term: guard duty, potatoes, target practice.');ag.gainCraft(e,24,10)end
-local bn=N+((e.edu or 1)>=4 and 22 or 19)
-if aR and aR<=bn and bl>=N+17 then bn=F(d.year-1,x(bn,bl+2))end
-if(e.edu or 1)>=4 then M(bn,'Диплом университета.','A university degree.')elseif e.edu==3 then M(bn,'Окончил'..f..' колледж.','Finished college.')end
-if bc then
-e.noKin,e.familyTier=true,1
-e.edu=F(e.edu or 1,2)e.stats[2]=F(10,e.stats[2]+1)if q(100)<=45 then M(N+15,'Уличная компания: научили открывать чужие замки и держать язык за зубами.','A street gang taught how to open locks and keep quiet.');ag.gainCraft(e,24,6);ag.gainCraft(e,3,6)end
-e.cash=12+q(14)if e.housing=='relatives'then e.housing,e.homeCid='none',0 end
-elseif aS and e.familyTier==1 and e.cash>24 then e.cash=14+q(10)end
-local c=e.edu>=3 and bn+1 or N+16
-local aw,bK={},d.year-(S.stop or 0)for H,k in ipairs(S.jobs or{})do aw[#aw+1]=k end
-if not S.jobs then for H,k in ipairs(dc)do if not(e.familyTier==3 and cw[k[1]])and(e.edu or 1)>=k[3]and(k[4]or 0)<=d.year-4 and not(k[5]==1 and e.sex==2 and N<1935)then aw[#aw+1]=k end end end
-if e.edu>=3 and not S.jobs then for cN=#aw,1,-1 do if aw[cN][3]<2 and q(3)~=1 then table.remove(aw,cN)end end end
-local aA=c
-while c<bK-1 and#aw>0 and#L<15 do
-if aR and c>=aR and c<=bl then c=bl+1;if c>=bK-1 then break end end
-local bp=S.jobs and 1 or q(#aw);for H=1,6 do if not S.jobs and(aw[bp][4]or 0)>c then bp=bp%#aw+1 end end
-local k=table.remove(aw,bp);if not S.jobs and(k[4]or 0)>c then break end
-local t=F(bK-c,(c==aA and 1 or 2)+q(e.edu>=3 and 11 or 8))if S.jobs and#aw==0 then t=bK-c end
-local cD=aR and c<aR and c+t>aR
-if cD then t=aR-c;if S.jobs and#aw==0 then aw[1]=k end end
-local aG=ay(ah(t*4+q(7)-x(0,d.year-c-t)*0.5),4,62)ag.gainCraft(e,k[1],aG)
-local bA=not S.jobs and not cD and c+t<d.year-1
-local bR=bA and({{false,'The place was closed.'},{false,'The owner went bankrupt.'},{'Надоело, уш'..b('ёл','ла')..'.','Grew tired of it and left.'},{false,'Was laid off.'},cw[k[1]]and{false,'The tools are still kept at home.'}or{false,'Remembers it seldom and without a grudge.'}})[q(5)]or nil
-local bD=t==1 and j(false,'a year')or d.years(t)if S.jobs and k[4]then L[#L+1]={c,bL(k[2])..', '..bD..'.'}else M(c,'Работал'..f..' '..bL(k[2])..', '..bD..'.'..(bR and' '..P(bR)or''),'Worked '..tostring(k[2][2])..', '..bD..'.'..(bR and' '..tostring(bR[2])or''))end
-e.lastCraft=not bA and k[1]or e.lastCraft
-c=c+t+(q(3)==1 and 1 or 0)end
-e.weeksExp=x(e.weeksExp or 0,F(10,x(0,e.age-18)))if S.last then L[#L+1]={x(N+17,d.year-S.last[1]),bL(S.last[2])}end
-if e.startCid~=e.home and a3~='refugee'and a3~='exile'then M(d.year,'Переезд в г. '..B.title(B.Cities()[I])..'.','Moved to '..B.title(B.Cities()[I])..'.')end
-local b0={};for ao,r in ipairs(L)do b0[r]=ao end
-table.sort(L,function(i,l)if i[1]==l[1]then return b0[i]<b0[l]end;return i[1]<l[1]end)for ao=2,#L do if L[ao][1]==N and L[ao][2]:find(j(false,'Born'),1,true)then table.insert(L,1,table.remove(L,ao))end end
-u.add(j(false,'Independent life begins: ')..B.title(B.Cities()[I])..'.',true)end
-function u.hero(e)local O=e and e.vet;return O and O.w==1 and(O.m==1 and 14 or 8)or 0 end
-function u.vetText(e)local O=e and e.vet
-if not O then return nil end
-return O.w==1 and(O.m==1 and j(false,'War hero, a medal')or j(false,'Veteran of the winning side'))or j(false,'Veteran of a lost war')end
-function u.add(cl,aL)u.life[#u.life+1]={X(),d.year,cl,aL and 1 or nil}
-if#u.life>60 then for ao=2,#u.life do if not u.life[ao][4]then table.remove(u.life,ao);return end end;table.remove(u.life,2)end
-d.dirty=true
+if N+16<a.year then cQ(N+16)end
+if ch and not a3 then
+aD,bb=a.year-2,a.year-1
+M(a.year-2,'Пограничная война. В газетах о ней три строки, вам хватило на всю жизнь.','A border war. Three lines in the papers, enough for a lifetime.');T.gainCraft(b,24,24)
+elseif b.age>=20 and not a3 and not U.unfit and not a6 and b.sex~=2 and E(100)<=45 then M(N+19,'Отслужил срочную: караулы, картошка, стрельбы.','Served his term: guard duty, potatoes, target practice.');T.gainCraft(b,24,10)end
+local bc=N+((b.edu or 1)>=4 and 22 or 19)
+if aD and aD<=bc and bb>=N+17 then bc=L(a.year-1,t(bc,bb+2))end
+if(b.edu or 1)>=4 then M(bc,'Диплом университета.','A university degree.')elseif b.edu==3 then M(bc,'Окончил'..K..' колледж.','Finished college.')end
+if a6 then
+b.noKin,b.familyTier=true,1
+b.edu=L(b.edu or 1,2)b.stats[2]=L(10,b.stats[2]+1)if E(100)<=45 then M(N+15,'Уличная компания: научили открывать чужие замки и держать язык за зубами.','A street gang taught how to open locks and keep quiet.');T.gainCraft(b,24,6);T.gainCraft(b,3,6)end
+b.cash=12+E(14)if b.housing=='relatives'then b.housing,b.homeCid='none',0 end
+elseif aE and b.familyTier==1 and b.cash>24 then b.cash=14+E(10)end
+local d=b.edu>=3 and bc+1 or N+16
+local aj,bE={},a.year-(U.stop or 0)for R,x in ipairs(U.jobs or{})do aj[#aj+1]=x end
+if not U.jobs then for R,x in ipairs(c_)do if not(b.familyTier==3 and co[x[1]])and(b.edu or 1)>=x[3]and(x[4]or 0)<=a.year-4 and not(x[5]==1 and b.sex==2 and N<1935)then aj[#aj+1]=x end end end
+if b.edu>=3 and not U.jobs then for cE=#aj,1,-1 do if aj[cE][3]<2 and E(3)~=1 then table.remove(aj,cE)end end end
+local ai=d
+while d<bE-1 and#aj>0 and#P<15 do
+if aD and d>=aD and d<=bb then d=bb+1;if d>=bE-1 then break end end
+local bH=U.jobs and 1 or E(#aj);for R=1,6 do if not U.jobs and(aj[bH][4]or 0)>d then bH=bH%#aj+1 end end
+local x=table.remove(aj,bH);if not U.jobs and(x[4]or 0)>d then break end
+local u=L(bE-d,(d==ai and 1 or 2)+E(b.edu>=3 and 11 or 8))if U.jobs and#aj==0 then u=bE-d end
+local cw=aD and d<aD and d+u>aD
+if cw then u=aD-d;if U.jobs and#aj==0 then aj[1]=x end end
+local Y=ah(am(u*4+E(7)-t(0,a.year-d-u)*0.5),4,62)T.gainCraft(b,x[1],Y)
+local ak=not U.jobs and not cw and d+u<a.year-1
+local br=ak and({{false,'The place was closed.'},{false,'The owner went bankrupt.'},{'Надоело, уш'..w('ёл','ла')..'.','Grew tired of it and left.'},{false,'Was laid off.'},co[x[1]]and{false,'The tools are still kept at home.'}or{false,'Remembers it seldom and without a grudge.'}})[E(5)]or nil
+local bs=u==1 and c(false,'a year')or a.years(u)if U.jobs and x[4]then P[#P+1]={d,bG(x[2])..', '..bs..'.'}else M(d,'Работал'..K..' '..bG(x[2])..', '..bs..'.'..(br and' '..S(br)or''),'Worked '..tostring(x[2][2])..', '..bs..'.'..(br and' '..tostring(br[2])or''))end
+b.lastCraft=not ak and x[1]or b.lastCraft
+d=d+u+(E(3)==1 and 1 or 0)end
+b.weeksExp=t(b.weeksExp or 0,L(10,t(0,b.age-18)))if U.last then P[#P+1]={t(N+17,a.year-U.last[1]),bG(U.last[2])}end
+if b.startCid~=b.home and aQ~='refugee'and aQ~='exile'then M(a.year,'Переезд в г. '..s.title(s.Cities()[j])..'.','Moved to '..s.title(s.Cities()[j])..'.')end
+local bV={};for W,h in ipairs(P)do bV[h]=W end
+table.sort(P,function(e,m)if e[1]==m[1]then return bV[e]<bV[m]end;return e[1]<m[1]end)for W=2,#P do if P[W][1]==N and P[W][2]:find(c(false,'Born'),1,true)then table.insert(P,1,table.remove(P,W))end end
+q.add(c(false,'Independent life begins: ')..s.title(s.Cities()[j])..'.',true)end
+function q.hero(b)local z=b and b.vet;return z and z.w==1 and(z.m==1 and 14 or 8)or 0 end
+function q.vetText(b)local z=b and b.vet
+if not z then return nil end
+return z.w==1 and(z.m==1 and c(false,'War hero, a medal')or c(false,'Veteran of the winning side'))or c(false,'Veteran of a lost war')end
+function q.add(cj,ae)q.life[#q.life+1]={D(),a.year,cj,ae and 1 or nil}
+if#q.life>60 then for W=2,#q.life do if not q.life[W][4]then table.remove(q.life,W);return end end;table.remove(q.life,2)end
+a.dirty=true
 end
-function u.standing(dN)local e=d.person
-local cs,s,S,bW=d.EduLaw,d.Politics,d.Biz,d.Jobs
-if cs and(cs.prisonDays or 0)>0 then return j(false,'Prisoner')end
-if s and s.mayorCid>0 then return j(false,'Mayor of ')..B.title(B.Cities()[s.mayorCid])end
-local aL,t,cG
-for H,g in ipairs(S and S.firms or{})do if g.illegal then cG=true else t=(t or 0)+1;if not aL or g.fmt*10+(g.level or 1)>aL.fmt*10+(aL.level or 1)then aL=g end end end
-if aL then
-local cq=aL.fmt==9 and j(false,'Department store owner')or aL.fmt>=5 and((aL.level or 1)>=3 and j(false,'Plant owner')or j(false,'Factory owner'))or aL.fmt>=3 and j(false,'Workshop owner')or j(false,'Business owner')
-return cq..(t>1 and j(false,', firms: ')..t or'')end
-if cG then return j(false,'Shadow dealer')end
-if bW and bW.current then return bW.current.posTitle or e.jobTitle or''end
-if e.traits and e.traits.record and u.freed then return j(false,'Former prisoner')end
-return u.vetText(e)or bY.originTitle()end
-local function dD()local e=d.person
-local b8,aG=0,0
-for H,g in ipairs(d.Biz and d.Biz.firms or{})do if not g.illegal then b8=b8+1;aG=x(aG,not d.Biz.retail(g)and(g.level or 1)or 0)end end
-local a6=d.Family
-local cO=0
-for n,O in pairs(e.crafts or{})do if O>=75 then cO=n end end
-return{m=d.Politics and d.Politics.mayorCid or 0,f=b8,l=aG,h=#bV.allProps(),e=e.edu or 1,j=(d.EduLaw and(d.EduLaw.prisonDays or 0)>0)and 1 or 0,s=a6 and a6.p and a6.p.st or 0,k=a6 and#a6.kids or 0,n=a6 and#a6.kin or 0,r=e.cash>=2000 and 1 or 0,w=cO,v=d.Jobs and d.Jobs.current and d.Jobs.current.tier>=3 and 1 or 0,u=d.Under and d.Under.rank or 0}
+function q.standing(dM)local b=a.person
+local cn,a_,U,bR=a.EduLaw,a.Politics,a.Biz,a.Jobs
+if cn and(cn.prisonDays or 0)>0 then return c(false,'Prisoner')end
+if a_ and a_.mayorCid>0 then return c(false,'Mayor of ')..s.title(s.Cities()[a_.mayorCid])end
+local ae,u,cz
+for R,O in ipairs(U and U.firms or{})do if O.illegal then cz=true else u=(u or 0)+1;if not ae or O.fmt*10+(O.level or 1)>ae.fmt*10+(ae.level or 1)then ae=O end end end
+if ae then
+local dG=ae.fmt==9 and c(false,'Department store owner')or ae.fmt>=5 and((ae.level or 1)>=3 and c(false,'Plant owner')or c(false,'Factory owner'))or ae.fmt>=3 and c(false,'Workshop owner')or c(false,'Business owner')
+return dG..(u>1 and c(false,', firms: ')..u or'')end
+if cz then return c(false,'Shadow dealer')end
+if bR and bR.current then return bR.current.posTitle or b.jobTitle or''end
+if b.traits and b.traits.record and q.freed then return c(false,'Former prisoner')end
+return q.vetText(b)or bS.originTitle()end
+local function dw()local b=a.person
+local b2,Y=0,0
+for R,O in ipairs(a.Biz and a.Biz.firms or{})do if not O.illegal then b2=b2+1;Y=t(Y,not a.Biz.retail(O)and(O.level or 1)or 0)end end
+local aY=a.Family
+local cF=0
+for k,z in pairs(b.crafts or{})do if z>=75 then cF=k end end
+return{m=a.Politics and a.Politics.mayorCid or 0,f=b2,l=Y,h=#cY.allProps(),e=b.edu or 1,j=(a.EduLaw and(a.EduLaw.prisonDays or 0)>0)and 1 or 0,s=aY and aY.p and aY.p.st or 0,k=aY and#aY.kids or 0,n=aY and#aY.kin or 0,r=b.cash>=2000 and 1 or 0,w=cF,v=a.Jobs and a.Jobs.current and a.Jobs.current.tier>=3 and 1 or 0,u=a.Under and a.Under.rank or 0}
 end
-local function dH(e)local p,U=dD(),u.seen
-local bu=d.Family
-if U.m then
-if p.m~=U.m then
-if p.m>0 then u.add(j(false,'Elected mayor of ')..B.title(B.Cities()[p.m])..'.',true);ad.push('fate_mayor',{c=p.m})else u.add(j(false,'No longer mayor of ')..B.title(B.Cities()[U.m])..'.',true)end
+local function dE(b)local p,F=dw(),q.seen
+local bk=a.Family
+if F.m then
+if p.m~=F.m then
+if p.m>0 then q.add(c(false,'Elected mayor of ')..s.title(s.Cities()[p.m])..'.',true);C.push('fate_mayor',{c=p.m})else q.add(c(false,'No longer mayor of ')..s.title(s.Cities()[F.m])..'.',true)end
 end
-if p.f>U.f and not U.f1 then p.f1=1;u.add(j(false,'A business of my own: became')..(d.ru and ca(e,'','а')or'')..j(false,' an entrepreneur.'),true);ad.push('fate_firm',{c=B.S(d.hero)})elseif p.f>U.f then u.add(j(false,'One more business, total: ')..p.f..'.')end
-if p.f==0 and U.f>0 then u.add(j(false,'The last business is closed.'),true)end
-if p.l>=3 and(U.l or 0)<3 and not U.l3 then p.l3=1;u.add(j(false,'The plant grew to three workshops.'),true);ad.push('fate_plant',{c=B.S(d.hero)})end
-if p.h>U.h then u.add(p.h==1 and j(false,'Bought a home.')or j(false,'More property: ')..p.h..'.',p.h==1)end
-if p.e>U.e then u.add(p.e==4 and j(false,'A university degree.')or p.e==3 and j(false,'Finished college.')or j(false,'A school certificate.'),true)end
-if p.j>U.j then u.add(j(false,'Sentenced to prison: ')..d.EduLaw.prisonDays..j(false,' days.'),true)elseif p.j<U.j then u.freed=X();u.add(j(false,'Free again.'),true);if not d.Prison or d.Prison.terms<=1 or d.Prison.terms%4==0 then ad.push('fate_free',{c=B.S(d.hero)})end end
-if p.s>U.s and bu.p then u.add(p.s==3 and j(false,'Wedding: ')..bu.p.n..'.'or p.s==2 and j(false,'Living together: ')..bu.p.n..'.'or j(false,'In love: ')..bu.p.n..'.',p.s==3)elseif p.s<U.s then u.add(j(false,'On your own again.'),true)end
-if p.k>U.k then u.add(j(false,'A child was born: ')..bu.kids[p.k].n..'.',true)end
-if p.n<U.n then u.add(j(false,'Someone close has died.'),true)end
-if p.r>U.r and not U.r1 then p.r1=1;u.add(j(false,'The first $2000 in hand.'),true);ad.push('fate_rich',{c=B.S(d.hero)})end
-if p.w>0 and U.w==0 then u.add(j(false,'Master of the trade: ')..ag.craftName(p.w)..'.',true)end
-if p.v>U.v and not U.v1 then p.v1=1;u.add(j(false,'A senior post: ')..(d.Jobs.current.posTitle or'')..'.',true)end
-if p.u>U.u then u.add(j(false,'Promoted in the shadows: ')..d.Under.rankTitle()..'.',true)end
+if p.f>F.f and not F.f1 then p.f1=1;q.add(c(false,'A business of my own: became')..(a.ru and b4(b,'','а')or'')..c(false,' an entrepreneur.'),true);C.push('fate_firm',{c=s.S(a.hero)})elseif p.f>F.f then q.add(c(false,'One more business, total: ')..p.f..'.')end
+if p.f==0 and F.f>0 then q.add(c(false,'The last business is closed.'),true)end
+if p.l>=3 and(F.l or 0)<3 and not F.l3 then p.l3=1;q.add(c(false,'The plant grew to three workshops.'),true);C.push('fate_plant',{c=s.S(a.hero)})end
+if p.h>F.h then q.add(p.h==1 and c(false,'Bought a home.')or c(false,'More property: ')..p.h..'.',p.h==1)end
+if p.e>F.e then q.add(p.e==4 and c(false,'A university degree.')or p.e==3 and c(false,'Finished college.')or c(false,'A school certificate.'),true)end
+if p.j>F.j then q.add(c(false,'Sentenced to prison: ')..a.EduLaw.prisonDays..c(false,' days.'),true)elseif p.j<F.j then q.freed=D();q.add(c(false,'Free again.'),true);if not a.Prison or a.Prison.terms<=1 or a.Prison.terms%4==0 then C.push('fate_free',{c=s.S(a.hero)})end end
+if p.s>F.s and bk.p then q.add(p.s==3 and c(false,'Wedding: ')..bk.p.n..'.'or p.s==2 and c(false,'Living together: ')..bk.p.n..'.'or c(false,'In love: ')..bk.p.n..'.',p.s==3)elseif p.s<F.s then q.add(c(false,'On your own again.'),true)end
+if p.k>F.k then q.add(c(false,'A child was born: ')..bk.kids[p.k].n..'.',true)end
+if p.n<F.n then q.add(c(false,'Someone close has died.'),true)end
+if p.r>F.r and not F.r1 then p.r1=1;q.add(c(false,'The first $2000 in hand.'),true);C.push('fate_rich',{c=s.S(a.hero)})end
+if p.w>0 and F.w==0 then q.add(c(false,'Master of the trade: ')..T.craftName(p.w)..'.',true)end
+if p.v>F.v and not F.v1 then p.v1=1;q.add(c(false,'A senior post: ')..(a.Jobs.current.posTitle or'')..'.',true)end
+if p.u>F.u then q.add(c(false,'Promoted in the shadows: ')..a.Under.rankTitle()..'.',true)end
 end
-for H,h in ipairs({'f1','l3','r1','v1'})do p[h]=p[h]or U[h]end
-u.seen=p
+for R,g in ipairs({'f1','l3','r1','v1'})do p[g]=p[g]or F[g]end
+q.seen=p
 end
-ad.add({fate_mayor={t={false,'The keys to the town'},x={false,'You were handed a key as long as your forearm. It opens nothing. But there is already a queue at the office and a folder marked "Urgent" lying on another one, also "Urgent". How do you begin?'},
+C.add({fate_mayor={t={false,'The keys to the town'},x={false,'You were handed a key as long as your forearm. It opens nothing. But there is already a queue at the office and a folder marked "Urgent" lying on another one, also "Urgent". How do you begin?'},
 o={{{false,'Walk round the town'},{mood=8,energy=-12,fame=8},{false,'By evening you knew every pothole by name.'}},{{false,'Call in all the chiefs'},{craft={16,5},stress=5},{false,'Everyone assured you all was well. In the same words.'}},{{false,'Open champagne'},{mood=16,stress=-10,cash=-5},{false,'The cork hit the portrait of the former mayor.'}}}},
 fate_firm={t={false,'A sign of your own'},x={false,'The painter has finished the sign. Your surname, no mistakes, and that is slightly scary: whatever happens behind this door is now yours.'},
 o={{{false,'Work the first day yourself'},{craft={9,5},energy=-14,mood=8},{false,'The first customer paid with such a note that you had to run to the neighbours for change.'}},{{false,'Invite the whole block'},{cash=-6,fame=8,mood=10},{false,'They ate everything and bought little. But now they know you.'}},{{false,'Keep the first coin'},{mood=12,stress=-6},{false,'It lies under glass. Sometimes you ask its advice.'}}}},
@@ -1037,58 +599,407 @@ o={{{false,'Go straight'},{mood=10,stress=-12},{false,'The first refusal came in
 fate_rich={t={false,'Two thousand'},x={false,'You counted it twice. Such sums used to exist only in other people\'s talk. The money lies on the table, silent, but meaningfully so.'},
 o={{{false,'Put it away and say nothing'},{stress=-6,mood=6},{false,'Keeping quiet proved harder than saving.'}},{{false,'A suit, dinner, a taxi · $45'},{cash=-45,mood=26,stress=-16},{false,'The waiter took you for someone important. You did not argue.'}},{{false,'Help the orphanage · $60'},{cash=-60,fame=18,mood=14},{false,'The children drew you. With a crown and, for some reason, a tail.'}}}},
 draft={t={false,'Call-up papers'},x={false,'War. On the table lies a stamped sheet: report tomorrow at eight with a spoon and a change of linen. Somebody is already singing outside.'},
-o={{{false,'Go to the front (two months)'},function(e)return u.serve(e,60)end},{{false,'Buy your way out · $80'},{cash=-80,stress=8,mood=-8},{false,'The doctor found you had a disease whose name he did not know himself.'}},
+o={{{false,'Go to the front (two months)'},function(b)return q.serve(b,60)end},{{false,'Buy your way out · $80'},{cash=-80,stress=8,mood=-8},{false,'The doctor found you had a disease whose name he did not know himself.'}},
 {{false,'A war plant instead'},{craft={3,6},energy=-20,stress=10,cash=8},{false,'Twelve hours a day you turn the same part. Better not to think where it flies.'}}}},
-})function u.serve(e,bj)if(d.Politics and d.Politics.mayorCid or 0)>0 then d.err=j(false,'A mayor is not called up.');return false end
-local aY,bf,cH=d.Jobs and d.Jobs.current,e.cash,e.rentDebt
-if aY then d.Jobs.quit();aY.shiftsDone,aY.owed,bf=0,0,e.cash end
-local az=d.noEvents;d.noEvents=true
-local aN=d.Week.newLedger(e)for H=1,bj do
-e.satiety=x(e.satiety,60);e.energy=x(e.energy,60);e.illness=0;e.health=x(e.health,45)aN.stopReason=nil;e.cash,e.rentDebt=x(e.cash,bf),cH
-if d.Week.passNight(aN,'dorm')=='dead'then break end
+})function q.serve(b,az)if(a.Politics and a.Politics.mayorCid or 0)>0 then a.err=c(false,'A mayor is not called up.');return false end
+local aK,cf,cA=a.Jobs and a.Jobs.current,b.cash,b.rentDebt
+if aK then a.Jobs.quit();aK.shiftsDone,aK.owed,cf=0,0,b.cash end
+local ar=a.noEvents;a.noEvents=true
+local ax=a.Week.newLedger(b)for R=1,az do
+b.satiety=t(b.satiety,60);b.energy=t(b.energy,60);b.illness=0;b.health=t(b.health,45)ax.stopReason=nil;b.cash,b.rentDebt=t(b.cash,cf),cA
+if a.Week.passNight(ax,'dorm')=='dead'then break end
 end
-d.noEvents=az
-if not e.alive then return''end
-ag.gainCraft(e,24,18);e.cash=x(e.cash,bf)+45;e.rentDebt=cH
-e.stress=ay((e.stress or 0)+28,0,100)local L,k='',W(100)local bo=W(100)<=25+ag.craftLevel(e,24)/4
-if k<=5 then e.alive=false;e.health=0;e.deathCause='violence';d.EduLaw.checkDeathBio();return j(false,'You did not come back.')
-elseif k<=30 then e.health=x(20,e.health-30);L=j(false,'Wounded: a month in hospital. ')end
-if aY and B.S(d.hero)==aY.cid then d.Jobs.current=aY;e.job,e.jobTitle=aY.roleId,aY.posTitle..' · '..(aY.employer or'');L=L..j(false,'Your post was kept for you. ')end
-e.vet={y=d.year,w=1,m=bo and 1 or 0,live=1}u.add(j(false,'The front. ')..L,true)return j(false,'Two months of mud, tobacco and a silence that rings in the ears. ')..L..(bo and j(false,'A medal on your chest. ')or'')..j(false,'How the war ends will be decided without you.')
+a.noEvents=ar
+if not b.alive then return''end
+T.gainCraft(b,24,18);b.cash=t(b.cash,cf)+45;b.rentDebt=cA
+b.stress=ah((b.stress or 0)+28,0,100)local P,x='',J(100)local bd=J(100)<=25+T.craftLevel(b,24)/4
+if x<=5 then b.alive=false;b.health=0;b.deathCause='violence';a.EduLaw.checkDeathBio();return c(false,'You did not come back.')
+elseif x<=30 then b.health=t(20,b.health-30);P=c(false,'Wounded: a month in hospital. ')end
+if aK and s.S(a.hero)==aK.cid then a.Jobs.current=aK;b.job,b.jobTitle=aK.roleId,aK.posTitle..' · '..(aK.employer or'');P=P..c(false,'Your post was kept for you. ')end
+b.vet={y=a.year,w=1,m=bd and 1 or 0,live=1}q.add(c(false,'The front. ')..P,true)return c(false,'Two months of mud, tobacco and a silence that rings in the ears. ')..P..(bd and c(false,'A medal on your chest. ')or'')..c(false,'How the war ends will be decided without you.')
 end
-function u.warStart(az)local n=az.co
-local t=#B.Countries()az.foe=t>1 and(n+W(t-1)-1)%t+1 or nil
-az.y0=d.year
+function q.warStart(ar)local k=ar.co
+local u=#s.Countries()ar.foe=u>1 and(k+J(u-1)-1)%u+1 or nil
+ar.y0=a.year
 end
-function u.warEnd(az)local bS=W(100)<=55
-local r={k='war',y=az.y0 or d.year,e=d.year,a=az.co,b=az.foe,w=(bS or not az.foe)and az.co or az.foe,why=1+(az.y0 or 0)%#b_}
-u.own[#u.own+1]=r
-local e=d.person
-if e and e.vet and e.vet.live then
-e.vet.live=nil;e.vet.w=bS and 1 or 0
-u.add(bS and j(false,'The war is won: the town greets you as a hero.')or j(false,'The war is lost. People avoid the subject.'),true)
-if bS and B.S(d.hero)then d.Politics.addFame(B.S(d.hero),e.vet.m==1 and 25 or 14)end
+function q.warEnd(ar)local bN=J(100)<=55
+local h={k='war',y=ar.y0 or a.year,e=a.year,a=ar.co,b=ar.foe,w=(bN or not ar.foe)and ar.co or ar.foe,why=1+(ar.y0 or 0)%#bU}
+q.own[#q.own+1]=h
+local b=a.person
+if b and b.vet and b.vet.live then
+b.vet.live=nil;b.vet.w=bN and 1 or 0
+q.add(bN and c(false,'The war is won: the town greets you as a hero.')or c(false,'The war is lost. People avoid the subject.'),true)
+if bN and s.S(a.hero)then a.Politics.addFame(s.S(a.hero),b.vet.m==1 and 25 or 14)end
 end
-d.log(j(false,'Peace'),u.eventText(r)..'.')end
-local function dl()local e=d.person
-d.header(j(false,'Fate'),u.standing())d.tabs({j(false,'My life'),j(false,'Before'),j(false,'The world')})
-local ak={}if d.filter==1 then for ao=#u.life,1,-1 do local r=u.life[ao];ak[#ak+1]={r[2],r[3],r[4]}end
-elseif d.filter==2 then for H,r in ipairs(u.before)do ak[#ak+1]={r[1],r[2]}end
+a.log(c(false,'Peace'),q.eventText(h)..'.')end
+local function c8()local b=a.person
+a.header(c(false,'Fate'),q.standing())a.tabs({c(false,'My life'),c(false,'Before'),c(false,'The world')})
+local an={}if a.filter==1 then for W=#q.life,1,-1 do local h=q.life[W];an[#an+1]={h[2],h[3],h[4]}end
+elseif a.filter==2 then for R,h in ipairs(q.before)do an[#an+1]={h[1],h[2]}end
 else
-for H,aW in ipairs({u.world(),u.own})do for H,r in ipairs(aW)do ak[#ak+1]={dE(r),u.eventText(r)..'.',aF(r,B.C(d.hero))and r.k~='slump'and r.k~='flu'and 1 or nil}end end
-table.sort(ak,function(i,l)return tostring(i[1])>tostring(l[1])end)end
-if#ak==0 then d.wrap(d.filter==2 and j(false,'No old papers have survived about this hero.')or j(false,'Empty so far.'),216,444,26)end
-local cf=X()==0 and bY.pending
-local i,l=d.pager(cf and 640 or 716,#ak,cf and 6 or 7)if cf then d.btn(8,700,464,64,j(false,'Go on: the first day'),d.go('story'))end
-for h=i,l do
-local c,r=208+(h-i)*71,ak[h]local _=#tostring(r[1])>4
-d.bold(16,c+2,tostring(r[1]),_ and 96 or 56,_ and 17 or 20)d.ink(_ and 116 or 78,c+2,r[3]and 6 or 2,60)local a=_ and 130 or 94
-d.wrapAt(r[2],a,c,470-a,21,3)end
-d.bottom(d.go('hero'))end
-local function cS()u.own,u.before,u.life,u.seen,u.ruin,u.freed={},{},{},{},nil,nil end
-R.reg('past',{reset=cS,city_mod=dA,day_step=function(e)if e.alive then dH(e)end end,extra=function()return{w=u.own,b=u.before,l=u.life,s=u.seen,r=u.ruin,f=u.freed,v=d.person and d.person.vet}end,setExtra=function(a)cS()
-u.own,u.before,u.life,u.seen,u.ruin,u.freed=a.w or{},a.b or{},a.l or{},a.s or{},a.r,a.f
-if d.person then d.person.vet=a.v end
-if u.ruin and#B.Cities()>0 then bE.refresh()end
-end,screens={life=dl},})
+for R,dh in ipairs({q.world(),q.own})do for R,h in ipairs(dh)do an[#an+1]={dx(h),q.eventText(h)..'.',aw(h,s.C(a.hero))and h.k~='slump'and h.k~='flu'and 1 or nil}end end
+table.sort(an,function(e,m)return tostring(e[1])>tostring(m[1])end)end
+if#an==0 then a.wrap(a.filter==2 and c(false,'No old papers have survived about this hero.')or c(false,'Empty so far.'),216,444,26)end
+local cd=D()==0 and bS.pending
+local e,m=a.pager(cd and 640 or 716,#an,cd and 6 or 7)if cd then a.btn(8,700,464,64,c(false,'Go on: the first day'),a.go('story'))end
+for g=e,m do
+local d,h=208+(g-e)*71,an[g]local bM=#tostring(h[1])>4
+a.bold(16,d+2,tostring(h[1]),bM and 96 or 56,bM and 17 or 20)a.ink(bM and 116 or 78,d+2,h[3]and 6 or 2,60)local f=bM and 130 or 94
+a.wrapAt(h[2],f,d,470-f,21,3)end
+a.bottom(a.go('hero'))end
+local function aT()q.own,q.before,q.life,q.seen,q.ruin,q.freed={},{},{},{},nil,nil end
+H.reg('past',{reset=aT,city_mod=ds,day_step=function(b)if b.alive then dE(b)end end,extra=function()return{w=q.own,b=q.before,l=q.life,s=q.seen,r=q.ruin,f=q.freed,v=a.person and a.person.vet}end,setExtra=function(f)aT()
+q.own,q.before,q.life,q.seen,q.ruin,q.freed=f.w or{},f.b or{},f.l or{},f.s or{},f.r,f.f
+if a.person then a.person.vet=f.v end
+if q.ruin and#s.Cities()>0 then aH.refresh()end
+end,screens={life=c8},})
+end
+do
+local a=H.V
+local ag,L,t,am,ah=H.math.fl,H.math.min,H.math.max,H.math.round,H.math.clamp
+local c=a.L
+local s,aZ,T,C,ap=a.World,a.Know,a.Hero,a.Scene,a.EduLaw
+local J=C.dice
+local function S(z)return c(z[1],z[2])end
+local i={act='quiet',resp=15,guard=50,dig=0,total=0,served=0,terms=0,asked=-99,next=0}a.Prison=i
+local function D()return a.elapsed or 0 end
+function a.jailed()return(ap.prisonDays or 0)>0 end
+local cW={{'quiet',{false,'Keep quiet'},{false,'stress -4 a day, the guards are pleased'}},
+{'work',{false,'Work in the shop'},{false,'$1 a day, guards +, metalwork'}},{'books',{false,'The library'},{false,'law and science grow, stress -3 a day'}},
+{'gym',{false,'The yard and weights'},{false,'strength and fighting, health'}},{'gang',{false,'Stay with the gang'},{false,'respect +, guards -, useful contacts'}},
+{'dig',{false,'Prepare an escape'},{false,'the tunnel grows, but if caught: +20 days'}},}C.ext.resp=function(R,z)i.resp=ah(i.resp+z,0,100);return c(false,'Respect ')..(z>0 and'+'or'')..z..'.'end
+C.ext.guard=function(R,z)i.guard=ah(i.guard+z,0,100);return c(false,'Guards ')..(z>0 and'+'or'')..z..'.'end
+C.ext.days=function(R,z)if not a.jailed()then return end;ap.prisonDays=t(1,ap.prisonDays+z);return(z>0 and c(false,'Term +')or c(false,'Term '))..z..c(false,' days.')end
+local function b0(b,e,de,c1)local A=J(100)<=30+b.stats[1]*4+T.craftLevel(b,24)/2
+return C.fx(b,A and de or c1,e)..(A and c(false,' You held your ground.')or c(false,' It went badly.'))end
+C.add({jail_first={jail=true,t={false,'The cell'},x={false,'The door shut as if for good. Six bunks, five pairs of eyes. The eldest, with an anchor tattoo, nods at the place by the door: "The new one sleeps in the draught. Or have you something to say?"'},
+o={{{false,'Take the place by the door'},{guard=4,health=-3,resp=2},{false,'For a week you studied the draught. It came at three sharp.'}},{{false,'Tell a story'},{resp=10,mood=6},{false,'They listened till dawn. You got the place by the window, for the sequel.'}},{{false,'"Yes: move over"'},function(b,e)return b0(b,e,{resp=18,health=-4,guard=-6},{resp=4,health=-14,guard=-6})end}}},
+jail_bread={jail=true,t={false,'The ration'},x={false,'A big man from the next cell took your bread and waits to see what happens. The whole table waits too. Spoons have stopped.'},
+o={{{false,'Take it back'},function(b,e)return b0(b,e,{resp=16,health=-5,guard=-8},{resp=-4,health=-16,guard=-8})end},{{false,'Give him the other half too'},{satiety=-14,resp=6},{false,'He was taken aback. The next day he brought sugar.'}},{{false,'Call the guards'},{guard=10,resp=-16},{false,'The bread was returned. The talk at the table stopped for a long time.'}}}},
+jail_letter={jail=true,t={false,'A letter'},x={false,'The envelope was opened and glued crookedly. The hand is familiar, two lines are blacked out, but the rest is all yours: it rains at home, the neighbour has a goose, they are waiting.'},
+o={{{false,'Reread it and answer'},{stress=-14,mood=12},{false,'The answer took three evenings. The part about the goose came out best.'}},{{false,'Read it aloud to the cell'},{resp=8,stress=-8},{false,'Everyone worried about the goose. His name was put to a vote.'}}}},
+jail_shiv={jail=true,t={false,'The search'},x={false,'At night they turned the whole cell over. Under your mattress is a shiv. You see it for the first time, and the man with the anchor is for some reason studying the ceiling.'},
+o={{{false,'Take the blame'},{days=7,resp=22,guard=-14},{false,'The punishment cell, cold, hot water twice a day. But your back is now covered.'}},{{false,'"It is not mine"'},{guard=-4,resp=2,stress=8},{false,'They did not believe you, but could not prove it.'}},{{false,'Point at your neighbour'},{guard=14,resp=-26,health=-8},{false,'You were moved to another cell. The rumour got there first.'}}}},
+jail_chess={jail=true,t={false,'A game with the governor'},x={false,'The prison governor wants a chess partner. Everyone refused: winning is dangerous, losing is a shame. The board is set.'},
+o={{{false,'Play fair'},function(b,e)local A=J(12)<=b.stats[4];return C.fx(b,A and{guard=16,resp=8}or{guard=8,mood=4},e)..(A and c(false,' Mate in thirty. He was silent for a minute, then asked for a rematch.')or c(false,' You lost beautifully. He appreciated it.'))end},{{false,'Let him win'},{guard=10,mood=-4},{false,'He noticed. But he was pleased.'}},{{false,'Refuse'},{resp=5},{false,'The cell approved. The board stood empty until evening.'}}}},
+jail_card={jail=true,t={false,'Cards made of bread'},x={false,'The pack is moulded from bread and coloured with beet. At stake are sugar, socks and a place in the shower queue.'},
+o={{{false,'Sit down to play'},function(b,e)local A=J(2)==1;return C.fx(b,A and{resp=8,satiety=12}or{satiety=-8,stress=4},e)..(A and c(false,' You won the queen of spades and ate her.')or c(false,' The socks are gone. They were good socks.'))end},{{false,'Be the judge'},{resp=6,stress=-4},{false,'The judge sleeps best of all.'}}}},
+jail_riot={jail=true,t={false,'The riot'},x={false,'Bowls are flying out of the canteen. Someone set fire to a mattress, someone opened a door. The guards fell back to the gate and are forming up.'},
+o={{{false,'Pull a wounded guard out'},{guard=30,days=-10,resp=-8,health=-4},{false,'He shook your hand through the bars. The papers went upstairs.'}},{{false,'Lock yourself in and wait'},{stress=8},{false,'By morning it smelled of smoke and porridge.'}},{{false,'Be in front'},{resp=28,guard=-30,days=14,health=-10},{false,'You held out one night. It will be told about for longer.'}}}},
+jail_teach={jail=true,t={false,'Letters'},x={false,'The old man on the next bunk confessed in a whisper: he cannot read. For forty years others read to him, and he suspects they lied.'},
+o={{{false,'Teach him in the evenings'},{craft={13,6},resp=10,mood=10},{false,'The first thing he read was his own sentence. "Nicely put," he said.'}},{{false,'Read to him yourself'},{resp=5,stress=-6},{false,'You read honestly. Even the dull parts.'}}}},
+jail_deal={jail=true,t={false,'An offer'},x={false,'A man in a good coat came to visit, though you do not know him. "When you get out, you will carry a suitcase. Once. Until then nobody here will touch you."'},
+o={{{false,'Agree'},{cash=18,resp=20,guard=-8,stress=6},{false,'You were handed cigarettes and somebody else\'s surname.'}},{{false,'Refuse'},{stress=4,mood=4},{false,'He was not offended. He made a note.'}}}},
+})C.add({jail_back={jail=true,t={false,'Here again'},x={false,'The eldest with the anchor was not even surprised. "We kept your bunk. The pillow we lost at cards." Your notches are still on the wall.'},
+o={{{false,'Embrace the old hands'},{resp=12,mood=4},{false,'They poured you tea as black as a sentence.'}},{{false,'Win the pillow back'},function(b,e)local A=a.Odds.hit((a.Odds.calc(35,{{k=4,w=4},{k=6,w=2}})));return C.fx(b,A and{resp=14,stress=-6}or{resp=2,satiety=-6},e)..(A and c(false,' The pillow came back, and a blanket with it.')or c(false,' Now the blanket is not yours either.'))end},{{false,'Lie facing the wall'},{stress=-4,guard=4},{false,'The notches had to go on.'}}}},
+jail_rat={jail=true,t={false,'Matilda the rat'},x={false,'A rat comes every evening, sits by the door and listens. The cell argues whether she informs or is just bored.'},
+o={{{false,'Share a crust'},{satiety=-5,mood=12},{false,'On the third evening she brought a button. The governor\'s.'}},{{false,'Teach her to carry notes'},function(b,e)local A=a.Odds.hit((a.Odds.calc(25,{{k=4,w=5}})));return C.fx(b,A and{resp=16,mood=6}or{mood=2},e)..(A and c(false,' The post is running. She charges cheese.')or c(false,' She ate the note. Apparently after reading it.'))end}}},
+jail_tooth={jail=true,t={false,'A tooth'},x={false,'Your neighbour\'s cheek is swollen. The doctor comes on Thursday; today is Friday. There are a thread, a door and six advisers.'},
+o={{{false,'Do it yourself'},{craft={12,4},resp=12,stress=4},{false,'The tooth flew into the corridor. The guards raised the alarm.'}},{{false,'Demand a doctor'},{guard=-6,resp=8},{false,'The whole cell banged. The doctor came in slippers.'}}}},
+jail_choir={jail=true,t={false,'The choir'},x={false,'The priest is gathering a choir. There are no tenors, only two burglars and one very loud swindler.'},
+o={{{false,'Sing'},{craft={25,4},guard=8,mood=8},{false,'A pane cracked on the high note. The bars, sadly, did not.'}},{{false,'Turn the pages'},{guard=5,stress=-4},{false,'You turned two at once. Nobody noticed.'}}}},
+jail_wall={jail=true,t={false,'Knocking in the wall'},x={false,'Someone taps letters behind the wall. The same word for three nights.'},o={{{false,'Work the word out'},function(b,e)local A=a.Odds.hit((a.Odds.calc(20,{{k=4,w=6},{k=6,w=3}})));if A then i.dig=L(100,i.dig+12)end;return A and c(false,'"Third brick from the left." The brick is indeed loose.')or c(false,'It says "porridge". Perhaps he is simply hungry.')end},{{false,'Knock back'},{mood=10,stress=-4},{false,'You traded a joke. Both laughed, through a metre of brick.'}},{{false,'Tell the guards'},{guard=14,resp=-18},{false,'The knocking stopped. The silence was worse.'}}}},
+jail_cook={jail=true,t={false,'The cook is ill'},x={false,'The cook fell ill after tasting his own. In the kitchen: three hundred bowls, a sack of groats and half an onion.'},
+o={{{false,'Take the cauldron'},{craft={20,6},resp=12,satiety=18,guard=6},{false,'Even the watchtower asked for seconds.'}},{{false,'Carry off the onion'},{resp=6,satiety=6},{false,'It was divided with a thread, into eight.'}}}},
+jail_tailor={jail=true,t={false,'The governor\'s uniform'},x={false,'The governor has grown stout and the parade is tomorrow. He stands in the corridor holding his trousers.'},
+o={{{false,'Let out the seams'},{craft={2,5},guard=16},{false,'At the parade he breathed. For the first time in a year.'}},{{false,'Sew a complaint into the lining'},{resp=18,guard=-6,mood=10},{false,'The inspector found it while hanging the coat up. They began to salt the porridge.'}}}},
+jail_snow={jail=true,t={false,'The yard'},x={false,'Shovels were handed out at exercise. The yard is small, the sky is large, and the guard is colder than you.'},
+o={{{false,'Work with a will'},{health=4,guard=6,stress=-8},{false,'Your hands remembered they were hands.'}},{{false,'Build the governor'},{resp=12,guard=-4,mood=8},{false,'A good likeness, the belly above all. He came to see it himself.'}}}},
+jail_judge={jail=true,t={false,'The judge next door'},x={false,'The new neighbour used to be a judge. He says he jailed people for less, and asks for the upper bunk.'},
+o={{{false,'Give it up for law lessons'},{craft={14,8},resp=-2},{false,'He went through your case for two evenings and found three mistakes. Two of them yours.'}},{{false,'Put him on trial'},{resp=14,mood=8},{false,'He was sentenced to mop the floor. He did not appeal.'}}}},
+jail_boots={jail=true,t={false,'Boots'},x={false,'A man is leaving and his boots stay. Good ones, with hardly any history. Everyone is looking at them.'},
+o={{{false,'Wrestle for them'},function(b,e)return b0(b,e,{resp=14,health=-3,mood=8},{health=-9,resp=4})end},{{false,'Propose drawing lots'},{resp=8},{false,'The man with the wooden leg won. He took one.'}}}},
+jail_doctor={jail=true,t={false,'The sick ward'},x={false,'The doctor is tired and kind. "Any complaints?" There are clean sheets there and a window on the river.'},
+o={{{false,'Cough convincingly'},function(b,e)local A=a.Odds.hit((a.Odds.calc(30,{{k=5,w=5}})));return C.fx(b,A and{health=10,stress=-12}or{guard=-5,stress=3},e)..(A and c(false,' A week by the river. The steamers hooted for you personally.')or c(false,' "A stage cough, fifth row," the doctor wrote.'))end},{{false,'Help him with the sick'},{craft={12,6},guard=10},{false,'He taught you to bandage and to keep quiet.'}}}},
+jail_paint={jail=true,t={false,'The portrait'},x={false,'A guard asks you to draw his bride from a description. The description is: "beautiful".'},o={{{false,'Draw her'},{guard=12,mood=6},{false,'The bride said it was like her. The wedding was not called off.'}},{{false,'Take payment in bread first'},{satiety=16,resp=6},{false,'Four of you drew it. The nose was a joint effort.'}}}},
+jail_bird={jail=true,t={false,'A bird in the corridor'},x={false,'A jackdaw flew into the block and cannot find the way out. The whole prison is silently on her side.'},
+o={{{false,'Let her out by the laundry window'},{mood=14,resp=6},{false,'She flew. Nobody swore that evening.'}},{{false,'Remember where the window is'},function(b,e)i.dig=L(100,i.dig+10);return C.fx(b,{mood=4},e)..c(false,' The bird showed the way. All that remains is to be thinner.')end}}},
+})local bT={'jail_bread','jail_letter','jail_shiv','jail_chess','jail_card','jail_riot','jail_teach','jail_deal','jail_rat','jail_tooth','jail_choir','jail_wall','jail_cook','jail_tailor','jail_snow','jail_judge','jail_boots','jail_doctor','jail_paint','jail_bird'}
+function i.has(j)local B=s.Cities()[j]return B and not B.ghost and(s.Countries()[B.country].cap==j or B.class>=3 and a.roll(j,611,3)==1)or false
+end
+function i.town(j)if not j or i.has(j)then return j end
+local f,d=s.xy(s.cityHex(j));local aC,bW
+for g,B in ipairs(s.Cities())do if B.country==s.Cities()[j].country and i.has(g)then local e,m=s.xy(s.cityHex(g));local y=(e-f)^2+(m-d)^2;if not bW or y<bW then aC,bW=g,y end end end
+return aC or j
+end
+function i.enter(az)local j=s.S(a.hero)local bi=az>7 and i.town(j)or j
+i.from=nil
+if bi and bi~=j then
+i.from=j
+if a.Runs then a.Runs.cur=nil end;if a.Trip then a.Trip.cur=nil end
+a.hero=s.cityHex(bi);a.sel,a.center=a.hero,a.hero
+a.Items.onHexEnter(a.hero);a.Transit.syncHere();s.updateRoutes()aZ.onArrive(bi);if a.Store.swapActiveTown then a.Store.swapActiveTown(bi)end
+a.log(c(false,'Court'),c(false,'Your town has no prison. A barred railway car took you to ')..s.title(s.Cities()[bi])..'.')end
+i.act,i.resp,i.guard,i.dig,i.total,i.served='quiet',15+L(25,(a.Under and a.Under.rank or 0)*10),50,0,az,0
+i.terms,i.asked,i.next=i.terms+1,-99,D()+8+J(4)C.q={}if a.Events then a.Events.pending=nil end
+if a.Social then a.Social.pendingReq=nil end
+local a_=a.Politics
+if a_ then
+for j,O in pairs(a_.fame)do a_.fame[j]=O<0 and O or ag(O*0.45)end
+if a.Mayor then a.Mayor.fall(c(false,'The sentence is in force: you are no longer mayor.'))end
+end
+for R,k in ipairs(aZ.contacts)do k.trust=t(5,ag((k.trust or 14)*0.75))end
+if i.terms<=2 then C.push(i.terms==2 and'jail_back'or'jail_first',{})else i.next=D()+3 end
+end
+function i.parole()local b=a.person
+if i.served*2<i.total then return false,c(false,'You may ask after half of the term.')end
+if D()-i.asked<14 then return false,c(false,'The board meets every two weeks.')end
+return H.tx(function()i.asked=D()local c2=ah(i.guard-10+b.stats[5]*2+ag(T.craftLevel(b,14)/3)-i.terms*8,3,92)if J(100)<=c2 then
+ap.prisonDays=1
+a.err=c(false,'The board agreed: you are free tomorrow.')else a.err=c(false,'The board refused. Work and good terms with the guards help.')end
+return true
+end)end
+function i.escape()return H.tx(function()i.e=a.Escape.new();a.screen='escape';return true end)end
+function i.escaped(A)local b=a.person
+return H.tx(function()i.e=nil
+if A then
+local ak=ap.prisonDays
+ap.prisonDays=0
+local j=s.S(a.hero)or 1
+ap.openCase(j,c(false,'Escape'),200,L(120,ak+40),10)if a.Past then a.Past.add(c(false,'Escaped from prison. This country is now looking for you.'),true)end
+a.err=c(false,'You are out. Better cross the border within ten days.')
+a.screen=s.S(a.hero)and'place'or'map'else
+i.dig=20;i.guard=t(0,i.guard-30)ap.prisonDays=L(160,ap.prisonDays+25);i.total=i.total+25;b.health=t(8,b.health-10)a.err=c(false,'Caught in the yard. Term +25 days.');a.screen='prison'
+end
+return true
+end)end
+local function bn(b)if not a.jailed()then
+if i.from and i.total>0 then local u=8;b.cash=b.cash+u;a.err=c(false,'You are free. This is ')..s.title(s.city(a.hero))..c(false,'; you were given $8 for the way home.');a.log(c(false,'Prison'),a.err);i.from=nil end
+return
+end
+i.served=i.served+1
+local e=i.act
+local function bh(u)b.stress=ah((b.stress or 0)+u,0,100)end
+if e=='quiet'then bh(-4);if i.served%3==0 then i.guard=L(100,i.guard+1)end
+elseif e=='work'then b.cash=b.cash+1;bh(-1);i.guard=L(100,i.guard+1);if i.served%4==0 then T.gainCraft(b,3,1)end
+elseif e=='books'then bh(-3);if i.served%3==0 then T.gainCraft(b,i.served%2==0 and 14 or 13,1)end
+elseif e=='gym'then bh(-2);T.heal(b,1);if i.served%4==0 then T.gainCraft(b,24,1)end;a.Odds.grow(1,3)elseif e=='gang'then
+i.resp=L(100,i.resp+1);if i.served%2==0 then i.guard=t(0,i.guard-1)end
+if i.served%5==0 then T.gainCraft(b,24,1)end
+elseif e=='dig'then
+i.dig=L(100,i.dig+4+ag(b.stats[1]/4));bh(1)if J(100)<=(i.guard<35 and 5 or 3)then
+ap.prisonDays=L(160,ap.prisonDays+20);i.total=i.total+20;i.dig,i.guard,i.act=0,t(0,i.guard-25),'quiet'
+a.log(c(false,'Prison'),c(false,'The tunnel was found. Term +20 days.'))end
+end
+if i.resp<12 and J(12)==1 then b.health=t(8,b.health-6);bh(6);a.log(c(false,'Prison'),c(false,'At night they took your blanket and parcel.'))end
+if D()>=i.next and ap.prisonDays>2 and not C.q[1]then
+i.told=i.told or{}local ak={};for W,x in ipairs(bT)do if not i.told[W]then ak[#ak+1]=W end end
+if#ak==0 then i.told={};for W=1,#bT do ak[W]=W end end
+local W=ak[J(#ak)];local g=bT[W]
+if C.push(g,{})then i.told[W]=1;i.last=g;i.next=D()+7+J(6)end
+end
+end
+local function c7()local b=a.person
+if not a.jailed()then a.screen=s.S(a.hero)and'place'or'map';return end
+if i.e then a.screen='escape';return end
+local y=ap.prisonDays
+a.header(c(false,'Prison of ')..s.title(s.city(a.hero)),c(false,'left ')..y..c(false,' days of ')..t(i.total,y+i.served)..(i.terms>1 and c(false,' · sentence number ')..i.terms or''))
+a.bar(70,c(false,'Health'),b.health,100)a.bar(102,c(false,'Stress'),b.stress or 0,100)a.bar(134,c(false,'Respect'),i.resp,100)a.bar(166,c(false,'Guards'),i.guard,100)a.bold(16,202,c(false,'How the days are spent'),448,19)
+for W,e in ipairs(cW)do
+local d=230+(W-1)*60
+local cK=i.act==e[1]a.card(8,d,464,55,function()H.tx(function()i.act=e[1]end)end)if cK then a.box(11,d+3,458,49);a.box(12,d+4,456,47)end
+a.bold(20,d+5,(cK and'● 'or'')..S(e[2])..(e[1]=='dig'and i.dig>0 and' · '..i.dig..'%'or''),440,19)
+a.text(20,d+30,S(e[3]),440,16)end
+a.btn(8,598,228,56,c(false,'One day'),function()a.Week.advanceTurn(1)end)a.btn(244,598,228,56,y>7 and c(false,'A week')or c(false,'Serve the rest'),function()a.Week.advanceTurn(L(7,y))end)
+if i.dig>=100 then a.btn(8,660,228,56,c(false,'Escape!'),function()a.confirm(c(false,'Escape tonight?'),c(false,'If caught, 25 more days. If you get away, this country will be looking for you.'),i.escape,c(false,'Run'))end)
+else a.btn(8,660,228,56,c(false,'Ask for parole'),function()local A,V=i.parole();if not A then a.err=V end end)end
+a.btn(244,660,228,56,c(false,'Menu'),a.go('menu'))a.text(16,728,c(false,'Life goes on outside. A record closes the town hall'),448,17)
+a.text(16,750,c(false,'and public service for three years.'),448,17)end
+local function aT()i.from,i.e=nil,nil;i.act,i.resp,i.guard,i.dig,i.total,i.served,i.terms,i.asked,i.next,i.last='quiet',15,50,0,0,0,0,-99,0,nil end
+H.reg('prison',{reset=aT,day_step=bn,extra=function()return{a=i.act,r=i.resp,g=i.guard,d=i.dig,t=i.total,s=i.served,n=i.terms,k=i.asked,x=i.next,l=i.last,f=i.from,e=i.e}end,setExtra=function(f)aT();i.from,i.e=f.f,f.e;i.act,i.resp,i.guard,i.dig,i.total,i.served,i.terms,i.asked,i.next,i.last=f.a or'quiet',f.r or 15,f.g or 50,f.d or 0,f.t or 0,f.s or 0,f.n or 0,f.k or-99,f.x or 0,f.l end,
+screens={prison=c7},})
+end
+do
+local a=H.V
+local ag,L,t,am,ah=H.math.fl,H.math.min,H.math.max,H.math.round,H.math.clamp
+local c,ad=a.L,a.roll
+local s,aH,aZ,T,C,I=a.World,a.Civic,a.Know,a.Hero,a.Scene,a.Politics
+local J=C.dice
+local function S(z)return c(z[1],z[2])end
+local function D()return a.elapsed or 0 end
+local l={budget={},camp=nil,susp=0,took=0,terms=0,next=0,meet=-99,grant=-99,debt=0,away=0}a.Mayor=l
+local bl={{'care',{false,'Hospitals'},0.24,{3,22},3,'care'},{'edu',{false,'Schools'},0.20,{1,2},2,nil},
+{'safe',{false,'Police and fire'},0.18,{4,11},2,'safe'},{'clean',{false,'Water and streets'},0.16,{16,17,18},2,'clean'},{'road',{false,'Roads'},0.10,nil,1,'road'},{'social',{false,'Benefits and shelters'},0.12,{23},3,nil},
+}l.LINES=bl
+function l.level(j,aa)local m=l.budget[j];return m and m[aa]or 100 end
+local function bZ(B,X)if not X[4]or X[1]=='social'then return true end
+for R,g in ipairs(X[4])do local w=B.services[g];if w and w.count>0 then return true end end
+return false
+end
+function l.cost(j,X,Y)local B=s.Cities()[j]if not bZ(B,X)then return 0 end
+local aU,u=0,0
+for R,g in ipairs(X[4]or{})do if B.services[g]then u=u+1;aU=aU+a.Works.loss(j,g)end end
+return am(I.potential(j)*0.92*X[3]*(Y or l.level(j,X[1]))/100*(u>0 and 1-0.8*aU/u or 1))
+end
+function l.spending(j)local u=0;for R,X in ipairs(bl)do u=u+l.cost(j,X)end;return u+(l.debt>0 and I.mayorCid==j and 24 or 0)end
+function l.change(j,aa,y)if I.mayorCid~=j then return false end
+local cU=l.level(j,aa)local Y=ah(cU+y,0,150)
+if Y==cU then return false end
+return H.tx(function()l.budget[j]=l.budget[j]or{}l.budget[j][aa]=Y~=100 and Y or nil
+if y<0 then I.changeApproval(j,-2)end
+aH.refresh();a.Town.touch()if Y==0 then a.log(c(false,'Mayor'),c(false,'Funding stopped: ')..aa..'.')end
+return true
+end)end
+function l.mood(j)local u,B=0,s.Cities()[j]for R,X in ipairs(bl)do
+if bZ(B,X)then u=u+X[5]*(l.level(j,X[1])-100)/100
+elseif X[1]=='care'or X[1]=='edu'then u=u-0.5 end
+end
+return u+a.Works.mood(j)end
+local function c3(B,y)
+local m=l.budget[B.id or 0]if not m or B.ghost then return end
+for R,X in ipairs(bl)do
+local Y=m[X[1]]if Y then
+local O=X[6]if O then y[O]=ah((y[O]or 5)+am((Y-100)/25*(O=='care'and 0.9 or 0.7)),0,10)end
+if Y<50 and X[4]then for R,g in ipairs(X[4])do local w=B.services[g];if w then aH.setOpen(B,g,Y==0 and 0 or math.ceil(w.open/2))end end end
+end
+end
+end
+function l.deposit(j)return 50+(s.Cities()[j].class or 1)*35 end
+function l.checks(j)local b=a.person
+local b5=a.Past and a.Past.hero(b)or 0
+local cJ=b5>0 and 35 or 45
+local c4=not(b.traits and b.traits.record)or D()-(a.Past and a.Past.freed or 0)>=1095
+return{{c(false,'school certificate'),(b.edu or 1)>=2},{c(false,'fame ')..I.getFame(j)..c(false,' of ')..cJ,I.getFame(j)>=cJ},{c(false,'half a year of work')..(b5>0 and c(false,' (not for a war hero)')or''),b5>0 or(b.weeksExp or 0)>=26 or a.Biz and#a.Biz.firms>0},
+{c(false,'you live in this town'),b.housing~='none'and b.homeCid==j},{c(false,'no record in the last 3 years'),c4},{c(false,'no pending case'),not(a.EduLaw and a.EduLaw.legalCase)},
+{c(false,'deposit ')..a.dollars(l.deposit(j)),b.cash>=l.deposit(j)},}end
+function l.nominate(j)for R,k in ipairs(l.checks(j))do if not k[2]then return false,c(false,'Condition not met: ')..k[1]..'.'end end
+if I.mayorCid>0 then return false,c(false,'You are already a mayor.')end
+if D()-I.lastRunDay<182 then return false,c(false,'Next election in ')..(182-D()+I.lastRunDay)..c(false,' days')end
+return H.tx(function()local b=a.person
+b.cash=b.cash-l.deposit(j)I.lastRunDay=D()l.camp={cid=j,day=D()+28,pts=0,deb=D()+12}
+a.log(c(false,'Election'),c(false,'You are a candidate for mayor. The vote is in 4 weeks, your rival is ')..aH.mayor(s.Cities()[j])..'.')return true
+end)end
+C.ext.appr=function(R,z)local k=I.mayorCid;if k>0 then I.changeApproval(k,z);return c(false,'Approval ')..(z>0 and'+'or'')..z..'%.'end end
+C.ext.treas=function(R,z)local k=I.mayorCid;if k>0 then I.ensureCityGov(k);I.treasury[k]=I.treasury[k]+z;return c(false,'Treasury ')..(z>0 and'+$'or'-$')..math.abs(z)..'.'end end
+C.ext.susp=function(R,z)l.susp=ah(l.susp+z,0,100);return z>0 and c(false,'People may find out.')or nil end
+C.ext.votes=function(R,z)if l.camp then l.camp.pts=l.camp.pts+z;return c(false,'Votes ')..(z>0 and'+'or'')..z..'.'end end
+C.add({debate={t={false,'The debate'},x={false,'The hall is full, knitters in the front row. Your rival smiles: "And what exactly have you done for the town?" The hall turns to you.'},
+o={{{false,'Quote the figures'},function(b,e)local A=J(12)<=b.stats[4];return C.fx(b,{votes=A and 8 or-3,stress=5},e)..(A and c(false,' The knitters put down their needles.')or c(false,' At the third figure somebody yawned.'))end},
+{{false,'Make a joke'},function(b,e)local A=J(12)<=b.stats[5];return C.fx(b,{votes=A and 9 or-4},e)..(A and c(false,' Even your rival laughed. Then regretted it.')or c(false,' The joke was taken literally.'))end},
+{{false,'Dig up his past'},{votes=4,fame=-3,stress=8},{false,'He dug up yours in reply. The hall was pleased with both.'}},{{false,'Speak of the war'},function(b,e)local G=a.Past and a.Past.hero(b)or 0;return C.fx(b,{votes=G>0 and 11 or b.vet and-5 or-6},e)..(G>0 and c(false,' The hall stood up.')or b.vet and c(false,' Nobody wants to hear about a lost war.')or c(false,' They asked where you served. It was awkward.'))end}}},
+m_bribe={t={false,'An envelope'},x={false,'A contractor praises the view and forgets an envelope on the desk. Inside are $120 and an estimate for a bridge priced as two.'},
+o={{{false,'Take it'},{cash=120,susp=28,treas=-70},{false,'The bridge will be built. One. Probably.'}},{{false,'Return it before witnesses'},{appr=7,stress=4},{false,'The contractor said it was photographs. The witnesses wrote that down.'}},{{false,'Hand it to the treasury'},{treas=120,appr=3,susp=4},{false,'The accountant searched for a name for it. He chose "other".'}}}},
+m_nurse={t={false,'White coats'},x={false,'The nurses came to your windows without shouting, with thermos flasks. That is worse than shouting. They want a raise and a new steriliser.'},
+o={{{false,'Give $60 from the treasury'},{treas=-60,appr=8},{false,'They left you a flask. The tea was excellent.'}},{{false,'Promise by spring'},{appr=-3,stress=4},{false,'They wrote your promise down. With the date.'}},{{false,'Dismiss the leaders'},{appr=-12,treas=15},{false,'A week later there was nobody to give injections.'}}}},
+m_smoke={t={false,'Black snow'},x={false,'Laundry dries grey in the riverside quarter. The plant gives a third of the taxes and half of the smoke. Its director is already in the waiting room, looking at his watch.'},
+o={{{false,'Make them fit filters'},{appr=9,treas=-30},{false,'The snow turned white. So did the director.'}},{{false,'Take $80 for the treasury'},{treas=80,appr=-5},{false,'It is now called an "ecology fee".'}},{{false,'Buy everyone soap'},{treas=-12,appr=-1,mood=4},{false,'The soap ran out sooner than the smoke.'}}}},
+m_dogs={t={false,'The dog question'},x={false,'A pack has taken over the market. Half the town demands its removal, the other half feeds it and has named every dog.'},
+o={{{false,'Build a shelter · $40'},{treas=-40,appr=6},{false,'The woman who knows them all by name was made director.'}},{{false,'Give them to households'},{appr=4,energy=-8},{false,'You took one yourself. Temporarily. She disagrees.'}},{{false,'Do nothing'},{appr=-4},{false,'The leader of the pack now greets you at the hall as an equal.'}}}},
+m_press={t={false,'The journalist'},x={false,'A young reporter asks how much the new fountain cost and why it looks like your father-in-law. The pencil is ready.'},
+o={{{false,'Show him all the bills'},function(b,e)return C.fx(b,l.susp>20 and{appr=-10,susp=12}or{appr=8},e)..(l.susp>20 and c(false,' He found something extra in them.')or c(false,' The article was dull and honest. People believed you.'))end},{{false,'Throw him out'},{appr=-6,stress=4},{false,'The next day the fountain was on the front page.'}},{{false,'Offer him a post'},{susp=8,treas=-15},{false,'He accepted. And began to write noticeably worse.'}}}},
+m_evict={t={false,'A house to be pulled down'},x={false,'A house where an old woman lives with her geraniums must go for a new street. The plan is signed, the tractor is warming up.'},
+o={{{false,'Bend the street around it'},{treas=-35,appr=8},{false,'The street came out crooked and the prettiest in town.'}},{{false,'Move her somewhere better'},{treas=-20,appr=4},{false,'The geraniums rode in the front seat.'}},{{false,'Pull it down'},{appr=-10,treas=20},{false,'The street is straight. For some reason people walk it fast.'}}}},
+m_party={t={false,'A guest from the capital'},x={false,'A minister is dropping in for an hour. They say he decides who gets money. They also say he loves fishing and hates speeches.'},
+o={{{false,'Take him fishing'},{treas=90,energy=-10,mood=8},{false,'He caught a boot and was happy. The money came on Friday.'}},{{false,'Show him the hospital and the potholes'},{treas=50,appr=6},{false,'He honestly fell into a pothole. It helped.'}},{{false,'A parade and speeches'},{treas=-20,appr=2},{false,'He slept with his eyes open. A man of experience.'}}}},
+})local cr={'m_bribe','m_nurse','m_smoke','m_dogs','m_press','m_evict','m_party'}function l.fall(cG)l.camp=nil
+if I.mayorCid<=0 then return end
+I.mayorCid=0;I.lastRunDay=D()a.person.jobTitle=nil
+I.lastActionMsg=cG
+l.susp,l.took,l.terms,l.debt=0,0,0,0
+a.log(c(false,'Dismissed'),cG)end
+function l.onCase(cx,az)if l.camp then
+l.camp=nil
+a.log(c(false,'Election'),c(false,'You were struck off the ballot because of the criminal case.'))end
+local j=I.mayorCid
+if j<=0 then return end
+I.changeApproval(j,-25)a.log(c(false,'Scandal'),c(false,'The papers: a case against the mayor, ')..a.lower(cx)..c(false,'. Approval -25%.'))if az>=21 or I.approval[j]<35 then l.fall(c(false,'The council dismissed you pending trial: ')..a.lower(cx)..'.')end
+end
+function l.reelect(b,j)local R,R,bw=I.ensureCityGov(j)local aU=ah(am(bw*0.82+8-l.susp/4)+J(9)-5,5,92)l.terms=l.terms+1
+if l.terms>=3 then l.fall(c(false,'Three terms are the legal limit. The town thanks you.'));return end
+if aU>=51 then
+I.termWeeksLeft=52
+a.log(c(false,'Election'),c(false,'Re-elected with ')..aU..'%.')if a.Past then a.Past.add(c(false,'Re-elected mayor: ')..aU..'%.')end
+else l.fall(c(false,'The term is over and the election lost: ')..aU..'%.')end
+end
+local function bn(b,ax)local k=l.camp
+if not k then return end
+if D()>=k.deb and not k.done and s.S(a.hero)==k.cid then k.done=1;C.push('debate',{c=k.cid})end
+if D()>=k.day then
+l.camp=nil
+I.campPts=k.pts
+if s.S(a.hero)~=k.cid then I.lastActionMsg=c(false,'You were not in town on election day and lost.');a.log(c(false,'Election'),I.lastActionMsg)
+else I.runForMayor(k.cid,true)end
+I.campPts=nil
+if ax then ax.stopReason=I.lastActionMsg end
+end
+end
+function l.week(b,j,ax)local u=l.mood(j)if I.approval[j]>65 then u=u-1 end
+if s.S(a.hero)~=j then l.away=l.away+1;if l.away>=2 then u=u-4 end else l.away=0 end
+if l.debt>0 then l.debt=t(0,l.debt-21)end
+l.susp=t(0,l.susp-1)if l.susp>8 and J(100)<=l.susp/4 then
+a.EduLaw.openCase(j,c(false,'Bribery'),120+l.took*2,45,7)if ax then ax.stopReason=c(false,'Auditors found traces of bribes. A trial is set.')end
+l.susp=0
+return 0
+end
+if D()>=l.next and s.S(a.hero)==j and I.mayorCid==j then
+local g=cr[J(#cr)]if g~=l.last and C.push(g,{c=j})then l.last=g;l.next=D()+12+J(12)end
+end
+return u
+end
+local function c9()local j=I.mayorCid
+local b=a.person
+if j<=0 or s.S(a.hero)~=j then a.screen='politics';return end
+local B=s.Cities()[j]local dA,bq,bw=I.ensureCityGov(j)local dq,dy,bF=I.cityBudgetNumbers(j)local function aV(a2)return function()local A,V=a2();if not A then a.err=V or c(false,'Not now.')end end end
+a.header(c(false,'Town Hall: ')..s.title(B),c(false,'treasury ')..a.dollars(bq)..(bF>=0 and' +'or' ')..bF..c(false,'/wk · approval ')..bw..'%')a.tabs({c(false,'Budget'),c(false,'Works'),c(false,'Affairs'),c(false,'The town')})
+if a.filter==1 then
+local d=206
+for R,X in ipairs(bl)do
+local Y,db=l.level(j,X[1]),bZ(B,X)a.bold(14,d+4,S(X[2]),226,19)if db then
+for g=1,6 do local f=14+(g-1)*26;if Y>=g*25 then a.ink(f,d+33,22,12)else a.box(f,d+33,22,12)end end
+a.text(176,d+29,Y..'%',64,18)
+a.bold(240,d+16,'$'..l.cost(j,X),74,20,true)a.btn(318,d+4,74,48,'-',aV(function()return l.change(j,X[1],-25)end))a.btn(398,d+4,74,48,'+',aV(function()return l.change(j,X[1],25)end))else
+a.text(14,d+30,c(false,'none in town, people travel'),296,16)
+a.btn(318,d+4,154,48,c(false,'Build'),function()a.filter=2 end)end
+a.line(14,d+57,466,d+57)d=d+61
+end
+a.bold(14,d+12,c(false,'Tax ')..dA..'%',226,20)a.btn(244,d+4,110,48,'-2%',aV(function()return I.adjustTax(j,-2)end))a.btn(362,d+4,110,48,'+2%',aV(function()return I.adjustTax(j,2)end))
+d=d+60
+a.text(14,d,c(false,'taxes $')..dq..c(false,' · spending $')..dy..c(false,' · result ')..(bF>=0 and'+'or'')..bF..c(false,' a week'),452,18)local cc=l.mood(j)a.wrap(c(false,'Mood from the budget: ')..(cc==0 and'0'or(cc>0 and'+'or'')..string.format('%.1f',cc))..c(false,'% a week. Below 50% half of the institutions close, at 0% all of them.'),d+26,444,22,3)
+elseif a.filter==2 then
+local d=206
+local al,e,m=a.Town.menu(j,0,7,606)local cS=a.Town.site(j)for x=e,m do
+local V=al[x]local p=V[1]local w=type(p)=='number'and(B.services[p]or B.business[p])local bz,bO=0,nil
+for R,F in pairs(a.Town.own[j]or{})do if F.k=='m'and F.s==tostring(p)then if F.w then bO=L(bO or 99,F.w)else bz=bz+1 end end end
+local cD=p=='park'and bz+((B.class or 1)>=2 and not(a.Works.gone[j]or{})['park:1']and 1 or 0)or t(w and w.open or 0,bz)a.bold(14,d+3,S(V[2]),300,19)a.text(14,d+28,(bO and(c(false,'building, weeks: ')..bO)or(cD>0 and c(false,'have: ')..cD or c(false,'none')))..' · '..S(V[5]),316,16)
+local aF=cS and a.Works.plan(j,cS,'build',tostring(p),'city')a.btn(336,d+2,136,48,aF and a.dollars(a.Works.usual(j,aF))or c(false,'no land'),function()if aF then a.Works.tender(aF)else a.err=c(false,'There is no free land left: something must go.')end
+end)a.line(14,d+53,466,d+53)d=d+56
+end
+a.btn(8,664,228,56,c(false,'Plan: raze, repair'),function()a.Town.show(j)end)a.btn(244,664,228,56,c(false,'All buildings'),function()a.Town.cid=j;a.open('town_sum',2)end)elseif a.filter==3 then
+a.bar(212,c(false,'Approval'),bw,100)a.text(16,246,c(false,'Weeks to the election: ')..I.termWeeksLeft..c(false,' · salary $')..I.mayorSalary()..c(false,'/wk · term ')..(l.terms+1)..c(false,' of 3'),448,17)
+local d=276
+local function m(di,a2)a.btn(8,d,464,54,di,a2);d=d+60 end
+m(c(false,'Receive citizens · 3 h · approval +4'),aV(function()if D()-l.meet<7 then return false,c(false,'Reception is once a week.')end
+if not a.Week.spend(180)then return false,a.err end
+return H.tx(function()l.meet=D();I.changeApproval(j,4);T.gainCraft(b,16,2);b.stress=L(100,(b.stress or 0)+5);a.err=c(false,'Forty people, thirty-eight requests and one thank-you.');return true end)
+end))m(c(false,'Ask the capital for money · 2 h'),aV(function()if D()-l.grant<90 then return false,c(false,'Once in three months. Wait ')..(90-D()+l.grant)..c(false,' days.')end
+if not a.Week.spend(120)then return false,a.err end
+return H.tx(function()l.grant=D()local A=J(100)<=35+ag(T.craftLevel(b,16)/2)+b.stats[5]*2
+local u=120+(B.class or 1)*110
+if A then I.treasury[j]=bq+u;a.err=c(false,'The capital gave ')..a.dollars(u)..'.'else a.err=c(false,'The capital replied: "Hold on."')end
+return true
+end)end))m(l.debt>0 and c(false,'Town loan: left ')..a.dollars(l.debt)or c(false,'Take a town loan of $600'),aV(function()if l.debt>0 then return false,c(false,'Repaid at $24 a week.')end
+return H.tx(function()l.debt=690;I.treasury[j]=bq+600;a.err=c(false,'The treasury is refilled. Repay $24 a week.');return true end)end))m(c(false,'Take $60 from the treasury for yourself'),function()
+a.confirm(c(false,'Dip into the treasury?'),c(false,'The money is yours, but auditors may find the trail. Then a trial, dismissal and up to a month and a half in jail.'),aV(function()
+if bq<60 then return false,c(false,'The treasury is empty.')end
+return H.tx(function()I.treasury[j]=bq-60;b.cash=b.cash+60;l.took=l.took+60;l.susp=L(100,l.susp+22);a.err=c(false,'Nobody noticed. It seems.');return true end)
+end),c(false,'Take'))end)m(c(false,'Resign'),function()a.confirm(c(false,'Resign as mayor?'),c(false,'No election for half a year.'),function()H.tx(function()l.fall(c(false,'You resigned of your own accord.'))end);a.screen='politics'end,c(false,'Resign'))
+end)if I.lastActionMsg then d=a.wrap(I.lastActionMsg,d+6,444,22,3)end
+a.wrap(c(false,'Below 22% approval or -$300 the council removes you. Two weeks out of town cost votes too.'),t(d+6,660),444,21,3)
+else
+local y=B.d
+local d=212
+local function bJ(u,z)a.bold(16,d,u,170,19);for g=1,10 do local f=190+(g-1)*22;if g<=z then a.ink(f,d+4,18,14)else a.box(f,d+4,18,14)end end;a.bold(416,d,tostring(z),50,20,true);d=d+36 end
+bJ(c(false,'Health care'),y.care);bJ(c(false,'Cleanliness'),y.clean);bJ(c(false,'Safety'),y.safe);bJ(c(false,'Roads'),y.road)
+d=d+6
+local function bp(e,m)a.text(16,d,e,270,18);a.bold(280,d,tostring(m),186,19,true);d=d+30 end
+bp(c(false,'People'),a.num(y.pop));bp(c(false,'Looking for work'),a.num(y.seek));bp(c(false,'Poor'),a.num(y.poor));bp(c(false,'Firms'),a.num(B.firms))
+bp(c(false,'Born and died a year'),a.num(y.births)..' / '..a.num(y.deaths))local E,br=a.Past.ruinText(j)if E then d=a.wrap(c(false,'The town is recovering: ')..E..'.',d+4,444,22,2)end
+a.btn(8,648,228,60,c(false,'Town plan'),function()a.Town.show(j)end)
+a.btn(244,648,228,60,c(false,'All figures'),function()a.Town.cid=j;a.open('town_sum',1)end)end
+a.bottom(a.go('place'))end
+local function aT()l.budget,l.camp,l.susp,l.took,l.terms,l.next,l.meet,l.grant,l.debt,l.away,l.last={},nil,0,0,0,0,-99,-99,0,0,nil end
+H.reg('mayor',{reset=aT,day_step=bn,city_mod=c3,extra=function()return{b=l.budget,c=l.camp,s=l.susp,t=l.took,n=l.terms,x=l.next,m=l.meet,g=l.grant,d=l.debt,a=l.away,l=l.last}end,setExtra=function(f)aT()l.budget,l.camp,l.susp,l.took,l.terms,l.next,l.meet,l.grant,l.debt,l.away,l.last=f.b or{},f.c,f.s or 0,f.t or 0,f.n or 0,f.x or 0,f.m or-99,f.g or-99,f.d or 0,f.a or 0,f.l
+if next(l.budget)and#s.Cities()>0 then aH.refresh()end
+end,deal_cards=function(bm)if l.camp then bm[#bm+1]={c(false,'Mayoral election in ')..t(0,l.camp.day-D())..c(false,' days · for you ')..I.pollSupport(l.camp.cid)..'%',a.go('politics')}end
+end,screens={mayor_office=c9},})
 end

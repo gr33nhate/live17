@@ -41,8 +41,8 @@ local function ready(class)
   if not live() then newLife(); settle() end
   local v = V()
   quiet(); fit(); v.err, v.nav = nil, {}
-  v.Hands.cur = nil; v.Runs.cur = nil; v.Trip.cur = nil; v.EduLaw.prisonDays = 0
-  v.Street.get().h = nil; v.Ring.get().f = nil; v.Band.get().gig = nil
+  v.Hands.cur = nil; v.Runs.cur = nil; v.Trip.cur = nil; v.Way.cur, v.Way.film = nil, nil; v.EduLaw.prisonDays = 0
+  v.Street.get().h, v.Street.get().m = nil, nil; v.Ring.get().f = nil; v.Band.get().gig = nil
   local t = here() and v.World.Cities()[here()]
   if not t or t.ghost or t.class < (class or 1) then PLACE.big() end
   v.person.cash = math.max(v.person.cash, 500)
@@ -78,7 +78,8 @@ local EXTRA = {
   { 'burgle', { 'Чужой дом', 'A stranger\'s house' } }, { 'mug', { 'Ограбление в переулке', 'A robbery' } }, { 'big', { 'Налёт на банк', 'The bank' } },
   { 'run_lorry', { 'Рейс: грузовик', 'A lorry run' } }, { 'run_bus', { 'Рейс: автобус', 'A bus run' } }, { 'run_train', { 'Рейс: поезд', 'A train run' } },
   { 'run_plane', { 'Рейс: самолёт', 'A flight' } }, { 'run_call', { 'Вызов в село', 'A village call' } },
-  { 'concert', { 'Концерт', 'A concert' } }, { 'trip', { 'Командировка', 'A business trip' } }, { 'prison', { 'Тюрьма', 'Prison' } },
+  { 'way_foot', { 'Дорога пешком', 'On foot' } }, { 'way_car', { 'Дорога на машине', 'By car' } }, { 'way_rail', { 'Поездка на поезде', 'By train' } }, { 'way_air', { 'Перелёт', 'By plane' } },
+  { 'concert', { 'Концерт', 'A concert' } }, { 'trip', { 'Командировка', 'A business trip' } }, { 'prison', { 'Тюрьма', 'Prison' } }, { 'escape', { 'Побег из тюрьмы', 'Prison break' } },
 }
 local GAME = {}
 for k = 1, 3 do GAME['ring' .. k] = function(lv)
@@ -102,6 +103,24 @@ for name, role in pairs(RUN) do GAME['run_' .. name] = function(lv)
   go(far); job(role, name == 'call' and 12 or 19, far); v.Runs.day, v.Runs.rest = nil, 0
   local o = v.Runs.offers(); v.screen = 'run'; assert(v.Runs.start(o[math.min(lv, #o)]), v.err)
 end end
+local function farTown(test) local v = V(); local best, n; for c, t in ipairs(v.World.Cities()) do if c ~= here() and not t.ghost then local d = test(v, c, t); if d and (not n or d > n) then best, n = c, d end end end; return best end
+function GAME.way_foot(lv)
+  local v, p = ready(); v.World.updateRoutes(); p.rations = 5
+  local to = farTown(function(_, _, t) local s = v.World.routeSteps(t.cells[1]); return s and s >= 3 and s <= 4 + lv * 6 and s or nil end); assert(to, 'no road'); v.UI.walkTo(v.World.Cities()[to].cells[1])
+end
+function GAME.way_car(lv)
+  local v = ready(); v.World.updateRoutes(); v.Transit.vehicles[#v.Transit.vehicles + 1] = { id = 90 + #v.Transit.vehicles, kind = 'car', m = 6, hex = v.hero, cond = 9, fuel = 20 }; v.Transit.activeVid = v.Transit.vehicles[#v.Transit.vehicles].id; v.Transit.syncHere(); v.World.updateRoutes()
+  local to = farTown(function(_, _, t) local s = v.World.routeSteps(t.cells[1]); return s and s >= 3 and s <= 4 + lv * 6 and s or nil end); assert(to, 'no road'); assert(v.Transit.driveTo(v.World.Cities()[to].cells[1]))
+end
+local function ticket(mode, name) return function()
+  local v, p = ready(); p.cash = p.cash + 100
+  for a, t in ipairs(v.World.Cities()) do if not t.ghost then for b, u in ipairs(v.World.Cities()) do if a ~= b and not u.ghost then
+    for _, tk in ipairs(v.Transit.listTickets(a, b)) do if tk.mode == mode and tk.seats > 0 then go(a); v.Transit.buyTicket(tk); return end end
+  end end end end
+  error(T(name), 0)
+end end
+GAME.way_rail = ticket('rail', { 'В этом мире сегодня нет поездов.', 'No trains in this world today.' })
+GAME.way_air = ticket('air', { 'Самолёты летают с 1938 года между крупными городами.', 'Planes fly from 1938 between large towns.' })
 function GAME.concert(lv)
   local v, _, c = ready(3); local b = v.Band.get()
   b.on, b.name = true, b.name or T({ 'Проверка', 'The Test' }); for k = #b.songs + 1, 4 do b.songs[k] = { t = T({ 'Песня ', 'Song ' }) .. k, k = k % 3 + 1, q = 4 + k, h = 0 } end
@@ -114,6 +133,7 @@ function GAME.trip(lv)
   v.Trip.cur = { c = to, h = c, k = ({ 'work', 'study', 'audit' })[lv], s = now, e = now + 6, p = 0, n = 7, d = -1, u = {}, m = 2 }
   v.Items.syncHousing(); v.screen = 'mission'
 end
+function GAME.escape() GAME.prison(2); assert(V().Prison.escape(), V().err) end
 function GAME.prison(lv) local v = ready(); v.EduLaw.prisonDays = ({ 5, 20, 60 })[lv]; v.Prison.enter(v.EduLaw.prisonDays); v.screen = 'prison' end
 
 local function game(k, lv)

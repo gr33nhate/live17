@@ -10,7 +10,7 @@ local V = App.V; local W, H, Jobs = V.World, V.Hands, V.Jobs
 local top = 0
 local function draw() texts = {}; count = 0; on_draw(ctx, g); assert(not table.concat(texts, " "):find("Ошибка экрана"), V.screen .. ": " .. table.concat(texts, " | ")); assert(count < 980, V.screen .. " " .. count); top = math.max(top, count)
   for i = 1, V.hitCount do local h = V.hits[i]; assert(h[2] + h[4] <= 800, V.screen .. " below the edge"); for k = i + 1, V.hitCount do local b = V.hits[k]
-    if h[6] ~= "vessel" and b[6] ~= "vessel" then assert(math.min(h[1] + h[3], b[1] + b[3]) - math.max(h[1], b[1]) <= 6 or math.min(h[2] + h[4], b[2] + b[4]) - math.max(h[2], b[2]) <= 6, (H.cur and H.cur.k or "") .. " overlap " .. tostring(h[6]) .. " / " .. tostring(b[6])) end end end end
+    if h[6] ~= "vessel" and b[6] ~= "vessel" and h[6] ~= "board" and b[6] ~= "board" then assert(math.min(h[1] + h[3], b[1] + b[3]) - math.max(h[1], b[1]) <= 6 or math.min(h[2] + h[4], b[2] + b[4]) - math.max(h[2], b[2]) <= 6, (H.cur and H.cur.k or "") .. " overlap " .. tostring(h[6]) .. " / " .. tostring(b[6])) end end end end
 -- press a button by its label, or the n-th hit with this label
 local function press(label, n) draw(); n = n or 1
   for i = 1, V.hitCount do local h = V.hits[i]; if tostring(h[6] or "") == label or (h[6] and tostring(h[6]):find(label, 1, true) == 1) then n = n - 1; if n == 0 then on_touch(ctx, { type = "tap", kind = "tap", x = h[1] + h[3] / 2, y = h[2] + h[4] / 2 }) return true end end end
@@ -23,20 +23,21 @@ local function job(role, craft) Jobs.current = { cid = cid, roleId = role, craft
 local S = {}
 local function row(y0, i) return y0 + i end
 S.cut = function(c, good)
-  local right = c.kg // 5; draw(); fire((good and right or c.opt[1] ~= right and c.opt[1] or c.opt[2]) .. (V.ru and " капель" or " drops"))
-  for _ = 1, 60 do if c.stars then return end
-    local open; for k = 1, 9 do if c.v[k] == 1 then open = true end end
-    if good then if open and c.blood > 40 then fire("vessel") elseif c.blood < 60 and c.drip > 0 then fire(V.ru and "Капельница" or "Drip") elseif open then fire("vessel") elseif c.deep < 5 then fire(V.ru and "Глубже" or "Deeper") else fire(V.ru and "Зашивать" or "Sew up") end
-    elseif c.deep < 5 then fire(V.ru and "Глубже" or "Deeper") else fire(V.ru and "Зашивать" or "Sew up") end end end
-S.dx = function(c, good) local n = 0; draw()
-  for k = 1, good and c.max or 1 do hitAt(8 + (k - 1) % 2 * 236 + 100, 18 + 72 + 24 + 8 + math.floor((k - 1) / 2) * 62 + 30) end; assert(#c.seen == (good and c.max or 1), "exams " .. #c.seen)
-  fire(V.ru and "Справочник" or "Handbook"); draw(); fire(V.ru and "К больному" or "Back")
-  for k, i in ipairs(c.o) do if (i == c.ill) == good then for h = 1, V.hitCount do end; draw(); local want = k; local seen = 0
-    for h = 1, V.hitCount do local b = V.hits[h]; if b[4] == 54 and (b[3] == 228 or b[3] == 464) then seen = seen + 1; if seen == want then b[5](); return end end end end end end
+  for _ = 1, 90 do if c.stars then return end
+    local worst, held; for k = 1, 7 do if c.v[k] == 1 and (not worst or c.s[k] > c.s[worst]) then worst = k elseif c.v[k] == 2 then held = k end end
+    local free = H.G.cut.clamps(c) > 0
+    if good and c.blood < 60 and c.drip > 0 then fire(V.ru and "Капельница" or "Drip")
+    elseif good and c.sleep <= 1 and c.ether > 0 then fire(V.ru and "Эфир" or "Ether")
+    elseif (good or c.st >= 3) and (worst or held and c.st >= 3) then fire("vessel " .. (worst and free and worst or held or worst))
+    else fire(tostring(c.st + 1)) end end end
+S.dx = function(c, good)
+  for k = 1, good and c.max or 1 do fire(({ V.ru and "Дышите" or "Breathe", V.ru and "Измерим" or "Let us", V.ru and "Где" or "Where", V.ru and "Возьмём" or "A drop", V.ru and "Скажите" or "Say", V.ru and "Что" or "What" })[k]) end; assert(#c.seen == (good and c.max or 1), "exams " .. #c.seen)
+  fire(V.ru and "Справочник" or "Handbook"); draw(); fire(V.ru and "К больному" or "Back"); fire(V.ru and "Поставить" or "Give a")
+  for _, i in ipairs(c.o) do if (i == c.ill) == good then draw(); local seen = 0; for h = 1, V.hitCount do local b = V.hits[h]; if b[4] == 54 and (b[3] == 228 or b[3] == 464) then seen = seen + 1; if seen == _ then b[5](); return end end end end end end
 S.scale = function(c, good) for _ = 1, 3 do if good then
     local need, n = c.need[c.i], #c.w; local at
     for code = 0, 3 ^ n - 1 do local s, q, t = 0, code, {}; for k = 1, n do t[k] = q % 3 - 1; q = q // 3; s = s + t[k] * c.w[k] end; if s == need then at = t; break end end
-    assert(at, "cannot be weighed " .. need); c.at = at end
+    assert(at, "cannot be weighed " .. need); for k = 1, n do if at[k] ~= 0 then fire((at[k] < 0 and "left " or "right ") .. k) end end end
   fire(V.ru and "Всыпать" or "Pour") end end
 S.pipes = function(c, good) for _ = 1, 400 do if c.stars then return end
     local done = false

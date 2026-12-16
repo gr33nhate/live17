@@ -128,10 +128,11 @@ function Pr.parole()
     return true
   end)
 end
-function Pr.escape()
+function Pr.escape() return App.tx(function() Pr.e = V.Escape.new(); V.screen = 'escape'; return true end) end
+function Pr.escaped(ok)
   local p = V.person
   return App.tx(function()
-    local ok = dice(100) <= 45 + p.stats[2] * 3 + fl(Hero.craftLevel(p, 24) / 4)
+    Pr.e = nil
     if ok then
       local left = EduLaw.prisonDays
       EduLaw.prisonDays = 0
@@ -143,7 +144,7 @@ function Pr.escape()
     else
       Pr.dig = 20; Pr.guard = max(0, Pr.guard - 30)
       EduLaw.prisonDays = min(160, EduLaw.prisonDays + 25); Pr.total = Pr.total + 25; p.health = max(8, p.health - 10)
-      V.err = L('Поймали у стены. Срок +25 дней.', 'Caught at the wall. Term +25 days.')
+      V.err = L('Поймали во дворе. Срок +25 дней.', 'Caught in the yard. Term +25 days.'); V.screen = 'prison'
     end
     return true
   end)
@@ -187,6 +188,7 @@ end
 local function draw()
   local p = V.person
   if not V.jailed() then V.screen = W.S(V.hero) and 'place' or 'map'; return end
+  if Pr.e then V.screen = 'escape'; return end
   local d = EduLaw.prisonDays
   V.header(L('Тюрьма города ', 'Prison of ') .. W.title(W.city(V.hero)), L('осталось ','left ') .. d .. L(' дн. из ',' days of ') .. max(Pr.total, d + Pr.served) .. (Pr.terms > 1 and L(' · срок номер ',' · sentence number ') .. Pr.terms or ''))
   V.bar(70, L('Здоровье','Health'), p.health, 100)
@@ -211,10 +213,10 @@ local function draw()
   V.text(16, 750, L('и службу на три года.','and public service for three years.'), 448, 17)
 end
 
-local function reset() Pr.from = nil; Pr.act, Pr.resp, Pr.guard, Pr.dig, Pr.total, Pr.served, Pr.terms, Pr.asked, Pr.next, Pr.last = 'quiet', 15, 50, 0, 0, 0, 0, -99, 0, nil end
+local function reset() Pr.from, Pr.e = nil, nil; Pr.act, Pr.resp, Pr.guard, Pr.dig, Pr.total, Pr.served, Pr.terms, Pr.asked, Pr.next, Pr.last = 'quiet', 15, 50, 0, 0, 0, 0, -99, 0, nil end
 App.reg('prison', {
   reset = reset, day_step = day,
-  extra = function() return { a = Pr.act, r = Pr.resp, g = Pr.guard, d = Pr.dig, t = Pr.total, s = Pr.served, n = Pr.terms, k = Pr.asked, x = Pr.next, l = Pr.last, f = Pr.from } end,
-  setExtra = function(x) reset(); Pr.from = x.f; Pr.act, Pr.resp, Pr.guard, Pr.dig, Pr.total, Pr.served, Pr.terms, Pr.asked, Pr.next, Pr.last = x.a or 'quiet', x.r or 15, x.g or 50, x.d or 0, x.t or 0, x.s or 0, x.n or 0, x.k or -99, x.x or 0, x.l end,
+  extra = function() return { a = Pr.act, r = Pr.resp, g = Pr.guard, d = Pr.dig, t = Pr.total, s = Pr.served, n = Pr.terms, k = Pr.asked, x = Pr.next, l = Pr.last, f = Pr.from, e = Pr.e } end,
+  setExtra = function(x) reset(); Pr.from, Pr.e = x.f, x.e; Pr.act, Pr.resp, Pr.guard, Pr.dig, Pr.total, Pr.served, Pr.terms, Pr.asked, Pr.next, Pr.last = x.a or 'quiet', x.r or 15, x.g or 50, x.d or 0, x.t or 0, x.s or 0, x.n or 0, x.k or -99, x.x or 0, x.l end,
   screens = { prison = draw },
 })

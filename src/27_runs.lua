@@ -104,7 +104,10 @@ function R.start(o)
   if (p.illness or 0) > 0 or p.inj then V.err = L('Врач не выпустил вас в рейс.', 'The doctor did not let you go.'); return false end
   if j.lastShiftDay == now() or (V.hour or 8) > 12 then V.err = L('Сегодня поздно. Рейсы уходят утром.', 'Too late today. Runs leave in the morning.'); return false end
   return App.tx(function()
-    local c = { m = R.mode(), h = j.cid, to = o.to, path = o.path, d = o.d, hrs = o.h, pay = o.pay, g = o.g, n = R.mode() == 'call' and clamp(round(o.d / 2), 2, 4) or clamp(round(o.d / 3), 3, 6), i = 1, clock = V.hour, late = 0, load = 100, fuel = 100, z = 0, st = 60, used = 0 }
+    local c = { m = R.mode(), h = j.cid, to = o.to, path = o.path, d = o.d, hrs = o.h, pay = o.pay, g = o.g, n = #o.path - 1, i = 1, clock = V.hour, late = 0, load = 100, fuel = 100, z = 0, st = 60, used = 0 }
+    -- on the ground every square is driven by itself; q says how much of a former leg one square is, so a run is neither harder nor longer than before
+    local legs = c.m == 'call' and clamp(round(o.d / 2), 2, 4) or clamp(round(o.d / 3), 3, 6)
+    if c.m == 'plane' then c.n = legs else c.q = min(1, legs / c.n) end
     if c.m == 'call' then R.rest = now() + 10; c.todo = 1 end
     if c.m == 'bus' then c.pax = 8 + dice(14) elseif c.m == 'plane' then c.pax = 4 + dice(V.year < 1950 and 8 or 40) end
     R.cur = c; j.lastShiftDay = now(); weather(c); V.screen = 'run'
@@ -182,10 +185,17 @@ function R.risk(c, k)
     r = r * ({ 0.4, 1, 2.2 })[k]
   end
   r = r * (1 + max(0, c.z - 40) / 50) * (1.15 - Hero.craftLevel(V.person, j and j.craftId or 19) / 160)
-  return clamp(round(r), 1, 85)
+  return clamp(round(r * (c.q or 1)), 1, 85)
+end
+-- the town under the wheels, not counting the first and the last one
+function R.here(c)
+  if not c.q then return stretch(c).town end
+  local h = c.path[c.i]; local t = h and h >= 1 and h <= V.totalHex and W.S(h)
+  return t and t ~= c.h and t ~= c.to and not W.Cities()[t].ghost and t or nil
 end
 function R.minutes(c, k)
   local base = c.hrs * 60 / c.n
+  if c.q then return base * ({ 1.25, 1, 0.8 })[k] * (c.m == 'train' and c.st < 15 and 1.4 or 1) end
   if c.m == 'plane' then return round(base * (1 - c.wind[k] * 0.1)) end
   return round(base * ({ 1.25, 1, 0.8 })[k] * (c.m == 'train' and c.st < 15 and 1.4 or 1))
 end
@@ -194,15 +204,16 @@ function R.go(k)
   if not c or c.ev or c.fin then return false end
   return App.tx(function()
     local s, p = stretch(c), V.person
+    local q = c.q or 1; c.sp = k
     local m, risk = R.minutes(c, k), R.risk(c, k)
     c.msg = nil
-    c.late = c.late + m - round(c.hrs * 60 / c.n * 1.04); c.used = c.used + m; c.clock = c.clock + m / 60
-    c.z = c.z + (c.m == 'plane' and 5 or ({ 6, 7, 10 })[k]) + (s.night and 5 or 0)
+    c.late = c.late + m - (c.q and c.hrs * 60 / c.n * 1.04 or round(c.hrs * 60 / c.n * 1.04)); c.used = c.used + m; c.clock = c.clock + m / 60
+    c.z = c.z + (c.m == 'plane' and 5 or ({ 6, 7, 10 })[k] * q) + (s.night and 5 * q or 0)
     if c.m == 'plane' then c.fuel = c.fuel - round(86 / c.n * (1 - c.wind[k] * 0.1) * (k == 3 and 1.12 or 1))
     elseif c.m == 'train' and V.year < 1956 then
-      c.st = c.st - ({ 10, 18, 30 })[k] - min(12, s.hill * 5)
+      c.st = c.st - ({ 10, 18, 30 })[k] * q - min(12, s.hill * 5 * q)
       if c.st <= 0 then c.st = 35; c.late = c.late + 30; c.used = c.used + 30; c.msg = L('Пар упал, состав встал. Полчаса поднимали давление.', 'The steam fell and the train stopped. It took half an hour to raise it.') end
-    else c.fuel = c.fuel - round(80 / c.n * ({ 0.85, 1, 1.4 })[k]) end
+    else c.fuel = c.fuel - (c.q and 92 / c.n * ({ 0.8, 1, 1.5 })[k] or round(80 / c.n * ({ 0.85, 1, 1.4 })[k])) end
     if c.fuel <= 0 then
       c.fuel = 25
       if c.m == 'plane' then c.late = c.late + 90; c.load = max(0, c.load - 40); c.used = c.used + 90; c.msg = L('Баки пусты. Сели на выгон, между двумя стогами. Бензин привезли на телеге.', 'The tanks are dry. You landed in a pasture between two haystacks. Petrol came by cart.')
@@ -215,20 +226,57 @@ function R.go(k)
       if dice(100) <= 7 then R.crash(c) end
     end
     if not p.alive then return true end
-    if c.m == 'bus' and s.town then local n = dice(9) - 4; c.pax = clamp(c.pax + n, 2, 40) end
+    if c.m == 'bus' and s.town and not c.q then local n = dice(9) - 4; c.pax = clamp(c.pax + n, 2, 40) end
+    if c.q and c.m == 'bus' and R.here(c) and c.stop ~= c.i and not (c.i > 1 and W.S(c.path[c.i + 1]) == W.S(c.path[c.i])) then
+      c.load = max(0, c.load - 12); c.msg = (c.msg and c.msg .. ' ' or '') .. L('Остановку проехали. Трое хотели выйти и теперь рассказывают об этом вслух.', 'You passed the stop. Three wanted to get off and now tell everyone so.')
+    end
     c.i = c.i + 1
     if c.i > c.n then
       c.i = c.n; c.over = 1
       if c.m == 'train' then c.fin = { w = dice(3), s = dice(3), wx = c.wx } elseif c.m == 'plane' then c.fin = { w = dice(4), g = 1 } else R.arrive() end
       return true
     end
-    weather(c)
-    if dice(100) <= 55 then
+    if not c.q or dice(100) <= c.q * 100 then weather(c) end
+    local t = c.q and R.here(c)
+    if t and t ~= c.seen then c.seen = t; c.msg = (c.msg and c.msg .. ' ' or '') .. L('Вы въехали в город ', 'You drove into ') .. W.title(W.Cities()[t]) .. (c.m == 'train' and '.' or L('. Здесь есть заправка.', '. There is a filling station here.')) end
+    if dice(100) <= 55 * q then
       local e = dice(4); if e == c.last then e = e % 4 + 1 end
       c.ev = e; c.last = e
     end
     return true
   end)
+end
+-- a stop: rest on the road; in a town also passengers
+function R.halt()
+  local c = R.cur
+  if not c or c.ev or c.fin then return false end
+  local t = c.q and R.here(c)
+  if c.z < 10 and not (t and c.m == 'bus' and c.stop ~= c.i) then V.err = L('Вы ещё не устали, и выходить здесь некому.', 'You are not tired yet, and nobody gets off here.'); return false end
+  return App.tx(function()
+    c.z = max(0, c.z - 22); gain(c, { t = t and c.m == 'bus' and 8 or 15 })
+    c.msg = L('Постояли. Ноги вспомнили, зачем они.', 'You stood a while. Your legs remembered what they are for.')
+    if t and c.m == 'bus' and c.stop ~= c.i then local out, new = dice(5), dice(6); c.stop = c.i; c.pax = clamp(c.pax - out + new, 2, 40); c.load = min(100, c.load + 6); c.msg = L('Остановка. Вышли: ', 'A stop. Got off: ') .. out .. L(', вошли: ', ', got on: ') .. new .. '.' end
+    return true
+  end)
+end
+function R.fill()
+  local c = R.cur
+  if not R.here(c) then V.err = L('Бензин есть только в городах. Доезжайте до ближайшего.', 'Petrol is sold only in towns. Drive on to the next one.'); return false end
+  if c.fuel > 92 then V.err = L('Бак и так полон.', 'The tank is full.'); return false end
+  if V.person.cash < 2 then V.err = L('Нужно $2.', 'You need $2.'); return false end
+  return App.tx(function() V.person.cash = V.person.cash - 2; c.fuel = 100; gain(c, { t = 8 }); c.msg = L('Полный бак. Заправщик протёр стекло и спросил, как там, откуда вы.', 'A full tank. The man wiped the windscreen and asked how things are where you come from.'); return true end)
+end
+-- on and on at the last speed until something asks for a decision
+function R.onward()
+  local c = R.cur
+  if not c or not c.q or c.ev or c.fin then return false end
+  local wx = c.wx
+  for _ = 1, 80 do
+    if not R.go(c.sp or 2) then break end
+    if R.cur ~= c or c.at or c.ev or c.fin or c.over or c.msg or c.wx ~= wx or c.z >= 60 or c.fuel < 20 or c.m == 'train' and V.year < 1956 and c.st < 25 or R.here(c) then break end
+    V.pause(1)
+  end
+  return true
 end
 function R.answer(k)
   local c = R.cur
@@ -271,7 +319,8 @@ function R.arrive()
   local hrs = max(1, round(c.used / 60))
   if j then j.leaveUntil = now() + fl(hrs / 12) + 6 end
   p.energy = max(8, p.energy - round(c.z * 0.7))
-  c.at = 1; c.over = nil; c.used = 0
+  c.at = 1; c.over = nil; c.used = 0; c.late = round(c.late); c.load = round(c.load)
+  if c.q and c.m ~= 'train' then c.fuel = 100; if not c.back then c.msg = (c.msg and c.msg .. ' ' or '') .. L('На конечной залили полный бак.', 'They filled the tank at the terminus.') end end
   R.quiet = true
   local ok = Transit.ride(hrs, 'ride', W.Cities()[dest].cells[1])
   R.quiet = nil
@@ -308,7 +357,7 @@ function R.home()
   if (V.hour or 8) > 16 then V.err = L('На ночь глядя не выпустят. Утром.', 'They will not let you out at night. In the morning.'); return false end
   return App.tx(function()
     local q = {}; for k = #c.path, 1, -1 do q[#q + 1] = c.path[k] end
-    c.path, c.back, c.at, c.i, c.clock, c.fuel, c.z, c.st, c.msg, c.ev = q, 1, nil, 1, V.hour, 100, 0, 60, nil, nil
+    c.path, c.back, c.at, c.i, c.clock, c.fuel, c.z, c.st, c.msg, c.ev, c.seen, c.stop = q, 1, nil, 1, V.hour, 100, 0, 60, nil, nil, nil, nil
     if c.pax then c.pax = 5 + dice(16) end
     weather(c); V.screen = 'run'
     return true
@@ -362,6 +411,7 @@ local function draw()
     V.bottom(V.go('jobs'))
     return
   end
+  if not c.at and not c.ev and not c.fin and V.Rules.gate('run') then return end
   local dest = c.back and c.h or c.to
   scene(c)
   V.header(W.title(W.Cities()[c.back and c.to or c.h]) .. ' - ' .. W.title(W.Cities()[dest]), c.at and L('прибыли', 'arrived') or clock(c) .. ' · ' .. T(WX[c.wx]) .. L(' · осталось км ', ' · km left ') .. c.d * 10 - fl(c.d * 10 * (c.i - 1) / c.n))
@@ -373,7 +423,7 @@ local function draw()
     V.bottom(function() V.open('place', 1) end)
     return
   end
-  V.text(16, 418, c.late > 5 and L('Опаздываете, мин: ', 'Late, min: ') .. c.late or c.late < -5 and L('Раньше на мин: ', 'Early, min: ') .. -c.late or L('По расписанию', 'On schedule'), 220, 17)
+  V.text(16, 418, c.late > 5 and L('Опаздываете, мин: ', 'Late, min: ') .. round(c.late) or c.late < -5 and L('Раньше на мин: ', 'Early, min: ') .. -round(c.late) or L('По расписанию', 'On schedule'), 220, 17)
   if c.pax then V.text(246, 418, L('В салоне: ', 'On board: ') .. c.pax, 220, 17) elseif c.m == 'lorry' then V.text(246, 418, L('Везёте: ', 'Load: ') .. T(CARGO[c.back and c.g % #CARGO + 1 or c.g]), 224, 17) end
   local steam = c.m == 'train' and V.year < 1956
   gauge(16, 440, c.m == 'lorry' and L('Груз цел', 'Load is whole') or c.m == 'train' and L('Порядок', 'Order') or L('Довольны', 'Content'), c.load)
@@ -408,27 +458,29 @@ local function draw()
   if s.water > 0 then a[#a + 1] = L('вода', 'water') end
   if s.river and c.m ~= 'plane' then a[#a + 1] = L('мост', 'a bridge') end
   if s.night then a[#a + 1] = L('ночь', 'night') end
-  if s.town then a[#a + 1] = L('город ', 'the town of ') .. W.title(W.Cities()[s.town]) end
+  if s.town and s.town ~= R.here(c) then a[#a + 1] = L('город ', 'the town of ') .. W.title(W.Cities()[s.town]) end
   y = V.wrap(L('Впереди: ', 'Ahead: ') .. (a[1] and table.concat(a, ', ') or L('ровная дорога', 'an even road')) .. '.', y, 444, 24, 2) + 4
   y = 606
   for k = 1, 3 do
     local x = 8 + (k - 1) * 156
     V.card(x, y, 152, 96, function() R.go(k) end)
     V.bold(x + 4, y + 8, T((c.m == 'plane' and HEIGHT or SPEED)[k]), 144, 20, true)
-    V.text(x + 4, y + 38, c.m == 'plane' and (c.wind[k] > 0 and L('ветер в спину ', 'tail wind ') .. c.wind[k] or c.wind[k] < 0 and L('ветер в лоб ', 'head wind ') .. -c.wind[k] or L('штиль', 'calm')) or R.minutes(c, k) .. L(' мин', ' min'), 144, 16, true)
+    V.text(x + 4, y + 38, c.m == 'plane' and (c.wind[k] > 0 and L('ветер в спину ', 'tail wind ') .. c.wind[k] or c.wind[k] < 0 and L('ветер в лоб ', 'head wind ') .. -c.wind[k] or L('штиль', 'calm')) or max(1, round(R.minutes(c, k))) .. L(' мин', ' min'), 144, 16, true)
     V.text(x + 4, y + 66, L('риск ', 'risk ') .. R.risk(c, k) .. '%', 144, 17, true)
   end
   y = y + 104
-  V.btn(8, y, 228, 56, L('Перекур · 15 мин', 'A break · 15 min'), function() if c.z < 15 then V.err = L('Вы ещё не устали.', 'You are not tired yet.') else App.tx(function() c.z = max(0, c.z - 22); gain(c, { t = 15 }); c.msg = nil; return true end) end end)
-  if steam then V.btn(244, y, 228, 56, L('Подбросить угля', 'Shovel coal'), function() App.tx(function() c.st = c.st + 26; c.z = c.z + 4; if c.st > 100 then c.st = 70; c.late = c.late + 10; c.load = max(0, c.load - 6); c.msg = L('Сорвало клапан: пар ушёл в небо, пассажиры решили, что приехали.', 'The valve blew: the steam went into the sky and the riders thought they had arrived.') end; return true end) end)
-  elseif c.m ~= 'plane' then V.btn(244, y, 228, 56, L('Заправка · $2', 'Fill up · $2'), function()
-      if not s.town then V.err = L('Бензин есть только в городах. На этом участке города нет.', 'Petrol is sold in towns. There is none on this leg.'); return end
-      if c.fuel > 85 then V.err = L('Бак и так полон.', 'The tank is full.'); return end
-      if V.person.cash < 2 then V.err = L('Нужно $2.', 'You need $2.'); return end
-      App.tx(function() V.person.cash = V.person.cash - 2; c.fuel = 100; gain(c, { t = 8 }); return true end)
-    end)
-  end
+  local w = c.q and 152 or 228
+  V.btn(8, y, w, 56, L('Остановка', 'Stop'), R.halt)
+  if steam then V.btn(c.q and 164 or 244, y, w, 56, L('Уголь', 'Coal'), function() App.tx(function() c.st = c.st + 26; c.z = c.z + 4 * (c.q or 1); if c.st > 100 then c.st = 70; c.late = c.late + 10; c.load = max(0, c.load - 6); c.msg = L('Сорвало клапан: пар ушёл в небо, пассажиры решили, что приехали.', 'The valve blew: the steam went into the sky and the riders thought they had arrived.') end; return true end) end)
+  elseif c.m ~= 'plane' then V.btn(c.q and 164 or 244, y, w, 56, R.here(c) and L('Заправка · $2', 'Petrol · $2') or L('Заправка', 'Petrol'), R.fill) end
+  if c.q then V.btn(320, y, 152, 56, L('До события', 'Drive on'), R.onward) end
+  V.Rules.mark('run', 440, 566)
 end
+
+V.Rules.add('run', {'Рейс','A run'},
+  {'Довести машину до города целой и вовремя. Вы ведёте каждую клетку карты.','Bring the vehicle to the town whole and on time. You drive every square of the map.'},
+  {'На каждой клетке выберите ход: тихо надёжно, но долго, быстро рискованно и жжёт топливо. «Остановка» снимает усталость, автобус в городе ещё и меняет пассажиров. Заправка есть на клетках городов, на конечной заправят сами. «До события» едет тем же ходом, пока не понадобится решение.','Choose a speed on every square: slow is safe but long, fast is risky and burns fuel. "Stop" takes off tiredness, and in a town a bus also changes its riders. Petrol is sold on town squares, at the terminus they fill you up. "Drive on" keeps the speed until a decision is needed.'},
+  {'Плата зависит от опоздания и от того, в каком виде довезли.','The pay depends on the delay and on the state of what you bring.'})
 
 App.reg('runs', {
   reset = function() R.cur, R.km, R.n, R.best, R.last, R.day, R.rest = nil, 0, 0, 0, nil, nil, 0 end,

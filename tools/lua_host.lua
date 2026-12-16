@@ -149,6 +149,7 @@ local function loadBundle()
   _G.io, _G.os, _G.collectgarbage, _G.print = nil, nil, nil, nil
   f()
   on_load(ctx)
+  App.V.hostFilm = true -- no timers here: the page turns the pictures of a journey with the command FILM
 end
 
 loadBundle()
@@ -188,9 +189,9 @@ local function dumpStateJson()
   collectgarbage('collect')
   local gc = collectgarbage('count')
   return string.format(
-    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"work":%d,"stretch":%d,"paint":%d,"left":%s,"sand":%s,"msg":"%s","ops":[%s]}',
+    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"work":%d,"stretch":%d,"paint":%d,"left":%s,"film":%s,"sand":%s,"msg":"%s","ops":[%s]}',
     jsonEsc(V.screen or ''), gc, p and p.cash or 0, p and p.energy or 0, p and p.edu or 1, V.year or 0, screenCanvas.issued() + (screenCanvas.layerCost or 0),
-    work, stretch, paint, tostring(_G.L17left == true), tostring(sand ~= nil), jsonEsc(message),
+    work, stretch, paint, tostring(_G.L17left == true), tostring(V.Way ~= nil and V.Way.film ~= nil and V.screen == 'way'), tostring(sand ~= nil), jsonEsc(message),
     table.concat(mainOps, ',')
   )
 end
@@ -234,6 +235,9 @@ handle1 = function(line)
     on_input(ctx, { type = 'key', key = k, phase = 'down' })
     on_input(ctx, { type = 'key', key = k, phase = 'down' })
     on_input(ctx, { type = 'key', key = k, phase = 'up' })
+  elseif cmd == 'FILM' then
+    local V = App.V
+    if V.Way and V.Way.film then V.run(function() return V.ready(V.act(V.Way.tick)) end, false) end
   elseif cmd == 'RELOAD' then
     loadBundle()
   elseif cmd == 'CHEAT' then

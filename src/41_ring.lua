@@ -220,23 +220,21 @@ end
 local function fight()
   local f = S.f
   if not f then V.screen = 'ring'; return end
+  if not f.over and V.Rules.gate('fight') then return end
   local who = FOE[f.n]
   V.header(T(KIND[f.k][1]), f.over and (f.win and L('победа', 'a win') or L('поражение', 'a loss')) or L('раунд ', 'round ') .. f.rd .. L(' из 3 · схватка ', ' of 3 · exchange ') .. f.ex .. L(' из 5', ' of 5'))
   V.bold(16, 66, V.person.name:match('^%S+'), 220, 18); V.bold(244, 66, T(who[1]), 224, 18)
   local function bar(x, y, v, m, dark) V.box(x, y, 220, 14); local n = round(216 * v / max(1, m)); if dark then V.ink(x + 2, y + 2, n, 10) else for q = 0, n - 2, 4 do V.ink(x + 2 + q, y + 2, 2, 10) end end end
   bar(16, 90, f.hp, f.mh, true); bar(244, 90, f.ehp, f.meh, true); bar(16, 108, f.br, f.mb); bar(244, 108, f.ebr, f.meb)
   V.text(16, 124, L('силы ', 'strength ') .. f.hp .. L(' · дыхание ', ' · breath ') .. f.br, 220, 15); V.text(244, 124, L('силы ', 'strength ') .. f.ehp .. L(' · дыхание ', ' · breath ') .. f.ebr, 224, 15)
-  -- ropes, posts and the crowd behind
-  for r = 0, 11 do for k = 0, 7 do local h = r < 7 and (49 - (r * 2 - 6) ^ 2) or 0; local w = r < 7 and (h > 0 and h ^ 0.5 or 2) or 8 + (r - 7) * 4; local q = r + k % 3 * 2; if q < 13 then V.ink(40 + k * 57 - w, 158 + q * 2, w * 2, 2) end end end
-  if f.k ~= 2 then for k = 0, 2 do V.ink(12, 196 + k * 34, 456, 3) end; V.ink(12, 186, 8, 206); V.ink(460, 186, 8, 206) end
-  V.ink(8, 392, 464, 4); for k = 0, 22 do V.line(10 + k * 20, 410, 26 + k * 20, 398) end
+  V.Pen.hall(f.k)
   body(162, 248, 1, f.pose or 3, true); body(318, 248, -1, f.over and 3 or f.tl, false)
   if V.dry then return end
   if f.over then
     V.wrap(f.say, 424, 444, 27, 6)
     V.btn(8, 610, 464, 70, L('Уйти из зала', 'Leave the hall'), function() App.tx(function() S.f = nil end); V.screen = 'ring' end); V.backFn = function() App.tx(function() S.f = nil end); V.screen = 'ring' end; return
   end
-  local y = V.wrap(f.say, 416, 444, 22, 3)
+  local y = V.wrap(f.say, 418, 416, 22, 3); V.Rules.mark('fight', 440, 456)
   V.bold(16, 486, L('Соперник ', 'He ') .. T(TELL[f.tl]) .. '.', 448, 18)
   for k, n in ipairs(names(f)) do V.btn(8 + (k - 1) % 2 * 236, 514 + fl((k - 1) / 2) * 60, 228, 54, T(n), function() f.pose = k; M.act(k) end) end
   V.btn(8, 638, 464, 48, L('Сдаться', 'Give up'), M.yield)

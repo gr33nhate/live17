@@ -78,13 +78,16 @@ function drawFrame(ops) {
   }
 }
 
+let film = 0; // the next picture of a journey by train or plane
 function send(cmd) {
+  clearTimeout(film);
   if (!handle) return;
   if (closed) cmd = 'DRAW'; // the first tap only opens the game again
   try {
     const frame = JSON.parse(handle(cmd));
     drawFrame(frame.ops);
     closed = frame.left;
+    if (frame.film && !closed) film = setTimeout(() => send('FILM'), 450);
     note(closed ? t.bye : '');
   } catch (e) {
     console.error(e);

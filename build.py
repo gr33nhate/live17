@@ -54,6 +54,7 @@ MODULE_ORDER = [
     ("market",        "19_market.lua",        True),   # vehicles and homes for sale
     ("house",         "19b_house.lua",         True),   # a house in section, room by room
     ("plant",         "19c_plant.lua",        True),   # a business in section: workshops, departments, equipment
+    ("art",           "43_art.lua",           True),   # the burin for small scenes, the rules of games, the seal
     ("trips",         "23_trips.lua",         True),   # business trips, courses, trade fairs, people on the road
     ("past",          "20_past.lua",          True),   # wars and epidemics by country, the backstory, the line of fate
     ("prison",        "21_prison.lua",        True),   # life behind bars
@@ -69,6 +70,9 @@ MODULE_ORDER = [
     ("street",        "32_street.lua",        True),   # robbers, burglary, the gang and the king of the streets
     ("gigs",          "40_gigs.lua",          True),   # odd jobs and dark deeds as small games
     ("ring",          "41_ring.lua",          True),   # boxing, wrestling and fights in a cellar
+    ("play",          "44_play.lua",          True),   # operation, melody, seating, lock, safe, shop and the drawn boards
+    ("desk",          "46_desk.lua",          True),   # papers with a mistake, the scales, the field from above
+    ("way",           "45_way.lua",           True),   # from town to town square by square, the map behind the train window
     ("great",         "33_great.lua",         True),   # disasters with real ruins, great works on the map
     ("facts",         "34_facts.lua",         True),   # true curiosities, inventions by year, chance meetings
     ("stock",         "38_stock.lua",         True),   # the exchange

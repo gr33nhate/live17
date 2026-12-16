@@ -189,6 +189,8 @@ function V.now()
   return 0
 end
 
+-- a break that is taken for certain, between two heavy parts of one picture
+function V.rest() local j = V.task; if j then local h = j.hush; j.hush = nil; V.pause(999); j.hush = h end end
 function V.pause(units)
   local j = V.task
   if not j then return end

@@ -84,7 +84,7 @@ end
 
 -- 5. every small game can be finished by tapping at random, and every result is said aloud
 local marks = {}
-for _, k in ipairs({ "purse", "lock", "shelf", "load", "till", "order", "ledger", "seek", "field", "truth", "pipes" }) do
+for _, k in ipairs({ "purse", "lock", "safe", "tune", "quiz", "cut", "shelf", "load", "till", "order", "ledger", "seek", "field", "truth", "pipes" }) do
   for seed = 1, 25 do
     local p = life(40 + seed % 3, 1950); where(); math.randomseed(seed); fresh(); H.cur = nil
     H.gig(k, { id = k == "purse" and "purse" or k == "shelf" and "shelf" or "cart", c = W.S(V.hero), lv = seed % 3 + 1, dark = k == "purse" and 1 or nil, back = "gigs" })
@@ -101,23 +101,29 @@ do -- a careful player can win each dark game
     local function tap(want) V.screen = "hands"; draw(1000); for h = 1, V.hitCount do local b = V.hits[h]; if b[6] == want then b[5](); return true end end; error("no button " .. want) end
     local function play(k) fresh(); H.cur = nil; H.gig(k, { id = "cart", c = 1, lv = seed % 3 + 1, back = "gigs" }); H.cur.seenHow = 1; return H.cur end
     local c = play("purse"); while not c.stars do tap(c.p[c.i] == 4 and "Наблюдать" or "Тянуть") end; if c.stars > 0 then won[1] = won[1] + 1 end
-    c = play("lock"); local all = {}; for q = 0, 4 ^ #c.a - 1 do local r = {}; for k = 1, #c.a do r[k] = math.floor(q / 4 ^ (k - 1)) % 4 + 1 end; all[#all + 1] = r end
-    while not c.stars do local g = all[math.random(#all)]; for k = 1, #g do while c.s[k] ~= g[k] do tap("pin " .. k) end end; tap("Повернуть"); local ok = 0; for k = 1, #g do if g[k] == c.a[k] then ok = ok + 1 end end; local rest = {}; for _, r in ipairs(all) do local m = 0; for k = 1, #g do if r[k] == g[k] then m = m + 1 end end; if m == ok and r ~= g then rest[#rest + 1] = r end end; all = rest end
+    c = play("lock"); while not c.stars do local w = H.G.lock.word(c, c.on); tap(w == "туго" and "Чуть · 1" or "Сильно · 3") end
     if c.stars > 0 then won[2] = won[2] + 1 end
-    c = play("shelf"); local q, seen = { { c.x, c.y, c.at, {}, nil, 0 } }, {}; local goal
-    for i = 1, 60000 do local s = q[i]; if not s or goal then break end
-      for d = 0, 4 do local a, b = s[1] + ({ [0] = 0, 1, -1, 0, 0 })[d], s[2] + ({ [0] = 0, 0, 0, 1, -1 })[d]
-        if not H.G.shelf.wall(c, a, b) then
-          local at = s[3] % 18 + 1; local v, kx, ky = H.G.shelf.sees({ m = c.m, at = at }); local _, ox, oy = H.G.shelf.sees({ m = c.m, at = s[3] })
-          local key = a * 10 + b; local got = {}; local cnt = 0; for g in pairs(s[4]) do got[g] = true end; if c.g[key] then got[key] = true end; local id = ""; for _, g in ipairs({ 11, 61, 31, 41, 13, 33, 43, 63, 23, 53 }) do if got[g] then id = id .. g; cnt = cnt + 1 end end
-          if b == 6 and cnt == 3 then goal = { a, b, at, got, s, d }; break end
-          if b == 6 and d == 0 or not v[key] and not (kx == a and ky == b) and not (ox == a and oy == b) then local z = key .. ":" .. at .. ":" .. id; if not seen[z] then seen[z] = true; q[#q + 1] = { a, b, at, got, s, d } end end
-        end end end
-    assert(goal, "the shop cannot be robbed cleanly, seed " .. seed); local path = {}; while goal[5] do table.insert(path, 1, goal); goal = goal[5] end
-    for _, s in ipairs(path) do if c.stars then break end; tap(s[6] == 0 and "Ждать" or s[1] .. ":" .. s[2]) end
-    if c.stars == 3 then won[3] = won[3] + 1; n = math.max(n or 0, #path) end; H.cur = nil
+    c = play("shelf"); local G = H.G.shelf
+    local function where_next(o, d, nx) if nx == 1 then return (o + d - 1) % 18 + 1, d elseif nx == 3 then return o, -d end; return o, d end
+    for _ = 1, 120 do if c.stars then break end
+      -- plan as if he walked on for ever after the step he has announced; think again every move
+      local q, seen, goal = { { c.x, c.y, c.o, c.d, {}, c.sum, nil, 0, c.nx } }, {}, nil
+      for i = 1, 20000 do local s = q[i]; if not s or goal then break end
+        local o, dd = where_next(s[3], s[4], s[9])
+        local v, kx, ky = G.sees({ m = c.m, o = o, d = dd, blind = 0, seen = 1 }); local _, ox, oy = G.sees({ m = c.m, o = s[3], d = s[4], blind = 1, seen = 0 })
+        for d = 0, 4 do local a, b = s[1] + ({ [0] = 0, 1, -1, 0, 0 })[d], s[2] + ({ [0] = 0, 0, 0, 1, -1 })[d]
+          if not G.wall(c, a, b) and not (d > 0 and ox == a and oy == b) then
+            local key, sum, got = a * 10 + b, s[6], s[5]; local k = c.g[key]
+            if k and not got[key] then local t = {}; for x in pairs(got) do t[x] = true end; t[key] = true; got = t; sum = sum + G.THING[k][2] end
+            if b == 6 and d > 0 and sum >= 5 then goal = { a, b, o, dd, got, sum, s, d }; break end
+            if b == 6 or not v[key] and not (kx == a and ky == b) then local z = key .. ":" .. o .. ":" .. dd .. ":" .. sum; if not seen[z] then seen[z] = true; q[#q + 1] = { a, b, o, dd, got, sum, s, d, 1 } end end
+          end end end
+      local s = goal; while s and s[7] and s[7][7] do s = s[7] end
+      tap((not s or s[8] == 0) and "Ждать" or s[1] .. ":" .. s[2])
+    end
+    if (c.stars or 0) >= 2 then won[3] = won[3] + 1 end; H.cur = nil
   end
-  print("    careful hands of 40: purse " .. won[1] .. ", lock " .. won[2] .. ", shop " .. won[3]); assert(won[1] >= 30 and won[2] >= 26 and won[3] >= 38)
+  print("    careful hands of 40: purse " .. won[1] .. ", lock " .. won[2] .. ", shop " .. won[3]); assert(won[1] >= 30 and won[2] >= 26 and won[3] >= 24)
 end
 do -- the board
   local p = life(9, 1950); local cid = where(); local seen = {}

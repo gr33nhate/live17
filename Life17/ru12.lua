@@ -1,802 +1,988 @@
-local z=L17
+local B=L17
 do
-local a=z.V
-local X,ah,O,I,K=z.math.fl,z.math.min,z.math.max,z.math.round,z.math.clamp
-local b,V=a.L,a.roll
-local u,al,ad,J,P,aa=a.World,a.Civic,a.Know,a.Hero,a.Scene,a.Social
-local j={askDay={},seen={},known={},gift={},ask=nil,line=nil,said=nil,last={}}
-a.Talk=j
-local N=P.dice
-local function G(B)return b(B[1],B[2])end
-local function aU(m)return tostring(m or''):match('^%S+')or''end
-local function C()return a.elapsed or 0 end
-local a0={winter=function(h)return h.m==12 or h.m<=2 end,summer=function(h)return h.m>=6 and h.m<=8 end,autumn=function(h)return h.m>=9 and h.m<=11 end,spring=function(h)return h.m>=3 and h.m<=5 end,
-cold=function(h)return h.heat<=-8 end,hot=function(h)return h.heat>=30 end,evening=function(h)return(a.hour or 8)>=18 end,morning=function(h)return(a.hour or 8)<11 end,job=function(h)return h.job end,idle=function(h)return not h.job end,boss=function(h)return a.Biz and a.Biz.firms and#a.Biz.firms>0 end,mayor=function(h)return a.Politics and a.Politics.mayorCid==h.npc.cid end,
-ill=function(h)return(h.p.illness or 0)>0 end,tired=function(h)return h.p.energy<30 end,rich=function(h)return h.p.cash>=800 end,poor=function(h)return h.p.cash<12 end,family=function()return a.Family and a.Family.p end,kids=function()return a.Family and#a.Family.kids>0 end,alone=function()return not(a.Family and a.Family.p)end,
-plant=function(h)return h.t.now>0 end,small=function(h)return h.t.class==1 end,large=function(h)return h.t.class>=3 end,crisis=function(h)return h.eco<0.95 end,boom=function(h)return h.eco>1.05 end,old=function(h)return h.npc.age>=50 end,young=function(h)return h.npc.age<32 end,friend=function(h)return h.npc.trust>=55 end,new=function(h)return h.npc.trust<15 end,warm=function(h)return h.npc.trust>=30 end,
-jail=function(h)return J.trait(h.p,'record')end,elder=function(h)return J.age(h.p)>=55 end,modern=function()return a.year>=1990 end,past=function()return a.year<1960 end,colleague=function(h)return h.npc.slot<=2 and h.job end,}local bs={{{'û{h}? ù. ö  {c}  ø õ ,  õ ü.'},'new'},
-{{'ûödEÅq*Aë? Ğ•ôëGÈSÊGD^qXrÛEÉõáğ'},'new'},{{'ıhVGÒÉqMÎÁKfJ&XLBÖJV.'},'new'},
-{{'ûùCzÄGE@TRUHùAÎÒdËÔğ'},'new'},{{'ûĞ, {h}! Ğ¢    . ù , ü.'},'warm'},
-{{'û{h}, ! Ğ§    ü.'},'friend'},{{'Ğ˜LAÍÉy~AIfhÍËwq.'},'friend'},
-{{'û÷, {h}. Ğœ  . ÷     ü.'},'friend'},{{'ûúÚI! Ğ¢EzI^{J|JÎ}HÀFDEëRLÙğ'},'warm'},
-{{'ûşuÜ~eHĞ•ÔGy=UGOÈfTÍuJUğ'}},{{'ûöZwRHĞœÕå~JC^{|Ì} {oÚ|oÚ}GÕå~MCğ'}},
-{{'ûÀihÊHĞ­åKD MAfTèVáğ'}},{{'ûĞ—JDGJDHıt? Ğ¢ÛE]yGqe^usğ'}},{{'ûØÜhCóGES! şFBÄC=CX&XõKCøeğ'},'cold'},
-{{'ûĞ–yHĞ¢eI[ÿAoÚBrzAJğ'},'hot'},{{'ûßÒÖHĞ“ê ÿÁ SpVáGÈSğ'},'morning'},{{'ûöN uÜHşeI ÔÄGÎhCàEfËÇÅÓğ'},'evening'},
-{{'ûödsÄHĞ›SÊGSÊGAD M+ ËÉGfuÊğ'},'ill'},{{'ûùBhrÔøBVHıBdL? öNBfSVáğ'},'tired'},
-{{'ûĞ“ÙMíÑ MLZLHĞœfDÇ*AëtÁ?ü'},'mayor'},{{'ûúGXLDÏ! öAõAZpÚGÈdYSCAÁãSVHùrMSL?ü'},'boss'},
-{{'ûùCÖErJ@? öVHĞ“ê f× äGçBQZñDSğ'},'idle'},{{'û÷[y*GBRÁ ÿÁ HöGÑÈAzIÉğ'},'colleague'},
-{{'ûıtL? ĞœAÃÑ+RJDCÑŠQAHùàGÖFôDğ'},'kids'},{{'û÷= ÁKV~eH÷pEMÁKuJUğ'},'winter'},
-{{'ûöÊXHĞ˜-Mã=BÖôCPdA-ÈLğ'},'spring'},}local bz={work={{{'û{r}:  ,   . À    {|},  {|}ü.'}},
-{{'ûĞ¥]~DÉeKDKMZdDJHöpõ MZqÿKõ ğ'},nil,2},{{'ûùLOtTL&"÷Å~Tt^"HĞ¯ {ÅL|ÅL}HĞ¢òIíÍTt^õğ'}},
-{{'ûö ÅCÌUCfSH÷KqXrÛEusğ'},nil,2},{{'ûß@BfWGÑÈóUHöWt@IUB@Vğ'}},
-{{'û÷,   ("{p}")  õ. Ğ˜  :    ,     ü.'},'plant'},{{'ûĞ +eÎøRÊKÛC +ZHÀFóU&^{L|L}  [Êğ'},'idle'},
-{{'ûĞ‘× J@dQCàEF:RCGBdËDEYVğ'},'idle'},{{'ûĞ¢diqfOHĞ£D~QZtÅÍJ@qBJo&EAoUÏğ'},'boss'},
-{{'ûĞœDN X ÚIYKEÁÓHĞ—XSGtÚOøCå-Èæğ'},'colleague'},{{'ûöãÙs=~eCMM*GÈeCDLHÀusSQIÕ Dğ'},'colleague'},
-{{'ûö irNPïBzGTtBMÉeHĞ¢ÁKGÎõKDÿC[YU~Uğ'},'crisis'},{{'û÷èroTZ DÛyGÈ@TÇìÚUHĞ–LGÑÈ=XWğ'},'boom'},
-{{'ûĞ£SÊGMñPÚHÀ@+ Sï]GBPKÁ JÒ+GÈVğ'},'old'},{{'ûĞ¯  {Á|}   {w},   . ù   õ ü.'},'young'},
-{{'ûĞ¢iøÇÍÃÅHĞ AMKÁGWZBîCÛEÌU&Cäğ'},'old'},{{'ÀThÍWIAJThÍÁ JÑ„õ.'},nil,3},
-{{'ûşQõHÀWèVáHĞ§ÈKJTPğ'},nil,4},},town={{{'ûĞœÑ {m} uÿÍİŞÔøHĞ£ÔødKîCÔÏG× Xğ'}},
-{{'û{c} ê =Û&ÁI[ÜG[ÏLCQõK]ğ'},'small'},{{'ûö Û+ êCCPHĞ¯ YXd{MÁ|MÌ} seUGe^ìôBÓÚOğ'},'large'},
-{{'ûØY KÃzHÀVAuÅÆIAòô[wğ'},'plant'},{{'ûĞ£ XRÁ z&WG^AMGÈh=ğ'}},
-{{'ûĞ›ñqÿAuhÍzU:R YXZğ'}},{{'ûßCKEW@HĞ¢òIÔøBĞ‘W@XHßSCLøğ'},'old'},
-{{'ûö JCUh^óH÷ëJ^iQGAEUGÈÖYK=ZÛÄğ'},nil,6},{{'ûĞ•ô@SCMÚI{c}GMDCFéNsAB+HĞ¢ÛEfMğ'}},
-{{'ûĞ“ {w}? Ğ‘ . ı ,  , õ ü.'}},{{'ûö ÌT T~Êø É~ìÏHĞ¥]CJJõKtÊÚ+qÆGİLUCKrİD+ğ'}},
-{{'û÷èRÁ ]VHşCÊPÄCZVdDLAÔ=ğ'},'crisis'},{{'ûĞ“ê JDÁHöNB{o*á|o*} E]C+~A{p*á|p*}ğ'},'boom'},
-{{'ûùCÃuqÙMqÑÉGÒÑ„XIqàE+BVKÛEÏğ'},'mayor'},{{'ûĞ›V+ K]HĞ—~åC]GÒÑÈXEVğ'},'summer'},
-{{'ûÀEÙeAqXrC]&Jë^AëGE@]RC×KÃuYğ'},'autumn'},{{'ûùàEêHĞ¢üHĞ­ÈBÔX^æ.'},nil,4},
-{{'Ğ ÆÍ[LÑ„VCÌí]ÎGAMZ[+Z [Á "ÏKK*B^ÁT".'},nil,3},},gossip={{{'û{o}, ,   - . Ğ› ,  ü.'}},
-{{'û{o} {|}  . ÷ . Ğ¯ {|}  {|}ü.'},'warm'},{{'ûĞ£ ÑB{m} Uh^HùBTäCeGJÇQZyGMÑ+qJhõKğ'}},
-{{'ûĞTIAOtfJZihõH÷  M qYUEFdpäGBqÉEAğ'}},{{'û{o}     {w}. Ğ¢. Ğ›õ  ,  ü.'}},
-{{'û÷]RÅ ìOHúÒMË*EoçSHĞ¢òIMÚGÁ ÑÈìOğ'}},{{'ûĞ£SQOøBAËLBFH÷ÙsAäÕÆIdAJGÊôdLğ'}},
-{{'ûĞ¯ãVe fõõHÀÑ+qCYíJ AOPQUğ'},nil,6},{{'ûÀLíXÍÁGÒWSHĞ¯ {Xõ|Xõ} eGPEÅõğ'},nil,3},
-{{'ûĞ“ZpÚGdAeHĞ¯ {TL|TL}GÈJHùCÌYSğ'},'rich'},{{'ûÀEhrYKGÈÅHĞ¯ @V{*|*}&ÈÅGåKXÅïAYSğ'},'jail'},
-{{'û÷pEÚIÖpHıPZRÒED @T A=oU~õAtVğ'}},{{'û{o} {|} ,   . Ğ¢ Ñ   õü.'},'small'},
-{{'ûùBoYC=İè&BsBJäHĞ—PEqæpBòIQÁÄ~opğ'},'plant'},},complain={{{'ûÀOõHĞœfRAo@HùVGMSGÏA^@^dXõğ'}},
-{{'÷VGfòhHÀY y=ø WBMYÍhã.'},nil,4},{{'ûĞ­ÈOàHöKÃMoË+ YqEîGBdAåBusLğ'},'old'},
-{{'ûşNSÊHĞ¥îCM=ÅOñÿÁ OàEfìLGB îCÛEòSğ'}},{{'ûĞ—XVGÈMV? öPïAO+qOàEfTÇAğ'},'tired'},
-{{'ûşeAìHúAõKGÈ× O fÌÍAMD]Oğ'},'poor'},{{'ûöKòIdzÄHÀi×CqXrLÚGÏALõáğ'}},
-{{'ödLZLÆIhøÇÕHÀ@+ høÇÕKLZLÆIhHù.'},nil,3},{{'û÷ë=KàHùCJGBqÅ+GyBoIËóSğ'}},
-{{'ûĞ›SïXGBfJTPHßTÇVGyBMJSÊğ'},'ill'},},praise={{{'ûşBÕRüGBÓ{|} MJÍ]O.'}},
-{{'ûÀJÎ? ÀZpSCAÁ XLOğ'}},{{'û÷HĞœfëyEfZp*Ar MGTt^{ÖL|ÖL}  × iTğ'}},
-{{'ıJ=VGFÍçGMOVGFÍUh.'}},{{'ûödÑÈw ZpSC*A^àY^òÖ{|}?ü ùEUGÈìÚU.'}},
-{{'ûĞ ATtÉäüHùEMThÍ îCru D].'},nil,2},{{'ûùy=ø-ÈQZtrÌo!ü'},nil,5},{{'ûĞ¯ {oMõ|oMõ}HĞ£ e^ëäãZ tzG[qPVğ'}},
-},}local aH={work={{'ûşhCfEJ@HĞ¯ K=Á ÛEÈ{@á|@Ì}ğ'},{'Ğ—hÍëtoJSQUGÈhVCu.'}},town={{'ûĞ“ê TtêHöddÿÁ EMYqË*ğ'},{'ûĞ§ÈKuîP? úÒzG@Sğ'}},
-gossip={{'ûĞ¯ Eõ BU~fZpõHĞ˜RÓ fZVõ&[FTğ'},{'÷@iKëGÈÖRMXVCFUCÅ.'}},
-complain={{'ûúGfXHĞ¯ãõB{ìÁ|ìÌ}RÊQSáGBf[MAEhwqXDFOõğ'},{'ûöCëtüHßZp oÜáGTtÌñ[us.'}},
-praise={{'ûĞ§Èh ÕU?ü ÀLBÅLBÛEî.'},{'ÀiÿihVá&ûöRNBÈCÓCZp*Ağ'}},life={{'ûßÒh ëyCPHĞ˜ MU&fMJğ'},{'ûĞ Y*{á|}GJ@õHÀYFUDA^Ïğ'}},
-}local bt={{'ödJTLAEîTG@p~O èdAİLïrÔORw=.'},{'ödJTLGTtIMLBÃ [çNBAÖJBZÁ.'},
-{'öduJ*AÑJG@p~@ÜhÍİ UOøÓA^U.'},{'ödJTLAEÜTGq@]EÜBFBDæGwRJôÙs.'},
-{'ödJTLGTRJ ËÆL ÛUqMyGBMy~TLïoÚ.'},{'ödJTLAEOTG@p~ÑyU* [TéÔT.'},
-{'ödJTLGTtB Zp*ÆIEøeCAuBİLÆIZÛÄ.'},{'ödJTLAED]G@p~JãÌ ëtGÈàEÖ=ôzCED+.'},
-{'ödJTLGTtUuJ=ø @L zIÓZÉH÷ÓZ  DCEhOõ.'},{'ödJTLAELJG@p~SL Zø AtqXÁ =İ.'},
-{'ödJTLAEMUG@p~* yDõ [ÖFDGAÔeKÖFrfÎ.'},{'ödJTLGTtM× ML [AAìÁ åÒEJÆOõ.'},
-}local bv={{'÷ÁïEÁ AËKMpŞ^Ùs.'},{'Ğ¥ÍëGÈ[çfÎÍÜT.'},{'ûØ! Ğ“CTJÎ? ùR@Go{|}Hşh~ÿÁ Jğ'},{'Ğ¥TVHúKëyEQZñÑÈZø.'},{'÷ÁïN× ÕGPEw Q+.'},
-}local bA={{'Ğ¢XH÷UGTtqÙs~äK.'},{'ûĞ M+?ü À@+ fHĞ­ÈA y=ø.'},{'ûĞ—XõHĞœfÑÈs JTLHúíåCfQğ'},{'öÔEVïMZU~Ôø.'},{'ûĞ£ e^ët^NüHùQZEÖ.'},
-}local bw={{{'û{Ğ Y*á|Ğ Y*} ^GB=HşLC =~Af{L|L}GAOàGÉp z&q[pğ'},
-{'ûĞ¯   {w}. {À|À}  õ,   ü.'},{'ûùrqPNAEwFHĞœe^LAV =GMñfÎõğ'},
-{'ûúø @QGud^{DL|DL} T+HĞ£ãÙs~ôÉCÌÄğ'}},{{'ûö WYİA{NL|NL} WHĞ£VQAGFCYUHĞ¢@GGåC+Ùsğ'},{'û{÷uJõ|÷uJõ} ZøHùCÊ&qe^zIJTğ'},
-{'ûÀEÏÊe q[æçHĞ Be^XÍAfæÏSáğ'},{'û{Àõ|Àõ}épHö Ms= GEËCòÏğ'}},
-{{'ûúXd{|Ì} ÇBpHĞ‘*ÍÃT=GwYéÉHĞ˜ MÁ HşE M fXõG{É|É} ^*A{Ä|X}ğ'},
-{'ûĞ‘ qe^ÉGYW* = AËLHş= fLyHĞ–LyGÈíVGÈLyğ'},{'ûúíY dQAYqæH÷  M ^{hõ|hõ} æGÒLğ'},
-{'ûĞ¯ {pQ|pQ}G{åÕ|åÕÌ} AYíJ {ÖDL|ÖDL} [uJOH÷uJOCDJ=ğ'}},{{'ûĞ•DI{QZ|QZ}G@]q^E M qÆHùC@JõHÀNtDL ]ğ'},{'ûĞ‘JKfJZihÍEU~ÚIVHĞ˜-BzOøHĞ›zOøBÎÒOÌğ'},
-{'û{Ğ‘õ|Ğ‘õ} ^YU&ÈÁ îCGB^{ËL|ËL}ğ'},{'ûöJãTL NáHĞ¯ {Nà|Nà}&t=qÛCfğ'}},
-{{'ûĞ¥qHùÛGudALAAOÈfSLğ'},{'û{úÌhõ|úÌhõ} [+ RYHùyeE[ÜøHÀÙqMñ[Üøğ'},
-{'ûĞ•ôÈEU~SáG@BÏÁ? úGJÎGîCJL Eğ'},{'û÷TqTtÉ&^{èDÔ|èDÔh}HĞ¢ÛEGBÈÌÚğ'}},
-}local b4={0,18,32,46,60}local az={{{'û÷TSCzU&eA*AMy?ü'},{{{'şeHÀy~^åBçõ'},3,{'ûÀy~fËÎõHĞ—PEÎõKMåUğ'},nil,'56','1'},{{'À'},4,{'ûĞ˜ ^ët{L|L}HÀ@+ ËBÜğ'},{stress=-4},'14'},{{'Ğ ?'},4,{'ûĞ¯? Ğœe^uÒfJhõüHĞ˜ JThÍEJ.'},nil,'3'}}},
-{{'û{o} Á   õ:  . ÷?ü'},{{{'÷ÌÊGAfMs'},4,{'Ğ§N× =Åõ CAKÃìHöÓ òsõKø.'},{satiety=4,mood=3},'15'},{{'÷XLBMSCp'},5,{'÷SVHĞ‘s=VHĞ‘ÌYS.'},{craft={11,1}},'24'},{{'÷ ÁJAfhÊ'},1,{'ûĞ“ÉDÒdÁHùGVGAUğ'},nil,'4','15'}}},
-{{'ûúWSC? öNÕGyBySïHĞ˜ôyBySïğ'},{{{'Ğ‘'},7,{'Ğ—KóÕïN× AGGw .'},nil,'12'},{{'şhCËÏ'},6,{'ÀFôuGPEZp*.'},{energy=-4,mood=5},'35'},{{'ĞœfÓ+qÕe'},-2,{'û÷JsÔÏüHĞ£YKM IJEAr].'},nil,'4'}}},
-{{'ûıtM-hwG{m} zÄ~Ñ?ü'},{{{'Ğ§zÄGXÛEõÍMWV'},5,{'÷ÁïAhVá.'},nil,'56'},{{'öpVGTR'},2,{'ûĞ¢! ÷edqXråäGBAWDğ'},{stress=2},'3','4'},{{'Ğ¯ EMSCfZpõ'},2,{'ûĞ£UH÷çUGÒUğ'},nil,'24'}}},
-{{'ûĞ£ e^ÔO~*ÍÃPHÀÊBÉDXGÒÑ„Í]ğ'},{{{'Ğ˜!'},7,{'ÀÌLAu:RdX ÊG{|X} X øX.'},{mood=8,energy=-6,stress=-5},'15'},{{'Ğ¯ éÑ„ÍAJq+'},5,{'Ğ¢tAÅLHĞ¤L XÍÑ„Vø.'},{satiety=12,mood=5},'35'},{{'ù õõ '},0,{'ûĞ˜ RGGåğ'}}}},
-{{'û÷íÍFŞWqAMAÃøHĞ§ÈwqTP?ü'},{{{'ÀDISáGø OçBfeVá'},6,{'Ğ§N× ÊøãíæÍoÎAGAÊI+ XÍF.'},nil,'14'},{{'ÀDIMËVGÉA='},4,{'{ú|úX} ohVá&ûöKA@ø ~ëtZp*HÀJÎGíLáğ'},nil,'2'},{{'ù Á '},-3,{'ûöNUHĞ¯ AJL{|} fEÅğ'}}}},
-{{'ûĞ¯ KDA{XÆL|XÆL}HĞ§VCDFäHÀFz?ü'},{{{'Ğ§!'},6,{'Ğ Ñ„BBYXGÒÆe.'},{mood=4},'1345'},{{'Ğ›CÎCMSPG^Ìo'},4,{'ÀNtrD&OàEfJuJGÒJÏ.'},nil,'4'},{{'Ğ¢ÛEfD'},-4,{'Ğ›DtÌhVáRVóEAÆoÍXàÎ.'},nil,'2','15'}}},
-{{'ûÀ@N{|} yQÁHödfXY*? ıi=ÖGryğ'},{{{'À+IMÆP'},8,{'ıQÁtLéOøHÀwGfuîÎVá.'},{energy=-6},'126'},{{'şÇ$2 ['},8,{'Ğ‘NÁGJ=ÍAoÆhÍW [D=.'},{cash=-2},'1'},{{'ùCXY*'},1,{'û÷ yGZpõHĞœVGãÓ Áğ'}}}},
-{{'ûöKTSGowRRÁ ÑÈÅV? öDÁGSGSVğ'},{{{'Ğ¥Gudå-ÈİLÙ'},6,{'şWEWSHûĞ¥]~@VHĞ¯ {J|J}ğ'},{mood=3},'124'},{{'À'},4,{'ûö@! Ğ˜ãNøCëtğ'},nil,'26'},{{'÷  õ'},5,{'şLCVCzHĞ›àCfDLGÒDLEÊQ.'},{stress=-6},'35'}}},
-{{'ûÀ+VC=DATÑ„? úíLeäHùB] ÑëCD=KÛğ'},{{{'ùÁ'},9,{'Ğ¨TÑ„ =ÔHĞ›zOøBMDJLBJU.'},{energy=-14,mood=3},'25'},{{'ùÁ ÉñB$3'},6,{'Ğ“ÉtM TÑ„ YU~Éy~AM@Q [hru.'},{cash=-3},'6'},{{'÷[WS'},-2,{'ûĞ£ TÑ„BåüHùÊÁKY{|}.'}}}},
-{{'ûÀJÎGÈdÿVCPõ =z? Ğ˜ôOHĞ“êãMSğ'},{{{'Ğ˜ÿ õ '},5,{'ØBu Ñ+ XÍïÔøHĞ¢AAîCuÅÆ.'},{mood=2},'16'},{{'ĞœfAët]'},4,{'ûöCëtZpÚHĞ M+ MçõKpõ èçğ'},nil,'4'},{{'Ğ­ÈdsÌV?'},3,{'ıVGÁáGUBTV.'},{mood=5},'35','4'}},'alone'},
-{{'ûöRsIXLOHÀÁ ÄCZz?ü'},{{{'ùCËÎõ'},6,{'ûØMOüHĞ˜ JBoMXV.'},nil,'124'},{{'÷ËrLeäGNq^'},5,{'÷ÁáGAM-ÔødòIMpV.'},{mood=3},'356'},{{'ödEoP? ÀZi'},7,{'ßZpRQ ÅÄHödLGCqõ~Á.'},{stress=3},'26'}},'boss'},
-{{'ûĞ•ôRdDLAÑFGràEdXL?ü'},{{{'÷ Ñ„'},5,{'ûĞ¢wÒqXGÑÈÖRNUHĞ“Wr~zğ'},{fame=1},'126'},{{'÷ã&M doP'},4,{'ûĞ¥@Iå-ÈzU!ü'},{mood=3},'35'},{{'ù  '},3,{'ûöKëäCAÕÄHĞ–LGOyBfÌõáğ'},nil,'4'}}},
-{{'ûöJAQKFŞçSG[QKFŞJHıEP?ü'},{{{'ö'},4,{'ûĞ¯ {á|Ì}GÈdëtTVüHĞ“KF.'},{craft={12,1}},'2'},{{'Ğ–e&[Ô'},5,{'ûĞ˜ FüGÌVï{|X}.'},nil,'135'},{{'úGENs'},4,{'ÀEÁÄ ]GE=ÁÄãwH÷Dw.'},nil,'6'}}},
-{{'û÷Jwéä? ùBNÊHĞ˜NÊ&MWÌJğ'},{{{'Ğ˜JwRNÁ'},3,{'À^BèHúCD]duÑŠ*A^MsSQ.'},{mood=5,energy=-3},'246'},{{'À'},6,{'ÀusBët]GÈh LhõKèõ.'},{satiety=5},'135'},{{'Ğ¯éoÄCfJõ'},1,{'ûĞ¨ä? ĞoÄ?ü úõïÎCä.'}}}},
-{{'ûĞ“ZpÚGÍWYX^HödFBoÔ?ü'},{{{'ØGqMÅSá'},8,{'öF RreCFÃAÛCÉ.'},{cash=-2},'12'},{{'ĞÏIfoÁÕ'},2,{'ûĞÏIæÍîCNÁüHşÁKBMX.'},{mood=3},'35'},{{'Ğ£  '},2,{'ûÀiSC@BÔğ'}}},'autumn'},
-{{'ûĞ¯ {æ*|æ*} WSáHØJHĞ˜ôXÇàPHĞ§ÈDJ=?ü'},{{{'ùCÛÊI× o'},5,{'÷SÍoHØr@iKÃ@VHĞ eEàP.'},nil,'24'},{{'Ğ£ÛÊGIYX'},4,{'Ğ§N× =Åõ {|X} [+ CzGÒrpR+.'},nil,'15'},{{'Ğ‘àÇz?'},7,{'şuLAETOHúJÒÔ.'},{energy=-8,health=1,satiety=6},'35'}}},
-{{'ûĞ£ÎGÛEfVğ'},{{{'Ğ£ŞÊÚ'},6,{'ûödîÄ~øHØYSCèÿğ'},nil,'1356'},{{'÷TÇTtz'},2,{'ûĞ£LüHĞ¢wJBÃ+PCÎÍ[J.'},nil,'24'},{{'Ğ¯éÑ+ fJJõ'},3,{'ûĞ£Ä~@VHöGXSGePğ'}}}},
-{{'ûĞ§ÈRdô pÿàE+?ü'},{{{'Ğ›õGM+ çe'},5,{'ûÀJ*UHĞ¯ d{|Ì}ReCAõ I{LQ|LQ}ğ'},nil,'126'},{{'ú'},5,{'şÍÊINHÀFÿVïoÏ.'},{mood=2},'45'},{{'ş'},2,{'ûĞRKAzÄ~QZğ'},nil,'6','1'}}},
-{{'ûödfNBìOÆHödËÎLAfàEC@ğ'},{{{'Ğ˜ Á?'},5,{'ûş]HĞ¯ {pZLá|pZL} EBAf{ÖLá|ÖL}ğ'},{mood=4},'356'},{{'À'},4,{'ûùàHıKİLïZWeğ'},nil,'14'},{{'÷dteÓ'},3,{'ûı ?ü'},nil,'2'}}},
-{{'ûĞ¯ãL{|}Gh QàyHöSCqWÌFG@ÎSCyÎ-Oğ'},{{{'öÚIAMÌYS'},2,{'ûĞ¢ÛEÓC~fZpSğ'},{cash=3,mood=2}},{{'ú'},6,{'ûĞ“pHĞ¢B@IMüHĞ˜ DKëQç.'},{satiety=25},'24'},{{'úõ'},7,{'ödòWWAFhHşWÌdzÄ.'},{cash=3,energy=-12},'2'}},'poor'},
-{{'ûşVAJhõG@çBNïeHĞ§ÈdÏ ZpS?ü'},{{{'Ğ˜ '},4,{'ûĞ¯ åHúAfóÚ&BJ@VGB= Vğ'},nil,'2'},{{'Ğ˜ '},5,{'û{Ø|Ø}HĞ¢NOCqe^zGËøeZ Vğ'},nil,'14'},{{'úKsAĞœ]o'},5,{'ûĞ LAKy?ü'},{mood=4},'35'}},'kids'},
-}local bx={work={2,3,2,2,1,2},town={2,1,3,1,2,3},life={3,2,3,0,2,2},joke={2,1,2,1,3,2},gossip={1,0,3,0,2,3},complain={3,2,2,2,0,1},advice={2,3,2,2,1,3},praise={2,1,2,0,3,1},}j.LIKE=bx
-local b5={{'work',{'ú '}},{'town',{'ú '}},{'life',{'ßËŞEO'}},{'joke',{'À'}},
-{'gossip',{'Ğ§ÈZpKõ?'}},{'complain',{'ÀLZPá'}},{'advice',{'÷ËŞZV'}},{'praise',{'÷TÇìÚU'}}}local b2={{'Ã]w '},{'TtuU'},{'Á'},{'  '}}
-local function at(i)return i.cid..':'..i.name end
-function j.temper(i)return i.tr or 1 end
-function j.moodOf(i)local F=V(i.cid*31+#i.name*7+i.slot,C()+77,10);return F<=3 and 1 or F<=7 and 2 or F<=8 and 3 or 4 end
-local function a6(i)local l=u.Cities()[i.cid]
-local aF=al.econState and al.econState(l)return{npc=i,p=a.person,t=l,m=a.current(),heat=a.heat(a.hero),job=a.Jobs and a.Jobs.current,eco=aF and aF.mult or 1}end
-local function bQ(l)local bG,o=nil,1e9
-local h,g=u.xy(l.cells[1])for T,U in ipairs(u.Cities())do
-if U~=l and not U.ghost and U.cells[1]then local v,y=u.xy(U.cells[1]);local p=math.abs(v-h)+math.abs(y-g)+V(T,C()+3,4);if p<o then bG,o=U,p end end
+local a=B.V
+local R,P,I,C,N=B.math.fl,B.math.min,B.math.max,B.math.round,B.math.clamp
+local b,_=a.L,a.roll
+local v,cH,X,Q,aq,cG,b9=a.World,a.Know,a.Hero,a.Scene,a.Week,a.Jobs,a.Transit
+local w=Q.dice
+local function E(F)return b(F[1],F[2])end
+local function D()return a.elapsed or 0 end
+local ao=25
+local l
+local function ak()return{on=false,st=1,m={},songs={},recs={},pop={},last={},tie=20,n=0,tour={},next=20,reh=-1,best=0}end
+l=ak()local n={}a.Band=n
+function n.get()return l end
+local aS={{{'ùGÈCwO'},0,2100},{{'öMiAGô'},0,1950},{{'şV+ht'},1850,2100},{{'ş'},1917,2100},{{'Ğ¢'},1905,2100},{{'Ğ --'},1955,2100},{{'ĞhTdw'},1955,2100},{{'Ğ­G]dT'},1980,2100},
+}local bx={{''},{''},{''},{''},{''},{''},{''}}local ag={{''},{''},{''}}local by={{'Ğ¢ArY]'},{'ÀO+Jq'},{'÷ïÈRUN'},{'Ğœ=È+O'},{'÷Î=AO'},{'Ğ›ÈCDXá'},{'ö*CO'},{'ÙfeRY'},{'Ğ  '},{'ÀXÈRy'}}
+local b7={{'À'},{'Ğœ'},{'÷'},{'ù'},{'Ğ‘'},{'÷'},{'öõÁ'},{'Ğ§'},{'÷'},{'À'}}
+local b8={{''},{''},{''},{''},{''},{''},{''},{''},{'Ñ„'},{''},{''},{''}}
+local am={{{'ùBÌøF Ñ„yì]'},40,0,30,1,0},{{'ıÑ„'},70,3,90,1,0},{{'ı'},220,18,75,2,18},{{'Ğ¢'},700,80,50,3,40},{{'÷'},4000,350,25,3,70},}n.HALL=am
+function n.fame()local q,t=0,0
+for c,y in ipairs(v.Cities())do if not y.ghost then q=q+(l.pop[c]or 0)*y.class;t=t+100*y.class end end
+return t>0 and C(q/t*100)or 0
 end
-return bG
+function n.rank(r)r=r or n.fame()return r>=60 and b('')or r>=35 and b('Á')or r>=15 and b('f ]õK J')or r>=4 and b('tÈCõø')or b('fÚíÉ]õ')
 end
-function j.fill(B,i)local t,l=G(B),u.Cities()[i.cid]if t:find('{o}',1,true)then
-local U
-for H,p in ipairs(aa.townPeople(i.cid))do if p.name~=i.name and(not U or N(2)==1)then U=p end end
-j.other=U and U.name
-t=t:gsub('{o} {([^{}|]*)|([^{}|]*)}',function(v,y)return'{o} '..(U and U.fem and y or v)end):gsub('{o}',(U and aU(U.name)or b('÷')))
+local function aM(d,m)return N(C(d),0,m or 100)end
+local function aJ(i,m)if not i or not v.Cities()[i]then return end
+l.pop[i]=aM((l.pop[i]or 0)+m)if l.pop[i]==0 then l.pop[i]=nil end
 end
-if t:find('{w}',1,true)then local U=bQ(l);t=t:gsub('{w}',U and u.title(U)or b('ş'))end
-t=t:gsub('{h}',aU(a.person.name)):gsub('{m}',(al.mayor(l):gsub('%%',''))):gsub('{r}',J.craftName(i.craftId)):gsub('{p}',l.items and l.items[1]and u.product(l,1)or'')
-return P.say({t,t},{f=i.fem,c=i.cid})end
-local function ax(cl,i,cx)local h,an,a5=a6(i),{},{}for H,p in ipairs(cl)do
-local B=type(p[1])=='table'and p[1]or p
-local w=B~=p and p[2]if not(w and not a0[w](h))and not(B~=p and p[3]and p[3]~=cx)then
-local E=B[1]or B[2]local M=#E*131+(E:byte(8)or 0)*7+(E:byte(-9)or 0)+(E:byte(14)or 0)local ar=false
-for H,t in ipairs(j.seen)do if t==M then ar=true;break end end
-a5[#a5+1]={B,M}if not ar then an[#an+1]={B,M};if w or(B~=p and p[3])then an[#an+1]=an[#an]end end
-end
-end
-local s=#an>0 and an or a5
-if#s==0 then return''end
-local c=s[N(#s)]j.seen[#j.seen+1]=c[2]if#j.seen>60 then table.remove(j.seen,1)end
-return j.fill(c[1],i)end
-j.pick=ax
-function j.advice(i)local d,h,l=a.person,a6(i),u.Cities()[i.cid]
-local s={}local function ag(cn,b8)s[#s+1]={cn,b8}end
-if(d.illness or 0)>0 then ag('Â«Ğ’Ñ‹ Ğ±Ğ¾Ğ»ÑŒĞ½Ñ‹. Ğ¡Ğ½Ğ°Ñ‡Ğ°Ğ»Ğ° Ğ²Ñ€Ğ°Ñ‡ Ğ¸Ğ»Ğ¸ Ğ»ĞµĞºĞ°Ñ€ÑÑ‚Ğ²Ğ¾, Ğ¿Ğ¾Ñ‚Ğ¾Ğ¼ Ğ³ĞµÑ€Ğ¾Ğ¹ÑÑ‚Ğ²Ğ¾. Ğ’ Ğ¾Ğ±Ñ€Ğ°Ñ‚Ğ½Ğ¾Ğ¼ Ğ¿Ğ¾Ñ€ÑĞ´ĞºĞµ Ğ±Ñ‹Ğ²Ğ°ĞµÑ‚ Ğ¾Ğ´Ğ¸Ğ½ Ñ€Ğ°Ğ·Â».','"You are ill. First a doctor or medicine, then heroics. The other order works only once."')end
-if(d.stress or 0)>60 then ag('Â«ĞĞµÑ€Ğ²Ñ‹ Ñƒ Ğ²Ğ°Ñ Ğ½Ğ°Ñ‚ÑĞ½ÑƒÑ‚Ñ‹. Ğ‘Ğ°Ğ½Ñ, Ğ¿Ñ€Ğ¾Ğ³ÑƒĞ»ĞºĞ°, Ñ‡Ğ°Ğ¹ Ñ Ñ‚Ñ€Ğ°Ğ²Ğ°Ğ¼Ğ¸. Ğ˜ Ğ½Ğ¸ Ğ¾Ğ´Ğ½Ğ¾Ğ³Ğ¾ Ğ¿Ğ¾Ğ´Ğ²Ğ¸Ğ³Ğ° Ğ´Ğ¾ ÑÑƒĞ±Ğ±Ğ¾Ñ‚Ñ‹Â».','"Your nerves are tight. A bath, a walk, herbal tea. And no feats till Saturday."')end
-if d.energy<30 then ag('Â«Ğ›Ğ¾Ğ¶Ğ¸Ñ‚ĞµÑÑŒ ÑĞ¿Ğ°Ñ‚ÑŒ Ğ² Ğ´ĞµÑÑÑ‚ÑŒ. ĞÑ‚ĞºÑ€Ñ‹Ñ‚Ğ¸Ğµ Ğ¿Ñ€Ğ¾ÑÑ‚Ğ¾Ğµ, Ğ° Ğ½Ğ¸ĞºÑ‚Ğ¾ Ğ½Ğµ Ğ¿Ğ¾Ğ»ÑŒĞ·ÑƒĞµÑ‚ÑÑÂ».','"Go to bed at ten. A simple discovery, and nobody uses it."')end
-if not h.job then ag('Â«Ğ—Ğ°Ğ³Ğ»ÑĞ½Ğ¸Ñ‚Ğµ Ğ² "Ğ”ĞµĞ»Ğ°", Ğ¿Ğ¾Ñ‚Ğ¾Ğ¼ "Ğ Ğ°Ğ±Ğ¾Ñ‚Ğ°", Ğ¸ Ğ½Ğµ Ğ³Ğ¾Ñ€Ğ´Ğ¸Ñ‚ĞµÑÑŒ Ğ¿ĞµÑ€Ğ²Ñ‹Ğ¼ Ğ¼ĞµÑÑ‚Ğ¾Ğ¼: Ñ Ğ½ĞµĞ³Ğ¾ ÑƒÑ…Ğ¾Ğ´ÑÑ‚, Ğ° Ğ½Ğµ Ğ½Ğ°Ñ‡Ğ¸Ğ½Ğ°ÑÑ‚ Ñ Ğ½ĞµĞ³Ğ¾ Ğ¶Ğ¸Ğ·Ğ½ÑŒÂ».','"Look at Affairs, then Jobs, and do not be proud about the first place: people leave it, they do not start life there."')end
-if h.m>=9 and a.Items and not a.Items.hasItem(17)and h.heat<12 then ag('Â«ĞšÑƒĞ¿Ğ¸Ñ‚Ğµ Ñ‚Ñ‘Ğ¿Ğ»Ğ¾Ğµ Ğ¿Ğ°Ğ»ÑŒÑ‚Ğ¾ Ğ´Ğ¾ Ğ¼Ğ¾Ñ€Ğ¾Ğ·Ğ¾Ğ². Ğ’ ÑĞ½Ğ²Ğ°Ñ€Ğµ Ğ¾Ğ½Ğ¾ ÑÑ‚Ğ¾Ğ¸Ñ‚ ÑÑ‚Ğ¾Ğ»ÑŒĞºĞ¾ Ğ¶Ğµ, Ğ½Ğ¾ Ğ²Ñ‹ ÑƒĞ¶Ğµ ĞºĞ°ÑˆĞ»ÑĞµÑ‚ĞµÂ».','"Buy a warm coat before the frosts. In January it costs the same, but you are already coughing."')end
-if d.housing=='none'then ag('Â«Ğ¡Ğ½Ğ¸Ğ¼Ğ¸Ñ‚Ğµ ÑƒĞ³Ğ¾Ğ». ĞŸĞ¾Ğ´ Ğ·Ğ²Ñ‘Ğ·Ğ´Ğ°Ğ¼Ğ¸ ĞºÑ€Ğ°ÑĞ¸Ğ²Ğ¾, Ğ½Ğ¾ Ğ·Ğ²Ñ‘Ğ·Ğ´Ñ‹ Ğ½Ğµ Ğ·Ğ°Ğ¿Ğ¸Ñ€Ğ°ÑÑ‚ Ğ´Ğ²ĞµÑ€ÑŒÂ».','"Rent a room. It is pretty under the stars, but stars do not lock the door."')end
-if d.cash>600 and not a0.boss(h)then ag('Â«Ğ”ĞµĞ½ÑŒĞ³Ğ¸ Ğ² ĞºĞ°Ñ€Ğ¼Ğ°Ğ½Ğµ Ñ…ÑƒĞ´ĞµÑÑ‚. ĞŸĞ¾Ğ»Ğ¾Ğ¶Ğ¸Ñ‚Ğµ Ğ² Ğ´ĞµĞ»Ğ¾: Ğ»Ğ°Ñ€Ñ‘Ğº Ğ½ĞµĞ±Ğ¾Ğ»ÑŒÑˆĞ¾Ğ¹, Ğ·Ğ°Ñ‚Ğ¾ ÑĞ²Ğ¾Ğ¹Â».','"Money in a pocket grows thin. Put it into business: a stall is small but your own."')end
-if h.job and(d.tenure or 0)>=0 and not d.hasRec then ag('Â«ĞŸÑ€Ğ¾ÑĞ¸Ñ‚Ğµ Ğ¿Ğ¾Ğ²Ñ‹ÑˆĞµĞ½Ğ¸Ğµ Ğ¿Ğ¾ÑĞ»Ğµ Ñ‚Ñ€Ñ‘Ñ… Ğ¼ĞµÑÑÑ†ĞµĞ² Ğ¸ Ñ Ñ€ĞµĞºĞ¾Ğ¼ĞµĞ½Ğ´Ğ°Ñ†Ğ¸ĞµĞ¹. Ğ‘ĞµĞ· Ğ½ĞµÑ‘ Ğ²Ğ°Ñ ÑĞ»ÑƒÑˆĞ°ÑÑ‚ Ğ²Ğ¿Ğ¾Ğ»ÑƒÑ…Ğ°Â».','"Ask for promotion after three months and with a recommendation. Without it they listen with half an ear."')end
-if a.Goods then local c=a.Goods.tip(i.cid);if c then ag(c,c)end end
-local E=bQ(l)if E then
-local aw=I((al.meanWeeklyWage(E)or 20)*(al.econState(E).mult or 1))ag('Â«Ğ’ Ğ³Ğ¾Ñ€Ğ¾Ğ´Ğµ '..E.ru..' Ğ¿Ğ»Ğ°Ñ‚ÑÑ‚ Ğ¾ĞºĞ¾Ğ»Ğ¾ $'..aw..' Ğ² Ğ½ĞµĞ´ĞµĞ»Ñ. '..(E.now>0 and'Ğ”ĞµĞ»Ğ°ÑÑ‚ Ñ‚Ğ°Ğ¼: '..a.lower(u.product(E,1))..'Â».'or'Ğ—Ğ°Ğ²Ğ¾Ğ´Ğ¾Ğ² Ğ½ĞµÑ‚, Ğ·Ğ°Ñ‚Ğ¾ Ñ‚Ğ¸Ñ…Ğ¾Â».'),'"In '..E.en..' they pay about $'..aw..' a week."')
-if V(i.slot,C(),2)==1 then ad.record(E.id,'jobs',b(' $')..aw..b('é=Åõ'),i.name,false)end
-end
-local p=s[(C()+i.slot+#j.seen)%#s+1]j.seen[#j.seen+1]=-C()if#j.seen>60 then table.remove(j.seen,1)end
-return b(p[1],p[2])end
-function j.open(i)i.tr=i.tr or 1
-aa.selectedNpc=i
-j.ask,j.said,j.list=nil,nil,nil
-j.line=ax(bs,i,i.tr)a.err=nil;a.screen='talk_npc'end
-aa.openTalk=j.open
-z.mods.social.openTalk=j.open
-local function aG(d,ci,cu)d.mood=K((d.mood or 60)+ci,0,100);d.stress=K((d.stress or 0)+cu,0,100)end
-local function cf(i,m)local w=ad.addContact(i.name,i.role,i.cid,0);w.trust=K((w.trust or 14)-m,0,100)end
-function j.say(i,ac)
-local d=a.person
-if d.energy<4 then a.err=b('ödÔ+ DLA^JZ].');return false end
-if not a.Week.spend(30)then return false end
-d.energy=O(0,d.energy-3)local as,aq=i.tr,j.moodOf(i)local R=bx[ac][as]
-local f=at(i)if j.last[f]==ac and R>0 then R=R-1 end
-j.last[f]=ac
-if ac=='complain'and aq==4 then R=3 elseif aq==4 and R>1 then R=R-1 elseif aq==1 and R==1 then R=2 end
-local am=({[0]=-2,4,7,10})[R]j.said=nil
-if ac=='joke'then
-local S=N(100)<=30+(d.stats[5]or 5)*4+R*9+(a.Goods and a.Goods.bonus('joke')or 0)j.said=ax(bt,i)j.line=ax(S and bv or bA,i)am=S and 6+R*2 or(aq==4 or R==1)and-2 or 1
-aG(d,S and 7 or-2,S and-6 or 2)elseif ac=='life'then
-local m=j.known[f]or 0
-if m<5 and i.trust>=b4[m+1]and(R>0 or i.trust>=25)then
-local bW=bw[m+1]j.known[f]=m+1
-j.line=j.fill(bW[(V(i.cid*7+i.slot,40+m,#bW))],i)am=9
-elseif m>=5 then j.line=b('ödîCXVCÑqIMAXDH÷ÇÁ JÒìÚU.');am=4
-else j.line=ax(aH.life,i);am=m==0 and 1 or 2 end
-aG(d,3,-3)elseif ac=='advice'then j.line=j.advice(i);aG(d,2,-2)elseif R==0 then j.line=ax(aH[ac],i);aG(d,-1,1)else
-local bR=ac=='gossip'and a.Events and a.Events.news
-if bR and N(4)==1 then j.line=b('û÷? ')..bR..b('Â».')else j.line=ax(bz[ac],i,as)end
-if ac=='complain'then aG(d,2,-9)else aG(d,4,-3)end
-end
-if am<0 then cf(i,-am)else
-local H,ao=aa.bond(i,I(am*(1+(a.Goods and a.Goods.bonus('charm')or 0)/100)))
-if not ao then a.err=b('÷àYRdîCÔ*Æ&LCËDEìÚÄ~JZp.')end
-end
-if ac=='gossip'and R>0 and j.other and N(8)==1 then
-for H,w in ipairs(ad.contacts)do if w.name==j.other and w.cid==i.cid then w.trust=O(0,(w.trust or 14)-3);j.said=b('ßZp Á EåGE+ Zp*&')..aU(w.name)..b(' -3  õ.')end end
-end
-j.other=nil
-if N(5)<=2 and j.askDay[f]~=C()then j.askDay[f]=C();j.question(i)end
-return am
-end
-function j.question(i,m)local h,s=a6(i),{}for T,p in ipairs(az)do
-if not p[3]or a0[p[3]](h)then local ar;for H,t in ipairs(j.seen)do ar=ar or t==100000+T end;if not ar then s[#s+1]=T end end
-end
-if m==nil and#s==0 then return end
-local T=m or s[N(#s)]j.seen[#j.seen+1]=100000+T
-if#j.seen>60 then table.remove(j.seen,1)end
-j.ask=T;j.askText=j.fill(az[T][1],i)end
-j.questions=#az
-function j.answer(i,f)local p=az[j.ask or 0];local v=p and p[2][f]
-if not v then return false end
-local d,aK=a.person,v[4]if aK and(aK.cash or 0)<0 and d.cash<-aK.cash then a.err=b('ùCPÍ=.');return false end
-return z.tx(function()local m,as=v[2],tostring(i.tr)if v[5]and v[5]:find(as,1,true)then m=m+3 end
-if v[6]and v[6]:find(as,1,true)then m=m-4 end
-local w=ad.addContact(i.name,i.role,i.cid,0)w.trust=K((w.trust or 14)+m,0,100)local cw=aK and P.fx(d,aK,{n=i.name,f=i.fem,c=i.cid})or''j.said=nil
-j.line=j.fill(v[3],i)..' '..b('ş ')..(m>0 and'+'or'')..m..'. '..cw
-j.ask=nil
-return true
-end)end
-local function cd(i)local d=a.person
-if d.energy<10 then a.err=b('ùîÒ@^d10 YFD.');return end
-if d.learnDay==a.elapsed then a.err=b('ùBàY^FZ PS.');return end
-if not a.Week.spend(60)then return end
-d.learnDay=a.elapsed;d.energy=O(0,d.energy-7)local ch=J.gainCraft(d,i.craftId,i.trust>=55 and 3 or 2)local Z=a.Jobs and a.Jobs.current
-if Z and Z.craftId==i.craftId then Z.weeklyPay=a.Jobs.effectivePay(d,Z.basePay,i.craftId)end
-aa.bond(i,5)j.said=nil
-j.line=J.craftName(i.craftId)..': '..(ch or J.craftLevel(d,i.craftId))..'/100. '..({b('ûĞ TAoMXGfWZğ'),b('ûĞ•ÿÁ JHĞ˜ ÿÁHöKòIMAfDUğ'),b('ûıÈ^ët*? ĞGÑÈRJğ'),b('ûĞ˜M*? Ğ¥]HĞ­ÈX^MèG[M×Xğ')})[C()%4+1]
-end
-local function cg(i)local d=a.person
-if d.cash<4 then a.err=b('ù $4.');return end
-if not a.Week.spend(60)then return end
-d.cash=d.cash-4;d.satiety=K((d.satiety or 50)+32,0,100);d.mood=K((d.mood or 60)+7,0,100)local H,ao=aa.bond(i,13)
-local bU=a.Items and a.Items.weeklyRoomRent(u.Cities()[i.cid])if bU then ad.record(i.cid,'rent','$'..bU..b('/'),i.name,false)end
-j.said=nil
-j.line=not ao and b('Ğ•ÿÁ YíusHÀiÚUGÒÉBBeIfÖJDÍh.')
-or({b('÷ QAWèGE+MCM*.'),b('ÀÙÅABus+ Au*GTtÁKê.'),b('ı@VdTLÆIJUEJJHĞ‘Ûõ D*Ah.'),b('ûödPS? Ğ¢BAFğ')})[C()%3+1]
-end
-local function cb(i)local d=a.person
-if C()-(aa.helpedDay[i.name]or-99)<14 then a.err=b('Ğ­åKÉ =ÎÒh MHÀYSCq=Å.');return end
-z.tx(function()aa.helpedDay[i.name]=C();d.hasRec=true
-if d.cash<15 then d.cash=d.cash+12 end
-a.log(b('ş'),i.name..b('&Î[æ+eÎø.'))j.said=nil;j.line=b('ûş^ÉBfLyHĞ—ÓWõãZyüHĞ +eÎø^R.')
-end)end
-function j.give(i,k)local L,d=a.Goods,a.person
-local f=at(i)if C()-(j.gift[f]or-99)<7 then a.err=b('úíMÎFé=ÅõGXCÑÈîCMç.');return false end
-local R,bi=L.liking(k,i.tr)
-return z.tx(function()if not L.take(k)then return false end
-j.gift[f]=C()local m=R==0 and-2 or ah(18,I((5+bi^0.5*2)*(R==2 and 1.4 or 0.8)))local w=ad.addContact(i.name,i.role,i.cid,0)w.trust=K((w.trust or 14)+m,0,100)j.list,j.said=nil,nil
-j.line=j.fill(R==2 and{'ûĞ­È=? úçBd{L|L}!ü ÀYFtDK[UCzEAMÏJhõKtİ.'}or R==1 and{'û÷GfD*üHÀEÌoRU&D*GÒÒEAÉ.'}
-or{'ûĞ..HüHÀYFtJõKÃTÑ„GCîCKëäC.'},i)..' '..b('ş ')..(m>0 and'+'or'')..m..'.'if a.Family and a.Family.p and a.Family.p.n==i.name and m>0 then a.Family.p.love=K(a.Family.p.love+X(m/2),0,100)end
-return true
-end)end
-local function a8()local i,d=aa.selectedNpc,a.person
-if not i or not d then a.screen='place';return end
-i.trust=aa.findTrust(i.cid,i.name);i.tr=i.tr or 1
-local aq=j.moodOf(i)a.header(i.name,i.age..b(' . Â· ')..i.role)
-a.card(8,68,116,132)a.Face.who(11,75,1.1,i,aq==1 and 1 or aq==4 and 2 or nil)a.bold(134,72,aa.friendTier(i.trust),220,20);a.text(360,75,i.trust..'/100',106,17,true)a.box(134,100,332,12);a.ink(136,102,X(328*K(i.trust,0,100)/100),8)a.text(134,120,i.trait,332,18);a.text(134,145,b('÷ ')..G(b2[aq]),332,17)
-a.text(134,170,i.place..b(' jLAEO&')..(j.known[at(i)]or 0)..'/5',332,16)local g=210
-if j.said then g=a.wrap(j.said,g,448,22,3)+4 end
-if j.line then g=a.wrap(j.line,g,448,25,j.said and 4 or 6)+4 end
-if j.ask then
-g=a.wrap(j.askText,O(g+4,300),448,26,5)+10
-for f,v in ipairs(az[j.ask][2])do a.btn(8,g,464,58,G(v[1]),function()j.answer(i,f)end);g=g+64 end
-a.bottom(function()j.ask=nil end);return
-end
-if j.list then
-local s=a.Goods.gifts()
-a.bold(16,366,b('Ğ§ÈMÎS?'),448,20)if#s==0 then a.wrap(b('şŞ=àHıÑ„VGøVGOAA×ÅAËÎõKÃXGÃT+ êCÏ.'),396,448,25)end
-for f=1,ah(8,#s)do local o=a.Items.def(s[f]);a.btn(8+(f-1)%2*236,396+X((f-1)/2)*58,228,52,b(o[2],o[3]),function()j.give(i,s[f])end)end
-a.bottom(function()j.list=nil end);return
-end
-g=366
-a.text(16,g-2,b('ßZpGMè:'),448,16)
-for f,p in ipairs(b5)do a.btn(8+(f-1)%2*236,g+19+X((f-1)/2)*49,228,44,G(p[2]),function()j.say(i,p[1])end)end
-g=g+219
-local ae={{b('Ğ£SïwÊ'),cd},{b('ú Â· $4, 1 '),cg}}if a.Goods then ae[#ae+1]={b('À...'),function()j.list=true end}end
-if i.trust>=55 then ae[#ae+1]={b('ÀFŞMÿ'),cb}end
-local aA=a.Family
-if aA and aA.p and aA.p.n==i.name then ae[#ae+1]={b('÷'),a.go('family')}elseif aA and aA.canCourt(i)then ae[#ae+1]={b('÷ÎOCj2 G$4'),function()aA.court(i)end}end
-local E=#ae>4 and 152 or 228
-local bg=#ae>4 and 3 or 2
-for f,v in ipairs(ae)do a.btn(8+(f-1)%bg*(E+4+(bg==2 and 4 or 0)),g+X((f-1)/bg)*49,E,44,v[1],function()v[2](i)end)end
-a.bottom(function()a.open('place',3)end)end
-local by={{{'û{h},   õ , Ñ  :  ${a}. ş  õ õ,     . ö   ü.'},
-{'ÀiÁ UõGÁKçHûĞ—HöCJH${a}GA^UBQZHúÎ N× C=ÅGfÓğ'},{'ûı]BoWQGB[qXrp*øBAJNHùBVNXBÕÒ${a}GN× C=ÅAJSõğ'}},
-{{'ûĞ¥RD* wYí[zOøHĞ§wYífLVáGB^fHùîe L ${a} [C=Åğ'},
-{'ûĞ›+ NKADÉeG× O ^ËDEQZéÑ„H${a}GAÖçõHÀpá?ü'}},{{'ûùõãÑŠLBÜHö +ã&KÃêHúRYUGVCÉAA${a} [Ïğ'},
-{'ûÀIJL*GVAKÃHı zGÔ[zGÕdÉAA${a} [Éğ'}},{{'ûĞ¢ÁÿBò×VHöÿ~AÏoGAT~pt"İ]UGÑÈÓÚ"HùîdÉAA${a} [Qàğ'},
-{'ûı* OUHşÁÏGM+qÈVÁ~ÑëH${a} [wAAYqÉTGAMI=D?ü'}},{{'ûØBq[ÑoeGBqe^XHÀİIBe? Ğ¢NÚIC${a}GfXğ'},
-{'ûĞœe^MLAVQw [hGBDN ZpS&"Ğ–OÊIRÙÊe"HÀYOG? Ğ­È${a} Ïğ'}},{},}function j.request(bj,bI)
-local s=by[bj.tpl or 0]if not s or#s==0 then return bI end
-local f=(#bj.name+(aa.lastReqDay or 0))%(#s+1)if f==0 then return bI end
-local t=G(s[f]):gsub('{h}',aU(a.person.name)):gsub('{a}',tostring(bj.amt))return P.say({t,t},{})end
-j.pools={HELLO=bs,SAY=bz,BAD=aH,JOKE=bt,LAUGH=bv,SILENCE=bA,LIFE=bw,ASK=az,REQ=by}
-local function aR()j.askDay={};j.seen,j.known,j.gift,j.last,j.ask,j.line,j.said,j.list={},{},{},{},nil,nil,nil,nil end
-z.reg('talk',{reset=aR,week_end=function()for f,o in pairs(j.gift)do if C()-o>30 then j.gift[f]=nil end end;j.askDay={}end,
-extra=function()return{s=j.seen,k=j.known,g=j.gift}end,setExtra=function(h)aR();j.seen,j.known,j.gift=h.s or{},h.k or{},h.g or{}end,screens={talk_npc=a8},})
-end
-do
-local a=z.V
-local X,ah,O,I,K=z.math.fl,z.math.min,z.math.max,z.math.round,z.math.clamp
-local b,V=a.L,a.roll
-local u,al,ad,J,P,D,aC=a.World,a.Civic,a.Know,a.Hero,a.Scene,a.Items,a.Store
-local q={w={},sold={},line=nil}
-a.Goods=q
-local N=P.dice
-local function G(B)return b(B[1],B[2])end
-local function C()return a.elapsed or 0 end
-local function be()return a.year*12+a.current()end
-local Q=D.catalog()local aB=#Q+1
-local a2={{{'ÀFArÜT'},0.4,0.5,1,0,1,1,95,{'÷ +24. Ğ˜  õ'},{k='now',fx={satiety=24,mood=3},risk={9,{health=-5,energy=-10},{'ùñBDChHĞ–ÏKË.'}}}},
-{{'ıÁ '},0.7,0.8,2,0,1,1,55,{'÷ +38,  :  -3'},{k='now',sea=true,fx={satiety=38,energy=-3,mood=2}}},{{'Ğ'},1.0,1.4,4,1870,1,2,45,{'Ğ— +2,  +4. ù  '},{k='now',south=true,g=1,like='136',fx={health=2,mood=4,satiety=8}}},
-{{'ıÑ„  Á'},0.2,0.3,3,0,1,2,70,{'Ğ‘ +16,  +5'},{k='now',g=1,like='2456',fx={energy=16,stress=5}}},{{'Ğ¢JU~è'},0.1,0.2,2,0,1,1,70,{'ùNd-9GOKÃ&YFDI-3'},{k='now',g=1,like='14',fx={stress=-9,energy=-3}}},
-{{'ı]ñyÑ„V'},0.4,0.8,4,1860,1,2,75,{'ş . Ğ˜ :  +7'},{k='now',g=1,like='1356',fx={mood=7,satiety=8},risk={12,{health=-2,stress=4},{'Ğ— XMO E.'}}}},
-{{'ĞœÁ  '},0.9,0.7,4,0,1,1,50,{'Ğ— +3,  +10. Ğ¥ '},{k='now',g=1,like='1246',fx={health=3,satiety=10}}},{{'Ğ‘ '},1.2,1.0,5,0,1,2,65,{'ù -12,  +8,  -2'},{k='now',g=1,like='1356',fx={stress=-12,mood=8,health=-2,energy=-6}}},
-{{'ıæT^XDT'},0.8,0.7,3,0,1,1,70,{'ùNd-20G]C-4HĞ£F DU'},{k='now',g=1,like='25',fx={stress=-20,mood=6,health=-4,energy=-14},risk={18,{cash=-3,fame=0,mood=-8},{'ùEfXÙIdA$3.'}}}},
-{{'Ğ¢tAÉT'},0.2,0.3,3,0,1,1,80,{'ùNd-10G]C-3'},{k='now',g=1,like='26',fx={stress=-10,health=-3}}},{{'ıæäCM'},1.6,3.0,14,0,2,1,70,{'À+ àC[15%HÀNõ =Åõ '},{k='keep',n=45,start={stress=4,energy=-4},made={11}}},
-{{'Ğ¢Á Á'},0.5,1.2,6,0,2,1,60,{'Ğ—~æCWVHĞ›V+ K× Å'},{k='keep',n=30,made={8,9,28,29}}},{{'Ğœ '},0.3,4.0,9,0,2,2,55,{'ú +10%. Ğ•Á  '},{k='keep',n=40,g=1,like='56',charm=10,lose={5,{'öVN ìN*RqqAÁé=.'}},made={9}}},
-{{'Ğ¨Á '},0.1,0.2,8,0,2,2,45,{'ú +6%,  '},{k='keep',n=50,g=1,like='1356',charm=6,made={28,9}}},{{'Ğ—'},0.6,1.5,4,0,2,1,75,{'ùNd-1é=ÅõHĞ›õKİPáéİ'},{k='keep',n=50,wk={stress=-1},lose={8,{'Ğ—KİLáéî~ìHĞ•qÓ .'}}}},
-{{'Ğ‘ '},0.1,0.8,3,0,2,1,55,{'ö   +4  õ'},{k='keep',n=24,hot=true,wk={energy=4},zone=3}},{{'şA*AYW'},0.2,0.2,7,1860,2,2,60,{'ú +12%, 10 . Ğ§õ  '},{k='keep',n=10,g=1,like='1356',charm=12}},
-{{'Ğ‘SeÄ~Xp'},0.3,0.4,5,0,2,1,65,{'÷ +2. Ğ˜ '},{k='keep',n=35,job=2,bad={8,{health=-1,mood=-2},{'Àp×LÆGMñ*AÖVI.'}}}},
-{{'Ğ“'},1.8,8.0,16,0,3,2,45,{'ù +3  õ,  . ÷ '},{k='keep',music=true,n=200,wk={mood=3,stress=-2},bad={10,{stress=5},{'÷ÙsAMDLAÃëHÀ@+ fÃë.'}},made={24}}},
-{{'Ğ“Ñ„'},7.0,20.0,34,1898,3,2,45,{'ş:  +4,  $0.5'},{k='keep',n=250,home=true,wk={mood=4,stress=-2,cash=-0.5}},1965},{{'ßìÁO'},5.0,14.0,30,1926,3,1,55,{'ş:  +3. ù:  +1'},{k='keep',n=250,home=true,wk={mood=3,stress=1},made={7,2}}},
-{{'Ğ¢'},14.0,60.0,85,1951,3,2,60,{'ş:  +5,  -3'},{k='keep',n=300,home=true,wk={mood=5,energy=-3}}},{{'Ğ¨ '},9.0,25.0,38,1870,3,1,50,{'ş+&$2.5é=ÅõGYFDI-4'},{k='keep',n=260,home=true,wk={cash=2.5,energy=-4},craft={2,12},made={8,28}}},
-{{'Ğ¨'},0.8,1.5,6,0,3,1,55,{'ùNd-2é=ÅõHÀFÜÇuU'},{k='keep',n=150,g=1,like='246',wk={stress=-2},bad={10,{mood=-3},{'ĞœKÃwIYZ KæÁñÙs.'}},made={24}}},
-{{'Ğ¤'},1.1,1.6,32,1895,3,2,40,{'÷:  +2, $1  õ, Á'},{k='keep',n=180,wk={mood=2,cash=1},craft={23,5},lose={1,{'Ğ¤@JKJÔHöp MLéTGÒT  RJ.'}}}},
-{{'À'},2.0,5.0,8,1893,3,1,65,{'ş+&sBC[$1é=ÅõHĞ‘hVGV'},{k='keep',n=120,home=true,wk={cash=1},bad={3,{health=-7,stress=8},{'ÀiRÕHĞ‘FI@JDÁ.'}},made={16,15}},1975},
-{{'Ğ¤çép'},3.0,10.0,4,0,3,1,55,{'ş:  +1. ÷  '},{k='keep',n=120,home=true,g=1,like='14',wk={mood=1},lose={2,{'Ğ¤çrF* ÔDHĞ“ZpÚG-BÏTHĞ˜ô-Bh.'}}}},
-{{'ı  '},3.2,9.0,2,0,3,1,40,{'ù -3,  +3. Ğ•  $0.7  õ'},{k='keep',n=500,g=1,like='14',wk={stress=-3,mood=3,cash=-0.7},bad={9,{energy=-5,mood=1},{'ıKÃAèBUAMO EhU.'}},lose={1,{'ıKÁ EÅÓHıBóÁáGfTL.'}}}},
-{{'ùÉÄCè'},0.1,0.1,24,1905,3,2,50,{'÷ +3,  -1. Ğ›õ '},{k='keep',n=220,g=1,like='256',job=3,wk={stress=-1},lose={2,{'ö WCË*G@p~èHĞ§Z îCf.'},city=2},made={14}}},
-{{'Ğ£'},1.0,3.0,5,0,3,1,65,{'Ğ£ :  +12  õ,  -2'},{k='keep',n=70,water=true,wk={satiety=12,stress=-2},bad={12,{mood=-2},{'ÀLAMHĞ›ÖHÀF~åC Ö.'}}}},
-{{'Ğ +éÁ +'},1.5,2.0,5,0,4,1,70,{'ù +5  , '},{k='keep',n=3,g=1,like='134',wk={mood=5,stress=-3,energy=-4},made={23}}},{{'÷pOt=@Z'},0.3,0.3,3,0,4,1,60,{'Ğ¨ õ ÿ: +20%. Ğ— 12  õ'},{k='keep',n=12,g=1,like='35',joke=20,made={23}}},
-{{'÷ÓSQIVZY'},0.6,0.8,7,0,4,1,55,{'Ğ£Á +1  õ, 12 . Ğ‘ -3'},{k='keep',n=12,wk={energy=-3},craft={11,1},made={23}}},{{'ş+O~O'},0.9,1.0,8,0,4,1,55,{'Ğ›  +1, 12 . ù   Á'},{k='keep',n=12,wk={stress=2},craft={12,1},made={23}}},
-{{'÷Y oyU'},1.4,1.5,12,0,4,2,45,{'À +1  õ, 14 . Ğ£'},{k='keep',n=14,wk={mood=-1,stress=-1},craft={14,1},made={23}}},{{'ÀZeX^O'},0.7,0.9,5,0,4,1,60,{'ı +1,  +4  õ. Ğ‘õ '},{k='keep',n=14,g=1,like='135',wk={satiety=4},craft={20,1},bad={10,{health=-2,satiety=-5},{'÷ EU+qæøqìÙIM]O.'}}}},
-{{'Ğ£OtÑiT'},0.8,1.0,9,1895,4,2,45,{'Ğ­ +1  õ, 12 . Ğ‘Á '},{k='keep',n=12,craft={17,1},wk={energy=-2},bad={8,{health=-3},{'ödËó*AÌqEXOAÔU.'}},made={23}}},
-{{'À'},0.3,0.4,3,1850,4,1,65,{'ßThÍEãÙsO ]Î'},{k='now',fx={mood=2},guide=true}},{{'ĞœDBpBĞ¤T'},0.3,0.3,4,0,5,1,70,{'Ğ— +8  -6. ş   '},{k='now',fx={health=8},risk={45,{health=-14,mood=-4},{'ĞœDBTLIJyHĞ¥]GDy.'}}},1962},
-{{'ö'},0.1,0.1,6,1936,5,1,70,{'Ğ— +1  õ, 6 '},{k='keep',n=6,wk={health=1}}},{{'Ğ  '},0.4,0.4,3,1840,5,1,65,{'Ğ— +1,  -2, 5 '},{k='keep',n=5,wk={health=1,mood=-2},sea=true}},
-{{'Ğ£MySQÄCTÔ'},0.1,0.1,5,1860,5,1,70,{'ùNd-25GYFDI-12'},{k='now',fx={stress=-25,energy=-12}}},{{'À]tYFD'},0.1,0.1,6,1890,5,2,45,{'Ğ‘ +35,   -5,  +10'},{k='now',fx={energy=35,health=-5,stress=10}}},
-{{'Ğ‘  '},0.3,0.6,4,1865,5,1,80,{'Ğ— +5. Ğ©:  -1'},{k='now',fx={health=5,mood=-1},made={10}}},{{'ßCòPä'},0.2,0.3,2,0,6,1,80,{'Ğ¤Êä~É&Nd-2é=ÅõG12 =Å'},{k='keep',n=12,hands=true,wk={stress=-2,energy=2}}},
-{{'ı Ñ„'},0.4,0.4,6,1900,6,1,60,{'ùõ æCJÚ'},{k='keep',n=60,safe=true,made={7}}},{{'Ğ¢'},0.8,1.3,7,1907,6,1,60,{'ö   +5  õ. Ğ‘Á'},{k='keep',n=80,cold=true,wk={energy=5},lose={4,{'Ğ¢NrÕ ÕiHĞ­ÈôàEMsOCZ.'}},made={22,16}}},
-{{'Ğ‘ÍøVZ'},0.3,2.0,2,0,7,1,70,{'ÀYFHĞ§N× =Åõ oV'},{k='gift',n=1,g=1,like='1356',warm=true}},{{'Ğ˜'},0.5,1.2,4,0,7,1,60,{'ş :  +6. ö   '},{k='now',g=1,like='15',kids=6,fx={mood=3},made={13,24}}},
-{{'Ğ¤Ñ„]h^èT'},0.3,0.6,7,0,7,2,45,{'ÀYFt^ÏHĞ¥ÉT'},{k='gift',n=150,g=1,like='146',lose={2,{'Ğ§ñJ*I[èDHĞ§ÁG=U.'}},made={17,25,16}}},
-{{'÷NX^F'},0.1,0.1,30,0,7,2,40,{'ş . ú +8%. Ğ— '},{k='keep',n=400,g=1,like='1356',charm=8,keepPrice=true,lose={2,{'Ğ‘FIJDàÕÌHĞ˜ôÁ JDàÕÔ.'},city=2},made={5}}},
-{{'Ğ›@NÄ~*V'},0.0,0.0,2,1860,7,1,80,{'öÜhÍT~sHúÒÙs'},{k='now',lottery=true,fx={}}},{{'ÀPÄ~O'},0.5,0.6,3,0,7,1,100,{'ĞœzX^pİHö É ]Î ]'},{k='now',g=1,like='135',here=0,fx={satiety=16,mood=6}}},
-{{'Ğ“ÔX^DT'},0.2,0.3,2,0,7,1,100,{'ĞœzX^pİH÷ÙsAÁ fõÚ'},{k='gift',n=200,g=1,like='35',here=1}},{{'ı '},1.5,1.6,5,0,7,1,100,{'Ğœ . ÷ +45, '},{k='now',g=1,like='126',here=2,fx={satiety=45,mood=-1,health=1}}},
-{{'ıÉUR]O'},0.1,0.2,9,0,7,1,100,{'Ğœ . ú +8%'},{k='keep',n=60,g=1,like='1456',charm=8,here=3}},{{'Ğ ×X^PT'},0.6,1.0,8,0,7,1,100,{'ĞœzX^pİHĞœDJ JSá'},{k='gift',n=300,g=1,like='246',here=4}},
-{{'Ğ“pÄ~Lo'},0.4,0.4,6,0,7,1,100,{'Ğœ . Ğ— +4,  -8, '},{k='now',g=1,like='256',here=5,fx={health=4,stress=-8,energy=-5}}},{{'öoX^L'},0.5,1.2,10,0,7,1,100,{'Ğœ . Ğ— ,  +4%'},{k='keep',n=80,g=1,like='14',charm=4,warmth=true,here=6}},
-{{'÷ÌU~U'},0.2,0.2,7,0,7,1,100,{'ĞœzX^pİH÷uÊsOthV'},{k='keep',n=200,g=1,like='25',safe=true,here=7}},{{'öeC ]ä'},0.8,0.8,4,0,7,1,100,{'Ğœ . ù +8,  +12'},{k='now',g=1,like='13456',here=8,fx={mood=8,satiety=12}}},
-{{'Ğ¥ÉDLÄ~'},1.1,1.0,12,0,7,1,100,{'ĞœzX^pİHĞ‘ÿCÒ'},{k='keep',n=300,g=1,like='36',here=9,wk={mood=1},bad={6,{stress=4},{'ö CMTLÙIhCÔøHĞ£DL.'}}}},
-}local L,a3={},{}for H,m in ipairs(a2)do
-local k=#Q+1
-Q[k]={k,m[1][1],m[1][2],m[2],m[3],m[4],m[5],m[6]==1 and 1 or m[6]==5 and 7 or 3,nil,m[11]}m[10].dep,m[10].class,m[10].seen=m[6],m[7],m[8]L[k]=m[10];a3[k]=m[9]end
-q.G,q.first=L,aB
-local b3={1,5,2,2,3,4,6,6,6,3,6,6,6,6,5,5,2}local br=#a2
-a2=nil
-local bZ={{'Ğ•'},{'ú'},{'ş'},{'ı'},{'Ğ'},{'ş'},{'À'},{'÷ '}}function q.dep(k)return L[k]and L[k].dep or b3[k]end
-local cj=D.note
-function D.note(k)return a3[k]and G(a3[k])or cj(k)end
-local function bc(l,c)if c.made and l.now>0 then for H,p in ipairs(l.items)do for H,r in ipairs(c.made)do if p==r then return true end end end end
-end
-local function bn(l)local bM=l.cells[1]
-for o=1,6 do local Z=u.near and u.near(bM,o)or nil;if Z and u.W(Z)~=nil then return true,u.W(Z)==0 end;if Z and u.stream and u.stream(bM,Z)then return true end end
-end
-q.wet=bn
-function q.stock(n,o,_)local l,c=u.Cities()[n],L[o[1]]if not l or l.ghost or a.year<o[7]or(o[10]and a.year>o[10])then return 0 end
-if c.here then return n%10==c.here and 4 or 0 end
-if bc(l,c)then return 6+n%4 end
-if l.class<c.class then return 0 end
-local bq=u.Z(l.cells[1])local aj=c.seen-(l.class==1 and 22 or l.class==2 and 6 or 0)if c.south then aj=aj+(bq==3 and 45 or bq==1 and-22 or 0)end
-if c.zone and bq~=c.zone then aj=aj-40 end
-if c.sea then local E,t=bn(l);aj=aj+(t and 45 or E and 10 or-35)end
-if c.warm then local r=_%12;aj=aj+((r>=4 and r<=9)and 25 or-35)end
-if(V(n*97+o[1]*13,5,100)+V(n*89+o[1]*7,_,100))/2>aj then return 0 end
-return 1+V(n+o[1],_+9,4)+(l.class>=3 and 2 or 0)
-end
-local bN,cD=D.initTownState,D.unpackTownState
-function q.restock(A)local _=be()if A.stock[0]==_ then return A end
-local ao=bN(A.cid)for H,o in ipairs(Q)do
-local k=o[1]if L[k]then A.stock[k]=q.stock(A.cid,o,_)else A.stock[k]=O(A.stock[k]or 0,ao.stock[k]or 0)end
-end
-A.cash=O(A.cash or 0,ao.cash);A.stock[0]=_;A.dirty=true
-return A
-end
-function D.initTownState(n)local A=bN(n);A.stock[0]=nil;q.restock(A);A.dirty=false;return A end
-z.mods.items_housing.initTownState=D.initTownState
-local bi=D.localPrice
-function D.localPrice(l,o)local c=L[o[1]]if not c or not l then return bi(l,o)end
-local r=1
-if c.here then r=l.id and l.id%10==c.here and 0.8 or 1.45
-else
-r=bc(l,c)and 0.65 or 1+(V((l.id or 1)*53+o[1],8,31)-16)/100
-if l.class==1 and not bc(l,c)then r=r*1.12 end
-if c.south then r=r*(u.Z(l.cells[1])==3 and 0.6 or u.Z(l.cells[1])==1 and 1.6 or 1)end
-end
-if a.Events and a.Events.priceMult then r=r*a.Events.priceMult(l,o[1])end
-return O(1,I(o[6]*r))end
-function q.payout(l,k)local o,c=Q[k],L[k]local d=D.localPrice(l,o)
-if not c then return O(1,X(d*0.55))end
-if c.here then return O(1,X(d*0.8))end
-local aX=c.n and q.w[k]and K(q.w[k]/c.n,0.2,1)or 1
-return O(1,X(d*(c.keepPrice and 0.75 or 0.5)*(c.keepPrice and 1 or aX)))end
-function D.sell(n,k)local d,o,l=a.person,Q[k],u.Cities()[n]
-if not d or not o or not l or l.ghost or not D.hasItem(k)then return false end
-local A=aC.swapActiveTown(n)local aw=q.payout(l,k)if(A.cash or 0)<aw then return false,b('ö TCÌA=K=')end
-return z.tx(function()if k==1 then d.rations=d.rations-1 elseif k==2 then d.meds=d.meds-1 elseif k==7 then d.tent=false
-else q.take(k)end
-d.cash=d.cash+aw;A.cash=A.cash-aw;A.stock[k]=(A.stock[k]or 0)+1;A.dirty=true
-return true
-end)end
-local b6=D.buy
-function D.buy(n,k,bF)local S,au=b6(n,k,bF)local c=L[k]if S and c and not bF and c.n and(D.bag[k]or 0)==1 then
-q.w[k]=c.n
-if c.start then P.fx(a.person,c.start,{})end
-end
-return S,au
-end
-function q.take(k)local m=D.bag[k]or 0
-if m<=0 then return false end
-D.bag[k]=m>1 and m-1 or nil
-q.w[k]=m>1 and L[k]and L[k].n or nil
-return true
-end
-function q.use(k)
-local d,c,o=a.person,L[k],Q[k]if not c or c.k~='now'or(D.bag[k]or 0)<=0 then return false end
-if c.fx.satiety and d.satiety>=96 and not c.fx.mood then a.err=b('ö .');return false end
-return z.tx(function()q.take(k)local l=''if c.lottery then
-local F=N(1000)local bp=F<=2 and 250 or F<=12 and 40 or F<=50 and 10 or F<=143 and 3 or 0
-l=bp>0 and P.fx(d,{cash=bp,mood=bp>=10 and 12 or 5},{})..b(' ù+NãZL!')or P.fx(d,{mood=-1},{})..' '..({b('ĞœHĞ—PEB].'),b('ùCP*EYU~øÑ„ÜHıtAw.'),b('öJ *ÍJBKhà.')})[N(3)]
-else
-l=P.fx(d,c.fx,{})if c.risk and N(100)<=c.risk[1]then l=l..' '..P.fx(d,c.risk[2],{})..' '..G(c.risk[3])end
-if c.kids and a.Family then local m=0;for H,f in ipairs(a.Family.atHome())do f.bond=K(f.bond+c.kids,0,100);m=m+1 end;if m>0 then l=l..b(' şVARİp.')end end
-if c.guide then
-local s,h,g={},u.xy(a.hero)for T,w in ipairs(u.Cities())do if not w.ghost and w.cells[1]and w.cells[1]~=a.hero and not ad.visited[T]then local v,y=u.xy(w.cells[1]);s[#s+1]={math.abs(v-h)+math.abs(y-g),T}end end
-table.sort(s,function(v,y)return v[1]==y[1]and v[2]<y[2]or v[1]<y[1]end)
-for f=1,ah(2,#s)do
-local w=u.Cities()[s[f][2]]ad.record(s[f][2],'jobs',b(' $')..I((al.meanWeeklyWage(w)or 20)*(al.econState(w).mult or 1))..b('é=Åõ'),b(''),false)ad.record(s[f][2],'rent','$'..D.weeklyRoomRent(w)..b('/'),b(''),false)
-l=l..(f==1 and b(' ØÆU&')or', ')..u.title(w)end
-if#s>0 then l=l..'.'end
-end
-end
-q.line=b(o[2],o[3])..'. '..l
-a.err=q.line
-return true
-end)end
-local function cB(k,aO)if(D.bag[k]or 0)>0 then return'bag'end
-if L[k].home and aO and(aO[k]or 0)>0 then return'home'end
-end
-local function ce()local w,d=u.S(a.hero),a.person
-if not w or d.housing=='none'or d.homeCid~=w then return nil end
-local A=aC.activeTownId==w and aC.activeTownData or aC.swapActiveTown(w)return A and A.locker
-end
-function q.bonus(aM)local m=0
-for k,p in pairs(D.bag)do if p>0 and L[k]then m=m+(L[k][aM]or 0)end end
-return ah(m,30)end
-function q.has(aM)for k,p in pairs(D.bag)do if p>0 and L[k]and L[k][aM]then return true end end return false end
-function q.liking(k,as)local c=L[k]return c.like and c.like:find(tostring(as),1,true)and 2 or(k+as)%5==0 and 0 or 1,Q[k][6]
-end
-function q.gifts()local s={};for k,p in pairs(D.bag)do if p>0 and L[k]and L[k].g then s[#s+1]=k end end;table.sort(s,function(v,y)return Q[v][6]==Q[y][6]and v<y or Q[v][6]>Q[y][6]end);return s end
-function q.tip(n)local l=u.Cities()[n]
-for H,o in ipairs(Q)do
-local c=L[o[1]]if c and c.here==n%10 then return b('ûĞ‘ , : '..a.lower(o[2])..'. ö      ü.')end
-end
-end
-local cC={}function q.week(d,bO)local aO,Y,aJ=ce(),{mood=0,stress=0,health=0,energy=0,cash=0,satiety=0},{}local l=u.city(a.hero)local bL,r=a.heat(a.hero),a.current()local Z=a.Jobs and a.Jobs.current
-for k=aB,#Q do
-local c=L[k]
-local bE=c.k~='now'and cB(k,aO)if bE then
-local ck=not(c.hot and bL<24)and not(c.cold and bL>0)and not(c.hands and not(Z and(Z.load or 1)>=2))and not(c.water and not(l and bn(l)))and not(c.home and not aO)if ck then
-for f,B in pairs(c.wk or{})do Y[f]=Y[f]+B end
-if c.craft and(c.craft[2]<=2 or C()%(c.craft[2]*7)<7)then aJ[#aJ+1]=c.craft[1]end
-if c.bad and N(100)<=c.bad[1]then P.fx(d,c.bad[2],{});a.log(b('öÿ'),G(c.bad[3]))end
-end
-if bE=='bag'then
-local b9=c.lose and N(100)<=c.lose[1]and not(c.lose.city and(not l or l.class<c.lose.city))and not(a.jailed and a.jailed())
-if b9 then q.take(k);a.log(b('öÿ'),G(c.lose[2]));if bO then bO.note=G(c.lose[2])end
-else
-q.w[k]=(q.w[k]or c.n or 50)-1
-if q.w[k]<=0 then
-q.take(k)a.log(b('öÿ'),b(Q[k][2],Q[k][3])..(c.dep==4 and b('&ËSÒA@ÎÒÙs.')or k and c.warm and b(': .')or c.dep==5 and b('&oy*Ù.')or b('&@î*EÏÁ.')))
-end
-end
-end
-end
-end
-d.mood=K((d.mood or 60)+K(Y.mood,-5,7),0,100);d.stress=K((d.stress or 0)+K(Y.stress,-7,5),0,100)if Y.health>0 then J.heal(d,ah(2,Y.health))end
-d.energy=K(d.energy+K(Y.energy,-8,8),0,100);d.satiety=K((d.satiety or 50)+K(Y.satiety,0,14),0,100)
-local w=Y.cash+(q.cents or 0)local bY=w>=0 and X(w)or-X(-w)q.cents=w-bY;d.cash=O(0,d.cash+bY)for f=1,ah(2,#aJ)do if J.craftLevel(d,aJ[f])<45 then J.gainCraft(d,aJ[f],1)end end
-local _=be()for f in pairs(q.sold)do if tonumber(f:match('^%d+:(%d+)'))~=_ then q.sold[f]=nil end end
-end
-local ct,cm=J.stepEnergy,J.illnessRisk
-function J.stepEnergy(d,w)local aF=ct(d,w);if(D.bag[aB+10]or 0)>0 then aF=math.ceil(aF*0.85)end;return aF end
-function J.illnessRisk(d,aM)local F,bo=cm(d,aM)local r=a.current()if(r==12 or r<=2)and((D.bag[aB+11]or 0)>0 or q.has('warmth'))then F=O(1,F-2)end
-return F,bo
-end
-function q.used(n)local s,l,_={},u.Cities()[n],be()if not l or l.ghost then return s end
-for f=1,l.class+1 do
-local k=aB-1+V(n*41+f*17,_+3,br)for H=1,br do local c,o=L[k],Q[k];if c.k=='keep'and c.n>=30 and not c.here and o[6]>=5 and a.year>=o[7]and not(o[10]and a.year>o[10]+25)then break end;k=k>=#Q and aB or k+1 end
-local at=n..':'.._..':'..k
-if not q.sold[at]then q.sold[at]=nil;local a9;for H,U in ipairs(s)do a9=a9 or U.id==k end;if not a9 then s[#s+1]={id=k,key=at,pr=O(1,I(Q[k][6]*(0.3+V(k+n,_,20)/100))),dud=V(k*3+n,_+1,100)<=22}end end
-end
-return s
-end
-function q.buyUsed(n,W)local d,o,c=a.person,Q[W.id],L[W.id]if d.cash<W.pr then return false,b('ùCPÍ=')end
-if(D.bag[W.id]or 0)>0 then return false,b('Ğ¢TRÿIRrîCz.')end
-if not c.home and(J.curWeight(d)+o[4]>J.maxWeight(d)or J.curVolume(d)+o[5]>J.maxVolume(d))then return false,b('ùCMÿVáé.')end
-return z.tx(function()d.cash=d.cash-W.pr;q.sold[W.key]=1
-if c.home then local A=aC.swapActiveTown(n);A.locker[W.id]=(A.locker[W.id]or 0)+(W.dud and 0 or 1);A.dirty=true
-elseif not W.dud then D.bag[W.id]=1;q.w[W.id]=O(4,X(c.n/2))end
-a.err=W.dud and b('ş+BÿIJL*I[èDGìÁ [ÔOHÀFÎøBîCfX.')or c.home and b('ıeEA@JeE[J=OC(ûĞ–*Áü).')or b('ÀZ×&ÿÁ MîS.')
-return true
-end)end
-local function cp()local n,l,d=u.S(a.hero),u.city(a.hero),a.person
-if not n or not l then a.screen='place';return end
-local A=q.restock(aC.swapActiveTown(n))a.header(b('Ğœ'),b('Ğ‘ ')..J.curWeight(d)..'/'..J.maxWeight(d)..b(' , ')..J.curVolume(d)..'/'..J.maxVolume(d)..b('  Â·  $')..(A.cash or 0))
-local aT={{},{},{},{},{},{},{},{}}for H,o in ipairs(Q)do
-if a.year>=o[7]and((A.stock[o[1]]or 0)>0 or D.hasItem(o[1]))then local s=aT[q.dep(o[1])];s[#s+1]=o end
-end
-local co=q.used(n)aT[8]=co
-q.d=q.d or 1
-for f=1,8 do
-local h,g=8+(f-1)%4*117,68+X((f-1)/4)*45
-a.btn(h,g,113,41,G(bZ[f])..' '..#aT[f],function()q.d=f;a.page=1 end)if f==q.d then a.ink(h+5,g+35,103,4)end
-end
-local aY=aT[q.d]if#aY==0 then
-a.wrap(l.ghost and b('ÀWAD&ZãõBfZÚ.')or b('ö Ñ+ ÊøCÊIDHùZ~ìÏ òÏEÆÌGBÃÉ+ êCMAÉ.'),190,444,26)
-end
-local v,y=a.pager(634,#aY,5)for f=v,y do
-local g=162+(f-v)*93
-a.card(8,g,464,88)if q.d==8 then
-local W=aY[f];local o=Q[W.id]a.bold(16,g+5,b(o[2],o[3]),300,19);a.text(318,g+7,b(' $')..D.localPrice(l,o),146,16,true)a.text(16,g+28,D.note(W.id),446,16)
-a.text(16,g+58,b('MNXG× J'),320,16)a.btn(344,g+46,126,40,b('ı $')..W.pr,function()local S,r=q.buyUsed(n,W);if not S then a.err=r end end)else
-local o=aY[f];local k=o[1]local bh,aZ,aV,c=D.localPrice(l,o),A.stock[k]or 0,D.hasItem(k),L[k]
-local cv=c and(bh<=o[6]*0.8 and b(' Â· Á')or bh>=o[6]*1.25 and b(' Â· '))or''a.bold(16,g+5,b(o[2],o[3]),270,19)a.text(288,g+7,o[4]..b('  Â· ')..o[5]..b(' ')..cv,178,16,true)a.text(16,g+28,D.note(k),446,16)
-local aX=aV and c and c.n and q.w[k]a.text(16,g+58,(aZ>0 and aZ..b(' .')or'')..(aX and b(' . ')..aX or aV and b(' ')or''),120,16)local bS=c and c.k=='now'if aV and bS then a.btn(138,g+46,100,40,b('À'),function()q.use(k)end)
-elseif aZ>0 and not o[9]and not bS then
-a.btn(138,g+46,100,40,b('ù '),function()local S,au=D.buy(n,k,true);a.err=S and b('ıeEA@JeE[J=OC(ûĞ–*Áü).')or au
-end)end
-if aV and not o[9]then a.btn(241,g+46,114,40,b('ÀFÇ$')..q.payout(l,k),function()local S,au=D.sell(n,k);a.err=not S and(au or b('ù .'))or nil end)end
-if aZ>0 then a.btn(358,g+46,112,40,b('ı $')..bh,function()local S,au=D.buy(n,k,false);a.err=not S and au or nil end)end
-end
-end
-a.bottom(a.go('place'))end
-local function aR()q.w,q.sold,q.cents,q.d,q.line={},{},0,1,nil end
-z.reg('goods',{reset=aR,week_end=q.week,extra=function()local t={};for f in pairs(q.sold)do t[#t+1]=f end;return{w=q.w,s=t,c=I((q.cents or 0)*100)}end,setExtra=function(h)aR();q.w=h.w or{};for H,f in ipairs(h.s or{})do q.sold[f]=1 end;q.cents=(h.c or 0)/100 end,
-screens={shop=cp},})
-end
-do
-local a=z.V
-local X,ah,O,I,K=z.math.fl,z.math.min,z.math.max,z.math.round,z.math.clamp
-local b,V=a.L,a.roll
-local u,ad,J,P,a4,b1,bD=a.World,a.Know,a.Hero,a.Scene,a.Week,a.Jobs,a.Transit
-local N=P.dice
-local function G(B)return b(B[1],B[2])end
-local function C()return a.elapsed or 0 end
-local ai=25
-local e
-local function a7()return{on=false,st=1,m={},songs={},recs={},pop={},last={},tie=20,n=0,tour={},next=20,reh=-1,best=0}end
-e=a7()local x={}a.Band=x
-function x.get()return e end
-local aI={{{'ùFÄCÊO'},0,2100},{{'öLdAF'},0,1950},{{'şZ~pz'},1850,2100},{{'ş'},1917,2100},{{'Ğ¢'},1905,2100},{{'Ğ --'},1955,2100},{{'ĞpT^Ê'},1955,2100},{{'Ğ­FX^T'},1980,2100},
-}local a_={{''},{''},{''},{''},{''},{''},{''}}local bu={{''},{''},{''}}local a1={{'Ğ¢AwYX'},{'ÀO~Jh'},{'÷óÄRVN'},{'ĞœsÄ~èO'},{'÷ÙsAO'},{'Ğ›ÄCDWÜ'},{'ö]CO'},{'ØURY'},{'Ğ  '},{'À '}}
-local bB={{'À'},{'Ğœ'},{'÷'},{'ù'},{'Ğ‘'},{'÷'},{'öõÁ'},{'Ğ§'},{'÷'},{'À'}}
-local bC={{''},{''},{''},{''},{''},{''},{''},{''},{'Ñ„'},{''},{''},{''}}
-local af={{{'ùBÔøGqÑ„ëX'},40,0,30,1,0},{{'ıÑ„'},70,3,90,1,0},{{'ı'},220,18,75,2,18},{{'Ğ¢'},700,80,50,3,40},{{'÷'},4000,350,25,3,70},}x.HALL=af
-function x.fame()local v,y=0,0
-for f,l in ipairs(u.Cities())do if not l.ghost then v=v+(e.pop[f]or 0)*l.class;y=y+100*l.class end end
-return y>0 and I(v/y*100)or 0
-end
-function x.rank(ab)ab=ab or x.fame()return ab>=60 and b('')or ab>=35 and b('Á')or ab>=15 and b('hrXõKÃJ')or ab>=4 and b('zÄCõø')or b('hrMñfXõ')
-end
-local function aE(d,m)return K(I(d),0,m or 100)end
-local function aD(n,m)if not n or not u.Cities()[n]then return end
-e.pop[n]=aE((e.pop[n]or 0)+m)if e.pop[n]==0 then e.pop[n]=nil end
-end
-x.addPop=aD
-local function cr(n,m)local h,g=u.xy(u.cityHex(n))
-for f,l in ipairs(u.Cities())do if f~=n and not l.ghost then
-local v,y=u.xy(u.cityHex(f))local bJ=(v-h)^2+(y-g)^2>(a.year>=1925 and 144 or 64)if not bJ or a.Great and a.Great.mast()then aD(f,m*(bJ and 0.15 or 0.3))end
+n.addPop=aJ
+local function dd(i,m)local j,e=v.xy(v.cityHex(i))
+for c,y in ipairs(v.Cities())do if c~=i and not y.ghost then
+local q,t=v.xy(v.cityHex(c))local cd=(q-j)^2+(t-e)^2>(a.year>=1925 and 144 or 64)if not cd or a.Great and a.Great.mast()then aJ(c,m*(cd and 0.15 or 0.3))end
 end end
 end
-local function aQ(m)for H,r in ipairs(e.m)do r.h=aE(r.h+m)end end
-local function ay()return J.craftLevel(a.person,ai)end
-local function aN()local t=ay()*0.5;local m=0
-for H,r in ipairs(e.m)do m=m+r.s end
-if#e.m>0 then t=t+m/#e.m*0.3+e.tie*0.2 else t=t+ay()*0.15 end
-if a.Goods and a.Goods.has('music')then t=t+4 end
-return K(t/10,0,10)end
-x.level=aN
-local function aL()local y;for H,t in ipairs(e.songs)do if not y or t.q*10+t.h>y.q*10+y.h then y=t end end;return y end
-x.hit=aL
-local function bl(m)local d=a.person;if d.energy<m+5 then a.err=b('ùÍ*H÷XLB@O.');return true end end
-function x.start(bf,A)return z.tx(function()e.on=true;e.name=bf;e.st=A;e.day=C()if ay()<8 then J.gainCraft(a.person,ai,8)end
-a.log(b('Ğœ'),b('ö   ø   û'..bf..'Â».'))
-if a.Past then a.Past.add(b('À : û'..bf..'Â».'))end
+local function aZ(m)for O,h in ipairs(l.m)do h.h=aM(h.h+m)end end
+local function aE()return X.craftLevel(a.person,ao)end
+local function aY()local o=aE()*0.5;local m=0
+for O,h in ipairs(l.m)do m=m+h.s end
+if#l.m>0 then o=o+m/#l.m*0.3+l.tie*0.2 else o=o+aE()*0.15 end
+if a.Goods and a.Goods.has('music')then o=o+4 end
+return N(o/10,0,10)end
+n.level=aY
+local function bl()local t;for O,o in ipairs(l.songs)do if not t or o.q*10+o.h>t.q*10+t.h then t=o end end;return t end
+n.hit=bl
+local function a4(m)local d=a.person;if d.energy<m+5 then a.err=b('ùz^H÷]MB~Oë');return true end end
+function n.start(V,aQ)return B.tx(function()l.on=true;l.name=V;l.st=aQ;l.day=D()if aE()<8 then X.gainCraft(a.person,ao,8)end
+a.log(b('Ğœ'),b('ö   ø   û'..V..'Â».'))
+if a.Past then a.Past.add(b('À : û'..V..'Â».'))end
 return true
 end)end
-function x.rehearse()if e.reh==C()then a.err=b('ùBàY^PS&ÙsAîCDP.');return false end
-if bl(14)then return false end
-if not a4.spend(120)then return false end
-return z.tx(function()local d=a.person
-e.reh=C();d.energy=d.energy-14
-J.gainCraft(d,ai,ay()<50 and 2 or 1)e.tie=aE(e.tie+5+N(4));aQ(1)for H,r in ipairs(e.m)do if N(3)==1 then r.s=aE(r.s+1)end end
-a.err=#e.m==0 and b('ödJôBèHıñİLIEyø.')or b('÷JUDI')..e.tie..'.'return true
+function n.rehearse()if l.reh==D()then a.err=b('ùBÍYdPS:&Î=AéCDP.');return false end
+if a4(14)then return false end
+if not aq.spend(120)then return false end
+return B.tx(function()local d=a.person
+l.reh=D();d.energy=d.energy-14
+X.gainCraft(d,ao,aE()<50 and 2 or 1)l.tie=aM(l.tie+5+w(4));aZ(1)for O,h in ipairs(l.m)do if w(3)==1 then h.s=aM(h.s+1)end end
+a.err=#l.m==0 and b('öiJòBfHıíÜMfIEyø.')or b('÷JeDI')..l.tie..'.'return true
 end)end
-function x.compose(f)if bl(18)then return false end
-if e.wr and C()-e.wr<6 then a.err=b('÷ZBfHùZ^Ê^ìÁKN× =&').. 6-(C()-e.wr)..'.';return false end
-if not a4.spend(180)then return false end
-return z.tx(function()local d=a.person
-d.energy=d.energy-18;e.wr=C()local l=G(bB[N(#bB)])..' '..G(bC[N(#bC)])local cq=math.abs((d.mood or 60)-55)/15+(d.stress or 0)/40
-local p=K(I(1+ay()/16+(d.stats[4]+d.stats[6])/6+cq+N(4)-3),1,10)
-if#e.songs>=8 then local E=1;for T,t in ipairs(e.songs)do if t.q<e.songs[E].q then E=T end end;table.remove(e.songs,E)end
-e.songs[#e.songs+1]={t=l,k=f,q=p,h=0}J.gainCraft(d,ai,1)a.err='Â«'..l..'Â»: '..(p>=9 and b('CoWLGBM+ MË*AÿÁ J.')or p>=6 and b(']^Ê.')or p>=4 and b(' .')or b('Á MÁKÛEÓ.'))
-a.log(b('Ğœ'),b('ùZ^Ê^')..'Â«'..l..'Â».')return true
+function n.compose(c)if a4(18)then return false end
+if l.wr and D()-l.wr<6 then a.err=b('÷VBÉHùVdwdoÁKNÖs[').. 6-(D()-l.wr)..'.';return false end
+if not aq.spend(180)then return false end
+return B.tx(function()local d=a.person
+d.energy=d.energy-18;l.wr=D()local y=E(b7[w(#b7)])..' '..E(b8[w(#b8)])local dc=math.abs((d.mood or 60)-55)/15+(d.stress or 0)/40
+local u=N(C(1+aE()/16+(d.stats[4]+d.stats[6])/6+dc+w(4)-3),1,10)
+if#l.songs>=8 then local J=1;for A,o in ipairs(l.songs)do if o.q<l.songs[J].q then J=A end end;table.remove(l.songs,J)end
+l.songs[#l.songs+1]={t=y,k=c,q=u,h=0}X.gainCraft(d,ao,1)a.err='Â«'..y..'Â»: '..(u>=9 and b('CjXMFBLZÚŞ^AÿÁ J.')or u>=6 and b('*dw.')or u>=4 and b('UIêe.')or b('ÁÚÁKßEË.'))
+a.log(b('Ğœ'),b('ùVdwd')..'Â«'..y..'Â».')return true
 end)end
-function x.people(n)local av,aP={},a.year*12+a.current()for f=1,3 do
-local t=n*71+f*13
-local ab=V(t,aP,2)==1
-local m=G((ab and{{'ú'},{'ù'},{'Ğ '},{'ö'}}or{{'Ğ“'},{'Ğ'},{'Ğœ'},{'Ğ‘'}})[V(t,aP+3,4)])..' '..G(({{'Ğ¨'},{'Ğ“'},{'Ğ›'},{'ö'},{'Ğ‘'},{'÷'}})[V(t,aP+4,6)])
-local bK;for H,r in ipairs(e.m)do if r.n==m then bK=true end end
-if not bK then av[#av+1]={n=m,f=ab,i=V(t,aP+1,#a_),s=15+V(t,aP+2,60),h=70,c=n}end
+function n.people(i)local W,ae={},a.year*12+a.current()for c=1,3 do
+local o=i*71+c*13
+local r=_(o,ae,2)==1
+local m=E((r and{{'ú'},{'ù'},{'Ğ '},{'ö'}}or{{'Ğ“'},{'Ğ'},{'Ğœ'},{'Ğ‘'}})[_(o,ae+3,4)])..' '..E(({{'Ğ¨'},{'Ğ“'},{'Ğ›'},{'ö'},{'Ğ‘'},{'÷'}})[_(o,ae+4,6)])
+local aN;for O,h in ipairs(l.m)do if h.n==m then aN=true end end
+if not aN then W[#W+1]={n=m,f=r,i=_(o,ae+1,#bx),s=15+_(o,ae+2,60),h=70,c=i}end
 end
-return av
+return W
 end
-function x.hire(r)if#e.m>=4 then a.err=b('örîCÚFHĞ¨z~f×Í[Ñ„.');return false end
-if r.s>35+x.fame()and r.s>ay()+25 then a.err=b('û÷RÓ? ıÎ-OHıBEhrPğ');return false end
-return z.tx(function()e.m[#e.m+1]=r;e.tie=O(5,e.tie-12);a.err=r.n..b(' òIRÓ.');a.log(b('Ğœ'),a.err);return true end)
+function n.hire(h)if#l.m>=4 then a.err=b('öf éCİGHĞ¨tWCÖzpÑ„.');return false end
+if h.s>35+n.fame()and h.s>aE()+25 then a.err=b('û÷RË? ıàØ-OHıàBEf Pü.');return false end
+return B.tx(function()l.m[#l.m+1]=h;l.tie=I(5,l.tie-12);a.err=h.n..b(' NIRË.');a.log(b('Ğœ'),a.err);return true end)
 end
-local function bb(f,bo)local r=table.remove(e.m,f);e.tie=O(5,e.tie-10);a.log(b('Ğœ'),r.n..': '..bo);return r end
-function x.fire(f)return z.tx(function()bb(f,b('JDLÆ.'));aQ(-6);return true end)end
-local aS={
-{{'ö ËYCîCHıå-ÈãM.'},1},{{'Ğ¢õKÃëGõDBSÍzCrO.'},1},{{'ÀdìÕÆIÔH÷ëiéVw q .'},2},
-{{'Ğ—L SGÒIEÜ.'},2},{{'ıå-È@iK[èHĞ•EÙsã@iK[àEè.'},3},{{'ÀÔñJhÍMWHÀ@WtJB]GÒÁ .'},3},
-{{'÷ LÁAiP&ûĞ CdëtX*Æ?ü ÷.'},4},{{'ÀrVHĞ—L KAÁGÈdTV.'},4},
-{{'Ğ¢æõKqÓõHùhOCfMÚGÒMõ.'},5},{{'ÀNÖ~ ìÁ rÌP+HùBÁ DFñR~ÊO.'},5},
-}local b_={{'Ğ‘DÉõGAF'},{'ĞœseÕõGMWÙ'},{'÷'},{'ÀZpŞrL+'},{'Ğ“õ õ'}}local b0={{'ÀW YKYUHĞ‘Ñ„VøBëøÍrVSQw.'},{'ùBMs=~UCOÈfV&ÚïÕ.'},{'Ğ§doHÀ@Wtå.'},{'Ğ¥@GM+ XGM+ Ah.'},{'ÀõKHödËDENSCFÑ„.'}}
-local aH={{'Ğ‘DJRBDæCL.'},{'ĞœseUH÷Ô+Hıå-ÈÕéåLUD.'},{'÷WEMJ*ÙI+GÈàEJ.'},{'Ğ¨ñBEÚEBAÓ İL.'},{'Ğ“ÌÕõ Êõ DJ*AfZw.'}}
-function x.halls(n)local l=u.Cities()[n];local av={}for f,M in ipairs(af)do if l.class>=M[5]then av[#av+1]=f end end
-return av
+local function bP(c,aH)local h=table.remove(l.m,c);l.tie=I(5,l.tie-10);a.log(b('Ğœ'),h.n..': '..aH);return h end
+function n.fire(c)return B.tx(function()bP(c,b('JDMÄ.'));aZ(-6);return true end)end
+local ax={
+{{'öÅGYCéCHı-Æ&L.'},1},{{'Ğ¢õK ìFõDBSztC O.'},1},{{'ÀioÏÄIÌH÷ìoR Ur & .'},2},
+{{'Ğ—MÅSFÓêIEáë'},2},{{'ı-Æ~oKpfHĞ•EÎ=&~oKpÍEf.'},3},{{'ÀÌíJqzLXãHÀ~XãÅJB*FÓÁ ë'},3},
+{{'÷æMÁAoP[ûĞæCiìW^Ä?ü ÷.'},4},{{'Ààf&UHĞ—MæKAÁFÆÔ&TUë'},4},
+{{'Ğ¢èõK&ËõHùqOCÉLİFÓLõ.'},5},{{'ÀNÔ+ÅoÁ&ÅÛPZHùBÁ DGíR+wO.'},5},
+}local b_={{'Ğ‘DÃõFAG'},{'Ğœ=@ÏõFLXÎ'},{'÷'},{'ÀàVhå MZ'},{'Ğ“ÛÏõÅwõ'}}local cF={{'ÀX YKYZHĞ‘Ñ„UøBìøz àUSQr.'},{'ùBL=W~COÆÉU[İÒ&Ï.'},{'Ğ§fijHÀ~Xã êë'},{'Ğ¥~FLZ ]FLZ yAq.'},{'ÀõKHöiŞDENSCGÑ„y.'}}
+local cC={{'Ğ‘DJRBDèCM.'},{'Ğœ=@eH÷ÌZHı-ÆÏR yMeD.'},{'÷XELJ^ÎIZFÆÍEJ.'},{'Ğ¨íBEİàEBAË ÜMf.'},{'Ğ“ÛÏõÅwõ DJ^AÉVr.'}}
+function n.halls(i)local y=v.Cities()[i];local W={}for c,f in ipairs(am)do if y.class>=f[5]then W[#W+1]=c end end
+return W
 end
-function x.crowd(n,f)local M,d=af[f],e.pop[n]or 0
-local bk=f==1 and 0.5 or K(0.3+d/100*0.8-(f-2)*0.07,0.06,1)if e.last[n]and C()-e.last[n]<28 then bk=bk*0.45 end
-local l=u.Cities()[n]return O(3,ah(M[2],I(M[2]*bk),I((l.live or l.pop)*0.25)))end
-function x.play(f)local d,n=a.person,u.S(a.hero)if not n or u.Cities()[n].ghost then return false end
-local M=af[f]if#e.songs<2 then a.err=b('ùîd@^dCÏAÊO.');return false end
-if e.last[n]and C()-e.last[n]<3 then a.err=b('ĞÑ„AÿÁ fÖÔHşCêqq=~*A×CÃÉ.');return false end
-if(e.pop[n]or 0)<M[6]then a.err=b('÷õBZKGyEÃêCXõ&ÕÒ')..M[6]..b(',   ')..(e.pop[n]or 0)..'.';return false end
-if d.cash<M[3]then a.err=b('ĞeBDK')..a.dollars(M[3])..'.';return false end
-if(a.hour or 8)>19 then a.err=b('ÀU&ÔñîCS.');return false end
-if bl(26)then return false end
-return z.tx(function()
-d.cash=d.cash-M[3]local p={};for T=1,5 do p[T]=N(#aS);for Z=1,T-1 do if p[Z]==p[T]then p[T]=p[T]%#aS+1 end end end
-e.gig={c=n,k=f,i=1,q=p,p=0,n=x.crowd(n,f)}a.screen='gig';return true
+function n.crowd(i,c)local f,d=am[c],l.pop[i]or 0
+local bW=c==1 and 0.5 or N(0.3+d/100*0.8-(c-2)*0.07,0.06,1)if l.last[i]and D()-l.last[i]<28 then bW=bW*0.45 end
+local y=v.Cities()[i]return I(3,P(f[2],C(f[2]*bW),C((y.live or y.pop)*0.25)))end
+function n.play(c)local d,i=a.person,v.S(a.hero)if not i or v.Cities()[i].ghost then return false end
+local f=am[c]if#l.songs<2 then a.err=b('ùéi~diC×AwO.');return false end
+if l.last[i]and D()-l.last[i]<3 then a.err=b('ĞÑ„AÿÁWCÔÌHşCîÅÃs+^AÖCsÃ.');return false end
+if(l.pop[i]or 0)<f[6]then a.err=b('÷õBVKFàEæîC]õ:WéÓ')..f[6]..b(',   ')..(l.pop[i]or 0)..'.';return false end
+if d.cash<f[3]then a.err=b('Ğ@BDK')..a.dollars(f[3])..'.';return false end
+if(a.hour or 8)>19 then a.err=b('Àe[ÌíéCS.');return false end
+if a4(26)then return false end
+return B.tx(function()
+d.cash=d.cash-f[3]local u={};for A=1,5 do u[A]=w(#ax);for K=1,A-1 do if u[K]==u[A]then u[A]=u[A]%#ax+1 end end end
+l.gig={c=i,k=c,i=1,q=u,p=0,n=n.crowd(i,c),hall=12+C(aY()),air=70}a.screen='gig';return true
 end)end
-function x.number(v)local c,d=e.gig,a.person
-if not c or c.done then return end
-z.tx(function()local cy=aS[c.q[c.i]][2]if v==5 then if c.big then a.err=b('Ğ“ÌÕõ ÊõãàY^îCJÔ.');return false end;c.big=true end
-local bP=N(10)<=aN()+(v==4 and d.stats[5]/2-2 or v==5 and(aL().q-5)/2 or 0)
-if v==cy then c.p=c.p+(bP and 3 or 2);c.say=G(b0[v])elseif v==5 or bP then c.p=c.p+1;c.say=b('Ğ¥õ .')else c.p=c.p-1;c.say=G(aH[v])end
-c.i=c.i+1
-if c.i>5 then
-local M=af[c.k]local ap=K((c.p+aN())/23,0,1)local ar=e.last[c.c]and C()-e.last[c.c]<28
-local ca=I(c.n*M[4]/100*(c.k==1 and ap*1.6 or 1))local bd=I(ca/(1+#e.m*0.2))local ak=I(ap*(6+c.k*4)*(ar and 0.3 or 1)*(1-(e.pop[c.c]or 0)/160)-(ap<0.3 and 4 or 0))d.cash=d.cash+bd;d.energy=O(3,d.energy-26);d.mood=K((d.mood or 60)+I(ap*16-4),0,100);d.stress=K((d.stress or 0)+I(6-ap*14),0,100)
-aD(c.c,ak);if ak>0 then cr(c.c,ak)end
-e.last[c.c]=C();e.n=e.n+1;e.best=O(e.best,c.n);aQ(ap>0.5 and 6 or-4)J.gainCraft(d,ai,2);for H,t in ipairs(e.songs)do t.h=aE(t.h+I(t.q*ap*M[2]^0.3/2))end
-if a.Politics and ak>2 then a.Politics.addFame(c.c,X(ak/3))end
-c.done,c.got,c.up,c.gr=true,bd,ak,ap
-e.tour[c.c]=C()local m=0;for w,o in pairs(e.tour)do if C()-o>70 then e.tour[w]=nil else m=m+1 end end
+function n.effect(q)local p,d=l.gig,a.person
+if not p.hall then p.hall,p.air=N(20+p.p*5,5,70),60 end
+local aF=ax[p.q[p.i]][2]==q
+local f=({22,14,10+C(aY()),9+C(d.stats[5]*0.7),p.hall>=60 and 34 or 20})[q]local at=({-28,16,-14,8,-26})[q]if not aF then f=C(f/3)-2 end
+if q==1 and p.prev==2 then f=f+9 end
+if q==p.prev then f=C(f/2)-2 end
+if p.air+at<0 then f=-8 end
+return f,at,aF
+end
+function n.number(q)local p,d=l.gig,a.person
+if not p or p.done then return end
+B.tx(function()if q==5 then if p.big then a.err=b('Ğ“ÛÏõÅwõ&ÍYdéCJÌ.');return false end;p.big=true end
+local f,at,aF=n.effect(q)if p.air+at<0 then p.say=b('÷^WCP^:&^ÄIpN=ÉAJòD.')elseif aF then p.say=E(cF[q])elseif f>4 then p.say=b('Ğ¥õ .')else p.say=E(cC[q])end
+f=f+w(5)-3
+p.hall=N(p.hall+f,0,100);p.air=N(p.air+at,0,100);p.prev=q;p.p=p.p+(aF and 3 or 0)p.i=p.i+1
+if p.i>5 then
+local f=am[p.k]local av=N(p.hall/100,0,1)local c9=l.last[p.c]and D()-l.last[p.c]<28
+local c_=C(p.n*f[4]/100*(p.k==1 and av*1.6 or 1))
+local ai=C(c_/(1+#l.m*0.2))local ab=C(av*(6+p.k*4)*(c9 and 0.3 or 1)*(1-(l.pop[p.c]or 0)/160)-(av<0.3 and 4 or 0))d.cash=d.cash+ai;d.energy=I(3,d.energy-26);d.mood=N((d.mood or 60)+C(av*16-4),0,100);d.stress=N((d.stress or 0)+C(6-av*14),0,100)
+aJ(p.c,ab);if ab>0 then dd(p.c,ab)end
+l.last[p.c]=D();l.n=l.n+1;l.best=I(l.best,p.n);aZ(av>0.5 and 6 or-4)X.gainCraft(d,ao,2);for O,o in ipairs(l.songs)do o.h=aM(o.h+C(o.q*av*f[2]^0.3/2))end
+if a.Politics and ab>2 then a.Politics.addFame(p.c,R(ab/3))end
+p.done,p.got,p.up,p.gr=true,ai,ab,av
+l.tour[p.c]=D()local m=0;for s,M in pairs(l.tour)do if D()-M>70 then l.tour[s]=nil else m=m+1 end end
 if m>=5 then
-e.tour={};e.tours=(e.tours or 0)+1
-local bT=20+x.fame()*4;d.cash=d.cash+bT;c.tour=bT
-for w in pairs(e.pop)do aD(w,5)end
-if a.Past then a.Past.add(b('Ğ“DFÔ&ÚIêZ BYqM×ç.'))end
+l.tour={};l.tours=(l.tours or 0)+1
+local cr=20+n.fame()*4;d.cash=d.cash+cr;p.tour=cr
+for s in pairs(l.pop)do aJ(s,5)end
+if a.Past then a.Past.add(b('Ğ“DGÌ[İIîV BYÏÚÖÕ.'))end
 end
-a.log(b('ıø'),u.title(u.Cities()[c.c])..', '..a.lower(G(M[1]))..b(':  ')..c.n..', +'..a.dollars(bd)..'.')
-a4.spend(180)end
+a.log(b('ıø'),v.title(v.Cities()[p.c])..', '..a.lower(E(f[1]))..b(':  ')..p.n..', +'..a.dollars(ai)..'.')
+aq.spend(180)end
 return true
 end)end
-function x.record()local t,d=aL(),a.person
-if a.year<1900 then a.err=b('ÀÌDUtÿÁ fìLHĞ—PEÊAMõK[Ôø.');return false end
-if#e.songs<4 then a.err=b('ş^ÌDAÕdVCÊO.');return false end
-if e.rd and C()-e.rd<120 then a.err=b('ÀFÌ^ÌDñÿÁ fİÌHş=~EUÏ&').. 120-(C()-e.rd)..'.';return false end
+function n.record()local o,d=bl(),a.person
+if a.year<1900 then a.err=b('ÀÛDe ÿÁWCoMHĞ—PEwALõKpÌø.');return false end
+if#l.songs<4 then a.err=b('şdÛDóAÏiUCwO.');return false end
+if l.rd and D()-l.rd<120 then a.err=b('ÀGÛdÛDóíÿÁWCÜÛHş+EV[').. 120-(D()-l.rd)..'.';return false end
 if d.cash<60 then a.err=b('÷  $60.');return false end
-if u.city(a.hero).class<2 then a.err=b('÷AzIÛEÃ]Î.');return false end
-return z.tx(function()d.cash=d.cash-60;e.rd=C()local p=0;for H,h in ipairs(e.songs)do p=p+h.q end;p=p/#e.songs*0.5+aN()*0.5
-e.recs[#e.recs+1]={t=t.t,q=I(p*10),w=40}
-if#e.recs>4 then table.remove(e.recs,1)end
-a.err=b('ÀÌDñû')..t.t..b('üRÌHşY ÁKTõ =ÅõGMñÁ MÚ.')a.log(b('Ğœ'),a.err);return true
+if v.city(a.hero).class<2 then a.err=b('÷AtIßEæ*Ø.');return false end
+return B.tx(function()d.cash=d.cash-60;l.rd=D()local u=0;for O,j in ipairs(l.songs)do u=u+j.q end;u=u/#l.songs*0.5+aY()*0.5
+l.recs[#l.recs+1]={t=o.t,q=C(u*10),w=40}
+if#l.recs>4 then table.remove(l.recs,1)end
+a.err=b('ÀÛDóíû')..o.t..b('üRÛHşY ÁKTõW=QõFLíÁÚİ.')a.log(b('Ğœ'),a.err);return true
 end)
 end
-local function cA()return e.m[1]and e.m[N(#e.m)]end
-P.ext.pop=function(H,B)local w=u.S(a.hero);for f in pairs(e.pop)do aD(f,B)end;if w then aD(w,B)end;return b('Ğ˜zUDIÉd')..(B>0 and'+'or'')..B..'.'end
-P.ext.band=function(H,B)aQ(B);e.tie=aE(e.tie+X(B/2));return b('ùDF~Éd')..(B>0 and'+'or'')..B..'.'end
-P.add({bd_fight={group=true,t={'÷M EXhO'},x={'{n}ãSVGÈ[Ñ„CÑ„Ó*AXEÆÇELÑ„SHĞ¤Ó*^q{g}GJVáG[ÕÕõ .'},o={
-{{'ÀÆÇELÑ„S'},{band=10,mood=-3},{'ĞÑ„BDLBÔ=GBÉBÉ=.'}},{{'ÀÆÇÛEXhO'},{band=-8,pop=2},{'úÅÆICMFÕHĞ­ÈåCsDÏ.'}}}},
-bd_fan={t={'À'},x={'úíYKBhAV~ê MGXÍCZBAMJVGÊôdVÊ.'},o={{{'öÚIUŞDÉe'},{pop=3,energy=8},{'úíUKNÒAJThÍEhRwRLÓ.'}},
-{{'ÀYÆÇTåç'},{pop=1,mood=8},{'úíMË* XÆP&û÷ZB[]~DFCóÄğ'}}}},bd_crit={t={'ı'},x={'ö VC&ûĞœTdQEuÆI× LëüHÀYÆI=Jph.'},o={
-{{'ùPÇÑÈ[Ñ„'},{pop=4,mood=10},{'ùF MÁ ËóŞÔU.'}},{{'Ğ VFÇX'},{energy=-18,stress=5,muz=4},{'ıStìÁãUBAo TJÎ.'}}}},
-bd_lost={t={'Ğ§wYí× Éä'},x={'Ğ˜DÉeKLéURffÎHö @ÍìBQàJ&ûĞ˜JÍ]GóÁ oJğ'},o={
-{{'Ğ˜JI[Á z'},{pop=3,energy=-12},{'ıDõ^LBzUHÀF*AMpŞrTDõ.'}},{{'öÚIXËTKj$9'},{cash=-9,stress=-3},{'ùBËPU å-ÈÖøJL&ûùCÄhğ'}}}},
-bd_radio={year=1924,t={'Ğ  Á'},x={'şõKzIÕKÃ+ ÑÑ„æGqËU+ MYdAøXA[NU.'},o={{{'÷JIUÏ'},function(d)local S=N(10)<=aN()+2;return P.fx(d,S and{pop=9,mood=10}or{pop=1,stress=6})..' '..(S and b('örLAÃT~ç=.')or b('Ğ—NÒMJ*ÙIÛ.'))end},
-{{'÷JIËóeU'},{pop=5},{'şp o uÑŠŞøedAOÈfoV*.'}}}},bd_twin={big=true,t={'ş'},x={'öãÙs= êCÖDÍÉBR XhOwHĞ¤LÚGZpÚGÒr.'},o={
-{{'ÀiÇAÖAzCrO'},{pop=7,energy=-15,mood=12},{'ÀÔñÖJBXDÿ AÌHĞ—PEÊQ.'}},{{'ÀYÇÃ j$20'},{cash=-12,pop=2},{'÷^MË*ãVHöRJôE.'}}}},
-bd_offer={group=true,big=true,t={'ÀNwOhõ'},x={'{n} {M*|M*} sOCKXOåEpzJ&LZGÑ„JtAuDeÄ~õt^.'},o={
-{{'şPŞ$30 AMÊŞõ'},{cash=-30,band=14},{'ıõtæ*RÁ.'}},{{'úDŞrpzF'},function(H,v)for f,r in ipairs(e.m)do if r.n==v.n then bb(f,b('ÁéÛ~pz.'));break end end;return b('ùBËÿOCJôÏÁHÀ@+ zEqøedDQ.')end}}},
-bd_yard={t={'ÀÊREp'},x={'şVAMõKhqÊõH÷ZBqO ÉGEyGAXEìP&Ì=.'},o={
-{{'öÚIçÍEy'},{pop=4,mood=10},{'ĞåJRLA]UHùBsõÿ~eI EhøP.'}},{{'÷VI TtX'},{mood=6,pop=1},{'öLHû÷ y~ğ'}}}},
-})P.ext.muz=function(d,B)J.gainCraft(d,ai,B);return J.craftName(ai)..' +'..B..'.'end
-local function cz(d)if not e.on or not d.alive then return end
-for w,B in pairs(e.pop)do local m=B>5 and B*0.985 or B-0.2;e.pop[w]=m>0.5 and m or nil end
-local ab,Y=x.fame(),0
-for f=#e.recs,1,-1 do local F=e.recs[f];Y=Y+F.q/100*(2+ab*0.9)*F.w/40;F.w=F.w-1;if F.w<=0 then table.remove(e.recs,f)end end
-Y=I(Y);e.roy=Y;if Y>0 then d.cash=d.cash+Y end
-for H,t in ipairs(e.songs)do t.h=O(0,t.h-1)end
-if#e.m>0 and C()-(e.gigDay or 0)>0 then
-local ba=999;for H,o in pairs(e.last)do ba=ah(ba,C()-o)end
-if ba>35 then aQ(-4)end
-for f=#e.m,1,-1 do if e.m[f].h<=10 then local r=bb(f,b('× yøNZãçUHĞ£Á  É.'));a.err=r.n..b(' ÛCfRÓ&ÎÒfEyøNZ.')end end
+local function aw()return l.m[1]and l.m[w(#l.m)]end
+Q.ext.pop=function(O,F)local s=v.S(a.hero);for c in pairs(l.pop)do aJ(c,F)end;if s then aJ(s,F)end;return b('Ğ˜teDIÃi')..(F>0 and'+'or'')..F..'.'end
+Q.ext.band=function(O,F)aZ(F);l.tie=aM(l.tie+R(F/2));return b('ùDG+Ãi')..(F>0 and'+'or'')..F..'.'end
+Q.add({bd_fight={group=true,t={'÷L E]qO'},x={'{n}&SUFÆpÑ„CÑ„Ë^A]EÄÊEMÑ„SHĞ¤Ë^d {g}FJUÒFpÏÏõğ.'},o={
+{{'ÀÄÊEMÑ„S'},{band=10,mood=-3},{'ĞÑ„BDMBÌFBÃBÃë'}},{{'ÀÄÊßE]qO'},{band=-8,pop=2},{'úQÄICLGÏHĞ­ÆêC=óD×.'}}}},
+bd_fan={t={'À'},x={'ú YKBqAU+îÚF]zCVBALJUFwòiUw.'},o={{{'öİIeåóDÃ@'},{pop=3,energy=8},{'úWÎKNÓAJTqzEfRrRãMË.'}},
+{{'ÀYÄÊTñÕ'},{pop=1,mood=8},{'úÚŞ^WÄP[û÷VBp*+DGCïÈü.'}}}},bd_crit={t={'ı'},x={'öæUC[ûĞœT&QEuÄIÖ MôìüHÀYÄIJhq.'},o={
+{{'ùPÊÑÆpÑ„'},{pop=4,mood=10},{'ùGÚÁÅGïåÌe.'}},{{'Ğ UGÊ]'},{energy=-18,stress=5,muz=4},{'ıSÅoÁ&VBAj TJØ.'}}}},
+bd_lost={t={'Ğ§rYôğÖ Ãç'},x={'Ğ˜DÃ@KMRğZRyCÉØHö ~zoBQÍJ[ûĞ˜Jz*FïÁ jJü.'},o={
+{{'Ğ˜JIpÁ t'},{pop=3,energy=-12},{'ıDõdMBteHÀG^ALhå TDõ.'}},{{'öİI]ŞTKÇ$9'},{cash=-9,stress=-3},{'ùBŞPZ -ÆÔøJM[ûùCÈqü.'}}}},
+bd_radio={year=1924,t={'Ğ  Á'},x={'şõKtIÏKÅZ ÑÑ„èFÅGeZÚYiAø@ËApNe.'},o={{{'÷ '},function(d)local aj=w(10)<=aY()+2;return Q.fx(d,aj and{pop=9,mood=10}or{pop=1,stress=6})..' '..(aj and b('öf&MA T+Õë')or b('Ğ—NÓLJ^ÎIßë'))end},
+{{'÷JIŞï@e'},{pop=5},{'şh j uÑŠåø@iAOÆÉjU^.'}}}},bd_twin={big=true,t={'ş'},x={'ö&Î=ræîCÔDzÃBRWqOrHĞ¤MİFVhİFÓs.'},o={
+{{'ÀoÊAÔAtC O'},{pop=7,energy=-15,mood=12},{'ÀÌíÔJB]DÿäfHĞ—PEwQ.'}},{{'ÀYÊ& Ç$20'},{cash=-12,pop=2},{'÷dLŞ^&UHöRJòE.'}}}},
+bd_offer={group=true,big=true,t={'ÀNrOqõ'},x={'{n} {L^|L^}Å=êOCK]OàEhtJ[MVôFÑ„JäuD@È+õãsd.'},o={
+{{'şPå$30äLwåõã'},{cash=-30,band=14},{'ıõã è^RÁ.'}},{{'úDå htG'},function(O,q)for c,h in ipairs(l.m)do if h.n==q.n then bP(c,b('ÁRğß+ht.'));break end end;return b('ùBŞÿOCJò×ÁHÀ~Z tE&ø@iDQ.')end}}},
+bd_yard={t={'ÀwREh'},x={'şUALõKqÅwõH÷VB OsÃFEFA]EoP:&Ûë'},o={
+{{'öİIÕzE'},{pop=4,mood=10},{'ĞJRMA*@HùB=õÿ+@IğEqøP.'}},{{'÷UI TW'},{mood=6,pop=1},{'ö. û÷  ü.'}}}},
+})Q.ext.muz=function(d,F)X.gainCraft(d,ao,F);return X.craftName(ao)..' +'..F..'.'end
+local function aG(d)if not l.on or not d.alive then return end
+for s,F in pairs(l.pop)do local m=F>5 and F*0.985 or F-0.2;l.pop[s]=m>0.5 and m or nil end
+local r,af=n.fame(),0
+for c=#l.recs,1,-1 do local x=l.recs[c];af=af+x.q/100*(2+r*0.9)*x.w/40;x.w=x.w-1;if x.w<=0 then table.remove(l.recs,c)end end
+af=C(af);l.roy=af;if af>0 then d.cash=d.cash+af end
+for O,o in ipairs(l.songs)do o.h=I(0,o.h-1)end
+if#l.m>0 and D()-(l.gigDay or 0)>0 then
+local bL=999;for O,M in pairs(l.last)do bL=P(bL,D()-M)end
+if bL>35 then aZ(-4)end
+for c=#l.m,1,-1 do if l.m[c].h<=10 then local h=bP(c,b('Ö yøNV&ÕeHĞ£Á æÃ.'));a.err=h.n..b('ğßCÉRË[ØÓÉEyøNV.')end end
 end
-if e.n>0 and C()>=e.next and not a.noEvents and not P.q[1]and not(a.jailed and a.jailed())and u.S(a.hero)then
-local s={}for f,o in pairs(P.defs)do if f:sub(1,3)=='bd_'and(not o.group or#e.m>0)and(not o.big or ab>=8)and(not o.year or a.year>=o.year)and f~=e.sc then s[#s+1]=f end end
-table.sort(s)local f=s[N(#s)];local r=cA()if f and P.push(f,P.defs[f].group and{n=r.n,f=r.f,c=r.c}or{})then e.sc=f end
-e.next=C()+21+N(21)end
+if l.n>0 and D()>=l.next and not a.noEvents and not Q.q[1]and not(a.jailed and a.jailed())and v.S(a.hero)then
+local Y={}for c,M in pairs(Q.defs)do if c:sub(1,3)=='bd_'and(not M.group or#l.m>0)and(not M.big or r>=8)and(not M.year or a.year>=M.year)and c~=l.sc then Y[#Y+1]=c end end
+table.sort(Y)local c=Y[w(#Y)];local h=aw()if c and Q.push(c,Q.defs[c].group and{n=h.n,f=h.f,c=h.c}or{})then l.sc=c end
+l.next=D()+21+w(21)end
 end
-local function bX(g,c)a.box(8,g,464,132);a.ink(8,g,464,5)for f=0,8 do a.line(8+f*7,g+5,8+f*3,g+92);a.line(472-f*7,g+5,472-f*3,g+92)end
-a.ink(34,g+92,412,3)local m=1+#e.m
-for f=1,m do local h=240+(f-(m+1)/2)*70
-for p=-7,7 do local E=I((1-(p/7.6)^2)^0.5*6);a.ink(h-E,g+33+p,E*2,1)end
-for p=0,32 do local E=p<5 and 5+p or 10-X(p/12);a.ink(h-E,g+41+p,E*2,1)end
-a.ink(h-8,g+74,6,18);a.ink(h+2,g+74,6,18)
-if f%2==0 then a.box(h-34,g+64,22,28);a.line(h-34,g+70,h-13,g+70);a.line(h-34,g+86,h-13,g+86);a.line(h-38,g+56,h-18,g+63);a.line(h-10,g+50,h-22,g+62)else for p=-7,7 do local E=I((1-(p/7.6)^2)^0.5*11);a.cut(h-4-E,g+64+p,E*2,1);a.ink(h-4-E,g+64+p,2,1);a.ink(h-6+E,g+64+p,2,1)end;a.line(h-2,g+62,h+30,g+46);a.line(h-2,g+63,h+30,g+47);a.line(h-2,g+64,h+30,g+48)end
+a.Rules.add('gig',{'ıø'},{'Ğ—BİIZG JàUIM[LÎíûĞ—MüsXpLA Jõ.'},
+{'Ğ—MÚTqUFÍEñUFAÑKZNÚ@ ÁÈ qJZHĞ£YSFAy zGC^HĞ‘DáCwA~OõK^F=@ÈCAJVhRJÿõHĞ‘DJ&JÚC=@e+ÁK^FLh&Õ@HĞ“ÛÏõÅwõğNÍS[àBM éCB60FprS.'},
+{'Ğ§r CMR yøFrğßC@ÍäÛÔHıy^ÄI^:WZN&hÁÒ.'})local function c1(A)local k=a.Pen
+return function(G,H,c)
+if A==1 then k.limb(G(4),H(70),0.8*c,G(30),H(78),0.8*c,1);k.ball(G(6),H(70),6*c,4,4*c);k.path({G(0),H(84),G(28),H(62)})elseif A==2 then k.ball(G(-20),H(52),10*c,2,2.5*c);k.ball(G(20),H(56),12*c,2,2*c);k.ball(G(0),H(26),17*c,3);k.box(G(-30),H(52),20*c,22*c);k.path({G(20),H(56),G(20),H(4)})
+elseif A==3 then k.limb(G(14),H(96),1.4*c,G(14),H(54),1.6*c,1);k.shape({G(4),H(58),G(24),H(58),G(22),H(42),G(30),H(22),G(22),H(4),G(6),H(4),G(-2),H(22),G(6),H(42)},3,2)elseif A==4 then k.shape({G(8),H(84),G(30),H(84),G(38),H(90),G(38),H(76),G(30),H(81),G(8),H(81)},1);k.box(G(14),H(82),10*c,6*c)
+elseif A==5 then for u=-3,3 do k.path({G(u*3),H(72),G(u*3),H(50)})end;k.box(G(-12),H(73),24*c,24*c);k.box(G(-18),H(75),6*c,28*c);k.box(G(12),H(75),6*c,28*c)elseif A==6 then k.box(G(-26),H(44),52*c,5*c);for u=0,8 do k.path({G(-24+u*6),H(44),G(-24+u*6),H(39)})end;k.shape({G(-28),H(39),G(28),H(39),G(28),H(4),G(-28),H(4)},4)
+elseif A==7 then k.ball(G(12),H(80),2.6*c,1);k.path({G(12),H(79),G(12),H(2)});k.path({G(13),H(79),G(13),H(2)});k.path({G(4),H(1),G(20),H(1)})else k.limb(G(6),H(54),1.2*c,G(34),H(72),1.2*c,1);k.ball(G(4),H(53),4*c,1);k.ball(G(-3),H(50),9*c,3);k.ball(G(8),H(56),7*c,3)end
 end
-local t=K(I((c and c.n or 8)^0.5*1.2),3,24)for f=1,t do local h=240+(f-(t+1)/2)*18;local ak=c and c.i>1 and c.p>=c.i and f%3==0;for p=-5,5 do local E=I((1-(p/5.6)^2)^0.5*5);a.ink(h-E,g+115+p-(ak and 6 or 0),E*2,1)end;a.ink(h-8,g+122,16,9);if ak then a.ink(h-8,g+103,2,18);a.ink(h+7,g+103,2,18)end end
 end
-local function b7()local c=e.gig
-if not c then a.screen='band';return end
-a.header(u.title(u.Cities()[c.c])..', '..a.lower(G(af[c.k][1])),b(' ')..c.n..(c.done and''or b(' Â·  ')..c.i..b('  5')))bX(72,c)
-if c.done then
-a.bold(16,222,c.gr>0.75 and b('ùC@LAè')or c.gr>0.5 and b('Ğ¥]RN')or c.gr>0.3 and b('ú')or b('À'),448,28,true)local g=a.wrap((c.say or'')..' '..b('ö  ')..a.dollars(c.got)..b('HĞ˜zUDIÃêC')..(c.up>=0 and'+'or'')..c.up..b('GòI')..I(e.pop[c.c]or 0)..'.',272,444,28)
-if c.tour then a.wrap(b('ÀÚIêZ BYqM×ç&DFôLÆHÀw^')..a.dollars(c.tour)..b('GEhrZpK×.'),g+8,444,28)end
-a.btn(8,600,464,70,b('Ğ— '),function()z.tx(function()e.gig=nil end);a.screen='band'end)
+local function cy(e,p)local k=a.Pen
+local m=1+#l.m;local cn=p and R((p.hall or 0)/25)or 1
+e=e+a.oy
+local be=N(C((p and p.n or 8)^0.5*1.3),4,17)k.show('stage'..m..cn..be..(p and p.i or 0),8,e,471,e+200,function()for a0=0,1 do for c=1,be-a0 do
+local j=240+(c-(be-a0+1)/2)*448/be;local S=e+186-a0*13
+if c*7%5<cn then local z=c%2==0 and 1 or-1;k.limb(j+z*8,S+12,3,j+z*13,S-17,2.5,1);k.ball(j+z*13,S-20,3,2)end
+local bI=(c*5+a0)%4
+if bI==0 then k.shape({j-14,S-3,j+14,S-3,j+14,S-5,j+8,S-5,j+7,S-12,j-7,S-12,j-8,S-5,j-14,S-5},1)elseif bI==1 then k.ball(j,S-9,4,1)end
+k.ball(j,S,8,bI==3 and 2 or 1);k.shape({j-14,S+26,j-13,S+13,j-5,S+8,j+5,S+8,j+13,S+13,j+14,S+26},a0==0 and 1 or 4)end end
+k.lines(34,e+148,412,12,3);k.box(34,e+146,412,16);k.solid(30,e+143,420,4)for c=0,8 do local j=60+c*45;k.ball(j,e+141,6,2,4)end
+for c=1,m do
+local j=240+(c-(m+1)/2)*P(86,330/m);local h=l.m[c-(c>(m+1)/2 and 1 or 0)];local aW=c==R((m+1)/2)local y=aW and a.person or h or l.m[1];if aW then h=nil else h=l.m[c<R((m+1)/2)and c or c-1]end
+k.man(j,e+141,92,{coat=aW and 1 or c%2==0 and 3 or 2,legs=1,fem=aW and a.person.female or h and h.f,hat=aW and'bowler'or nil,arms=h and h.i==6 and{12,46,-14,46}or h and h.i==4 and{16,80,10,80}or{17,62,-4,54},hold=c1(h and h.i or 8),step=c%2==1})
+end
+for c=0,10 do k.path({90+c*30,e+122,46+c*39,e+143})end;k.path({80,e+122,400,e+122});k.mark({80,e+122,400,e+122,450,e+143,30,e+143})for z=-1,1 do for u=0,1 do k.ball(240+z*30,e+32+u+(z==0 and 5 or 0),4,2,6)end end
+k.shape({196,e+40,284,e+40,264,e+50,216,e+50},3);for c=0,6 do k.path({208+c*11,e+50,208+c*11,e+56})end;k.path({240,e+20,240,e+40});k.path({200,e+40,240,e+20,280,e+40})
+for z=-1,1,2 do local j=240+z*232
+local d={j,e+6,j-z*96,e+6,j-z*88,e+50,j-z*62,e+92,j-z*34,e+108,j-z*52,e+143,j,e+143}for c=1,8 do k.path({j-z*c*11,e+20,j-z*c*9,e+56,j-z*c*4.4,e+106});k.path({j-z*c*4.4,e+110,j-z*c*6,e+143})end
+k.shape({j,e+103,j-z*37,e+104,j-z*35,e+111,j,e+110},1);k.shape(d,2)
+end
+for c=0,7 do local j=8+c*58;k.shape({j,e+5,j+58,e+5,j+50,e+18,j+29,e+25,j+8,e+18},3,1)end
+k.solid(8,e,464,5)k.path({120,e+122,120,e+90,170,e+78,210,e+92,262,e+72,310,e+90,360,e+80,360,e+122})k.ball(318,e+66,12,4);k.box(8,e,463,200)end)
+end
+local function cP()local p=l.gig
+if not p then a.screen='band';return end
+if not p.done and a.Rules.gate('gig')then return end
+if not p.done then n.effect(1)end
+a.header(v.title(v.Cities()[p.c])..', '..a.lower(E(am[p.k][1])),b(' ')..p.n..(p.done and''or b(' Â·  ')..p.i..b('  5')))
+cy(70,p)if a.dry then return end
+if p.done then
+a.bold(16,290,p.gr>0.75 and b('ùC~MAf')or p.gr>0.5 and b('Ğ¥*RN')or p.gr>0.3 and b('ú')or b('À'),448,28,true)local e=a.wrap((p.say or'')..' '..b('ö  ')..a.dollars(p.got)..b('HĞ˜teDIæîC')..(p.up>=0 and'+'or'')..p.up..b(',  ')..C(l.pop[p.c]or 0)..'.',340,444,28)
+if p.tour then a.wrap(b('ÀİIîV BYÏÚÖÕ[DGòMÄHÀrd')..a.dollars(p.tour)..b('FEfæVhKÖë'),e+8,444,28)end
+a.btn(8,600,464,70,b('Ğ— '),function()B.tx(function()l.gig=nil end);a.screen='band'end)
 return
 end
-local g=218
-if c.say then g=a.wrap(c.say,g,444,24,3)+6 end
-g=a.wrap(G(aS[c.q[c.i]][1]),g,444,28,3)+10
-g=O(g,350)for f,o in ipairs(b_)do local cc=f==5 and aL()and'Â«'..aL().t..'Â»'or G(o);a.btn(8,g+(f-1)*66,464,60,cc,function()x.number(f)end)end
+a.bar(278,b('Ğ—'),p.hall,100);a.bar(304,b('÷ '),p.air,100)a.Rules.mark('gig',440,332)a.wrap(p.say or b('Ù]wÚÁHÀİIZGFACq.'),332,414,20,2)
+a.wrap(E(ax[p.q[p.i]][1]),378,444,23,2)local cx=p.i<5 and ax[p.q[p.i+1]][2]if cx then a.text(16,428,b('ĞÚZFLêFj~İ[')..a.lower(E(b_[cx]))..'.',448,16)end
+for c,M in ipairs(b_)do
+local c3=c==5 and bl()and'Â«'..bl().t..'Â»'or E(M);local e=452+(c-1)*46
+local f,at,aF=n.effect(c)a.card(8,e,464,43,function()n.number(c)end)if aF then a.ink(16,e+15,12,12)end
+a.bold(36,e+10,c3,236,18)a.text(272,e+11,c==5 and p.big and b(' ')or b(' ')..(f>=0 and'+'or'')..f..b(',  ')..(at>0 and'+'or'')..at,190,16)
 end
-local function cs()a.header(b('Ğœ'),b('ÏÁ ^[Ñ„'))e.pick=e.pick or{n=1,s=1}bX(72)local g=a.wrap(b('ÀÊOGæVøGyøNHö YU êCDEXsGMÑ+qTdKÃ]&w ÛCêZGw FCHß@qFÇfuPQU.'),220,444,25)+8
-local A=aI[e.pick.s]a.btn(8,g,464,60,b('ù: ')..G(a1[e.pick.n])..' â€º',function()e.pick.n=e.pick.n%#a1+1 end)a.btn(8,g+68,464,60,b('Ğ˜: ')..a.lower(G(A[1]))..' â€º',function()repeat e.pick.s=e.pick.s%#aI+1 until a.year>=aI[e.pick.s][2]and a.year<=aI[e.pick.s][3]end)
-a.btn(8,g+136,464,70,b('ö  '),function()x.start(G(a1[e.pick.n]),e.pick.s);e.pick=nil end)a.bottom(a.back)end
-local function bV(n)local s={}for f,l in ipairs(u.Cities())do if f~=n and not l.ghost then
-local y;for H,bm in ipairs(bD.listTickets(n,f))do if bm.seats>0 and(not y or bm.fare<y.fare)then y=bm end end
-if y then
-local ao=not e.last[f]or C()-e.last[f]>=28
-local aW=1;for H,M in ipairs(x.halls(f))do if(e.pop[f]or 0)>=af[M][6]then aW=M end end
-s[#s+1]={c=f,tk=y,cost=I(y.fare*(1+#e.m*0.2)),fresh=ao,gain=I(x.crowd(f,aW)*af[aW][4]/100/(1+#e.m*0.2))-af[aW][3]}
+end
+local function de()a.header(b('Ğœ'),b('Á   Ñ„'))l.pick=l.pick or{n=1,s=1}cy(72)local e=a.wrap(b('ÀwOFèUøFyøNHö YZæîCDE]=FLÑZ TiKs*[rğßCîVFræGCHĞ ~ğGÊÉuPQe.'),278,444,24)+8
+local aQ=aS[l.pick.s]a.btn(8,e,464,60,b('ù: ')..E(by[l.pick.n])..' â€º',function()l.pick.n=l.pick.n%#by+1 end)a.btn(8,e+68,464,60,b('Ğ˜: ')..a.lower(E(aQ[1]))..' â€º',function()repeat l.pick.s=l.pick.s%#aS+1 until a.year>=aS[l.pick.s][2]and a.year<=aS[l.pick.s][3]end)
+a.btn(8,e+136,464,70,b('ö  '),function()n.start(E(by[l.pick.n]),l.pick.s);l.pick=nil end)a.bottom(a.back)end
+local function cw(i)local Y={}for c,y in ipairs(v.Cities())do if c~=i and not y.ghost then
+local t;for O,bX in ipairs(b9.listTickets(i,c))do if bX.seats>0 and(not t or bX.fare<t.fare)then t=bX end end
+if t then
+local cZ=not l.last[c]or D()-l.last[c]>=28
+local bm=1;for O,f in ipairs(n.halls(c))do if(l.pop[c]or 0)>=am[f][6]then bm=f end end
+Y[#Y+1]={c=c,tk=t,cost=C(t.fare*(1+#l.m*0.2)),fresh=cZ,gain=C(n.crowd(c,bm)*am[bm][4]/100/(1+#l.m*0.2))-am[bm][3]}
 end
 end end
-table.sort(s,function(v,y)if v.fresh~=y.fresh then return v.fresh end;local h,g=v.gain-v.cost,y.gain-y.cost;if h~=g then return h>g end;return v.c<y.c end)return s
+table.sort(Y,function(q,t)if q.fresh~=t.fresh then return q.fresh end;local j,e=q.gain-q.cost,t.gain-t.cost;if j~=e then return j>e end;return q.c<t.c end)return Y
 end
-x.routes=bV
-function x.go(F)local d=a.person
-if d.cash<F.cost then a.err=b('ùB*VdÕÒ')..a.dollars(F.cost)..'.';return false end
-b1.guardLeaveTown(u.cityHex(F.c),function()local S,r=z.tx(function()d.cash=d.cash-(F.cost-F.tk.fare);return true end)S,r=bD.buyTicket(F.tk)if S then if a.person.alive and u.S(a.hero)==F.c and a.screen=='place'then a.screen='band';a.filter=1 end else a.err=r or a.err end
+n.routes=cw
+function n.go(x)local d=a.person
+if d.cash<x.cost then a.err=b('ùB^UWéÓ')..a.dollars(x.cost)..'.';return false end
+cG.guardLeaveTown(v.cityHex(x.c),function()local aj,h=B.tx(function()d.cash=d.cash-(x.cost-x.tk.fare);return true end)aj,h=b9.buyTicket(x.tk)if aj then if a.person.alive and v.S(a.hero)==x.c and a.screen=='place'then a.screen='band';a.filter=1 end else a.err=h or a.err end
 end)end
-local function a8()if not e.on then return cs()end
-if e.gig then a.screen='gig';return end
-local n,d=u.S(a.hero),a.person
-if n and u.Cities()[n].ghost then n=nil end
-a.header('Â«'..e.name..'Â»',x.rank()..b(' jyøNZ ')..e.n)
-a.text(16,78,G(aI[e.st][1])..b(' jDNDE')..ay()..(#e.m>0 and b(' jJUDI')..e.tie or''),448,18)a.bar(106,b('Ğ˜zUD'),x.fame(),100)a.text(16,132,(e.roy or 0)>0 and b('ÀÌDAìUáK')..a.dollars(e.roy)..b('é=Åõ')or b('Ğ“DFÔ&ÚIJÄ êZ B70 ='),448,17)
+local function az()if not l.on then return de()end
+if l.gig then a.screen='gig';return end
+local i,d=v.S(a.hero),a.person
+if i and v.Cities()[i].ghost then i=nil end
+a.header('Â«'..l.name..'Â»',n.rank()..b(' ÇyøNV ')..l.n)
+a.text(16,78,E(aS[l.st][1])..b(' ÇDNDE')..aE()..(#l.m>0 and b(' Â·&JeDI')..l.tie or''),448,18)a.bar(106,b('Ğ˜teD'),n.fame(),100)a.text(16,132,(l.roy or 0)>0 and b('ÀÛDóAoeÒK')..a.dollars(l.roy)..b('RW=Qõ')or b('Ğ“DGÌ[İIJÈæîV B70s'),448,17)
 a.tabs({b('ıø'),b('ş'),b('À'),b('Ğ“')})if a.filter==1 then
-if not n then a.wrap(b('Ğ—ÊIMõKÛEøHşuNSÊIE]Î.'),220,444,26)else
-local g=a.wrap(b('ö Ñ+ êChrXõK[')..I(e.pop[n]or 0)..b('  100. ')..(e.last[n]and C()-e.last[n]<28 and b('ödÊI=ÎÒJÔ&ìK=U.')or b('örÊIÎÒfL.')),214,444,24,3)+8
-for H,f in ipairs(x.halls(n))do local M=af[f]a.btn(8,g,464,62,G(M[1])..((e.pop[n]or 0)<M[6]and b(' jÕ[zUDI')..M[6]or b(' jìK')..x.crowd(n,f)..(M[3]>0 and b(' Â·  ')..a.dollars(M[3])or'')),function()x.play(f)end);g=g+69 end
-a.btn(8,620,464,60,b('Ğ ø Â· 2 '),x.rehearse)end
+if not i then a.wrap(b('Ğ—wILõKßEøHşuNSwIE*Ø.'),220,444,26)else
+local e=a.wrap(b('ö ÑZæîCf ]õKp')..C(l.pop[i]or 0)..b('  100. ')..(l.last[i]and D()-l.last[i]<28 and b('öiwI=ÓJÌ[oKreë')or b('öf wIØÓÉM.')),214,444,24,3)+8
+for O,c in ipairs(n.halls(i))do local f=am[c]a.btn(8,e,464,62,E(f[1])..((l.pop[i]or 0)<f[6]and b(' Â·WépteDI')..f[6]or b(' Â·  ')..n.crowd(i,c)..(f[3]>0 and b(' Â·  ')..a.dollars(f[3])or'')),function()n.play(c)end);e=e+69 end
+a.btn(8,620,464,60,b('Ğ ø Â· 2 '),n.rehearse)end
 elseif a.filter==2 then
-local s=n and bV(n)or{}if#s==0 then a.wrap(b('úõB*VZ VHÀETCÒA+ *AÇ[M.'),220,444,26)end
-local v,y=a.pager(618,#s,5)for f=v,y do local F=s[f];local g=208+(f-v)*80
-a.card(8,g,464,74,function()x.go(F)end)a.bold(20,g+11,u.title(u.Cities()[F.c]),250,20)a.text(20,g+42,b('XõK[')..I(e.pop[F.c]or 0)..(F.fresh and b(' jp WE')..a.dollars(O(1,F.gain))or b(' j=ÎÒJÔ')),300,17)
-a.bold(330,g+25,b('Ğ•Çj')..a.dollars(F.cost),130,18)end
+local Y=i and cw(i)or{}if#Y==0 then a.wrap(b('úõB^UVWUHÀETCêÓAZ ^AÊpLë'),220,444,26)end
+local q,t=a.pager(618,#Y,5)for c=q,t do local x=Y[c];local e=208+(c-q)*80
+a.card(8,e,464,74,function()n.go(x)end)a.bold(20,e+11,v.title(v.Cities()[x.c]),250,20)a.text(20,e+42,b(']õKp')..C(l.pop[x.c]or 0)..(x.fresh and b(' Â·&h ãXE')..a.dollars(I(1,x.gain))or b(' Â·W=ÓJÌ')),300,17)
+a.bold(330,e+25,b('Ğ•ÊÇ')..a.dollars(x.cost),130,18)end
 elseif a.filter==3 then
-for f,t in ipairs(e.songs)do local g=206+(f-1)*37
-a.text(16,g+6,'Â«'..t.t..'Â», '..G(bu[t.k]),290,18)for p=1,10 do if p<=t.q then a.ink(316+p*14,g+9,10,12)else a.box(316+p*14,g+9,10,12)end end end
-if#e.songs==0 then a.wrap(b('ÀÊe MñVHĞ›CàEVáRã*U~JİAAÃ*U~L.'),220,444,26)end
-for f=1,3 do a.btn(8+(f-1)*157,512,150,60,b('ù ')..a.lower(G(bu[f])),function()x.compose(f)end)end
-a.btn(8,582,464,60,b('ØÆÇÌDqj$60'),x.record)a.text(16,650,b('ÀÊ^oOÍ3 èHĞ‘ÛCÏAfNKÃWZ.'),448,17)else
-local g=206
-for f,r in ipairs(e.m)do
-a.card(8,g,464,66);a.Face.who(13,g+3,0.54,{name=r.n,cid=r.c or 1,fem=r.f,craftId=ai},r.h>70 and 1 or r.h<30 and 2 or nil)a.bold(80,g+8,r.n,240,19);a.text(80,g+36,G(a_[r.i])..' '..r.s..b(' jXDF~')..r.h,260,17)a.btn(352,g+10,112,46,b('ÀFDSá'),function()a.confirm(b('ßDPá?'),r.n..b(' ÁGİLÄ ÑÈfMJSá.'),function()x.fire(f)end)end)
-g=g+71
+for c,o in ipairs(l.songs)do local e=206+(c-1)*37
+a.text(16,e+6,'Â«'..o.t..'Â», '..E(ag[o.k]),290,18)for u=1,10 do if u<=o.q then a.ink(316+u*14,e+9,10,12)else a.box(316+u*14,e+9,10,12)end end end
+if#l.songs==0 then a.wrap(b('Àw@ÚíUHĞ›CÍEUÒR&^e+JÜAA&^e+M.'),220,444,26)end
+for c=1,3 do a.btn(8+(c-1)*157,512,150,60,b('ù ')..a.lower(E(ag[c])),function()n.compose(c)end)end
+a.btn(8,582,464,60,b('ÙÄÊÛDóÕ Ç$60'),n.record)a.text(16,650,b('ÀwdjOz3 fHĞ‘ßCÎAÉNKæXVë'),448,17)else
+local e=206
+for c,h in ipairs(l.m)do
+a.card(8,e,464,66);a.Face.who(13,e+3,0.54,{name=h.n,cid=h.c or 1,fem=h.f,craftId=ao},h.h>70 and 1 or h.h<30 and 2 or nil)a.bold(80,e+8,h.n,240,19);a.text(80,e+36,E(bx[h.i])..' '..h.s..b(' Â·WDG+')..h.h,260,17)a.btn(352,e+10,112,46,b('ÀGDSÒ'),function()a.confirm(b('Ğ fDPÒ?'),h.n..b(' ÁFÜMÈ ÑÆÉLJSÒ.'),function()n.fire(c)end)end)
+e=e+71
 end
-if n and#e.m<4 then
-local s=x.people(n)a.bold(16,g+2,#s>0 and b('Ğ“@ZdJIÃÑ+ ê:')or b('Ğ‘ÛCTZ ÊI=KEsõÿàEÊø.'),448,18);g=g+28
-for H,r in ipairs(s)do if g<620 then
-a.card(8,g,464,60);a.Face.who(13,g+2,0.48,{name=r.n,cid=r.c,fem=r.f,craftId=ai})a.bold(80,g+7,r.n,240,19);a.text(80,g+33,G(a_[r.i])..b('GJÍ[')..r.s..b('  100'),260,17)a.btn(352,g+8,112,44,b('À'),function()x.hire(r)end);g=g+65 end end
-elseif not n then a.text(16,g+8,b('ĞœTZ ÿKÃ]Î.'),448,18)end
+if i and#l.m<4 then
+local Y=n.people(i)a.bold(16,e+2,#Y>0 and b('Ğ“~ViJI ÑZæî:')or b('Ğ‘ßCTV wIzE=õÿÍEwø.'),448,18);e=e+28
+for O,h in ipairs(Y)do if e<620 then
+a.card(8,e,464,60);a.Face.who(13,e+2,0.48,{name=h.n,cid=h.c,fem=h.f,craftId=ao})a.bold(80,e+7,h.n,240,19);a.text(80,e+33,E(bx[h.i])..b('FJzp')..h.s..b('  100'),260,17)a.btn(352,e+8,112,44,b('À'),function()n.hire(h)end);e=e+65 end end
+elseif not i then a.text(16,e+8,b('ĞœTV ÿKæ*Ø.'),448,18)end
 end
 a.bottom(a.back)end
-z.reg('band',{reset=function()e=a7()end,week_end=cz,extra=function()return e end,setExtra=function(h)e=a7();for f,B in pairs(h)do e[f]=B end end,
-deal_cards=function(bH)bH[#bH+1]={e.on and'Â«'..e.name..'Â»: '..x.rank()or b('ĞœT&uJIÉqA×ŞryøNÓ'),function()a.open('band',1)end}end,screens={band=a8,gig=b7},})
+B.reg('band',{reset=function()l=ak()end,week_end=aG,extra=function()return l end,setExtra=function(j)l=ak();for c,F in pairs(j)do l[c]=F end end,
+deal_cards=function(al)al[#al+1]={l.on and'Â«'..l.name..'Â»: '..n.rank()or b('ĞœT:&uJIÃäÖå yøNË'),function()a.open('band',1)end}end,screens={band=az,gig=cP},})
+end
+do
+local a=B.V
+local R,P,I,C,N=B.math.fl,B.math.min,B.math.max,B.math.round,B.math.clamp
+local b,_=a.L,a.roll
+local v,cH,X,Q,aq,aI,bv=a.World,a.Know,a.Hero,a.Scene,a.Week,a.EduLaw,a.Civic
+local w=Q.dice
+local function E(F)return b(F[1],F[2])end
+local function D()return a.elapsed or 0 end
+local g
+local function ak()return{rep=0,heat={},gang={},turf={},dead={},kills=0,jobs=0,last=-9,cop={}}end
+g=ak()local n={}a.Street=n
+function n.get()return g end
+local function bO(i)local y=v.Cities()[i or 0];return y and y.country or v.C(a.hero)end
+local function aO(i)return g.heat[bO(i)]or 0 end
+n.heat=aO
+local function ac(i,m)local s=bO(i);g.heat[s]=N(aO(i)+(g.cop[i]and m>0 and C(m/2)or m),0,100)end
+local function V(m)g.rep=N(g.rep+m,0,100);if m>0 then a.Odds.xp(P(12,m*2))end end
+n.name=V
+local function aC(d)return a.Odds.s(1)*2+a.Odds.s(2)+a.Odds.s(3)+(d.inj and-12 or 0)+R(X.craftLevel(d,24)/4)+R(g.rep/8)end
+local function aK()return a.Goods and a.Goods.has('safe')and 8 or 0 end
+local function bd()local m=0;for O,h in ipairs(g.gang)do m=m+h.s end;return m end
+local function c2()local m=0;for O,F in pairs(g.turf)do if F>=100 then m=m+1 end end;return m end
+function n.title()local c=c2()return c>=3 and b('*IÌø')or c>0 and b('óæ*Ø')or g.rep>=50 and b('f uYKD*e')or g.rep>=20 and b('  ')or g.rep>0 and b('QTdá')or b('DCÃç')
+end
+function n.boss(i)local y=v.Cities()[i]local m=(g.dead[i]or 0)local cX=E(({{'÷'},{'Ğ¤'},{'Ğ'},{'Ğœ'},{'Ğ›'},{'ı'}})[_(i*7,731+m,6)])local c7=E(({{'À'},{'ı'},{'Ğ‘'},{'Ğ¢'},{'Ğœ'},{'÷'},{'Ğ“'}})[_(i*11,733+m,7)])
+return cX..' '..c7,12+y.class*14+(10-(y.d and y.d.safe or 5))*3+_(i,735+m,15)end
+local function ad(i,cM,cW,cO,cK)local s=a.Odds.caught(i,14+(cK or 0))if w(100)>s then return false end
+aI.openCase(i,cM,cW,cO,3);a.Politics.addFame(i,-5);return true
+end
+local function aL(z,c5)local d=a.person
+if a.jailed and a.jailed()then return false end
+if d.energy<z+8 then a.err=b('ùz^WBìCQ.');return false end
+if g.last==D()then a.err=b('ùBÍYdPSHĞ–È VKNÔ.');return false end
+return aq.spend(c5)end
+local function aR(d,m)d.cash=d.cash+m;g.got=(g.got or 0)+m end
+local function cm(T,m)return I(1,C(m*({0,0.7,1,1.5})[T+1]))end
+function n.pocket()local i,d=v.S(a.hero),a.person
+if not aL(8,60)then return false end
+return B.tx(function()
+g.last=D();g.jobs=g.jobs+1;d.energy=d.energy-8;ac(i,3)return a.Hands.gig('purse',{id='purse',c=i,lv=P(3,v.Cities()[i].class),dark=1,back='street'})end)end
+function n.shoplift()local i,d=v.S(a.hero),a.person
+if not aL(10,60)then return false end
+return B.tx(function()g.last=D();g.jobs=g.jobs+1;d.energy=d.energy-10;ac(i,4)return a.Hands.gig('shelf',{id='shelf',c=i,lv=1,dark=1,back='street'})end)end
+local function cS()local a5,a9=a.Gigs.ENDS,a.Gigs.NAMES
+a9.purse,a9.shelf,a9.burgle,a9.big={'À '},{'ı  '},{'Ğ§Á '},{'Ğ¥ÿ'}
+a5.purse=function(s,T,p)if T>0 then local m=cm(T,3+w(5)+v.Cities()[p.c].class*4);aR(a.person,m);V(1);return b('ö  ')..a.dollars(m)..b('äédJÁT.')end
+if s.quit then return b('Ğ—PEVtIÔSÒ.')end
+return ad(p.c,b('ıô]dJ'),12,7,22)and b('öf ~QA DãFz.')or b('öRMÄIABqMBÉuJMÄ.')
+end
+a5.shelf=function(s,T,p)if T>0 then
+local m=cm(T,5+w(5)+v.Cities()[p.c].class*5);aR(a.person,m);V(1);a.person.rations=(a.person.rations or 0)+1
+return b('öÿAòB')..a.dollars(m)..b('FAXfBÜMfIë')..(T==1 and ad(p.c,b('ı  '),16,8,-6)and b(' Ğ¥óRLORCÌøHĞ‘z.')or'')
+end
+if s.quit then return b('÷ØBÚÕATMfIïe.')end
+return ad(p.c,b('ı  '),16,8,24)and b('Ğ£Dã NÖs*HĞ‘z.')or b('öfRMAUHĞœUBVF +CÛç.')
+end
+a5.burgle=function(s,T,p)if T>0 then n.enter(p.k,p.c,T);p.back='burgle';return b('şïI~áfHşZ&S.')end
+if s.quit then return''end
+return ad(p.c,b('À '),25,9,4)and b('ùBoRQ&Î=& Ñ„]ÁHĞ‘z.')or b('÷uíBj* YuSQÓŞXM.')
+end
+a5.big=function(s,T,p)return n.raid(p.k,p.p,T,s)end
+end
+function n.mug()local i,d=v.S(a.hero),a.person
+if not aL(16,90)then return false end
+g.last=D();g.jobs=g.jobs+1;d.energy=d.energy-16
+local o=w(5)g.mark={k=o,n=6+w(8)+v.Cities()[i].class*5+(o==2 and 14 or 0)}
+Q.push('st_mug'..o,{m=g.mark.n});a.screen='scene'return true
+end
+local a8={{{'ıN&ÚÑ„QrHÀozÍEæÃFT èÁT.'},20,'bowler'},{{'Ğ“ÎLóR *rÅMF]wQHÀÁKA*qUÒ& Ñ„].'},10,'top'},
+{{'Ğ“ÃÚC@HÀAÉLÿõÒRÅNã.'},45,'cap'},{{'÷ìÃB ZH÷~oKEpf[ûĞ¢i+?ü'},15,'scarf'},
+{{'úDeR@ÈFÁKWà&Ë&&u.'},60,'helm'},}for c,h in ipairs(a8)do
+Q.add({['st_mug'..c]={must=true,t={'À'},x=h[1],o={{{'ÀÍJå*'},function()n.meet(c);return b('öRò O.')end,{'',''}},
+c==4 and{{'şytA+QsEZ'},{mood=14,honor=2,satiety=25},{'şZBp]h^BfäİMBQÁÅAfFÉDw.'}}or{{'À'},{stress=-2},{'ÀGê+ìäÉMFT&ÍYdRN.'}}}}})
+end
+a.Rules.add('mug',{'ú'},{'şVtADJÅGêÍEEJdJFr ÍEÜ.'},{'÷~SFÆysQUFA~CpÑHĞ AGP[èHúJUÒ[fOC*H÷M ÕÛç:&CyHĞ›ÖzB[NSCÃÕHöNÈ+~zØÁÒWCÍØFô jÄKKq&^iAO.'},
+{'Ğ—ÜINÖ J[yğÁFAQíêUCÌSÒRHöòY[ÁKPÃ.'})local ax={{{'Ğ£WÍEGKÃç.'},{'ú&~ÏäLİ^Ò.'}},
+{{'ú JUÒ[ÿUFàELP.'},{'ú ÎSÒWBÎÿÁÏõ Ìø.'}},{{'ú&M ÕÛç.'},{'ú ÏRËWDè.'}},
+{{'ú =@ÓÖzB.'},{'Ğ•EÃíŞMB Tôë'}},}local cA={{'Ğ¢èVÊQÁ'},{'Ğ—fOI*'},{'÷åy'},{'şNÊÍEÃÕ'}}
+function n.meet(c)g.mark=g.mark or{k=c,n=15};g.mark.k=c
+g.m={k=c,n=g.mark.n,fear=0,rage=a8[c][2]//4,left=7,cue=w(4),v=w(2)}a.screen='mug'end
+local ay={{'ĞµĞ¼Ñƒ','ĞµĞ¹'},{'Ğ£ Ğ½ĞµĞ³Ğ¾','Ğ£ Ğ½ĞµÑ‘'},{'Ğ•Ğ³Ğ¾ Ñ€ÑƒĞºĞ°','Ğ•Ñ‘ Ñ€ÑƒĞºĞ°'},{'Ğ”ĞµÑ€Ğ¶Ğ°Ñ‚ÑŒ ĞµĞ³Ğ¾','Ğ”ĞµÑ€Ğ¶Ğ°Ñ‚ÑŒ ĞµÑ‘'},{'ĞµĞ³Ğ¾ Ñ‡Ğ°ÑÑ‹','ĞµÑ‘ Ñ‡Ğ°ÑÑ‹'},{'Ñ Ğ½Ğ¸Ğ¼%.','Ñ Ğ½ĞµĞ¹.'},{'Ğ£Ğ¿Ğ°Ğ» Ğ¸ Ğ±Ğ¾Ğ»ÑŒÑˆĞµ Ğ½Ğµ Ğ²ÑÑ‚Ğ°Ğ»','Ğ£Ğ¿Ğ°Ğ»Ğ° Ğ¸ Ğ±Ğ¾Ğ»ÑŒÑˆĞµ Ğ½Ğµ Ğ²ÑÑ‚Ğ°Ğ»Ğ°'},{'Ğ½Ğµ Ñ€Ğ°Ğ·Ğ¾Ğ·Ğ»Ğ¸Ğ»ÑÑ','Ğ½Ğµ Ñ€Ğ°Ğ·Ğ¾Ğ·Ğ»Ğ¸Ğ»Ğ°ÑÑŒ'},{'Ñ€Ğ°Ğ·Ğ¾Ğ·Ğ»Ğ¸Ğ»ÑÑ','Ñ€Ğ°Ğ·Ğ¾Ğ·Ğ»Ğ¸Ğ»Ğ°ÑÑŒ'},{'Ğ±Ñ€Ğ¾ÑĞ¸Ğ»ÑÑ','Ğ±Ñ€Ğ¾ÑĞ¸Ğ»Ğ°ÑÑŒ'},{'Ğ¿Ğ¾Ğ¿ÑÑ‚Ğ¸Ğ»ÑÑ','Ğ¿Ğ¾Ğ¿ÑÑ‚Ğ¸Ğ»Ğ°ÑÑŒ'},{'Ğ¾ĞºĞ°Ğ·Ğ°Ğ»ÑÑ ÑĞ¸Ğ»ÑŒĞ½ĞµĞµ','Ğ¾ĞºĞ°Ğ·Ğ°Ğ»Ğ°ÑÑŒ ÑĞ¸Ğ»ÑŒĞ½ĞµĞµ'},{' ÑĞ°Ğ¼%.',' ÑĞ°Ğ¼Ğ°.'},{'Ğ¿Ğ¾Ğ±ĞµĞ¶Ğ°Ğ» Ğ½Ğ°','Ğ¿Ğ¾Ğ±ĞµĞ¶Ğ°Ğ»Ğ° Ğ½Ğ°'}}
+for J in('ÑĞ³Ğ»Ğ¾Ñ‚Ğ½ÑƒĞ» ÑĞ¶Ğ°Ğ» ÑˆĞ°Ğ³Ğ½ÑƒĞ» Ğ·Ğ°Ğ³Ğ¾Ğ²Ğ¾Ñ€Ğ¸Ğ» Ğ¿Ğ¾Ğ½ÑĞ» Ğ¾Ñ‚Ñ‚Ğ¾Ğ»ĞºĞ½ÑƒĞ» Ğ¾Ñ‚Ğ´Ğ°Ğ» Ğ¿Ñ€Ğ¸Ğ½ÑĞ» Ñ€Ğ°Ğ·Ğ¶Ğ°Ğ» Ğ½Ğ°ÑˆÑ‘Ğ»'):gmatch('%S+')do ay[#ay+1]={J..'([ %.])',(J=='Ğ½Ğ°ÑˆÑ‘Ğ»'and'Ğ½Ğ°ÑˆĞ»Ğ°'or J..'Ğ°')..'%1'}end
+ay[#ay+1]={'ĞĞ½ ','ĞĞ½Ğ° '};ay[#ay+1]={' Ğ¾Ğ½ ',' Ğ¾Ğ½Ğ° '}local function bk(o)if a.ru and g.m and g.m.k==4 then for O,d in ipairs(ay)do o=o:gsub(d[1],d[2])end elseif g.m and g.m.k==4 then o=o:gsub('%f[%a]He%f[%A]','She'):gsub('%f[%a]he%f[%A]','she'):gsub('%f[%a]His%f[%A]','Her'):gsub('%f[%a]his%f[%A]','her'):gsub('%f[%a]him%f[%A]','her'):gsub('himself','herself')end;return o end
+function n.mugOdds()local h=g.m;return N(62+C(aC(a.person)/2)+aK()-a8[h.k][2],15,92)end
+local function a_(h,as,bq)bq=bk(bq);h.over,h.win,h.say=true,as,bq;a.log(b('ù'),bq);return true end
+function n.answer(q)
+local h,d,i=g.m,a.person,v.S(a.hero)or 1
+if not h or h.over then return false end
+return B.tx(function()local bt=a8[h.k][2]h.left=h.left-1
+if q==5 then h.knife=true;h.fear=h.fear+45;h.rage=h.rage+8+bt//6;h.say=b('Ğ›ÖCLMEzÑ„].')
+elseif q==h.cue then
+if w(100)<=n.mugOdds()then h.fear=h.fear+30;h.say=({b('ú jVh^ ë'),b('ş*AUFAy ÑÆL.'),b('ú JM ÕÛç.'),b('ö TÉ&DãHĞ¢NIy Rf.')})[q]
+else h.fear=h.fear+10;h.rage=h.rage+10;h.say=b('öNÓLÌFÓÔEï@e.')end
+else h.rage=h.rage+22+bt//5;h.say=({b('úKoíy ßEJ^Ò.'),b('öRDMAÉËFAyRf ~XÏ.'),b('úÅoRÌ×DIBÛÜ.'),b('ö&P^A×.')})[q]end
+h.fear,h.rage=P(100,h.fear),P(100,h.rage)local aV=h.knife and 2 or 1
+if h.rage>=100 then
+ac(i,8+aV*6)if h.knife and w(100)<=22 then
+g.kills=g.kills+1;V(8);aR(d,h.n);ac(i,30);d.stress=N(d.stress+35,0,100);d.mood=N((d.mood or 60)-30,0,100);g.ghost=D()+10+w(20)
+local s=ad(i,b('Ğ£'),200,90,25)if a.Past then a.Past.add(b('ùñFLC~*RiNtMAÊLe.'),true)end
+return a_(h,true,b('úğG^ÒWBeHĞ£MäßCÉDMHĞ£Rf ')..a.dollars(h.n)..b('äÍEfHĞ§fi.')..(s and b(' ö .')or''))
+end
+V(-1)if w(100)<=N(40+bt-aC(d)-aK(),10,90)then
+local bS=P(d.cash,C(d.cash*0.15)+w(6));d.cash=d.cash-bS;d.health=I(6,d.health-12-R(bt/4));d.stress=N(d.stress+12,0,100)local s=ad(i,b('À '),30,7,10)
+return a_(h,false,b('ú TMÒ&^HöiSC é')..(bS>0 and b('FBqA')..a.dollars(bS)..b(' YKtC O.')or'.')..(s and b(' À~Zğ Dã.')or''))
+end
+d.health=I(6,d.health-5)return a_(h,false,b('ú ~XÏRf  D@CALMWBUHıQÁ M& O.')..(ad(i,b('À '),30,7,0)and b(' Ğ§NÖ qM yWÁÚDVà.')or''))
+elseif h.fear>=100 then
+ac(i,8+aV*8);aR(d,h.n);V(2+aV);d.stress=N(d.stress+6+aV*5,0,100)local s=ad(i,b('Ğ“Á'),40+h.n,10+aV*9)return a_(h,true,b('ú ~M QÁ&ËHşuB')..a.dollars(h.n)..'. '..(s and b('ùB DÚDV.')or b('Ğ¨ .')))
+elseif h.left<=0 then
+ac(i,8);local a2=w(100)<=a.Odds.run(60)local s=not a2 and ad(i,b('À '),30,7,40)return a_(h,false,b('Ğ˜-BBÔQÅPÃI Ñ„]H')..(s and b('Ğ£ÊÉÔHĞ‘z.')or b('öiò×JFÅDAÃT.')))
+end
+h.cue,h.v=w(4),w(2)return true
+end)end
+local function cq(k,j,e,z)k.lines(j-15,e+34,30,22,3);k.box(j-15,e+34,30,22)k.path({j-z*9,e+4,j-z*2,e+14,j-z*3,e+26});k.path({j+z*12,e+6,j+z*2,e+10})k.limb(j+z*12,e+16,6,j+z*26,e-6,5,2)
+k.shape(k.soft({j-18,e-4,j+18,e-4,j+15,e+36,j-15,e+36},2),2)for c=0,3 do local q=j-13+c*9;k.limb(q,e+2,4.6,q+(c-1.5)*2.4,e-28-({2,7,8,1})[z>0 and c+1 or 4-c],4,2)end
+end
+local function bH(k,j,e,o)k.path({j+4*o,e+5*o,j+9*o,e+9*o});k.limb(j-18*o,e+13*o,7*o,j+8*o,e+8*o,6*o,2)
+for c=0,3 do k.path({j+(-19+c*12)*o,e-2*o,j+(-14+c*12)*o,e-2*o});k.shape(k.soft({j+(-25+c*12)*o,e-(20+(c%3>0 and 4 or 0))*o,j+(-13+c*12)*o,e-(20+(c%3>0 and 4 or 0))*o,j+(-13+c*12)*o,e+8*o,j+(-25+c*12)*o,e+8*o}),2)end
+k.lines(j-16*o,e+24*o,34*o,26*o,3);k.box(j-17*o,e+24*o,35*o,26*o)
+k.shape(k.soft({j-27*o,e-20*o,j+25*o,e-20*o,j+25*o,e+18*o,j+14*o,e+27*o,j-14*o,e+27*o,j-27*o,e+18*o},2),2)end
+function n.hands(k,s,cp)if cp and s==1 then
+k.ball(393,262,4);k.ball(401,262,4);k.solid(378,268,38,4);k.shape(k.soft({380,272,414,272,426,306,368,306},2),4)
+for c=0,3 do k.limb(352+c*4,318-c*4,6,420+c*6,316-c*5,5,2)end
+k.shape(k.soft({340,312,430,310,440,322,412,342,366,344},2),3);k.lines(356,344,44,22,3);k.box(354,344,48,22)elseif cp then bH(k,392,300,1.25);for c=0,9 do local q=c*0.6283;k.path({396+math.cos(q)*50,292+math.sin(q)*46,396+math.cos(q)*(60+c%2*8),292+math.sin(q)*(56+c%2*8)})end
+elseif s==1 then cq(k,366,296,1);cq(k,428,302,-1)for z=0,1 do for c=0,2 do local q,t=340+z*114,276+c*16;k.path({q,t,q+(z==0 and-5 or 5),t+4,q,t+8})end end
+elseif s==2 then
+k.man(428,346,58,{coat=1,legs=1,hat='helm',belt=true});k.lamp(396,350,104)
+for c=0,8 do local q=c*0.7;k.path({396+math.cos(q)*18,254+math.sin(q)*16,396+math.cos(q)*27,254+math.sin(q)*24})end
+for x=0,8 do k.path({330,236+x*15,366,246+x*12})end;for x=0,8 do k.path({336+x%2*14,238+x*15,336+x%2*14,252+x*14})end;k.path({366,232,366,352})
+for x=0,2 do for c=0,4 do k.path({336+c*27+x%2*12,354+x*6,350+c*27+x%2*12,354+x*6})end end
+elseif s==3 then bH(k,364,292,0.98);bH(k,430,298,0.98)else
+k.shape({398,232,424,232,440,262,424,268,432,276,404,330,392,300},2)for c=0,2 do k.path({386+c*5,296+c*6,396+c*3,290+c*7})end
+k.limb(352,352,17,398,304,13,3);k.ball(404,344,4);k.ball(404,360,4)k.path({396,232,392,366});k.lines(332,234,62,132,4);k.slope(396,236,66,128,7)end
+end
+local function cR()local h,k=g.m,a.Pen
+if not h then a.screen='street';return end
+if a.Rules.gate('mug')then return end
+a.header(b('À'),h.over and(h.win and b('')or b(' '))or b('YVsEPÃ[')..h.left)local s=h.over and(h.win and 1 or 3)or h.cue
+k.show('lane',8,92,471,372,function()
+k.mark(k.oval(198,264,82,108,24));k.mark({92,376,112,342,160,328,236,328,286,342,304,376})k.lamp(62,346,214)k.shape({366,104,374,116,386,118,376,128,362,126,356,114},2,2)for z=-1,1,2 do local j=240+z*232
+for x=0,12 do local q,t=92+x*20,150+x*12;k.path({j,q,j-z*150,t});for u=0,3 do local y=(u+(x%2)*0.5)/4;if y<1 then k.path({j-z*150*y,q+(t-q)*y,j-z*150*y,q+20+(t+12-q-20)*y})end end end
+k.mark({j,92,j-z*150,150,j-z*150,300,j,352})end
+for c=0,2 do k.house(206+c*36,300,26+c%2*6,true)end
+for x=0,5 do local e=306+x*x*2.6;for c=0,11 do local o=20+x*9;local j=240+(c-5.5+x%2*0.5)*o;k.path({j-o*0.4,e+2,j-o*0.2,e,j+o*0.2,e,j+o*0.4,e+2})end end
+end)a.rest()local c8=a.oy;a.oy=0
+a.Face.who(96,160,2.04,{name='stranger '..h.k..h.n,fem=h.k==4,age=({34,52,41,74,61})[h.k],craftId=({11,16,21,12,14})[h.k]},(s==3 or h.rage>h.fear+25)and 2 or nil)a.rest()a.cut(0,373,480,18);a.ink(8,373,464,2)a.cut(324,226,146,146);a.box(324,226,146,146);a.box(327,229,140,140)
+k.show('hands'..s..(h.over and'x'or''),330,232,464,366,function()a.pause(3);n.hands(k,s,h.over)end)a.oy=c8
+if a.dry then return end
+if h.over then
+a.wrap(h.say,372,444,28,8)a.btn(8,610,464,68,b('Ğ£'),function()B.tx(function()g.m=nil;return true end);a.screen='street'end);return
+end
+a.bar(358,b('÷'),h.fear,100);a.bar(388,b('Ğ—'),h.rage,100)local e=a.wrap(h.say and bk(h.say)or'',420,404,21,2)a.bold(16,464,bk(E(ax[h.cue][h.v])),448,21)for c,M in ipairs(cA)do a.btn(8+(c-1)%2*236,498+R((c-1)/2)*60,228,55,bk(E(M)),function()n.answer(c)end)end
+a.btn(8,620,228,54,h.knife and b('ùê éC Ã')or b('şÜÊe'),function()if h.knife then a.err=b('ö*EeBRfWU.')else n.answer(5)end end)a.btn(244,620,228,54,b('ú'),function()B.tx(function()g.m=nil;return true end);a.err=b('öiOÄIAŞ^F~h+f.');a.screen='street'end)
+a.Rules.mark('mug',440,420)end
+local bA={{'À'},{'ı'},{'Ğ“'},{'÷'},{'ı'},{'Ğ§'}}local b3={{{'yKAQñI TÉM'},3},{{'NÈCêçFYpÏì'},8},{{'TóÈCf'},12},
+{{'Pí ßøË'},24},{{'yïKL D&UV'},30},{{'*íDáÅÄrFpÉyU'},9},}local b0={{'ZWBãJó'},{'qB] Û'},{'ZsãJ'},{'Îu Ñ„oTì'}}
+function n.burgle(c)local i,d=v.S(a.hero),a.person
+if c>v.Cities()[i].class+1 then a.err=b('Ğ¢çsZV wIU.');return false end
+if not aL(20,150)then return false end
+return B.tx(function()g.last=D();g.jobs=g.jobs+1;d.energy=d.energy-20
+return a.Hands.gig('lock',{id='burgle',c=i,k=c,lv=c>=3 and 2 or 1,dark=1,back='street'})end)end
+a.Rules.add('burgle',{'Ğ§ '},{'úAZPFİIø@eCAÔANÖÅoêõsEJU.'},
+{'ùSCpÎ=õõ ZPFuiN:&ÈCïAAtOøB=óõKZPHĞ¢+u jOzBYFDá+YóFÓKGHĞ—ËSFA UÒHĞ›CK&MÉATóUFÓó&K&Më'},
+{'úKBóÅGUdAÁKp& ËLHöDUSwI Ye+ZP[PFİPd^AJÒHùBJUCŞUÒRwIZ.'})
+local b5={{2,4},{1,3},{2},{1,5},{4,6},{5}}local function cj(q,t)for O,c in ipairs(b5[q])do if c==t then return true end end end
+local function bV(q,t)if q==t then return q end
+local bj,u={[q]=q},{q}for O,x in ipairs(u)do for O,c in ipairs(b5[x])do if not bj[c]then bj[c]=x;u[#u+1]=c end end end
+while bj[t]~=q do t=bj[t]end
+return t
+end
+n.onward=bV
+function n.enter(c,i,T)return B.tx(function()g.h={k=c,c=i,at=1,own=4,up=0,noise=0,wake=52-c*5+(T or 1)*7,left=18,got=0,n=0,seen={},dog=c>=3 and w(2)==1 and 2+w(2)-1 or nil,note=b('Ğ—ËãÚMÒHöRÅoêH÷ÓfiAÁ-ÆOC]ï.')}
+a.screen='burgle';return true
+end)end
+local function aA(f,aH)local d=a.person
+f.over=true;ac(f.c,aH and 14 or 7);aR(d,f.got)if f.got>0 then V(aH and 1 or 3)end
+f.case=ad(f.c,b('ıJBEZZ'),40+f.got,12+f.k*4,aH and 35 or-12)
+a.log(b('ù'),b('Ğ§é+ZHĞ£w@Ep')..a.dollars(f.got)..'.')end
+local function br(f,ar)local d=a.person
+f.left,f.n=f.left-1,f.n+1
+if ar>0 then f.noise=P(100,f.noise+ar)else f.noise=I(0,f.noise-14)end
+if f.up<2 then
+if f.noise>=f.wake then f.up=2;f.calm=0;f.goal=f.at;f.say=b('ùï jÁÒ&UHĞ¥ó ÁKp.')else f.up=f.noise>=f.wake*0.6 and 1 or 0 end
+else
+if ar>=6 then f.goal=f.at;f.calm=0 end
+if f.own~=f.goal then f.own=bV(f.own,f.goal)else f.calm=f.calm+1;if f.calm>=2 then f.goal=4;if f.own==4 then f.up=0;f.noise=P(f.noise,12);f.say=b('Ğ¥ó ÁHÀÃÈRÏÌFAÁ D.')end end end
+end
+if f.up==2 and f.own==f.at then f.met=true;f.say=b('şïI~áfFAËBÎU^Bf u.')elseif f.left<=0 then f.met=true;f.own=f.at;f.up=2;f.say=b('Ğ fQHĞ¥óRQRåÑ„FBKÔ.')end
+end
+local function ct()return C(a.Odds.s(3)*0.8+X.craftLevel(a.person,24)/16+(a.Odds.has('soft')and 4 or 0))end
+function n.step(A)local f=g.h
+if not f or f.over or f.met or not cj(f.at,A)then return false end
+return B.tx(function()local ar=I(2,9+w(5)-ct()+((f.at==1 and A==4 or f.at==4 and A==1 or A==6 or f.at==6)and 4 or 0))
+f.note,f.say=b('öiNÌ[')..a.lower(E(bA[A]))..'.',nil;f.at=A
+if f.dog==A then
+f.dog=nil;local d=a.person
+if(d.rations or 0)>0 then d.rations=d.rations-1;f.note=b('ö r~C~áÄIBÛjH÷uíBq =ä~ïÏf.')
+else ar=ar+22;f.note=b('ö r~C~áÄIBÛjH÷uíÏÛHĞ•iWÁ RfWC.')end
+end
+br(f,ar);return true
+end)end
+function n.search(bh)local f=g.h
+if not f or f.over or f.met then return false end
+if f.seen[f.at]then a.err=b('Ğ—wIiéCÁ uM.');return false end
+return B.tx(function()local A=f.at;f.seen[A]=true;f.say=nil
+local F=C(b3[A][2]*(0.5+f.k*0.55)*(40+w(80))/100*(bh and 0.8 or 1))
+if w(7)==1 then f.note=b('Ğ—wIDFßELVøBÏÛ.')else f.got=f.got+F;f.note=b('ù: ')..E(b3[A][1])..', '..a.dollars(F)..'.'end
+local ar=I(bh and 14 or 4,(bh and 30 or 11)+(A==f.own and 6 or 0)+w(5)-ct())
+br(f,ar);if not bh and not f.met then br(f,1)end
+return true
+end)end
+function n.still()local f=g.h;if not f or f.over or f.met then return false end;return B.tx(function()f.note,f.say=b('öijNòASUCéC.'),nil;br(f,0);return true end)end
+function n.out()local f=g.h;if not f or f.over or f.met then return false end
+if f.at~=1 then a.err=b('öY NÖÅoêõH÷]MBïOwIØ.');return false end
+return B.tx(function()aA(f);f.note,f.say=b('şïIjáBBuHöÎSOë'),nil;return true end)
+end
+function n.awake(q)local f,d=g.h,a.person
+B.tx(function()local x=w(100);f.say=nil
+if q==1 then
+if x<=a.Odds.run(f.at<=3 and 72 or 52)then f.note=b('ÙhFàîFéCQÁWBHĞ£Ì.');aA(f,w(2)==1)
+else f.got=R(f.got/2);d.health=I(5,d.health-12);f.note=b('ÀáÏò ãpØeFLVpuAÜMfI ë');aA(f,true)end
+elseif q==2 then
+if x<=a.Odds.sneak(52)and f.left>0 then f.met,f.calm,f.goal,f.noise=nil,2,4,I(0,f.noise-30);f.own=bV(f.at,f.at==4 and 5 or 4);f.note=b('Ğ¥óÚD& ËLRs  KfFÏäLÁ &ë')
+else f.note=b('Ğ˜-BhihMAqALHĞ¥óRÌELŞ^ R.');f.got=0;aA(f,true)end
+else
+ac(f.c,15)if x<=8+f.k*2 then
+g.kills=g.kills+1;g.ghost=D()+10+w(20);V(6);d.stress=N(d.stress+35,0,100);d.mood=N((d.mood or 60)-30,0,100);ac(f.c,25)
+f.note=b('Ğ›ËBMBALfÛHĞ¥ó M HösU+jÛM.');aA(f,true)aI.openCase(f.c,b('Ğ£'),150,60,5);f.case=true
+elseif x<=50+aC(d)+aK()then f.note=b('ı*TRR r~Hö&^FïIÌë');aA(f,true)
+else d.health=I(5,d.health-20);f.got=0;f.note=b('Ğ£ pTMÎIÃÁäLÈCÃçH÷ßõFÓU.');aA(f,true)end
+end
+return true
+end)end
+local b6={{34,402,118,92,'empty'},{152,402,132,92,'kitchen'},{284,402,162,92,'living'},{34,310,210,92,'bed'},{244,310,202,92,'books'},{146,218,190,60,'empty'}}
+local function cQ()local f,k=g.h,a.Pen
+if not f then a.screen='street';return end
+if not f.left then local c,s=f.k,f.c;n.enter(c,s,1);f=g.h end
+if a.Rules.gate('burgle')then return end
+a.header(b('Ğ§ '),E(b0[f.k])..(f.over and''or b(' Â·sEJUBYV ')..f.left))
+local c4=f.up==2 and not f.over and f.own
+k.show('house'..f.k..':'..f.at..f.own..f.up..(f.over and 1 or 0),4,88,475,424,function()local cD=a.House.DRAW
+local aU=f.over and 0 or 1
+for A,x in ipairs(b6)do
+local j,p,J,u=x[1],x[2],x[3],x[4];local y=p-u
+if A==f.at and not f.over then k.man(j+J/2-(A==f.own and 22 or 0),p-3,50,{coat=1,hat='cap',arms={16,48,-15,40},hold=f.got>0 and function(G,H)k.ball(G(-18),H(44),7,3)end or nil})end
+if A==f.own and f.up==2 then k.man(j+J/2+20,p-3,52,{coat=2,legs=2,hat='scarf',fem=true,face=-1,arms={24,62,-14,46},hold=function(G,H)for c=0,7 do local q=c*0.785;k.path({G(26)+math.cos(q)*8,H(60)+math.sin(q)*8,G(26)+math.cos(q)*17,H(60)+math.sin(q)*17})end;k.ball(G(26),H(60),5,2)end})end
+if A==4 and f.up<2 and not f.over then k.ball(j+18,p-24,4,2);if f.up==1 then for c=0,2 do k.path({j+30+c*8,p-34-c*3,j+34+c*8,p-38-c*3,j+38+c*8,p-34-c*3})end else for c=0,2 do local q,t=j+34+c*11,p-36-c*9;k.path({q,t,q+6,t,q,t+7,q+6,t+7})end end end
+if f.dog==A then k.shape({j+J-34,p-3,j+J-34,p-12,j+J-16,p-13,j+J-14,p-20,j+J-6,p-18,j+J-6,p-12,j+J-11,p-10,j+J-11,p-3},1)end
+if A==1 then k.box(j+4,p-58,24,55);k.ball(j+23,p-30,1.5);for c=0,4 do k.path({j+62+c*10,p-3-c*17,j+72+c*10,p-3-c*17,j+72+c*10,p-20-c*17})end
+elseif A==6 then for c=0,2 do k.box(j+22+c*48,p-22-c%2*8,30,19+c%2*8);k.path({j+22+c*48,p-12,j+52+c*48,p-12})end
+else cD[x[5]](j+5,J-9,y+4,p-4,f.k*3+A,a.year>=1950)end
+if A==2 or A==3 or A==5 then k.shape({j-3,p-48,j+3,p-48,j+3,p-3,j-3,p-3},2)end
+if aU==1 and A~=c4 and A~=f.at then k.slope(j+2,y+2,J-4,u-4,9)end
+if A<6 then k.solid(j-2,y,4,u);k.solid(j+J-2,y,4,u)end
+k.solid(j-2,p-3,J+4,4);if A==4 or A==5 then k.solid(j-2,y-2,J+4,4)end
+k.mark({j,y,j+J,y,j+J,p,j,p})end
+for c=0,5 do local e=206-c*17;local z=(218-e)*1.95;for u=0,10 do local q=18+z+u*((444-2*z)/11);k.path({q,e+10,q,e,q+(444-2*z)/11,e})end end
+k.path({18,218,240,104,462,218});k.path({18,220,240,106,462,220});k.mark({18,218,240,104,462,218})
+k.box(364,112,22,60);k.solid(360,108,30,5)k.tree(462,403,120,true);k.tree(14,403,90)k.shape({72,106,86,110,92,124,84,138,70,142,80,126,80,114},2,1);for c=0,6 do local q,t=120+c*53%230,98+c*31%50;k.path({q-3,t,q+3,t});k.path({q,t-3,q,t+3})end
+k.solid(4,403,471,3);a.Iso.hatch(4,408,475,408,466,420,-5,420,9)end)if a.dry then return end
+if not f.over and not f.met then for A,x in ipairs(b6)do
+if cj(f.at,A)then
+local j,e=x[1],x[2]-x[4]-18;a.cut(j+x[3]/2-50,e+8,100,24);a.box(j+x[3]/2-50,e+8,100,24);a.text(j+x[3]/2-48,e+10,E(bA[A]),96,17,true)
+a.hit(j,e,x[3],x[4],function()n.step(A)end,E(bA[A]))end
+end end
+a.bar(408,f.up==2 and b('Ğ¥ Á')or f.up==1 and b('ö*UÒ')or b('Ğ¨'),P(100,C(f.noise/f.wake*100)),100)a.bold(16,438,b('ö : ')..a.dollars(f.got),400,20)
+if not f.over then a.Rules.mark('burgle',440,438)end
+local e=a.wrap((f.say and f.say..' 'or'')..f.note,468,444,22,3)+4
+if f.over then
+a.wrap(f.case and b('öf MHĞ§NÖ A&.')or b('Ğ£GRæUC]KûtÈüHĞ­ÆÔ.'),e,444,22)
+a.btn(8,610,464,68,b('Ğ£  '),function()B.tx(function()g.h=nil end);a.screen='street'end)elseif f.met then
+for c,M in ipairs({{'Ğ‘'},{'÷'},{'ş'}})do a.btn(8+(c-1)*156,556,152,72,E(M),function()n.awake(c)end)end
+else
+a.btn(8,546,228,60,b('ú '),function()n.search()end)a.btn(244,546,228,60,b('úÊDG'),function()n.search(true)end)a.btn(8,614,228,60,b('Ğ—'),n.still)a.btn(244,614,228,60,f.at==1 and b('Ğ£  ')or b('öY[oê'),n.out)
+end
+end
+local b1={{'Ğ¨'},{'Ğ‘'},{'÷'},{'Ğ '},{'Ğœ'},{'Ğ›'},{'ı'},{'ù'},{'Ğ“Ñ„'},{'À'}}function n.recruits(i)local W,ae={},a.year*12+a.current()
+for c=1,3 do local A=_(i*19+c,ae,#b1);local m=E(b1[A]);local aN
+for O,h in ipairs(g.gang)do if h.n==m then aN=true end end;for O,h in ipairs(W)do if h.n==m then aN=true end end
+if not aN then W[#W+1]={n=m,f=A==4 or A==6 or A==9,s=8+_(i+c*5,ae+1,22),l=60,c=i}end end
+return W
+end
+function n.hire(h)local d=a.person;local bE=h.s*2
+if#g.gang>=5 then a.err=b('ÀİNEéCe[BYO DXZWCLÿUw.');return false end
+if g.rep<5 then a.err=b('ûĞ i?ü ÷]MBÏÓHĞ•EQõKQË.');return false end
+if d.cash<bE then a.err=b('ÙPã[')..a.dollars(bE)..'.';return false end
+return B.tx(function()d.cash=d.cash-bE;g.gang[#g.gang+1]=h;a.err=h.n..b(' NIRË.');return true end)end
+local bu={{{'Ğ›íõQJ'},1,90,25},{{'ÀñVRy'},2,220,45},{{'Ğ‘'},3,520,70}}
+local bz={{{'ùñõFNÖ á'},-10,0.8},{{'şÁF fTäDG'},12,1.15},{{'ö Ñ„hCóTP*'},0,1}}function n.big(c,bo)local i,d=v.S(a.hero),a.person
+local t,u=bu[c],bz[bo]
+if#g.gang<c then a.err=b('ù õ: ')..c..'.';return false end
+if g.bigDay and D()-g.bigDay<30 then a.err=b('ÀÎCŞàEQB]EÔÊ[').. 30-(D()-g.bigDay)..'.';return false end
+if not aL(35,240)then return false end
+return B.tx(function()g.last,g.bigDay=D(),D();g.jobs=g.jobs+1;d.energy=d.energy-35;g.pick=nil
+return a.Hands.gig('safe',{id='big',c=i,k=c,p=bo,lv=c,dark=1,back='street'})end)end
+function n.raid(c,bo,T,s)local i,d=v.S(a.hero)or 1,a.person
+local t,u=bu[c],bz[bo]local ca=s and s.bags or 3
+return B.tx(function()if s and not s.alarm and ca==0 then ac(i,6);return s.quit and b('Ğ ÄIEYZFTÅoÌ.')or ad(i,b('ÀíMÁì'),60,20,10)and b('÷* jLO ÌøHĞ‘z.')or b('Ğ£òNÖ áFA r.')end
+local aj=w(100)<=N(58+bd()-t[4]+aC(d)/2-u[2]-R(aO(i)/4)-(s and s.alarm and 34 or 0)+(a.Odds.s(4)-5)*3,6,94)ac(i,25+c*10)local o=E(t[1])..'. 'if aj then
+local m=C(t[3]*u[3]*(0.35+ca*0.25)*(80+w(40))/100);local ai=C(m/(1+#g.gang*0.5));aR(d,ai);V(6+c*4)
+for O,h in ipairs(g.gang)do h.l=P(100,h.l+10);h.s=P(60,h.s+2)end
+o=o..b('Ğ§DHöÍE')..a.dollars(m)..b('FqBXd')..a.dollars(ai)..'.'else
+d.health=I(5,d.health-10-w(15));local h=g.gang[w(#g.gang)]
+o=o..b('÷J~M XãXHúDQMÄIEÛH')if h and w(2)==1 then for A,j in ipairs(g.gang)do if j==h then table.remove(g.gang,A);break end end;o=o..h.n..b('WCïÏÒ.')end
+end
+if ad(i,b('öhéÁÈWMÁ'),150,45,aj and 0 or 30)then o=o..b(' öf LMFz.')end
+a.log(b('ùÁ'),o)return o
+end)end
+function n.fight(bY)local i,d=v.S(a.hero),a.person
+local au,bp=n.boss(i)if#g.gang<1 and bY~=3 then a.err=b('úZ ÌøWCİH÷uNSCõ.');return false end
+if not aL(28,180)then return false end
+return B.tx(function()g.last=D();d.energy=d.energy-28
+local co=bd()+aC(d)/2+aK()+(g.turf[i]or 0)/4
+local o
+if bY==2 then
+if w(100)<=a.Odds.calc(34+R(g.rep/3),{{k=5,w=5},{k=4,w=2}})then local m=12+w(10);g.turf[i]=P(90,(g.turf[i]or 0)+m);o=au..b(' D^RË áeHĞ§+ èçFÃAp.')
+else V(-2);o=au..b('RMFLdAÔ^R R Ñ„Õ.')end
+elseif bY==1 then
+ac(i,12)if w(100)<=N(50+co-bp,8,92)then local m=18+w(14);g.turf[i]=P(100,(g.turf[i]or 0)+m);V(4);o=b('şCÌøiBqHĞ¤]AË NIjõKEqr&V.')
+else d.health=I(5,d.health-10-w(12));g.turf[i]=I(0,(g.turf[i]or 0)-10);for O,h in ipairs(g.gang)do h.l=h.l-8 end;o=b('úDMA×JH')..au..b('sCÉÔQ sZ.')end
+else
+ac(i,35)if w(100)<=N(22+co-bp/2,5,80)then
+g.kills=g.kills+1;g.dead[i]=(g.dead[i]or 0)+1;g.turf[i]=P(100,(g.turf[i]or 0)+45);V(14);d.stress=N(d.stress+30,0,100);g.ghost=D()+8+w(20)o=au..b('ğßCÉó Ñ ÌøHùBL*]ğEeEøUVFAC~QApf.')
+if a.Past then a.Past.add(v.title(v.Cities()[i])..b('[DGEpÌøWCDM.'),true)end
+if ad(i,b('Ğ£'),200,100,15)then o=o..b(' ÀXødêC~Q.')end
+elseif w(100)<=22 then d.health,d.alive,d.deathCause=0,false,'violence';d.deathNote=au..b(' MRfH÷WŞğ éC~YÏ.');aI.checkDeathBio();return true
+else d.health=I(4,d.health-35);V(-3);g.vend=D()+5+w(12);o=au..b('R^äjLOHöf êCoÎIjP.')end
+end
+if(g.turf[i]or 0)>=100 and not g.crown then g.crown=true;if a.Past then a.Past.add(b('Ğ£ÌøiîB')..v.title(v.Cities()[i])..b('  .'))end end
+a.log(b('Ğ£ø'),o);a.err=o
+return true
+end)end
+function n.bribe()a.Power.go({k='chief',back='street'})end
+function n.income(i)local y=v.Cities()[i];local F=g.turf[i]or 0;return C(F/100*(6+y.class*11)*(F>=100 and 1.4 or 1))end
+local function cY(d,q)if a.Odds.hit((a.Odds.run(62)))then return b('öiMFLíÉy^dîHÀ~ZRNÏÄ.')end;d.cash=I(0,d.cash-q.m);d.health=I(6,d.health-12);return b('şàMAp* HúMA')..a.dollars(q.m)..'.'end
+local function cL(d,q)if w(100)<=22+aC(d)+aK()then V(2);local m=w(9);d.cash=d.cash+m;return b('ş×CPFU+óUÒHĞ£ OWÎI')..a.dollars(m)..'.'end
+if w(100)<=4 then a.Body.die('crime',b('ùEE~ÊQÁHöWÁğE')..a.dollars(q.m)..'.');return''end
+d.cash=I(0,d.cash-q.m);return a.Body.hurt(d,w(2)==1 and'ribs'or'head',b('Ğ˜ğEGHÙJò')..a.dollars(q.m)..'.')or b('Ğ˜ğEGë')end
+Q.add({st_hit={t={'ÀNãğÖ Ñ„]è'},x={'Ğ¢GC~Q^ÄIKD@HûöNsuáHĞ§Æ T]?ü öŞ jØ ìFÆ~z t@.'},o={
+{{'úÊQÁ'},function(d,q)d.cash=I(0,d.cash-q.m);d.stress=N(d.stress+10,0,100);return b('ÙJò')..a.dollars(q.m)..b('HúóÚQM *ÍENBFTUÒFÄ@ë')end},
+{{'Ğ‘'},cY},{{'ş'},cL},{{'ÙVhå '},function(d,q)if a.Odds.hit((a.Odds.talk(v.S(a.hero)or 1,30)))then a.Odds.xp(5);return b('Ğ§NÖswİIÏKyAMVMÄIqWB]MD×HúóÅG^&VUBEOë')end;d.cash=I(0,d.cash-q.m);d.stress=N(d.stress+6,0,100);return b('ûıJEVhSHĞ–MFÆàPüHÙJò')..a.dollars(q.m)..'.'end},
+{{'ùÊ×Á '},function(d,q)if g.rep>=20 then V(1);return b('ĞœXOHÀ~ZRfÅGY^AEZBAwòq&Õ.')end;d.cash=I(0,d.cash-q.m);return b('Ğ˜d OÍEÉTMHıQÁ&TMğß[')..a.dollars(q.m)..'.'end}}},
+st_home={t={'Ğ§ '},x={'şïI~áìFÿApLHöhsQR&äÔ ìQÕ.'},o={{{'ÙåÚÌøõ'},function(d,q)d.cash=I(0,d.cash-q.m);if w(4)==1 then d.cash=d.cash+q.m;return b('ùòB@:RhRNÏdBèøZ&.')end;return b('Ğ£ ')..a.dollars(q.m)..b('Hö DCjÄMAAÏÌ.')end},
+{{'ÀÜå*+jã Ç$6'},function(d,q)d.cash=I(0,d.cash-q.m-6);g.lock=D()+360;return b('Ğ£ ')..a.dollars(q.m)..b('HùV+jãæYğzJOIFÆÜMÎ.')end},
+{{'÷ŞåpÌø'},function(d,q)if g.rep>=15 then return b('ıRNRÁ MEsïF jÄ+ûuMÄü.')end;d.cash=I(0,d.cash-q.m);return b('Ğ£ÌøBLMBË.')end}}},
+st_ghost={t={'ù '},x={'Ğ¢UõWñIÔ&SFT KéCfHöiŞMAW=QõWj.'},o={{{'útA@Ar'},function(d)local m=P(d.cash,40);d.cash=d.cash-m;d.mood=N((d.mood or 60)+12,0,100);d.stress=N(d.stress-15,0,100);return b('öiÜ^A')..a.dollars(m)..b('ÚsïõHĞ§fiDMAë')end},
+{{'öåAj'},{health=-6,mood=4,cash=-4},{'ÙòÁFGCÑà.'}},{{'ÀoAÚóe'},function(d)aI.openCase(v.S(a.hero)or 1,b('Ğ¯íÚóe'),20,40,2);d.stress=N(d.stress-40,0,100);return b('÷=VPQIM^ õHöRNÔCÔMÄFpDë')end}}},
+st_vend={t={'úUÈRS'},x={'ùñõR ãÓUQ T@FuÁÏR Tæ*ØHösZ u=Á.'},o={{{'Ğ£ØåNÔ'},function(d)if w(100)<=35+bd()then V(6);return b('ı Ã TÅNNÄVM.')end;d.health=I(5,d.health-22);return b('Ğ¢ËRfäM.')end},
+{{'ÙPåB Ç$40'},{cash=-40,stress=-6},{'öËÅoMAVCDH÷Rèje+×.'}},{{'Ğ£Êpr'},{stress=6},{'Ğ§rYôÚ GPõRÍB *+õ.'}}}},
+st_kid={t={'Ğ£'},x={'ĞœMíz@øPAŞSÒRğôHĞ“VhSFÆéCJ JqHĞ¢JqRNÏÌ.'},o={{{'útA X B'},{mood=10,honor=3},{'Ğ£SQOøBŞ^FÉ^ÄIòiHĞ£^Ä.'}},
+{{'ÀDIeKjÄç'},function()V(2);return b('ÙÄAy SMäÄJ ç.')end}}},})local function bG(d)if not d.alive or a.noEvents or Q.q[1]or a.jailed and a.jailed()then return end
+local i,y=v.S(a.hero),v.city(a.hero)if g.ghost and D()>=g.ghost then g.ghost=nil;Q.push('st_ghost',{});return end
+if g.vend and D()>=g.vend then g.vend=nil;if i then Q.push('st_vend',{})end;return end
+if not i or y.ghost or not y.d or D()<(g.hit or 12)then return end
+local bC=7-y.d.safe
+if bC<=0 then return end
+if d.cash>=4 and w(1000)<=C(bC*1.5*((g.turf[i]or 0)>=60 and 0.2 or 1)*(a.Goods and a.Goods.has('safe')and 0.6 or 1)*a.Odds.prey()/100)then
+g.hit=D()+25;Q.push('st_hit',{m=P(120,I(3,C(d.cash*(15+w(20))/100)))})
+elseif(d.housing=='own'or d.housing=='rent')and d.cash>=10 and D()>(g.lock or 0)and w(1000)<=bC then
+g.hit=D()+25;Q.push('st_home',{m=P(90,I(3,C(d.cash*0.2)))})end
+end
+local function aG(d,bQ)for s,F in pairs(g.heat)do local m=F-(bO(v.S(a.hero))==s and 3 or 8);g.heat[s]=m>0 and m or nil end
+if not d.alive then return end
+local af=0
+local bM=a.jailed and a.jailed()for i,F in pairs(g.turf)do
+af=af+n.income(i)if bM or#g.gang==0 or v.S(a.hero)~=i then F=F-(#g.gang>0 and D()%14<7 and 0 or 1)elseif F>=100 then F=101 end
+g.turf[i]=F>0 and P(100,F)or nil
+end
+for i in pairs(g.cop)do local s=a.Power.chiefFee(i);if d.cash>=s then d.cash=d.cash-s else g.cop[i]=nil end end
+local aP=0;for O,h in ipairs(g.gang)do aP=aP+3+R(h.s/8)end
+if bM then aP=0;for O,h in ipairs(g.gang)do h.l=h.l-1 end end
+g.inc=af-aP
+if d.cash+af>=aP then d.cash=d.cash+af-aP else d.cash=0;for O,h in ipairs(g.gang)do h.l=h.l-20 end end
+for c=#g.gang,1,-1 do local h=g.gang[c];h.l=P(100,h.l+(g.inc>0 and 1 or-2))if h.l<=15 then table.remove(g.gang,c);local cu=w(3)==1;if cu then aI.openCase(v.S(a.hero)or h.c,b('şeğÍELQOT'),60,30,5)end
+a.log(b('Ğ‘'),h.n..(cu and b(' Á &=VPQõäJTMRÁ.')or b(' ÁğÖÅGÿO.')))end end
+local i=v.S(a.hero)if i and not bM and not a.noEvents and aO(i)>=55 and w(100)<=aO(i)-45 then
+aI.openCase(i,b('Ğ +AÔàPQD×'),80,25,3);ac(i,-30)local o=b('úÛqHÀYòÚDQFMAAdEØ.');a.log(b('Àø'),o);if bQ then bQ.stopReason=o end
+elseif g.rep>=10 and i and w(18)==1 and not Q.q[1]then Q.push('st_kid',{})end
+end
+local function az()local d,i=a.person,v.S(a.hero)local y=i and v.Cities()[i];if y and y.ghost then i=nil end
+a.header(b('Ğ£ø'),n.title()..(g.kills>0 and b(' Â·WBVtA')..g.kills or''))
+a.bar(80,b('Ğ˜  ø'),g.rep,100);a.bar(108,b('öOOCLÌø'),aO(i),100)a.text(16,134,b('Ğ   T+DJÈ&×FBJOø+ë'),448,16)
+a.tabs({b('ş'),b('Ğ‘'),b('Ğ ')})if not i then a.wrap(b('ö wæJåàHĞ‘QA=È.'),220,444,26);a.bottom(a.back);return end
+if a.filter==1 then
+a.btn(8,206,152,50,b('ı'),n.pocket)
+a.btn(164,206,152,50,b('Ğ›'),n.shoplift)a.btn(320,206,152,50,b('À'),n.mug)local db,aH=a.Odds.caught(i,14)a.text(16,259,b('Àõ: ')..db..b('  100 Â· ')..a.Odds.why(aH,2),448,15)a.bold(16,277,b('Ğ—MÖI é+Z Ç2,5 '),448,17)
+for c,M in ipairs(b0)do local o=E(M);a.btn(8+(c-1)%2*236,298+R((c-1)/2)*60,228,54,(a.ru and(o:gsub('^Ğ´','Ğ”'):gsub('^Ğº','Ğš'):gsub('^Ğ¾','Ğ'))or o),function()n.burgle(c)end)end
+a.bold(16,424,b('Ğ‘ßCQEğô'),448,18)
+if g.pick then
+for c,u in ipairs(bz)do a.btn(8,450+(c-1)*58,464,52,E(u[1]),function()n.big(g.pick,c)end)end
+a.btn(8,626,464,52,b('À'),function()g.pick=nil end)else
+for c,t in ipairs(bu)do a.btn(8,450+(c-1)*58,464,52,E(t[1])..b(' Â· õ ')..c..b(' Â·  ')..a.dollars(C(t[3]*1.4)),function()g.pick=c end)end
+a.text(16,634,b('Ğ—BDEKEDBFBOdyEßë'),448,16)end
+elseif a.filter==2 then
+local e=206
+for c,h in ipairs(g.gang)do
+a.card(8,e,464,58);a.Face.who(13,e+2,0.46,{name=h.n,cid=h.c or 1,fem=h.f,craftId=1},h.l<35 and 2 or nil)
+a.bold(72,e+6,h.n,200,19);a.text(72,e+32,b(' ')..h.s..b(' Â·RNeDI')..h.l,270,17)a.btn(352,e+7,112,44,b('ö'),function()B.tx(function()table.remove(g.gang,c)end)end);e=e+63
+end
+a.text(16,e+2,b('Ğ˜àW=Q[')..a.dollars(g.inc or 0)..b('ÚCX'),448,17);e=e+28
+if#g.gang<5 then
+for O,h in ipairs(n.recruits(i))do if e<620 then
+a.card(8,e,464,58);a.Face.who(13,e+2,0.46,{name=h.n,cid=h.c,fem=h.f,craftId=1})a.bold(72,e+6,h.n,200,19);a.text(72,e+32,b(' ')..h.s..b(' ÇÁKÅe'),270,17)
+a.btn(332,e+7,132,44,b('ö Â· ')..a.dollars(h.s*2),function()n.hire(h)end);e=e+63 end end
+end
+else
+local au,bp=n.boss(i);local F=g.turf[i]or 0
+a.bar(214,v.title(y),F,100)local e=a.wrap(F>=100 and b('Ğ“îRHÀãBiwIAõAAQFOÆÉLS.')or b('Ğ¥ ø: ')..au..b('HĞ•E^B')..bp..b(',  ')..C(bd()+aC(d)/2+aK())..'.',246,444,25,3)+8
+if F<100 then
+a.btn(8,e,464,56,b('öwOIÍEõ'),function()n.fight(1)end)a.btn(8,e+62,464,56,b('şàVhSdEJQ'),function()n.fight(2)end)a.btn(8,e+124,464,56,b('Ğ£ ...'),function()a.confirm(b('ÀApD×?'),b('ĞœêÓLÏIËZHÀXødzÄPFBeõÅoKÈ.'),function()n.fight(3)end,b('Ğ˜'))end)
+end
+e=e+(F<100 and 190 or 6)a.btn(8,e,464,56,b('ùMOÚÌø[')..(g.cop[i]and b('pq+D*')or a.Power.knownChief(i)==false and b('')or b('LVhS')),n.bribe)e=e+70
+for s,u in pairs(g.turf)do if e<650 then a.text(16,e,v.title(v.Cities()[s])..': '..u..b('  100 Â·  ')..a.dollars(n.income(s)),448,18);e=e+25 end end
+if e<640 then a.wrap(b('Ğ¢AîBLRËFAfWVK*Á Ìø.'),e+4,444,22)end
+end
+a.bottom(a.back)end
+B.reg('street',{wire=cS,reset=function()g=ak()end,day_step=bG,week_end=aG,
+extra=function()return g end,setExtra=function(j)g=ak();for c,F in pairs(j)do g[c]=F end end,deal_cards=function(al)al[#al+1]={b('Ğ£ø: ')..n.title(),function()if g.h then a.screen='burgle'else a.open('street',1)end end}end,screens={street=az,burgle=cQ,mug=cR},
+})
+end
+do
+local a=B.V
+local R,P,I,C,N,dg=B.math.fl,B.math.min,B.math.max,B.math.round,B.math.clamp,B.math.abs
+local b,_=a.L,a.roll
+local v,bv,X,Q,aq,L,ap=a.World,a.Civic,a.Hero,a.Scene,a.Week,a.Odds,a.Hands
+local a6,bB,bi,w=ap.G,ap.act,ap.finish,Q.dice
+local function E(F)return b(F[1],F[2])end
+local function D()return a.elapsed or 0 end
+local n={}a.Gigs=n
+local g={day=-1,n=0}function n.get()return g end
+local function cT(m)return L.has('eye')or L.s(6)>=m end
+local b2={{'SzU'},{'~oKpJq'},{'LJz'},{'~oKpf'}}
+a6.purse={name={'Ğ§é+Tô'}}function a6.purse.new(s,aB)local m=3+(aB>=2 and 1 or 0)+(aB>=3 and w(2)-1 or 0)s.p={};for c=1,m do s.p[c]=w(3)end;s.p[w(m)]=4;if m>=5 then local c=w(m);s.p[c]=4 end
+s.need,s.got,s.al,s.i,s.left,s.h,s.who=3+(aB>=2 and 1 or 0),0,0,w(m),12+(L.has('pick')and 2 or 0),{},w(9999)
+s.h[1]=s.p[s.i]end
+local function cf(s)s.i=s.i%#s.p+1;s.left=s.left-1;s.h[#s.h+1]=s.p[s.i];if#s.h>8 then table.remove(s.h,1)end
+if s.left<=0 and s.got<s.need then s.quit=1;bi(0,b('ÀoÁ Jq+AÁ QÁRtC óZ.'))end end
+function a6.purse.draw(s,e)local cg=s.p[s.i]a.card(8,e,180,196);a.Face.who(16,e+10,1.55,{name='m'..s.who,cid=1,fem=false,age=25+s.who%45},s.al>=50 and 2 or nil)local Z,an,ab=250,e+92,C(54*s.got/s.need)for c=0,2 do a.box(Z+40+c,an-ab-16+c,100-c*2,80-c*2)end
+a.ink(Z+82,an-ab-4,16,10);a.cut(Z+86,an-ab-1,8,4)a.cut(Z,an,190,100);for c=0,1 do a.box(Z+c,an+c,188-c*2,100-c*2)end
+for c=0,15 do a.ink(Z+8+c*11,an+8,6,2)end;for c=0,7 do a.ink(Z+8,an+14+c*11,2,6);a.ink(Z+178,an+14+c*11,2,6)end
+for c=0,8 do a.line(Z+24+c*16,an+92,Z+34+c*16,an+78)end
+e=e+208
+a.bold(16,e,b('÷ ')..E(b2[cg]),448,23)local y={};for c=1,#s.h do y[c]=E(({{''},{''},{''},{'öĞ«'}})[s.h[c]])end
+a.wrap(b('Ğ‘: ')..table.concat(y,', ')..'.',e+32,444,22,2)
+if cT(7)then a.text(16,e+80,b('Ğ“ÛÚTqU[MC')..E(b2[s.p[s.i%#s.p+1]])..'.',448,17)end
+a.bar(e+106,b('À'),s.al,100)a.text(16,e+134,b('şEJqdYV[')..s.left..b(' Â·RÏÆ')..s.got..'/'..s.need,448,18)
+e=e+168
+a.btn(8,e,228,70,b('Ğ¢'),bB(function()if cg==4 then s.al=s.al+I(18,62-L.s(3)*4-(L.has('soft')and 10 or 0))else s.al=s.al+3 end
+s.got=s.got+1
+if s.al>=100 then bi(0,b('Ğ•EÃí]áBqHûöËÚñ?ü öãÃ DMEñ@I.'));return end
+if s.got>=s.need then bi(s.al<15 and 3 or s.al<55 and 2 or 1,b('ıQÁ&O ]HÀGê+LÛY^Rf BFÆiLÏÄ.'));return end
+cf(s)end))a.btn(244,e,228,70,b('ùõ'),bB(function()s.al=I(0,s.al-8);cf(s)end))
+a.btn(8,e+76,464,56,b('úAÅDAÃT'),bB(function()s.quit=1;bi(0,b('öiN=MHĞ­ÆêCrw.'))end))end
+a6.load={name={'À'}}local a7={
+{'fair_till',{'ùBCB^Z'},{'Ğ¢hVí~BpfäÜ^Bq THĞ§fsÌÈ.'},'till',150,12,0.8,9,{5,10}},{'fair_load',{'÷ìåPáWB'},{'÷XFTPiAyF~h+LàzÉØ.'},'load',180,22,1,21,{5,10}},
+{'till',{'ÀYOITJ'},{'ıf GUFïFÍE@FÓy êCÉêU.'},'till',180,12,0.9,9},{'cart',{'ÀàÃåQÍ'},{'ıø&SFIU.'},'load',150,22,0.9,21},
+{'feast',{'Ğ eåpq'},{'÷*æÜFAÑ„øôBAYó ËØF~h&SzfÅrOZ.'},'order',210,16,1,20},{'books',{'ÀGïåUBÛ×OT'},{'Ğ›×OÚèqUFÆÍEuÈqz~HıKL@.'},'ledger',120,8,1,11},
+{'key',{'úáIjãRV'},{'÷ éFõ ÁRtC O.'},'lock',90,8,0.9,3},{'lost',{'ù '},{'úÃMeCßøE-Æ àîHĞ–O êFÓÍEéC]Ì.'},'seek',120,14,0.8,8},
+{'mow',{'÷Îå'},{'Ğ›ğßFGB*T.'},'field',180,22,0.9,8,{6,9}},{'fence',{'ÀZåÎ='},{'Ğ§UïEVhKJeCEHĞ“IXS.'},'truth',120,8,0.8,14},
+{'pipe',{'ÀñOIÃRÚM'},{'öÚMCEÿX~ÕHĞ¥ó éCVKË á.'},'pipes',150,16,1.1,18},{'snow',{'Ğ ÖAGq'},{'ÀAXYÈFôAçë'},'load',180,22,1,10,{11,3}},
+{'cheat',{'ıfB&UZ'},{'û÷S+DGFØsq+=@eFJOøÚLËüHĞ¥óÚqzuAÛj.'},'till',150,12,2.2,9,nil,{{'úôÚÕPQ'},16,14,7}},
+{'cook',{'ÀJåéCO'},{'ö OCXÓDÊ@FrğHùMàV+óhÅo=zjJ.'},'ledger',120,8,2.6,11,nil,{{'ÀYQí'},18,30,10}},
+{'safe',{'öáIyhç&Ñ„'},{'û÷Ñ„ HÀñHıyhBêCÉVrü.'},'lock',120,12,3,3,nil,{{'ö'},22,40,14}},{'night',{'ùñ]dLÃíÖWÛe'},{'Ğ¯ÿAÁCATõHûĞ§füFVhKQVR ë'},'load',180,24,2.4,19,nil,{{'ıyJôØ'},18,30,12}},
+}local function bD(bn)for O,K in ipairs(a7)do if K[1]==bn then return K end end end
+function n.pay(i,K)return I(2,C((bv.meanWeeklyWage(v.Cities()[i])or 20)/5*K[7]))end
+function n.offers(i)local W,cz,ae={},{},a.current()for c=1,12 do
+local A=_(i*37+c,981+D(),#a7);local K=a7[A];local h=K[9]
+local aU=#W==3
+if not cz[A]and(not h or h[1]<=h[2]and ae>=h[1]and ae<=h[2]or h[1]>h[2]and(ae>=h[1]or ae<=h[2]))and(K[10]~=nil)==aU then cz[A]=true;W[#W+1]=K;if#W==4 then break end end
+end
+if#W<4 then for O,K in ipairs(a7)do if K[10]and _(i+D(),985,4)==1 then W[#W+1]=K;break end end end
+return W
+end
+function n.take(bn)local d,i,K=a.person,v.S(a.hero),bD(bn)if not i or not K then return false end
+if g.day==D()then a.err=b('úpLJ~ís@HÙBÎízV.');return false end
+if d.energy<K[6]+6 then a.err=b('ùCPzYGDHöSw.');return false end
+if ap.cur and not ap.cur.stars then a.screen='hands';return false end
+if not aq.spend(K[5])then return false end
+return B.tx(function()g.day=D();d.energy=d.energy-K[6];d.satiety=I(0,d.satiety-5)
+local aB=X.craftLevel(d,K[8])>=45 and 3 or X.craftLevel(d,K[8])>=15 and 2 or 1
+return ap.gig(K[4],{id=bn,c=i,lv=aB,dark=K[10]and 1 or nil,back='gigs'})end)end
+n.ENDS,n.NAMES={},{}B.mods.street.wire()function n.title(s)local K=bD(s.gig.id);return K and E(K[2])or n.NAMES[s.gig.id]and E(n.NAMES[s.gig.id])or nil end
+function n.done(s,T)local p,d=s.gig,a.person
+if n.ENDS[p.id]then return n.ENDS[p.id](s,T,p)or''end
+local K=bD(p.id);if not K then return''end
+g.n=g.n+1
+local m=C(n.pay(p.c,K)*({0.25,0.75,1,1.35})[T+1]*(L.has('deft')and 1.25 or 1))if s.quit then m=0 end
+d.cash=d.cash+m
+local o=m>0 and b('ÙP^A')..a.dollars(m)..'. 'or b('ùCjP^H')local ab=({0,1,2,3})[T+1];if ab>0 then X.gainCraft(d,K[8],ab);o=o..X.craftName(K[8])..' +'..ab..'. 'end
+if T==3 then d.mood=P(100,(d.mood or 60)+6);if not K[10]then a.Politics.addFame(p.c,2);o=o..b('úRfæVhİH')end end
+if K[10]then
+local M=K[10];a.Street.name(1)local c6=L.caught(p.c,M[2]+(T==0 and 14 or T==3 and-8 or 0))if L.hit(c6)then a.EduLaw.openCase(p.c,E(M[1]),M[3],M[4],4);a.Politics.addFame(p.c,-6);o=o..b('öGÅoÁ DVHĞ‘z.')else o=o..b('ùÆOÍEÉQ.')end
+end
+a.log(b('ÀYJ~T'),E(K[2])..(m>0 and': '..a.dollars(m)or'')..'.')return o
+end
+function n.leave(p)a.screen=p.back or(v.S(a.hero)and'place'or'map');if a.screen=='street'then a.filter=1 end end
+local cE={till={''},load={''},order={''},ledger={'  '},lock={''},seek={''},field={'IÖÚ*'},truth={' Á'},pipes={''}}
+local function az()local i=v.S(a.hero);local y=i and v.Cities()[i]if not y or y.ghost then a.screen='map';return end
+a.header(b('ÀYJ~ç'),v.title(y)..b(' Â·sÎí@UdT+@'))local e=a.wrap(g.day==D()and b('ùBÍYRi~J~MHÙBLwKVCç.')or b('Ğ§r CJUFrğßCjPİHúpJ~Bs@.'),72,444,22,2)+8
+for O,K in ipairs(n.offers(i))do
+a.card(8,e,464,114,function()n.take(K[1])end)a.bold(20,e+8,E(K[2]),330,20);a.bold(352,e+8,b(' ')..a.dollars(C(n.pay(i,K)*1.35)),112,19)a.wrapAt(E(K[3]),20,e+36,436,21,2)local f=K[5]/60;a.text(20,e+88,(f%1==0 and R(f)or R(f)..(a.ru and',5'or'.5'))..b('  ÇYGDI-')..K[6]..' Â· '..E(cE[K[4]])..(K[10]and b(' Â· õ: ')..L.caught(i,K[10][2])..'%'or''),440,16)
+e=e+119
+end
+a.btn(8,622,464,56,b('÷Öy]dJ~'),a.go('season_work'))a.bottom(a.go('go_walk'))end
+local function bG()local s=ap.cur;if s and s.gig and not s.stars and D()>=(s.day or 0)+1 then s.quit=1;ap.finish(0,b('örRFAQEJM^ÎIË.'));ap.cur=nil end end
+local function aG(d,bQ)local i=v.S(a.hero);local y=i and v.Cities()[i]if not d.alive or not y or y.ghost or a.jailed and a.jailed()or a.noEvents then return end
+if not a.Jobs.current and d.cash<6 and d.health>15 then
+local m=I(5,C((bv.meanWeeklyWage(y)or 20)*(0.3+L.s(1)*0.02)))
+d.cash=d.cash+m;d.energy=I(10,d.energy-12)if D()>=(g.poor or 0)then g.poor=D()+28;a.log(b('ÀÁÿ'),b('ş@ÍWCÜMÎHĞ ÃMAqyiB')..a.dollars(m)..b('RW=QõHùB PUFpWU.'))end
+end
+if d.cash<12 and d.health<45 and D()>=(g.bed or 0)then
+g.bed=D()+35;d.illness=I(0,(d.illness or 0)-2);X.heal(d,22)a.log(b('Ğ‘ßOøBd=È'),b('÷Î=A~QAfRğwPÏõÅMPHĞ›KçİZäDGÜõ.'))
+end
+end
+B.reg('gigs',{week_end=aG,reset=function()g={day=-1,n=0}end,day_step=bG,extra=function()return g end,setExtra=function(j)g={day=-1,n=0};for c,F in pairs(j or{})do g[c]=F end end,deal_cards=function(al)local i=v.S(a.hero);if i and not v.Cities()[i].ghost then al[#al+1]={b('ÀYJ~ç[ÎípÍY'),a.go('gigs')}end end,
+screens={gigs=az},})
+end
+do
+local a=B.V
+local R,P,I,C,N=B.math.fl,B.math.min,B.math.max,B.math.round,B.math.clamp
+local b,_=a.L,a.roll
+local v,X,Q,aq,L=a.World,a.Hero,a.Scene,a.Week,a.Odds
+local w=Q.dice
+local function E(F)return b(F[1],F[2])end
+local function D()return a.elapsed or 0 end
+local n={}a.Ring=n
+local g
+local function ak()return{w=0,l=0,r={0,0,0},last=-9,ch={},won=0}end
+g=ak()function n.get()return g end
+local ag={{{'Ğ‘'},{'ÀNPçFdAyHĞ¦@KDá.'},{0.9,0.9,1.2},2,0.7,1},
+{{'Ğ‘'},{'ıVÁFjPFtÈCJ^HĞ¦@K^È.'},{1.4,1,0.6},1,0.5,0.8},{{'Ğ‘AÚM'},{'Ğ‘ÖÅJ^äÖRJHÀPKGFBïõÚÌø.'},{1.1,1,0.9},1,1.3,3},
+}n.KIND=ag
+local bw={{{'÷@K ñT'},{'ñAFŞOíÉS'}},{{'À ÷'},{'wKÁFÆLÁKL Ãç'}},{{'À Ğ '},{'BÍEXõKCuAJ]'}},
+{{'Ğ“ Ğ¢'},{'XSFLZ ÆSzØá'}},{{'ĞœQO Ğ–NV'},{'WBuBFyBÉS'}},{{'Ğœ Ğ¯'},{'TUdØCp'}},
+{{'ıø Ğ“'},{'*qUdìFÆMøiLZWYİ'}},{{'Ğœ Ğ“'},{'N=ğr óUÒ'}},{{'Ğ§ry Ğ–QÖÈ+Ğœ'},{'ŞJ Yó JFfË'}},
+}local b4={{{'Ğ‘Dá+Ø'},{'÷^È+Ø'},{'Ğ—ÿ'},{'Ğ£'}},{{'Ğ—'},{'Ğ‘'},{'Ğ£'},{'ö'}}}local cJ={{'LMÒRNÁWBeT'},{'~YKEME]j'},{'LM ãAAÏæXV'},{'LTqUdA~oKpqAÃç'}}
+local function bU(r)return r.k==2 and b4[2]or b4[1]end
+function n.foe(ah)local m=P(9,g.r[ah]+1);return m,bw[m],2+m*1.05+(ah==3 and 0.5 or 0)end
+function n.prize(i,ah)local m=n.foe(ah);local df=a.Civic.meanWeeklyWage(v.Cities()[i])or 20;return I(3,C(df/5*(0.8+m*0.45)*ag[ah][6]*(0.8+L.s(5)*0.04)))end
+function n.can(ah)local d,i=a.person,v.S(a.hero);local y=i and v.Cities()[i]if not y or y.ghost then return false,b('şJdwIÉ r.')end
+if y.class<ag[ah][4]then return false,b('Ğ óB ÑZæîCU.')end
+if D()-g.last<5 then return false,b('÷óAÿÁWCÌHş+E[').. 5-(D()-g.last)..'.'end
+if d.inj then return false,b('÷ JWCÔDİ.')end
+if d.health<45 then return false,b('öJ sïATzXV[*d@C45.')end
+if d.energy<35 then return false,b('ùéÓ~di35ğYGD.')end
+return true
+end
+function n.start(ah,a3)local aj,h=n.can(ah);local d,i=a.person,v.S(a.hero)if not aj then a.err=h;return false end
+a3=a3 or 0
+if d.cash<a3 then a.err=b('ùCPzpDÕ.');return false end
+if not aq.spend(120)then return false end
+return B.tx(function()local m,aw,bT=n.foe(ah)local cN=X.craftLevel(d,24)d.cash=d.cash-a3;d.energy=d.energy-22;g.last=D()g.f={k=ah,c=i,n=m,lv=bT,st=a3,pay=n.prize(i,ah),rd=1,ex=1,hp=60+L.s(2)*5+L.s(1)*2,br=50+L.s(2)*6,ehp=C(60+bT*7),ebr=C(50+bT*6),pt=0,ept=0,cr=cN,
+say=E(aw[1])..b(': ')..E(aw[2])..'.'}g.f.mh,g.f.mb,g.f.meh,g.f.meb=g.f.hp,g.f.br,g.f.ehp,g.f.ebr
+n.think();a.screen='fight';return true
+end)end
+function n.think()local r=g.f
+local a4=r.ebr<25
+r.m=a4 and({3,3,1,4})[w(4)]or({1,1,2,2,2,3,4,r.ehp<r.meh*0.4 and 3 or 1})[w(8)]
+r.tl=w(100)<=N(44+L.s(6)*5+(L.has('eye')and 12 or 0)-r.n*2,40,96)and r.m or w(4)end
+local cI={{{0.7,0.7},{0.9,0.6},{0.2,0},{0.8,0.1}},{{0.7,0.9},{1.1,1.1},{0.5,0},{0.1,0.7}},{{0,0.2},{0.2,0.4},{0,0},{0,0}},{{0.2,0.7},{1,0.1},{0.1,0},{0,0}},
+}local bZ={7,13,-9,5}function n.act(h)local r,d=g.f,a.person
+if not r or r.over then return false end
+return B.tx(function()local J=ag[r.k][3]local c=cI[h][r.m]local q,t=c[1],c[2]if h==4 and L.has('duck')and r.m~=4 then t=t*0.4;q=q+0.15 end
+local ai=(L.s(1)*J[1]+L.s(3)*J[3]+L.s(2)*0.3*J[2])*0.95+r.cr/14+3
+local bJ=r.lv*2.15+4
+if r.br<15 then ai=ai*0.6 end;if r.ebr<15 then bJ=bJ*0.6 end
+if L.has('fist')then ai=ai*1.25 end
+q,t=C(q*ai*(80+w(40))/100),C(t*bJ*(80+w(40))/100*(1-(L.s(3)-5)*0.03))r.ehp,r.hp=I(0,r.ehp-q),I(0,r.hp-t);r.pt,r.ept=r.pt+q,r.ept+t
+r.br=N(r.br-bZ[h],0,r.mb);r.ebr=N(r.ebr-bZ[r.m],0,r.meb)local c0=a.lower(E(bU(r)[r.m]))r.say=b('ö: ')..a.lower(E(bU(r)[h]))..b('. ú: ')..c0..'. '..(q>0 and t>0 and b('şÜMÎIu[r ')..q..b(',  ')..t..'.'or q>0 and b('À! Ğ• -')..q..'.'or t>0 and b('ÀGD^[-')..t..'.'or b('ÀÌíèzïÏI@.'))
+if r.ehp<=0 then return n.over(true,true)elseif r.hp<=0 then return n.over(false,true)end
+r.ex=r.ex+1
+if r.ex>5 then r.ex=1;r.rd=r.rd+1;r.br=P(r.mb,r.br+18+L.s(2)*2);r.ebr=P(r.meb,r.ebr+24);r.hp=P(r.mh,r.hp+L.s(2))if r.rd>3 then return n.over(r.pt>r.ept,false)end
+r.say=r.say..b(' Ğ“. Ğ  ')..r.rd..'.'end
+n.think();return true
+end)end
+function n.yield()if not g.f or g.f.over then return false end;return B.tx(function()return n.over(false,false)end)end
+function n.over(as,bN)local r,d=g.f,a.person
+local o
+r.over,r.win=true,as
+a.Politics.addFame(r.c,r.k<3 and(as and 3 or 1)or 0)X.gainCraft(d,24,as and 3 or 1);L.grow(r.k==2 and 1 or 3,8);L.grow(2,6);L.xp(as and 8+r.n*4 or 5)local bK=C((1-r.hp/r.mh)*26*ag[r.k][5]*(L.has('nine')and 0.7 or 1))d.health=I(6,d.health-bK)
+if as then
+g.w=g.w+1;g.r[r.k]=P(9,g.r[r.k]+1);local m=r.pay+r.st*2;d.cash=d.cash+m;g.won=g.won+m
+d.mood=P(100,(d.mood or 60)+12)o=(bN and b('ú KASzËH')or b('÷dLR ÃÕH'))..b('ö ')..a.dollars(m)..'.'
+if r.n==9 and not g.ch[r.k]then g.ch[r.k]=true;if a.Past then a.Past.add((r.k==3 and b('ÀNÔRÚM DJÈ[')or b('Ğ§ry DJÈ['))..a.lower(E(ag[r.k][1]))..'.',true)end;o=o..b(' ö !')end
+else
+g.l=g.l+1;if g.r[r.k]>0 and w(2)==1 then g.r[r.k]=g.r[r.k]-1 end
+local m=r.k<3 and C(r.pay*0.3)or 0;d.cash=d.cash+m
+o=(bN and b('À~Xã TMdÌFrRiMH')or b('÷dL éõ ÃÕH'))..(m>0 and b('Ğ—BQÜI')..a.dollars(m)..'.'or'')
+if bN and w(100)<=20+r.n*3+(r.k==3 and 20 or 0)-(L.has('nine')and 15 or 0)and a.Body then local h=a.Body.hurt(d,({'ribs','head','arm'})[w(3)],b('Ğ‘+jy^dJFr Ø.'));if h then o=o..' '..h end end
+end
+if bK>0 then o=o..b(' Ğ— -')..bK..'.'end
+if r.k==3 then
+if a.Street then a.Street.name(as and 2 or 1)end
+if L.hit(R(L.caught(r.c,8)/2))then a.EduLaw.openCase(r.c,b('ùjyÈC'),C(20+r.pay),8,5);o=o..b(' úÛq! öÅNÄMFz.')end
+end
+a.log(E(ag[r.k][1]),E(bw[r.n][1])..': '..(as and b('')or b(''))..'.')r.say=o
+return true
+end
+Q.add({ring_fix={t={'À=êOCN=ğr'},x={'Ğ§QVÅzG+AéA@ËHûö&~ iIE* JHöK{n}HĞ•òÉFIRÎw@ü.'},o={
+{{'ö  '},function(d,q)d.cash=d.cash+q.m;g.l=g.l+1;g.last=D();for c=1,3 do g.r[c]=I(0,g.r[c]-1)end;a.Politics.addFame(v.S(a.hero),-6);d.mood=I(0,(d.mood or 60)-12);return b('öiMAJ×HĞœMípMÁCjÛMFy D^WBfÅİ.')end},
+{{'ú'},function(d)a.Politics.addFame(v.S(a.hero),4);if L.hit(L.prey()/3)then d.health=I(8,d.health-16);return b('öRÎw@CfRDU^AGÁHĞ—PE&~RiL=^.')end;return b('úÚMÅËAALD^WBf.')end},
+{{'öİI@AAL=S'},function(d,q)if L.hit((L.fight(38)))then d.cash=d.cash+q.m*2;g.w=g.w+1;g.last=D();if a.Street then a.Street.get().vend=D()+4+w(8)end;return b('öiL=^AAòqHùñõÚ ã]A-ÆXEXM.')end;d.health=I(8,d.health-18);g.l=g.l+1;g.last=D();return b('öfÚ^AteFAÑÆuCÍ.')end}}}})
+local function aG(d)if not d.alive or a.noEvents or Q.q[1]or g.w<3 or D()-g.last>40 or not v.S(a.hero)then return end
+if w(9)==1 then local m=15+g.w*4;Q.push('ring_fix',{n=a.dollars(m),m=m})end
+end
+local cB={{10,2,40,6,70,-6,2,12,26,10},{10,0,44,-6,84,-20,0,12,24,8},{12,4,34,16,28,-18,4,10,38,-4},{8,4,26,20,36,0,-6,12,16,14}}
+local bg={}local function cV(j,e,M,aD,bc,cs)local a={ink=function(q,t,J,f)cs(q,t,J,f,1)end,cut=function(q,t,J,f)cs(q,t,J,f,0)end}local z=aD==4 and-16 or aD==2 and 10 or aD==3 and-4 or 0
+local U=cB[aD]local function aa(bR,bs,cc,da,ch)
+local a2={}local function ce(u)if ch==1 then a.ink(u[1],e+u[3],u[2],u[4])else a.cut(u[1],e+u[3],u[2],u[4])end end
+local cl,cv={},{}for c=1,#bR do
+local u=bR[c];local q,t={},{};cl[c],cv[c]=q,t
+for m=0,8 do
+local y=m/8;local bF=u[2]+(u[5]-u[2])*y;local a1=u[3]+(u[6]-u[3])*y+da;local bf=u[1]+(u[4]-u[1])*y
+if a1>0 then
+for x=I(bs,bs+2*R((bF-a1-bs)/2)),P(cc,R(bF+a1)),2 do
+local f=x-bF;local J=a1*a1-f*f
+if J>0 then J=J^0.5;if not q[x]or bf-J<q[x]then q[x]=bf-J end;if not t[x]or bf+J>t[x]then t[x]=bf+J end end
+end
+end
+end
+end
+B.V.pause(12)for x=bs,cc,2 do
+local o={}
+for c=1,#bR do local q=cl[c][x];if q then
+local m=#o+1;while m>1 and o[m-1][1]>q do o[m]=o[m-1];m=m-1 end
+o[m]={q,cv[c][x]}end end
+local m,A=1,0
+while m<=#o do
+local q,t=o[m][1],o[m][2]while o[m+1]and o[m+1][1]<=t do m=m+1;t=I(t,o[m][2])end
+m=m+1
+local Z,J=C(M>0 and j+q or j-t),I(1,C(t-q))
+A=A+1
+if ch<3 then
+local u=a2[A]if u and u[3]+u[4]==x and math.abs(u[1]-Z)<=1 and math.abs(u[2]-J)<=2 and u[4]<8 then u[4]=u[4]+2
+else if u then ce(u)end;a2[A]={Z,J,x,2}end
+elseif x%6==0 then local S=I(2,C(J*0.42));a.ink(M>0 and Z or Z+J-S,e+x,S,1)end
+end
+end
+for O,u in pairs(a2)do ce(u)end
+end
+local aX={{-6,58,13,-24,98,8},{-24,96,9,-32,136,5},{-32,138,5,-16,140,4},{8,58,14,26,94,9},{26,94,9,20,136,5},{20,138,5,38,140,4},{0,56,16,z*0.5,30,15},{z*0.5,30,15,z,6,18},{z-8,2,9,z+12,2,9},{z+2,-6,8,z*1.2+6,-20,7},{z*1.3+7,-32,15,z*1.3+11,-22,10},{z*1.3+21,-27,3,z*1.3+24,-24,3}}
+local ba={{U[7]+z,U[8],9,U[9]+z-4,U[10],7},{U[9]+z,U[10],11,U[9]+z+4,U[10],11}}local aT={{U[1]+z,U[2],10,U[3]+z,U[4],7},{U[3]+z,U[4],7,U[5],U[6],6},{U[5],U[6],12,U[5]+5,U[6],11}}if bc then
+aa(ba,-20,30,2,2);aa(ba,-20,30,0,1)aa(aX,-50,144,2,2);aa(aX,-50,144,0,1)
+aa(aT,-36,32,3,2);aa(aT,-36,32,0,1)for c=0,5 do a.cut(j+(z*0.6-14+c)*M-(M<0 and 10 or 0),e+12+c*5,10,1)end
+a.cut(j-16,e+48,32,3);a.cut(j+14*M-1,e+54,3,18);for c=0,3 do a.cut(j+17*M-(M<0 and 6 or 0),e+74+c*5,6,1)end
+a.cut(j+C(z*1.3+15)*M-2,e-32,4,2)
+for c=0,3 do a.cut(C(j+(U[5]+2)*M)-4,C(e+U[6]-7+c*2),7-c,1)end
+else
+aa(ba,-20,30,2,1);aa(ba,-20,30,0,2)aa(aX,-50,144,2,1);aa(aX,-50,144,0,2);aa(aX,-14,138,-1,3)a.ink(j-15,e+50,30,22)a.ink(j+C(z*1.3+15)*M-2,e-33,4,3)
+local ci=j+C(z*1.3+4)*M;for c=0,11 do local J=R((225-(14-c*2)^2)^0.5);local S=c<4 and J*2-c*2 or 12-c;a.ink(M>0 and ci+2-J or ci-2+J-S,e-46+c*2,S,2)end
+aa(aT,-36,32,2,1);aa(aT,-36,32,0,2);aa(aT,-36,32,-1,3)end
+end
+local function cb(j,e,M,aD,bc)
+local ck=aD+(bc and 10 or 0)+(M>0 and 100 or 0)local d=bg[ck]if not d then
+d={};local m=0
+cV(j,e,M,aD,bc,function(q,t,J,f,s)d[m+1],d[m+2],d[m+3],d[m+4],d[m+5]=q,t,J,f,s;m=m+5 end)bg[ck]=d
+end
+if a.dry then return end
+for c=1,#d,5 do if d[c+4]==1 then a.ink(d[c],d[c+1],d[c+2],d[c+3])else a.cut(d[c],d[c+1],d[c+2],d[c+3])end end
+end
+local function cU()local r=g.f
+if not r then a.screen='ring';return end
+if not r.over and a.Rules.gate('fight')then return end
+local aw=bw[r.n]a.header(E(ag[r.k][1]),r.over and(r.win and b('')or b(''))or b(' ')..r.rd..b('  3 Â·&Pí')..r.ex..b('  5'))
+a.bold(16,66,a.person.name:match('^%S+'),220,18);a.bold(244,66,E(aw[1]),224,18)local function bb(j,e,F,h,aU)a.box(j,e,220,14);local m=C(216*F/I(1,h));if aU then a.ink(j+2,e+2,m,10)else for u=0,m-2,4 do a.ink(j+2+u,e+2,2,10)end end end
+bb(16,90,r.hp,r.mh,true);bb(244,90,r.ehp,r.meh,true);bb(16,108,r.br,r.mb);bb(244,108,r.ebr,r.meb)
+a.text(16,124,b(' ')..r.hp..b(' Â·  ')..r.br,220,15);a.text(244,124,b(' ')..r.ehp..b(' Â·  ')..r.ebr,224,15)a.Pen.hall(r.k)cb(162,248,1,r.pose or 3,true);cb(318,248,-1,r.over and 3 or r.tl,false)
+if a.dry then return end
+if r.over then
+a.wrap(r.say,424,444,27,6)a.btn(8,610,464,70,b('Ğ£  '),function()B.tx(function()g.f=nil end);a.screen='ring'end);a.backFn=function()B.tx(function()g.f=nil end);a.screen='ring'end;return
+end
+local e=a.wrap(r.say,418,416,22,3);a.Rules.mark('fight',440,456)a.bold(16,486,b('÷ ')..E(cJ[r.tl])..'.',448,18)for c,m in ipairs(bU(r))do a.btn(8+(c-1)%2*236,514+R((c-1)/2)*60,228,54,E(m),function()r.pose=c;n.act(c)end)end
+a.btn(8,638,464,48,b('÷'),n.yield)
+a.bottom(function()a.err=b('Ğ˜ oBÔYKLCy.')end)end
+local function az()if g.f then a.screen='fight';return end
+if next(bg)then bg={}end
+local i=v.S(a.hero);local y=i and v.Cities()[i]if not y or y.ghost then a.screen='map';return end
+a.header(b('Ğ‘'),b(' ')..g.w..b(' ÇLJO+')..g.l..(g.won>0 and b(' Â·  ')..a.dollars(g.won)or''))a.text(16,68,b('÷ ')..L.s(1)..b(' Â·ReÌ×DI')..L.s(2)..b(' ÇVÜI')..L.s(3)..b(' Â·  ')..X.craftLevel(a.person,24),448,17)
+local e=94
+for c,u in ipairs(ag)do
+local m,aw,aB=n.foe(c);local aj,h=n.can(c)a.card(8,e,464,172);a.Face.who(14,e+8,0.72,{name='foe'..m..c,cid=1,fem=false,age=22+m*2,craftId=3})a.bold(104,e+8,E(u[1])..(g.ch[c]and b(' Â·Riry')or b(' ÇD@I')..m..b('  9')),360,19)
+a.wrapAt(E(u[2]),104,e+34,356,19,2)a.text(104,e+76,E(aw[1])..b(', ÿ ')..C(aB)..b(' Â·  ')..a.dollars(n.prize(i,c)),360,16)if aj then
+a.btn(14,e+106,222,58,b('ö'),function()n.start(c,0)end)local aQ=I(2,R(P(a.person.cash,n.prize(i,c)*2)))
+if a.person.cash>=2 then a.btn(244,e+106,222,58,b('÷  ')..a.dollars(aQ),function()n.start(c,aQ)end)end
+else a.wrapAt(h,20,e+112,436,22,2)end
+e=e+180
+end
+a.text(16,e+4,b('ÀE]j ]K^È+ØHĞ£që'),448,15)
+a.bottom(a.back)end
+B.reg('ring',{reset=function()g=ak()end,week_end=aG,extra=function()return g end,setExtra=function(j)g=ak();for c,F in pairs(j or{})do g[c]=F end;for c=1,3 do g.r[c]=g.r[c]or 0 end end,deal_cards=function(al)local i=v.S(a.hero);if i and not v.Cities()[i].ghost then al[#al+1]={b('Ğ‘ãFhBAAÚM'),a.go('ring')}end end,
+screens={ring=az,fight=cU},})
 end

@@ -280,9 +280,14 @@ function renderFrame(data) {
   document.getElementById('sdlist').textContent = files.length ? files.join('\\n') : '(пока пусто)';
 }
 
+let film = 0;
 async function sendCmd(cmd) {
+  clearTimeout(film);
   const res = await fetch('/api', { method: 'POST', body: cmd });
-  renderFrame(await res.json());
+  const data = await res.json();
+  renderFrame(data);
+  clearTimeout(film);
+  if (data.film) film = setTimeout(() => sendCmd('FILM'), 450);
 }
 
 // Buttons of the panel: "caption|command" lists, and what the game itself can name

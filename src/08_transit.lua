@@ -26,7 +26,8 @@ local function roadClassAt(hex)
 end
 
 -- The journey itself: time, nights and food go through the week engine; nil if the hero died on the way
-local function ride(hours, shelter, destHex)
+local function ride(hours, shelter, destHex, mode)
+  local from, t0 = V.hero, V.elapsed * 24 + (V.hour or 8)
   local ok, led = V.Week.travel(hours, shelter)
   if not ok then return false end
   V.hero, V.sel, V.center = destHex, destHex, destHex
@@ -38,6 +39,7 @@ local function ride(hours, shelter, destHex)
   if led and led.stopReason then V.err = led.stopReason end
   if V.Trip then V.Trip.met(hours) end
   if V.Body and not (V.Runs and V.Runs.quiet) then V.Body.road(hours) end
+  if V.Way and not (V.Runs and V.Runs.quiet) then V.Way.roll(mode, from, destHex, t0) end
   return true
 end
 Transit.ride = ride
@@ -141,42 +143,9 @@ function Transit.refuelOrRepair(v)
   return false
 end
 
--- Drive/ride active vehicle along current route to `V.sel` (moves vehicle hex-by-hex with hero!)
-function Transit.driveTo(destHex)
-  local p = V.person; local v = Transit.getVehicle(Transit.activeVid)
-  if not p or not v or v.hex ~= V.hero or v.cond <= 0 then return false, L('Нет исправного транспорта рядом','No working vehicle here') end
-  local stp = W.routeSteps(destHex)
-  if not stp or destHex == V.hero then return false, L('Маршрут недоступен','No route') end
-  return App.tx(function()
-    local path, cur = {}, destHex
-    while cur and cur ~= V.hero do path[#path + 1] = cur; cur = W.routeParent(cur) end
-    local hours, at, stop = 0, V.hero, nil
-    for idx = #path, 1, -1 do
-      local nxt = path[idx]
-      local cls = roadClassAt(nxt)
-      if v.kind == 'car' then
-        if (v.fuel or 0) <= 0 then stop = L('Закончилось топливо в пути!','Out of fuel en route!'); break end
-        v.fuel = v.fuel - 1
-        if cls == 0 and V.rollHero(100) <= (Transit.spec and Transit.spec(v)[9] or 18) then
-          v.cond = max(0, v.cond - 2)
-          if v.cond == 0 then stop = L('Машина сломалась на бездорожье!','The car broke down off-road!'); break end
-        end
-      elseif v.kind == 'boat' and not isShoreOrWater(nxt) then
-        stop = L('Дальше только пешком: лодка остаётся у воды.', 'On foot from here: the boat stays by the water.'); break
-      end
-      p.energy = max(0, p.energy - max(1, fl(Hero.stepEnergy(p, 4) * (v.kind == 'car' and 0.35 or 0.6))))
-      hours = hours + (Transit.hexHours and Transit.hexHours(v, cls >= 2) or v.kind == 'car' and (cls >= 2 and 0.6 or 1) or 2)
-      at = nxt
-      if p.energy < App.cfg.energyStop then stop = L('Силы кончились, пришлось остановиться.', 'Too tired to go on.'); break end
-    end
-    if at == V.hero then return false, stop or L('Сдвинуться не удалось.', 'Could not move.') end
-    v.hex = at
-    hours = max(1, math.ceil(hours))
-    if not ride(hours, v.kind == 'car' and 'ride' or 'tent', at) then return true end
-    if stop then V.err = stop end
-    return true
-  end)
-end
+-- One's own vehicle goes square by square, see 45_way.lua
+function Transit.driveTo(destHex) return V.Way.start('ride', destHex) end
+Transit.roadClass, Transit.shore = roadClassAt, isShoreOrWater
 
 -- ============================================================================
 -- TICKET OFFICE ("Касса: от двери до двери", Passenger vs Freight check, Refund on Cancel)
@@ -251,7 +220,7 @@ function Transit.buyTicket(tk)
     end
     local destCity = W.Cities()[tk.toCid]
     p.energy = max(0, p.energy - min(16, max(2, tk.hours)))
-    ride(tk.hours, 'ride', destCity.cells[1])
+    ride(tk.hours, 'ride', destCity.cells[1], tk.mode)
     return true
   end)
 end
@@ -404,7 +373,7 @@ local function drawTransitScreen()
         guard(destHex, function()
           App.tx(function()
             Hero.gainCraft(p, 8, 0)
-            ride(min(12, max(2, (W.routeSteps(destHex) or 3))), 'ride', destHex)
+            ride(min(12, max(2, (W.routeSteps(destHex) or 3))), 'ride', destHex, 'lift')
           end)
         end)
       end)
