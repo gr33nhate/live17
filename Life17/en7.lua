@@ -750,7 +750,7 @@ end
 function e.begin(b)al()f.rng=1+(a.seed*7+11)%99991
 if b.noKin then return end
 local ac=A.age(b)for t,s in ipairs({true,false})do
-local j=ac+19+C(14)if j<78 then e.kin[#e.kin+1]={n=s and d(false,'Mother')or d(false,'Father'),f=s,by=a.year-j}end
+local j=ac+19+C(14)if j<78 and not(b.noDad and not s)then e.kin[#e.kin+1]={n=s and d(false,'Mother')or d(false,'Father'),f=s,by=a.year-j}end
 end
 end
 v.reg('family',{reset=al,week_end=aJ,day_step=function(b)local G=a.current()if e.mon~=G then if e.mon then cq(b)end;e.mon=G end

@@ -426,7 +426,7 @@ function Jobs.begin(p, cid, odds)
   local best, top
   for _, vac in ipairs(Jobs.listVacancies(cid, nil, true)) do
     if vac.tier <= 3 and Jobs.evaluate(p, vac) then
-      local n = Hero.craftLevel(p, vac.craftId or 3) * 2 + (p.lastCraft == vac.craftId and 30 or 0) + vac.tier * 4 + V.rollHero(22)
+      local n = Hero.craftLevel(p, vac.craftId or 3) * 2 + (p.lastCraft == vac.craftId and 30 or 0) + vac.tier * 4 + V.rollHero(22) - (p.familyTier == 3 and (p.edu or 1) >= 2 and (vac.load or 1) >= 2 and 45 or 0)
       if not top or n > top then best, top = vac, n end
     end
   end

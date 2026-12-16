@@ -77,11 +77,11 @@ do
     V.hero = W.cityHex(cid); V.Transit.syncHere(); p.cash = 9000
     local i = find(cid, function(o) return o.t == "obj" and o.k <= 4 end) or find(cid, function(o) return o.t == "park" or o.t == "church" end)
     Town.show(cid, i); draw(); P.go({ k = "plot", i = i }); draw(); rested(); assert(P.ask(cid), V.err); draw(); assert(P.known(cid) == (cid == yes)); rested(); local c = p.cash
-    assert(P.offer(cid, P.deal, true), V.err); draw(); assert((Town.own[cid] and Town.own[cid][i] ~= nil) == (cid == yes)); assert((p.cash < c) == (cid == yes))
+    assert(P.offer(cid, P.deal, P.need(cid, P.deal) * 2), V.err); draw(); assert((Town.own[cid] and Town.own[cid][i] ~= nil) == (cid == yes)); assert((p.cash < c) == (cid == yes))
     if cid == yes then assert(#P.trail == 1); local e = P.epoch(cid); for _ = 1, 200 do P.trail[1] = P.trail[1] or { c = cid, s = 50, r = 45, w = 12 }; App.mods.power.week_end(p, {}); if V.EduLaw.legalCase then break end end; assert(V.EduLaw.legalCase and P.epoch(cid) == e + 1, "never caught")
-      if P.takes(cid) then V.screen = "deals"; draw(); P.go({ k = "case" }); draw(); rested(); p.cash = 9000; assert(P.offer(cid, P.deal), V.err); assert(not V.EduLaw.legalCase); draw() end
+      if P.takes(cid) then V.screen = "deals"; draw(); P.go({ k = "case" }); draw(); rested(); p.cash = 9000; p.cash = 99999; assert(P.offer(cid, P.deal, P.need(cid, P.deal)), V.err); assert(not V.EduLaw.legalCase); draw() end
       V.EduLaw.legalCase = nil
-    else assert(not P.offer(cid, { k = "plot", i = i })) end
+    else assert(not P.offer(cid, { k = "plot", i = i }, 100)) end
   end end
 end
 print("[3] bribes OK")

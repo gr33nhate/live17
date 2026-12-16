@@ -242,40 +242,119 @@ end
 -- ============================================================================
 -- NEW LIFE: world → hero → origin
 -- ============================================================================
+local TOWNS = { 2, 3, 5, 7, 9 }
+-- How people lived in that year: one line, so that the number means something
+local ERA = {
+  { 1925, {'Лошади, паровозы, керосин. Письмо идёт неделю.', 'Horses, steam and kerosene. A letter takes a week.'} },
+  { 1945, {'Автомобили, радио, первые самолёты.', 'Motor cars, radio, the first aeroplanes.'} },
+  { 1970, {'Шоссе, холодильники, телевизор у соседей.', 'Highways, fridges, a television next door.'} },
+  { 1995, {'Телевизор у всех, компьютер в институте.', 'A television for all, a computer at the institute.'} },
+  { 9999, {'Интернет, потом и телефон в кармане.', 'The internet, then a phone in every pocket.'} },
+}
+-- A sketch of the future world: the island grows with the size, borders and towns follow the scales
+local function sketch(x, y, w, h, size, nations, towns)
+  V.box(x, y, w, h); V.box(x + 3, y + 3, w - 6, h - 6)
+  local cx, cy = x + w / 2, y + h / 2
+  local rx, ry = (w / 2 - 14) * (0.46 + size * 0.135), (h / 2 - 12) * (0.46 + size * 0.135)
+  local BUMP = { 94, 100, 88, 97, 82, 92, 100, 90, 96, 84, 93, 100, 87, 95, 90, 98, 83, 92, 99, 88 }
+  local function rim(a, k) -- a = 0..20 round the island
+    local n = fl(a) % 20
+    local r = (BUMP[n + 1] + (BUMP[(n + 1) % 20 + 1] - BUMP[n + 1]) * (a - fl(a))) / 100 * k
+    local t = a * math.pi / 10
+    return cx + rx * r * math.cos(t), cy + ry * r * math.sin(t)
+  end
+  for e = 1, 3 do -- the shore and two lines of water along it, as on old maps
+    local pts = {}
+    for a = 0, 20 do local u, v = rim(a, 1 + (e - 1) * 4 / rx); pts[#pts + 1], pts[#pts + 2] = round(u), round(v + V.oy) end
+    if e == 1 then V.g:polyline(pts) else for a = e, 19, 2 do V.line(pts[a * 2 - 1], pts[a * 2] - V.oy, pts[a * 2 + 1], pts[a * 2 + 2] - V.oy) end end
+  end
+  if nations > 1 then
+    for n = 0, nations - 1 do
+      local a = 20 * n / nations + 1
+      for k = 1, 9, 2 do -- a dashed, slightly crooked border
+        local u, v = rim(a + (k % 4 - 1) * 0.22, k / 10); local q, r = rim(a + (k % 4 - 1) * 0.1, (k + 1.1) / 10)
+        V.line(u, v, q, r)
+      end
+    end
+  end
+  for n = 0, nations - 1 do
+    local a, part = 20 * n / nations + 1, 20 / nations
+    for t = 1, towns do
+      local u, v = rim(a + part * (0.14 + 0.72 * ((t * 0.618 + n * 0.21) % 1)), 0.3 + 0.56 * ((t * 0.414 + 0.1 + n * 0.17) % 1))
+      if t == 1 then V.ink(u - 3, v - 3, 7, 7); V.cut(u - 1, v - 1, 3, 3) else V.ink(u - 1, v - 1, 3, 3) end
+    end
+  end
+end
+-- Four climates, each with its own small engraving
+local function sunPic(x, y)
+  for k = 0, 15 do
+    local a, r = k * math.pi / 8, k % 2 == 0 and 21 or 17
+    V.line(x + 12 * math.cos(a), y + 12 * math.sin(a), x + r * math.cos(a), y + r * math.sin(a))
+  end
+  local pts = {}
+  for k = 0, 16 do local a = k * math.pi / 8; pts[#pts + 1], pts[#pts + 2] = round(x + 9 * math.cos(a)), round(y + V.oy + 9 * math.sin(a)) end
+  V.g:polyline(pts)
+  for k = -2, 6, 2 do local q = math.sqrt(81 - k * k); V.line(x + k * 0.4, y + k, x + q, y + k) end
+end
+
 local function drawNewWorld()
   V.draft = V.draft or ''
   V.mode = V.mode or 1
-  V.start = clamp(V.start or 1932, App.cfg.minStartYear, App.cfg.maxStartYear)
+  local lo, hi = App.cfg.minStartYear, App.cfg.maxStartYear
+  V.start = clamp(V.start or 1932, lo, hi)
   V.header(L('Мир', 'The world') .. (V.candidate and ' · ' .. V.candidate.name or ''))
-  V.text(16, 70, L('Год начала', 'Starting year'), 200, 20)
-  for i, delta in ipairs({-10, -1, 1, 10}) do
-    local x = ({8, 92, 304, 388})[i]
-    V.btn(x, 96, 84, 58, (delta > 0 and '+' or '') .. delta, function()
-      V.start = clamp(V.start + delta, App.cfg.minStartYear, App.cfg.maxStartYear)
-    end)
+  local size, nations, density = V.pending or 1, V.nn or 2, V.nd or 5
+  local each = density + fl(density * 0.7) + 1
+  local dims = ({{30,20},{40,30},{50,40},{60,50}})[size]
+  sketch(8, 68, 184, 124, size, nations, each)
+  local era; for _, e in ipairs(ERA) do if V.start < e[1] then era = L(e[2][1], e[2][2]); break end end
+  V.wrapAt(era, 204, 74, 264, 24, 3)
+  V.text(204, 150, L('До ', 'Up to ') .. nations * each .. L(' городов и сёл', ' towns and villages'), 264, 17)
+  V.text(204, 172, size >= 3 and L('Создаётся дольше обычного', 'Takes longer to create') or L('Создаётся быстро', 'Quick to create'), 264, 17)
+
+  local function row(y, name, value) V.text(14, y, name, 150, 19); V.bold(168, y - 1, value, 200, 20) end
+  row(206, L('Год начала', 'First year'), tostring(V.start))
+  V.scale(92, 236, 296, V.start - lo + 1, hi - lo + 1, lo, hi, function(k) V.start = lo + k - 1 end, 20)
+  V.btn(8, 226, 60, 50, '-1', function() V.start = max(lo, V.start - 1) end)
+  V.btn(412, 226, 60, 50, '+1', function() V.start = min(hi, V.start + 1) end)
+  row(300, L('Размер карты', 'Map size'), ({L('малая','small'), L('средняя','medium'), L('большая','large'), L('огромная','huge')})[size])
+  V.scale(26, 330, 428, size, 4, L('малая, 30 × 20', 'small, 30 × 20'), L('огромная, 60 × 50', 'huge, 60 × 50'), function(k) V.pending = k end)
+  row(390, L('Стран', 'Countries'), tostring(nations))
+  V.scale(26, 420, 182, nations, 6, '1', '6', function(k) V.nn = k end)
+  local di = 3; for k, v in ipairs(TOWNS) do if v == density then di = k end end
+  V.text(258, 390, L('Городов', 'Towns'), 84, 19); V.bold(346, 389, ({L('мало','few'), L('немного','some'), L('обычно','normal'), L('много','many'), L('тесно','crowded')})[di], 124, 20)
+  V.scale(272, 420, 182, di, 5, L('мало','few'), L('тесно','crowded'), function(k) V.nd = TOWNS[k] end)
+  V.text(14, 482, L('Климат', 'Climate'), 150, 19)
+  for k, m in ipairs({ 2, 3, 4, 1 }) do -- from cold to hot, the mixed one apart
+    local x = 8 + (k - 1) * 117
+    V.card(x, 508, 113, 90, function() V.mode = m end)
+    if m == 2 then V.pic('pine', x + 56, 538) elseif m == 3 then V.pic('hut', x + 56, 538) elseif m == 4 then sunPic(x + 56, 538) else V.pic('peak', x + 56, 538) end
+    V.text(x + 4, 570, W.profiles()[m], 105, 17, true)
+    if V.mode == m then V.box(x + 3, 511, 107, 84); V.box(x + 4, 512, 105, 82) end
   end
-  V.bold(180, 110, tostring(V.start), 120, 27, true)
-  local dims = ({{30,20},{40,30},{50,40},{60,50}})[V.pending or 1]
-  V.btn(8, 166, 464, 56, L('Карта: ','Map: ') .. ({L('малая','small'), L('средняя','medium'), L('большая','large'), L('огромная','huge')})[V.pending or 1] .. ' (' .. dims[1] .. ' × ' .. dims[2] .. ')', function()
-    V.pending = (V.pending or 1) % 4 + 1
-  end)
-  V.btn(8, 228, 464, 56, L('Климат: ','Climate: ') .. W.profiles()[V.mode], function() V.mode = V.mode % 4 + 1 end)
-  V.btn(8, 290, 228, 56, L('Стран: ','Countries: ') .. (V.nn or 2), function() V.nn = (V.nn or 2) % 6 + 1 end)
-  V.btn(244, 290, 228, 56, L('Городов: ','Towns: ') .. ({[2]=L('мало','few'),[3]=L('немного','some'),[5]=L('обычно','normal'),[7]=L('много','many'),[9]=L('тесно','dense')})[V.nd or 5], function() local n = V.nd or 5; V.nd = n == 2 and 3 or n == 9 and 2 or n + 2 end)
-  V.text(16, 362, L('Код мира: ', 'World code: ') .. (V.draft == '' and L('случайный', 'random') or V.draft), 300, 20)
-  V.btn(326, 352, 146, 44, L('Стереть','Clear'), function() V.draft = '' end)
-  for k = 1, 10 do
-    local v = k % 10
-    V.btn(8 + (k - 1) % 5 * 93, 402 + fl((k - 1) / 5) * 58, 92, 56, v, function()
-      if #V.draft < 7 then V.draft = V.draft .. v end
-    end)
-  end
-  V.wrap(L('Один и тот же код всегда даёт один и тот же мир. Можно не трогать.', 'The same code always gives the same world. You may leave it.'), 528, 444, 24)
+  V.card(8, 612, 464, 62, V.go('code'))
+  V.text(22, 621, L('Код мира', 'World code'), 130, 19); V.bold(168, 620, V.draft == '' and L('случайный', 'random') or V.draft, 270, 20)
+  V.text(22, 646, L('один код всегда даёт один и тот же мир', 'the same code always gives the same world'), 420, 16)
+  V.bold(448, 628, '›', 20, 26)
   V.btn(8, 722, 148, 66, L('Назад','Back'), V.go('pick'))
   V.btn(164, 722, 308, 66, V.Story and L('Дальше: судьба','Next: fate') or L('Начать жизнь','Start Life'), function()
     if not V.candidate then Hero.reroll() end
     if V.Story then V.originPick = V.originPick or 1; V.screen = 'origin' else UI.startLife() end
   end)
+end
+
+local function drawCode()
+  V.header(L('Код мира', 'World code'))
+  V.wrap(L('Код можно записать и дать другу: при тех же шкалах у него будет такая же карта. Пустая строка значит случайный мир.', 'Write the code down or give it to a friend: with the same scales the map will be the same. An empty line means a random world.'), 78, 444, 26)
+  V.card(8, 190, 464, 78)
+  V.bold(18, 212, V.draft == '' and L('случайный', 'random') or V.draft .. (#V.draft < 7 and '_' or ''), 444, 30, true)
+  for k = 1, 12 do
+    local s = ({ [10] = L('Стереть', 'Clear'), [11] = '0', [12] = '‹' })[k] or tostring(k)
+    V.btn(8 + (k - 1) % 3 * 157, 292 + fl((k - 1) / 3) * 88, 150, 80, s, function()
+      if k == 10 then V.draft = '' elseif k == 12 then V.draft = V.draft:sub(1, -2) elseif #V.draft < 7 then V.draft = V.draft .. s end
+    end)
+  end
+  V.btn(8, 722, 464, 66, L('Готово', 'Done'), V.go('new'))
 end
 
 local function drawCreator()
@@ -295,19 +374,21 @@ local function drawCreator()
   V.btn(394, 186, 78, 48, L('+1 г','+1 y'), function() p.age = clamp(p.age + 1, 18, 65) end)
   local snames = Hero.statNames()
   local what = V.ru and {'сколько можно унести','бодрость в пути и на смене','ремесло и вождение','учёба и конторы','люди, торговля, выборы','поиск и удача'}
-    or {'how much you can carry','energy on the road and at work','crafts and driving','study and offices','people, trade, elections','searching and luck'}
+    or {'how much you can carry','energy on the road, at work','crafts and driving','study and offices','people, trade, elections','searching and luck'}
   for i = 1, 6 do
     local y = 246 + (i - 1) * 66
-    V.bold(14, y + 6, snames[i], 220, 20)
-    V.text(14, y + 32, what[i], 222, 16)
-    V.btn(240, y, 64, 56, '-', function() p.stats[i] = max(1, p.stats[i] - 1) end)
-    V.bold(306, y + 15, tostring(p.stats[i]), 94, 24, true)
-    V.btn(404, y, 66, 56, '+', function()
+    V.bold(14, y + 6, snames[i], 172, 20)
+    V.bold(186, y + 5, tostring(p.stats[i]), 34, 22)
+    V.text(14, y + 32, what[i], 208, 16)
+    V.btn(224, y, 60, 56, '-', function() p.stats[i] = max(1, p.stats[i] - 1) end)
+    for k = 1, 9 do local x = 278 + k * 13; if k <= p.stats[i] then V.ink(x, y + 18, 9, 20) else V.box(x, y + 18, 9, 20) end end
+    V.btn(410, y, 60, 56, '+', function()
       if left <= 0 then V.err = L('Свободных очков нет: убавьте что-нибудь.','No free points: lower something first.')
       elseif p.stats[i] < 9 then p.stats[i] = p.stats[i] + 1 end
     end)
   end
-  V.bold(12, 656, L('Свободных очков: ','Free points: ') .. left, 456, 21, true)
+  V.bold(12, 650, L('Свободных очков: ','Free points: ') .. left, 456, 21, true)
+  V.text(12, 680, L('от 1 до 9, всего 33 очка на шесть свойств', 'from 1 to 9, 33 points for six abilities'), 456, 16, true)
   V.btn(8, 722, 148, 66, L('Назад','Back'), function() V.candidate = nil; V.screen = 'pick' end)
   V.btn(164, 722, 308, 66, L('Сохранить героя','Keep the hero'), function()
     if left > 0 and not p.warned then p.warned = true; V.err = L('Остались свободные очки. Нажмите ещё раз, если так и надо.', 'Free points are left. Press again if you mean it.'); return end
@@ -1113,7 +1194,7 @@ App.reg('ui_shell', {
   createLife = UI.createLife,
   screens = {
     start = drawStart, import11 = drawImport11, slots = drawSlots, roster = drawRoster, bio = drawBio,
-    new = drawNewWorld, creator = drawCreator, letter = drawKeyboard,
+    new = drawNewWorld, code = drawCode, creator = drawCreator, letter = drawKeyboard,
     map = drawMapScreen, world = drawMapScreen, place = drawPlaceScreen, go_walk = drawWalkMenuScreen, city_item = drawCityItem,
     hero = drawHeroScreen, deals = drawDealsScreen, journal = drawJournalScreen,
     trip = drawTrip, inspect = drawInspect, layers = drawLayers, season = drawSeason,

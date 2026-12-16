@@ -1,5 +1,5 @@
 {
-  "version": "3.1.2",
+  "version": "3.1.3",
   "modules": {
     "core": true,
     "storage": true,
@@ -51,6 +51,7 @@
     "block": true,
     "stock": true,
     "owner": true,
+    "ward": true,
     "face": true,
     "guide": true,
     "ui_shell": true

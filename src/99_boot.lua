@@ -93,6 +93,7 @@ function V.run(fn, loading)
     V.repaint(from ~= V.screen)
     return r
   end
+  V.quiet = nil
   V.task = { from = V.screen, paint = V.now(), co = coroutine.create(fn), phase = 1, loading = loading, auto = 0, taps = 0, slow = 0 }
   return V.step()
 end
@@ -143,13 +144,13 @@ function V.home()
 end
 
 -- Screens that own the whole display; everything else in a running life gets the common frame
-local OWN = { start = 1, import11 = 1, new = 1, creator = 1, pick = 1, letter = 1, origin = 1, bio_end = 1, heir = 1,
+local OWN = { start = 1, import11 = 1, new = 1, code = 1, creator = 1, pick = 1, letter = 1, origin = 1, bio_end = 1, heir = 1,
   map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1 }
 -- Must be answered with their own buttons: Back does nothing, the dock is hidden
 local MODAL = { shift_event = 1, week_report = 1, friend_req = 1, job_leave = 1, biz_event = 1,
   confirm = 1, bio_end = 1, prison = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
 local ROOT = { map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1, start = 1 }
-local TABBED = { press = 1, jobs = 1, transit = 1, edu_law = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, housing = 1, life = 1, mayor_office = 1 }
+local TABBED = { press = 1, jobs = 1, transit = 1, edu_law = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, wards = 1, housing = 1, life = 1, mayor_office = 1 }
 
 function V.playing()
   if V.inGame == nil then return V.person ~= nil and V.World ~= nil and #(V.World.Cities() or {}) > 0 end
@@ -168,7 +169,7 @@ App.screens.confirm = function()
 end
 
 -- Places a prisoner or a finished life may still open
-local FREE = { prison = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
+local FREE = { prison = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
   diagnostics = 1, confirm = 1, week_report = 1, friend_req = 1, biz_event = 1, story = 1, world_event = 1, scene = 1, heir = 1, help = 1 }
 local function forcedScreen(s)
   if FREE[s] or not V.inGame or not V.person then return nil end

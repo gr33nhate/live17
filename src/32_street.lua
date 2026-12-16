@@ -316,12 +316,7 @@ function M.fight(way) -- 1 push his people out, 2 talk, 3 kill the boss
     return true
   end)
 end
-function M.bribe()
-  local cid, p = W.S(V.hero), V.person; local c = 30 + W.Cities()[cid].class * 25
-  if S.cop[cid] then App.tx(function() S.cop[cid] = nil end); return true end
-  if p.cash < c then V.err = L('Начальник участка ценит себя в ', 'The police chief values himself at ') .. V.dollars(c) .. '.'; return false end
-  return App.tx(function() p.cash = p.cash - c; S.cop[cid] = true; warm(cid, -20); V.err = L('Конверт исчез в столе. Участок теперь плохо видит.', 'The envelope vanished in the desk. The station now sees poorly.'); return true end)
-end
+function M.bribe() V.Power.go({ k = 'chief', back = 'street' }) end
 function M.income(cid) local t = W.Cities()[cid]; local v = S.turf[cid] or 0; return round(v / 100 * (6 + t.class * 11) * (v >= 100 and 1.4 or 1)) end
 
 -- ---------------------------------------------------------------- what the street does to people
@@ -379,7 +374,7 @@ local function week(p, led)
     if jail or #S.gang == 0 or W.S(V.hero) ~= cid then v = v - (#S.gang > 0 and now() % 14 < 7 and 0 or 1) elseif v >= 100 then v = 101 end
     S.turf[cid] = v > 0 and min(100, v) or nil
   end
-  for cid in pairs(S.cop) do local c = 4 + W.Cities()[cid].class * 4; if p.cash >= c then p.cash = p.cash - c else S.cop[cid] = nil end end
+  for cid in pairs(S.cop) do local c = V.Power.chiefFee(cid); if p.cash >= c then p.cash = p.cash - c else S.cop[cid] = nil end end
   local pay = 0; for _, m in ipairs(S.gang) do pay = pay + 3 + fl(m.s / 8) end
   -- while the boss is inside, the people live by their own trade and only slowly lose heart
   if jail then pay = 0; for _, m in ipairs(S.gang) do m.l = m.l - 1 end end
@@ -444,7 +439,7 @@ local function draw()
       V.btn(8, y + 124, 464, 56, L('Убрать хозяина...', 'Remove the boss...'), function() V.confirm(L('Пойти на убийство?', 'Go for a killing?'), L('Можно погибнуть самому. Полиция будет искать, а ночью придут сны.', 'You may die yourself. The police will search, and at night there will be dreams.'), function() M.fight(3) end, L('Идти', 'Go')) end)
     end
     y = y + (v < 100 and 190 or 6)
-    V.btn(8, y, 464, 56, S.cop[cid] and L('Перестать платить участку', 'Stop paying the station') or L('Купить начальника участка · ', 'Buy the police chief · ') .. V.dollars(30 + t.class * 25), M.bribe)
+    V.btn(8, y, 464, 56, L('Начальник полиции: ', 'Police chief: ') .. (S.cop[cid] and L('на вашей стороне', 'on your side') or V.Power.knownChief(cid) == false and L('честный', 'honest') or L('поговорить', 'have a talk')), M.bribe)
     y = y + 70
     for c, q in pairs(S.turf) do if y < 650 then V.text(16, y, W.title(W.Cities()[c]) .. ': ' .. q .. L(' из 100 · сбор ', ' of 100 · income ') .. V.dollars(M.income(c)), 448, 18); y = y + 25 end end
     if y < 640 then V.wrap(L('Три города под вами, и вас назовут королём улиц.', 'Three towns, and they will call you king of the streets.'), y + 4, 444, 22) end

@@ -559,7 +559,7 @@ function Fam.begin(p)
   local age = Hero.age(p)
   for i, f in ipairs({ true, false }) do
     local a = age + 19 + dice(14)
-    if a < 78 then Fam.kin[#Fam.kin + 1] = { n = f and L('Мама','Mother') or L('Отец','Father'), f = f, by = V.year - a } end
+    if a < 78 and not (p.noDad and not f) then Fam.kin[#Fam.kin + 1] = { n = f and L('Мама','Mother') or L('Отец','Father'), f = f, by = V.year - a } end
   end
 end
 

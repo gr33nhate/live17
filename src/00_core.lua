@@ -525,6 +525,24 @@ function V.text(x, y, s, w, sz, mid)
   put(round(x), round(y + V.oy), s, fc.opt, fc.f, sz)
 end
 
+-- Text that ends at x
+function V.right(x, y, s, sz)
+  local fc = getFontEntry(sz)
+  local w = fc and widthOf(fc.f, plain(tostring(s)), sz) or 8 * #s
+  V.text(x - w, y, s, w + 4, sz)
+end
+-- A scale with named ends: tap or drag anywhere on it. i of n is the chosen place, n - 1 gaps; marks = how many strokes to draw
+function V.scale(x, y, w, i, n, lo, hi, set, marks)
+  local at = round(x + (w - 1) * (i - 1) / (n - 1))
+  V.ink(x, y + 12, at - x, 5); V.box(x, y + 12, w, 5)
+  marks = marks or n
+  for k = 1, marks do local t = round(x + (w - 1) * (k - 1) / (marks - 1)); V.line(t, y + 19, t, y + 24) end
+  V.ink(at - 9, y, 19, 29); V.cut(at - 7, y + 2, 15, 25)
+  for k = -3, 3, 3 do V.line(at + k, y + 7, at + k, y + 21) end
+  V.text(x - 4, y + 30, lo, w / 2, 16); V.right(x + w + 4, y + 30, hi, 16)
+  V.hit(max(0, x - 14), y - 8, min(479, x + w + 14) - max(0, x - 14), 52, function(px) set(clamp(round((px - x) * (n - 1) / (w - 1)) + 1, 1, n)) end, lo .. ' - ' .. hi)
+end
+
 function V.bold(x, y, s, w, n, mid)
   V.text(x, y, s, w, n, mid)
   V.text(x + 1, y, s, w, n, mid)

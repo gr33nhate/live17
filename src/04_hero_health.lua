@@ -305,6 +305,7 @@ function Hero.bioLines(p)
   })[p.familyTier or 2]
   local moveTxt = p.startCid ~= p.home
     and L('Переезд перед началом пути в г. ', 'Moved before starting out to ') .. W.title(st) .. '.'
+    or p.outcast and L('Семья живёт здесь же, но дверь закрыта.', 'The family lives here too, but the door is shut.')
     or p.noKin and L('Родных рядом не осталось.', 'No family is left here.')
     or L('Родные живут здесь же.', 'The family lives here too.')
   local chrTxt = (p.chronic or 0) > 0

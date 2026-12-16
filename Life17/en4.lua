@@ -851,7 +851,7 @@ function i.begin(b,h,el)if a.noJob or i.current or a.rollHero(100)>el then retur
 local A,ch
 for J,t in ipairs(i.listVacancies(h,nil,true))do
 if t.tier<=3 and i.evaluate(b,t)then
-local S=u.craftLevel(b,t.craftId or 3)*2+(b.lastCraft==t.craftId and 30 or 0)+t.tier*4+a.rollHero(22)
+local S=u.craftLevel(b,t.craftId or 3)*2+(b.lastCraft==t.craftId and 30 or 0)+t.tier*4+a.rollHero(22)-(b.familyTier==3 and(b.edu or 1)>=2 and(t.load or 1)>=2 and 45 or 0)
 if not ch or S>ch then A,ch=t,S end
 end
 end

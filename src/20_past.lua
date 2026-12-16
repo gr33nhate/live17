@@ -74,7 +74,8 @@ function Past.makeRuin(cid)
   local k = war and 'war' or ({ 'quake', 'fire', 'flood' })[roll(cid, 931, 3)]
   -- the hero lived through it: the reason stands in the biography
   Past.ruin = { cid = cid, k = k, y = war and war.e or V.base - 1, n = t.pop }
-  Past.before[#Past.before + 1] = { Past.ruin.y, W.title(t) .. ': ' .. T(CAUSE[k]) }
+  local at = #Past.before + 1; while at > 1 and Past.before[at - 1][1] > Past.ruin.y do at = at - 1 end
+  table.insert(Past.before, at, { Past.ruin.y, W.title(t) .. ': ' .. T(CAUSE[k]) })
   t.basePop = t.basePop or t.pop
   t.live = max(60, fl(t.pop * 0.42)); t.children, t.seniors = nil, nil
 end
@@ -109,8 +110,35 @@ local TRADE = {
   { 19, {'шофёром','as a driver'}, 1, 1925, 1 }, { 20, {'на кухне столовой','in a canteen kitchen'}, 1 }, { 20, {'в пекарне, смена с трёх ночи','in a bakery, from three in the morning'}, 1 }, { 21, {'на стройке','on a building site'}, 1 }, { 23, {'у фотографа','at a photographer\'s'}, 1, 1895 },
   { 25, {'тапёром и на свадьбах','as a pianist at weddings'}, 1 }, { 26, {'на рыбацкой лодке','on a fishing boat'}, 1, 1800, 1 }, { 22, {'на вычислительном центре','at a computing centre'}, 3, 1965 },
 }
-function Past.compose(p, cid, full, soldier)
-  Past.before, p.vet = {}, nil
+-- What each beginning fixes before the past is told: fam = 1 poor .. 3 rich, edu = least schooling, who = parents,
+-- jobs = the only trades of that life, stop = years without work before the game, unfit = not taken by the army,
+-- noDad = the father is dead, orphan = an orphanage from the age of seven, last = { years ago, text }; {a} = the female ending
+local BACK = {
+  village = { fam = 1, only = 1, who = {'крестьян','farmers'}, jobs = { { 8, {'в поле и на скотном дворе','in the fields and the cattle yard'} }, { 4, {'плотником по соседям','as a carpenter for the neighbours'} } } },
+  lame = { fam = 3, unfit = 1, child = { 9, {'Упал{a} с лошади. Нога срослась, но по-своему.','Fell off a horse. The leg healed in its own way.'} } },
+  face = { fam = 3, last = { 2, {'Пожар в доме. Вынесли последн{им}, лицо спасти не успели.','A fire in the house. Carried out last, too late for the face.'} } },
+  lungs = { fam = 2, unfit = 1, jobs = { { 3, {'на заводе, у печей','at the mill, by the furnaces'} }, { 6, {'при машинах в цеху','with the machines in the workshop'} } }, last = { 1, {'Кашель от заводского дыма. Врач написал «сменить воздух» и подчеркнул дважды.','A cough from the mill smoke. The doctor wrote "change of air" and underlined it twice.'} } },
+  deaf = { unfit = 1, jobs = { { 7, {'у часовщика','at a watchmaker\'s'} } }, child = { 6, {'После горячки пропал слух. Мир стал тише, пальцы стали умнее.','A fever took the hearing. The world grew quiet and the fingers grew clever.'} } },
+  debt = { fam = 1, noDad = 1, last = { 0, {'Умер отец. Остались фамилия, дырявая шляпа и $180 долга.','Father died. He left a name, a hat with a hole and a $180 debt.'} } },
+  prison = { stop = 3, last = { 2, {'Суд. Два года за решёткой, считал{a} кирпичи: их там 4112.','The trial. Two years behind bars counting bricks: there are 4112.'} } },
+  heir = { last = { 0, {'Письмо от нотариуса: двоюродная тётка оставила дом. О тётке раньше не слышал{a}.','A letter from a notary: a distant aunt has left a house. Never heard of the aunt before.'} } },
+  refugee = { last = { 0, {'Граница ночью, один узел на двоих с соседом. Сосед повернул назад.','The border at night, one bundle shared with a neighbour. The neighbour turned back.'} } },
+  orphan = { fam = 1, orphan = 1 },
+  soldier = { stop = 3, last = { 0, {'Списали из части. Шинель оставили, сапоги забрали.','Discharged. They let you keep the coat and took the boots.'} } },
+  sailor = { fam = 2, jobs = { { 26, {'матросом на «Чайке»','as a deckhand on the Seagull'} }, { 6, {'в машинном отделении «Чайки»','in the engine room of the Seagull'} } }, last = { 0, {'«Чайку» списали на берег. Вместе с командой.','The Seagull was laid up. So was the crew.'} } },
+  outcast = { fam = 3, edu = 3, who = {'фабриканта','a factory owner'}, jobs = { { 16, {'почётным секретарём благотворительного общества','as honorary secretary of a charity'} }, { 11, {'в конторе отца: подписи, визиты, обеды','in father\'s office: signatures, visits, dinners'} } }, last = { 0, {'Ссора с отцом при гостях. Завещание переписали до десерта.','A quarrel with father before guests. The will was changed by dessert.'} } },
+  artist = { fam = 1, jobs = { { 5, {'Писал{a} вывески и декорации','Painted signs and stage sets'}, 0, 1 }, { 5, {'Расписывал{a} чашки по две копейки','Painted cups at a penny a piece'}, 0, 1 } }, last = { 1, {'Кредитор забрал лучшую картину за долг в $12.','A creditor took the best picture for a $12 debt.'} } },
+  exile = { fam = 2, edu = 3, jobs = { { 13, {'учителем словесности','as a teacher of literature'} }, { 15, {'в газете, колонка о нравах','at a newspaper, a column on manners'} } }, last = { 0, {'Одна статья, один суд, один чемодан. Выслали за границу.','One article, one hearing, one suitcase. Deported.'} } },
+  farmer = { fam = 1, who = {'крестьян','farmers'}, jobs = { { 8, {'на своей земле вместе с дедом','on the family land with grandfather'} } }, last = { 1, {'Умер дед. Остались поле, корова и закладная в банке.','Grandfather died. He left a field, a cow and a mortgage.'} } },
+}
+-- Trades of people who need the money: the children of the rich do not go through them
+local HARD = { [1] = 1, [2] = 1, [3] = 1, [4] = 1, [5] = 1, [6] = 1, [8] = 1, [10] = 1, [17] = 1, [18] = 1, [19] = 1, [20] = 1, [21] = 1, [26] = 1 }
+function Past.noDad(id) return BACK[id] and BACK[id].noDad ~= nil end
+function Past.compose(p, cid, id)
+  local full, soldier, B = id == 'plain', id == 'soldier', BACK[id] or {}
+  if B.fam then p.familyTier = B.fam end
+  if B.only then p.edu = B.only elseif B.edu or p.familyTier == 3 then p.edu = max(B.edu or 2, p.edu or 1) end
+  Past.before, p.vet, p.noDad = {}, nil, nil
   local out = Past.before
   local home = W.Cities()[p.home]
   local C = home.country
@@ -123,9 +151,13 @@ function Past.compose(p, cid, full, soldier)
   local function g(m, f) return he(p, m, f) end
   local fam = p.familyTier or 2
   local who = fam == 1 and ({ {'батрака','a farm hand'}, {'грузчика и прачки','a docker and a laundress'}, {'шахтёра','a miner'} })[r(3)] or fam == 2 and ({ {'слесаря','a fitter'}, {'учительницы','a schoolteacher'}, {'почтальона','a postman'}, {'машиниста','an engine driver'} })[r(4)] or ({ {'врача','a doctor'}, {'владельца магазина','a shop owner'}, {'инженера','an engineer'} })[r(3)]
+  who = B.who or who
   say(by, 'Родил' .. g('ся', 'ась') .. ' в г. ' .. W.title(home) .. ', в семье ' .. T(who) .. '.', 'Born in ' .. W.title(home) .. ', the child of ' .. tostring(who[2]) .. '.')
-  local orphan, service, front = false, nil, false
+  local orphan, front, f0, f1 = B.orphan ~= nil, false, nil, nil -- f0..f1 = the years at the front
   local slumps = 0
+  local function own(v) local s = T(v); if V.ru then s = s:gsub('{a}', w):gsub('{им}', g('им', 'ей')) end; return s end
+  if B.child then out[#out + 1] = { by + B.child[1], own(B.child[2]) } end
+  if orphan then say(by + 7, 'Родителей не стало. С сестрой развели по разным приютам.', 'The parents were gone. The sister was sent to another orphanage.') end
   local list = {}
   for _, e in ipairs(Past.world()) do if at(e, C) and e.e >= by and e.y < V.year then list[#list + 1] = e end end
   local function lost(e) return e.k == 'war' and e.b ~= nil and e.w ~= C end
@@ -138,11 +170,12 @@ function Past.compose(p, cid, full, soldier)
   local function toFront(e, age)
     front = true
     local s, f = max(e.y, by + 18), e.e
+    f0, f1 = s, f
     local branch = r(5)
     if p.sex == 2 and branch <= 2 then branch = 3 end
     local job = ({ {'в пехоте','in the infantry'}, {'разведчиком','as a scout'}, {'санитаром','as a medic'}, {'при машинах и моторах','with lorries and engines'}, {'связистом','in the signals'} })[branch]
     if p.sex == 2 and branch == 3 then job = {'медсестрой','as a nurse'} end
-    if (p.edu or 1) >= 3 and s <= by + 22 and r(100) <= 70 then
+    if (p.edu or 1) >= 3 and not B.edu and s <= by + 22 and r(100) <= 70 then
       p.edu = 2
       say(s, 'Учил' .. g('ся', 'ась') .. ' в колледже, но война не дала закончить: фронт, ' .. T(job) .. '.', 'Was at college, but the war cut it short: the front, ' .. tostring(job[2]) .. '.')
     else say(s, 'Война: ' .. land(e.a) .. (e.b and ' и ' .. land(e.b) or '') .. '. Уш' .. g('ёл', 'ла') .. ' на фронт, ' .. T(job) .. '.', 'War: ' .. land(e.a) .. (e.b and ' and ' .. land(e.b) or '') .. '. Went to the front, ' .. tostring(job[2]) .. '.') end
@@ -168,20 +201,27 @@ function Past.compose(p, cid, full, soldier)
     local age = e.y - by
     local ageE = e.e - by
     if e.k == 'war' then
+      local rich = p.familyTier == 3
       if ageE < 16 then
         local q = r(100)
-        if full and q <= 12 and not orphan then
+        if rich and (q > 40 or not full) then say(max(by + 1, e.y), 'Война. Рояль заколотили досками и год жили на даче.', 'War. The piano was boarded up and the family spent a year in the country.')
+        elseif full and q <= 12 and not orphan then
           orphan = true; say(max(by, e.y), 'В войну погибли родители. Дальше детский дом.', 'Both parents were killed in the war. Then came the orphanage.')
-        elseif full and q <= 40 then say(max(by, e.y), 'Отец ушёл на войну и не вернулся. Мать работала в две смены.', 'Father went to war and never returned. Mother worked two shifts.'); p.familyTier = max(1, p.familyTier - 1)
+        elseif full and q <= 40 then say(max(by, e.y), 'Отец ушёл на войну и не вернулся. Мать работала в две смены.', 'Father went to war and never returned. Mother worked two shifts.'); p.noDad = true; p.familyTier = max(1, p.familyTier - 1)
         elseif q <= 70 then say(max(by + 1, e.y), 'Война. Эвакуация, чужой двор, хлеб по карточкам.', 'War. Evacuation, a strange yard, bread on coupons.'); p.stats[2] = min(10, p.stats[2] + 1)
         else say(max(by + 1, e.y), 'Война прошла стороной, но игрушки были из гильз.', 'The war passed at a distance, but the toys were shell cases.') end
       elseif not front and ageE >= 18 and age <= 42 and p.age > e.e - by - 1 then
         school(e.y)
-        local q = soldier and 1 or r(100)
-        if q <= (p.sex == 2 and 38 or 62) then toFront(e, age)
+        local q = soldier and (e.e >= V.year - 3 and 1 or 75) or r(100) -- a soldier's war is a recent one
+        if B.unfit then say(max(e.y, by + 18), 'Война. Комиссия посмотрела, вздохнула и на фронт не взяла.', 'War. The medical board looked, sighed and did not send you to the front.')
+        elseif q <= (p.sex == 2 and 38 or 62) then toFront(e, age)
+        elseif rich and q <= 88 then say(max(e.y, by + 16), 'Войну прове' .. g('л', 'ла') .. ' в отделе снабжения: бумаги, печати и чужие сапоги.', 'Spent the war in the supply office: papers, stamps and other people\'s boots.'); Hero.gainCraft(p, 11, 14)
+        elseif rich then say(max(e.y, by + 18), 'На фронт не попал' .. w .. ': семейный врач нашёл плоскостопие сразу трёх степеней.', 'Was spared the front: the family doctor found flat feet of three degrees at once.')
+        elseif q <= 88 and B.jobs then say(max(e.y, by + 16), 'Война. Работы прибавилось, людей убавилось.', 'War. More work and fewer people to do it.')
         elseif q <= 88 then say(max(e.y, by + 16), 'Войну проработал' .. w .. ' на заводе: двенадцать часов у станка.', 'Spent the war in a factory: twelve hours a day at the machine.'); Hero.gainCraft(p, 3, 16); p.stress = 18
         else say(max(e.y, by + 18), 'От призыва скрыл' .. g('ся', 'ась') .. ' у лесорубов. Об этом не рассказывает.', 'Hid from the draft with lumberjacks. Does not talk about it.'); Hero.gainCraft(p, 4, 14) end
       elseif not front and age > 17 then say(e.y, 'Война. Дежурства на крышах, письма и очереди.', 'War. Night watches on the roofs, letters and queues.')
+      elseif not front and rich then say(max(e.y, by + 14), 'Война. Уроки перенесли в подвал, диктанты писали под сирену.', 'War. Lessons moved to the cellar, dictation went on under the siren.')
       elseif not front then say(max(e.y, by + 14), 'Военный завод, норма взрослого и паёк подростка.', 'A war plant: an adult quota and a teenager\'s ration.'); Hero.gainCraft(p, 3, 8) end
     elseif e.k == 'flu' then
       local q = r(100)
@@ -193,15 +233,23 @@ function Past.compose(p, cid, full, soldier)
     elseif e.k == 'slump' then
       if age <= 16 and full and r(100) <= 55 then say(max(by + 1, e.y), 'Кризис: отец потерял место, мебель продали.', 'The crisis: father lost his job and the furniture was sold.'); p.familyTier = max(1, p.familyTier - 1)
       elseif age > 16 and slumps >= 1 then slumps = slumps + 1; if slumps == 2 then say(e.y, 'Опять кризис. Сбережения сгорели за месяц, руки остались.', 'Another crisis. The savings were gone in a month, the hands remained.') end
+      elseif age > 16 and p.familyTier == 3 then slumps = 1; say(e.y, 'Кризис. Отец продал ' .. (e.y < 1920 and 'второй экипаж' or 'вторую машину') .. ' и неделю ни с кем не разговаривал.', 'The crisis. Father sold the second ' .. (e.y < 1920 and 'carriage' or 'car') .. ' and spoke to nobody for a week.')
       elseif age > 16 then slumps = 1; say(e.y, 'Кризис. Брал' .. g('ся', 'ась') .. ' за любую работу: разгрузка, газеты, двор.', 'The crisis. Took any work: unloading, newspapers, yards.'); Hero.gainCraft(p, 10, 8) end
     elseif e.k == 'hunger' and r(100) <= 70 then
-      say(max(by + 1, e.y), 'Голодный год. Варили лебеду и берегли соль.', 'A hungry year. Goosefoot soup, and salt was precious.')
-      if age <= 14 then p.stats[1] = max(2, p.stats[1] - 1); p.stats[2] = min(10, p.stats[2] + 1) end
+      if p.familyTier == 3 then say(max(by + 1, e.y), 'Неурожай. К обеду подавали серый хлеб и делали вид, что так модно.', 'The crops failed. Grey bread was served at dinner, as if it were the fashion.')
+      elseif p.familyTier == 2 then say(max(by + 1, e.y), 'Голодный год. Хлеб резали ниткой, чтобы не было крошек.', 'A hungry year. Bread was cut with a thread to save the crumbs.')
+      else say(max(by + 1, e.y), 'Голодный год. Варили лебеду и берегли соль.', 'A hungry year. Goosefoot soup, and salt was precious.') end
+      if age <= 14 and p.familyTier < 3 then p.stats[1] = max(2, p.stats[1] - 1); p.stats[2] = min(10, p.stats[2] + 1) end
     end
   end
   if by + 16 < V.year then school(by + 16) end
-  if p.age >= 20 and not front and p.sex ~= 2 and r(100) <= 45 then say(by + 19, 'Отслужил срочную: караулы, картошка, стрельбы.', 'Served his term: guard duty, potatoes, target practice.'); Hero.gainCraft(p, 24, 10) end
-  if (p.edu or 1) >= 4 then say(by + 22, 'Диплом университета.', 'A university degree.') elseif p.edu == 3 then say(by + 19, 'Окончил' .. w .. ' колледж.', 'Finished college.') end
+  if soldier and not front then
+    f0, f1 = V.year - 2, V.year - 1
+    say(V.year - 2, 'Пограничная война. В газетах о ней три строки, вам хватило на всю жизнь.', 'A border war. Three lines in the papers, enough for a lifetime.'); Hero.gainCraft(p, 24, 24)
+  elseif p.age >= 20 and not front and not B.unfit and not orphan and p.sex ~= 2 and r(100) <= 45 then say(by + 19, 'Отслужил срочную: караулы, картошка, стрельбы.', 'Served his term: guard duty, potatoes, target practice.'); Hero.gainCraft(p, 24, 10) end
+  local learned = by + ((p.edu or 1) >= 4 and 22 or 19)
+  if f0 and f0 <= learned and f1 >= by + 17 then learned = min(V.year - 1, max(learned, f1 + 2)) end -- the war comes first, the diploma after it
+  if (p.edu or 1) >= 4 then say(learned, 'Диплом университета.', 'A university degree.') elseif p.edu == 3 then say(learned, 'Окончил' .. w .. ' колледж.', 'Finished college.') end
   if orphan then
     p.noKin, p.familyTier = true, 1
     p.edu = min(p.edu or 1, 2)
@@ -211,28 +259,35 @@ function Past.compose(p, cid, full, soldier)
     if p.housing == 'relatives' then p.housing, p.homeCid = 'none', 0 end
   elseif full and p.familyTier == 1 and p.cash > 24 then p.cash = 14 + r(10) end
   -- the trades of the years before: the older, the more of them. The workshop may be long gone, the hands remember
-  local y = by + (p.edu >= 4 and 23 or p.edu == 3 and 20 or 16)
-  if p.vet and p.vet.y >= y and p.vet.y - y < 8 then y = p.vet.y + 1 end
-  local shops = {}
-  for _, q in ipairs(TRADE) do if (p.edu or 1) >= q[3] and (q[4] or 0) <= V.year - 4 and not (q[5] == 1 and p.sex == 2 and by < 1935) then shops[#shops + 1] = q end end
-  if p.edu >= 3 then for k2 = #shops, 1, -1 do if shops[k2][3] < 2 and r(3) ~= 1 then table.remove(shops, k2) end end end
+  local y = p.edu >= 3 and learned + 1 or by + 16
+  local shops, last = {}, V.year - (B.stop or 0)
+  for _, q in ipairs(B.jobs or {}) do shops[#shops + 1] = q end
+  if not B.jobs then for _, q in ipairs(TRADE) do if not (p.familyTier == 3 and HARD[q[1]]) and (p.edu or 1) >= q[3] and (q[4] or 0) <= V.year - 4 and not (q[5] == 1 and p.sex == 2 and by < 1935) then shops[#shops + 1] = q end end end
+  if p.edu >= 3 and not B.jobs then for k2 = #shops, 1, -1 do if shops[k2][3] < 2 and r(3) ~= 1 then table.remove(shops, k2) end end end
   local from = y
-  while y < V.year - 1 and #shops > 0 and #out < 15 do
-    local pick = r(#shops); for _ = 1, 6 do if (shops[pick][4] or 0) > y then pick = pick % #shops + 1 end end
-    local q = table.remove(shops, pick); if (q[4] or 0) > y then break end
-    local n = min(V.year - y, (y == from and 1 or 2) + r(p.edu >= 3 and 11 or 8))
+  while y < last - 1 and #shops > 0 and #out < 15 do
+    if f0 and y >= f0 and y <= f1 then y = f1 + 1; if y >= last - 1 then break end end
+    local pick = B.jobs and 1 or r(#shops); for _ = 1, 6 do if not B.jobs and (shops[pick][4] or 0) > y then pick = pick % #shops + 1 end end
+    local q = table.remove(shops, pick); if not B.jobs and (q[4] or 0) > y then break end
+    local n = min(last - y, (y == from and 1 or 2) + r(p.edu >= 3 and 11 or 8))
+    if B.jobs and #shops == 0 then n = last - y end -- a life in one trade has no gaps
+    local called = f0 and y < f0 and y + n > f0
+    if called then n = f0 - y; if B.jobs and #shops == 0 then shops[1] = q end end
     local lvl = clamp(round(n * 4 + r(7) - max(0, V.year - y - n) * 0.5), 4, 62)
     Hero.gainCraft(p, q[1], lvl)
-    local left = y + n < V.year - 1
-    local why = left and ({ {'Мастерскую закрыли.','The place was closed.'}, {'Хозяин разорился.','The owner went bankrupt.'}, {'Надоело, уш' .. g('ёл', 'ла') .. '.','Grew tired of it and left.'}, {'Сократили.','Was laid off.'}, {'Инструмент храню до сих пор.','The tools are still kept at home.'} })[r(5)] or nil
+    local left = not B.jobs and not called and y + n < V.year - 1
+    local why = left and ({ {'Заведение закрыли.','The place was closed.'}, {'Хозяин разорился.','The owner went bankrupt.'}, {'Надоело, уш' .. g('ёл', 'ла') .. '.','Grew tired of it and left.'}, {'Сократили.','Was laid off.'}, HARD[q[1]] and {'Инструмент хранит до сих пор.','The tools are still kept at home.'} or {'Вспоминает редко и без обиды.','Remembers it seldom and without a grudge.'} })[r(5)] or nil
     local yrs = n == 1 and L('год', 'a year') or V.years(n)
-    say(y, 'Работал' .. w .. ' ' .. T(q[2]) .. ', ' .. yrs .. '.' .. (why and ' ' .. T(why) or ''), 'Worked ' .. tostring(q[2][2]) .. ', ' .. yrs .. '.' .. (why and ' ' .. tostring(why[2]) or ''))
+    if B.jobs and q[4] then out[#out + 1] = { y, own(q[2]) .. ', ' .. yrs .. '.' }
+    else say(y, 'Работал' .. w .. ' ' .. own(q[2]) .. ', ' .. yrs .. '.' .. (why and ' ' .. T(why) or ''), 'Worked ' .. tostring(q[2][2]) .. ', ' .. yrs .. '.' .. (why and ' ' .. tostring(why[2]) or '')) end
     p.lastCraft = not left and q[1] or p.lastCraft
     y = y + n + (r(3) == 1 and 1 or 0)
   end
   p.weeksExp = max(p.weeksExp or 0, min(10, max(0, p.age - 18)))
-  if p.startCid ~= p.home then say(V.year, 'Переезд в г. ' .. W.title(W.Cities()[cid]) .. '.', 'Moved to ' .. W.title(W.Cities()[cid]) .. '.') end
-  table.sort(out, function(a, b) if a[1] == b[1] then return a[2] < b[2] end; return a[1] < b[1] end)
+  if B.last then out[#out + 1] = { max(by + 17, V.year - B.last[1]), own(B.last[2]) } end
+  if p.startCid ~= p.home and id ~= 'refugee' and id ~= 'exile' then say(V.year, 'Переезд в г. ' .. W.title(W.Cities()[cid]) .. '.', 'Moved to ' .. W.title(W.Cities()[cid]) .. '.') end
+  local at0 = {}; for i, e in ipairs(out) do at0[e] = i end -- within a year things stand in the order they happened
+  table.sort(out, function(a, b) if a[1] == b[1] then return at0[a] < at0[b] end; return a[1] < b[1] end)
   for i = 2, #out do if out[i][1] == by and out[i][2]:find(L('Родил', 'Born'), 1, true) then table.insert(out, 1, table.remove(out, i)) end end
   Past.add(L('Начало самостоятельной жизни: ', 'Independent life begins: ') .. W.title(W.Cities()[cid]) .. '.', true)
 end

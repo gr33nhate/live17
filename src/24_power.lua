@@ -12,7 +12,7 @@ V.Power = P
 -- st: how the hero behaves in office; dirt: what may be found out about a clerk; honor: good service in a row
 -- know[town]: what is known of the mayor; fell[town]: mayors already dismissed; no[town]: day of the last refusal
 -- app: the paper being considered; perm/deny["town:format:branch"]; trail: bribes that may come to light
-local function reset() P.st, P.dirt, P.honor, P.next, P.know, P.fell, P.no, P.app, P.perm, P.deny, P.trail, P.deal, P.pick = 'mid', 0, 0, 20, {}, {}, {}, nil, {}, {}, {}, nil, nil end
+local function reset() P.st, P.dirt, P.honor, P.next, P.know, P.fell, P.no, P.app, P.perm, P.deny, P.trail, P.deal, P.pick, P.ch, P.sack, P.roof = 'mid', 0, 0, 20, {}, {}, {}, nil, {}, {}, {}, nil, nil, {}, {}, {} end
 reset()
 
 -- ---------------------------------------------------------------- how things are done here
@@ -37,7 +37,8 @@ local function plotCost(cid, i)
 end
 function P.price(cid, q)
   local t = W.Cities()[cid]
-  local n = q.k == 'plot' and plotCost(cid, q.i) or q.k == 'case' and round(V.EduLaw.legalCase.fine * 0.8 + V.EduLaw.legalCase.prisonDays * 6 + 40)
+  local c = t.class or 1
+  local n = q.k == 'chief' and 30 + c * 25 or q.k == 'roof' and 40 + c * 40 or q.k == 'plot' and plotCost(cid, q.i) or q.k == 'case' and round(V.EduLaw.legalCase.fine * 0.8 + V.EduLaw.legalCase.prisonDays * 6 + 40)
     or (30 + (t.class or 1) * 30) * (q.f == 4 and 2 or 1) + max(0, 60 - P.chance(cid, q.f, q.b, q.d)) * 2
   return max(20, round(n / 5) * 5)
 end
@@ -72,7 +73,7 @@ end
 function P.buyPrice(cid, i)
   local o = Town.plan(cid)[i]
   local t = W.Cities()[cid]
-  local land = (Items.homePrice(t) or 400) * 0.06 * (i <= 36 and 1.25 or 1)
+  local land = (Items.homePrice(t) or 400) * 0.06 * V.Ward.land(cid, i)
   local g, closed = Town.grade(cid, o.k, o.u)
   local biz = (o.k == 13 and 1500 or o.k == 21 and 4200 or 420) * (closed and 0.4 or 0.6 + g * 0.05)
   return round((land + biz) / 5) * 5
@@ -107,43 +108,95 @@ function P.shut(cid, i)
 end
 
 -- ---------------------------------------------------------------- bribes
-function P.offer(cid, q, big)
-  local p, n = V.person, P.price(cid, q) * (big and 2 or 1)
+-- The hero names the sum. Honest people refuse, some are content with the usual, some want a great deal
+local function greed(n) return n <= 50 and 1 or n <= 80 and 1.8 or 4 end
+-- the police chief: a new one every four years, after a new mayor or a scandal
+function P.chiefEra(cid) return fl((V.year + roll(cid, 975, 4)) / 4) * 100 + P.epoch(cid) * 10 + (P.sack[cid] or 0) % 10 end
+function P.chief(cid) return Civic.mayor({ originId = cid * 23 + P.chiefEra(cid) % 9973 }) end
+function P.chiefTakes(cid)
+  local t = W.Cities()[cid]
+  if not t or t.ghost then return false end
+  local law, safe = P.law(cid), t.d and t.d.safe or 5
+  if law >= 9 or safe >= 10 then return false end
+  return roll(cid * 67 + P.chiefEra(cid), 976, 60) + (8 - law) * 4 + (8 - safe) * 3 >= 36
+end
+function P.knownChief(cid) local c = P.ch[cid]; if c and c.e == P.chiefEra(cid) and c.k then return c.k == 1 end end
+function P.chiefFee(cid) return round((4 + (W.Cities()[cid].class or 1) * 4) * greed(roll(cid * 71 + P.chiefEra(cid), 977, 100))) end
+function P.paid(cid) return V.Street and V.Street.get().cop[cid] and true or false end
+-- days left while the mayor looks away from illegal business
+function P.roofed(cid) local r = P.roof[cid]; if r and r.e == P.epoch(cid) and r.t > now() then return r.t - now() end end
+local function isChief(q) return q.k == 'chief' end
+local function takes(cid, q) if isChief(q) then return P.chiefTakes(cid) end; return P.takes(cid) end
+local function known(cid, q) if isChief(q) then return P.knownChief(cid) end; return P.known(cid) end
+local function learn(cid, q, v)
+  if isChief(q) then P.ch[cid] = { e = P.chiefEra(cid), k = v, no = P.ch[cid] and P.ch[cid].no } else P.know[cid] = { P.epoch(cid), v } end
+end
+local function shown(cid, q) if isChief(q) then return P.chief(cid) end; return Civic.mayor(W.Cities()[cid]) end
+local function door(cid, q) if isChief(q) then local c = P.ch[cid]; return c and c.e == P.chiefEra(cid) and c.no or -999 end; return P.no[cid] or -999 end
+local function shutDoor(cid, q)
+  if isChief(q) then local c = P.ch[cid] or {}; P.ch[cid] = { e = P.chiefEra(cid), k = c.e == P.chiefEra(cid) and c.k or nil, no = now() } else P.no[cid] = now() end
+end
+-- how much this very person wants for it
+function P.need(cid, q)
+  local g = isChief(q) and greed(roll(cid * 71 + P.chiefEra(cid), 977, 100)) or greed(roll(cid * 59 + P.epoch(cid), 974, 100))
+  return max(20, round(P.price(cid, q) * g / 5) * 5)
+end
+local function found(cid, q, n) return clamp(round(risk(cid) * P.need(cid, q) / max(1, n)), 3, 45) end
+function P.offer(cid, q, n)
+  local p = V.person
   if p.cash < n then return false, L('Не хватает ', 'You are short of ') .. V.dollars(n - p.cash) .. '.' end
-  if now() - (P.no[cid] or -999) < 60 then return false, L('Вас уже выставили за дверь. Подождите пару месяцев.', 'You have been shown the door. Wait a couple of months.') end
-  if not V.Week.spend(60) then return false, V.err end
+  if now() - door(cid, q) < 60 then return false, L('Вас уже выставили за дверь. Подождите пару месяцев.', 'You have been shown the door. Wait a couple of months.') end
+  if (q.n or 0) == 0 and not V.Week.spend(60) then return false, V.err end
   return App.tx(function()
-    local name = Civic.mayor(W.Cities()[cid])
-    if not P.takes(cid) then
-      P.know[cid] = { P.epoch(cid), 0 }; P.no[cid] = now()
+    local name, need = shown(cid, q), P.need(cid, q)
+    q.n = (q.n or 0) + 1
+    if not takes(cid, q) then
+      learn(cid, q, 0); shutDoor(cid, q)
       Pol.addFame(cid, -5)
       if dice(100) <= 20 + P.law(cid) * 5 then
-        V.EduLaw.openCase(cid, L('Подкуп', 'Attempted bribery'), round(n / 2), 15, 7)
-        P.msg = name .. L(' нажимает кнопку под столом. Входит милиционер. Деньги остались у вас, но суд через неделю.', ' presses a button under the desk. A policeman walks in. You keep the money, but the trial is in a week.')
+        V.EduLaw.openCase(cid, L('Подкуп', 'Attempted bribery'), round(min(n, 400) / 2), 15, 7)
+        P.msg = isChief(q) and name .. L(' пересчитывает деньги вслух, при понятых. Понятые стояли за шкафом. Деньги вернули, суд через неделю.', ' counts the money aloud, before witnesses. The witnesses stood behind the wardrobe. You get the money back, the trial is in a week.')
+          or name .. L(' нажимает кнопку под столом. Входит милиционер. Деньги остались у вас, но суд через неделю.', ' presses a button under the desk. A policeman walks in. You keep the money, but the trial is in a week.')
       else P.msg = name .. L(' смотрит на конверт, потом на вас: «Заберите. И дверь закройте с той стороны».', ' looks at the envelope, then at you: "Take it. And close the door from the outside."') end
-      V.log(L('Мэрия','Town Hall'), L('Взятку не приняли.', 'The bribe was refused.'))
+      V.log(isChief(q) and L('Полиция','Police') or L('Мэрия','Town Hall'), L('Взятку не приняли.', 'The bribe was refused.'))
+      return true
+    end
+    if n < need then
+      learn(cid, q, 1)
+      if q.n >= 4 or n < need * 0.2 and q.n >= 2 then
+        shutDoor(cid, q)
+        P.msg = name .. L(' встаёт: «Мы с вами тратим казённое время». Пару месяцев сюда лучше не ходить.', ' stands up: "We are wasting public time." Better stay away for a couple of months.')
+      else
+        q.say = n < need * 0.35 and L('«Это на чай? Я не пью чай». Сумма его обидела.', '"Is this for tea? I do not drink tea." The sum offended him.')
+          or n < need * 0.7 and L('«Я плохо слышу. Говорите громче, намного громче».', '"I am hard of hearing. Speak louder, much louder."')
+          or L('«Почти расслышал. Ещё чуть-чуть громче».', '"I almost heard you. Just a little louder."')
+      end
       return true
     end
     p.cash = p.cash - n
-    P.know[cid] = { P.epoch(cid), 1 }
+    learn(cid, q, 1)
     if q.k == 'plot' then P.take(cid, q.i, n)
     elseif q.k == 'permit' then P.perm[P.key(cid, q.f, q.b)] = { t = now() + 180, d = q.d }; if P.app and P.app.c == cid then P.app = nil end
-    elseif q.k == 'case' then V.EduLaw.legalCase = nil end
-    P.trail[#P.trail + 1] = { c = cid, s = n, r = risk(cid, big), w = 12 }
+    elseif q.k == 'case' then V.EduLaw.legalCase = nil
+    elseif q.k == 'roof' then P.roof[cid] = { e = P.epoch(cid), t = now() + 180 }
+    elseif isChief(q) then local st = V.Street.get(); st.cop[cid] = P.chiefEra(cid); local l = W.Cities()[cid].country; st.heat[l] = max(0, (st.heat[l] or 0) - 20) end
+    P.trail[#P.trail + 1] = { c = cid, s = n, r = found(cid, q, n), w = 12, h = isChief(q) and 1 or nil }
     P.msg = name .. (q.k == 'plot' and L(' снимает трубку: «Здание признать аварийным. Да, сегодня». Участок ваш, дальше дело за подрядчиком.', ' picks up the phone: "Declare the building unsafe. Yes, today." The plot is yours, now call a contractor.')
       or q.k == 'permit' and L(' ставит печать не глядя: «Экология в надёжных руках». Разрешение действует полгода.', ' stamps it without looking: "The environment is in good hands." The permit is valid for half a year.')
+      or q.k == 'roof' and L(' рисует на карте города кружок и пишет в нём: «Здесь всё спокойно». Полгода так и будет.', ' draws a circle on the town map and writes in it: "All quiet here." For half a year it will be.')
+      or isChief(q) and L(' кладёт конверт в сейф, а очки в карман. Без очков он видит гораздо хуже. Теперь конверт нужен каждую неделю: ', ' puts the envelope in the safe and the glasses in a pocket. Without them he sees far worse. Now an envelope is due every week: ') .. V.dollars(P.chiefFee(cid)) .. '.'
       or L(' листает папку и роняет её в камин. «Какое дело? Не вижу никакого дела».', ' leafs through the file and drops it into the fireplace. "What case? I see no case."'))
-    V.log(L('Мэрия','Town Hall'), L('Вы договорились с мэром: ', 'You came to terms with the mayor: ') .. V.dollars(n) .. '.')
+    V.log(isChief(q) and L('Полиция','Police') or L('Мэрия','Town Hall'), (isChief(q) and L('Вы договорились с начальником полиции: ', 'You came to terms with the police chief: ') or L('Вы договорились с мэром: ', 'You came to terms with the mayor: ')) .. V.dollars(n) .. '.')
     return true
   end)
 end
-function P.ask(cid)
+function P.ask(cid, q)
   local p = V.person
   if p.cash < 5 then return false, L('Нужно $5 на угощение.', 'You need $5 for drinks.') end
   if not V.Week.spend(120) then return false, V.err end
   return App.tx(function()
     p.cash = p.cash - 5
-    P.know[cid] = { P.epoch(cid), P.takes(cid) and 1 or 0 }
+    learn(cid, q or {}, takes(cid, q or {}) and 1 or 0)
     return true
   end)
 end
@@ -151,36 +204,51 @@ function P.known(cid) local k = P.know[cid]; if k and k[1] == P.epoch(cid) then 
 function P.go(q) P.deal = q; P.msg = nil; V.screen = 'bribe' end
 
 local function drawBribe()
-  local cid, q = W.S(V.hero), P.deal
-  if not cid or not q or Pol.mayorCid == cid or q.k == 'case' and not V.EduLaw.legalCase and not P.msg then V.screen = cid and 'place' or 'map'; return end
+  local cid, q, p = W.S(V.hero), P.deal, V.person
+  if not cid or not q or Pol.mayorCid == cid and not isChief(q) or q.k == 'case' and not V.EduLaw.legalCase and not P.msg then V.screen = cid and 'place' or 'map'; return end
   local t = W.Cities()[cid]
+  local back = q.back or q.k == 'plot' and 'town' or q.k == 'permit' and 'permit' or 'place'
   V.header(L('Разговор без свидетелей', 'A talk without witnesses'), W.title(t))
+  local name, k = shown(cid, q), known(cid, q)
+  V.card(8, 72, 116, 124); V.Face.who(11, 75, 1.1, { name = name, cid = cid, craftId = isChief(q) and 24 or 16, slot = isChief(q) and 71 or 70 }, nil)
+  V.bold(136, 78, (isChief(q) and L('Начальник полиции ', 'Police chief ') or L('Мэр ', 'Mayor ')) .. name, 334, 20)
+  V.text(136, 108, k == nil and L('Берёт ли, вы не знаете', 'Takes money or not: unknown') or k and L('Говорят, берёт. И дачу строит', 'They say: takes. And is building a villa') or L('Говорят, честный. Даже обидно', 'They say: honest. A pity'), 334, 17)
+  V.text(136, 134, L('Порядок в стране: ', 'Order in the country: ') .. P.lawWord(cid), 334, 17)
+  V.text(136, 160, L('В городе ', 'In the town ') .. t.d.safe .. '/10 · ' .. L('у вас ', 'you have ') .. V.dollars(p.cash), 334, 17)
   if P.msg then
-    local y = V.wrap(P.msg, 100, 444, 30)
-    V.btn(8, max(300, y + 24), 464, 68, L('Дальше','Go on'), function() P.msg, P.deal = nil, nil; V.screen = q.k == 'plot' and 'town' or q.k == 'permit' and 'business' or 'place' end)
+    local y = V.wrap(P.msg, 216, 444, 27)
+    V.btn(8, max(380, y + 24), 464, 68, L('Дальше','Go on'), function() P.msg, P.deal = nil, nil; V.screen = q.k == 'permit' and not q.back and 'business' or back end)
+    V.bottom(function() P.msg, P.deal = nil, nil; V.screen = back end)
     return
   end
-  local k = P.known(cid)
-  V.bold(16, 78, L('Мэр: ', 'Mayor: ') .. Civic.mayor(t), 448, 22)
-  V.text(16, 110, k == nil and L('Берёт ли он, вы не знаете.', 'You do not know whether he takes money.') or k and L('Говорят, берёт. И дачу строит.', 'They say he takes. And is building a villa.') or L('Говорят, честный. Даже обидно.', 'They say he is honest. A pity.'), 448, 19)
-  V.text(16, 136, L('Порядок в стране: ', 'Order in the country: ') .. P.lawWord(cid) .. L(' · в городе ', ' · in the town ') .. t.d.safe .. '/10', 448, 19)
-  V.line(14, 168, 466, 168)
-  V.bold(16, 180, L('Что вам нужно','What you need'), 448, 20)
-  local want = q.k == 'plot' and L('Участок целиком, под снос: ', 'The whole plot, to be cleared: ') .. Town.nameOf(cid, q.i) or q.k == 'case' and L('Закрыть дело: ', 'Close the case: ') .. V.lower(V.EduLaw.legalCase.charge) or L('Разрешение: ', 'A permit: ') .. P.title(q.f, q.b)
-  local y = V.wrap(want .. '.', 208, 444, 25, 3) + 12
-  local n = P.price(cid, q)
-  local function try(fn) return function() local ok, m = fn(); if not ok then V.err = m or L('Сейчас нельзя.', 'Not now.') end end end
-  if k == nil then V.btn(8, y, 464, 62, L('Сначала разузнать · 2 ч, $5','Ask around first · 2 h, $5'), try(function() return P.ask(cid) end)); y = y + 72 end
-  local function b(big)
-    local s = n * (big and 2 or 1)
-    V.btn(8, y, 464, 62, L('Конверт · ','An envelope · ') .. V.dollars(s) .. L(' · раскроют: ',' · found out: ') .. risk(cid, big) .. '%', function()
-      V.confirm(L('Дать взятку?', 'Offer a bribe?'), V.dollars(s) .. L('. Если мэр честный, он откажет и может вызвать полицию. Если берёт, дело сделают сразу, но ещё три месяца всё может всплыть: тогда суд.', '. An honest mayor refuses and may call the police. A corrupt one does it at once, but for three months it may come to light: then a trial.'), try(function() return P.offer(cid, q, big) end), L('Дать','Offer'))
-    end)
-    y = y + 72
+  if isChief(q) and P.paid(cid) then
+    V.wrap(L('«Всё спокойно, город спит. А вы идите, идите». Каждую неделю уходит ', '"All quiet, the town is asleep. And you go along." Every week it costs ') .. V.dollars(P.chiefFee(cid)) .. '.', 216, 444, 27)
+    V.btn(8, 400, 464, 62, L('Перестать платить', 'Stop paying'), function() App.tx(function() V.Street.get().cop[cid] = nil; return true end) end)
+    V.bottom(V.go(back)); return
   end
-  b(false); b(true)
-  V.wrap(L('Двойной конверт получает и секретарь, поэтому болтать будут меньше. Нового мэра после скандала придётся узнавать заново.', 'A double envelope covers the secretary too, so there is less talk. After a scandal the new mayor must be sounded out again.'), y + 8, 444, 23, 4)
-  V.bottom(V.go(q.k == 'plot' and 'town' or q.k == 'permit' and 'permit' or 'place'))
+  local want = q.k == 'plot' and L('Нужен участок целиком, под снос: ', 'You need the whole plot, to be cleared: ') .. Town.nameOf(cid, q.i) or q.k == 'case' and L('Нужно закрыть дело: ', 'You need the case closed: ') .. V.lower(V.EduLaw.legalCase.charge)
+    or q.k == 'permit' and L('Нужно разрешение: ', 'You need a permit: ') .. P.title(q.f, q.b)
+    or q.k == 'roof' and (P.roofed(cid) and L('Он уже прикрывает вас, ещё дней: ', 'Already covers you, days left: ') .. P.roofed(cid) .. L('. Можно продлить', '. You may extend it') or L('Пусть полгода не замечает ваших незаконных дел', 'Let him not notice your illegal business for half a year'))
+    or L('Пусть полиция смотрит в другую сторону: реже облавы, меньше розыск', 'Let the police look the other way: fewer raids, less searching')
+  local y = V.wrap(q.say or want .. '.', 208, 444, 24, 3)
+  local a, b = V.Odds.guess(P.need(cid, q), cid * 83 + (isChief(q) and 1 or 2))
+  y = V.wrap(a and k ~= false and L('По-вашему, такому человеку нужно ', 'You would say such a person wants ') .. V.dollars(a) .. L('–', ' to ') .. V.dollars(b) .. '.' or L('Сколько он хочет, неизвестно. Одним хватит обычного конверта, другим мало и пачки.', 'What he wants is unknown. A plain envelope is enough for some, a whole pack is too little for others.'), max(y + 4, 262), 444, 21, 2)
+  local function try(fn) return function() local ok, m = fn(); if not ok then V.err = m or L('Сейчас нельзя.', 'Not now.') end end end
+  y = max(y + 6, 312)
+  if k == nil then V.btn(8, y, 464, 52, L('Сначала разузнать · 2 ч, $5','Ask around first · 2 h, $5'), try(function() return P.ask(cid, q) end)) end
+  q.sum = clamp(q.sum or 50, 5, max(5, p.cash))
+  V.box(8, 370, 464, 52); V.bold(16, 380, V.dollars(q.sum), 448, 30, true)
+  local u = p.cash >= 15000 and 100 or p.cash >= 1500 and 10 or 5
+  for j = 0, 2 do local n = u * ({ 1, 5, 20 })[j + 1]
+    V.btn(8 + j * 156, 428, 152, 50, '+' .. n, function() q.sum = q.sum + n end)
+    V.btn(8 + j * 156, 482, 152, 50, '-' .. n, function() q.sum = max(5, q.sum - n) end)
+  end
+  V.btn(8, 540, 464, 64, L('Положить в конверт ', 'Put into the envelope ') .. V.dollars(q.sum), function()
+    if (q.n or 0) > 0 then try(function() return P.offer(cid, q, q.sum) end)(); return end
+    V.confirm(L('Дать взятку?', 'Offer a bribe?'), V.dollars(q.sum) .. L('. Честный откажет и может позвать полицию. Кто берёт, сделает всё сразу, но ещё три месяца это может всплыть: тогда суд.', '. An honest one refuses and may call the police. One who takes does it at once, but for three months it may come to light: then a trial.'), try(function() return P.offer(cid, q, q.sum) end), L('Дать','Offer'))
+  end)
+  V.wrap(L('Щедрый конверт получает и секретарь: чем больше дали, тем меньше болтают. С новым человеком в кабинете всё начинать заново.', 'A generous envelope covers the secretary too: the more you give, the less they talk. With a new person in the office you start again.'), 612, 444, 21, 4)
+  V.bottom(V.go(back))
 end
 
 -- ---------------------------------------------------------------- permits
@@ -204,6 +272,8 @@ function P.chance(cid, f, b, d, clean)
   s = s + w(-(c - 1) * (centre and 13 or edge and 2 or 6), centre and 'центр богатого города' or 'город небедный', centre and 'the centre of a rich town' or 'the town is not poor')
   s = s + w(min(26, poor * 45), 'городу нужны деньги', 'the town needs money')
   s = s + w(min(24, idle * 170), 'людям нужна работа', 'people need jobs')
+  local rich = V.Ward.info(cid, d).wealth
+  if n > 1 then s = s + w((5 - rich) * 2, rich > 5 and 'район богатый' or 'район бедный', rich > 5 and 'a rich district' or 'a poor district') end
   if centre and c >= 2 then s = s + w(-10, 'жители центра напишут жалобу', 'the centre will complain') end
   s = s + w(min(8, Pol.getFame(cid) / 8), 'вас здесь знают', 'you are known here')
   if V.person.traits and V.person.traits.record then s = s + w(-12, 'у вас судимость', 'you have a record') end
@@ -278,7 +348,6 @@ function P.open(cid, f, b)
   return true
 end
 
-local AREA = { {'Центр','Centre'}, {'Пригород','Suburb'}, {'За рекой','Riverside'}, {'Окраина','Outskirts'} }
 local function drawPermit()
   local cid, q = W.S(V.hero), P.pick
   local t = cid and W.Cities()[cid]
@@ -296,7 +365,7 @@ local function drawPermit()
   end
   local x = P.granted(cid, q.f, bid)
   if x then
-    V.wrap(L('Разрешение есть: ', 'The permit is here: ') .. T(AREA[x.d or 1]) .. L(', ещё дней ', ', days left ') .. x.t - now() .. L('. Дело откроется в этом районе, участок под него город уже отвёл.', '. The business will open in this district, the plot is set aside.') .. (x.k and L(' По бумаге нужны фильтры: ещё ', ' The paper demands filters: another ') .. V.dollars(P.filterCost(q.f)) .. '.' or ''), 90, 444, 27)
+    V.wrap(L('Разрешение есть: ', 'The permit is here: ') .. V.Ward.name(cid, x.d or 1) .. L(', ещё дней ', ', days left ') .. x.t - now() .. L('. Дело откроется в этом районе, участок под него город уже отвёл.', '. The business will open in this district, the plot is set aside.') .. (x.k and L(' По бумаге нужны фильтры: ещё ', ' The paper demands filters: another ') .. V.dollars(P.filterCost(q.f)) .. '.' or ''), 90, 444, 27)
     V.btn(8, 260, 464, 70, L('Открыть · ','Open · ') .. V.dollars(Biz.FORMATS[q.f][4] + 80 + (x.k and P.filterCost(q.f) or 0)), function()
       local ok, m = P.open(cid, q.f, bid)
       if ok then V.screen = 'business'; V.filter = 1; V.navFilter = true else V.err = m end
@@ -306,7 +375,7 @@ local function drawPermit()
   V.bold(16, 76, L('Где ставить','Where to put it'), 448, 20)
   local w = fl(464 / n)
   for k = 1, n do
-    V.btn(8 + (k - 1) * w, 102, w - 4, 54, n == 1 and L('У деревни','By the village') or T(AREA[k]), function() q.d = k end)
+    V.btn(8 + (k - 1) * w, 102, w - 4, 54, n == 1 and L('У деревни','By the village') or V.Ward.name(cid, k), function() q.d = k end)
     if k == q.d then V.ink(14 + (k - 1) * w, 148, w - 16, 5) end
   end
   V.btn(8, 166, 464, 54, (q.k and '● ' or '○ ') .. L('Поставить фильтры · ','Fit filters · ') .. V.dollars(P.filterCost(q.f)), function() q.k = not q.k end)
@@ -396,11 +465,19 @@ local function week(p, led)
     b.w = b.w - 1
     if dice(1000) <= b.r * 10 / 12 then
       table.remove(P.trail, k)
-      if Pol.mayorCid ~= b.c then P.ousted(b.c) end
+      if b.h then P.sack[b.c] = (P.sack[b.c] or 0) + 1; V.Street.get().cop[b.c] = nil; V.log(L('Скандал','Scandal'), L('Начальника полиции сняли за взятки: ', 'The police chief was dismissed for bribery: ') .. W.title(W.Cities()[b.c]) .. '.')
+      elseif Pol.mayorCid ~= b.c then P.ousted(b.c) end
       V.EduLaw.openCase(b.c, L('Дача взятки', 'Bribery'), b.s, 20, 7)
-      stop(L('Взятка всплыла: мэра сняли, вас ждёт суд.', 'The bribe came to light: the mayor is out and you face a trial.'))
+      stop(b.h and L('Взятка всплыла: начальника полиции сняли, вас ждёт суд.', 'The bribe came to light: the police chief is out and you face a trial.') or L('Взятка всплыла: мэра сняли, вас ждёт суд.', 'The bribe came to light: the mayor is out and you face a trial.'))
     elseif b.w <= 0 then table.remove(P.trail, k) end
   end
+  -- a new chief knows nothing of the old envelopes
+  local cop = V.Street.get().cop
+  for c, e in pairs(cop) do
+    local now2 = P.chiefEra(c)
+    if e == true then cop[c] = now2 elseif e ~= now2 then cop[c] = nil; V.log(L('Полиция','Police'), W.title(W.Cities()[c]) .. L(': новый начальник полиции, ', ': a new police chief, ') .. P.chief(c) .. L('. О старых конвертах он не знает.', ', who knows nothing of the old envelopes.')) end
+  end
+  for c, r in pairs(P.roof) do if r.t <= now() or r.e ~= P.epoch(c) then P.roof[c] = nil end end
   for k, x in pairs(P.perm) do if x.t <= now() then P.perm[k] = nil end end
   for k, d in pairs(P.deny) do if d <= now() then P.deny[k] = nil end end
   local o = P.office()
@@ -439,7 +516,7 @@ local function day(p, led)
   if P.app and now() >= P.app.t then local s = P.answer(); if led and s and not led.stopReason then led.stopReason = s end end
 end
 
-local KEEP = { 'st', 'dirt', 'honor', 'next', 'know', 'fell', 'no', 'app', 'perm', 'deny', 'trail', 'last' }
+local KEEP = { 'st', 'dirt', 'honor', 'next', 'know', 'fell', 'no', 'app', 'perm', 'deny', 'trail', 'last', 'ch', 'sack', 'roof' }
 App.reg('power', {
   reset = function() reset(); P.last = nil end, week_end = week, day_step = day,
   extra = function() local x = {}; for _, k in ipairs(KEEP) do x[k] = P[k] end; return x end,

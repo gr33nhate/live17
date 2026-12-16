@@ -133,7 +133,7 @@ local ORIGINS = {
     end },
   { id = 'outcast', story = 'will', native = true, pick = richTown, t = {'Лишённый наследства', 'The disinherited'},
     d = {'Богатая семья, закрытая дверь, один костюм', 'A rich family, a shut door, one good suit'},
-    go = function(p) p.cash, p.familyTier, p.noKin, p.edu = 14, 3, true, max(3, p.edu or 1); p.housing, p.homeCid = 'none', 0; p.stats[5] = min(10, p.stats[5] + 1) end },
+    go = function(p) p.cash, p.familyTier, p.noKin, p.outcast, p.edu = 14, 3, true, true, max(3, p.edu or 1); p.housing, p.homeCid = 'none', 0; p.stats[5] = min(10, p.stats[5] + 1) end },
   { id = 'artist', story = 'canvas', t = {'Художник без гроша', 'A penniless artist'},
     d = {'Одна удачная картина, и та у кредитора', 'One good painting, and a creditor has it'},
     go = function(p) p.cash, p.familyTier, p.rations = 12, 1, 1; p.stats[6] = min(10, p.stats[6] + 2); p.mood = 60; Hero.gainCraft(p, 5, 18) end },
@@ -771,11 +771,13 @@ end
 function Story.begin(p, cid)
   local o = ORIGINS[V.originPick or 1] or ORIGINS[1]
   Story.origin = V.originPick or 1
-  if V.Past then V.Past.compose(p, cid, o.id == 'plain', o.id == 'soldier') end
-  if o.go then o.go(p, cid) end
   if o.foreign and p.home == cid then
     for id, t in ipairs(W.Cities()) do if not t.ghost and t.country ~= W.Cities()[cid].country then p.home = id; break end end
   end
+  -- the years before the game must agree with the chosen beginning: the past is told first, then the beginning has the last word
+  if V.Past then V.Past.compose(p, cid, o.id) end
+  if o.go then o.go(p, cid) end
+  if V.Past and V.Past.noDad(o.id) then p.noDad = true end
   Items.syncHousing()
   if #Story.mods > 0 then Civic.refresh() end
   -- those who have just moved, left prison or the front still have to look for work

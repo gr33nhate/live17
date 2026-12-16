@@ -75,6 +75,7 @@ MODULE_ORDER = [
     ("alive",         "36_alive.lua",         True),   # towns change by themselves
     ("block",         "37_block.lua",         True),   # buildings by floors
     ("owner",         "39_owner.lua",         True),   # owners, notices, the journalist
+    ("ward",          "42_wards.lua",         True),   # districts: names, wealth, lists of buildings, raids
     ("serv",          "35_serv.lua",          True),   # a cafe, a hotel, a cinema and other houses of one's own
     ("ui_shell",      "12_ui_shell.lua",      True),
     ("guide",         "12b_guide.lua",        True),   # how to play, ready heroes, side buttons

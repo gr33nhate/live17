@@ -310,14 +310,15 @@ for B,a in ipairs(af)do
 c.pause(2)i.census(a)i.addCounts(R[a.country].d,a.d)end
 for B,e in ipairs(R)do e.pop=e.d.pop;i.addCounts(c.world,e.d)end
 end
-function i.refresh()local af,R=y.Cities(),y.Countries()c.world=i.counts()
-for B,e in ipairs(R)do e.d=i.counts()end
+function i.refresh()if c.quiet then return end
+local af,R=y.Cities(),y.Countries()
+c.world=i.counts()for B,e in ipairs(R)do e.d=i.counts()end
 for B,a in ipairs(af)do
-i.census(a)i.addCounts(R[a.country].d,a.d)end
+c.pause(1)i.census(a)i.addCounts(R[a.country].d,a.d)end
 for B,e in ipairs(R)do e.pop=e.d.pop;i.addCounts(c.world,e.d)end
 end
-function i.yearEnd()local af=y.Cities()
-for B,a in ipairs(af)do
+function i.yearEnd()
+local af=y.Cities()for B,a in ipairs(af)do
 if not a.ghost and a.d then
 a.live=v(10,a.d.pop+a.d.births-a.d.deaths)a.pop=a.live
 for S,ez in ipairs(a.cells)do y.setP(ez,z(a.pop/#a.cells)+(S<=a.pop%#a.cells and 1 or 0))end
@@ -896,11 +897,12 @@ function t.bioLines(b)local af,R=y.Cities(),y.Countries()local cK=af[b.home or 1
 local eR=({d(false,'Basic literacy (left school early)'),
 d(false,'Secondary school certificate'),d(false,'Trade school graduate'),d(false,'University degree'),})[b.edu or 1]local eX=({d(false,'The family was poor; day labor began early.'),
 d(false,'A modest working family without debts or luxuries.'),d(false,'A well-off family able to fund a solid start.'),})[b.familyTier or 2]local fh=b.startCid~=b.home
-and d(false,'Moved before starting out to ')..y.title(aO)..'.'or b.noKin and d(false,'No family is left here.')or d(false,'The family lives here too.')local eA=(b.chronic or 0)>0
-and d(false,'Trait: dust in barns and workshops triggers coughing fits.')or d(false,'No known chronic conditions.')return{string.format('%02d.%02d.%04d  ·  %s (%s)',b.day or 1,b.m or 7,b.birthY or 1910,y.title(cK),y.title(R[cK.country])),
-eX,d(false,'Education: ')..eR,fh,eA,}end
-local bY={'Кожевник','Ткач и портной','Слесарь-металлист','Столяр-плотник','Гончар-стекольщик','Механик-сборщик','Часовщик-ювелир','Земледелец','Торговец','Городской мастер',
-'Учёт и финансы','Лечебное дело','Наука и школа','Право и закон','Журналистика','Госслужба и политика','Электрик и связист','Сантехник','Водитель','Повар и пекарь','Строитель','Программист','Фото и кино','Военное дело','Музыка и сцена','Море и недра'
+and d(false,'Moved before starting out to ')..y.title(aO)..'.'or b.outcast and d(false,'The family lives here too, but the door is shut.')or b.noKin and d(false,'No family is left here.')
+or d(false,'The family lives here too.')local eA=(b.chronic or 0)>0
+and d(false,'Trait: dust in barns and workshops triggers coughing fits.')or d(false,'No known chronic conditions.')
+return{string.format('%02d.%02d.%04d  ·  %s (%s)',b.day or 1,b.m or 7,b.birthY or 1910,y.title(cK),y.title(R[cK.country])),eX,d(false,'Education: ')..eR,fh,eA,}end
+local bY={'Кожевник','Ткач и портной','Слесарь-металлист','Столяр-плотник','Гончар-стекольщик',
+'Механик-сборщик','Часовщик-ювелир','Земледелец','Торговец','Городской мастер','Учёт и финансы','Лечебное дело','Наука и школа','Право и закон','Журналистика','Госслужба и политика','Электрик и связист','Сантехник','Водитель','Повар и пекарь','Строитель','Программист','Фото и кино','Военное дело','Музыка и сцена','Море и недра'
 }local d8={'Leatherworker','Weaver & Tailor','Metalworker','Carpenter','Potter & Glazier','Mechanic','Watchmaker','Farmer','Merchant','Public Worker','Accounting & Finance','Medicine','Teaching & Science','Law & Justice','Journalism','Politics & Governance',
 'Electrician & Telecom','Plumber','Driver','Cook & Baker','Builder','Programmer','Photo & Film','Soldiering','Music and stage','Sea and earth'}function t.craftName(o)return(c.ru and bY or d8)[o or 3]or bY[3]end
 function t.brainy(e)return e~=nil and(e>=11 and e<=16 or e==22)end

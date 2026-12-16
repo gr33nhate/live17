@@ -184,9 +184,7 @@ end
 
 function Biz.raidRiskPct(f)
   if not f or not f.illegal or f.conserved or f.cond <= 0 then return 0 end
-  local t = W.Cities()[f.cid]
-  local safe = (t and t.d and t.d.safe) or 5
-  return clamp(safe * 5 + 8 - (f.level or 1) * 4, 5, 48)
+  return (V.Ward.raid(f))
 end
 
 -- Generate 3 named Manager Candidates for city `cid`
@@ -584,6 +582,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
     if (f.boost or 0) > 0 then f.boost = f.boost - 1; boost = 1.2 end
     if V.Events and V.Events.bizMult then boost = boost * V.Events.bizMult(f) end
     if st then maxOutput = fl(min(maxOutput * st.work, f.stock)) end
+    if f.illegal or Biz.retail(f) then boost = boost * V.Ward.trade(f) end -- the rich buy more
     if f.deal then boost = boost * f.deal.m; f.deal.w = f.deal.w - 1; if f.deal.w <= 0 then f.deal = nil end end -- orders brought from a trade fair
     f.wear = (f.wear or 0) + (st and st.wear or 1)
     if f.wear >= 13 then f.wear = 0; f.cond = max(1, f.cond - 1) end
@@ -702,7 +701,7 @@ local function drawBizScreen()
     else
       Biz.selIdx = clamp(Biz.selIdx, 1, #Biz.firms)
       local f = Biz.firms[Biz.selIdx]
-      local uCost, _, supDesc = Biz.effectiveSupplyCosts(f)
+      local uCost = Biz.effectiveSupplyCosts(f)
       local optSlots = Biz.optimalStaff(f)
       local wage = Biz.workerWeeklyWage(f)
       local payroll = (f.workers or 0) * wage + (f.hasManager and (f.mgrPay or 0) or 0)
@@ -729,8 +728,8 @@ local function drawBizScreen()
           App.tx(function() f.workers = (f.workers or 0) + 1 end)
         end)
         V.btn(8, 428, 228, 54, L('Сырьё, 40 шт. · $','Raw, 40 pcs · $') .. (40 * uCost), tryDo(function() return Biz.buyBatch(f, 40) end))
-        V.btn(244, 428, 228, 54, f.illegal and supDesc or (f.supplyMode == 1 and L('Сырьё: местное','Raw: local') or f.supplyMode == 2 and L('Сырьё: привозное','Raw: imported') or L('Сырьё: опт','Raw: wholesale')) .. ' $' .. uCost, function()
-          if not f.illegal then App.tx(function() f.supplyMode = (f.supplyMode == 1) and 2 or 1 end) end
+        V.btn(244, 428, 228, 54, f.illegal and L('Риск облавы ','Raid risk ') .. Biz.raidRiskPct(f) .. '% ›' or (f.supplyMode == 1 and L('Сырьё: местное','Raw: local') or f.supplyMode == 2 and L('Сырьё: привозное','Raw: imported') or L('Сырьё: опт','Raw: wholesale')) .. (f.illegal and '' or ' $' .. uCost), function()
+          if f.illegal then V.Ward.risk(f) else App.tx(function() f.supplyMode = (f.supplyMode == 1) and 2 or 1 end) end
         end)
         V.btn(8, 490, 228, 54, (V.ru and PRICE_MODES_RU or PRICE_MODES_EN)[f.priceMode or 2], function()
           App.tx(function() f.priceMode = ((f.priceMode or 2) % 3) + 1 end)
@@ -781,18 +780,13 @@ local function drawBizScreen()
       end)
     end
   else
-    local y = V.wrap(L('Налогов нет, прибыль быстрая. Но каждую неделю возможна облава: касса пропадёт, а вас будут судить.',
-             'No taxes and quick profit. But every week a raid may take the cash and put you on trial.'), 214, 444, 25) + 10
+    local y = V.wrap(L('Налогов нет, прибыль быстрая. Но каждую неделю возможна облава: касса пропадёт, а вас будут судить. Риск зависит от района и от того, кому вы платите.',
+             'No taxes and quick profit. But every week a raid may take the cash and put you on trial. The risk depends on the district and on whom you pay.'), 214, 444, 25) + 10
     for idx, fmtId in ipairs({6, 7, 8}) do
       local d = FORMATS[fmtId]
       V.btn(8, y + (idx - 1) * 70, 464, 62, L(d[2], d[3]) .. ' · ' .. V.dollars(d[4] + 60), function()
-        V.confirm(L('Открыть незаконное дело?', 'Open an illegal business?'), L(d[2], d[3]) .. '. ' .. L('Риск облавы в неделю: ', 'Weekly raid risk: ') .. Biz.raidRiskPct({ illegal = true, cond = 9, level = 1, cid = cid }) .. '%.', function()
-          local ok, m = Biz.openNew(cid, fmtId, 60)
-          if ok then
-            if fmtId == 6 and V.Under then V.Under.bookie = { cid = cid, licensed = false, cash = 60, reserved = 0 } end
-            V.filter = 1
-          else V.err = m end
-        end, L('Открыть','Open'))
+        if fmtId == 6 and V.Under and V.Under.bookie then V.err = L('Контора у вас уже есть.', 'You already have an office.'); return end
+        V.Ward.choose(fmtId)
       end)
     end
   end

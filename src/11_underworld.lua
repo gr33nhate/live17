@@ -456,6 +456,7 @@ local function drawUnderScreen()
       local bookie = Under.bookie
       if not bookie then
         V.btn(8, y, 464, 58, L('Открыть свою контору · $220','Open your own office · $220'), function()
+          if not cLaw or cLaw.betRule ~= 0 then V.Ward.choose(6); return end
           V.confirm(L('Открыть букмекерскую контору?', 'Open a bookmaker office?'), cLaw and cLaw.betRule == 0 and L('В этой стране ставки разрешены: контора будет легальной.', 'Betting is legal in this country.') or L('В этой стране это незаконно: каждую неделю возможна облава.', 'This is illegal here: a raid is possible every week.'), function()
             local ok, m = Under.openBookie(cid, cLaw and cLaw.betRule == 0, 60)
             if ok then V.open('business', 1) else V.err = m end

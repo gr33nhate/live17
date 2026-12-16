@@ -398,9 +398,9 @@ end
 end
 end
 d.stage(5)r.centuries()local dc={}for c=1,aA do
+if c%32==0 then d.pause(4)end
 if F(c)==nil then
-local f=ai[aq(c)];f.size=f.size+1;f.area=f.area+dz(c)
-if bb(c)==1 then f.forest=f.forest+dz(c)end
+local f=ai[aq(c)];f.size=f.size+1;f.area=f.area+dz(c)if bb(c)==1 then f.forest=f.forest+dz(c)end
 for s=1,3 do
 local l=am(c,s)if l and F(l)==nil and aq(c)~=aq(l)then
 local e=ag(aq(c),aq(l))local ev=aE(c)+aE(l)+(bo[ag(c,l)]and 8 or 0)if not dc[e]or dc[e][3]>ev then dc[e]={c,l,ev}end
@@ -416,19 +416,19 @@ for l=1,D-1 do
 local k=G[i.ids[l]].cells[1];local aj,af=ba(k)local aJ=(as-aj)^2+(at-af)^2
 if not aC or aJ<aC then R=k;aC=aJ end
 end
-di(f,R)
-if i.high>116 and D%3==0 then di(f,G[i.cap].cells[1])end
+di(f,R)if i.high>116 and D%3==0 then di(f,G[i.cap].cells[1])end
 end
 end
 for n=1,bU do
 for D=n+1,bU do
 local bs=dc[ag(n,D)]if bs then
-local C=d6(G[ai[n].cap].cells[1],G[ai[D].cap].cells[1],3)d8(bs[1],bs[2],C)
-di(bs[1],G[r.country(bs[1]).cap].cells[1],C)di(bs[2],G[r.country(bs[2]).cap].cells[1],C)end
+local C=d6(G[ai[n].cap].cells[1],G[ai[D].cap].cells[1],3)
+d8(bs[1],bs[2],C)di(bs[1],G[r.country(bs[1]).cap].cells[1],C)di(bs[2],G[r.country(bs[2]).cap].cells[1],C)end
 end
 end
 ct,cE,c3=nil,nil,nil
-d.stage(6)r.buildIndustryAndRail()r.buildNets()if d.restoredDelta then r.restoreDelta(d.restoredDelta)end
+d.stage(6)r.buildIndustryAndRail()r.buildNets()
+if d.restoredDelta then r.restoreDelta(d.restoredDelta)end
 if d.restored11 then
 for C,j in ipairs(d.restored11)do
 local h=G[C]if h then h.basePop=h.pop;h.live,h.children,h.seniors=j[1],j[2],j[3]end
@@ -462,6 +462,7 @@ local o,e={cm},1
 a9[cm]=dl
 while e<=#o do
 local c=o[e];e=e+1
+if e%16==0 then d.pause(4)end
 for s=1,6 do
 local l=am(c,s)if l and not a9[l]and((dr==1 and aT[ag(c,l)])or(dr==2 and bH[ag(c,l)]))then
 a9[l]=dl;o[#o+1]=l
@@ -544,7 +545,7 @@ end
 function r.buildIndustryAndRail()
 local aA=d.totalHex
 local fe={}for P,h in ipairs(G)do
-local q=h.cells[1];local a,b=ba(q)h.now=({0,1,2,4,7,10})[h.class]+au(q,81,h.class==1 and 1 or 3)-1
+d.pause(1)local q=h.cells[1];local a,b=ba(q)h.now=({0,1,2,4,7,10})[h.class]+au(q,81,h.class==1 and 1 or 3)-1
 h.before=K(0,h.now-1);h.peak=h.pop;h.year=(d.base-46)+au(q,85,33)h.items,h.inputs,h.from={},{},{}
 if h.now>0 then
 local R,aC
@@ -561,6 +562,7 @@ if R then fe[R]=true;h.mine=R;h.main=aF[R]==8 and 31 or aF[R]end
 end
 end
 local cZ={}for c=1,aA do
+if c%32==0 then d.pause(4)end
 if aF[c]and au(c,144,100)<=38 then de[c]=(aF[c]+au(c,145,7)-1)%8+1 end
 if F(c)==nil and bp(c)>1 and(bb(c)==2 or(ar(c)and r.city(c).class==1))and au(c,151,100)<=28 then
 bB[c]=(bp(c)==3 and cM(c)>=48)and 30 or 29
@@ -568,7 +570,7 @@ cZ[#cZ+1]=c
 end
 end
 for P,h in ipairs(G)do
-local function ca(l,f9,gm)if d.tech(l)>d.base or#h.items>=h.now then return end
+d.pause(1)local function ca(l,f9,gm)if d.tech(l)>d.base or#h.items>=h.now then return end
 for P,cy in ipairs(h.items)do if cy==l then return end end
 local e=#h.items+1;h.items[e]=l;h.inputs[e]=f9;h.from[e]=gm;return e
 end
@@ -584,14 +586,16 @@ bH={}for n=1,d.nations do
 local i=ai[n];local bf=G[i.cap]and G[i.cap].cells[1]if bf then
 local o,bY,e={bf},{[bf]=0},1
 while e<=#o do
+if e%16==0 then d.pause(4)end
 local c=o[e];e=e+1
 for s=1,6 do
 local l=am(c,s)if l and not bY[l]and aT[ag(c,l)]then o[#o+1]=l;bY[l]=c end
 end
 end
 for C,h in ipairs(G)do
-if(h.country==n and h.class>1 and C~=i.cap)or(h.country>n and i.adj[h.country]and ai[h.country].cap==C)then
-local y=h.cells[1]if bY[y]then
+d.pause(1)if(h.country==n and h.class>1 and C~=i.cap)or(h.country>n and i.adj[h.country]and ai[h.country].cap==C)then
+local y=h.cells[1]
+if bY[y]then
 while y~=bf do
 local bG=bY[y];bH[ag(y,bG)]=true
 if ar(y)then r.city(y).station=true;r.city(y).stop=y end
@@ -609,9 +613,9 @@ for P,C in ipairs(i.ids)do i.plants=i.plants+G[C].now end
 i.focus=i.mines>i.grain and 2 or 1
 end
 end
-function r.upgradeRoadsYearly()
-for C,j in ipairs(aG)do
-local i=r.country(j[1])local z,t=r.city(j[1]),r.city(j[2])local gz=(j.overload or 0)+(j.yearsLeft or 0)*10+j[3]*100
+function r.upgradeRoadsYearly()for C,j in ipairs(aG)do
+local i=r.country(j[1])local z,t=r.city(j[1]),r.city(j[2])
+local gz=(j.overload or 0)+(j.yearsLeft or 0)*10+j[3]*100
 if z and t and not z.ghost and not t.ghost and(i.reserve or 0)>50000 then
 if j.building then
 j.yearsLeft=(j.yearsLeft or 1)-1
@@ -627,10 +631,10 @@ end
 if(j.overload or 0)+(j.yearsLeft or 0)*10+j[3]*100~=gz then j.changed=true end
 end
 end
-local fB={{2047,1022,508,248,112,112,248,508,1022},{1022,1795,1277,1493,1493,1501,1217,1279,768,510},
-{112,504,1020,1018,2041,2047,2047,1022,508},{16,56,124,254,511,254,124,56,16},{248,508,1022,2047,1365,762,372,168,32},{508,1022,771,891,891,891,771,1022,508},{112,248,508,1022,2047,1795,1915,1795,2047},{28,62,127,957,2046,1787,2047,991,462},
-{112,248,886,1795,1025,1795,1022,376,112,32},{32,112,248,508,1022,2047,1987,1022,508,248},{112,248,508,1022,2047,508,1022,2047,112,112},{32,178,250,32,438,254,32,438,254,32,32},{0,124,766,2047,2039,2047,766,124,0},{0,12,62,126,252,504,1008,2046,2047},
-{16,48,120,120,252,510,1023,1023,510,252},{32,112,112,248,2047,2047,112,112,508,216},{1022,2047,1795,1795,2047,1911,2047,1022,396,774},}local function ge(c)if aF and aF[c]then return aF[c]end
+local fB={{2047,1022,508,248,112,112,248,508,1022},{1022,1795,1277,1493,1493,1501,1217,1279,768,510},{112,504,1020,1018,2041,2047,2047,1022,508},{16,56,124,254,511,254,124,56,16},
+{248,508,1022,2047,1365,762,372,168,32},{508,1022,771,891,891,891,771,1022,508},{112,248,508,1022,2047,1795,1915,1795,2047},{28,62,127,957,2046,1787,2047,991,462},{112,248,886,1795,1025,1795,1022,376,112,32},{32,112,248,508,1022,2047,1987,1022,508,248},
+{112,248,508,1022,2047,508,1022,2047,112,112},{32,178,250,32,438,254,32,438,254,32,32},{0,124,766,2047,2039,2047,766,124,0},{0,12,62,126,252,504,1008,2046,2047},{16,48,120,120,252,510,1023,1023,510,252},{32,112,112,248,2047,2047,112,112,508,216},
+{1022,2047,1795,1795,2047,1911,2047,1022,396,774},}local function ge(c)if aF and aF[c]then return aF[c]end
 local aR=F(c)if aR and aR~=0 and au(c,47,100)<=2 then return 15 end
 if bB and bB[c]then return bB[c]-20 end
 if aR~=nil then return 13 end
@@ -642,9 +646,9 @@ end
 return nil
 end
 function r.drawMiniIcon(c,ak,M)if not a3 or not a3[c]then return end
-local h=r.city(c)d.pic(F(c)~=nil and'sea'or h and(h.class==1 and'hut'or'place')or aE(c)==3 and'peak'or'pine',ak,M)end
-local cL={{-1,1},{-2,2},{-2,2},{-1,1},{-3,3},{-4,4},{-4,-4,-2,2,4,4},{-4,-4,-2,2,4,4},{-2,2},{-2,2},{-2,-1,1,2},{-2,-1,1,2},{-2,-1,1,2}}
-local dk
+local h=r.city(c)d.pic(F(c)~=nil and'sea'or h and(h.class==1 and'hut'or'place')or aE(c)==3 and'peak'or'pine',ak,M)
+end
+local cL={{-1,1},{-2,2},{-2,2},{-1,1},{-3,3},{-4,4},{-4,-4,-2,2,4,4},{-4,-4,-2,2,4,4},{-2,2},{-2,2},{-2,-1,1,2},{-2,-1,1,2},{-2,-1,1,2}}local dk
 function r.drawMan(a,b,a6,v)v=v or 1
 if not dk then
 local Y={}for e=1,#cL do Y[e]={};for l=1,#cL[e],2 do Y[e][l]=cL[e][l];Y[e][l+1]=cL[e][l+1]-cL[e][l]+1 end end
@@ -653,16 +657,17 @@ for e=1,#dk do local j=dk[e];a6(a+j[1]*v,b+j[2]*v,j[3]*v,j[4]*v)end
 end
 local function fS(a,b,f7)if d.follow then return end
 local T=f7 and(b-22)or b
-d.cut(a-13,T-21,27,30)d.ink(a-11,T-19,23,23)for e=0,8 do
+d.cut(a-13,T-21,27,30)d.ink(a-11,T-19,23,23)
+for e=0,8 do
 local p=K(1,11-B(e*1.3))d.cut(a-p-2,T+4+e,2*p+5,1)d.ink(a-p,T+4+e,2*p+1,1)end
-r.drawMan(a,T-15,d.cut)
-end
+r.drawMan(a,T-15,d.cut)end
 local c8,cp=735,56
 local ff=false
 local W=0
 local function N(m)if#m<4 then return end
 W=W+1
-if d.g.polyline then d.g:polyline(m)else for e=1,#m-3,2 do d.g:line(m[e],m[e+1],m[e+2],m[e+3])end end
+if d.g.polyline then d.g:polyline(m)
+else for e=1,#m-3,2 do d.g:line(m[e],m[e+1],m[e+2],m[e+3])end end
 end
 local function bD(a,b,p,q)W=W+1;d.ink(a,b,p,q)end
 local function fO(Q,O,_,aa)local c0,c1,aU,aZ=0,1,_-Q,aa-O
@@ -676,16 +681,16 @@ if g<0 then if j>c1 then return nil elseif j>c0 then c0=j end
 else if j<c0 then return nil elseif j<c1 then c1=j end end
 end
 end
-return A(Q+c0*aU),A(O+c0*aZ),A(Q+c1*aU),A(O+c1*aZ)end
+return A(Q+c0*aU),A(O+c0*aZ),A(Q+c1*aU),A(O+c1*aZ)
+end
 local function a_()return{id={},x={},y={},nb={},n=0}end
 local function fi(ah,a,b)local aB=a*1024+b
-local t=ah.id[aB]
-if not t then t=ah.n+1;ah.n=t;ah.id[aB]=t;ah.x[t],ah.y[t],ah.nb[t]=a,b,{}end
+local t=ah.id[aB]if not t then t=ah.n+1;ah.n=t;ah.id[aB]=t;ah.x[t],ah.y[t],ah.nb[t]=a,b,{}end
 return t
 end
-local function ac(ah,Q,O,_,aa)Q,O,_,aa=fO(Q,O,_,aa)if not Q or(Q==_ and O==aa)then return end
-local f,k=fi(ah,Q,O),fi(ah,_,aa)local bF=ah.nb[f]
-for e=1,#bF do if bF[e]==k then return end end
+local function ac(ah,Q,O,_,aa)
+Q,O,_,aa=fO(Q,O,_,aa)if not Q or(Q==_ and O==aa)then return end
+local f,k=fi(ah,Q,O),fi(ah,_,aa)local bF=ah.nb[f]for e=1,#bF do if bF[e]==k then return end end
 local bj=ah.nb[k]bF[#bF+1]=k;bj[#bj+1]=f
 end
 local function cV(ah,m)for e=1,#m-3,2 do ac(ah,m[e],m[e+1],m[e+2],m[e+3])end end
@@ -697,8 +702,7 @@ local p=J[e]local S=t<p and t*8192+p or p*8192+t
 if not fh[S]then return p,S end
 end
 end
-local function fk(v)
-local ap={v}E={};a6(v)while#ap>0 do
+local function fk(v)local ap={v}E={};a6(v)while#ap>0 do
 local t=ap[#ap]local p,S=bO(t)if p then fh[S]=true;ap[#ap+1]=p;a6(p)else
 local e=#ap-1
 while e>0 and not bO(ap[e])do e=e-1 end
@@ -714,8 +718,7 @@ for t=1,ah.n do while bO(t)do fk(t)end end
 end
 local function ea(a,b,Y)local m,V={},false
 for e=1,#Y do
-local f,k=a+Y[e][1],a+Y[e][2]
-if V then f,k=k,f end
+local f,k=a+Y[e][1],a+Y[e][2]if V then f,k=k,f end
 V=not V
 local n=#m
 m[n+1],m[n+2],m[n+3],m[n+4]=f,b+e-1,k,b+e-1
@@ -723,12 +726,12 @@ if#m>=cp*2 then N(m);m={k,b+e-1}end
 end
 N(m)end
 local function cf()return{id={},x={},y={},nb={},n=0}end
-local function e4(j,a,b)
-a,b=A(a),A(b)local aB=(a+2048)*8192+b+2048
+local function e4(j,a,b)a,b=A(a),A(b)local aB=(a+2048)*8192+b+2048
 local t=j.id[aB]if not t then t=j.n+1;j.n=t;j.id[aB]=t;j.x[t],j.y[t],j.nb[t]=a,b,{}end
 return t
 end
-local function ci(j,Q,O,_,aa)local f,k=e4(j,Q,O),e4(j,_,aa)if f==k then return end
+local function ci(j,Q,O,_,aa)local f,k=e4(j,Q,O),e4(j,_,aa)
+if f==k then return end
 local bF=j.nb[f]for e=1,#bF do if bF[e]==k then return end end
 bF[#bF+1]=k;j.nb[k][#j.nb[k]+1]=f
 end

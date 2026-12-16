@@ -295,7 +295,7 @@ local function drawAds()
   if #list == 0 then V.wrap(L('Сегодня никто ничего не продаёт. Поговорите с хозяевами на плане города.', 'Nobody sells today. Talk to the owners on the town plan.'), 90, 444, 26) end
   local a, b = V.pager(628, #list, 9)
   for k = a, b do local e = list[k]; local y = 76 + (k - a) * 60
-    V.card(8, y, 464, 55, function() Town.show(cid, e[1]) end); V.bold(20, y + 7, e[2], 330, 18); V.text(20, y + 31, L('план, район ', 'plan, district ') .. fl((e[1] - 1) / 36) + 1, 300, 15); V.bold(356, y + 16, e[3], 106, 19) end
+    V.card(8, y, 464, 55, function() Town.show(cid, e[1]) end); V.bold(20, y + 7, e[2], 330, 18); V.text(20, y + 31, L('район ', 'district ') .. V.Ward.name(cid, V.Ward.of(e[1])), 300, 15); V.bold(356, y + 16, e[3], 106, 19) end
   V.bottom(V.back)
 end
 

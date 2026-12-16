@@ -76,7 +76,7 @@ function Town.plan(cid)
   if c and c.y == V.year and c.z == ruined then return c end
   local t = W.Cities()[cid]
   local n = Town.districts(t) * PER
-  c = { y = V.year, n = n, z = ruined, shown = {} }
+  c = { y = V.year, n = n, z = ruined, shown = {}, at = {} }
   cache[cid] = c
   local own = rec(cid)
   local gone = V.Works and V.Works.gone[cid] or {}
@@ -86,7 +86,7 @@ function Town.plan(cid)
     for j = 0, lim - 1 do
       local i = (s + j * 7 - 1) % lim + 1
       if lim % 7 == 0 then i = (s + j - 1) % lim + 1 end
-      if not c[i] and not own[i] then c[i] = o; return i end
+      if not c[i] and not own[i] then c[i] = o; if o.k then c.at[o.k .. ':' .. o.u] = i end; return i end
     end
   end
   if not t.ghost then
@@ -117,13 +117,14 @@ function Town.plan(cid)
     end
   end
   local poor = t.d and t.d.poor and t.d.pop and t.d.poor / max(1, t.d.pop) or 0.3
+  local up = {}; for d = 1, n / PER do up[d] = V.Ward and V.Ward.shift(cid, d) or 0 end
   for i = 1, n do
     if not c[i] then
       local q = roll(cid * 977 + i, 812, 100)
       local h = t.class == 1 and 46 or 62
       if t.ghost then c[i] = { t = q < 50 and 'ruin' or 'wood' }
       elseif ruined > 0 and roll(cid * 29 + i, 817, 100) <= ruined * 0.8 then c[i] = { t = 'ruin' }
-      elseif q <= h then c[i] = { t = 'house', c = clamp(10 - roll(cid * 13 + i, 813, 6) - round(poor * 4) + roll(cid + i * 3, 814, 3), 1, 10) }
+      elseif q <= h then c[i] = { t = 'house', c = clamp(10 - roll(cid * 13 + i, 813, 6) - round(poor * 4) + roll(cid + i * 3, 814, 3) + up[fl((i - 1) / PER) + 1], 1, 10) }
       elseif q <= h + 12 then c[i] = { t = 'wood' }
       elseif q <= h + 24 then c[i] = { t = 'free' }
       elseif q <= h + 34 then c[i] = { t = 'field' }
@@ -214,6 +215,7 @@ function Town.grade(cid, k, u)
   local t = W.Cities()[cid]
   local shut = V.Works and V.Works.gone[cid] and V.Works.gone[cid][k .. ':' .. u]
   if shut then return max(1, 7 - roll(cid * 7 + k * 31 + u, 821, 3) - fl((now() - (tonumber(shut) or 0)) / 130)), V.year end
+  local own = u
   if not Civic.private(k) then u = Town.rank(cid, k, u) end
   local _, g, closed = Civic.condition(t, k, u)
   g = g or 5
@@ -221,7 +223,10 @@ function Town.grade(cid, k, u)
     -- every public building has a flaw of its own, and a cut budget shows on the walls
     g = g - roll(cid * 7 + k * 31 + u, 821, 4) + 1
     if V.Mayor then for _, ln in ipairs(V.Mayor.LINES) do for _, q in ipairs(ln[4] or {}) do if q == k then g = g - fl(max(0, 100 - V.Mayor.level(cid, ln[1])) / 40) end end end end
-    g = max(1, g)
+    -- a poor district is looked after worse
+    local i = V.Ward and Town.plan(cid).at[k .. ':' .. own]
+    if i then g = g + round(V.Ward.shift(cid, V.Ward.of(i)) * 0.7) end
+    g = clamp(g, 1, 10)
   end
   local day = Town.fix[cid] and Town.fix[cid][k .. ':' .. u]
   if day and not closed then g = min(10, g + max(0, 4 - fl((now() - day) / 180))) end
@@ -265,8 +270,8 @@ local function worth(cid) return Items.homePrice(W.Cities()[cid]) or 400 end
 function Town.landPrice(cid, i)
   local o = Town.plan(cid)[i]
   local s = ({ free = 0.045, field = 0.06, wood = 0.05, ruin = 0.035 })[o.t] or o.t == 'house' and 0.16 + 0.04 * (o.c or 5)
-  -- the centre costs more than the outskirts
-  return s and max(8, round(worth(cid) * s * (i <= PER and 1.25 or 1)))
+  -- a rich district costs more than a poor one
+  return s and max(8, round(worth(cid) * s * V.Ward.land(cid, i)))
 end
 local firmNear
 function Town.firmNear(cid, i)
@@ -444,8 +449,6 @@ local function labels(cid, plan, d)
     end
   end
 end
-
-local NAMES = { {'Центр','Centre'}, {'Пригород','Suburb'}, {'За рекой','Riverside'}, {'Окраина','Outskirts'} }
 
 -- What can be done with the chosen plot: title, text, buttons { label, action }
 local function describe(cid, i, here)
@@ -627,10 +630,10 @@ local function drawTown()
   V.header(W.title(t) .. ': ' .. L('план города','town plan'), (V.Past and V.Past.ruinText(cid) and L('После беды: ','After the disaster: ') .. V.Past.ruinText(cid) or L('Нажмите на здание или участок','Tap a building or a plot')) .. (here and '' or L(' · вы далеко, только смотреть',' · you are away, look only')))
   local w = fl(464 / (n + 1))
   for k = 1, n do
-    V.btn(8 + (k - 1) * w, 68, w - 4, 42, T(NAMES[k]), function() Town.d = k; Town.sel = nil; Town.mode = nil end)
+    V.btn(8 + (k - 1) * w, 68, w - 4, 42, V.Ward.name(cid, k), function() Town.d = k; Town.sel = nil; Town.mode = nil end)
     if k == Town.d then V.ink(12 + (k - 1) * w, 103, w - 12, 4) end
   end
-  V.btn(8 + n * w, 68, w, 42, L('Сводка','Figures'), function() V.open('town_sum', 1) end)
+  V.btn(8 + n * w, 68, w, 42, L('Списком','A list'), function() V.Ward.show(cid, Town.d) end)
   V.tabCount, V.tabActions = n, {}
   for k = 1, n do V.tabActions[k] = function() Town.d = k; Town.sel = nil; Town.mode = nil; V.filter = k end end
   V.filter = Town.d

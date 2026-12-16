@@ -479,11 +479,12 @@ function Store.copySlotSidecars(fromSid, toSid, visitedIds, logPages, pressPages
   end
   for i = 1, #(visitedIds or {}) do
     local cid = visitedIds[i]
+    V.pause(12)
     copy(Store.townFile(fromSid, cid), Store.townFile(toSid, cid))
     copy(string.format('s_%d_k%d.txt', fromSid, cid), string.format('s_%d_k%d.txt', toSid, cid))
   end
-  for p = 1, (logPages or 0) do copy(string.format('s_%d_lg%d.txt', fromSid, p), string.format('s_%d_lg%d.txt', toSid, p)) end
-  for p = 1, (pressPages or 0) do copy(string.format('s_%d_pr%d.txt', fromSid, p), string.format('s_%d_pr%d.txt', toSid, p)) end
+  for p = 1, (logPages or 0) do V.pause(12); copy(string.format('s_%d_lg%d.txt', fromSid, p), string.format('s_%d_lg%d.txt', toSid, p)) end
+  for p = 1, (pressPages or 0) do V.pause(12); copy(string.format('s_%d_pr%d.txt', fromSid, p), string.format('s_%d_pr%d.txt', toSid, p)) end
 end
 
 -- Paged logbook / newspaper archiver: flushes oldest `pageSize` entries to SD when hot buffer exceeds limit
@@ -685,11 +686,14 @@ function Store.loadSlot(sid)
     V.restoredDelta = nil
   end
   V.hero = savedHero
+  V.quiet = true
   for i = 1, #App.order do
+    V.pause(6)
     local m = App.mods[App.order[i]]
     if m and m.unpack then m.unpack(modData[App.order[i]]) end
     if m and m.setExtra then m.setExtra(V.unpackT(extData[App.order[i]])) end
   end
+  V.quiet = nil
   V.hr = v[23] or 19
   V.logbook = keepLog
   V.hero = savedHero or V.hero
@@ -700,12 +704,14 @@ function Store.loadSlot(sid)
     App.mods.world.updateRoutes()
   end
   V.layerKey = nil
+  V.pause(20)
   -- From here on the life runs in slot 0, so continuing never touches the manual copy
   Store.copySlotSidecars(sid, 0, visitedIds(), V.logPages, V.pressPages)
   Store.slot = 0
   local cur = V.S and V.S(V.hero)
   if cur and cur > 0 then Store.swapActiveTown(cur) end
   V.inGame, V.nav, V.savedDay, V.saveTaps = true, {}, V.elapsed, 0
+  V.pause(40)
   if sid ~= 0 then Store.saveSlot(0, true) end
   V.dirty = false
   V.screen = cur and 'place' or 'map'

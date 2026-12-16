@@ -522,10 +522,12 @@ end
 
 -- Recount people and scores only (after loading module state, a decree or an event)
 function Civic.refresh()
+  if V.quiet then return end -- a save is being read: everything is counted once at the end
   local Cities, Countries = W.Cities(), W.Countries()
   V.world = Civic.counts()
   for _, c in ipairs(Countries) do c.d = Civic.counts() end
   for _, t in ipairs(Cities) do
+    V.pause(1)
     Civic.census(t)
     Civic.addCounts(Countries[t.country].d, t.d)
   end

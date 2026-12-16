@@ -594,6 +594,7 @@ function World.gen(savedHero, skipHistoryOffload)
   World.centuries()
   local borders = {}
   for i = 1, tot do
+    if i % 32 == 0 then V.pause(4) end
     if W(i) == nil then
       local a = Countries[C(i)]; a.size = a.size + 1; a.area = a.area + A(i)
       if B(i) == 1 then a.forest = a.forest + A(i) end
@@ -685,6 +686,7 @@ function World.buildNets()
         seen[start] = net
         while k <= #q do
           local i = q[k]; k = k + 1
+          if k % 16 == 0 then V.pause(4) end
           for d = 1, 6 do
             local j = near(i, d)
             if j and not seen[j] and ((pass == 1 and D[ekey(i, j)]) or (pass == 2 and rail[ekey(i, j)])) then
@@ -796,6 +798,7 @@ function World.buildIndustryAndRail()
   local tot = V.totalHex
   local taken = {}
   for _, t in ipairs(Cities) do
+    V.pause(1)
     local h = t.cells[1]; local x, y = xy(h)
     t.now = ({0,1,2,4,7,10})[t.class] + roll(h, 81, t.class == 1 and 1 or 3) - 1
     t.before = max(0, t.now - 1); t.peak = t.pop; t.year = (V.base - 46) + roll(h, 85, 33)
@@ -816,6 +819,7 @@ function World.buildIndustryAndRail()
   end
   local sources = {}
   for i = 1, tot do
+    if i % 32 == 0 then V.pause(4) end
     if ore[i] and roll(i, 144, 100) <= 38 then deposits[i] = (ore[i] + roll(i, 145, 7) - 1) % 8 + 1 end
     if W(i) == nil and Z(i) > 1 and (B(i) == 2 or (S(i) and World.city(i).class == 1)) and roll(i, 151, 100) <= 28 then
       farms[i] = (Z(i) == 3 and O(i) >= 48) and 30 or 29
@@ -823,6 +827,7 @@ function World.buildIndustryAndRail()
     end
   end
   for _, t in ipairs(Cities) do
+    V.pause(1)
     local function addItem(j, par, site)
       if V.tech(j) > V.base or #t.items >= t.now then return end
       for _, ex in ipairs(t.items) do if ex == j then return end end
@@ -845,6 +850,7 @@ function World.buildIndustryAndRail()
     if cap then
       local q, prev, k = { cap }, { [cap] = 0 }, 1
       while k <= #q do
+        if k % 16 == 0 then V.pause(4) end
         local i = q[k]; k = k + 1
         for d = 1, 6 do
           local j = near(i, d)
@@ -852,6 +858,7 @@ function World.buildIndustryAndRail()
         end
       end
       for id, t in ipairs(Cities) do
+        V.pause(1)
         if (t.country == n and t.class > 1 and id ~= c.cap) or (t.country > n and c.adj[t.country] and Countries[t.country].cap == id) then
           local cur = t.cells[1]
           if prev[cur] then
