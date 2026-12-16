@@ -563,7 +563,7 @@ local function describe(cid, i, here)
     local txt = ({ hall = {'Мэр, выборы, вакансии и бюджет города.','The mayor, elections, vacancies and the budget.'}, bank = {'Кредиты и платежи.','Loans and payments.'}, club = {'Ставки, займы, риск.','Bets, loans, risk.'}, park = {'Скамейки, липы и оркестр по воскресеньям. Здесь успокаиваются нервы.','Benches, lime trees and a band on Sundays. A good place to calm down.'}, church = {'Тихо, прохладно, пахнет воском.','Quiet, cool and smelling of wax.'} })[k]
     if here then
       if k == 'hall' then add(mayor and L('В кабинет','To your office') or L('Войти','Go in'), V.go('politics'))
-      elseif k == 'bank' then add(L('Войти','Go in'), function() V.open('edu_law', 2) end)
+      elseif k == 'bank' then add(L('Войти','Go in'), function() V.open('bank', 1) end)
       elseif k == 'club' then add(L('Войти','Go in'), function() V.open('underworld', 1) end)
       elseif k == 'park' then add(L('Погулять · 1 ч','Take a walk · 1 h'), rest(60, 0, function() calm(10, 6); return L('Час без спешки. Нервы -10.', 'An hour without hurry. Stress -10.') end))
       else add(L('Посидеть в тишине · 30 мин','Sit in silence · 30 min'), rest(30, 0, function() calm(6, 3); return L('Свечи, тишина. Нервы -6.', 'Candles and silence. Stress -6.') end)) end
@@ -791,45 +791,6 @@ local function drawSpots()
   V.bottom(V.go('map'))
 end
 
--- ---------------------------------------------------------------- nerves: what loads them and what helps right now
-local function drawNerves()
-  local p = V.person
-  local s = round(p.stress or 0)
-  local cid = W.S(V.hero)
-  local t = cid and W.Cities()[cid]
-  if t and t.ghost then cid, t = nil, nil end
-  V.header(L('Нервы: ','Nerves: ') .. s .. L(' из 100',' of 100'), s >= 70 and L('предел: ремесло растёт вдвое медленнее, легче заболеть','the limit: crafts grow half as fast, illness is easier') or s >= 45 and L('напряжение растёт, пора отдохнуть','tension is building, time to rest') or L('всё спокойно','all calm'))
-  V.box(8, 72, 464, 18); V.ink(10, 74, fl(460 * clamp(s, 0, 100) / 100), 14)
-  local _, shName = V.Week.shelterInfo(p)
-  local kind = p.housing
-  local night = (kind == 'own' or kind == 'relatives') and 8 or kind == 'rent' and 5 or 2
-  local why = L('Ночь сейчас снимает ', 'A night now takes off ') .. night .. ' (' .. shName .. L('; в своём доме 8, под крышей 5, на улице 2). ', '; 8 in your own house, 5 under a roof, 2 outdoors). ')
-  if V.Week.tempo == 'hard' then why = why .. L('Тяжёлый темп работы добавляет 6 за каждую смену. ', 'The hard pace adds 6 with every shift. ') end
-  if p.traits and p.traits.shell then why = why .. L('Контузия добавляет 2 в день. ', 'Shell shock adds 2 a day. ') end
-  if (p.rentDebt or 0) > 0 then why = why .. L('Долг за жильё тоже не даёт покоя. ', 'The housing debt gives no peace either. ') end
-  why = why .. L('Ещё нервы тратят ссоры, облавы, долги и неприятные решения.', 'Quarrels, raids, debts and hard decisions cost nerves too.')
-  local y = V.wrap(why, 100, 444, 23, 6) + 8
-  V.bold(16, y, L('Что поможет сейчас:', 'What helps now:'), 448, 19); y = y + 28
-  local function act(label, mins, cash, down, food, mood)
-    V.btn(8, y, 464, 52, label, function()
-      if p.cash < cash then V.err = L('Нужно ', 'You need ') .. V.dollars(cash) .. '.'; return end
-      if not V.Week.spend(mins) then return end
-      App.tx(function() p.cash = p.cash - cash; p.stress = max(0, (p.stress or 0) - down); p.satiety = min(100, p.satiety + food); p.mood = min(100, (p.mood or 60) + mood); V.err = L('Стало легче: нервы -', 'That helped: stress -') .. down .. '.' end)
-    end)
-    y = y + 57
-  end
-  if V.Week.tempo == 'hard' then V.btn(8, y, 464, 52, L('Сбавить темп работы','Slow down at work'), function() App.tx(function() V.Week.tempo = 'normal'; V.weekTempo = 'normal' end); V.err = L('Теперь работаете в обычном темпе.', 'You now work at a normal pace.') end); y = y + 57 end
-  if t then
-    act(L('Парк · 1 ч · нервы -10','Park · 1 h · stress -10'), 60, 0, 10, -2, 6)
-    act(L('Бар · 1 ч 30 мин, $4 · нервы -18','Bar · 1 h 30 min, $4 · stress -18'), 90, 4, 18, 12, 10)
-    if t.class >= 2 then act(L('Ресторан · 1 ч 30 мин, $9 · нервы -14','Restaurant · 1 h 30 min, $9 · stress -14'), 90, 9, 14, 65, 14) end
-    V.btn(8, y, 464, 52, L('Поговорить с людьми · нервы -3 за беседу','Talk to people · stress -3 each'), function() V.open('place', 3) end); y = y + 57
-  else
-    act(L('Посидеть у огня · 1 ч · нервы -7','Sit by the fire · 1 h · stress -7'), 60, 0, 7, 0, 4)
-  end
-  if y < 626 then V.btn(8, y, 464, 52, L('День отдыха · нервы -12','A day of rest · stress -12'), function() App.tx(function() V.Week.restDay() end) end); y = y + 57 end
-  V.bottom(V.go('hero'))
-end
 
 local function reset() Town.own, Town.fix, Town.cid, Town.sel, Town.d, Town.mode = {}, {}, nil, nil, 1, nil; cache = {} end
 App.reg('town', {
@@ -842,5 +803,5 @@ App.reg('town', {
     Town.own, Town.fix = x.o or {}, x.f or {}
     if (next(Town.own) or next(Town.fix)) and #W.Cities() > 0 then Civic.refresh() end
   end,
-  screens = { town = drawTown, town_sum = drawSum, spots = drawSpots, nerves = drawNerves },
+  screens = { town = drawTown, town_sum = drawSum, spots = drawSpots },
 })

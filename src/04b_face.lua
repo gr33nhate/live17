@@ -9,7 +9,7 @@ V.Face = Face
 -- parts of a look, in this order; a save of the older kind simply has no last two
 Face.PARTS = {
   { {'Лицо','Face'}, 8 }, { {'Причёска','Hair'}, 16 }, { {'Цвет волос','Hair colour'}, 3 }, { {'Глаза','Eyes'}, 6 }, { {'Брови','Brows'}, 6 },
-  { {'Нос','Nose'}, 6 }, { {'Рот','Mouth'}, 6 }, { {'Борода, усы','Beard'}, 9 }, { {'Одежда','Clothes'}, 9 }, { {'Вещь','Thing'}, 12 },
+  { {'Нос','Nose'}, 6 }, { {'Рот','Mouth'}, 6 }, { {'Борода, усы','Beard'}, 9 }, { {'Одежда','Clothes'}, 9 }, { {'Вещь','Thing'}, 13 },
   { {'Пропорции','Proportions'}, 7 }, { {'Примета','Mark'}, 6 },
 }
 local S, list = 1, nil
@@ -154,6 +154,8 @@ local function hash(s) local n = 7; for i = 1, #(s or '') do n = (n * 31 + s:byt
 -- Older saves have no look: it is made of the name, so that it never changes
 function Face.of(p)
   if not p.look then p.look = Face.random(p.sex, hash(p.name)) end
+  local t = p.traits
+  if t and (t.eye or t.blind) then local q = Face.parse(p.look); q[10] = t.blind and 13 or 8; return table.concat(q, '.') end -- a patch or dark glasses
   return p.look
 end
 -- women's first names of the game, for people known only by name
@@ -337,6 +339,7 @@ local function build(f, age, mood)
   elseif ex == 9 then for _, q in ipairs({ -1, 1 }) do local x = 50 + q * (w + 3.5); stroke({ x, 58, x, 61 }, 0); dot(x, 64, 2.6); if big then cut(x - 1.2, 62.6, 1, 1) end end
   elseif ex == 10 then local p = smooth({ 24, 27, 20, 10, 12, 0, 24, -10, 38, -8, 50, -14, 62, -8, 76, -10, 88, 0, 80, 10, 76, 27, 50, 23 }); white(p); stroke(p, fat); strokes({ smooth({ 36, 18, 34, 4, 30, -2 }, true), smooth({ 50, 16, 50, 2 }, true), smooth({ 64, 18, 66, 4, 70, -2 }, true) }, 0); stroke(smooth({ 23, 20, 50, 16, 77, 20 }, true), fat)
   elseif ex == 11 then ink(smooth({ 18, 24, 10, 10, 30, -1, 50, -4, 70, -1, 90, 10, 82, 24, 50, 18 })); local p = { 20, 20, 50, 15, 80, 20, 80, 28, 50, 23, 20, 28, 20, 20 }; white(p); stroke(p, fat); dot(50, 10, 3); cut(48.5, 4, 3, 10); cut(46, 7.5, 8, 2.4); ink(smooth({ 20, 29, 50, 23, 80, 29, 74, 37, 50, 32, 26, 37 }))
+  elseif ex == 13 then for _, q in ipairs({ -1, 1 }) do ink(circle(50 + q * ew, ey, 9, 14, 7.4)) end; strokes({ { 50 - ew, ey - 3, 50 + ew, ey - 3 }, { 50 - ew - 8, ey - 2, 50 - w, ey - 4 }, { 50 + ew + 8, ey - 2, 50 + w, ey - 4 } }, 1)
   elseif ex == 12 then ink(smooth({ 58, lip + 1, 70, lip + 6, 72, lip + 3, 82, lip + 3, 81, lip + 14, 73, lip + 14, 71, lip + 9, 58, lip + 3.5 })); cut(74, lip + 3.4, 6, 1); strokes({ smooth({ 77, lip, 80, lip - 6, 76, lip - 12, 80, lip - 18 }, true) }, 0) end
 end
 -- x, y is the upper left corner; the picture is 100 by 113 times the scale

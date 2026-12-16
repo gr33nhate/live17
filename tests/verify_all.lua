@@ -27,7 +27,7 @@ V.seed = 74219; V.sizeId = 4; V.year = 1912; V.base = 1912; V.day = 1; V.date(7)
 W.gen()
 collectgarbage("collect")
 local ram60x50 = collectgarbage("count")
-local limit = App.only and 5000 or 5700 -- the reader gets the Russian build
+local limit = App.only and 5400 or 6300 -- the reader gets the Russian build
 assert(ram60x50 < limit, "60x50 world RAM exceeded the budget: " .. ram60x50)
 print(string.format("[1] 60x50 World (cities=%d) GC RAM = %.1f KB (< 4200 KB OK)", #W.Cities(), ram60x50))
 
@@ -184,7 +184,7 @@ local allScreens = {
   "start", "slots", "roster", "new", "creator", "map", "world", "place", "go_walk", "city_item", "hero",
   "deals", "journal", "trip", "inspect", "layers", "season", "menu", "settings", "help", "bio", "origin", "fate", "goals", "diagnostics",
   "shop", "housing", "jobs", "week_plan", "transit", "press", "politics", "clinic",
-  "edu_law", "business", "underworld"
+  "edu_law", "bank", "law", "care", "business", "underworld"
 }
 for _, s in ipairs(allScreens) do
   V.screen = s

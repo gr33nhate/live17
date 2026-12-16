@@ -1,5 +1,5 @@
 {
-  "version": "3.2.0",
+  "version": "3.3.0",
   "modules": {
     "core": true,
     "storage": true,
@@ -58,6 +58,12 @@
     "play": true,
     "way": true,
     "desk": true,
+    "night": true,
+    "repair": true,
+    "court": true,
+    "army": true,
+    "care": true,
+    "chance": true,
     "ui_shell": true
   },
   "balance": {

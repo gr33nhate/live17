@@ -14,7 +14,44 @@ local MODE = { [32] = 'lorry', [33] = 'bus', [35] = 'train', [36] = 'train', [60
 local CALL = { [12] = {'больной в селе, дороги размыло','a patient in a village, the roads are washed out'}, [15] = {'там видели такое, что телефон не верит','they saw something the telephone does not believe'}, [17] = {'село сидит без света','a village sits without light'}, [18] = {'село сидит без воды','a village sits without water'}, [24] = {'пропажа, и все показывают друг на друга','something is missing and all point at each other'}, [6] = {'трактор встал посреди поля','a tractor stopped in mid-field'}, [14] = {'два брата делят одну корову','two brothers divide one cow'} }
 local NAME = { call = {'Инструмент цел','The tools are whole'}, lorry = {'Груз','Load'}, bus = {'Пассажиры довольны','Happy riders'}, train = {'Состав цел','The train is whole'}, plane = {'Пассажиры довольны','Happy riders'} }
 local CARGO = { {'мука','flour'}, {'кирпич','bricks'}, {'посуда','crockery'}, {'яблоки','apples'}, {'рояль','a grand piano'}, {'стекло','glass'}, {'почта','mail'}, {'мебель','furniture'} }
-local WX = { {'ясно','clear'}, {'дождь','rain'}, {'туман','fog'}, {'снег','snow'} }
+local WX = { {'ясно','clear'}, {'дождь','rain'}, {'туман','fog'}, {'снег','snow'}, {'гололёд','ice'} }
+-- The weather lies over the road in strips of a few squares and can be seen ahead. SLOW: time, ADD: risk, FAST: how much haste multiplies it
+local Sky = { NAME = WX, SLOW = { 1, 1.1, 1.15, 1.3, 1.2 }, ADD = { 0, 4, 6, 8, 11 }, FAST = { 1.4, 2.3, 2.7, 2.9, 3.8 } }
+V.Sky = Sky
+function Sky.make(path)
+  local out, left, w = {}, 0, 1
+  for i = 1, #path do
+    if left == 0 then
+      local t, r, was = V.heat(path[i]), dice(10), w
+      if r <= 4 then w = 1 elseif t <= -4 then w = r <= 8 and 4 or r == 9 and 5 or 3 elseif t <= 2 then w = r <= 7 and 5 or r <= 9 and 4 or 3 else w = r <= 8 and 2 or 3 end
+      if w == was and w > 1 then w = 1 end
+      left = (w == 1 and 2 or 1) + dice(3)
+    end
+    out[i] = w; left = left - 1
+  end
+  return out
+end
+-- "rain for 2 squares, then clear"
+function Sky.ahead(sky, i)
+  local w, n = sky[i] or 1, 0
+  while sky[i + n] == w do n = n + 1 end
+  local nxt = sky[i + n]
+  return T(WX[w]) .. L(', клеток: ', ', squares: ') .. max(1, n) .. (nxt and L(', потом ', ', then ') .. T(WX[nxt]) or L(', и до самого конца', ', to the very end'))
+end
+-- strokes over the map, between two lines of real pixels
+function Sky.paint(w, y0, y1)
+  if w == 1 or V.dry then return end
+  local k = 0
+  for y = y0 + 14, y1 - 16, w == 3 and 22 or 40 do
+    k = k + 1
+    for x = 14 + k * 23 % 46, 466, w == 3 and 116 or 58 do
+      if w == 2 then V.line(x, y, x - 6, y + 13)
+      elseif w == 3 then V.line(x, y, min(474, x + 70), y)
+      elseif w == 4 then V.line(x - 4, y, x + 4, y); V.line(x, y - 4, x, y + 4)
+      else V.line(x - 5, y + 3, x, y - 4); V.line(x, y - 4, x + 5, y + 3); V.line(x + 5, y + 3, x - 5, y + 3) end
+    end
+  end
+end
 function R.mode() local j = Jobs.current; return j and (MODE[j.roleId] or CALL[j.craftId] and (j.tier or 1) >= 2 and 'call') end
 function R.away() return R.cur ~= nil and R.cur.at ~= nil and W.S(V.hero) == R.cur.to end
 function R.grade() return 1 + min(3, fl(R.n / 6)) end
@@ -90,11 +127,28 @@ local function stretch(c)
   return s
 end
 local function weather(c)
+  if c.q then c.sky = c.sky or Sky.make(c.path); c.wx = c.sky[c.i] or 1; return end
   local h = c.path[min(#c.path, fl((c.i - 0.5) * #c.path / c.n) + 1)]
   local r = dice(10)
   c.wx = r <= 5 and 1 or V.heat(h) <= 0 and 4 or r <= 8 and 2 or 3
   if c.m == 'plane' then c.wind = { dice(5) - 3, dice(5) - 3, dice(5) - 3 } end
 end
+-- the time allowed: the road at a steady pace in this very weather, and a little over for what may happen
+local function term(c)
+  if not c.q then return end
+  c.sky = Sky.make(c.path)
+  local base, sum = c.hrs * 60 / c.n, 0
+  for i = 1, c.n do sum = sum + base * Sky.SLOW[c.sky[i]] end
+  c.plan, c.t0, c.used = round(sum * 0.94 + 4), c.clock, 0
+end
+-- minutes to spare if the rest is driven at a steady pace; below zero means late
+function R.spare(c)
+  local base, sum = c.hrs * 60 / c.n, 0
+  for i = c.i, c.over and 0 or c.n do sum = sum + base * Sky.SLOW[c.sky[i] or 1] end
+  return round(c.plan - c.used - sum)
+end
+local function lose(c, t) c.late = c.late + t; c.used = c.used + t; c.clock = c.clock + t / 60 end
+R.lose = lose
 function R.start(o)
   local j, p = Jobs.current, V.person
   if R.cur then return false end
@@ -110,7 +164,7 @@ function R.start(o)
     if c.m == 'plane' then c.n = legs else c.q = min(1, legs / c.n) end
     if c.m == 'call' then R.rest = now() + 10; c.todo = 1 end
     if c.m == 'bus' then c.pax = 8 + dice(14) elseif c.m == 'plane' then c.pax = 4 + dice(V.year < 1950 and 8 or 40) end
-    R.cur = c; j.lastShiftDay = now(); weather(c); V.screen = 'run'
+    R.cur = c; j.lastShiftDay = now(); term(c); weather(c); V.screen = 'run'
     return true
   end)
 end
@@ -150,6 +204,7 @@ local EV = {
   },
 }
 R.EV = EV
+R.EV = EV
 local TROUBLE = {
   call = { {'Сели в грязь по оси. Вытащила лошадь по имени Министр.','You sank to the axles. A horse named Minister pulled you out.'}, {'Глушитель отвалился. Теперь о вас знают заранее.','The silencer fell off. Now they hear you coming.'}, {'Колесо спустило у кладбища. Насос одолжил сторож.','A flat tyre by the graveyard. The keeper lent a pump.'} },
   lorry = { {'Прокол. Запаска тоже грустная, но держит.','A puncture. The spare is sad too, but it holds.'}, {'Яма была глубже, чем лужа обещала.','The pit was deeper than the puddle promised.'}, {'Занесло, развернуло и поставило ровно. Груз с этим не согласен.','You skidded, spun and stopped straight. The load disagrees.'} },
@@ -181,8 +236,9 @@ function R.risk(c, k)
   local r
   if c.m == 'plane' then r = k == 1 and 3 + s.hill * 5 + (c.wx == 3 and 10 or 0) or k == 2 and (c.wx == 1 and 4 or c.wx == 4 and 20 or 12) or 4 + (c.wx == 2 and 5 or 0)
   else
-    r = 5 + s.hill * 4 + (s.river and 2 or 0) + (s.night and 5 or 0) + ({ 0, 5, 8, 11 })[c.wx] * (c.m == 'train' and 0.5 or 1)
-    r = r * ({ 0.4, 1, 2.2 })[k]
+    local rail = c.m == 'train' and 0.5 or 1
+    r = 5 + s.hill * 4 + (s.river and 2 or 0) + (s.night and 5 or 0) + (Sky.ADD[c.wx] + (c.wx == 5 and (s.hill > 0 or s.river) and 8 or 0)) * rail
+    r = r * ({ 0.35, 1, 1.4 + (Sky.FAST[c.wx] - 1.4) * rail })[k]
   end
   r = r * (1 + max(0, c.z - 40) / 50) * (1.15 - Hero.craftLevel(V.person, j and j.craftId or 19) / 160)
   return clamp(round(r * (c.q or 1)), 1, 85)
@@ -195,13 +251,14 @@ function R.here(c)
 end
 function R.minutes(c, k)
   local base = c.hrs * 60 / c.n
-  if c.q then return base * ({ 1.25, 1, 0.8 })[k] * (c.m == 'train' and c.st < 15 and 1.4 or 1) end
+  if c.q then return base * ({ 1.3, 1, 0.74 })[k] * Sky.SLOW[c.wx or 1] * (c.m == 'train' and c.st < 15 and 1.4 or 1) end
   if c.m == 'plane' then return round(base * (1 - c.wind[k] * 0.1)) end
   return round(base * ({ 1.25, 1, 0.8 })[k] * (c.m == 'train' and c.st < 15 and 1.4 or 1))
 end
 function R.go(k)
   local c = R.cur
   if not c or c.ev or c.fin then return false end
+  if c.broken then V.err = L('Сначала почините машину.', 'First mend the vehicle.'); return false end
   return App.tx(function()
     local s, p = stretch(c), V.person
     local q = c.q or 1; c.sp = k
@@ -213,17 +270,19 @@ function R.go(k)
     elseif c.m == 'train' and V.year < 1956 then
       c.st = c.st - ({ 10, 18, 30 })[k] * q - min(12, s.hill * 5 * q)
       if c.st <= 0 then c.st = 35; c.late = c.late + 30; c.used = c.used + 30; c.msg = L('Пар упал, состав встал. Полчаса поднимали давление.', 'The steam fell and the train stopped. It took half an hour to raise it.') end
-    else c.fuel = c.fuel - (c.q and 92 / c.n * ({ 0.8, 1, 1.5 })[k] or round(80 / c.n * ({ 0.85, 1, 1.4 })[k])) end
+    else c.fuel = c.fuel - (c.q and 92 / c.n * ({ 0.8, 0.95, 1.15 })[k] or round(80 / c.n * ({ 0.85, 1, 1.4 })[k])) end
     if c.fuel <= 0 then
       c.fuel = 25
       if c.m == 'plane' then c.late = c.late + 90; c.load = max(0, c.load - 40); c.used = c.used + 90; c.msg = L('Баки пусты. Сели на выгон, между двумя стогами. Бензин привезли на телеге.', 'The tanks are dry. You landed in a pasture between two haystacks. Petrol came by cart.')
-      else c.late = c.late + 60; c.used = c.used + 60; c.msg = L('Бензин кончился. Час шли с канистрой до деревни и обратно.', 'Out of petrol. An hour on foot with a can to a village and back.') end
+      else c.late = c.late + 40; c.used = c.used + 40; c.msg = L('Бензин кончился. Сорок минут шли с канистрой до деревни и обратно.', 'Out of petrol. Forty minutes on foot with a can to a village and back.') end
     end
     if dice(100) <= risk then
       local pick = dice(3)
+      if c.q and c.m ~= 'train' and V.Fix and c.i < c.n and dice(100) <= 55 then V.Fix.breakdown(c) else
       c.msg = (c.msg and c.msg .. ' ' or '') .. T(TROUBLE[c.m][pick])
-      c.late = c.late + 12 + dice(18); c.load = max(0, c.load - 5 - dice(14))
+      lose(c, 12 + dice(18)); c.load = max(0, c.load - 5 - dice(14))
       if dice(100) <= 7 then R.crash(c) end
+      end
     end
     if not p.alive then return true end
     if c.m == 'bus' and s.town and not c.q then local n = dice(9) - 4; c.pax = clamp(c.pax + n, 2, 40) end
@@ -236,11 +295,11 @@ function R.go(k)
       if c.m == 'train' then c.fin = { w = dice(3), s = dice(3), wx = c.wx } elseif c.m == 'plane' then c.fin = { w = dice(4), g = 1 } else R.arrive() end
       return true
     end
-    if not c.q or dice(100) <= c.q * 100 then weather(c) end
+    weather(c)
     local t = c.q and R.here(c)
     if t and t ~= c.seen then c.seen = t; c.msg = (c.msg and c.msg .. ' ' or '') .. L('Вы въехали в город ', 'You drove into ') .. W.title(W.Cities()[t]) .. (c.m == 'train' and '.' or L('. Здесь есть заправка.', '. There is a filling station here.')) end
-    if dice(100) <= 55 * q then
-      local e = dice(4); if e == c.last then e = e % 4 + 1 end
+    if not c.broken and dice(100) <= 55 * q then
+      local all = #EV[c.m]; local e = dice(all); if e == c.last then e = e % all + 1 end
       c.ev = e; c.last = e
     end
     return true
@@ -273,7 +332,7 @@ function R.onward()
   local wx = c.wx
   for _ = 1, 80 do
     if not R.go(c.sp or 2) then break end
-    if R.cur ~= c or c.at or c.ev or c.fin or c.over or c.msg or c.wx ~= wx or c.z >= 60 or c.fuel < 20 or c.m == 'train' and V.year < 1956 and c.st < 25 or R.here(c) then break end
+    if R.cur ~= c or c.broken or c.at or c.ev or c.fin or c.over or c.msg or c.wx ~= wx or c.z >= 60 or c.fuel < 20 or c.m == 'train' and V.year < 1956 and c.st < 25 or R.here(c) then break end
     V.pause(1)
   end
   return true
@@ -291,7 +350,7 @@ function R.brake(k)
   return App.tx(function()
     c.fin = nil
     if k == need then c.load = min(100, c.load + 6); c.msg = L('Встали дверь в дверь. Дежурный отдал честь.', 'You stopped door to door. The stationmaster saluted.')
-    elseif k < need then c.late = c.late + 8; c.msg = L('Затормозили рано и ползли к перрону на глазах у оркестра.', 'You braked early and crept to the platform before the band.')
+    elseif k < need then lose(c, 8); c.msg = L('Затормозили рано и ползли к перрону на глазах у оркестра.', 'You braked early and crept to the platform before the band.')
     else c.load = max(0, c.load - 22); c.msg = L('Проехали перрон на два вагона. Чемоданы пошли пешком.', 'You overshot the platform by two carriages. The suitcases went on foot.'); if k - need > 1 and dice(12) == 1 then R.crash(c) end end
     if V.person.alive then R.arrive() end
     return true
@@ -317,6 +376,7 @@ function R.arrive()
   local c, j, p = R.cur, Jobs.current, V.person
   local dest = c.back and c.h or c.to
   local hrs = max(1, round(c.used / 60))
+  if c.q and c.plan then c.late = round(c.used - c.plan) end
   if j then j.leaveUntil = now() + fl(hrs / 12) + 6 end
   p.energy = max(8, p.energy - round(c.z * 0.7))
   c.at = 1; c.over = nil; c.used = 0; c.late = round(c.late); c.load = round(c.load)
@@ -332,8 +392,8 @@ function R.arrive()
     return
   end
   -- home again: pay for both ways
-  local late, g = c.late, 3
-  if late > 25 then g = g - 1 end; if late > 90 then g = g - 1 end; if c.load < 75 then g = g - 1 end; if c.load < 45 then g = g - 1 end
+  local late, g = c.late + (c.out or 0), 3
+  if late > 10 then g = g - 1 end; if late > 45 then g = g - 1 end; if late > 120 then g = g - 1 end; if c.load < 75 then g = g - 1 end; if c.load < 45 then g = g - 1 end
   if c.m == 'call' then g = c.stars and max(0, c.stars - (g < 2 and 1 or 0)) or 0 end
   g = max(0, g)
   local pay = round(c.pay * ({ 0.2, 0.6, 1, 1.35 })[g + 1])
@@ -358,6 +418,7 @@ function R.home()
   return App.tx(function()
     local q = {}; for k = #c.path, 1, -1 do q[#q + 1] = c.path[k] end
     c.path, c.back, c.at, c.i, c.clock, c.fuel, c.z, c.st, c.msg, c.ev, c.seen, c.stop = q, 1, nil, 1, V.hour, 100, 0, 60, nil, nil, nil, nil
+    c.out = c.q and max(0, c.late) or nil; term(c)
     if c.pax then c.pax = 5 + dice(16) end
     weather(c); V.screen = 'run'
     return true
@@ -378,6 +439,7 @@ local function scene(c)
     for k = 34, min(d, 420), 22 do local a, b = x + (u - x) * k / d, y + (v - y) * k / d; local e, f = a + (u - x) * 12 / d, b + (v - y) * 12 / d
       if a > 2 and a < 478 and e > 2 and e < 478 and b > 90 and b < 425 then for q = -1, 1 do V.line(a, b + q, e, f + q) end end end
   end
+  if c.wx and not c.at then Sky.paint(c.q and c.wx or c.wx, 86, 428) end
   V.cut(x - 30, y - 21, 60, 36); V.box(x - 30, y - 21, 60, 36); V.box(x - 29, y - 20, 58, 34); V.pic(c.m, x, y - 3)
   V.cut(0, 0, 480, 84); V.cut(0, 428, 480, 372); V.ink(0, 428, 480, 3)
   V.oy = oy
@@ -423,8 +485,11 @@ local function draw()
     V.bottom(function() V.open('place', 1) end)
     return
   end
-  V.text(16, 418, c.late > 5 and L('Опаздываете, мин: ', 'Late, min: ') .. round(c.late) or c.late < -5 and L('Раньше на мин: ', 'Early, min: ') .. -round(c.late) or L('По расписанию', 'On schedule'), 220, 17)
-  if c.pax then V.text(246, 418, L('В салоне: ', 'On board: ') .. c.pax, 220, 17) elseif c.m == 'lorry' then V.text(246, 418, L('Везёте: ', 'Load: ') .. T(CARGO[c.back and c.g % #CARGO + 1 or c.g]), 224, 17) end
+  if c.q then
+    local n, due = R.spare(c), c.t0 + c.plan / 60
+    V.text(16, 418, L('Срок ', 'Due ') .. clock({ clock = due }) .. (due >= 24 and L(' завтра', ' tomorrow') or '') .. (n >= 0 and L(' · запас мин: ', ' · to spare: ') or L(' · не успеваете: ', ' · late by: ')) .. abs(n), 300, 17)
+  else V.text(16, 418, c.late > 5 and L('Опаздываете, мин: ', 'Late, min: ') .. round(c.late) or c.late < -5 and L('Раньше на мин: ', 'Early, min: ') .. -round(c.late) or L('По расписанию', 'On schedule'), 220, 17) end
+  if c.pax then V.text(c.q and 324 or 246, 418, L('В салоне: ', 'On board: ') .. c.pax, c.q and 142 or 220, 17) elseif c.m == 'lorry' then V.text(324, 418, T(CARGO[c.back and c.g % #CARGO + 1 or c.g]), 142, 17) end
   local steam = c.m == 'train' and V.year < 1956
   gauge(16, 440, c.m == 'lorry' and L('Груз цел', 'Load is whole') or c.m == 'train' and L('Порядок', 'Order') or L('Довольны', 'Content'), c.load)
   gauge(246, 440, steam and L('Пар', 'Steam') or L('Топливо', 'Fuel'), steam and c.st or c.fuel)
@@ -432,6 +497,7 @@ local function draw()
   V.line(14, 482, 466, 482)
   local y = 488
   if c.msg and not c.fin then y = V.wrap(c.msg, y, 444, 19, 3) + 4 end
+  if c.broken and V.Fix then return V.Fix.panel(c, y, 'run') end
   if c.ev then
     local e = EV[c.m][c.ev]
     y = V.wrap(T(e[1]), y, 444, 22, 4) + 8
@@ -459,7 +525,8 @@ local function draw()
   if s.river and c.m ~= 'plane' then a[#a + 1] = L('мост', 'a bridge') end
   if s.night then a[#a + 1] = L('ночь', 'night') end
   if s.town and s.town ~= R.here(c) then a[#a + 1] = L('город ', 'the town of ') .. W.title(W.Cities()[s.town]) end
-  y = V.wrap(L('Впереди: ', 'Ahead: ') .. (a[1] and table.concat(a, ', ') or L('ровная дорога', 'an even road')) .. '.', y, 444, 24, 2) + 4
+  if c.q then y = V.wrap(L('Погода: ', 'Weather: ') .. Sky.ahead(c.sky, c.i) .. '.', y, 410, 21, 2) end
+  if y < 570 then y = V.wrap(L('Впереди: ', 'Ahead: ') .. (a[1] and table.concat(a, ', ') or L('ровная дорога', 'an even road')) .. '.', y, 410, 21, 1) + 4 end
   y = 606
   for k = 1, 3 do
     local x = 8 + (k - 1) * 156
@@ -471,21 +538,21 @@ local function draw()
   y = y + 104
   local w = c.q and 152 or 228
   V.btn(8, y, w, 56, L('Остановка', 'Stop'), R.halt)
-  if steam then V.btn(c.q and 164 or 244, y, w, 56, L('Уголь', 'Coal'), function() App.tx(function() c.st = c.st + 26; c.z = c.z + 4 * (c.q or 1); if c.st > 100 then c.st = 70; c.late = c.late + 10; c.load = max(0, c.load - 6); c.msg = L('Сорвало клапан: пар ушёл в небо, пассажиры решили, что приехали.', 'The valve blew: the steam went into the sky and the riders thought they had arrived.') end; return true end) end)
+  if steam then V.btn(c.q and 164 or 244, y, w, 56, L('Уголь', 'Coal'), function() App.tx(function() c.st = c.st + 26; c.z = c.z + 4 * (c.q or 1); if c.st > 100 then c.st = 70; lose(c, 10); c.load = max(0, c.load - 6); c.msg = L('Сорвало клапан: пар ушёл в небо, пассажиры решили, что приехали.', 'The valve blew: the steam went into the sky and the riders thought they had arrived.') end; return true end) end)
   elseif c.m ~= 'plane' then V.btn(c.q and 164 or 244, y, w, 56, R.here(c) and L('Заправка · $2', 'Petrol · $2') or L('Заправка', 'Petrol'), R.fill) end
   if c.q then V.btn(320, y, 152, 56, L('До события', 'Drive on'), R.onward) end
   V.Rules.mark('run', 440, 566)
 end
 
 V.Rules.add('run', {'Рейс','A run'},
-  {'Довести машину до города целой и вовремя. Вы ведёте каждую клетку карты.','Bring the vehicle to the town whole and on time. You drive every square of the map.'},
-  {'На каждой клетке выберите ход: тихо надёжно, но долго, быстро рискованно и жжёт топливо. «Остановка» снимает усталость, автобус в городе ещё и меняет пассажиров. Заправка есть на клетках городов, на конечной заправят сами. «До события» едет тем же ходом, пока не понадобится решение.','Choose a speed on every square: slow is safe but long, fast is risky and burns fuel. "Stop" takes off tiredness, and in a town a bus also changes its riders. Petrol is sold on town squares, at the terminus they fill you up. "Drive on" keeps the speed until a decision is needed.'},
-  {'Плата зависит от опоздания и от того, в каком виде довезли.','The pay depends on the delay and on the state of what you bring.'})
+  {'Довести машину до города целой и к сроку. Вы ведёте каждую клетку карты.','Bring the vehicle to the town whole and by the hour set. You drive every square of the map.'},
+  {'На каждой клетке выберите ход. Погода видна вперёд: в ясную полосу нагоняйте, в гололёд и туман сбавляйте, там спешка кончается канавой. «Запас» показывает, успеете ли к сроку обычным ходом. «Остановка» снимает усталость, в городе есть заправка, автобус меняет пассажиров. Сломались: чините сами или платите мастеру.','Choose a speed on every square. The weather is seen ahead: make up time on clear stretches, slow down on ice and in fog, where haste ends in a ditch. "To spare" tells whether a steady pace is enough. "Stop" takes off tiredness, towns sell petrol, a bus changes its riders. If you break down, mend it or pay a mechanic.'},
+  {'Плата зависит от срока и от того, в каком виде довезли. Опоздание на два часа съедает почти всё.','The pay depends on the hour and on the state of what you bring. Two hours late eats nearly all of it.'})
 
 App.reg('runs', {
   reset = function() R.cur, R.km, R.n, R.best, R.last, R.day, R.rest = nil, 0, 0, 0, nil, nil, 0 end,
   extra = function() return { c = R.cur, km = R.km, n = R.n, b = R.best, r = R.rest } end,
-  setExtra = function(x) R.cur, R.km, R.n, R.best, R.rest = x.c, x.km or 0, x.n or 0, x.b or 0, x.r or 0 end,
+  setExtra = function(x) R.cur, R.km, R.n, R.best, R.rest = x.c, x.km or 0, x.n or 0, x.b or 0, x.r or 0; local c = R.cur; if c and c.q and not c.plan then c.late = 0; c.sky = nil; term(c); c.i = 1 end end,
   day_step = function() local c = R.cur; if c and c.at and (not Jobs.current or Jobs.current.cid ~= c.h or Jobs.current.leaveUntil and now() > Jobs.current.leaveUntil) then R.cur = nil; V.Items.onHexEnter(V.hero) end end,
   deal_cards = function(cards)
     if R.cur then cards[#cards + 1] = { L('Рейс: вернуться в город ', 'A run: go back to ') .. W.title(W.Cities()[R.cur.h]), V.go('run') }

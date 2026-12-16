@@ -181,6 +181,7 @@ function Hero.stepEnergy(p, hexCost)
   local loadRatio = clamp(Hero.curWeight(p) / max(1, Hero.maxWeight(p)), 0, 1.5)
   local mult = (1.25 - 0.05 * endu) * (1 + 0.4 * loadRatio)
   if Hero.trait(p, 'lame') then mult = mult * (App.mods.items_housing and V.Items.hasItem(15) and 1.2 or 1.5) end
+  if V.Maim then mult = mult * V.Maim.step(p) end
   local baseE = math.ceil(hexCost * mult)
   if (p.illness or 0) == 1 then return math.ceil(baseE * 1.25)
   elseif (p.illness or 0) >= 2 then return baseE * 2 end

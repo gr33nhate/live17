@@ -231,7 +231,7 @@ local LIVES = {
       local S = V.Street; roof(); if w == 1 then work() end
       if not here() or V.jailed() then return end
       V.hour = 8; local s = S.get()
-      if V.EduLaw.legalCase then V.open("edu_law", 3); draw() end
+      if V.EduLaw.legalCase then V.open("law", 1); draw() end
       if s.h then s.h = nil end
       if p.cash < 25 and not V.Jobs.current then work() end; if S.heat(here()) > 45 then chat(1); return end
       if #s.gang < 4 and s.rep >= 5 and p.cash > 60 then local r = S.recruits(here()); if r[1] and S.hire(r[1]) then note("в банде " .. r[1].n) end end
@@ -239,8 +239,8 @@ local LIVES = {
       elseif #s.gang >= 1 and w % 3 == 0 and (s.turf[here()] or 0) < 100 then if S.fight(w % 2 + 1) then note(tostring(V.err):sub(1, 120) .. " район " .. (s.turf[here()] or 0)) end
       elseif w % 3 == 1 then if S.burgle(math.random(2)) then local c = V.Hands.cur; draw(); if c and c.k == 'lock' then c.seenHow = 1; for _ = 1, 40 do if c.stars then break end; draw(); local d = c.a[c.on] - c.s[c.on]; tap(d >= 3 and 'Сильно' or d == 2 and 'Ровно' or 'Чуть') end; note('замок: ' .. tostring(c.stars) .. ' ' .. tostring(c.gain)); draw(); tap('Дальше') end
         local h = s.h; if not h then return end
-        for _, r in ipairs({ 4, 0, 5, 0, 4, 1 }) do draw(); if h.met then S.awake(math.random(2)) elseif not h.over then if r == 0 then S.search(math.random(2) == 1) else S.step(r) end end end
-        for _ = 1, 9 do if h.met then S.awake(1) elseif not h.over and not S.out() then S.step(S.onward(h.at, 1)) end end
+        for _ = 1, 7 do draw(); if h.met then S.awake(math.random(2)) elseif not h.over then if not h.seen[h.at] then S.search(math.random(2) == 1) else local near = S.near(h, h.at); S.step(near[math.random(#near)]) end end end
+        for _ = 1, 12 do if h.met then S.awake(1) elseif not h.over and not S.out() then S.step(S.onward(h.at, h.b.door, h)) end end
         draw(); note("дом: $" .. h.got .. " " .. h.note); tap("Уйти в ночь") end
       elseif w % 3 == 2 then tap("x"); V.open("street", 1); tap("Ждать прохожего"); interrupts() end
       if w % 10 == 0 then for t = 1, 3 do V.open("street", t); draw() end end

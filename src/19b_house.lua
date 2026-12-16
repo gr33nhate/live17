@@ -180,6 +180,14 @@ function DRAW.garage(x, w, t, g, s)
   for k = 0, 2 do frame(x + w - 9 - k * 8, y - 8, 6, 8) end
   path({ x + w - 28, y, x + w - 2, y, x + w - 2, y + 1, x + w - 28, y + 1 })
 end
+function DRAW.hall(x, w, t, g, s) -- a front door, a coat stand, a mirror
+  frame(x + 2, g - 46, 20, 46); frame(x + 6, g - 40, 12, 14); frame(x + 6, g - 20, 12, 14); ball(x + 19, g - 22, 1)
+  if w > 44 then
+    path({ x + w - 12, g, x + w - 12, g - 44, x + w - 18, g - 48, x + w - 12, g - 40, x + w - 6, g - 48 }); path({ x + w - 17, g, x + w - 7, g })
+    shade(x + w - 22, g - 40, 8, 22, 2); path({ x + w - 22, g - 40, x + w - 18, g - 46, x + w - 14, g - 40, x + w - 14, g - 18, x + w - 22, g - 18, x + w - 22, g - 40 })
+  end
+  if w > 62 then frame(x + 28, g - 44, 11, 22); path({ x + 30, g - 30, x + 37, g - 40 }) end
+end
 function DRAW.empty(x, w, t, g, s)
   path({ x + w - 14, g, x + w - 9, g - 34, x + w - 8, g - 34, x + w - 3, g, x + w - 8, g - 34, x + w - 6, g - 14, x + w - 12, g - 14, x + w - 10, g - 24, x + w - 7, g - 24, x + w - 5, g - 6, x + w - 13, g - 6 })
   frame(x + 8, g - 8, 9, 8); path({ x + 8, g - 8, x + 12, g - 14, x + 17, g - 8 })
@@ -219,13 +227,15 @@ local function roof(x, w, y, h, seed, cond)
   path({ a, y, a + ins, y - rise, b - ins, y - rise, b, y }); path({ a + ins, y - rise - 1, b - ins, y - rise - 1 })
   mark({ a, y, a + ins, y - rise, b - ins, y - rise, b, y })
 end
-local function build(h, cid)
+-- front(...) draws what stands before everything, back(...) what lies over one room behind its furniture
+local function build(h, cid, front, back)
   local r, wide, cw, rh, x0, yard = layout(h)
   local up = h.up or {}
   local modern = V.modernTown(cid) and V.year >= 1950
   Iso.begin(0, 84, 479, 424, 1, 0, 0, BASE)
   Iso.at(0, 0)
   local seed = fl((h.rentRate or 7) * 13 + (h.tp or 0) * 7)
+  if front then front(r, cw, rh, x0) end
   for f = #r, 1, -1 do
     local y1 = BASE - (f - 1) * rh
     local y0 = y1 - rh
@@ -240,6 +250,7 @@ local function build(h, cid)
       local p = {}
       for q = 0, fl((cw - 8) / 7) do local a = x + 4 + q * 7; for _, v in ipairs({ a, y1 - 4, a + 3, y1 - 1, a + 3, y1 - 4 }) do p[#p + 1] = v end end
       path(p)
+      if back then back(x, y0, cw, rh, f, c) end
       -- walls: thick outside, thinner between rooms
       solid(x - (c == 1 and 2 or 1), y0, c == 1 and 5 or 3, rh)
       if c == #r[f] then solid(x + cw - 2, y0, 5, rh) end
@@ -400,4 +411,5 @@ function House.screen(h, cid)
   V.bottom(V.go('estate'))
 end
 House.pen = { frame = frame, solid = solid, shade = shade, rows = rows, ball = ball, ring = ring, person = person, window = window, plus = plus, DRAW = DRAW }
+House.layout, House.build, House.BASE = layout, build, BASE
 App.reg('house', { reset = function() cache = nil; House.h = nil end })

@@ -146,7 +146,7 @@ function O.fight(base, more)
   local p = V.person
   return calc(base, { { k = 1, w = 4 }, { k = 3, w = 3 }, { k = 2, w = 2 }, { Hero.craftLevel(p, 24) / 4, {'выучка','drill'} }, { p.inj and -15 or 0, {'травма','an injury'} }, more }, 4, 94)
 end
-function O.run(base) return calc(base, { { k = 3, w = 4 }, { k = 2, w = 4 }, { Hero.trait(V.person, 'lame') and -20 or 0, {'хромота','a limp'} } }, 5, 95) end
+function O.run(base) return calc(base, { { k = 3, w = 4 }, { k = 2, w = 4 }, { V.Maim and (V.Maim.has(V.person, 'blind') and -40 or V.Maim.has(V.person, 'leg') and -25) or 0, {'увечье','a lasting injury'} }, { Hero.trait(V.person, 'lame') and -20 or 0, {'хромота','a limp'} } }, 5, 95) end
 function O.sneak(base) return calc(base, { { k = 3, w = 5 }, { k = 6, w = 3 }, { O.has('soft') and 12 or 0, {'мягкий шаг','a soft step'} }, { Hero.trait(V.person, 'lame') and -8 or 0, {'хромота','a limp'} } }, 5, 95) end
 -- how often this hero is chosen as a victim, percent of the usual
 function O.prey()

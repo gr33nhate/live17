@@ -111,6 +111,7 @@ function Scene.close()
   if Scene.q[1] then V.screen = 'scene'; return end
   local r = V.Week and V.Week.lastReport
   V.screen = r and not r.seen and 'week_report' or (W.S(V.hero) and 'place' or 'map')
+  local fn = Scene.after; Scene.after = nil; if fn then fn() end
 end
 
 local function drawScene()

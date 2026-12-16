@@ -33,7 +33,7 @@ local TOPICS = {
     {'Месяц целиком можно прожить через календарь: нажмите на дату.','A whole month can be lived from the calendar: tap the date.'} } },
   { {'Силы, болезни, смерть','Strength, illness, death'}, {'что убивает и что спасает','what kills and what saves'}, {
     {'Бодрость возвращает только сон: под крышей 75, в общежитии 60, на улице 24. Смена отнимает от 32 до 56.','Only sleep restores energy: 75 under a roof, 60 in a dormitory, 24 outside. A shift takes 32 to 56.'},
-    {'Нервы снимают выходные, парк, друзья и отпуск. С больными нервами чаще болеет сердце и желудок.','Days off, the park, friends and holidays calm the nerves. Bad nerves hurt the heart and the stomach.'},
+    {'Нажмите на любой показатель в верхней строке: откроется, что с ним делать. Нервы снимают бар, баня, парк, отдых. У самого края игра предложит сама.','Tap any figure in the top line to see what to do about it. The bar, the bath house, the park and rest calm the nerves. At the very edge the game offers by itself.'},
     {'Умереть можно: от старости, болезни, травмы на работе, аварии, голода и глупости. Точный риск на год показан в «Герой», «Здоровье».','You can die: of age, illness, an injury at work, a crash, hunger or foolishness. The risk for a year is shown in Hero, Health.'},
     {'Раз в год проходите осмотр: тяжёлые болезни сначала молчат. После смерти можно продолжить жизнь за своего ребёнка.','Have a check-up once a year: serious illnesses are silent at first. After death you may go on as your child.'} } },
   { {'Работа и учёба','Work and study'}, {'как растёт жалованье','how pay grows'}, {

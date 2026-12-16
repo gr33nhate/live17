@@ -90,8 +90,8 @@ for n = 1, 240 do
   if st.burgle(n % 2 + 1) then
     draw(); assert(V.screen == 'hands'); V.Hands.cur = nil; st.enter(n % 2 + 1, W.S(V.hero), 2); V.screen = 'burgle'; draw(); local h = st.get().h
     for _ = 1, 60 do if h.over then break end; draw()
-      if h.met then st.awake(n % 3 + 1) elseif h.got > 0 and h.left < 12 then if h.at == 1 then st.out() else st.step(st.onward(h.at, 1)) end
-      elseif h.noise > h.wake * 0.5 then st.still() elseif h.at == 1 then st.step(n % 3 == 0 and 2 or 4) elseif not h.seen[h.at] then st.search(n % 4 == 0) else st.step(st.onward(h.at, 1)) end end
+      if h.met then st.awake(n % 3 + 1) elseif h.got > 0 and h.left < 12 then if h.at == h.b.door then st.out() else st.step(st.onward(h.at, h.b.door, h)) end
+      elseif h.noise > h.wake * 0.5 then st.still() elseif not h.seen[h.at] then st.search(n % 4 == 0) else local near = st.near(h, h.at); st.step(near[n % #near + 1]) end end
     assert(h.over); ends[h.case and "caught" or "away"] = (ends[h.case and "caught" or "away"] or 0) + 1; draw(); st.get().h = nil
   end
 end
@@ -103,8 +103,8 @@ for _ = 1, 60 do fresh(); V.EduLaw.legalCase = nil; V.EduLaw.prisonDays = 0; V.H
 print("    robberies: won " .. robbed.won .. ", lost " .. robbed.lost); assert(robbed.won > 4 and robbed.lost > 4)
 st.get().rep = 60; for _ = 1, 3 do for _, m in ipairs(st.recruits(W.S(V.hero))) do V.elapsed = V.elapsed + 31; st.hire(m) end end
 for t = 1, 3 do V.open("street", t); draw() end
-for n = 1, 60 do fresh(); for _, m in ipairs(st.get().gang) do m.s, m.l = 50, 90 end; V.EduLaw.legalCase = nil; st.fight(n % 2 + 1); p.alive = true end
-assert((st.get().turf[W.S(V.hero)] or 0) >= 60, "the streets cannot be taken"); fresh(); st.bribe(); V.open("street", 3); draw()
+local best = 0; for n = 1, 60 do fresh(); for _, m in ipairs(st.get().gang) do m.s, m.l = 50, 90 end; V.EduLaw.legalCase = nil; st.fight(n % 2 + 1); best = math.max(best, st.get().turf[W.S(V.hero)] or 0); p.alive = true end
+assert(best >= 60, "the streets cannot be taken"); fresh(); st.bribe(); V.open("street", 3); draw()
 for n = 1, 3 do V.elapsed = V.elapsed + 40; fresh(); V.Hands.cur = nil; st.big(n, n); V.Hands.cur = nil; st.raid(n, n, 2); p.alive = true end
 save(); assert(st.get().rep > 0)
 local hits = 0

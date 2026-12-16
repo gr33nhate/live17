@@ -12,11 +12,15 @@ V.Hands = H
 
 local BY = { 'lathe', 'lathe', 'lathe', 'lathe', 'lathe', 'lathe', 'lathe', 'field', 'till', 'field', 'ledger', 'dx', 'ledger', 'truth', 'truth', 'ledger', 'pipes', 'pipes', 'lathe', 'order', 'lathe', 'pipes', 'order', 'truth', 'tune', 'seek' }
 local ROLE = { [96] = 'till', [98] = 'till', [99] = 'quiz', [100] = 'quiz', [106] = 'order', [112] = 'quiz', [16] = 'quiz', [80] = 'quiz', [81] = 'quiz', [84] = 'order', [87] = 'quiz', [92] = 'seek', [61] = 'seek', [62] = 'seek', [63] = 'seek', [82] = 'dx', [86] = 'tune', [90] = 'ledger', [77] = 'quiz', [14] = 'cut', [15] = 'cut', [13] = 'dx', [54] = 'scale', [55] = 'scale', [56] = 'scale', [42] = 'pipes', [64] = 'pipes', [50] = 'order', [34] = 'pipes', [53] = 'truth', [65] = 'order', [57] = 'ledger' }
+H.BY, H.ROLE = BY, ROLE
 function H.kind(j) return j and (ROLE[j.roleId] or BY[j.craftId or 3]) end
 -- A doctor does all three
 function H.pick(j)
   local k = H.kind(j)
   if k == 'cut' then return ({ 'cut', 'dx', 'cut', 'scale' })[dice(4)] elseif k == 'dx' then return dice(2) == 1 and 'dx' or 'scale' elseif k == 'scale' and j.roleId == 55 then return dice(2) == 1 and 'dx' or 'scale' end
+  if k == 'motor' or k == 'wheel' then if V.year < 1912 then return 'load' end; return dice(3) == 1 and (k == 'motor' and 'wheel' or 'motor') or k end
+  if k == 'wire' and V.year < 1890 then return 'pipes' end
+  if H.more and H.more[k] then return H.more[k](j) end
   return k
 end
 local function level() local j = Jobs.current; local n = Hero.craftLevel(V.person, j and j.craftId or 3); return n < 30 and 1 or n < 60 and 2 or 3 end
@@ -354,7 +358,7 @@ local function draw()
   if not c.seenHow then
     V.Rules.page(c.k, 78)
     V.btn(8, 548, 464, 70, c.was and L('Продолжить', 'Go on playing') or L('Начать', 'Begin'), act(function() c.seenHow, c.was = 1, 1 end))
-    if c.gig and not c.gig.dark and not c.was then V.btn(8, 624, 464, 54, L('Сделать как все, без игры', 'Do it like everybody, no game'), act(function() finish(1, L('Сделали без блеска, но сделали. Спина подтверждает.', 'Done without shine, but done. Your back confirms it.')) end)) end
+    if c.gig and not c.gig.dark and not c.gig.hard and not c.was then V.btn(8, 624, 464, 54, L('Сделать как все, без игры', 'Do it like everybody, no game'), act(function() finish(1, L('Сделали без блеска, но сделали. Спина подтверждает.', 'Done without shine, but done. Your back confirms it.')) end)) end
     return
   end
   if c.book then return book(c) end
@@ -381,6 +385,7 @@ Scene.add({ hand_thanks = { t = {'Вас вспомнили','You are remembered
   hand_claim = { t = {'Жалоба','A complaint'}, x = {'Начальник кладёт на стол письмо. В нём про вашу работу, с подробностями и кляксой.','The boss lays a letter on the desk. It is about your work, with details and a blot.'}, o = {
     { {'Переделать за свой счёт','Redo it at your own cost'}, { cash = -8, energy = -15, trust = 3, skl = 2 }, {'Переделали. Вторую жалобу тот же человек написал на погоду.','You redid it. The same person wrote the next complaint about the weather.'} },
     { {'Объяснить, что так бывает','Explain that such things happen'}, { stress = 8, fine = 10 }, {'Начальник согласился, что бывает, и удержал за это.','The boss agreed that it happens and docked you for it.'} } } } })
+H.CALL, H.THANKS = CALL, THANKS
 local function week(p)
   for k = #H.log, 1, -1 do local e = H.log[k]
     if now() >= e.d and p.alive and not V.noEvents and not Scene.q[1] and (e.s == 3 or Jobs.current) then table.remove(H.log, k); Scene.push(e.s == 3 and 'hand_thanks' or 'hand_claim', { n = T(THANKS[e.k]) }); break end
@@ -392,9 +397,9 @@ local function week(p)
   if k and Scene.push('hand_call', { k = k, n = T(CALL[k]) }) then H.next = now() + 28 + dice(21) end
 end
 App.reg('hands', {
-  reset = function() H.cur, H.next, H.last, H.n, H.three, H.back, H.log = nil, 10, -9, 0, 0, nil, {} end, week_end = week,
-  extra = function() return { c = H.cur, n = H.next, l = H.last, k = H.n, t = H.three, g = H.log } end,
-  setExtra = function(x) H.cur, H.next, H.last, H.n, H.three, H.log = x.c, x.n or now() + 5, x.l or -9, x.k or 0, x.t or 0, x.g or {}; local c = H.cur; if c and not c.stars and c.z ~= 3 and G[c.k] then local g = c.gig; H.cur = { k = c.k, gig = g, day = c.day or now(), z = 3 }; G[c.k].new(H.cur, g and g.lv or 1) end end,
+  reset = function() H.cur, H.next, H.last, H.n, H.three, H.back, H.log, H.kept = nil, 10, -9, 0, 0, nil, {}, nil end, week_end = week,
+  extra = function() return { c = H.cur, n = H.next, l = H.last, k = H.n, t = H.three, g = H.log, kp = H.kept } end,
+  setExtra = function(x) H.kept = x.kp; H.cur, H.next, H.last, H.n, H.three, H.log = x.c, x.n or now() + 5, x.l or -9, x.k or 0, x.t or 0, x.g or {}; local c = H.cur; if c and not c.stars and c.z ~= 3 and G[c.k] then local g = c.gig; H.cur = { k = c.k, gig = g, day = c.day or now(), z = 3 }; G[c.k].new(H.cur, g and g.lv or 1) end end,
   deal_cards = function(cards) if H.cur and not H.cur.stars then cards[#cards + 1] = { L('Закончить: ', 'Finish: ') .. T(G[H.cur.k].name), V.go('hands') } elseif H.ready() then cards[#cards + 1] = { L('Взять трудное дело на работе', 'Take a hard task at work'), H.take } end end,
   screens = { hands = draw },
 })

@@ -36,6 +36,7 @@ function M.can(kind)
   if not t or t.ghost then return false, L('Драться здесь не с кем.', 'There is nobody to fight here.') end
   if t.class < KIND[kind][4] then return false, L('Ринга в этом городе нет.', 'This town has no ring.') end
   if now() - S.last < 5 then return false, L('Синяки ещё не сошли. Дней до боя: ', 'The bruises are still there. Days to the next fight: ') .. 5 - (now() - S.last) .. '.' end
+  if V.Maim and V.Maim.any(p) then return false, L('Врач у двери пожал вам плечо: на ринг нельзя.', 'The doctor at the door shook your shoulder: no ring for you.') end
   if p.inj then return false, L('С травмой не выпустят.', 'They will not let you in with an injury.') end
   if p.health < 45 then return false, L('Врач у двери качает головой: здоровья меньше 45.', 'The doctor at the door shakes his head: health below 45.') end
   if p.energy < 35 then return false, L('Нужно хотя бы 35 бодрости.', 'You need at least 35 energy.') end

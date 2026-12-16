@@ -165,9 +165,9 @@ local OWN = { start = 1, import11 = 1, new = 1, code = 1, creator = 1, pick = 1,
   map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1 }
 -- Must be answered with their own buttons: Back does nothing, the dock is hidden
 local MODAL = { shift_event = 1, week_report = 1, friend_req = 1, job_leave = 1, biz_event = 1,
-  confirm = 1, bio_end = 1, prison = 1, escape = 1, mug = 1, burgle = 1, way = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
+  confirm = 1, bio_end = 1, prison = 1, escape = 1, mug = 1, burgle = 1, way = 1, front = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
 local ROOT = { map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1, start = 1 }
-local TABBED = { press = 1, jobs = 1, transit = 1, edu_law = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, wards = 1, housing = 1, life = 1, mayor_office = 1 }
+local TABBED = { press = 1, jobs = 1, transit = 1, care = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, wards = 1, housing = 1, life = 1, mayor_office = 1 }
 
 function V.playing()
   if V.inGame == nil then return V.person ~= nil and V.World ~= nil and #(V.World.Cities() or {}) > 0 end
@@ -193,7 +193,8 @@ local function forcedScreen(s)
   if FREE[s] or not V.inGame or not V.person then return nil end
   if not V.person.alive then return App.screens.bio_end and 'bio_end' end
   if V.EduLaw and (V.EduLaw.prisonDays or 0) > 0 then return 'prison' end
-  if V.Runs and V.Runs.locked() then return 'run' end
+  if V.Army and V.Army.locked() then return s ~= 'hands' and 'front' or nil end
+  if V.Runs and V.Runs.locked() then return not (s == 'hands' and V.Runs.cur.broken) and 'run' or nil end
   if V.Way then return V.Way.force(s) end
 end
 
@@ -397,7 +398,7 @@ end
 -- Heavy pictures (plan of a town, a house in section, the road of a driver) are worked out here, where breaks are
 -- possible: the screen is drawn onto nothing up to the picture itself. The real drawing then finds it ready
 local NOTHING = setmetatable({}, { __index = function() return function() end end })
-local HEAVY = { town = 1, home_up = 1, plant = 1, run = 1, fight = 1, hands = 1, burgle = 1, mug = 1, gig = 1, escape = 1, way = 1 }
+local HEAVY = { houses = 1, front = 1, town = 1, home_up = 1, plant = 1, run = 1, fight = 1, hands = 1, burgle = 1, mug = 1, gig = 1, escape = 1, way = 1 }
 local function warm()
   local j = V.task
   if not j then return end

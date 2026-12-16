@@ -315,7 +315,7 @@ end
 -- One court hears everything together: charges add up instead of replacing each other
 -- the chance that the court lets the hero go: wits, a tongue, a good name and a lawyer
 function EduLaw.mercy(lc)
-  return V.Odds.calc(6, { { k = 4, w = 3 }, { k = 5, w = 3 }, { fl(V.Odds.fame(lc.cid) / 5), {'ваше имя','your name'} }, { lc.hasLawyer and 22 or 0, {'адвокат','the lawyer'} }, { V.Odds.has('law') and 15 or 0, {'знание законов','knowing the law'} }, { -7 * min(4, V.Prison and V.Prison.terms or 0), {'прошлые сроки','earlier terms'} } }, 2, 75)
+  return V.Odds.calc(6, { { k = 4, w = 3 }, { k = 5, w = 3 }, { fl(V.Odds.fame(lc.cid) / 5), {'ваше имя','your name'} }, { lc.hasLawyer and 22 or 0, {'адвокат','the lawyer'} }, { lc.speech or 0, {'ваша речь','your speech'} }, { V.Odds.has('law') and 15 or 0, {'знание законов','knowing the law'} }, { -7 * min(4, V.Prison and V.Prison.terms or 0), {'прошлые сроки','earlier terms'} } }, 2, 75)
 end
 function EduLaw.openCase(cid, charge, fine, prisonDays, days)
   if V.Prison then prisonDays = min(120, round(prisonDays * (1 + 0.25 * min(4, V.Prison.terms)))) end
@@ -567,16 +567,15 @@ end
 
 local function pctTxt(r) return string.format('%.1f%%', r * 100) end
 
-local function drawEduLoanScreen()
+local function drawPage(page)
   local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
   if cid and t and t.ghost then cid = nil end
-  V.header(L('Учёба, банк и закон', 'Study, bank and law'))
-  V.tabs({L('Учёба','Study'), L('Банк','Bank'), L('Закон','Law')})
+  V.header(page == 1 and L('Учёба', 'Study') or page == 2 and L('Банк', 'Bank') or L('Суд и закон', 'Court and law'), cid and W.title(t) or nil)
 
-  if V.filter == 1 then
+  if page == 1 then
     local names = V.ru and {'грамотность','школа','училище','университет'} or {'literacy','school','college','university'}
-    V.text(16, 210, L('Образование: ','Education: ') .. names[p.edu or 1] .. ' (' .. (p.edu or 1) .. L(' из 4) · интеллект ',' of 4) · intellect ') .. (p.stats and p.stats[4] or 5), 448, 18)
-    local y = 240
+    V.text(16, 76, L('Образование: ','Education: ') .. names[p.edu or 1] .. ' (' .. (p.edu or 1) .. L(' из 4) · интеллект ',' of 4) · intellect ') .. (p.stats and p.stats[4] or 5), 448, 18)
+    local y = 106
     if EduLaw.course then
       local c = EduLaw.course
       local cTown = W.Cities()[c.cid]
@@ -656,8 +655,8 @@ local function drawEduLoanScreen()
         V.wrap(L('Нигде поблизости этому не учат. Загляните позже: школы открываются и закрываются.', 'Nobody teaches it nearby. Try later: schools open and close.'), y + 8, 444, 24)
       end
     end
-  elseif V.filter == 2 then
-    local y = 208
+  elseif page == 2 then
+    local y = 74
     local any = false
     for _, ln in ipairs(EduLaw.loans) do
       if ln.principal > 0 and y < 480 then
@@ -704,7 +703,7 @@ local function drawEduLoanScreen()
     end
   else
     local law = EduLaw.countryLaw(W.C(V.hero))
-    local y = 210
+    local y = 76
     V.bold(16, y, W.title(W.Countries()[W.C(V.hero)] or {}) or '', 448, 20)
     y = V.wrap((law.betRule == 0 and L('Ставки разрешены. ','Betting is allowed. ') or law.betRule == 1 and L('Ставки только по лицензии. ','Betting needs a licence. ') or L('Ставки запрещены. ','Betting is banned. '))
       .. (law.debtArrest and L('За долги могут посадить на неделю. ','Debtors may be jailed for a week. ') or L('За долги не сажают. ','No jail for debts. '))
@@ -724,6 +723,7 @@ local function drawEduLoanScreen()
         end)
       else V.text(16, y + 6, L('Адвокат готовится к заседанию.', 'Your lawyer is preparing.'), 448, 18) end
       y = y + 66
+      if V.Hands and EduLaw.defend and not lc.speech then V.btn(8, y, 464, 60, L('Защищать себя самому · 2 ч', 'Defend yourself · 2 h'), EduLaw.defend); y = y + 68 end
       local mc, mw = EduLaw.mercy(lc); V.text(16, y, L('Оправдают: ', 'Acquittal: ') .. mc .. L(' из 100 · ', ' of 100 · ') .. V.Odds.why(mw, 2), 448, 15); y = y + 24
     end
     if cid then
@@ -815,7 +815,7 @@ App.reg('edu_law', {
   deal_cards = function(cards)
     for _, l in ipairs(EduLaw.loans) do
       if l.principal > 0 then
-        cards[#cards + 1] = { string.format('%s: $%.2f (+$%.2f)', L('Кредит','Loan'), l.principal, l.accruedInt), function() V.open('edu_law', 2) end }
+        cards[#cards + 1] = { string.format('%s: $%.2f (+$%.2f)', L('Кредит','Loan'), l.principal, l.accruedInt), function() V.open('bank', 1) end }
         break
       end
     end
@@ -823,12 +823,12 @@ App.reg('edu_law', {
       cards[#cards + 1] = { L('Учёба: ','Course: ') .. EduLaw.course.classesDone .. '/' .. EduLaw.course.classesNeed, function() V.open('edu_law', 1) end }
     end
     if EduLaw.legalCase then
-      cards[#cards + 1] = { L('Суд через ','Court in ') .. max(0, EduLaw.legalCase.dueDay - (V.elapsed or 0)) .. L(' дн.: ',' d: ') .. EduLaw.legalCase.charge, function() V.open('edu_law', 3) end }
+      cards[#cards + 1] = { L('Суд через ','Court in ') .. max(0, EduLaw.legalCase.dueDay - (V.elapsed or 0)) .. L(' дн.: ',' d: ') .. EduLaw.legalCase.charge, function() V.open('law', 1) end }
     end
   end,
   screens = {
     clinic = drawClinicScreen,
-    edu_law = drawEduLoanScreen,
+    edu_law = function() drawPage(1) end, bank = function() drawPage(2) end, law = function() drawPage(3) end,
     bio_end = drawBioEndScreen,
   },
 })

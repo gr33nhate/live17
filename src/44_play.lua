@@ -288,10 +288,10 @@ end
 -- ---------------------------------------------------------------- 5. a safe: listen round the dial, then decide how much to carry away
 G.safe = { name = {'Сейф','A safe'}, at = { 440, 67 } }
 Rules.add('safe', G.safe.name,
-  {'Найти три числа на диске, потом унести сколько рискнёте.','Find three numbers on the dial, then carry off as much as you dare.'},
-  {'Нажимайте на деления и слушайте. Рядом с делением остаётся метка: три дуги значит верное число совсем рядом, две близко, одна далековато, точка значит тишина. Когда дверь откроется, берите мешки: каждый новый увеличивает риск тревоги.','Tap the marks and listen. A sign stays by each mark: three arcs mean the right number is next to it, two mean near, one means rather far, a dot means silence. When the door opens take bags: every new one raises the risk of an alarm.'},
-  {'Кончились попытки: придёт сторож. Сработала тревога: прорываться будете с тем, что в руках.','No tries left: the watchman comes. If the alarm rings, you fight your way out with what you hold.'})
-local RIM = 16
+  {'Быстро найти три числа на диске и успеть вынести побольше мешков.','Find three numbers on the dial quickly and carry out as many bags as you can.'},
+  {'Нажимайте на деления и слушайте. Рядом с делением остаётся метка: три дуги значит верное число совсем рядом, две близко, одна далековато, точка значит тишина. Сколько попыток осталось, столько мешков успеете взять: мешок тоже стоит хода.','Tap the marks and listen. A sign stays by each mark: three arcs mean the right number is next to it, two mean near, one means rather far, a dot means silence. Every try you have left is a bag you can still take: a bag costs a move too.'},
+  {'Ходы общие на диск и на мешки. Кончились до того, как открыли: сторож застанет вас у сейфа.','The moves are shared by the dial and the bags. If they run out before it opens, the watchman finds you at the safe.'})
+local RIM, BAGS = 16, 6
 function G.safe.new(c, lv) c.left, c.i, c.t, c.bags = 16 - lv + (O.has('pick') and 2 or 0), 1, {}, 0; c.a = dice(RIM) end
 local function away(a, b) local d = abs(a - b); return min(d, RIM - d) end
 G.safe.away = away
@@ -300,18 +300,21 @@ function G.safe.listen(c, k)
   local d = away(k, c.a); c.left = c.left - 1
   if d == 0 then
     c.i = c.i + 1; c.t = {}; c.msg = c.i <= 3 and L('Щёлк! Диск пошёл в другую сторону. Ищите следующее число.', 'Click! The dial turns the other way. Find the next number.')
-    if c.i > 3 then c.open = 1; c.msg = L('Дверь открылась. Внутри мешки, снаружи тишина.', 'The door opened. Bags inside, silence outside.') else c.a = (c.a + 2 + dice(RIM - 5)) % RIM + 1 end
+    if c.i > 3 then c.open = 1; c.left = max(1, c.left); c.msg = L('Дверь открылась. Успевайте, пока сторож далеко.', 'The door opened. Be quick while the watchman is far.') else c.a = (c.a + 2 + dice(RIM - 5)) % RIM + 1 end
     return
   end
   c.t[k] = d == 1 and 3 or d <= 3 and 2 or d <= 5 and 1 or 4
   c.msg = ({ L('Глухо, далековато.', 'Dull, rather far.'), L('Отчётливо. Где-то близко.', 'Clear. Somewhere near.'), L('Звенит! Совсем рядом.', 'It rings! Right beside.'), L('Тишина.', 'Silence.') })[c.t[k]]
   if c.left <= 0 then c.msg = nil; finish(0, L('Сторож вышел проверить, кто так терпеливо крутит диск.', 'The watchman came to see who turns the dial so patiently.')) end
 end
-function G.safe.risk(c) return max(1, 4 + c.bags * 9 - min(4, max(0, c.left))) end
+function G.safe.take(c)
+  c.bags = c.bags + 1; c.left = c.left - 1; c.msg = nil
+  if c.bags >= BAGS or c.left <= 0 then finish(c.bags >= 4 and 3 or c.bags >= 2 and 2 or 1, c.bags >= BAGS and L('Вынесли всё, даже табличку «Касса закрыта».', 'You carried out everything, even the sign "Till closed".') or L('Сторож уже звенел ключами, когда последний мешок ушёл в окно.', 'The watchman was jingling his keys as the last bag went out of the window.')) end
+end
 local function vault(open)
   local x, y = 240, 294
   if open then
-    for k = 0, 5 do local a, b = 176 + k % 3 * 62, 372 - fl(k / 3) * 66; Pen.path({ a - 8, b - 14, a + 8, b - 14 }); Pen.shape({ a - 22, b + 20, a - 26, b, a - 14, b - 20, a - 8, b - 28, a + 8, b - 28, a + 14, b - 20, a + 26, b, a + 22, b + 20 }, k % 2 == 0 and 3 or 2, 1) end
+    for k = 6 - open, 5 do local a, b = 176 + k % 3 * 62, 372 - fl(k / 3) * 66; Pen.path({ a - 8, b - 14, a + 8, b - 14 }); Pen.shape({ a - 22, b + 20, a - 26, b, a - 14, b - 20, a - 8, b - 28, a + 8, b - 28, a + 14, b - 20, a + 26, b, a + 22, b + 20 }, k % 2 == 0 and 3 or 2, 1) end
     Pen.lines(128, 396, 220, 24, 3); Pen.box(124, 150, 228, 272)
     Pen.ball(420, 284, 10, 1, 26); Pen.shape({ 360, 128, 452, 150, 452, 424, 360, 444 }, 4); Pen.box(112, 138, 252, 296)
   else
@@ -327,13 +330,10 @@ end
 function G.safe.draw(c, y)
   local o = V.oy
   if c.open then
-    V.text(16, y - 4, L('В руках мешков: ', 'Bags in hand: ') .. c.bags, 400, 20)
-    Pen.show('vault', 8, 114, 471, 472, function() vault(true) end)
-    V.wrap(c.msg or L('Ещё один? За дверью пока тихо.', 'One more? It is still quiet outside.'), 462, 444, 24, 2)
-    if c.bags < 6 then V.btn(8, 516, 464, 70, L('Взять мешок · тревога ', 'Take a bag · alarm ') .. G.safe.risk(c) .. '%', act(function()
-      local r = G.safe.risk(c); c.bags = c.bags + 1; c.msg = nil
-      if dice(100) <= r then c.alarm = 1; finish(1, L('Колокол зазвонил на всю улицу. Пришлось бежать с тем, что в руках.', 'The bell rang down the whole street. You had to run with what you held.')) end
-    end)) end
+    V.bold(16, y - 4, L('Вынесли мешков: ', 'Bags taken: ') .. c.bags .. L(' из ', ' of ') .. BAGS, 400, 20)
+    Pen.show('vault' .. c.bags, 8, 114, 471, 472, function() vault(BAGS - c.bags) end)
+    V.wrap(c.msg or L('До обхода сторожа ходов: ', 'Moves until the watchman comes: ') .. c.left .. '.', 462, 444, 24, 2)
+    V.btn(8, 516, 464, 70, L('Взять мешок · ходов осталось ', 'Take a bag · moves left ') .. c.left, act(G.safe.take))
     V.btn(8, 594, 464, 60, L('Хватит, уходим', 'Enough, we leave'), act(function() finish(c.bags >= 4 and 3 or c.bags >= 2 and 2 or c.bags == 1 and 1 or 0, c.bags > 0 and L('Дверь закрыли за собой. Утром кассир долго искал, что не так.', 'You closed the door behind you. In the morning the cashier long wondered what was wrong.') or L('Открыли, посмотрели и закрыли. Экскурсия.', 'Opened, looked and closed. An excursion.')) end))
     return
   end

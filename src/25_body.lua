@@ -12,6 +12,7 @@ local function lot(share) rng = rng % 44488 * 48271 - rng // 44488 * 3399; if rn
 
 local B = { next = 40, seen = {}, msg = nil }
 V.Body = B
+B.lot = lot
 
 function B.die(cause, note)
   local p = V.person
@@ -137,6 +138,7 @@ local function accident(p, led)
     if dice(100) <= 4 then return B.die('work', L('Станок не остановили вовремя. Смену отпустили домой.', 'The machine was not stopped in time. The shift was sent home.')) end
     stop = B.hurt(p, ({ 'arm', 'cut', 'burn', 'leg', 'ribs' })[dice(5)], L('Случилось на смене. Цех собрал вам ', 'It happened at work. The shop collected ') .. V.dollars(j.weeklyPay) .. '.')
     p.cash = p.cash + j.weeklyPay
+    if V.Maim and dice(100) <= (load == 3 and 7 or 4) then stop = V.Maim.give(p, p.inj and p.inj.k == 'burn' and 'eye' or p.inj and p.inj.k == 'leg' and 'leg' or 'arm', L('Станок остановили на секунду позже, чем надо.', 'The machine was stopped a second too late.')) or stop end
   end
   local m, t = V.current(), W.city(V.hero)
   if (m == 12 or m <= 2) and V.heat(V.hero) <= 2 and lot(0.03 * tired * (Hero.age(p) > 60 and 2.5 or 1)) then
@@ -161,6 +163,7 @@ function B.road(hours)
   if lot(hours * 0.012 * (V.year < 1960 and 1.3 or 1)) then
     if dice(100) <= 14 then B.die('crash', L('Мокрая дорога, встречный грузовик. Часы остановились в 16:40.', 'A wet road, a lorry coming the other way. The watch stopped at 16:40.')); return end
     V.err = B.hurt(p, ({ 'ribs', 'head', 'leg', 'arm' })[dice(4)], L('Авария по дороге.', 'An accident on the way.'))
+    if V.Maim and dice(100) <= 7 then V.err = V.Maim.give(p, ({ 'leg', 'lame', 'eye', 'arm' })[dice(4)], L('Авария по дороге.', 'An accident on the way.')) or V.err end
   end
 end
 
@@ -203,7 +206,8 @@ local function week(p, led)
   local function stop(s) V.log(L('Здоровье','Health'), s); if led and not led.stopReason then led.stopReason = s end end
   local q = p.inj
   if q then
-    if not q.c and (q.k == 'cut' or q.k == 'burn') and lot(V.year < 1943 and 14 or 6) and (p.illness or 0) < 2 then p.illness = 2; stop(L('Рана воспалилась. Нужен врач.', 'The wound is infected. You need a doctor.')) end
+    if not q.c and (q.k == 'cut' or q.k == 'burn') and lot(V.year < 1943 and 14 or 6) and (p.illness or 0) < 2 then p.illness = 2; stop(L('Рана воспалилась. Нужен врач.', 'The wound is infected. You need a doctor.'))
+    elseif V.Maim and not q.c and q.k == 'cut' and (p.illness or 0) >= 2 and lot(V.year < 1943 and 16 or 5) then stop(V.Maim.give(p, dice(2) == 1 and 'arm' or 'leg', L('Рану запустили. Хирург выбрал жизнь.', 'The wound was neglected. The surgeon chose life.')) or '') end
     q.w = q.w - 1
     if q.w <= 0 then
       p.inj = nil
@@ -303,6 +307,7 @@ local function draw()
     if not p.inj.c then V.btn(344, y + 6, 122, 46, L('Гипс · $12','Treat · $12'), try(B.heal)) end
     y = y + 64
   end
+  if V.Maim and W.S(V.hero) then local y1 = V.Maim.rows(p, y); if B.msg then V.err = B.msg; B.msg = nil end; y = y1 end
   local shown = 0
   for _, e in ipairs(p.ail or {}) do
     if (e.v or e.s >= 2) and y < 540 then

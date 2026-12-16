@@ -73,6 +73,12 @@ MODULE_ORDER = [
     ("play",          "44_play.lua",          True),   # operation, melody, seating, lock, safe, shop and the drawn boards
     ("desk",          "46_desk.lua",          True),   # papers with a mistake, the scales, the field from above
     ("way",           "45_way.lua",           True),   # from town to town square by square, the map behind the train window
+    ("night",         "47_night.lua",         True),   # a stranger's house: the same houses as those for sale, in the dark
+    ("repair",        "48_repair.lua",        True),   # a circuit, a wheel, an engine; breakdowns on the road and the garage
+    ("court",         "49_court.lua",         True),   # a judge and a lawyer at work, the hero's own speech
+    ("army",          "51_army.lua",          True),   # service, the battlefield, the staff map, lasting injuries
+    ("chance",        "50_chance.lua",        True),   # more things that happen: streets, weather, trades, the road
+    ("care",          "52_care.lua",          True),   # what to do when health, energy, food or nerves run low
     ("great",         "33_great.lua",         True),   # disasters with real ruins, great works on the map
     ("facts",         "34_facts.lua",         True),   # true curiosities, inventions by year, chance meetings
     ("stock",         "38_stock.lua",         True),   # the exchange

@@ -127,7 +127,8 @@ for q = 1, 24 do
       fit(); p = V.person; V.hour = math.min(V.hour, 20); V.screen = "way"; draw(); assert(V.screen == "way")
       if n == 3 then save(); V.noEvents = false; V.screen = "place"; draw(); assert(V.screen == "way", "the road is lost in the save"); c = V.Way.cur end
       local at, was = V.hero, c.i
-      if c.ev then met = met + 1; V.Way.answer(n % 2 + 1); V.person.alive = true
+      if c.broken then assert(c.v); if n % 2 == 0 then V.Fix.hire(c, 'way') else V.Fix.wait(c, 'way') end; V.noEvents = false
+      elseif c.ev then met = met + 1; V.Way.answer(n % 2 + 1); V.person.alive = true
       elseif n % 9 == 0 then V.Way.night(); nights = nights + 1; Scene.q = {}; V.Events.pending = nil; V.Social.pendingReq = nil; V.Story.pending = false
       elseif n % 7 == 0 then V.person.energy = 50; V.Way.rest() elseif n % 5 == 0 then V.Way.onward()
       else if car then local v = V.Transit.vehicles[1]; v.fuel, v.cond = 20, 9 end; V.Way.go(n % 2 + 1); if V.Way.cur then assert(c.i == was + 1 and V.hero == c.path[c.i], "not one square") end end

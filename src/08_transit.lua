@@ -338,19 +338,20 @@ local function drawTransitScreen()
   elseif V.filter == 2 then
     local here = Transit.vehiclesAt(V.hero)
     local y = 208
-    local a, b = V.pager(716, #here, 3)
+    local a, b = V.pager(716, #here, 2)
     for i = a, b do
       local v = here[i]
       local tank = Transit.tank(v)
-      V.card(8, y, 464, 108)
+      V.card(8, y, 464, 162)
       V.bold(16, y + 7, Transit.name(v) .. (v.id == Transit.activeVid and L(' · едете на ней',' · in use') or ''), 448, 20)
       V.text(16, y + 33, L('состояние ','condition ') .. v.cond .. '/10' .. (v.kind == 'car' and (L(' · топливо ',' · fuel ') .. v.fuel .. '/' .. tank) or '') .. L(' · груз +',' · cargo +') .. Transit.spec(v)[11] .. L(' кг',' kg'), 448, 17)
-      local x = 12
-      local function small(label, fn) V.btn(x, y + 56, 150, 46, label, fn); x = x + 152 end
-      if v.kind == 'car' and v.fuel < tank or v.cond < 9 then
-        small(v.kind == 'car' and v.fuel < tank and L('Бензин $5','Fuel $5') or V.Items and V.Items.hasItem(9) and L('Чинить: детали','Repair: parts') or L('Ремонт $','Repair $') .. Transit.fixCost(v), function()
-          Transit.activeVid = v.id; local ok, m = Transit.refuelOrRepair(v); V.err = not ok and m or nil
-        end)
+      local x, yy = 14, y + 56
+      local function small(label, fn) V.btn(x, yy, 148, 46, label, fn); x = x + 152; if x > 400 then x, yy = 14, yy + 52 end end
+      if v.kind == 'car' and v.fuel < tank then small(L('Бензин $5','Fuel $5'), function() Transit.activeVid = v.id; local ok, m = Transit.refuelOrRepair(v); V.err = not ok and m or nil end) end
+      if v.cond < 9 then
+        if cid then small(L('Сервис $','Garage $') .. Transit.fixCost(v), function() V.Fix.service(v) end) end
+        if v.kind == 'boat' or not cid then if V.Items.hasItem(9) and (v.kind ~= 'car' or v.fuel >= tank) then small(L('Из деталей','From parts'), function() local ok, m = Transit.refuelOrRepair(v); V.err = not ok and m or nil end) end end
+        if v.kind ~= 'boat' then small(L('Самому · 2 ч','Yourself · 2 h'), function() V.Fix.garage(v) end) end
       end
       if v.id ~= Transit.activeVid then small(L('Ехать на ней','Use it'), function() App.tx(function() Transit.activeVid = v.id; Transit.syncHere(); W.updateRoutes() end) end) end
       if cid then
@@ -358,7 +359,7 @@ local function drawTransitScreen()
           V.confirm(L('Продать: ', 'Sell: ') .. Transit.name(v) .. '?', L('Вы получите ', 'You will get ') .. V.dollars(Transit.value(v)) .. '.', function() V.Market.sellVehicle(v) end, L('Продать','Sell'))
         end)
       end
-      y = y + 114
+      y = y + 170
     end
     if #here == 0 then y = V.wrap(L('Здесь вашего транспорта нет. Машина ждёт там, где вы её оставили.', 'None of your vehicles is here. They wait where you left them.'), 212, 444, 24) + 8 end
     if cid and t and not t.ghost then

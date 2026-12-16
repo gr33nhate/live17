@@ -127,6 +127,14 @@ local ROLES = {
   {111, 'trd', 2, 'Логист', 'Dispatcher', 1.34, 3, 1, 36, 19},
   {112, 'trd', 1, 'Оператор на телефоне', 'Call centre operator', 0.86, 2, 1, 8, 9},
   {113, 'trd', 3, 'Разработчик приложений', 'App developer', 2.20, 3, 1, 60, 22},
+  -- the court and the army
+  {114, 'law', 3, 'Адвокат', 'Barrister', 2.15, 4, 1, 60, 14},
+  {115, 'law', 4, 'Судья', 'Judge', 2.95, 4, 1, 82, 14},
+  {116, 'mil', 1, 'Рядовой', 'Private', 0.78, 1, 3, 0, 24},
+  {117, 'mil', 2, 'Сержант', 'Sergeant', 1.15, 1, 2, 28, 24},
+  {118, 'mil', 2, 'Лейтенант', 'Lieutenant', 1.50, 2, 2, 42, 24},
+  {119, 'mil', 3, 'Полковник', 'Colonel', 2.25, 3, 1, 60, 24},
+  {120, 'mil', 4, 'Генерал', 'General', 3.30, 3, 1, 78, 24},
 }
 
 -- role, first year, last year, smallest town class, employer, list (1 hands, 2 desk), what the town must have
@@ -142,6 +150,8 @@ local TRADES = {
   {104, 1900, 2100, 3, {'Аудиторская палата','Audit chamber'}, 2}, {105, 1900, 2100, 3, {'Акционерное общество','Joint-stock company'}, 2}, {106, 0, 2100, 2, {'Ресторан «Центральный»','Central Restaurant'}, 1}, {107, 1985, 2100, 2, {'Кофейня','Coffee house'}, 1},
   {108, 0, 2100, 2, {'Кондитерская','Confectionery'}, 1}, {109, 1880, 2100, 3, {'Ресторан «Центральный»','Central Restaurant'}, 1}, {110, 1890, 2100, 2, {'Служба доставки','Delivery service'}, 1}, {111, 1950, 2100, 2, {'Транспортная контора','Freight office'}, 2},
   {112, 1988, 2100, 2, {'Телефонный центр','Call centre'}, 2}, {113, 2008, 2100, 3, {'Студия приложений','App studio'}, 2},
+  {114, 0, 2100, 2, {'Коллегия адвокатов','Bar association'}, 2}, {115, 0, 2100, 2, {'Городской суд','Town court'}, 2},
+  {116, 0, 2100, 1, {'Гарнизон','Garrison'}, 1}, {117, 0, 2100, 1, {'Гарнизон','Garrison'}, 1}, {118, 0, 2100, 2, {'Гарнизон','Garrison'}, 2}, {119, 0, 2100, 2, {'Штаб округа','District staff'}, 2}, {120, 0, 2100, 3, {'Штаб округа','District staff'}, 2},
   {69, 0, 2100, 1, {'Завод города','Town plant'}, 2, 'plant'}, {70, 0, 2100, 1, {'Завод города','Town plant'}, 2, 'plant'}, {71, 0, 2100, 2, {'Завод города','Town plant'}, 2, 'plant'},
   {25, 1892, 2100, 2, {'Городские электросети','Town electric grid'}, 1}, {26, 1892, 2100, 1, {'Городские электросети','Town electric grid'}, 1}, {27, 1905, 2100, 2, {'Электростанция','Power station'}, 2},
   {28, 1880, 2100, 2, {'Водоканал','Waterworks'}, 1}, {29, 1880, 2100, 1, {'Водоканал','Waterworks'}, 1}, {30, 1890, 2100, 2, {'Водоканал','Waterworks'}, 1},
@@ -362,7 +372,7 @@ function Jobs.findPromotion()
   local all = Jobs.listVacancies(j.cid, nil, true)
   local best = nil
   for _, v in ipairs(all) do
-    if v.craftId == j.craftId and (v.tier or 1) > (j.tier or 1) and v.weeklyPay > j.weeklyPay then
+    if v.craftId == j.craftId and (Jobs.role(v.roleId)[2] == 'mil') == (Jobs.role(j.roleId)[2] == 'mil') and (v.tier or 1) > (j.tier or 1) and v.weeklyPay > j.weeklyPay then
       local ok = Jobs.evaluate(p, v)
       if ok and (not best or v.weeklyPay > best.weeklyPay) then best = v end
     end
@@ -378,6 +388,8 @@ function Jobs.evaluate(p, vac)
   if (p.health or 90) < App.cfg.healthHeavyLock and vac.load == 3 then
     return false, 0, L('Отказ: здоровье ниже 30 для тяжёлого труда', 'Refused: health < 30 for heavy labor')
   end
+  if V.Maim then local bad = V.Maim.unfit(p, vac.roleId, vac.craftId, vac.load); if bad then return false, 0, L('Отказ: ', 'Refused: ') .. bad .. '.' end end
+  if (p.mil or 0) >= vac.roleId and vac.roleId >= 116 then return true, 99, L('С возвращением в строй!', 'Welcome back to the ranks!') end
   if (p.edu or 1) < vac.reqEdu then
     local needTxt = vac.reqEdu == 4 and L('нужен диплом университета (4/4)', 'university degree (4/4) required')
       or vac.reqEdu == 3 and L('нужен колледж/училище (3/4)', 'college diploma (3/4) required')

@@ -750,30 +750,41 @@ local function drawPlaceScreen()
     local rent = It and It.weeklyRoomRent(t) or 8
     local houseTxt = p.housing == 'hotel' and L('гостиница','a hotel') or p.housing == 'relatives' and L('вы живёте у родных','you live with relatives') or p.housing == 'own' and L('свой дом','your own house')
       or It and It.lease and ('$' .. It.lease.weekly .. L(' в неделю',' a week')) or (L('крыши нет! от $','no roof! from $') .. max(3, round(rent * 0.65)))
-    local tiles = {
-      { L('Прогулка','Going out'), L('еда, отдых, люди','food, rest, people'), V.go('go_walk') },
-      V.Trip and V.Trip.cur and { L('Командировка','Business trip'), L('сделано ','done ') .. V.Trip.cur.p .. L(' из ',' of ') .. V.Trip.cur.n, 'mission' } or { L('Работа','Work'), j and ('$' .. j.weeklyPay .. L(' в неделю',' a week')) or L('вакансии города','vacancies'), 'jobs' },
-      { L('Жильё','Housing'), houseTxt, 'housing' },
-      { L('Магазины','Shops'), L('еда, одежда, книги, подарки','food, clothes, books, presents'), 'shop' },
-      { L('Больница','Clinic'), (p.illness or 0) > 0 and L('вы больны: зайдите','you are ill: go') or L('приём от $6','from $6'), 'clinic' },
-      { L('Учёба','Study'), V.EduLaw and V.EduLaw.course and L('курс идёт','course in progress') or L('курсы и дипломы','courses and diplomas'), 'edu_law', 1 },
-      { L('Банк','Bank'), L('кредиты и платежи','loans and payments'), 'edu_law', 2 },
-      { L('Ратуша','Town Hall'), V.Politics and V.Politics.mayorCid == cid and L('ваш кабинет','your office') or L('мэр и выборы','mayor and elections'), 'politics' },
-      { L('Вокзал','Station'), L('билеты, попутки, авто','tickets, lifts, cars'), 'transit', 1 },
-      { L('Своё дело','Business'), Bz and #Bz.firms > 0 and (L('касса ','cash ') .. V.dollars(Bz.firms[1].cash)) or L('от лотка до завода','from a stall to a plant'), 'business', Bz and #Bz.firms > 0 and 1 or 2 },
-      { L('Клуб','Club'), L('ставки, займы, риск','bets, loans, risk'), 'underworld', 1 },
-      { L('Газета','Newspaper'), V.Press.fresh() and L('свежий номер, $1','new issue, $1') or L('номер куплен','issue bought'), function() V.Press.view = nil; V.open('press', 1) end },
+    local E = V.EduLaw
+    local groups = {
+      { L('Каждый день','Every day'),
+        { L('Прогулка','Going out'), L('еда, отдых, люди','food, rest, people'), 'go_walk' },
+        { L('Магазины','Shops'), L('еда, одежда, подарки','food, clothes, presents'), 'shop' },
+        { L('Жильё','Housing'), houseTxt, 'housing' },
+        { L('Больница','Clinic'), (p.illness or 0) > 0 and L('вы больны: зайдите','you are ill: go') or L('приём от $6','from $6'), 'clinic' } },
+      { L('Дело и деньги','Work and money'),
+        V.Trip and V.Trip.cur and { L('Командировка','Business trip'), L('сделано ','done ') .. V.Trip.cur.p .. L(' из ',' of ') .. V.Trip.cur.n, 'mission' } or { L('Работа','Work'), j and ('$' .. j.weeklyPay .. L(' в неделю',' a week')) or L('вакансии города','vacancies'), 'jobs' },
+        { L('Подработки','Odd jobs'), L('на несколько часов','for a few hours'), 'gigs' },
+        { L('Своё дело','Business'), Bz and #Bz.firms > 0 and (L('касса ','cash ') .. V.dollars(Bz.firms[1].cash)) or L('от лотка до завода','from a stall to a plant'), 'business', Bz and #Bz.firms > 0 and 1 or 2 },
+        { L('Банк','Bank'), E and #E.loans > 0 and L('у вас кредит','you have a loan') or L('взять или вернуть долг','borrow or pay back'), 'bank' } },
+      { L('Город','The town'),
+        { L('Учёба','Study'), E and E.course and L('курс идёт','course in progress') or L('курсы и дипломы','courses, diplomas'), 'edu_law' },
+        { L('Суд и закон','Court and law'), E and E.legalCase and L('на вас дело!','a case against you!') or L('что здесь можно','what is allowed here'), 'law' },
+        { L('Ратуша','Town Hall'), V.Politics and V.Politics.mayorCid == cid and L('ваш кабинет','your office') or L('мэр и выборы','mayor, elections'), 'politics' },
+        { L('Вокзал','Station'), L('билеты, попутки, авто','tickets, lifts, cars'), 'transit', 1 },
+        { L('Газета','Newspaper'), V.Press.fresh() and L('свежий номер, $1','new issue, $1') or L('номер куплен','issue bought'), function() V.Press.view = nil; V.open('press', 1) end },
+        { L('Клуб','Club'), L('ставки, займы, риск','bets, loans, risk'), 'underworld', 1 } },
     }
-    local k = 0
-    for _, tl in ipairs(tiles) do
-      local target = tl[3]
-      if type(target) == 'function' or App.screens[target] then
-        local x = 8 + k % 2 * 234; local y = 207 + fl(k / 2) * 82
-        k = k + 1
-        V.card(x, y, 230, 76, type(target) == 'function' and target or function() V.open(target, tl[4] or 1) end)
-        V.bold(x + 12, y + 12, tl[1], 208, 21)
-        V.text(x + 12, y + 44, tl[2], 210, 17)
+    local y = 204
+    for _, g in ipairs(groups) do
+      V.bold(12, y, g[1], 300, 16); V.line(12 + (g[1] and #g[1] > 0 and 150 or 0), y + 11, 470, y + 11); y = y + 22
+      local k = 0
+      for q = 2, #g do
+        local tl = g[q]; local target = tl[3]
+        if type(target) == 'function' or App.screens[target] then
+          local x = 8 + k % 2 * 234; local v = y + fl(k / 2) * 60
+          k = k + 1
+          V.card(x, v, 230, 56, type(target) == 'function' and target or function() V.open(target, tl[4] or 1) end)
+          V.bold(x + 12, v + 5, tl[1], 208, 20)
+          V.text(x + 12, v + 31, tl[2], 210, 16)
+        end
       end
+      y = y + fl((k + 1) / 2) * 60 + 4
     end
   elseif V.filter == 2 then
     scaleRows(cid, 207, 61)
@@ -825,11 +836,10 @@ local function drawHeroScreen()
     V.bold(446, 290, '›', 22, 28)
 
     V.bar(352, L('Здоровье  ›','Health  ›'), p.health, 100)
-    V.hit(8, 346, 464, 36, V.go('body'), L('Здоровье','Health'))
-    V.bar(386, L('Бодрость','Energy'), p.energy, 100)
-    V.bar(420, L('Сытость','Food'), p.satiety, 100)
+    for k = 1, 4 do V.hit(8, 346 + (k - 1) * 34, 464, 34, function() V.open('care', k) end, 'care ' .. k) end
+    V.bar(386, L('Бодрость  ›','Energy  ›'), p.energy, 100)
+    V.bar(420, L('Сытость  ›','Food  ›'), p.satiety, 100)
     V.bar(454, L('Нервы  ›','Stress  ›'), p.stress or 0, 100)
-    V.hit(8, 448, 464, 36, V.go('nerves'), L('Нервы','Nerves'))
     V.bar(488, L('Настроение','Mood'), p.mood or 60, 100)
 
     local d = V.Week and V.Week.diagnose(p)

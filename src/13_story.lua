@@ -164,10 +164,11 @@ local TRAITS = {
   record = { {'Судимость', 'Criminal record'}, {'Хуже берут на работу, пока не наберёте 26 недель стажа.', 'Hiring is harder until you have 26 weeks of work.'} },
   foreign = { {'Чужак', 'Foreigner'}, {'Доверие растёт медленнее первые 26 недель работы.', 'Trust grows more slowly for the first 26 weeks of work.'} },
 }
+Story.TRAITS = TRAITS
 function Story.traitLines(p)
   local out = {}
-  for _, k in ipairs({'lame', 'scar', 'lungs', 'deaf', 'shell', 'record', 'foreign'}) do
-    if p.traits and p.traits[k] then out[#out + 1] = { T(TRAITS[k][1]), T(TRAITS[k][2]) } end
+  for _, k in ipairs({'blind', 'arm', 'leg', 'eye', 'lame', 'scar', 'lungs', 'deaf', 'shell', 'record', 'foreign'}) do
+    if p.traits and p.traits[k] and TRAITS[k] then out[#out + 1] = { T(TRAITS[k][1]), T(TRAITS[k][2]) } end
   end
   return out
 end

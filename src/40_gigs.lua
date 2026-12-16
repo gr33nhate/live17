@@ -75,14 +75,15 @@ local JOB = {
   { 'safe', {'Вскрыть конторский сейф','Open an office safe'}, {'«Сейф мой. Почти. Контора тоже не совсем».','"The safe is mine. Almost. So is the office."'}, 'lock', 120, 12, 3, 3, nil, { {'Взлом','Breaking in'}, 22, 40, 14 } },
   { 'night', {'Ночная погрузка без накладной','Night loading without papers'}, {'Ящики тёплые и тикают. «Часы», говорит человек в кепке.','The crates are warm and they tick. "Clocks," says the man in the cap.'}, 'load', 180, 24, 2.4, 19, nil, { {'Контрабанда','Smuggling'}, 18, 30, 12 } },
 }
+M.JOB = JOB
 local function byId(id) for _, j in ipairs(JOB) do if j[1] == id then return j end end end
 function M.pay(cid, j) return max(2, round((Civic.meanWeeklyWage(W.Cities()[cid]) or 20) / 5 * j[7])) end
 function M.offers(cid)
   local out, used, mo = {}, {}, V.current()
-  for k = 1, 12 do
+  for k = 1, 24 do
     local i = roll(cid * 37 + k, 981 + now(), #JOB); local j = JOB[i]; local m = j[9]
     local dark = #out == 3 -- the last line of the board is for those who do not ask questions
-    if not used[i] and (not m or m[1] <= m[2] and mo >= m[1] and mo <= m[2] or m[1] > m[2] and (mo >= m[1] or mo <= m[2])) and (j[10] ~= nil) == dark then used[i] = true; out[#out + 1] = j; if #out == 4 then break end end
+    if not used[i] and V.year >= (j[12] or 0) and (not m or m[1] <= m[2] and mo >= m[1] and mo <= m[2] or m[1] > m[2] and (mo >= m[1] or mo <= m[2])) and (j[10] ~= nil) == dark then used[i] = true; out[#out + 1] = j; if #out == 4 then break end end
   end
   if #out < 4 then for _, j in ipairs(JOB) do if j[10] and roll(cid + now(), 985, 4) == 1 then out[#out + 1] = j; break end end end
   return out
@@ -123,9 +124,10 @@ function M.done(c, stars)
   V.log(L('Подработка','Odd job'), T(j[2]) .. (n > 0 and ': ' .. V.dollars(n) or '') .. '.')
   return s
 end
-function M.leave(g) V.screen = g.back or (W.S(V.hero) and 'place' or 'map'); if V.screen == 'street' then V.filter = 1 end end
+function M.leave(g) if H.kept then H.cur = H.kept; H.kept = nil end; V.screen = g.back or (W.S(V.hero) and 'place' or 'map'); if V.screen == 'street' then V.filter = 1 end end
 
 local GAME = { till = {'сдача','change'}, load = {'погрузка','loading'}, order = {'память','memory'}, ledger = {'ошибки в бумагах','mistakes in papers'}, lock = {'замок','a lock'}, seek = {'поиск','a search'}, field = {'путь без повторов','a path without repeats'}, truth = {'кто лжёт','who lies'}, pipes = {'трубы','pipes'} }
+M.GAME = GAME
 local function draw()
   local cid = W.S(V.hero); local t = cid and W.Cities()[cid]
   if not t or t.ghost then V.screen = 'map'; return end

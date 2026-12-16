@@ -4,7 +4,7 @@ local V = App.V
 local fl, min, max, round, clamp, abs = App.math.fl, App.math.min, App.math.max, App.math.round, App.math.clamp, App.math.abs
 local L = V.L
 local W, Hero, Scene, Transit, O, Rules, Week = V.World, V.Hero, V.Scene, V.Transit, V.Odds, V.Rules, V.Week
-local dice = Scene.dice
+local dice, Sky = Scene.dice, V.Sky
 local function T(v) return L(v[1], v[2]) end
 local Y = { cur = nil, film = nil }
 V.Way = Y
@@ -26,7 +26,7 @@ local EV = {
     { {'Развилка. Указатель повернули, и видно, что недавно.','A fork. The signpost has been turned, and not long ago.'}, { {'Идти по солнцу','Go by the sun'}, { m = 4 }, {'Солнце не подвело. Указатель вы поставили прямо.','The sun did not let you down. You set the sign straight.'}, { 4, 66 }, { t = 50, e = -8 }, {'Солнце зашло за тучу, а вы зашли в болото.','The sun went behind a cloud and you went into a bog.'} }, { {'Ждать прохожего','Wait for somebody'}, { t = 35, e = 3 }, {'Прохожий показал дорогу и спросил, кто повернул указатель.','A passer-by showed the way and asked who had turned the sign.'} } },
   },
   wheels = {
-    { {'Гвоздь. Один на всю дорогу, и вы его нашли.','A nail. One on the whole road, and you found it.'}, { {'Чинить самому','Mend it yourself'}, { t = 30, e = -8 }, {'Готово. Гвоздь вы оставили себе, чтобы не достался другим.','Done. You kept the nail so nobody else would get it.'} }, { {'Доехать так','Go on as it is'}, { k = -2 }, {'Доехали. Колесо теперь с характером.','You got there. The wheel now has a character.'} } },
+    { {'Гвоздь. Один на всю дорогу, и вы его нашли.','A nail. One on the whole road, and you found it.'}, { {'Остановиться и менять колесо','Stop and change the wheel'}, { t = 5, fix = 'wheel' }, {'Гвоздь вы оставили себе, чтобы не достался другим.','You kept the nail so nobody else would get it.'} }, { {'Доехать так','Go on as it is'}, { k = -2 }, {'Доехали. Колесо теперь с характером.','You got there. The wheel now has a character.'} } },
     { {'Стадо переходит дорогу. Пастух спит на последней корове.','A herd is crossing. The herdsman sleeps on the last cow.'}, { {'Ждать','Wait'}, { t = 25, m = 2 }, {'Прошло шестьдесят две. Одна вернулась посмотреть ещё раз.','Sixty-two went by. One came back for another look.'} }, { {'Протиснуться','Squeeze through'}, { t = 5 }, {'Прошли. Корова облизала стекло.','You got through. A cow licked the glass.'}, { 3, 58 }, { k = -1, t = 15, m = -3 }, {'Рога оставили автограф на крыле.','Horns left an autograph on the side.'} } },
     { {'У обочины голосует человек с виолончелью. Виолончель выше его.','A man with a cello thumbs a lift. The cello is taller than he is.'}, { {'Подвезти','Take him'}, { c = 2, m = 8, t = 8 }, {'Он играл всю дорогу. На ухабах выходило лучше.','He played all the way. It came out better on the bumps.'}, { 6, 78 }, { rob = 25, st = 10 }, {'В футляре было ружьё. И очень вежливая просьба.','There was a gun in the case. And a very polite request.'} }, { {'Мимо','Drive past'}, { m = -2 }, {'Виолончель проводила вас взглядом.','The cello watched you go.'} } },
     { {'Под капотом стук. Ровный, будто кто-то просится наружу.','A knocking under the seat. Even, as if somebody wants to get out.'}, { {'Остановиться и посмотреть','Stop and look'}, { t = 25, e = -4 }, {'Отвёртка прошлого хозяина. Искал, наверное.','The last owner\'s screwdriver. He must have looked for it.'} }, { {'Петь громче стука','Sing louder than the knock'}, { m = 3 }, {'На втором куплете стук сдался.','At the second verse the knock gave up.'}, { 6, 50 }, { k = -2, t = 20 }, {'На втором куплете отвалилось.','At the second verse it fell off.'} } },
@@ -37,10 +37,12 @@ local EV = {
   },
 }
 Y.EV = EV
+Y.EV = EV
 local function apply(c, x)
   local p = V.person
   local v = c.v and Transit.getVehicle(c.v)
   if x.t then
+    c.road = (c.road or 0) + x.t
     local m = (V.hour or 8) * 60 + (V.minute or 0) + x.t; m = clamp(m, 0, 23 * 60 + 59); V.hour, V.minute = fl(m / 60), fl(m % 60)
   end
   p.energy = clamp(p.energy + (x.e or 0), 0, 100); p.health = clamp(p.health + (x.h or 0), 3, 100); p.satiety = clamp(p.satiety + (x.s or 0), 0, 100)
@@ -67,34 +69,53 @@ function Y.start(m, dest)
   if not p or Y.cur or dest == V.hero then return false end
   local v = m == 'ride' and Transit.getVehicle(Transit.activeVid) or nil
   if m == 'ride' and (not v or v.hex ~= V.hero or v.cond <= 0) then return false, L('Нет исправного транспорта рядом','No working vehicle here') end
+  if v and V.Maim and V.Maim.noWheel(p) then return false, V.Maim.noWheel(p) end
   if not W.routeSteps(dest) then return false, L('Маршрут недоступен','No route') end
   return App.tx(function()
     local path, cur = {}, dest
     while cur and cur ~= V.hero do table.insert(path, 1, cur); cur = W.routeParent(cur) end
     table.insert(path, 1, V.hero)
-    Y.cur = { m = m, v = v and v.id or nil, path = path, i = 1, to = dest, q = 0, sp = 1 }
+    local c = { m = m, v = v and v.id or nil, path = path, i = 1, to = dest, q = 0, sp = 1, road = 0, sky = Sky.make(path) }
+    Y.cur = c
+    -- somebody asks to take a parcel along: there is a term, nights are not counted
+    local a, b = W.S(V.hero), W.S(dest)
+    if v and v.kind ~= 'boat' and a and b and a ~= b and not W.Cities()[b].ghost and #path >= 4 then
+      local sum = 0; for k = 1, #path - 1 do c.i = k; sum = sum + (V.hero and Y.plan(c, 1)) end; c.i = 1
+      c.ask = { pay = max(2, round((V.Civic.meanWeeklyWage(W.Cities()[a]) or 20) * 0.012 * #path) + dice(2)), t = round(sum * 1.04 + 10), k = dice(5) }
+    end
     V.screen = 'way'; return true
   end)
 end
+local function wx(c, i) if not c.sky then c.sky = Sky.make(c.path) end; return c.sky[i or c.i + 1] or 1 end
 local function vehicle(c) return c.v and Transit.getVehicle(c.v) or nil end
 -- the next square: minutes, energy and the risk of a breakdown or a fall, for a pace (1 usual, 2 fast; a vehicle also has 3, slow)
 function Y.plan(c, k)
   local p, nxt = V.person, c.path[c.i + 1]
   if c.m == 'foot' then
     local cost = V.cost(V.hero, nxt, V.boat) or 8
-    local e, mins = Hero.stepEnergy(p, cost), max(10, cost * 12)
-    if k == 2 then return round(mins * 0.7), max(1, round(e * 1.5)), 3 + (W.T(nxt) == 3 and 4 or 0) end
-    return mins, e, 0
+    local w = wx(c)
+    local e, mins = Hero.stepEnergy(p, cost), max(10, cost * 12) * Sky.SLOW[w]
+    if w == 4 then e = max(1, round(e * 1.25)) end
+    if k == 2 then return round(mins * 0.7), max(1, round(e * 1.5)), 3 + (W.T(nxt) == 3 and 4 or 0) + Sky.ADD[w] end
+    return round(mins), e, w == 5 and 3 or 0
   end
   local v = vehicle(c); local good = Transit.roadClass(nxt)
   local hrs = Transit.hexHours(v, good >= 2)
   local e = max(1, fl(Hero.stepEnergy(p, 4) * (v.kind == 'car' and 0.35 or 0.6)))
   local risk = v.kind == 'car' and (good == 0 and Transit.spec(v)[9] or 2) or v.kind == 'cart' and 2 or 1
-  return round(hrs * 60 * ({ 1, 0.75, 1.3 })[k]), k == 2 and e + 1 or e, round(risk * ({ 1, 2.2, 0.4 })[k] + (v.cond < 4 and 4 or 0)), v.kind == 'car' and (k == 2 and 2 or 1) or 0
+  local w = wx(c); risk = risk + Sky.ADD[w] * 0.5
+  return round(hrs * 60 * ({ 1, 0.75, 1.3 })[k] * Sky.SLOW[w]), k == 2 and e + 1 or e, round(risk * ({ 1, 0.8 + Sky.FAST[w], 0.4 })[k] + (v.cond < 4 and 4 or 0)), v.kind == 'car' and (k == 2 and 2 or 1) or 0
 end
 function Y.town(c) local s = W.S(V.hero); local t = s and W.Cities()[s]; return t and not t.ghost and s or nil end
+local PARCEL = { {'банка с чем-то живым','a jar with something alive'}, {'письмо с тремя печатями','a letter with three seals'}, {'торт, который нельзя наклонять','a cake that must not be tilted'}, {'очки для чьей-то бабушки','spectacles for somebody\'s granny'}, {'скрипка без футляра','a violin without a case'} }
 local function finish(c, why)
   Y.cur = nil
+  if c.job and V.hero == c.to then
+    local late = round(c.road - c.job.t); local n = late <= 0 and c.job.pay or late <= 60 and fl(c.job.pay / 2) or 0
+    V.person.cash = V.person.cash + n
+    local s = n == 0 and L('Посылка опоздала так, что её уже не ждали. Не заплатили.', 'The parcel was so late that nobody waited for it. No pay.') or late > 0 and L('Посылка опоздала. Заплатили половину: ', 'The parcel was late. They paid half: ') .. V.dollars(n) .. '.' or L('Посылка доехала в срок: ', 'The parcel came on time: ') .. V.dollars(n) .. '.'
+    why = (why and why .. ' ' or '') .. s; V.log(L('Посылка', 'A parcel'), T(PARCEL[c.job.k]) .. '. ' .. s)
+  end
   V.sel, V.center = V.hero, V.hero
   Transit.syncHere(); W.updateRoutes()
   local s = W.S(V.hero)
@@ -109,6 +130,7 @@ function Y.limit(c) return (c.m == 'ride' and vehicle(c) and vehicle(c).kind == 
 function Y.go(k)
   local c, p = Y.cur, V.person
   if not c or c.ev then return false end
+  if c.broken then V.err = L('Сначала почините машину.', 'First mend the vehicle.'); return false end
   local v = vehicle(c); local nxt = c.path[c.i + 1]
   if c.m == 'ride' then
     if not v or v.cond <= 0 then return Y.stop() end
@@ -120,14 +142,15 @@ function Y.go(k)
   if clock + mins > Y.limit(c) then V.err = L('Уже поздно. Нужен ночлег.', 'It is too late. You need a place for the night.'); return false end
   if p.energy - e < App.cfg.energyStop then V.err = L('Сил нет. Сделайте привал или заночуйте.', 'No strength left. Rest or stay for the night.'); return false end
   return App.tx(function()
-    c.msg, c.sp = nil, k
+    c.msg, c.sp, c.ask = nil, k, nil; c.road = (c.road or 0) + mins
     clock = clock + mins; V.hour, V.minute = fl(clock / 60), fl(clock % 60)
     p.energy = max(0, p.energy - e)
     V.hero = nxt; c.i = c.i + 1
     if v then v.hex = nxt; if v.kind == 'car' then v.fuel = max(0, v.fuel - fuel) end end
     V.Items.onHexEnter(nxt); if v then Transit.activeVid = v.id end; Transit.syncHere()
     if risk > 0 and dice(100) <= risk then
-      if v then v.cond = max(0, v.cond - 2); c.msg = v.kind == 'car' and L('Что-то хрустнуло и поехало отдельно.', 'Something crunched and went its own way.') or L('Ось скрипнула и просела.', 'The axle creaked and sagged.')
+      if v and v.kind == 'car' and v.cond > 2 and V.Fix and c.i < #c.path and dice(100) <= 60 then V.Fix.breakdown(c)
+      elseif v then v.cond = max(0, v.cond - 2); c.msg = v.kind == 'car' and L('Что-то хрустнуло и поехало отдельно.', 'Something crunched and went its own way.') or L('Ось скрипнула и просела.', 'The axle creaked and sagged.')
         if v.cond == 0 then c.msg = L('Дальше не едет. Приехали, но не туда.', 'It goes no further. You have arrived, but not there.') elseif k == 2 and dice(100) <= 12 then c.msg = c.msg .. apply(c, { h = -6, hurt = 1 }) end
       else p.health = max(3, p.health - 3); c.msg = L('Спешка, камень, колено. Камень цел.', 'Haste, a stone, a knee. The stone is fine.') end
     end
@@ -137,7 +160,7 @@ function Y.go(k)
     -- somebody is met the sooner the longer nobody was
     c.q = c.q + 1
     local night = clock >= 20 * 60 and 8 or 0
-    if not V.noEvents and not s and dice(100) <= c.q * 9 + night then
+    if not V.noEvents and not c.broken and not s and dice(100) <= c.q * 9 + night then
       local l = EV[c.m == 'foot' and 'foot' or 'wheels']; local n = dice(#l); if n == c.last then n = n % #l + 1 end
       c.ev, c.last, c.q = n, n, 0
     end
@@ -154,6 +177,7 @@ function Y.answer(k)
     local good = not o[4] or dice(100) <= clamp(o[4][2] + (O.s(o[4][1]) - 5) * 6, 8, 95)
     local x = good and o[2] or o[5]
     c.ev = nil; c.msg = T(good and o[3] or o[6]) .. apply(c, x) .. tally(x, c)
+    if x.fix and V.Fix and c.m == 'ride' and vehicle(c) and vehicle(c).kind == 'car' then V.Fix.breakdown(c, x.fix) end
     dead(V.person); return true
   end)
 end
@@ -209,7 +233,7 @@ function Y.onward()
   local seen = c.seen
   for _ = 1, 90 do
     if not Y.go(c.sp or 1) then break end
-    if Y.cur ~= c or c.ev or c.msg or c.seen ~= seen then break end
+    if Y.cur ~= c or c.broken or c.ev or c.msg or c.seen ~= seen or wx(c) ~= wx(c, c.i) then break end
     V.pause(3)
   end
   return true
@@ -273,7 +297,7 @@ function Y.force(s)
     if s ~= 'scene' then f.back = s end
     return 'way'
   end
-  if Y.cur and s ~= 'way' then return 'way' end
+  if Y.cur and s ~= 'way' and not (s == 'hands' and Y.cur.broken) then return 'way' end
 end
 local function turn(f)
   if f.wait then return end
@@ -286,11 +310,12 @@ local function turn(f)
 end
 
 -- ---------------------------------------------------------------- the screen
-local function view(path, at, plane, pic, to)
+local function view(path, at, plane, pic, to, w0)
   local oy = V.oy; V.oy = 0
   local px = W.travel(path, at, plane); local x, y = px(path[at])
   if plane then local u, v = px(to or path[#path]); local d = max(1, ((u - x) ^ 2 + (v - y) ^ 2) ^ 0.5)
     for k = 34, min(d, 420), 22 do local a, b = x + (u - x) * k / d, y + (v - y) * k / d; local e, f = a + (u - x) * 12 / d, b + (v - y) * 12 / d; if a > 2 and a < 478 and e > 2 and e < 478 and b > 90 and b < 425 then for q = -1, 1 do V.line(a, b + q, e, f + q) end end end end
+  if w0 then Sky.paint(w0, 86, 428) end
   local tall = pic == 'hero'
   local w, h = tall and 23 or 30, tall and 27 or 18
   V.cut(x - w, y - h - 2, w * 2, h * 2); V.box(x - w, y - h - 2, w * 2, h * 2); V.box(x - w + 1, y - h - 1, w * 2 - 2, h * 2 - 2); V.pic(pic, x, y - 2)
@@ -302,7 +327,7 @@ local function gauge(x, y, label, v, m)
 end
 Rules.add('way', {'Дорога','The road'},
   {'Дойти или доехать до места. Каждый ход это одна клетка карты.','Get there on foot or in your vehicle. Every move is one square of the map.'},
-  {'Выберите ход: спокойно или быстро. Быстрее значит больше сил, топлива и риска. «Привал» возвращает силы за час, «Ночлег» переносит на утро. В городе по пути можно заправиться, починиться или остаться. «До события» идёт тем же ходом, пока не понадобится решение.','Choose a pace, calm or fast. Faster takes more strength, fuel and risk. "Rest" gives strength back in an hour, "Night" takes you to the morning. In a town on the way you may refuel, mend or stay. "Go on" keeps the pace until a decision is needed.'},
+  {'Выберите ход: спокойно или быстро. Быстрее значит больше сил, топлива и риска. «Привал» возвращает силы за час, «Ночлег» переносит на утро. Погода видна вперёд: в снег и гололёд медленнее и опаснее. В городе по пути можно заправиться, починиться или остаться. «До события» идёт тем же ходом, пока не понадобится решение.','Choose a pace, calm or fast. Faster takes more strength, fuel and risk. "Rest" gives strength back in an hour, "Night" takes you to the morning. The weather is seen ahead: snow and ice are slower and more dangerous. In a town on the way you may refuel, mend or stay. "Go on" keeps the pace until a decision is needed.'},
   {'В дороге встречаются люди, звери и погода. Исход зависит от ваших качеств.','On the road you meet people, beasts and weather. How it ends depends on your traits.'})
 local function drawFilm(f)
   local plane = f.m == 'air'
@@ -326,7 +351,7 @@ local function draw()
   if not c.ev and Rules.gate('way') then return end
   local v = vehicle(c)
   if c.m == 'ride' and not v then c.m, c.v = 'foot', nil end
-  view(c.path, c.i, false, c.m == 'foot' and 'hero' or v.kind == 'car' and 'call' or 'lorry')
+  view(c.path, c.i, false, c.m == 'foot' and 'hero' or v.kind == 'car' and 'call' or 'lorry', nil, wx(c))
   V.header((c.m == 'foot' and L('Пешком: ', 'On foot: ') or Transit.name(v) .. ': ') .. W.shortPlace(c.to), L('осталось клеток ', 'squares left ') .. #c.path - c.i .. ' · ' .. (#c.path - c.i) * 10 .. L(' км', ' km'))
   gauge(16, 418, L('Бодрость', 'Energy'), p.energy, 100); gauge(246, 418, L('Сытость', 'Food'), p.satiety, 100)
   if v and v.kind == 'car' then gauge(16, 440, L('Топливо', 'Fuel'), v.fuel, Transit.tank(v)) else V.text(16, 440, L('Пайков: ', 'Rations: ') .. (p.rations or 0), 220, 15) end
@@ -341,13 +366,16 @@ local function draw()
   end
   Rules.mark('way', 440, 470)
   if c.msg then y = V.wrap(c.msg, y, 414, 20, 3) + 2 end
+  if c.broken and V.Fix then return V.Fix.panel(c, y, 'way') end
+  if c.job then local n = round(c.job.t - (c.road or 0)); V.text(16, y, n >= 0 and L('Посылка: успеть за ', 'Parcel: you have ') .. (n >= 60 and fl(n / 60) .. L(' ч ', ' h ') or '') .. n % 60 .. L(' мин пути', ' min left') or L('Посылка опаздывает, минут: ', 'The parcel is late, minutes: ') .. -n, 414, 18); y = y + 22 end
   local nxt = c.path[c.i + 1]
   local a = {}
   if W.W(nxt) then a[#a + 1] = L('вода', 'water') elseif W.T(nxt) == 3 then a[#a + 1] = L('горы', 'hills') end
   if W.B(nxt) == 1 then a[#a + 1] = L('лес', 'forest') end
   if Transit.roadClass(nxt) > 0 then a[#a + 1] = L('дорога', 'a road') else a[#a + 1] = L('бездорожье', 'no road') end
   local s = W.S(nxt); if s and not W.Cities()[s].ghost then a[#a + 1] = W.title(W.Cities()[s]) end
-  if y < 532 then V.text(16, y, L('Впереди: ', 'Ahead: ') .. table.concat(a, ', ') .. '.', 414, 18) end
+  if y < 534 then V.text(16, y, L('Погода: ', 'Weather: ') .. Sky.ahead(c.sky, c.i + 1) .. '.', 414, 18); y = y + 22 end
+  if y < 534 then V.text(16, y, L('Впереди: ', 'Ahead: ') .. table.concat(a, ', ') .. '.', 414, 18) end
   local N = c.m == 'foot' and { {'Шагом','Walk'}, {'Быстро','Fast'} } or { {'Обычно','Steady'}, {'Быстро','Fast'}, {'Тихо','Slow'} }
   local order = c.m == 'foot' and { 1, 2 } or { 3, 1, 2 }
   local w = #order == 2 and 230 or 152
@@ -363,9 +391,14 @@ local function draw()
   B[#B + 1] = { v and L('Вперёд', 'Go on') or L('До события', 'Go on'), Y.onward }
   for k, b in ipairs(B) do V.btn(8 + (k - 1) * (ww + 4), 640, ww, 52, b[1], b[2]) end
   local t = Y.town(c)
-  V.btn(8, 698, 464, 50, t and L('Остаться: ', 'Stay in ') .. W.title(W.Cities()[t]) or c.m == 'ride' and L('Бросить машину здесь и сойти', 'Leave the vehicle and get off') or L('Свернуть с пути', 'Leave the way'), Y.stop)
+  if c.ask then
+    if y < 534 then V.text(16, y, L('Просят отвезти: ', 'To take along: ') .. T(PARCEL[c.ask.k]) .. '.', 448, 17) end
+    V.btn(244, 698, 228, 50, L('Взять посылку · ', 'Take the parcel · ') .. V.dollars(c.ask.pay), function() App.tx(function() c.job, c.ask = c.ask, nil; return true end) end)
+  end
+  V.btn(8, 698, c.ask and 232 or 464, 50, t and L('Остаться: ', 'Stay in ') .. W.title(W.Cities()[t]) or c.m == 'ride' and L('Бросить машину здесь и сойти', 'Leave the vehicle and get off') or L('Свернуть с пути', 'Leave the way'), Y.stop)
 end
 
+Y.wx, Y.apply = wx, apply
 App.reg('way', {
   reset = function() Y.cur, Y.film = nil, nil end,
   extra = function() return { c = Y.cur } end,

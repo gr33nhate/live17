@@ -140,6 +140,7 @@ local TRADE = {
 for c = 1, 7 do TRADE[c] = { 'd_press', 'd_plan' } end
 local WORK = { 'd_cut', 'd_strike', 'd_invent' }
 local STREET = { 'd_cat', 'd_wallet', 'd_lot', 'd_photo', 'd_noise', 'd_old', 'd_class' }
+D.STREET, D.TRADE, D.try = STREET, TRADE, try
 -- Work is lost not only by fault: the worse things are in the town, the more often
 local function layoff(p, led)
   local j = V.Jobs and V.Jobs.current
@@ -163,11 +164,11 @@ local function week(p, led)
   if not p.alive or now() < D.next or not cid or (V.EduLaw.prisonDays or 0) > 0 or Scene.q[1] or V.Trip and V.Trip.away() then return end
   local j = V.Jobs and V.Jobs.current
   local list = {}
-  local function from(src, n, gap) for _, k in ipairs(src or {}) do if not D.seen[k] or now() - D.seen[k] > gap then for _ = 1, n do list[#list + 1] = k end end end end
+  local function from(src, n, gap) for _, k in ipairs(src or {}) do if (not D.seen[k] or now() - D.seen[k] > gap) and (not D.fits or D.fits(k)) then for _ = 1, n do list[#list + 1] = k end end end end
   if j then from(TRADE[j.craftId or 3], 5, 400); if (j.weeksWorked or 0) >= 8 then from(WORK, 1, 900) end end
   from(STREET, 1, 900)
   local k = list[1] and list[dice(#list)]
   if k and Scene.push(k, { c = cid }) then D.seen[k] = now() end
-  D.next = now() + 17 + dice(22)
+  D.next = now() + 9 + dice(14)
 end
 App.reg('days', { reset = function() D.next, D.seen, D.off = 12, {}, nil end, week_end = week, extra = function() return { n = D.next, s = D.seen, o = D.off } end, setExtra = function(x) D.next, D.seen, D.off = x.n or 0, x.s or {}, x.o end })

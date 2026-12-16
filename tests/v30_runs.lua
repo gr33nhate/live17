@@ -43,7 +43,8 @@ for _, role in ipairs({ 32, 33, 35, 36, 60, 14 }) do for life = 1, 6 do for _, y
         elseif c.fin then if c.m == "train" then R.brake(guard % 3 + 1) else R.land(n == 4 and guard % 5 + 1 or c.fin.w) end
         else
           if c.m == "train" and c.st < 50 and year < 1956 then V.hits = V.hits; c.st = c.st + 26 end
-          assert(R.go(n == 1 and 1 or n == 2 and 2 or guard % 3 + 1)) end
+          if c.broken then if guard % 3 == 0 then assert(V.Fix.self(c, 'run')); assert(V.screen == 'hands'); V.Hands.finish(guard % 4, 'x'); V.Gigs.leave(V.Hands.cur.gig); if V.Hands.cur and V.Hands.cur.stars then V.Hands.cur = nil end; V.screen = 'run'; draw() end; if c.broken then assert((guard % 2 == 0 and V.Fix.wait or V.Fix.hire)(c, 'run'), V.err) end
+          else assert(R.go(n == 1 and 1 or n == 2 and 2 or guard % 3 + 1)) end end
       end
       assert(guard < 80, "endless run")
       if not p.alive then stat[role][4] = stat[role][4] + 1; break end

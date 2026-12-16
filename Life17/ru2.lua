@@ -1287,7 +1287,7 @@ end
 local eJ=I(d.center)==nil and ai[aI(d.center)]or nil
 if eJ then
 d.cut(10,84,134,30);d.card(10,84,133,29)d.ink(16,90,6,17);d.ink(22,90,5,8)d.bold(32,87,s.title(eJ),106,19)end
-d.cut(10,544,78,24);d.box(10,544,78,24)d.text(12,546,dO('10 '),74,16,true)end
+d.cut(10,544,78,24);d.box(10,544,78,24)d.text(12,546,dO('10 '),74,16,true)end
 end
 function s.travel(X,T,fa)
 local v,j,L,q,l=d.screen,d.center,d.sel,d.hero,d.hitCount

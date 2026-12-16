@@ -41,7 +41,7 @@ local function ready(class)
   if not live() then newLife(); settle() end
   local v = V()
   quiet(); fit(); v.err, v.nav = nil, {}
-  v.Hands.cur = nil; v.Runs.cur = nil; v.Trip.cur = nil; v.Way.cur, v.Way.film = nil, nil; v.EduLaw.prisonDays = 0
+  v.Hands.cur = nil; v.Runs.cur = nil; v.Trip.cur = nil; v.Army.f = nil; v.Way.cur, v.Way.film = nil, nil; v.EduLaw.prisonDays = 0
   v.Street.get().h, v.Street.get().m = nil, nil; v.Ring.get().f = nil; v.Band.get().gig = nil
   local t = here() and v.World.Cities()[here()]
   if not t or t.ghost or t.class < (class or 1) then PLACE.big() end
@@ -81,7 +81,15 @@ local EXTRA = {
   { 'way_foot', { 'Дорога пешком', 'On foot' } }, { 'way_car', { 'Дорога на машине', 'By car' } }, { 'way_rail', { 'Поездка на поезде', 'By train' } }, { 'way_air', { 'Перелёт', 'By plane' } },
   { 'concert', { 'Концерт', 'A concert' } }, { 'trip', { 'Командировка', 'A business trip' } }, { 'prison', { 'Тюрьма', 'Prison' } }, { 'escape', { 'Побег из тюрьмы', 'Prison break' } },
 }
+for _, e in ipairs({ { 'front_low', { 'Война: рядовой', 'War: a private' } }, { 'front_high', { 'Война: генерал', 'War: a general' } },
+  { 'maim_arm', { 'Увечье: рука', 'Injury: an arm' } }, { 'maim_leg', { 'Увечье: нога', 'Injury: a leg' } }, { 'maim_eye', { 'Увечье: глаз', 'Injury: an eye' } }, { 'maim_blind', { 'Увечье: слепота', 'Injury: blindness' } } }) do EXTRA[#EXTRA + 1] = e end
 local GAME = {}
+for name, rank in pairs({ low = 116, high = 120 }) do GAME['front_' .. name] = function(lv)
+  local v, p, c = ready(); p.traits = {}; v.Army.f = nil
+  if not v.Army.war() then v.Events.list[#v.Events.list + 1] = { k = 'war', co = v.World.C(v.hero), til = (v.elapsed or 0) + 900, left = 400 } end
+  v.Army.start(p); assert(v.Army.f, v.err); v.Army.f.r, v.Army.f.n = rank, lv
+end end
+for _, k in ipairs({ 'arm', 'leg', 'eye', 'blind' }) do GAME['maim_' .. k] = function() local v, p = ready(); v.Maim.give(p, k, T({ 'Проверка.', 'A test.' })); v.screen = v.Scene.q[1] and 'scene' or 'body' end end
 for k = 1, 3 do GAME['ring' .. k] = function(lv)
   local v = ready(3); local s = v.Ring.get()
   s.last = -99; s.r[k] = ({ 0, 4, 8 })[lv]; v.screen = 'ring'; assert(v.Ring.start(k, 0), v.err)

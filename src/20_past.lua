@@ -374,7 +374,7 @@ Scene.add({
   fate_rich = { t = {'Две тысячи', 'Two thousand'}, x = {'Вы пересчитали дважды. Раньше такие суммы бывали только в чужих разговорах. Деньги лежат на столе и молчат, но как-то многозначительно.', 'You counted it twice. Such sums used to exist only in other people\'s talk. The money lies on the table, silent, but meaningfully so.'},
     o = { { {'Отложить и молчать', 'Put it away and say nothing'}, { stress = -6, mood = 6 }, {'Молчать оказалось труднее, чем копить.', 'Keeping quiet proved harder than saving.'} }, { {'Костюм, ужин, такси · $45', 'A suit, dinner, a taxi · $45'}, { cash = -45, mood = 26, stress = -16 }, {'Официант принял вас за кого-то важного. Вы не спорили.', 'The waiter took you for someone important. You did not argue.'} }, { {'Помочь приюту · $60', 'Help the orphanage · $60'}, { cash = -60, fame = 18, mood = 14 }, {'Дети нарисовали вас. С короной и почему-то с хвостом.', 'The children drew you. With a crown and, for some reason, a tail.'} } } },
   draft = { t = {'Повестка', 'Call-up papers'}, x = {'Война. На столе лист с печатью: явиться завтра в восемь, иметь при себе ложку и смену белья. За окном кто-то уже поёт.', 'War. On the table lies a stamped sheet: report tomorrow at eight with a spoon and a change of linen. Somebody is already singing outside.'},
-    o = { { {'Идти на фронт (два месяца)', 'Go to the front (two months)'}, function(p) return Past.serve(p, 60) end },
+    o = { { {'Идти на фронт (два месяца)', 'Go to the front (two months)'}, function(p) if V.Army then return V.Army.start(p) end; return Past.serve(p, 60) end },
       { {'Откупиться · $80', 'Buy your way out · $80'}, { cash = -80, stress = 8, mood = -8 }, {'Врач нашёл у вас болезнь, названия которой не знал сам.', 'The doctor found you had a disease whose name he did not know himself.'} },
       { {'На военный завод', 'A war plant instead'}, { craft = {3, 6}, energy = -20, stress = 10, cash = 8 }, {'Двенадцать часов в день вы точите одно и то же. Куда оно летит, лучше не думать.', 'Twelve hours a day you turn the same part. Better not to think where it flies.'} } } },
 })
@@ -411,7 +411,7 @@ function Past.warStart(ev)
   ev.y0 = V.year
 end
 function Past.warEnd(ev)
-  local win = dice(100) <= 55
+  local win = dice(100) <= 55 + (ev.tilt or 0)
   local e = { k = 'war', y = ev.y0 or V.year, e = V.year, a = ev.co, b = ev.foe, w = (win or not ev.foe) and ev.co or ev.foe, why = 1 + (ev.y0 or 0) % #WHY }
   Past.own[#Past.own + 1] = e
   local p = V.person

@@ -676,7 +676,7 @@ function V.statusLine()
   vital(207, 76, L('Бодр','En'), round(p.energy or 0), (p.energy or 0) < 25)
   vital(284, 66, L('Сыт','Fd'), round(p.satiety or 0), (p.satiety or 0) < 35)
   vital(351, 76, L('Нерв','St'), round(p.stress or 0), (p.stress or 0) >= 65)
-  if not V.frameModal and App.screens.nerves then V.hit(351, 0, 76, 34, V.go('nerves'), L('Нервы','Nerves')) end
+  if not V.frameModal and App.screens.care then for k = 1, 4 do V.hit(({ 146, 207, 284, 351 })[k], 0, ({ 60, 76, 66, 76 })[k], 34, function() V.open('care', k) end, ({ L('Здоровье','Health'), L('Бодрость','Energy'), L('Сытость','Food'), L('Нервы','Nerves') })[k]) end end
   local okB, bat = pcall(function() return ctx.device:battery().percent end)
   bat = okB and tonumber(bat) or nil
   V.text(429, 8, V.debug and 'DBG' or bat and (round(bat) .. '%') or '', 49, 16, true)

@@ -313,7 +313,7 @@ function Know.cityScale(t)
     word(d.safe, L('вечерами спокойно','calm evenings'), L('редкие кражи','rare thefts'), L('на рынке берегите карманы','watch your pockets'), L('после темна лучше дома','stay home after dark')),
     (open(4) and L('Полиция работает. ','Police are at work. ') or L('Полиции нет. ','No police. ')) .. L('Происшествий за год: ','Incidents a year: ') .. V.num(d.crimes or 0) .. '.',
     d.safe >= 7 and L('Закон здесь строг: за проступок почти наверняка поймают.','The law is strict: offenders are almost surely caught.') or L('Своё дело реже страдает от облав, но помощи ждать неоткуда.','Raids are rarer, but so is help.'),
-    { { L('Закон и суд','Law and court'), 'edu_law', 3 }, { L('Ратуша','Town Hall'), 'politics' } })
+    { { L('Закон и суд','Law and court'), 'law', 1 }, { L('Ратуша','Town Hall'), 'politics' } })
 
   local job = ec.id == 'boom' and 9 or ec.id == 'stable' and 7 or ec.id == 'stagnant' and 4 or 2
   if wage >= 40 then job = job + 1 elseif wage < 22 then job = job - 1 end
