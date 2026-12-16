@@ -171,7 +171,7 @@ function M.play(k)
   local h = HALL[k]
   if #B.songs < 2 then V.err = L('Нужны хотя бы две свои песни.', 'You need at least two songs of your own.'); return false end
   if B.last[cid] and now() - B.last[cid] < 3 then V.err = L('Афиши ещё не высохли. Дайте городу пару дней или езжайте в другой.', 'The posters are still wet. Give the town a couple of days or go to another.'); return false end
-  if (B.pop[cid] or 0) < h[6] then V.err = L('Сюда зовут тех, кого в городе знают: нужно ', 'This hall wants a name people know: you need ') .. h[6] .. L(', у вас ', ', you have ') .. (B.pop[cid] or 0) .. '.'; return false end
+  if (B.pop[cid] or 0) < h[6] then V.err = L('Сюда зовут тех, кого в городе знают: нужно ', 'This hall wants a name people know: you need ') .. h[6] .. L(', у вас ', ', you have ') .. fl(B.pop[cid] or 0) .. '.'; return false end
   if p.cash < h[3] then V.err = L('Аренда стоит ', 'The rent is ') .. V.dollars(h[3]) .. '.'; return false end
   if (V.hour or 8) > 19 then V.err = L('Поздно: публика уже спит.', 'Too late: the public is asleep.'); return false end
   if tired(26) then return false end

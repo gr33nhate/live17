@@ -908,7 +908,7 @@ local p=B.Cities()[t]return Y(3,aj(y[2],U(y[2]*b2),U((p.live or p.pop)*0.25)))en
 function G.play(c)local h,t=a.person,B.S(a.hero)if not t or B.Cities()[t].ghost then return false end
 local y=aw[c]if#i.songs<2 then a.err=d(false,'You need at least two songs of your own.');return false end
 if i.last[t]and J()-i.last[t]<3 then a.err=d(false,'The posters are still wet. Give the town a couple of days or go to another.');return false end
-if(i.pop[t]or 0)<y[6]then a.err=d(false,'This hall wants a name people know: you need ')..y[6]..d(false,', you have ')..(i.pop[t]or 0)..'.';return false end
+if(i.pop[t]or 0)<y[6]then a.err=d(false,'This hall wants a name people know: you need ')..y[6]..d(false,', you have ')..S(i.pop[t]or 0)..'.';return false end
 if h.cash<y[3]then a.err=d(false,'The rent is ')..a.dollars(y[3])..'.';return false end
 if(a.hour or 8)>19 then a.err=d(false,'Too late: the public is asleep.');return false end
 if b6(26)then return false end

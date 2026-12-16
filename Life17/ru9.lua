@@ -1127,10 +1127,10 @@ if not f.c and(f.k=='leg'or f.k=='arm')and D(100)<=30 then
 local j=f.k=='leg'and 2 or 3;b.stats[j]=r(1,b.stats[j]-1)ah(G(a4[f.k][1])..c('&GîİIiwH')..N.statNames()[j]..' -1.')else ah(G(a4[f.k][1])..c(': .'))end
 end
 end
-if a.noEvents then return end
 if as(o.ageRisk(b)/52)then
 return o.die(N.age(b)>=65 and'age'or'heart',N.age(b)>=65 and c('öE+Fyw^LDPHøAD[CDMí+ÕS^ä.')or c('÷NùCçU@İI*XFLsBÈUE.'))
 end
+if a.noEvents then return end
 for I,i in ipairs(cC)do if not o.find(b,i)and as(o.yearly(b,i)/52)then o.catch(b,i)end end
 for I,g in ipairs(b.ail or{})do
 local A=ao[g.k]if aR(g)then

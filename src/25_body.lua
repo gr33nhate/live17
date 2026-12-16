@@ -217,11 +217,11 @@ local function week(p, led)
       else stop(T(INJ[q.k][1]) .. L(': зажило.', ': healed.')) end
     end
   end
-  if V.noEvents then return end
-  -- old age
+  -- old age comes to everybody, whatever is switched off in the settings
   if lot(B.ageRisk(p) / 52) then
     return B.die(Hero.age(p) >= 65 and 'age' or 'heart', Hero.age(p) >= 65 and L('Во сне, в своей постели. На столе остался недопитый чай.', 'In your sleep, in your own bed. A cup of tea was left unfinished.') or L('Сердце остановилось на ходу, посреди обычного дня.', 'The heart stopped in the middle of an ordinary day.'))
   end
+  if V.noEvents then return end
   for _, k in ipairs(ORDER) do if not B.find(p, k) and lot(B.yearly(p, k) / 52) then B.catch(p, k) end end
   for _, e in ipairs(p.ail or {}) do
     local d = AIL[e.k]

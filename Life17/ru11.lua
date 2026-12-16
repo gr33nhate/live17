@@ -348,7 +348,7 @@ local s=u.Cities()[g]return H(3,V(J[2],C(J[2]*cg),C((s.live or s.pop)*0.25)))end
 function n.play(c)local d,g=a.person,u.S(a.hero)if not g or u.Cities()[g].ghost then return false end
 local J=aw[c]if#k.songs<2 then a.err=b('¯Ôdf~dCwBŒO.');return false end
 if k.last[g]and E()-k.last[g]<3 then a.err=b('–ê—ÑBˇ¡ h◊œH˛Cjrr+^@B€Cyz.');return false end
-if(k.pop[g]or 0)<J[6]then a.err=b('˜ıA=KFWEyjCYı&Ã‘')..J[6]..b(',   ')..(k.pop[g]or 0)..'.';return false end
+if(k.pop[g]or 0)<J[6]then a.err=b('˜ıA=KFWEyjCYı&Ã‘')..J[6]..b(',   ')..X(k.pop[g]or 0)..'.';return false end
 if d.cash<J[3]then a.err=b('–êeADK')..a.dollars(J[3])..'.';return false end
 if(a.hour or 8)>19 then a.err=b('ÛU&œÍÔCS.');return false end
 if bk(26)then return false end

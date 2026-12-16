@@ -656,10 +656,10 @@ if not i.c and(i.k=='leg'or i.k=='arm')and t(100)<=30 then
 local k=i.k=='leg'and 2 or 3;e.stats[k]=A(1,e.stats[k]-1)ae(I(aJ[i.k][1])..c(false,': it healed badly. ')..Z.statNames()[k]..' -1.')else ae(I(aJ[i.k][1])..c(false,': healed.'))end
 end
 end
-if a.noEvents then return end
 if an(u.ageRisk(e)/52)then
 return u.die(Z.age(e)>=65 and'age'or'heart',Z.age(e)>=65 and c(false,'In your sleep, in your own bed. A cup of tea was left unfinished.')or c(false,'The heart stopped in the middle of an ordinary day.'))
 end
+if a.noEvents then return end
 for N,g in ipairs(cj)do if not u.find(e,g)and an(u.yearly(e,g)/52)then u.catch(e,g)end end
 for N,s in ipairs(e.ail or{})do
 local z=am[s.k]if aB(s)then

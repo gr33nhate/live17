@@ -38,7 +38,8 @@ function Scene.say(v, a)
   a = a or {}
   local t = W.Cities()[a.c or W.S(V.hero) or 0]
   local gen, acc = Scene.cases(tostring(a.n or ''), a.f)
-  local s = T(v):gsub('{n}', tostring(a.n or '')):gsub('{g}', gen):gsub('{v}', acc):gsub('{c}', t and W.title(t) or '?'):gsub('{m}', tostring(a.m or '')):gsub('{%$(%d+)}', function(n) return V.dollars(V.Politics.big(a.c or W.S(V.hero) or 1, tonumber(n))) end) -- {$60}: a sum on the scale of the town
+  local function raw(x) x = tostring(x or ''):gsub('%%', '%%%%'); return x end -- "+12%" in a sum is text, not a pattern
+  local s = T(v):gsub('{n}', raw(a.n)):gsub('{g}', raw(gen)):gsub('{v}', raw(acc)):gsub('{c}', t and raw(W.title(t)) or '?'):gsub('{m}', raw(a.m)):gsub('{%$(%d+)}', function(n) return V.dollars(V.Politics.big(a.c or W.S(V.hero) or 1, tonumber(n))) end) -- {$60}: a sum on the scale of the town
   for _, k in ipairs({ 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' }) do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. V.lower(k) end) end
   s = s:gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   return (s:gsub('<([^<>|]*)|([^<>|]*)>', V.person and V.person.sex == 2 and '%2' or '%1'))
