@@ -38,7 +38,7 @@ function V.schedule(j)
   if ctx and ctx.after and not j.tryTick then
     j.pending = true
     local ok, res, e = pcall(function()
-      return ctx:after(25, function()
+      return ctx:after(j.hush and 1 or 25, function()
         if V.task == j and j.pending then j.pending = false; j.auto = j.auto + 1; V.step() end
       end)
     end)
@@ -58,6 +58,19 @@ function V.tidy()
   if pcall(function() ctx.gc:collect() end) then V.gcBase = V.mem() or m else V.gcBase = 1e9 end
 end
 
+-- Leaving the app: the life is saved, the message stays for firmware that has no such call or does not obey it
+function V.quit()
+  if V.playing() and V.inGame and V.Store then V.Store.saveSlot(0, true) end
+  V.err = L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')
+  V.leaving = true
+end
+local function bye()
+  if not V.leaving or V.task then return end
+  V.leaving = nil
+  local function try(t) return t and (pcall(function() t:quit() end) or pcall(function() t.quit() end)) end
+  local _ = try(ctx) or try(ctx and ctx.system)
+end
+
 function V.step(manual)
   local j = V.task
   if not j then return end
@@ -75,10 +88,12 @@ function V.step(manual)
       V.autosave(j.from ~= V.screen)
     end
     V.repaint(j.from ~= V.screen)
+    bye()
     return result
   end
   V.schedule(j)
-  if manual or (not j.pending and not j.ticking) or (now - j.paint >= 350) then
+  -- a picture being worked out keeps the old screen in view: no flicker unless it takes really long
+  if manual and not j.hush or (not j.pending and not j.ticking) or (now - j.paint >= (j.hush and 1500 or 350)) then
     j.paint = now
     V.repaint()
   end
@@ -91,6 +106,7 @@ function V.run(fn, loading)
     local r = fn()
     if not loading then V.autosave(from ~= V.screen) end
     V.repaint(from ~= V.screen)
+    bye()
     return r
   end
   V.quiet = nil
@@ -110,7 +126,7 @@ function V.busy(gg)
   end
   local STAGES_RU = {'Подготовка','Ландшафт','Границы','Поселения','Дороги','Производство','Бюджеты','Население','Маршруты','Карта'}
   local STAGES_EN = {'Preparing','Terrain','Borders','Settlements','Roads','Industry','Budgets','Population','Routes','Map'}
-  if not j.building and V.person then
+  if not j.building and not j.hush and V.person then
     local p = V.person
     V.bold(16, 150, V.cancel and L('Останавливаю…', 'Stopping…') or L('Идёт время', 'Time passes'), 448, 30, true)
     V.text(16, 205, V.stamp(0) .. (V.busySub and ('  ·  ' .. V.busySub) or ''), 448, 21, true)
@@ -125,6 +141,7 @@ function V.busy(gg)
     return
   end
   V.header('Life17  ' .. App.ver)
+  if j.hush then V.text(10, 340, L('Рисую…', 'Drawing…'), 460, 30, true); return end
   V.text(10, 200, j.building and L('Создание мира', 'Building world') or L('Расчёт хода', 'Calculating'), 460, 30, true)
   V.text(12, 285, (V.ru and STAGES_RU or STAGES_EN)[j.phase] or '...', 456, 23, true)
   for k = 1, 10 do
@@ -375,11 +392,33 @@ function on_draw(c, gg)
   end
 end
 
+-- Heavy pictures (plan of a town, a house in section, the road of a driver) are worked out here, where breaks are
+-- possible: the screen is drawn onto nothing up to the picture itself. The real drawing then finds it ready
+local NOTHING = setmetatable({}, { __index = function() return function() end end })
+local HEAVY = { town = 1, home_up = 1, plant = 1, run = 1, fight = 1 }
+local function warm()
+  local j = V.task
+  if not HEAVY[V.screen] or not j then return end
+  local s, g = V.screen, V.g
+  j.hush, V.dry, V.g = true, true, NOTHING
+  pcall(drawDispatch)
+  V.g, V.dry, j.hush = g, nil, nil
+  V.oy, V.frameOn = 0, nil
+  V.screen = s
+end
+
 local function finish(r)
   if V.swapTo then local to = V.swapTo; V.swapTo = nil; V.task = nil; _G.L17swap(to); return r end
-  if r and V.World and V.playing() then V.World.prepare() end
+  if r and V.World and V.playing() then
+    local j = V.task; if j then j.hush = true end
+    V.World.prepare()
+    if j then j.hush = nil end
+    if V.inGame then warm() end
+  end
   return r
 end
+
+V.ready = finish
 
 function on_input(c, e)
   ctx = c or ctx
@@ -393,6 +432,7 @@ function on_input(c, e)
     if key or (e.type == 'pointer' and e.phase == 'up') then
       local j = V.task
       local y = e.y or 0
+      if j.hush then V.step(true); return true end
       if key or (j.building and y >= 706) or (not j.building and y >= 545 and y < 700) then
         if j.building then V.home() else V.cancel = true; V.step(true) end -- stops after the current day
       else

@@ -94,23 +94,27 @@ local function makeFont(sz, isBold)
   return fobj
 end
 
+-- The sandbox of the debug emulator: what a test writes stays in memory, the saves on the card are not touched
+local sand
 _G.ctx = {
   storage = {
     read = function(_, k)
+      if sand and sand[k] ~= nil then return sand[k] or nil end
       local f = io.open(sdDir .. '/' .. k, 'rb')
       if not f then return nil end
       local d = f:read('*a'); f:close()
       return d
     end,
     write = function(_, k, v)
+      if sand then sand[k] = tostring(v or ''); return true end
       local f = io.open(sdDir .. '/' .. k, 'wb')
       if not f then return false end
       f:write(tostring(v or '')); f:close()
       if WEB then WEB.saved(k, (tostring(v or ''):gsub('[%%\128-\255]', function(c) return string.format('%%%02X', c:byte()) end))) end
       return true
     end,
-    remove = function(_, k) os.remove(sdDir .. '/' .. k); if WEB then WEB.removed(k) end; return true end,
-    exists = function(_, k) local f = io.open(sdDir .. '/' .. k, 'rb'); if f then f:close() end; return f ~= nil end,
+    remove = function(_, k) if sand then sand[k] = false; return true end; os.remove(sdDir .. '/' .. k); if WEB then WEB.removed(k) end; return true end,
+    exists = function(_, k) if sand and sand[k] ~= nil then return sand[k] ~= false end; local f = io.open(sdDir .. '/' .. k, 'rb'); if f then f:close() end; return f ~= nil end,
   },
   clock = { millis = function() return math.floor(os.clock() * 1000) + 1000 * (os.time() % 100000) end },
   after = function() return false end,
@@ -136,6 +140,7 @@ _G.ctx = {
     collect = function() collectgarbage('collect') end,
   },
   invalidate = function() end,
+  quit = function() _G.L17left = true end, -- the page shows that the app has been closed
 }
 
 package.path = './Life17/?.lua' -- the parts of the game, as in the package
@@ -147,6 +152,25 @@ local function loadBundle()
 end
 
 loadBundle()
+local Debug = not WEB and dofile('tools/debug_cheats.lua') or nil
+local message, spent, longest = '', 0, 0
+
+-- How much the reader would have to work: VM instructions in all and the longest stretch without a break
+local resume = coroutine.resume
+local function measured(fn)
+  if WEB then return fn() end
+  spent, longest = 0, 0
+  local n
+  local function tick() spent = spent + 1; n = n + 1; if n > longest then longest = n end end
+  coroutine.resume = function(co, ...)
+    n = 0; debug.sethook(co, tick, '', 1000)
+    return resume(co, ...)
+  end
+  n = 0; debug.sethook(tick, '', 1000)
+  local ok, e = pcall(fn)
+  debug.sethook(); coroutine.resume = resume
+  if not ok then message = 'Ошибка: ' .. tostring(e) end
+end
 
 local function dumpStateJson()
   -- Step any pending cooperative coroutine to completion immediately on desktop!
@@ -156,20 +180,45 @@ local function dumpStateJson()
     guard = guard + 1
   end
   screenCanvas.layerCost = 0
-  on_draw(ctx, screenCanvas)
+  local work, stretch = spent, longest
+  measured(function() on_draw(ctx, screenCanvas) end)
+  local paint = spent; spent, longest = work, stretch
   local V = App.V
   local p = V.person
   collectgarbage('collect')
   local gc = collectgarbage('count')
   return string.format(
-    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"ops":[%s]}',
+    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"work":%d,"stretch":%d,"paint":%d,"left":%s,"sand":%s,"msg":"%s","ops":[%s]}',
     jsonEsc(V.screen or ''), gc, p and p.cash or 0, p and p.energy or 0, p and p.edu or 1, V.year or 0, screenCanvas.issued() + (screenCanvas.layerCost or 0),
+    work, stretch, paint, tostring(_G.L17left == true), tostring(sand ~= nil), jsonEsc(message),
     table.concat(mainOps, ',')
   )
 end
 
 -- One line from the page is one command; the answer is the screen as JSON (nil means quit)
+local OLD = { quickgame = true }
+local handle1
 local function handle(line)
+  message = ''; _G.L17left = nil
+  if line == 'LIST' then -- what the page can start: { name: [[key, title], ...] }
+    local out = {}
+    for name, list in pairs(Debug.info()) do
+      local t = {}; for k, e in ipairs(list) do t[k] = string.format('["%s","%s"]', jsonEsc(e[1]), jsonEsc(e[2])) end
+      out[#out + 1] = string.format('"%s":[%s]', name, table.concat(t, ','))
+    end
+    return '{' .. table.concat(out, ',') .. '}'
+  end
+  local answer
+  measured(function()
+    if Debug then Debug.before() end
+    answer = handle1(line)
+    local guard = 0
+    while answer and App.V.task and guard < 5000 do App.V.step(true); guard = guard + 1 end
+  end)
+  if answer == true then return dumpStateJson() end
+  return answer
+end
+handle1 = function(line)
   local cmd, a1, a2, a3, a4 = line:match('^(%S+)%s*(%S*)%s*(%S*)%s*(%S*)%s*(%S*)')
   if cmd == 'CLICK' then
     local x, y = tonumber(a1) or 0, tonumber(a2) or 0
@@ -189,7 +238,11 @@ local function handle(line)
     loadBundle()
   elseif cmd == 'CHEAT' then
     local V = App.V; local p = V.person
-    if a1 == 'cash' and p then p.cash = p.cash + 250; V.dirty = true
+    if Debug and not OLD[a1] then
+      -- tests never spoil the saves of the player
+      if not sand and a1 ~= 'lang' and a1 ~= 'god' and a1 ~= 'events' then sand = {} end
+      message = Debug.run(a1, a2, a3) or ''
+    elseif a1 == 'cash' and p then p.cash = p.cash + 250; V.dirty = true
     elseif a1 == 'energy' and p then p.energy = 100; p.satiety = 100; p.stress = 0; p.illness = 0
     elseif a1 == 'edu' and p then p.edu = 4; p.stats = {7,7,7,9,9,7}
     elseif a1 == 'fame' and V.Politics and V.World.S(V.hero) then V.Politics.addFame(V.World.S(V.hero), 35)
@@ -206,10 +259,12 @@ local function handle(line)
     elseif a1 == 'goto' and a2 ~= '' then
       V.screen = a2; V.layerKey = nil; if V.World then V.World.prepare() end
     end
+  elseif cmd == 'SAND' then -- on: writes stay in memory; off: forget them and start again from the card
+    sand = a1 == 'on' and {} or nil; loadBundle()
   elseif cmd == 'EVAL' then
     local code = line:match('^EVAL%s+(.+)$') or ''
     local fn = load(code)
-    if fn then pcall(fn) end
+    if fn then local ok, e = pcall(fn); if not ok then message = tostring(e) end else message = 'syntax error' end
   elseif cmd == 'LEAVE' then
     if on_leave then on_leave(ctx) end
     return ''
@@ -218,7 +273,7 @@ local function handle(line)
   elseif cmd ~= 'DRAW' then
     return ''
   end
-  return dumpStateJson()
+  return true
 end
 
 if WEB then

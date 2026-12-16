@@ -117,6 +117,8 @@ class LuaBridge:
                 self._start()
                 return {"screen": "error", "gc": 0, "ops": []}
             data = json.loads(out)
+            if "ops" not in data:
+                return data
             data["sd_files"] = sorted(p.name for p in self.sd_path.glob("*.txt"))
             return data
 
@@ -125,7 +127,7 @@ HTML_PAGE = """<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Life17 3.0 — Эмулятор Xteink X4 Pro (480×800)</title>
+<title>Life17 — Эмулятор Xteink X4 Pro (480×800)</title>
 <style>
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; }
   body { margin: 0; background: #1e2024; color: #eceef2; display: flex; justify-content: center; align-items: flex-start; gap: 24px; padding: 18px; min-height: 100vh; }
@@ -137,8 +139,17 @@ HTML_PAGE = """<!doctype html>
   button:hover { background: #4b5160; }
   button.primary { background: #2f6feb; border-color: #58a6ff; }
   button.primary:hover { background: #388bfd; }
-  .panel { width: 340px; background: #262930; border: 1px solid #3c4049; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .panel { width: 420px; max-height: calc(100vh - 36px); overflow-y: auto; background: #262930; border: 1px solid #3c4049; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
   h2 { margin: 0; font-size: 17px; }
+  h3 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .grid button, .row button { padding: 7px 6px; }
+  .row { display: flex; gap: 8px; margin-top: 8px; } .row > * { flex: 1; min-width: 0; } .row select + button { flex: 0 0 96px; }
+  select { background: #1b1d22; color: #f0f2f6; border: 1px solid #575d6b; border-radius: 8px; padding: 7px; font-size: 13px; }
+  summary { cursor: pointer; font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .seg button { padding: 4px 8px; border-radius: 0; font-size: 12px; } .seg button.on, #sand.on { background: #2f6feb; border-color: #58a6ff; }
+  .note { font-size: 13px; min-height: 18px; color: #f2cc60; } .note:empty { display: none; }
+  .device { position: sticky; top: 18px; }
   .meta { background: #1b1d22; border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.6; color: #c9d1d9; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .sd-box { max-height: 150px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; background: #181a1f; padding: 8px 10px; border-radius: 8px; color: #9da7b3; }
@@ -159,16 +170,42 @@ HTML_PAGE = """<!doctype html>
   <div class="panel">
     <h2>Панель разработчика Life17</h2>
     <div class="meta" id="stats">Загрузка...</div>
-    <div class="grid">
-      <button class="primary" onclick="sendCmd('CHEAT quickgame')">⚡ Быстрый старт мира</button>
-      <button onclick="sendCmd('RELOAD')">🔄 Перезагрузить код</button>
-      <button onclick="sendCmd('CHEAT cash')">💵 +$250 в кошелёк</button>
-      <button onclick="sendCmd('CHEAT energy')">❤️ Полные силы/здоровье</button>
-      <button onclick="sendCmd('CHEAT edu')">🎓 Диплом ВУЗа (4/4)</button>
-      <button onclick="sendCmd('CHEAT fame')">🏛 +35 Известности</button>
-      <button onclick="sendCmd('CHEAT skill')">🛠 +25 к ремеслу</button>
-      <button onclick="sendCmd('CHEAT goto place')">🏙 Вкладка «Место»</button>
+    <div class="note" id="msg"></div>
+    <div class="row">
+      <button id="sand" onclick="sendCmd(sand ? 'SAND off' : 'SAND on')"></button>
+      <button onclick="sendCmd('RELOAD')">Перезагрузить код</button>
     </div>
+
+    <h3>Мини-игры <span class="seg" id="lv"><button data-lv="1">легко</button><button data-lv="2">средне</button><button data-lv="3">трудно</button></span></h3>
+    <div class="grid three" id="games"></div>
+    <h3>Бои, рейсы, концерт, тюрьма</h3>
+    <div class="grid three" id="extra"></div>
+
+    <details open><summary>Новая жизнь и мир</summary>
+      <div class="grid" data-cmds="Обычная, 1932|new 1 1932;Обычная, 1955|new 1 1955;Обычная, 1985|new 1 1985;Большой мир, 1955|world 3 1955;Огромный мир, 1955|world 4 1955;Другой язык|lang"></div>
+      <div class="row"><select id="origins"></select><button onclick="pick('origins','new')">Начать</button></div></details>
+
+    <details open><summary>Время</summary>
+      <div class="grid three" data-cmds="День|skip 1;Неделя|skip 7;Месяц|skip 30;Год|skip 365;+10 лет герою|age 10;События вкл/выкл|events"></div></details>
+
+    <details open><summary>Герой</summary>
+      <div class="grid three" data-cmds="+$250|cash 250;+$10 000|cash 10000;Без денег|broke;Полные силы|energy;Еле жив|weak;Бессмертие|god;Диплом ВУЗа|edu;Все черты 10|stats 10;Все ремёсла 90|crafts 90;+25 к ремеслу|skill;+ уровень|level;Вылечить всё|heal;+35 славы|fame 35;-60 славы|fame -60;Умереть|die"></div>
+      <div class="row"><select id="ills"></select><button onclick="pick('ills','ill')">Заболеть</button></div>
+      <div class="grid three" data-cmds="Сломать ногу|hurt leg;Сотрясение|hurt head;Ожог|hurt burn"></div></details>
+
+    <details open><summary>Город</summary>
+      <div class="grid three" data-cmds="Самый большой|town big;Самый маленький|town small;Богатый|town rich;Бедный|town poor;Следующий|town next;План города|goto town"></div>
+      <div class="row"><select id="towns"></select><button onclick="pick('towns','town')">Переехать</button></div></details>
+
+    <details open><summary>Дело, дом, семья, власть, закон</summary>
+      <div class="grid three" data-cmds="Своя лавка|firm 1;Своя фабрика|firm 5;Купить дом|home;Купить машину|car;Супруг|spouse;Младенец|child 0;Сын 17 лет|child 17;Стать мэром|mayor;Банда и имя|gang;Суд через 3 дня|case;В розыске|heat;Чист перед законом|free"></div></details>
+
+    <details open><summary>События, истории, сцены, экраны</summary>
+      <div class="row"><select id="events"></select><button onclick="pick('events','event')">Событие</button></div>
+      <div class="row"><select id="stories"></select><button onclick="pick('stories','story')">История</button></div>
+      <div class="row"><select id="works"></select><button onclick="pick('works','work')">Достроить</button></div>
+      <div class="row"><select id="scenes"></select><button onclick="pick('scenes','scene')">Сцена</button></div>
+      <div class="row"><select id="screens"></select><button onclick="pick('screens','goto')">Экран</button></div></details>
     <div>
       <div style="font-size:12px;font-weight:600;margin-bottom:5px;">Файлы на виртуальной SD-карте (.sim_sd):</div>
       <div class="sd-box" id="sdlist">—</div>
@@ -184,6 +221,7 @@ HTML_PAGE = """<!doctype html>
 const cv = document.getElementById('screen');
 const g = cv.getContext('2d');
 let downPt = null;
+let sand = false, level = 1;
 
 function renderFrame(data) {
   g.fillStyle = '#f6f5f0';
@@ -231,7 +269,13 @@ function renderFrame(data) {
     `Экран: <b>${data.screen}</b> &nbsp;|&nbsp; Год: <b>${data.year}</b><br>` +
     `GC RAM: <b>${data.gc} KB</b> &nbsp;|&nbsp; Кошелёк: <b>$${data.cash}</b><br>` +
     `Команд рисования: <b style="color:${data.draws > 1024 ? '#ff7b72' : 'inherit'}">${data.draws}</b><br>` +
+    `Работа: <b>${data.work}</b> тыс. инструкций, без передышки <b style="color:${data.stretch > 450 ? '#ff7b72' : 'inherit'}">${data.stretch}</b>, показ <b>${data.paint}</b><br>` +
     `Бодрость: <b>${data.energy}/100</b> &nbsp;|&nbsp; Образование: <b>${data.edu}/4</b>`;
+  sand = data.sand;
+  document.getElementById('sand').textContent = sand ? 'Песочница: сохранения не трогаются' : 'Песочница выключена';
+  document.getElementById('sand').title = sand ? 'Нажмите, чтобы забыть проверку и вернуться к сохранениям с карты' : 'Нажмите, чтобы ничего не записывать на карту';
+  document.getElementById('sand').className = sand ? 'on' : '';
+  document.getElementById('msg').textContent = data.left ? 'Игра попросила прошивку закрыть приложение.' : data.msg || '';
   const files = data.sd_files || [];
   document.getElementById('sdlist').textContent = files.length ? files.join('\\n') : '(пока пусто)';
 }
@@ -239,6 +283,29 @@ function renderFrame(data) {
 async function sendCmd(cmd) {
   const res = await fetch('/api', { method: 'POST', body: cmd });
   renderFrame(await res.json());
+}
+
+// Buttons of the panel: "caption|command" lists, and what the game itself can name
+function button(box, caption, cmd) {
+  const b = document.createElement('button');
+  b.textContent = caption;
+  b.onclick = async () => { await sendCmd('CHEAT ' + (typeof cmd === 'function' ? cmd() : cmd)); if (/^(new|world|lang)/.test(cmd) || document.getElementById('towns').options.length < 2) lists(); };
+  box.append(b);
+}
+for (const box of document.querySelectorAll('[data-cmds]')) for (const c of box.dataset.cmds.split(';')) button(box, ...c.split('|'));
+async function pick(id, cmd) { await sendCmd(`CHEAT ${cmd} ${document.getElementById(id).value}`); if (cmd === 'new') lists(); }
+function setLevel(n) { level = n; for (const b of document.querySelectorAll('[data-lv]')) b.className = +b.dataset.lv === n ? 'on' : ''; }
+for (const b of document.querySelectorAll('[data-lv]')) b.onclick = () => setLevel(+b.dataset.lv);
+setLevel(1);
+async function lists() {
+  const all = await (await fetch('/api', { method: 'POST', body: 'LIST' })).json();
+  for (const id of ['games', 'extra']) {
+    const box = document.getElementById(id); box.replaceChildren();
+    for (const [k, name] of all[id]) button(box, name, () => `game ${k} ${level}`);
+  }
+  for (const id of ['origins', 'ills', 'towns', 'events', 'stories', 'works', 'scenes', 'screens']) {
+    document.getElementById(id).replaceChildren(...(all[id].length ? all[id] : [['', 'сначала начните жизнь']]).map(([v, t]) => new Option(t, v)));
+  }
 }
 
 function coords(e) {
@@ -260,11 +327,11 @@ cv.addEventListener('mouseup', e => {
 });
 
 document.addEventListener('keydown', e => {
-  const k = { ArrowUp: 'KEY up', ArrowDown: 'KEY down', Escape: 'BACK' }[e.key];
+  const k = { ArrowUp: 'KEY up', ArrowLeft: 'KEY up', ArrowDown: 'KEY down', ArrowRight: 'KEY down', Escape: 'BACK' }[e.key];
   if (k) { e.preventDefault(); sendCmd(k); }
 });
 
-sendCmd('DRAW');
+sendCmd('DRAW').then(lists);
 </script>
 </body>
 </html>

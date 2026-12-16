@@ -10,13 +10,16 @@
   :root { --paper: #f6f5f0; --ink: #141518; }
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #d9d6cc; color: var(--ink); font: 15px/1.45 Arial, sans-serif; display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center; gap: 20px 36px; padding: 10px; }
-  main { --w: min(480px, 100vw - 24px, (100vh - 96px) * .6); width: calc(var(--w) + 4px); }
-  @supports (height: 1dvh) { main { --w: min(480px, 100vw - 24px, (100dvh - 96px) * .6); } }
+  /* As on the reader: one long button on each side of the screen, Back below it */
+  main { --side: 48px; --gap: 8px; --w: min(480px, 100vw - 2 * var(--side) - 2 * var(--gap) - 24px, (100vh - 88px) * .6); display: grid; grid-template-columns: var(--side) auto var(--side); gap: 8px var(--gap); align-items: center; }
+  @supports (height: 1dvh) { main { --w: min(480px, 100vw - 2 * var(--side) - 2 * var(--gap) - 24px, (100dvh - 88px) * .6); } }
+  @media (max-width: 480px) { main { --side: 28px; --gap: 3px; margin: 0 -6px; } }
   .screen { position: relative; border: 2px solid var(--ink); background: var(--paper); }
   canvas { display: block; width: var(--w); height: calc(var(--w) / .6); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
   #note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--paper); white-space: pre-line; overflow: auto; }
   #note[hidden] { display: none; }
-  .keys { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .side { height: 38%; min-height: 120px; padding: 0; font-size: 18px; }
+  .back { grid-column: 2; }
   button { font: inherit; min-height: 44px; padding: 6px 12px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; cursor: pointer; touch-action: manipulation; }
   button:hover { background: #fff; }
   button:active { background: var(--ink); color: var(--paper); }
@@ -31,15 +34,13 @@
 </head>
 <body>
 <main>
+  <button class="side" data-cmd="KEY up" data-label="up">◀</button>
   <div class="screen">
     <canvas id="screen" width="480" height="800"></canvas>
     <div id="note" role="status">…</div>
   </div>
-  <div class="keys">
-    <button data-cmd="BACK" data-t="back"></button>
-    <button data-cmd="KEY up" aria-label="▲">▲</button>
-    <button data-cmd="KEY down" aria-label="▼">▼</button>
-  </div>
+  <button class="side" data-cmd="KEY down" data-label="down">▶</button>
+  <button class="back" data-cmd="BACK" data-t="back"></button>
 </main>
 <aside>
   <h1>Life17</h1>

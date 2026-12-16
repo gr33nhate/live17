@@ -71,14 +71,17 @@ local PIC = {
   plane = { 23, 12, 'R*T*T+Q+Q,P,T,T-O-O.S.S/N/N0M0S0S1.1212252531314(4Q4)4)5(5(6)6)7(7(8)8)9(9(4,4,5B5B6C6.63637D7D8E8=8?8?9E9E:F:@:B:B;G;G< G<D<D7C7C6B6B4D4D5O5L5L6E6F6F7F4)4)3(3(2)2)1(1(0)0)/(/(4+4+3,3,2-2,2,4747383827274;4;3<3<2;2;4>4>3?3?2>2>4B4B3C3C2B2B4E4 E4E3G3G2F2F4I4I3R3R2S2I2I4545010;0 39494:3:3;4;4<5<2<2=5=4=4>3>' },
   call = { 20, 12, '3+A+A,B,2,2-4-3-3.1.1/2/0/0010/0/11112.2H2H3M3+3+4)4M4)4)6N6-6-7)7)8,8,9)9)64647C7B7B85859B9B6J6J7N7N8K8K9N9N6M6M5M6)6)4 )4+4+3.3.2:2:-;-9-:-:2D2D1F1E1E0C0C/D/C/C.B.B-C-A- /8282939.9.:/:/;.;.<3<2<2=/=/<2<2;3;3:2: E8H8H9I9D9D:E:E;D;D<I<H<H=E=E<H<H;I;I:H:' },
 }
-function V.pic(name, x, y)
+function V.pic(name, x, y, keep)
   local d = PIC[name]
   if not d then return end
   x, y = round(x) - d[1], round(y + V.oy) - d[2]
+  if keep and d.x == x and d.y == y then for k = 1, #d.p do V.g:polyline(d.p[k]) end; return end
+  if keep then d.x, d.y, d.p = x, y, {} end
   for w in d[3]:gmatch('%S+') do
     local t = { w:byte(1, -1) }
     for k = 1, #t do t[k] = t[k] - (t[k] > 92 and 41 or 40) + (k % 2 == 1 and x or y) end
-    if #t == 4 then V.g:line(t[1], t[2], t[3], t[4]) else V.g:polyline(t) end
+    if keep then d.p[#d.p + 1] = t end
+    if #t == 4 and not keep then V.g:line(t[1], t[2], t[3], t[4]) else V.g:polyline(t) end
   end
 end
 function UI.dock()
@@ -90,7 +93,7 @@ function UI.dock()
     local active = (V.screen == targets[i]) or (i == 1 and V.screen == 'world')
     V.hit(x, 706, 96, 94, function() V.open(targets[i], 1); V.layerKey = nil end, tabs[i])
     if active then V.ink(x + 8, 706, 80, 6) end
-    V.pic(i == 3 and V.person and V.person.sex == 2 and 'lady' or targets[i], x + 48, 743)
+    V.pic(i == 3 and V.person and V.person.sex == 2 and 'lady' or targets[i], x + 48, 743, V.g.polyline ~= nil)
     if active then V.bold(x, 774, tabs[i], 96, 16, true) else V.text(x, 774, tabs[i], 96, 16, true) end
   end
 end
@@ -140,8 +143,9 @@ local function drawStart()
   if idx and idx.hasLegacy11 then
     V.btn(8, y + 218, 464, 56, L('Перенести мир 1.1 (#','Import 1.1 save (#') .. tostring(idx.legacySeed) .. ')', V.go('import11'))
   end
-  V.btn(8, 722, 228, 64, V.ru and 'English' or 'Русский', V.otherLang)
-  V.btn(244, 722, 228, 64, L('Как играть','How to play'), function() V.Guide.topic = nil; V.screen = 'help' end)
+  V.btn(8, 722, 150, 64, V.ru and 'English' or 'Русский', V.otherLang)
+  V.btn(322, 722, 150, 64, L('Выход','Exit'), V.quit)
+  V.btn(165, 722, 150, 64, L('Как играть','How to play'), function() V.Guide.topic = nil; V.screen = 'help' end)
 end
 
 local function drawImport11()
@@ -1146,8 +1150,9 @@ local function drawMenu()
     { L('Настройки','Settings'), V.go('settings') },
     { L('Новая жизнь','New life'), function() V.Guide.newGame() end },
     { L('Выйти в начало','Exit to the start screen'), function() if V.playing() then Store.saveSlot(0, true) end; V.home() end },
+    { L('Выйти из игры','Leave the game'), V.quit },
   }
-  for i, r in ipairs(rows) do V.btn(8, 76 + (i - 1) * 74, 464, 66, r[1], r[2]) end
+  for i, r in ipairs(rows) do V.btn(8, 72 + (i - 1) * 66, 464, 59, r[1], r[2]) end
   V.text(16, 606, 'Life17 ' .. App.ver .. L(' · мир #',' · world #') .. V.seed, 448, 18, true)
   V.bottom(V.go('map'))
 end

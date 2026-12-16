@@ -95,20 +95,21 @@ function World.resize(n)
 end
 
 local function xy(i) return (i - 1) % V.cols, fl((i - 1) / V.cols) end
+-- d: 1 right, then clockwise. The busiest function of the whole program, so every step counts
 local function near(i, d)
-  local cols, rows = V.cols, V.rows
-  local x, y = (i - 1) % cols, fl((i - 1) / cols)
-  if d == 1 then x = x + 1
-  elseif d == 4 then x = x - 1
-  else
-    x = x + y % 2 - ((d == 3 or d == 5) and 1 or 0)
-    y = y + (d < 4 and 1 or -1)
-  end
-  if x >= 0 and x < cols and y >= 0 and y < rows then return y * cols + x + 1 end
+  local cols = V.cols
+  local y = (i - 1) // cols
+  local x = i - 1 - y * cols
+  if d == 1 then if x + 1 < cols then return i + 1 end; return end
+  if d == 4 then if x > 0 then return i - 1 end; return end
+  if d == 3 or d == 5 then x = x + y % 2 - 1 else x = x + y % 2 end
+  if x < 0 or x >= cols then return end
+  if d < 4 then y = y + 1; if y >= V.rows then return end else y = y - 1; if y < 0 then return end end
+  return y * cols + x + 1
 end
 local function ekey(i, j)
-  local a, b = min(i, j), max(i, j)
-  return a * (V.totalHex + 1) + b
+  if i < j then return i * (V.totalHex + 1) + j end
+  return j * (V.totalHex + 1) + i
 end
 World.xy, World.near, World.ekey = xy, near, ekey
 
@@ -514,10 +515,12 @@ function World.gen(savedHero, skipHistoryOffload)
           if tCnt % 32 == 0 then V.pause(8) end
           for d = 1, 6 do
             local j = near(i, d)
-            if j and W(j) == nil and C(j) == ca then
-              local step = D[ekey(i, j)] and 1 or ((T(j) == 3 and 5 or T(j)) + (B(j) == 1 and 1 or 0) + (R[ekey(i, j)] and 8 or 0))
+            local old = j and costBuf[j]
+            -- a step costs at least one, so a hex reached this cheaply cannot be improved
+            if j and not (old and old <= w + 1) and W(j) == nil and C(j) == ca then
+              local key = ekey(i, j)
+              local step = D[key] and 1 or ((T(j) == 3 and 5 or T(j)) + (B(j) == 1 and 1 or 0) + (R[key] and 8 or 0))
               local nf = w + step
-              local old = costBuf[j]
               if not old or nf < old then
                 if not old then tCnt = tCnt + 1; touched[tCnt] = j end
                 costBuf[j] = nf; parBuf[j] = i
@@ -988,6 +991,9 @@ local function ink(x, y, w, h) spent = spent + 1; V.ink(x, y, w, h) end
 
 -- Cut a segment to the map area; nil when it lies outside
 local function clip(x1, y1, x2, y2)
+  if x1 >= 0 and x2 >= 0 and x1 <= 479 and x2 <= 479 and y1 >= 0 and y2 >= 0 and y1 <= 575 and y2 <= 575 then
+    return fl(x1 + 0.5), fl(y1 + 0.5), fl(x2 + 0.5), fl(y2 + 0.5)
+  end
   local t0, t1, dx, dy = 0, 1, x2 - x1, y2 - y1
   for s = 1, 4 do
     local p = s == 1 and -dx or s == 2 and dx or s == 3 and -dy or dy
@@ -1022,7 +1028,7 @@ local function seg(pen, x1, y1, x2, y2)
 end
 local function ply(pen, pts) for k = 1, #pts - 3, 2 do seg(pen, pts[k], pts[k + 1], pts[k + 2], pts[k + 3]) end end
 local function drawPen(pen)
-  local used, out = {}, {}
+  local out, nbs = {}, pen.nb
   local function put(v)
     if #out >= MAX_PTS * 2 then
       local x, y = out[#out - 1], out[#out]
@@ -1030,25 +1036,29 @@ local function drawPen(pen)
     end
     out[#out + 1] = pen.x[v]; out[#out + 1] = pen.y[v]
   end
-  local function free(v)
-    local l = pen.nb[v]
-    for k = 1, #l do
-      local w = l[k]
-      local e = v < w and v * 8192 + w or w * 8192 + v
-      if not used[e] then return w, e end
-    end
+  -- the next line from here, taken off the lists of both its ends
+  local function take(v)
+    local l = nbs[v]
+    local n = #l
+    local w = l[n]
+    if not w then return end
+    l[n] = nil
+    local b = nbs[w]
+    local m = #b
+    for k = 1, m do if b[k] == v then b[k] = b[m]; b[m] = nil; break end end
+    return w
   end
   local function walk(s)
     local st = { s }
     out = {}; put(s)
     while #st > 0 do
       local v = st[#st]
-      local w, e = free(v)
-      if w then used[e] = true; st[#st + 1] = w; put(w)
+      local w = take(v)
+      if w then st[#st + 1] = w; put(w)
       else
         -- dead end: walk back to the last fork
         local k = #st - 1
-        while k > 0 and not free(st[k]) do k = k - 1 end
+        while k > 0 and #nbs[st[k]] == 0 do k = k - 1 end
         if k == 0 then break end
         if #st - k <= 24 then for j = #st - 1, k, -1 do put(st[j]) end
         else stroke(out); out = {}; put(st[k]) end
@@ -1056,10 +1066,11 @@ local function drawPen(pen)
       end
     end
     stroke(out); out = {}
+    V.pause(1)
   end
   -- loose ends first: an open line is then drawn from end to end
-  for v = 1, pen.n do if #pen.nb[v] == 1 and free(v) then walk(v) end end
-  for v = 1, pen.n do while free(v) do walk(v) end end
+  for v = 1, pen.n do if #nbs[v] == 1 then walk(v) end end
+  for v = 1, pen.n do while #nbs[v] > 0 do walk(v) end end
 end
 
 -- Solid figure from rows {left, right} going down one pixel at a time
@@ -1096,6 +1107,7 @@ end
 local function rounded(r, put, wob, steps)
   steps = steps or 3
   for v = 1, r.n do
+    if v % 50 == 0 then V.pause(2) end
     local nb, x, y = r.nb[v], r.x[v], r.y[v]
     if #nb == 2 then
       local ax, ay = (x + r.x[nb[1]]) / 2, (y + r.y[nb[1]]) / 2
@@ -1521,6 +1533,7 @@ local function drawLocal()
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
     local rd, rl, weak, heavy = {}, {}, {}, nil
+    if k % 6 == 0 then V.pause(2) end
     for d = 1, 6 do
       local j, e = near(i, d), d % 6 + 1
       local key = j and ekey(i, j)
@@ -1608,6 +1621,7 @@ local function drawLocal()
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
     local t = V.on[1] and World.city(i)
+    if k % 8 == 0 then V.pause(2) end
     if t and x >= 26 and x <= 453 and i ~= V.hero then drawTown(i, x, y, t) end
     if t and i == V.hero then drawTown(i, x, y, t) end
     if V.Great and x >= 34 and x <= 445 then V.Great.mark(i, x, y, at) end
@@ -1643,6 +1657,7 @@ local function drawLocal()
   for _, q in ipairs({ 17, 19, 23 }) do if cacheN % q ~= 0 then jump = q; break end end
   for n = 1, cacheN do
     if spent >= (V.follow and 540 or MAP_BUDGET) then break end
+    if n % 4 == 0 then V.pause(2) end
     local k = (n * jump) % cacheN + 1
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
@@ -1689,31 +1704,46 @@ local function drawOverview()
   local sx, sy = 460 / V.cols, 452 / V.rows
   local coast, border, river, road, rails, lake = newPen(), newPen(), newPen(), newPen(), newPen(), newPen()
   local rc, rb, rr = newRaw(), newRaw(), newRaw()
-  local function pos(i) local a, b = xy(i); return 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy end
-  for i = 1, V.totalHex do
-    local x, y = pos(i)
-    local wi = W(i)
+  local cols, rows, all = V.cols, V.rows, V.totalHex
+  local function pos(i) local a, b = (i - 1) % cols, (i - 1) // cols; return 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy end
+  local ex, ey = {}, {}; for d = 1, 4 do ex[d], ey[d] = VX[d] * sx / 80, VY[d] * sy / 69 end
+  local showRoads, showRails = V.on[2], V.on[3]
+  for i = 1, all do
+    if i % 60 == 0 then V.pause(4) end
+    local a, b = (i - 1) % cols, (i - 1) // cols
+    local x, y = 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy
+    local g = G2[i]
+    local wi, ci = (g >> 15) & 0x3F, g & 0xF
     for d = 1, 3 do
-      local j, e = near(i, d), d % 6 + 1
+      local e = d + 1
+      -- the neighbours to the right and below, as near() gives them
+      local j
+      if d == 1 then if a + 1 < cols then j = i + 1 end
+      elseif b + 1 < rows then local c = a + b % 2 - (d == 3 and 1 or 0); if c >= 0 and c < cols then j = (b + 1) * cols + c + 1 end end
       if j then
-        local key = ekey(i, j)
-        local x1, y1, x2, y2 = x + VX[d] * sx / 80, y + VY[d] * sy / 69, x + VX[e] * sx / 80, y + VY[e] * sy / 69
-        local wj = W(j)
-        if (wi == nil) ~= (wj == nil) then rawSeg(rc, x1, y1, x2, y2)
-        elseif C(i) ~= C(j) and wi == nil and wj == nil then rawSeg(rb, x1, y1, x2, y2) end
-        if R[key] then rawSeg(rr, x1, y1, x2, y2) end
-        local qx, qy = x + (VX[d] + VX[e]) * sx / 80, y + (VY[d] + VY[e]) * sy / 69
-        if V.on[2] and D[key] and V.quality(D[key]) ~= 6 then
+        local key = i * (all + 1) + j
+        local h = G2[j]
+        local wj = (h >> 15) & 0x3F
+        local shore = (wi == 0) ~= (wj == 0)
+        local line = not shore and wi == 0 and wj == 0 and ci ~= h & 0xF
+        if shore or line or R[key] then
+          local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
+          if shore then rawSeg(rc, x1, y1, x2, y2) elseif line then rawSeg(rb, x1, y1, x2, y2) end
+          if R[key] then rawSeg(rr, x1, y1, x2, y2) end
+        end
+        local way, track = showRoads and D[key], showRails and rail[key]
+        local qx, qy = x + ex[d] + ex[e], y + ey[d] + ey[e]
+        if way and V.quality(way) ~= 6 then
           seg(road, x, y, qx, qy); seg(road, x, y, x, y + 1); seg(road, x, y + 1, qx, qy + 1)
         end
-        if V.on[3] and rail[key] then
+        if track then
           seg(rails, x + 2, y + 3, qx + 2, qy + 3)
           local mx, my = (x + qx) / 2 + 2, (y + qy) / 2 + 3
           if V.totalHex <= 1200 then seg(rails, mx, my, mx - (qy - y) * 0.2, my + (qx - x) * 0.2) end
         end
       end
     end
-    if wi and wi ~= 0 then seg(lake, x - sx / 3, y, x + sx / 3, y) end
+    if wi > 1 then seg(lake, x - sx / 3, y, x + sx / 3, y) end
   end
   local st = V.totalHex > 1200 and 2 or 3
   rounded(rc, function(a, b, c, d) seg(coast, a, b, c, d); seg(coast, a, b + 1, c, d + 1) end, 1, st)
@@ -1721,6 +1751,7 @@ local function drawOverview()
   local dash = 0
   rounded(rb, function(a, b, c, d) dash = dash + 1; if dash % 3 > 0 then seg(border, a, b, c, d); seg(border, a + 1, b, c + 1, d) end end, 0, 2)
   drawPen(coast); drawPen(road); drawPen(border); drawPen(river); drawPen(lake); drawPen(rails)
+  local traced = next(trace) ~= nil
   for k = 1, cacheN do
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
@@ -1729,13 +1760,15 @@ local function drawOverview()
       ink(x - (big and 3 or 2), y - (big and 3 or 2), big and 7 or 5, big and 7 or 5)
       if World.country(i).cap == S(i) then spent = spent + 1; V.box(x - 6, y - 6, 13, 13) end
     end
-    for d = 1, 3 do local j = near(i, d); if j and trace[ekey(i, j)] then ink(x - 1, y - 1, 4, 4) end end
+    if k % 100 == 0 then V.pause(3) end
+    if traced then for d = 1, 3 do local j = near(i, d); if j and trace[ekey(i, j)] then ink(x - 1, y - 1, 4, 4) end end end
     if i == V.hero then V.cut(x - 10, y - 27, 21, 22); V.ink(x - 9, y - 26, 19, 18); World.drawMan(x, y - 24, V.cut); solid(x, y - 8, { {-5,5},{-4,4},{-3,3},{-2,2},{-1,1},{0,0} }) end
     if i == V.sel then spent = spent + 1; V.box(x - 8, y - 8, 17, 17) end
   end
   -- Waves along whole rows of sea, then mountains and forests
   for b = 1, V.rows - 1, 2 do
     local pts = {}
+    V.pause(2)
     for a = 0, V.cols do
       local i = a < V.cols and 1 + a + b * V.cols
       if i and W(i) == 0 and spent < MAP_BUDGET then
@@ -1751,6 +1784,7 @@ local function drawOverview()
     for n = 1, V.totalHex do
       if spent >= (V.follow and 540 or MAP_BUDGET) then break end
       local i = (n * 37) % V.totalHex + 1
+      if n % 60 == 0 then V.pause(3) end
       if W(i) == nil and not S(i) and roll(i, 5, every) == 1 then
         local x, y = pos(i); x, y = round(x), round(y)
         if T(i) == 3 then stroke({ x - 5, y + 4, x - 1, y - 4, x + 5, y + 4, x + 2, y - 1, x + 1, y + 3, x, y - 2 })
@@ -1769,7 +1803,7 @@ function World.prepare()
   end
   if not G1 then return end
   local big = (V.screen == 'world')
-  local keyNow = table.concat({V.screen, V.center, V.sel, V.hero, V.encode(), V.year, V.debug and 1 or 0}, ':')
+  local keyNow = table.concat({V.screen, V.center, V.sel, V.hero, V.encode(), V.year, V.debug and 1 or 0, V.follow and V.follow.key or 0}, ':')
   if V.layerKey == keyNow and layer then return end
 
   local cx, cy = xy(V.center)
@@ -1787,6 +1821,7 @@ function World.prepare()
     trace[ekey(endpt, p)] = true; endpt = p
   end
   for i = 1, V.totalHex do
+    if i % 200 == 0 then V.pause(3) end
     local a, b = xy(i)
     local x, y = 240 + a * 80 + b % 2 * 40 - origin, 319 + (b - cy) * 69
     if big then
@@ -1805,12 +1840,37 @@ function World.prepare()
     local old = V.g
     local ok = pcall(function()
       if not layer then layer = ctx.layers:create(480, 576) end
-      -- Single-pass draw into cached 1-bit layer: ZERO V.pause yields -> instant map pan & zero "Расчёт хода" flicker!
+      -- The strokes are worked out first: breaks are possible here, but not inside layer:draw, where the firmware waits.
+      -- Then they go onto the layer all at once
+      local n, ops = 0, {}
+      V.g = {
+        polyline = function(_, p) n = n + 1; ops[n] = p end,
+        rect = function(_, x, y, w, h, f) ops[n + 1], ops[n + 2], ops[n + 3], ops[n + 4], ops[n + 5] = x, y, w, h, f or 0; n = n + 5 end,
+        line = function(_, a, b, c, d) n = n + 1; ops[n] = { a, b, c, d } end,
+        text = function(_, x, y, s, f) ops[n + 1], ops[n + 2], ops[n + 3], ops[n + 4] = s, x, y, f or 0; n = n + 4 end,
+      }
+      spent = 0
+      if big then drawOverview() else drawLocal() end
+      V.g = old
       layer:draw(function(lg)
         lg:clear(0)
-        V.g = lg
-        spent = 0
-        if big then drawOverview() else drawLocal() end
+        local k = 1
+        while k <= n do
+          local o = ops[k]
+          local t = type(o)
+          if t == 'table' then
+            if #o == 4 or not lg.polyline then for q = 1, #o - 3, 2 do lg:line(o[q], o[q + 1], o[q + 2], o[q + 3]) end else lg:polyline(o) end
+            k = k + 1
+          elseif t == 'string' then
+            local f = ops[k + 3]
+            if f == 0 then lg:text(ops[k + 1], ops[k + 2], o) else lg:text(ops[k + 1], ops[k + 2], o, f) end
+            k = k + 4
+          else
+            local f = ops[k + 4]
+            if f == 0 then lg:rect(o, ops[k + 1], ops[k + 2], ops[k + 3]) else lg:rect(o, ops[k + 1], ops[k + 2], ops[k + 3], f) end
+            k = k + 5
+          end
+        end
       end)
     end)
     V.g = old
@@ -1861,11 +1921,12 @@ end
 function World.travel(path, at, plane)
   local s, c, l, h, n = V.screen, V.center, V.sel, V.hero, V.hitCount
   local i = path[at]
-  V.screen, V.center, V.sel, V.hero, V.layerKey = 'map', i, i, i, nil
-  V.follow = { path = plane and {} or path, at = at }
-  local ok, e = pcall(function() World.prepare(); World.showmap(false) end)
-  V.screen, V.center, V.sel, V.hero, V.follow, V.layerKey, V.hitCount = s, c, l, h, nil, nil, n
+  V.screen, V.center, V.sel, V.hero = 'map', i, i, i
+  V.follow = { path = plane and {} or path, at = at, key = (plane and 'p' or 'r') .. at .. '.' .. path[#path] }
+  local ok, e = pcall(function() World.prepare(); if not V.dry then World.showmap(false) end end)
+  V.screen, V.center, V.sel, V.hero, V.follow, V.hitCount = s, c, l, h, nil, n
   if not ok then error(e, 0) end
+  if V.dry then error('ready', 0) end
   local cx, cy = xy(i)
   local origin = clamp(cx * 80 + cy % 2 * 40, 200, V.cols * 80 - 240)
   cy = clamp(cy, 3, V.rows - 4)

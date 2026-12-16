@@ -139,23 +139,35 @@ end
 -- ---------------------------------------------------------------- drawing
 -- a fighter as a woodcut: the outline of round limbs is found row by row, black for the hero, white with shading for the other
 local ARM = { { 10,2, 40,6, 70,-6, 2,12, 26,10 }, { 10,0, 44,-6, 84,-20, 0,12, 24,8 }, { 12,4, 34,16, 28,-18, 4,10, 38,-4 }, { 8,4, 26,20, 36,0, -6,12, 16,14 } } -- shoulder, elbow, fist; the other shoulder and fist
-local function body(x, y, d, pose, black)
+local drawn = {} -- rectangles of the figures seen in this fight: the same pose is not worked out twice
+local function figure(x, y, d, pose, black, put)
+  local V = { ink = function(a, b, w, h) put(a, b, w, h, 1) end, cut = function(a, b, w, h) put(a, b, w, h, 0) end }
   local e = pose == 4 and -16 or pose == 2 and 10 or pose == 3 and -4 or 0
   local A = ARM[pose]
   local function layer(list, top, bot, pad, how)
     local run = {} -- rows of nearly the same width are drawn as one bar: the reader allows about a thousand figures
     local function flush(q) if how == 1 then V.ink(q[1], y + q[3], q[2], q[4]) else V.cut(q[1], y + q[3], q[2], q[4]) end end
+    -- every limb is a row of circles; each circle widens only the rows it covers
+    local left, right = {}, {}
+    for k = 1, #list do
+      local q = list[k]; local a, b = {}, {}; left[k], right[k] = a, b
+      for n = 0, 8 do
+        local t = n / 8; local cy = q[2] + (q[5] - q[2]) * t; local rr = q[3] + (q[6] - q[3]) * t + pad; local cx = q[1] + (q[4] - q[1]) * t
+        if rr > 0 then
+          for r = max(top, top + 2 * fl((cy - rr - top) / 2)), min(bot, fl(cy + rr)), 2 do
+            local h = r - cy; local w = rr * rr - h * h
+            if w > 0 then w = w ^ 0.5; if not a[r] or cx - w < a[r] then a[r] = cx - w end; if not b[r] or cx + w > b[r] then b[r] = cx + w end end
+          end
+        end
+      end
+    end
+    App.V.pause(12)
     for r = top, bot, 2 do
       local s = {}
-      for k = 1, #list do
-        local q = list[k]; local a, b
-        for n = 0, 8 do
-          local t = n / 8; local cy = q[2] + (q[5] - q[2]) * t; local h = r - cy; local rr = q[3] + (q[6] - q[3]) * t + pad
-          if h * h < rr * rr then local w = (rr * rr - h * h) ^ 0.5; local cx = q[1] + (q[4] - q[1]) * t; if not a or cx - w < a then a = cx - w end; if not b or cx + w > b then b = cx + w end end
-        end
-        if a then s[#s + 1] = { a, b } end
-      end
-      table.sort(s, function(u, v) return u[1] < v[1] end)
+      for k = 1, #list do local a = left[k][r]; if a then
+        local n = #s + 1; while n > 1 and s[n - 1][1] > a do s[n] = s[n - 1]; n = n - 1 end
+        s[n] = { a, right[k][r] }
+      end end
       local n, i = 1, 0
       while n <= #s do
         local a, b = s[n][1], s[n][2]
@@ -194,6 +206,17 @@ local function body(x, y, d, pose, black)
     layer(arm, -36, 32, 2, 1); layer(arm, -36, 32, 0, 2); layer(arm, -36, 32, -1, 3)
   end
 end
+local function body(x, y, d, pose, black)
+  local key = pose + (black and 10 or 0) + (d > 0 and 100 or 0)
+  local p = drawn[key]
+  if not p then
+    p = {}; local n = 0
+    figure(x, y, d, pose, black, function(a, b, w, h, c) p[n + 1], p[n + 2], p[n + 3], p[n + 4], p[n + 5] = a, b, w, h, c; n = n + 5 end)
+    drawn[key] = p
+  end
+  if V.dry then return end
+  for k = 1, #p, 5 do if p[k + 4] == 1 then V.ink(p[k], p[k + 1], p[k + 2], p[k + 3]) else V.cut(p[k], p[k + 1], p[k + 2], p[k + 3]) end end
+end
 local function fight()
   local f = S.f
   if not f then V.screen = 'ring'; return end
@@ -208,6 +231,7 @@ local function fight()
   if f.k ~= 2 then for k = 0, 2 do V.ink(12, 196 + k * 34, 456, 3) end; V.ink(12, 186, 8, 206); V.ink(460, 186, 8, 206) end
   V.ink(8, 392, 464, 4); for k = 0, 22 do V.line(10 + k * 20, 410, 26 + k * 20, 398) end
   body(162, 248, 1, f.pose or 3, true); body(318, 248, -1, f.over and 3 or f.tl, false)
+  if V.dry then return end
   if f.over then
     V.wrap(f.say, 424, 444, 27, 6)
     V.btn(8, 610, 464, 70, L('Уйти из зала', 'Leave the hall'), function() App.tx(function() S.f = nil end); V.screen = 'ring' end); V.backFn = function() App.tx(function() S.f = nil end); V.screen = 'ring' end; return
@@ -220,6 +244,7 @@ local function fight()
 end
 local function draw()
   if S.f then V.screen = 'fight'; return end
+  if next(drawn) then drawn = {} end
   local cid = W.S(V.hero); local t = cid and W.Cities()[cid]
   if not t or t.ghost then V.screen = 'map'; return end
   V.header(L('Бои', 'Fights'), L('побед ', 'wins ') .. S.w .. L(' · поражений ', ' · losses ') .. S.l .. (S.won > 0 and L(' · взято ', ' · earned ') .. V.dollars(S.won) or ''))

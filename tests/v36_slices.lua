@@ -44,3 +44,41 @@ for size = 1, 4 do
   assert(a <= LIMIT and b <= LIMIT, "too long without a break: " .. (b > a and where or wa))
 end
 print("[1] breaks OK")
+
+-- the same for life itself: pictures are worked out before they are shown, weeks pass in steps, drawing stays short
+local DRAW = 260
+local function paint(name)
+  local n = 0
+  debug.sethook(function() n = n + 1 end, "", 1000); on_draw(ctx, g); debug.sethook()
+  assert(n <= DRAW, name .. " takes " .. n .. " thousand to draw"); return n
+end
+local function tap(name, fn) -- as a touch does: the action, then the picture
+  local a = slices(function() App.V.act(fn); App.V.ready(true); return true end, false); local w = where
+  local n = paint(name)
+  print(("  %-8s %5d in all, %d between breaks, drawing %d"):format(name, total, a, n))
+  assert(a <= LIMIT, name .. " too long without a break: " .. a .. " " .. w)
+end
+for _, size in ipairs({ 1, 4 }) do
+  V.draft = "74219"; V.pending, V.nn, V.nd, V.start, V.originPick = size, 6, 9, 1955, 1; V.Hero.reroll(); App.mods.ui_shell.createLife()
+  local p = V.person; V.Story.pending = false; V.Story.s = nil; V.noEvents = true; p.cash = 90000
+  local W, best = V.World, 1; for c, t in ipairs(W.Cities()) do if not t.ghost and t.pop > W.Cities()[best].pop then best = c end end
+  V.hero = W.cityHex(best); V.sel, V.center = V.hero, V.hero; V.Transit.syncHere(); V.Items.syncHousing()
+  tap("map", function() V.screen = "map"; V.layerKey = nil end)
+  tap("world", function() V.screen = "world"; V.layerKey = nil end)
+  for d = 1, V.Town.districts(W.Cities()[best]) do tap("plan " .. d, function() V.Town.show(best, (d - 1) * 36 + 1) end) end
+  local h = V.Market.homes(best)[1]; if h then assert(V.Market.buyHome(best, h) ~= false, V.err); tap("house", function() V.screen = "home_up" end) end
+  assert(V.Biz.openNew(best, 5, 500, nil, true)); tap("plant", function() V.Plant.open(V.Biz.firms[#V.Biz.firms]) end)
+  for k = 1, 3 do V.Ring.get().last = -99; p.energy, p.health, V.hour = 100, 95, 8; tap("ring", function() V.Ring.start(k, 0) end); assert(V.screen == "fight", V.err); tap("blow", function() V.Ring.act(2) end); V.Ring.get().f = nil end
+  V.Jobs.current = { cid = best, roleId = 33, craftId = 19, posTitle = "x", tier = 2, employer = "y", basePay = 40, weeklyPay = 40, hireDay = -40, shiftsDone = 0, weeksWorked = 9, load = 2, lastShiftDay = -1 }
+  p.energy, V.hour = 100, 8; local o = V.Runs.offers()
+  if o[1] then tap("run", function() assert(V.Runs.start(o[1]), V.err) end); V.Runs.cur = nil end
+  local top, all, at = 0, 0, ""
+  for w = 1, 60 do
+    p.health, p.energy, p.satiety, p.cash = 100, 100, 100, 5000; V.Scene.q = {}; V.Events.pending = nil; V.Jobs.pendingEvent = nil; V.Biz.pendingEvent = nil; V.Social.pendingReq = nil; V.Week.remainingDays = 0
+    V.screen = "place"; V.dirty = true
+    local a = slices(function() V.Week.advanceTurn(7); return true end, false); if a > top then top, at = a, where end; all = all + total
+  end
+  print(("  weeks    %5d each, %d between breaks"):format(all // 60, top)); if os.getenv("TRACE") then print(at) end
+  assert(top <= LIMIT, "a week too long without a break: " .. at)
+end
+print("[2] life in steps OK")

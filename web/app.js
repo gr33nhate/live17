@@ -8,8 +8,8 @@ const TEXT = {
   ru: {
     loading: 'Загружаю игру…', broken: 'Не удалось запустить игру.\nОбновите страницу.\n\n', crashed: 'Ошибка в игре. Обновите страницу, сохранения останутся.\n\n',
     nosave: 'Браузер не дал записать сохранение. Освободите место или выйдите из приватного режима.',
-    back: 'Назад', about: 'Симулятор жизни для читалки Xteink X4 Pro. Здесь та же игра, что ставится на читалку.',
-    keys: 'Нажимайте прямо на экран. Карту можно тянуть. На клавиатуре: стрелки вверх и вниз, Esc для кнопки «Назад».',
+    back: 'Назад', up: 'Предыдущая страница', down: 'Следующая страница', bye: 'Игра закрыта, всё записано.\nНажмите, чтобы вернуться.', about: 'Симулятор жизни для читалки Xteink X4 Pro. Здесь та же игра, что ставится на читалку.',
+    keys: 'Нажимайте прямо на экран. Карту можно тянуть. Кнопки по бокам листают страницы и вкладки, как на читалке. На клавиатуре: стрелки и Esc для кнопки «Назад».',
     saves: 'Сохранения лежат в этом браузере. Если очистить данные сайта, они пропадут.',
     source: 'Код и файл для читалки', more: 'Ещё', shot: 'Сохранить экран картинкой', cash: 'Добавить $250', energy: 'Вернуть силы', wipe: 'Стереть все сохранения',
     sure: 'Стереть все сохранения в этом браузере? Вернуть их будет нельзя.',
@@ -17,8 +17,8 @@ const TEXT = {
   en: {
     loading: 'Loading the game…', broken: 'Could not start the game.\nReload the page.\n\n', crashed: 'The game hit an error. Reload the page, your saves are kept.\n\n',
     nosave: 'The browser refused to store the save. Free some space or leave private mode.',
-    back: 'Back', about: 'A life simulator for the Xteink X4 Pro e-ink reader. This is the same game that runs on the device.',
-    keys: 'Tap right on the screen. The map can be dragged. On a keyboard: up and down arrows, Esc for Back.',
+    back: 'Back', up: 'Previous page', down: 'Next page', bye: 'The game is closed, everything is saved.\nTap to come back.', about: 'A life simulator for the Xteink X4 Pro e-ink reader. This is the same game that runs on the device.',
+    keys: 'Tap right on the screen. The map can be dragged. The buttons at the sides turn pages and tabs, as on the reader. On a keyboard: arrows, and Esc for Back.',
     saves: 'Saves stay in this browser. Clearing the site data removes them.',
     source: 'Source code and the file for the reader', more: 'More', shot: 'Save the screen as a picture', cash: 'Add $250', energy: 'Restore energy', wipe: 'Erase all saves',
     sure: 'Erase all saves in this browser? This cannot be undone.',
@@ -32,6 +32,7 @@ function label(lang) {
   t = TEXT[lang];
   document.documentElement.lang = lang;
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
+  for (const el of document.querySelectorAll('[data-label]')) { el.ariaLabel = el.title = t[el.dataset.label]; }
 }
 let chosen = null;
 try { chosen = localStorage.getItem(SAVE + 'lang.txt'); } catch { /* storage is off */ }
@@ -40,7 +41,7 @@ const note = text => { $('note').textContent = text; $('note').hidden = !text; }
 note(t.loading);
 
 const cv = $('screen'), g = cv.getContext('2d');
-let widths = [{}, {}], handle = null, warned = false, wiping = false;
+let widths = [{}, {}], handle = null, warned = false, wiping = false, closed = false;
 
 // Line breaks in the game follow Arial widths; on a system without Arial the text is squeezed to fit them
 function textWidth(s, size, bold) {
@@ -79,8 +80,12 @@ function drawFrame(ops) {
 
 function send(cmd) {
   if (!handle) return;
+  if (closed) cmd = 'DRAW'; // the first tap only opens the game again
   try {
-    drawFrame(JSON.parse(handle(cmd)).ops);
+    const frame = JSON.parse(handle(cmd));
+    drawFrame(frame.ops);
+    closed = frame.left;
+    note(closed ? t.bye : '');
   } catch (e) {
     console.error(e);
     handle = null;
@@ -155,10 +160,11 @@ cv.addEventListener('pointerup', e => {
   send(Math.abs(x2 - x1) + Math.abs(y2 - y1) > 30 ? `DRAG ${x1} ${y1} ${x2} ${y2}` : `CLICK ${x2} ${y2}`);
 });
 document.addEventListener('keydown', e => {
-  const cmd = { ArrowUp: 'KEY up', ArrowDown: 'KEY down', Escape: 'BACK' }[e.key];
+  const cmd = { ArrowUp: 'KEY up', ArrowLeft: 'KEY up', ArrowDown: 'KEY down', ArrowRight: 'KEY down', Escape: 'BACK' }[e.key];
   if (cmd) { e.preventDefault(); send(cmd); }
 });
 for (const b of document.querySelectorAll('[data-cmd]')) b.addEventListener('click', () => send(b.dataset.cmd));
+$('note').addEventListener('click', () => { if (closed) send('DRAW'); });
 $('shot').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = cv.toDataURL('image/png');

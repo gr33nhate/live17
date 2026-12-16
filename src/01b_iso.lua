@@ -24,80 +24,138 @@ function Iso.at(u, v) bu, bv = u, v end
 local function P(u, v, z) u, v = u + bu, v + bv; return ox + (u - v) * hx, oy + (u + v) * hy - (z or 0) end
 Iso.P = P
 
--- Close a figure {x1, y1, x2, y2, ...}
+local worked = 0 -- how much has been done since the last break
+-- Close a figure {x1, y1, x2, y2, ...}. Every side is walked once and widens the rows it crosses
+local A, B = {}, {}
+local function row(p, n, yy) -- the figure at one height
+  local a, b = 1e9, -1e9
+  local px, py = p[n - 1], p[n]
+  for k = 1, n, 2 do
+    local qx, qy = p[k], p[k + 1]
+    if (py <= yy and qy >= yy) or (qy <= yy and py >= yy) then
+      local x, z = px, qx
+      if py ~= qy then x = px + (yy - py) * (qx - px) / (qy - py); z = x end
+      if x < a then a = x end; if z < a then a = z end; if x > b then b = x end; if z > b then b = z end
+    end
+    px, py = qx, qy
+  end
+  return a, b
+end
 local function mark(p)
   local n = #p
   local lo, hi = 1e9, -1e9
-  for k = 2, n, 2 do if p[k] < lo then lo = p[k] end; if p[k] > hi then hi = p[k] end end
-  for y = max(Y0, fl(lo + 0.5)), min(Y1, fl(hi + 0.5)) do
-    local a, b = 1e9, -1e9
-    local yy = min(hi, max(lo, y))
-    local px, py = p[n - 1], p[n]
-    for k = 1, n, 2 do
-      local qx, qy = p[k], p[k + 1]
-      if (py <= yy and qy >= yy) or (qy <= yy and py >= yy) then
-        if py == qy then
-          if px < a then a = px end; if qx < a then a = qx end; if px > b then b = px end; if qx > b then b = qx end
-        else
-          local x = px + (yy - py) * (qx - px) / (qy - py)
-          if x < a then a = x end; if x > b then b = x end
-        end
+  for k = 2, n, 2 do local y = p[k]; if y < lo then lo = y end; if y > hi then hi = y end end
+  local y0, y1 = max(Y0, fl(lo + 0.5)), min(Y1, fl(hi + 0.5))
+  if y0 > y1 then return end
+  worked = worked + (y1 - y0) * 3
+  for y = y0, y1 do A[y], B[y] = 1e9, -1e9 end
+  local px, py = p[n - 1], p[n]
+  for k = 1, n, 2 do
+    local qx, qy = p[k], p[k + 1]
+    local xa, ya, xb, yb = px, py, qx, qy
+    if ya > yb then xa, ya, xb, yb = xb, yb, xa, ya end
+    local from, to = -(-ya // 1) | 0, yb // 1 | 0
+    if from < y0 then from = y0 end; if to > y1 then to = y1 end
+    if ya == yb then
+      if from == to then
+        if xb < xa then xa, xb = xb, xa end
+        if xa < A[from] then A[from] = xa end; if xb > B[from] then B[from] = xb end
       end
-      px, py = qx, qy
+    elseif from <= to then
+      local d = (xb - xa) / (yb - ya)
+      local x = xa + (from - ya) * d
+      for y = from, to do
+        if x < A[y] then A[y] = x end; if x > B[y] then B[y] = x end
+        x = x + d
+      end
     end
-    a, b = max(0, fl(a + 0.5)), min(479, fl(b + 0.5))
+    px, py = qx, qy
+  end
+  -- the first and the last row may lie just outside the figure: they take its very edge
+  if y0 < lo then A[y0], B[y0] = row(p, n, lo) end
+  if y1 > hi then A[y1], B[y1] = row(p, n, hi) end
+  local at = (y0 - Y0) * WORDS
+  for y = y0, y1 do
+    local a, b = (A[y] + 0.5) // 1 | 0, (B[y] + 0.5) // 1 | 0
+    if a < 0 then a = 0 end; if b > 479 then b = 479 end
     if a <= b then
-      local row = (y - Y0) * WORDS
-      local wa, wb = a // BITS, b // BITS
-      for w = wa, wb do
-        local m = FULL
-        if w == wa then m = m & (FULL << (a % BITS)) end
-        if w == wb then m = m & (FULL >> (BITS - 1 - b % BITS)) end
-        mask[row + w] = mask[row + w] | (m & FULL)
+      local wa, wb = at + a // BITS, at + b // BITS
+      local m, e = FULL << (a % BITS) & FULL, FULL >> (BITS - 1 - b % BITS)
+      if wa == wb then mask[wa] = mask[wa] | (m & e)
+      else
+        mask[wa] = mask[wa] | m
+        for w = wa + 1, wb - 1 do mask[w] = FULL end
+        mask[wb] = mask[wb] | e
       end
     end
+    at = at + WORDS
   end
 end
 Iso.mark = mark
 
 -- A pen line; only what is still open gets onto the paper
+local cur
+local function add(x, y)
+  local n = #cur
+  if n >= 112 then local from = cur; cur = { from[n - 1], from[n] }; n = 2; Iso.out[#Iso.out + 1] = cur end
+  cur[n + 1] = x; cur[n + 2] = y
+end
+local function start(x, y) cur = { x, y }; Iso.out[#Iso.out + 1] = cur end
+local function stop(x, y) local n = #cur; if cur[n - 1] ~= x or cur[n] ~= y then add(x, y) end end
 local function path(p)
-  local out = Iso.out
-  local cur
-  local lx, ly
-  local function add(x, y)
-    if not cur or #cur >= 112 then
-      local from = cur
-      cur = {}
-      if from then cur[1], cur[2] = from[#from - 1], from[#from] end
-      out[#out + 1] = cur
-    end
-    cur[#cur + 1] = x; cur[#cur + 1] = y
-  end
+  if worked > 2500 then worked = 0; V.pause(8) end
+  local mask, black, X0, Y0, X1, Y1 = mask, black, X0, Y0, X1, Y1
   local on = false
-  for k = 1, #p - 3, 2 do
-    local xa, ya, xb, yb = fl(p[k] + 0.5), fl(p[k + 1] + 0.5), fl(p[k + 2] + 0.5), fl(p[k + 3] + 0.5)
-    local n = max(math.abs(xb - xa), math.abs(yb - ya))
+  local xb, yb = (p[1] + 0.5) // 1 | 0, (p[2] + 0.5) // 1 | 0
+  for k = 3, #p - 1, 2 do
+    local xa, ya = xb, yb
+    xb, yb = (p[k] + 0.5) // 1 | 0, (p[k + 1] + 0.5) // 1 | 0
+    local dx, dy = xb - xa, yb - ya
+    local n, m = dx < 0 and -dx or dx, dy < 0 and -dy or dy
+    if m > n then n = m end
+    worked = worked + n + 2
+    local q0 = k == 3 and 0 or 1
     if ya < Y0 and yb < Y0 or ya > Y1 and yb > Y1 or xa < X0 and xb < X0 or xa > X1 and xb > X1 then
-      if on and (cur[#cur - 1] ~= lx or cur[#cur] ~= ly) then add(lx, ly) end
-      on, n = false, -1
-    end
-    local sx, sy = n > 0 and (xb - xa) / n or 0, n > 0 and (yb - ya) / n or 0
-    for q = (k == 1 and 0 or 1), n do
-      local x, y = (xa + sx * q + 0.5) // 1 | 0, (ya + sy * q + 0.5) // 1 | 0
-      local w, bit = 0, 0
-      local free = x >= X0 and x <= X1 and y >= Y0 and y <= Y1
-      if free then w = (y - Y0) * WORDS + x // BITS; bit = 1 << (x % BITS); free = mask[w] & bit == 0 end
-      if free then
-        if not on then cur = nil; add(x, y); on = true end
+      on = false
+    elseif xa < X0 or xb < X0 or xa > X1 or xb > X1 or ya < Y0 or yb < Y0 or ya > Y1 or yb > Y1 then
+      -- over the edge of the picture: every point is checked
+      local sx, sy = n > 0 and dx / n or 0, n > 0 and dy / n or 0
+      local lx, ly = xa, ya
+      for q = q0, n do
+        local x, y = (xa + sx * q + 0.5) // 1 | 0, (ya + sy * q + 0.5) // 1 | 0
+        local w, bit = 0, 0
+        local free = x >= X0 and x <= X1 and y >= Y0 and y <= Y1
+        if free then w = (y - Y0) * WORDS + x // BITS; bit = 1 << (x % BITS); free = mask[w] & bit == 0 end
+        if free then
+          if not on then start(x, y); on = true end
+          black[w] = black[w] | bit
+        elseif on then stop(lx, ly); on = false end
         lx, ly = x, y
-        black[w] = black[w] | bit
-      elseif on then
-        if cur[#cur - 1] ~= lx or cur[#cur] ~= ly then add(lx, ly) end
-        on = false
+      end
+    elseif dx == 0 then
+      local step = dy < 0 and -1 or 1
+      local bit, dw = 1 << (xa % BITS), step * WORDS
+      local w = (ya + step * q0 - Y0) * WORDS + xa // BITS
+      for q = q0, n do
+        if mask[w] & bit == 0 then
+          if not on then start(xa, ya + step * q); on = true end
+          black[w] = black[w] | bit
+        elseif on then stop(xa, ya + step * (q - 1)); on = false end
+        w = w + dw
+      end
+    else
+      local sx, sy = dx / n, dy / n
+      local fx, fy = xa + 0.5, ya - Y0 + 0.5
+      for q = q0, n do
+        local x, y = (fx + sx * q) // 1 | 0, (fy + sy * q) // 1 | 0
+        local w, bit = y * WORDS + x // BITS, 1 << (x % BITS)
+        if mask[w] & bit == 0 then
+          if not on then start(x, y + Y0); on = true end
+          black[w] = black[w] | bit
+        elseif on then stop((fx + sx * (q - 1)) // 1 | 0, ((fy + sy * (q - 1)) // 1 | 0) + Y0); on = false end
       end
     end
-    if on and (cur[#cur - 1] ~= xb or cur[#cur] ~= yb) then add(xb, yb) end
+    if on then stop(xb, yb) end
   end
 end
 Iso.path = path
@@ -338,6 +396,7 @@ function Iso.car(u, v, along)
 end
 -- The pen lines onto the screen
 function Iso.show(out)
+  if V.dry then error('ready', 0) end -- the picture is worked out, see warm() in 99_boot.lua
   local g = V.g
   for k = 1, #out do
     local p = out[k]
@@ -353,7 +412,11 @@ function Iso.tidy(reach)
   local src, n = {}, 0
   for _, p in ipairs(Iso.out) do
     local len = 0
-    for k = 1, #p - 3, 2 do len = len + max(math.abs(p[k + 2] - p[k]), math.abs(p[k + 3] - p[k + 1])) end
+    for k = 1, #p - 3, 2 do -- only the tiniest marks are dropped, so counting may stop early
+      local a, b = p[k + 2] - p[k], p[k + 3] - p[k + 1]
+      if a < 0 then a = -a end; if b < 0 then b = -b end
+      len = len + (a > b and a or b); if len >= 3 then break end
+    end
     if len >= 3 then n = n + 1; src[n] = p end
   end
   local grid, done = {}, {}
@@ -362,10 +425,12 @@ function Iso.tidy(reach)
   local function way(xa, ya, xb, yb, d)
     if d <= 2 then return true end
     local miss = 0
+    local black = black
     local sx, sy = (xb - xa) / d, (yb - ya) / d
+    local fx, fy = xa + 0.5, ya - Y0 + 0.5
     for q = 1, d - 1 do
-      local x, y = (xa + sx * q + 0.5) // 1 | 0, (ya + sy * q + 0.5) // 1 | 0
-      if (black[(y - Y0) * WORDS + x // BITS] >> (x % BITS)) & 1 == 0 then miss = miss + 1; if miss > 1 then return false end end
+      local x = (fx + sx * q) // 1 | 0
+      if black[((fy + sy * q) // 1 | 0) * WORDS + x // BITS] >> x % BITS & 1 == 0 then miss = miss + 1; if miss > 1 then return false end end
     end
     return true
   end
@@ -398,6 +463,7 @@ function Iso.tidy(reach)
   end
   local keep = {}
   local cur
+  local walked = 0
   local function add(x, y)
     if #cur >= 112 then local a, b = cur[#cur - 1], cur[#cur]; cur = { a, b }; keep[#keep + 1] = cur end
     if cur[#cur - 1] ~= x or cur[#cur] ~= y then cur[#cur + 1] = x; cur[#cur + 1] = y end
@@ -410,7 +476,14 @@ function Iso.tidy(reach)
         local k = v < 0 and -v or v
         local p = src[k]
         done[k] = true
-        if v > 0 then for j = 1, #p, 2 do add(p[j], p[j + 1]) end else for j = #p - 1, 1, -2 do add(p[j], p[j + 1]) end end
+        if v > 0 then
+          if #cur + #p <= 112 then -- straight on: the points are simply taken over
+            local n, from = #cur, 1
+            if n > 0 and cur[n - 1] == p[1] and cur[n] == p[2] then from = 3 end
+            table.move(p, from, #p, n + 1, cur)
+          else for j = 1, #p, 2 do add(p[j], p[j + 1]) end end
+        else for j = #p - 1, 1, -2 do add(p[j], p[j + 1]) end end
+        walked = walked + 1; if walked % 25 == 0 then V.pause(8) end
         v = nearest(cur[#cur - 1], cur[#cur])
       end
     end

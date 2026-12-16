@@ -64,11 +64,11 @@ if l.kind=='boat'then return 50,80 end
 return 0,0
 end
 function n.buyVehicle(T,a1)local e=k.S(a.hero);local j=k.city(a.hero);local d=a.person
-if not e or not j or j.ghost or not d then return false,c('ù')end
+if not e or not j or j.ghost or not d then return false,c('ùsİU')end
 if T=='car'then
-if not a1 and a.year<1930 then return false,c('ĞHXÆİÒ@õhB 1930 .')end
-if a1 and a.year<1922 then return false,c('tPÆÉ ÿÁDO')end
-if not a1 and j.class<2 then return false,c('ùfÍEèÅÚ')end
+if not a1 and a.year<1930 then return false,c('ĞÙLd@Ühõïr1930 .')end
+if a1 and a.year<1922 then return false,c('ÀYNÄ íÿÁ V')end
+if not a1 and j.class<2 then return false,c('ùîe ê É=')end
 end
 local cn=T=='cart'and 38 or T=='boat'and 46 or(a1 and 145 or 320)if d.cash<cn then return false,c('ù ')..a.dollars(cn)end
 return p.tx(function()
@@ -83,11 +83,11 @@ function n.refuelOrRepair(l)local d=a.person
 if not l or not d then return false end
 local a_=n.tank and n.tank(l)or 20
 if l.kind=='car'and(l.fuel or 0)<a_ then
-if d.cash<5 then return false,c('ùT $5^ HJ]')end
+if d.cash<5 then return false,c('ùîÒ$5 [åÔÏ')end
 return p.tx(function()d.cash=d.cash-5;l.fuel=a_;n.syncHere();return true end)end
 if l.cond<9 then
 local c1=a.Items and a.Items.hasItem(9)local F=c1 and 0 or n.fixCost and n.fixCost(l)or 14
-if d.cash<F then return false,c('ùÆpáNLJ $')..F end
+if d.cash<F then return false,c('ùîdoèDA*A$')..F end
 return p.tx(function()if c1 then a.Items.bag[9]=a.Items.bag[9]-1;if a.Items.bag[9]<=0 then a.Items.bag[9]=nil end
 else d.cash=d.cash-F end
 l.cond=C(10,l.cond+4)n.syncHere()return true
@@ -95,26 +95,26 @@ end)end
 return false
 end
 function n.driveTo(L)
-local d=a.person;local l=n.getVehicle(n.activeVid)if not d or not l or l.hex~=a.hero or l.cond<=0 then return false,c('ùOLITS I* Õ')end
-local av=k.routeSteps(L)if not av or L==a.hero then return false,c('ĞœÅDeNf')end
+local d=a.person;local l=n.getVehicle(n.activeVid)if not d or not l or l.hex~=a.hero or l.cond<=0 then return false,c('ùÍÆJUEJMB+')end
+local av=k.routeSteps(L)if not av or L==a.hero then return false,c('ĞœÉK=İe')end
 return p.tx(function()local bI,aG={},L
 while aG and aG~=a.hero do bI[#bI+1]=aG;aG=k.routeParent(aG)end
 local ar,bs,aM=0,a.hero,nil
 for aV=#bI,1,-1 do
 local bk=bI[aV]local aQ=dl(bk)if l.kind=='car'then
-if(l.fuel or 0)<=0 then aM=c('ÄYäXu HJ]AC×!');break end
+if(l.fuel or 0)<=0 then aM=c('Øy*ÙIåÔEÃ!');break end
 l.fuel=l.fuel-1
 if aQ==0 and a.rollHero(100)<=(n.spec and n.spec(l)[9]or 18)then
-l.cond=o(0,l.cond-2)if l.cond==0 then aM=c('Ğœ=BXÜ~u^dåÕE!');break end
+l.cond=o(0,l.cond-2)if l.cond==0 then aM=c('Ğœ[+LI[×]!');break end
 end
 elseif l.kind=='boat'and not eB(bk)then
-aM=c('ş&VH&YCYsXMQØÁhjA.');break
+aM=c('şLCÛE+&YñİÁïRY.');break
 end
 d.energy=o(0,d.energy-o(1,K(N.stepEnergy(d,4)*(l.kind=='car'and 0.35 or 0.6))))ar=ar+(n.hexHours and n.hexHours(l,aQ>=2)or l.kind=='car'and(aQ>=2 and 0.6 or 1)or 2)
 bs=bk
-if d.energy<p.cfg.energyStop then aM=c('÷ëäJu,éXuQØTÓh.');break end
+if d.energy<p.cfg.energyStop then aM=c('÷*dy*ÆGìÙIİUSá.');break end
 end
-if bs==a.hero then return false,aM or c('÷ÛFhDV[Xu.')end
+if bs==a.hero then return false,aM or c('÷ÕïfLÙ.')end
 l.hex=bs
 ar=o(1,math.ceil(ar))if not bK(ar,l.kind=='car'and'ride'or'tent',bs)then return true end
 if aM then a.err=aM end
@@ -125,36 +125,36 @@ local cB,cD=k.xy(ap.cells[1]);local cC,cE=k.xy(aE.cells[1])
 local al=o(1,math.abs(cB-cC)+math.abs(cD-cE))local v={}if ap.roadNet and ap.roadNet==aE.roadNet and al<=45 then
 local bo=aj(bc*13+aw,(a.elapsed or 0)+101,6)-1
 local be=o(2,A(al*(a.year>=1955 and 0.45 or 0.75)))local ck=be>10
-local bb=o(3,A(al*0.45))+(ck and 4 or 0)v[#v+1]={mode='bus',tag=ck and c('÷ğzS')or c('ş'),title=c('ĞœSEU r'),fare=bb,hours=be,overnight=ck,seats=bo,toCid=aw
+local bb=o(3,A(al*0.45))+(ck and 4 or 0)v[#v+1]={mode='bus',tag=ck and c('÷ ')or c('ş'),title=c('ĞœêO~æ'),fare=bb,hours=be,overnight=ck,seats=bo,toCid=aw
 }end
 if ap.railNet and ap.railNet==aE.railNet then
 local eo=not ap.station or not aE.station
 if eo then
-v[#v+1]={mode='freight',tag=c('Ğ“Å@AOM'),title=c('Ğ–/AOM (H&Y H@ÆBØï)'),
+v[#v+1]={mode='freight',tag=c('Ğ“ÉZRVT'),title=c('Ğ–/RVñ(ÛEZÄCİÖ)'),
 fare=0,hours=0,seats=-1,toCid=aw}else
-local bo=aj(bc*19+aw,(a.elapsed or 0)+202,8)local be=o(1,A(al*(a.year>=1955 and 0.28 or 0.40)))local bb=o(5,A(al*0.70))v[#v+1]={mode='rail',tag=c('Ğ‘NrRBÏ'),
-title=c('ÀyóÇRå'),fare=bb,hours=be,overnight=be>12,seats=bo,toCid=aw}end
+local bo=aj(bc*19+aw,(a.elapsed or 0)+202,8)local be=o(1,A(al*(a.year>=1955 and 0.28 or 0.40)))local bb=o(5,A(al*0.70))v[#v+1]={mode='rail',tag=c('Ğ‘DæCE'),
+title=c('Àä~M×'),fare=bb,hours=be,overnight=be>12,seats=bo,toCid=aw}end
 end
 if a.year>=1938 and ap.class>=3 and aE.class>=3 and al>=10 then
 local bo=aj(bc*29+aw,(a.elapsed or 0)+303,5)-1
 local bb=o(18,A(al*1.65))
-v[#v+1]={mode='air',tag=c('Ğ‘NrAS'),title=c('Ğ'),fare=bb,hours=o(1,A(al*0.12)),overnight=false,seats=bo,toCid=aw}end
+v[#v+1]={mode='air',tag=c('Ğ‘DæCà'),title=c('Ğ'),fare=bb,hours=o(1,A(al*0.12)),overnight=false,seats=bo,toCid=aw}end
 return v
 end
 function n.buyTicket(G)local d=a.person
-if not G or G.seats<=0 then return false,c('ĞœN^BSñDO')end
-if d.cash<G.fare then return false,c('ùV@*OKf^dO')end
+if not G or G.seats<=0 then return false,c('Ğœz [àY^V')end
+if d.cash<G.fare then return false,c('ùCPÍ= [*V')end
 return p.tx(function()d.cash=d.cash-G.fare
 local dO=aj(G.toCid*41,(a.elapsed or 0)+(a.hour or 8),100)if G.mode=='air'and dO<=10 then
 d.cash=d.cash+G.fare
-a.Week.travel(1)return false,c('Ğ İfÁL-ZRS â€”KfpdOAIÿfRTFõ!')end
+a.Week.travel(1)return false,c('Ğ r@eÁí-BMYdâ€” eAB*ÍÏJÿedMUDõ!')end
 local d5=k.Cities()[G.toCid]d.energy=o(0,d.energy-C(16,o(2,G.hours)))
 bK(G.hours,'ride',d5.cells[1])return true
 end)end
 function n.checkHitchhike()local dm=dl(a.hero)if dm<=0 and not k.city(a.hero)then
-return false,c('Ğ—ÎuDOŞåêwEKRH.')
+return false,c('Ğ—ÊI=KË×~]A^Må.')
 end
-if(a.hour or 8)>=21 then return false,c('ùõ^ IDYSGĞ›Ï^×ğz.')end
+if(a.hour or 8)>=21 then return false,c('ùõ [JCOyHĞ›CXAUà.')end
 local c8=table.concat({a.hero,a.elapsed or 0,a.hour or 8},':')if n.hitchKey==c8 then
 return n.hitchRes.ok,n.hitchRes.msg,n.hitchRes.destHex
 end
@@ -176,8 +176,8 @@ end
 for x,S in ipairs(bl)do if S==a.sel then L=S end end
 L=L or bl[aj(a.hero*23,(a.elapsed or 0)*24+(a.hour or 8),o(1,#bl))]if not L then y=false end
 end
-local P=y and(c('úØThAo&w ')..k.shortPlace(L))
-or c('ÄàHÊyDHÈQØTh (iTRÕ[FBeõÿÊy).')n.hitchKey=c8
+local P=y and(c('úDU*áRYSQIE')..k.shortPlace(L))
+or c('Ğ—BÑåKèrOÈfİU*ï(ÒMÇsõÿ~è).')n.hitchKey=c8
 n.hitchRes={ok=y,msg=P,destHex=L}return y,P,L
 end
 local function cZ(L,aU)
@@ -186,29 +186,29 @@ end
 local function ed()local d=a.person;local e=k.S(a.hero);local j=k.city(a.hero)n.syncHere()a.header(c('ş'),k.shortPlace(a.hero))
 a.tabs({c('ı'),c('Ğ¢'),c('Ğ')})if a.filter==1 then
 local bw=k.S(a.sel)if not e then
-a.wrap(c('ıy æF H&YARzU.'),216,444,26)elseif not bw or bw==e then
-a.bold(16,210,c('ı[ iTjFİõ[:'),448,19)local aK={}for Y,m in ipairs(k.Cities())do
+a.wrap(c('ıdzIÛEÃMQO.'),216,444,26)elseif not bw or bw==e then
+a.bold(16,210,c('ıBÒÇ@õÎ:'),448,19)local aK={}for Y,m in ipairs(k.Cities())do
 if Y~=e and not m.ghost then
 local X
 for x,G in ipairs(n.listTickets(e,Y))do if G.seats>=0 and(not X or G.fare<X.fare)then X=G end end
 if X then aK[#aK+1]={m,X}end
 end
 end
-table.sort(aK,function(w,g)return w[2].fare<g[2].fare end)if#aK==0 then a.wrap(c('úõ[DßSDVÖoGúØõhRÇ,B] ILwEíCY.'),248,444,26)end
+table.sort(aK,function(w,g)return w[2].fare<g[2].fare end)if#aK==0 then a.wrap(c('úõBOàEfYSHúDõïMäGÏ~JMKA]B+.'),248,444,26)end
 local t,B=a.pager(716,#aK,7)for E=t,B do
 local m,G=aK[E][1],aK[E][2]local g=242+(E-t)*67
 a.card(8,g,464,62,function()a.sel=m.cells[1];a.page=1 end)a.bold(16,g+7,k.title(m),330,20)a.text(16,g+35,G.title..' Â· ~'..G.hours..c(' ')..' Â· '..k.title(k.Countries()[m.country]),340,16)
 a.bold(366,g+18,c(' $')..G.fare,96,20,true)end
 else
-a.bold(16,212,c('ş . ')..k.title(k.Cities()[bw]),290,21)a.btn(320,206,152,42,c('şÅVSE['),function()a.sel=a.hero end)local az=n.listTickets(e,bw)
+a.bold(16,212,c('ş . ')..k.title(k.Cities()[bw]),290,21)a.btn(320,206,152,42,c('şÉC]Î'),function()a.sel=a.hero end)local az=n.listTickets(e,bw)
 if#az==0 then
-a.wrap(c('ÀiSBÿUDOsÑ×ÉØÈBZÆwESLJ r&çGĞœTCPææFAKÅSÍEÎ.'),262,444,26)end
+a.wrap(c('ÀEuÿO^V&ÑAzBfod]~*AQÓHĞœÒòÊzIÃÉ+ ê.'),262,444,26)end
 for D,G in ipairs(az)do
 local g=258+(D-1)*96
 a.card(8,g,464,88)a.bold(16,g+8,G.title,316,20)if G.seats<0 then
-a.text(16,g+42,c('ÀyóÇdzHDO'),316,18)else
-a.text(16,g+36,'$'..G.fare..' Â· '..c('  ')..G.hours..c(' ')..(G.overnight and c(',BğzS')or''),316,18)
-a.text(16,g+60,G.seats>0 and(c(']ÃÆÉNs')..G.seats)or c('=BSñÉNDO'),316,17)if G.seats>0 then
+a.text(16,g+42,c('Àä *VZ V'),316,18)else
+a.text(16,g+36,'$'..G.fare..' Â· '..c('  ')..G.hours..c(' ')..(G.overnight and c('GrUà+')or''),316,18)
+a.text(16,g+60,G.seats>0 and(c('uYÄ z&')..G.seats)or c('[àY^z V'),316,17)if G.seats>0 then
 a.btn(334,g+16,128,56,c('ı'),function()cZ(k.Cities()[G.toCid].cells[1],function()local y,P=n.buyTicket(G)
 if not y then a.err=P end
 end)end)end
@@ -218,29 +218,29 @@ end
 elseif a.filter==2 then
 local aI=n.vehiclesAt(a.hero)local g=208
 local t,B=a.pager(716,#aI,3)for D=t,B do
-local l=aI[D]local a_=n.tank(l)a.card(8,g,464,108)a.bold(16,g+7,n.name(l)..(l.id==n.activeVid and c('q eO^È')or''),448,20)
-a.text(16,g+33,c(' ')..l.cond..'/10'..(l.kind=='car'and(c('q HJ] ')..l.fuel..'/'..a_)or'')..c(' Â·  +')..n.spec(l)[11]..c(' '),448,17)local w=12
+local l=aI[D]local a_=n.tank(l)a.card(8,g,464,108)a.bold(16,g+7,n.name(l)..(l.id==n.activeVid and c(' jsVC[=')or''),448,20)
+a.text(16,g+33,c('İOC')..l.cond..'/10'..(l.kind=='car'and(c(' jåÔE')..l.fuel..'/'..a_)or'')..c(' Â·  +')..n.spec(l)[11]..c(' '),448,17)local w=12
 local function ct(eF,aU)a.btn(w,g+56,150,46,eF,aU);w=w+152 end
 if l.kind=='car'and l.fuel<a_ or l.cond<9 then
-ct(l.kind=='car'and l.fuel<a_ and c('Ğ‘ $5')or a.Items and a.Items.hasItem(9)and c('Ğ§UF:KOJ')or c('Ğ  $')..n.fixCost(l),function()n.activeVid=l.id;local y,M=n.refuelOrRepair(l);a.err=not y and M or nil
+ct(l.kind=='car'and l.fuel<a_ and c('Ğ‘ $5')or a.Items and a.Items.hasItem(9)and c('Ğ§O&VL')or c('Ğ  $')..n.fixCost(l),function()n.activeVid=l.id;local y,M=n.refuelOrRepair(l);a.err=not y and M or nil
 end)end
-if l.id~=n.activeVid then ct(c('Ğ•F^È'),function()p.tx(function()n.activeVid=l.id;n.syncHere();k.updateRoutes()end)end)end
+if l.id~=n.activeVid then ct(c('Ğ•Ç[='),function()p.tx(function()n.activeVid=l.id;n.syncHere();k.updateRoutes()end)end)end
 if e then
-ct(c('À $')..n.value(l),function()a.confirm(c('ÀE[Fs')..n.name(l)..'?',c('ìRoV')..a.dollars(n.value(l))..'.',function()a.Market.sellVehicle(l)end,c('À'))
+ct(c('ÀFÇ$')..n.value(l),function()a.confirm(c('À: ')..n.name(l)..'?',c('ödMSC')..a.dollars(n.value(l))..'.',function()a.Market.sellVehicle(l)end,c('À'))
 end)end
 g=g+114
 end
-if#aI==0 then g=a.wrap(c('Ğ—ÎuAÏS I*DOGĞœ= Á *WÎË ÁQØJ.'),212,444,24)+8 end
+if#aI==0 then g=a.wrap(c('Ğ—ÊIhàEJMBVHĞœ[ÁKÓGCdÁ İ*.'),212,444,24)+8 end
 if e and j and not j.ghost then
-a.btn(8,574,464,62,c('Ğ TsÜÆ,R]ÇWXÇ'),a.go('cars'))
+a.btn(8,574,464,62,c('Ğ U&ÄGMÏäGYä'),a.go('cars'))
 end
-if#n.vehicles>#aI then a.btn(8,644,464,62,c('Ğ“ÎQØ&TsiÉØ'),a.go('spots'))end
+if#n.vehicles>#aI then a.btn(8,644,464,62,c('Ğ“CİLU&Az'),a.go('spots'))end
 else
 local y,P,L=n.checkHitchhike()local g=a.wrap(P,216,444,26)if y and L then
-a.btn(8,g+16,464,64,c('÷æFARÙw ')..k.shortPlace(L),function()
+a.btn(8,g+16,464,64,c('÷zIÃMqE')..k.shortPlace(L),function()
 cZ(L,function()p.tx(function()N.gainCraft(d,8,0)bK(C(12,o(2,(k.routeSteps(L)or 3))),'ride',L)end)end)end)g=g+80
 end
-a.btn(8,g+16,464,64,c('Ğ–[F^QÃäVÿÁÊy'),function()if a.Week.spend(60)then d.energy=o(0,d.energy-3)end
+a.btn(8,g+16,464,64,c('Ğ–Ç[ufÿÁ è'),function()if a.Week.spend(60)then d.energy=o(0,d.energy-3)end
 end)end
 a.bottom(a.go(e and'place'or'map'))end
 function n.tripOptions(fz)n.syncHere()local l=n.getVehicle(n.activeVid)if l and l.hex==a.hero and l.cond>0 then
@@ -307,30 +307,30 @@ return A(c4*100/o(1,c4+c5)),c5
 end
 function i.giveSpeech(e)local d=a.person
 if(a.elapsed or 0)==i.lastSpeechDay then
-return false,c('ìjêËNJBSñ â€”éÖoVZI!')
+return false,c('ödîCÖDLAàY^â€” ìYSCoJ!')
 end
-if d.energy<10 then return false,c('ùT 10dENKËNzU')end
+if d.energy<10 then return false,c('ùîÒ10 YFDARDO')end
 return p.tx(function()if not a.Week.spend(120)then return false,a.err end
 i.lastSpeechDay=a.elapsed or 0
 d.energy=o(0,d.energy-10)local bd=4+K((d.stats and d.stats[5]or 5)*0.6)
-N.gainCraft(d,16,2)local ci=i.addFame(e,bd)i.lastActionMsg=c('ìNJ^CXÿ! Ğ˜NTFs')..ci..'/100.'a.log(c('tJ×M'),i.lastActionMsg)return true
+N.gainCraft(d,16,2)local ci=i.addFame(e,bd)i.lastActionMsg=c('öD*A[ÿ! Ğ˜zUD&')..ci..'/100.'a.log(c('À'),i.lastActionMsg)return true
 end)end
 function i.runCampaignAds(e)
 local d=a.person;local j=k.Cities()[e]local F=18+(j and j.class or 1)*8
 if d.cash<F then return false,c('ù ')..a.dollars(F)end
-if(a.elapsed or 0)-i.lastAdsDay<3 then return false,c('Ğ›HÇ ÿÁAh â€”BeõÿC×ÊPåCÅKÚ.')end
+if(a.elapsed or 0)-i.lastAdsDay<3 then return false,c('Ğ›DZAÿÁRÆKâ€”ãsõÿ^^N× q=.')end
 return p.tx(function()i.lastAdsDay=a.elapsed or 0
 d.cash=d.cash-F
-local ci=i.addFame(e,12)N.gainCraft(d,16,3)i.lastActionMsg=c('ÀeïÃÆB*FA íO! Ğ˜NTFs')..ci..'/100.'
-a.log(c('tJ×M'),i.lastActionMsg)return true
+local ci=i.addFame(e,12)N.gainCraft(d,16,3)i.lastActionMsg=c('ÀsÖpÄCDPAÃV! Ğ˜zUD&')..ci..'/100.'
+a.log(c('À'),i.lastActionMsg)return true
 end)end
 function i.runForMayor(e,bM)local d=a.person;local j=k.Cities()[e]if not d or not j or j.ghost then return false end
-if(d.edu or 1)<2 then return false,c('ùf Öd Y&Æ ÌØ (2/4)')end
-if not bM and i.getFame(e)<25 then return false,c('ù=LNTFAÍEÎİ 25/100')end
+if(d.edu or 1)<2 then return false,c('ùîe @^dÛÄ~PzK(2/4)')end
+if not bM and i.getFame(e)<25 then return false,c('ùî[zUDIÃêCK25/100')end
 if i.mayorCid>0 then return false,c('ö  Ñ.')end
 if not bM and(a.elapsed or 0)-i.lastRunDay<182 then
-return false,c('÷eõÿËÃÒÊPå ')..(182-(a.elapsed or 0)+i.lastRunDay)..c(' .')end
-if not bM and d.cash<25 then return false,c('Ğ˜IÌ&ÆAT $25')end
+return false,c('÷sõÿCÖpdN× ')..(182-(a.elapsed or 0)+i.lastRunDay)..c(' .')end
+if not bM and d.cash<25 then return false,c('Ğ˜JQÄRUr$25')end
 return p.tx(function()if not bM then d.cash=d.cash-25 end
 i.lastRunDay=a.elapsed or 0
 local fh=i.pollSupport(e)local fo=aj(e*43,(a.elapsed or 0)+811,11)-6
@@ -348,7 +348,7 @@ return false,i.lastActionMsg
 end
 end)end
 function i.adjustTax(e,ag)if i.mayorCid~=e then return false end
-i.ensureCityGov(e)if i.lastDecree.tax==(a.elapsed or 0)then return false,c('ãXÉfõDVáÿVIZAKf.')end
+i.ensureCityGov(e)if i.lastDecree.tax==(a.elapsed or 0)then return false,c('ùL eõKfèÿCJBÃe.')end
 local dd=i.cityTax[e]local ch=J(dd+ag,4,20)if ch==dd then return false end
 return p.tx(function()i.cityTax[e]=ch
 i.lastDecree.tax=a.elapsed or 0
@@ -360,15 +360,15 @@ local x,V=i.ensureCityGov(e)local F=ac=='care'and 220 or ac=='edu'and 250 or 190
 if V<F then
 return false,c('ö      ( $'..F..',  $'..V..')!')end
 if(a.elapsed or 0)-(i.lastDecree[ac]or-99)<14 then
-return false,c('ôÃjêLGù]VIêUVâ€”ÊPåKDeJ.')
+return false,c('ß@dîCHùZCJMOCâ€” N× C=Å.')
 end
 return p.tx(function()i.treasury[e]=V-F
 i.lastDecree[ac]=a.elapsed or 0
 local t=i.acts[e]or{};i.acts[e]=t
 local aG=t[ac]and t[ac][1]or 0
 t[ac]={C(4,aG+2),26}W.refresh()local q,cp=j.d,ac=='care'and 5 or ac=='clean'and 4 or ac=='safe'and-2 or 6
-i.changeApproval(e,cp)local fw=ac=='care'and c('Ğ‘&Uøseø= ')..q.care..'/10'or ac=='clean'and c('ö[LjÃMsäH* ')..q.clean..'/10'or ac=='safe'and c('ÀÅJ:dåyTF ')..q.safe..'/10'
-or c('Ğ¨YLjUPoORäJKf')i.lastActionMsg=fw..' Â· -$'..F..c(' MÆqQÕrUV')..(cp>0 and'+'or'')..cp..'%'a.log(c('ĞœÑ'),i.lastActionMsg)
+i.changeApproval(e,cp)local fw=ac=='care'and c('Ğ‘ÛOø&sø[')..q.care..'/10'or ac=='clean'and c('öYBApT&D@B')..q.clean..'/10'or ac=='safe'and c('ÀPÉÔ&×UDI')..q.safe..'/10'
+or c('Ğ¨WdAOóSÍM*Ae')i.lastActionMsg=fw..' Â· -$'..F..c(' TdjYuæOC')..(cp>0 and'+'or'')..cp..'%'a.log(c('ĞœÑ'),i.lastActionMsg)
 return true
 end)end
 local function dT(j,q)local e=j.id or 0
@@ -413,14 +413,14 @@ a.log(c('ĞœÑ'),i.lastActionMsg)else
 local af=a.rollHero(100)if af<=8 then
 local t=i.acts[e]or{};i.acts[e]=t
 t.clean={o(-4,(t.clean and t.clean[1]or 0)-2),8};a8=true;O=O-4
-i.lastActionMsg=c('ÀE@XëzH:jJøA ,QÕrUV-4%.')
+i.lastActionMsg=c('ÀFLEWp&ÔøéGYuæOC-4%.')
 a.log(c('ĞœÑ'),i.lastActionMsg)elseif af>=92 then
 V=V+130;O=O+3
 i.lastActionMsg=c('Ğ¯   $130,  +3%.')end
 end
 if a8 then W.refresh()end
 i.treasury[e],i.approval[e]=V,J(A(O),0,100)if i.approval[e]<22 or V<-300 then
-i.treasury[e]=o(0,V)dk(d,s,c('÷OËIDeP:Ëd&ÏDVÑ.'),c('ú'))
+i.treasury[e]=o(0,V)dk(d,s,c('÷ZÍÖJ* =ZN:RdÛCfÑ.'),c('ú'))
 return
 end
 local dp=i.mayorSalary()d.cash=d.cash+dp
@@ -429,7 +429,7 @@ d.weeksExp=(d.weeksExp or 0)+1
 i.termWeeksLeft=o(0,i.termWeeksLeft-1)if i.termWeeksLeft==0 and a.Mayor then a.Mayor.reelect(d,e)
 elseif i.termWeeksLeft==0 then
 i.lastRunDay=-999
-dk(d,s,c('÷EÉÑIQYfGĞœTdX×E@FhBT@.'),c('ĞœÑ'))end
+dk(d,s,c('÷FtÑByeHĞœÒL@FPïUh.'),c('ĞœÑ'))end
 end
 local function cT()
 local e=k.S(a.hero);local j=k.city(a.hero);local d=a.person
@@ -438,33 +438,33 @@ local cb=(i.mayorCid==e)local c7=(a.Jobs and a.Jobs.current and a.Jobs.current.c
 if cb and p.screens.mayor_office then a.screen='mayor_office';return end
 local by=i.getFame(e)local di=i.pollSupport(e)a.header(cb and c('ı Ñ')or c('Ğ '),k.title(j))local g=72
 if cb or c7 then
-local an,V,O=i.ensureCityGov(e)local aY,aL,bG=i.cityBudgetNumbers(e)a.card(8,g,464,134)a.bold(16,g+8,c('ı ')..a.dollars(V)..c('qpDeõ ')..(bG>=0 and'+'or'')..a.dollars(bG),444,20)
-a.text(16,g+38,c(' ')..a.dollars(aY)..c('qÔÖ ')..a.dollars(aL)..c('q^X ')..an..'%',444,17)a.bar(g+64,c('ú'),O,100)a.text(16,g+104,c('Ğœø ')..j.d.care..c(' Â· Ğ§ ')..j.d.clean..c('q Ğ‘åyTF ')..j.d.safe,444,17)
+local an,V,O=i.ensureCityGov(e)local aY,aL,bG=i.cityBudgetNumbers(e)a.card(8,g,464,134)a.bold(16,g+8,c('ı ')..a.dollars(V)..c(' jB=Åõ ')..(bG>=0 and'+'or'')..a.dollars(bG),444,20)
+a.text(16,g+38,c(' ')..a.dollars(aY)..c(' jJYd')..a.dollars(aL)..c(' Â·  ')..an..'%',444,17)a.bar(g+64,c('ú'),O,100)a.text(16,g+104,c('Ğœø ')..j.d.care..c(' jĞ§D@B')..j.d.clean..c(' jĞ‘×UDI')..j.d.safe,444,17)
 g=g+142
 if i.lastActionMsg then g=a.wrap(i.lastActionMsg,g+2,444,22,3)+6 end
 else
-a.card(8,g,464,62)a.bold(16,g+8,c('ĞœÑ: ')..W.mayor(j),444,20)a.text(16,g+36,c('Ğ‘õOA H&YBÅUÇÔLÉÑ.'),444,16)
+a.card(8,g,464,62)a.bold(16,g+8,c('ĞœÑ: ')..W.mayor(j),444,20)a.text(16,g+36,c('Ğ‘õÍKÛE@ÉOAJAAÑ.'),444,16)
 g=g+70
 if i.lastActionMsg then g=a.wrap(i.lastActionMsg,g+2,444,22,3)+6 end
 end
-a.bar(g+4,by<0 and c('ş=B~@')or c('ö õ'),math.abs(by),100)a.bar(g+40,c('òXpAy'),di,100)
+a.bar(g+4,by<0 and c('şX^Ìh')or c('ö õ'),math.abs(by),100)a.bar(g+40,c('Ğ“WÙBBh'),di,100)
 g=g+84
-a.btn(8,g,464,58,c('ìNÓ^CXÿq 2ÊW10B'),function()local y,M=i.giveSpeech(e);a.err=not y and M or nil
-end)a.btn(8,g+66,464,58,c('Ğ›HÇL íOq $')..(18+j.class*8)..c(' Â· +12 '),function()
+a.btn(8,g,464,58,c('öDŞ[ÿAj2 G10ã*'),function()local y,M=i.giveSpeech(e);a.err=not y and M or nil
+end)a.btn(8,g+66,464,58,c('Ğ›DZAAVBj$')..(18+j.class*8)..c(' Â· +12 '),function()
 local y,M=i.runCampaignAds(e);a.err=not y and M or nil
 end)local a6=a.Mayor and a.Mayor.camp
 if a6 and a6.cid==e then
-a.bold(16,g+136,c('ì M[GşÍX@UKÚs')..o(0,a6.day-(a.elapsed or 0)),448,20)
-a.text(16,g+164,c('ìNÌ,Cá*VJHÇWoKH.'),448,17)else
-a.btn(8,g+132,464,58,c('ìÛFhAÉÑÒqpX ')..a.dollars(a.Mayor.deposit(e)),function()
-a.confirm(c('ìÛFhAÉÑÒ?'),c('ıULÁ 4DeJ,AKfËÃE^ÕdFAÍEÎG÷ypAyQYX ')..di..c('%,Df 51%GÀ+ReËQØoDÚõõÔÃ.'),function()
+a.bold(16,g+136,c('ödTPHşEWÙZO^=&')..o(0,a6.day-(a.elapsed or 0)),448,20)
+a.text(16,g+164,c('öDGPCÔDZäGSCPZ.'),448,17)else
+a.btn(8,g+132,464,58,c('öÕáéÑdjL ')..a.dollars(a.Mayor.deposit(e)),function()
+a.confirm(c('öÕáéÑÜ?'),c('ıÓO^ÁK4 =ÅGÃeIÖ]ÃXEIÃêH÷èrBhrWE')..di..c('%GÕe 51%HÀAMsCdİSCÄ=õõ J@.'),function()
 local y,M=a.Mayor.nominate(e);a.err=not y and M or nil
-end,c('ìÛFh'))end)end
+end,c('ö'))end)end
 if not c7 then
-a.btn(8,g+198,464,52,c('öMAÔÏ'),function()a.open('jobs',3)end)end
+a.btn(8,g+198,464,52,c('öTAÃJ'),function()a.open('jobs',3)end)end
 if not(a6 and a6.cid==e)then
 local aP=g+256
-a.bold(16,aP,c('Ğ§HDT M['),448,18);aP=aP+25
+a.bold(16,aP,c('Ğ§ÈÕÒTP'),448,18);aP=aP+25
 for x,m in ipairs(a.Mayor.checks(e))do if aP<664 then a.text(16,aP,(m[2]and'+ 'or'- ')..m[1],448,17);aP=aP+22 end end
 end
 a.bottom(a.go('place'))end
@@ -508,14 +508,14 @@ local h={course=nil,recovery=nil,loans={},legalCase=nil,prisonDays=0,bioSaved=fa
 local cs=(a.seed or 1)+bu*97
 local dM=(cs%3)
 local d2=(cs%4==0)local dZ=J(4+(cs%6)+(a.year>=1970 and 1 or 0),2,10)return{country=bu,betRule=dM,debtArrest=d2,courtIndep=dZ,}end
-function h.localClinicState(e)local j=k.Cities()[e]if not j or j.ghost then return'none',c('öRzUDOd&Uø')end
+function h.localClinicState(e)local j=k.Cities()[e]if not j or j.ghost then return'none',c('ö MQOA=KÛOø')end
 local eE=ak.visited[e]or ak.get(e,'clinic')if not eE and k.S(a.hero)~=e and not a.debug then
-return'unknown',c('Ğ•ÿÁÈËU (ÛTBEÓLJR]UF)')end
+return'unknown',c('Ğ•ÿÁ fÖO (ÕÒËŞ*AMÏO)')end
 local ds=j.services and j.services[3]
-if not ds then return'none',c('Ğ‘&Uø ÎuDO')end
-if ds.open<=0 then return'closed',c('ĞœN=d&UøpÒ*')end
-local fa=(j.d.care<=2)and(aj(e*13,(a.elapsed or 0)+77,100)<=45)if fa then return'full',c('Ğ‘&UøÔÃ*O,ğBSñÉNDO')end
-return'open',c('À+ÁİÒ (IK+)')end
+if not ds then return'none',c('Ğ‘ÛOødÊIV')end
+if ds.open<=0 then return'closed',c('ĞœzX^ÛOøBoÜë')end
+local fa=(j.d.care<=2)and(aj(e*13,(a.elapsed or 0)+77,100)<=45)if fa then return'full',c('Ğ‘ÛOøBJ@VGÒàY^z V')end
+return'open',c('ÀiÁ @ÜK(J S)')end
 function h.findNearestClinics()local v={}local bf,b9=k.xy(a.hero)for e,m in ipairs(k.Cities())do
 if not m.ghost and m.services and m.services[3]and m.services[3].open>0 then
 local bY,bZ=k.xy(m.cells[1])local al=math.abs(bf-bY)+math.abs(b9-bZ)local av=k.routeSteps(m.cells[1])local F=k.routeCost(m.cells[1])v[#v+1]={cid=e,city=m,dist=al,steps=av,cost=F,hex=m.cells[1]}end
@@ -525,8 +525,8 @@ return v
 end
 function h.visitClinic(e)local d=a.person;local H,P=h.localClinicState(e)if H~='open'then return false,P end
 local aT=6+(d.illness or 0)*4
-if d.cash<aT then return false,c('À+ÁBHo ')..a.dollars(aT)end
-if h.visitDay==a.elapsed then return false,c('öIAyBSñjêBir.')end
+if d.cash<aT then return false,c('ÀÁ  ')..a.dollars(aT)end
+if h.visitDay==a.elapsed then return false,c('öJRràY^îC@Q.')end
 if not a.Week.spend(120)then return false,a.err end
 return p.tx(function()h.visitDay=a.elapsed
 d.cash=d.cash-aT
@@ -535,7 +535,7 @@ N.heal(d,12)h.recovery={daysLeft=3+(d.illness or 0)*2,followupDay=(a.elapsed or 
 cid=e,}ak.record(e,'clinic',c('ú $')..aT,c('ø'),true)return true
 end)end
 function h.charityVisit(e)local d=a.person;local H,P=h.localClinicState(e)if H~='open'then return false,P end
-if(a.elapsed or 0)-h.charityDay<7 then return false,c('Ğ‘æ~ÆéÁ â€”ÔADeõ.')end
+if(a.elapsed or 0)-h.charityDay<7 then return false,c('Ğ‘ÊPÄ~ìÁ â€” Jé=Åõ.')end
 if not a.Week.spend(300)then return false,a.err end
 return p.tx(function()h.charityDay=a.elapsed or 0
 if(d.illness or 0)>=2 then d.illness=d.illness-1 end
@@ -546,16 +546,16 @@ function h.availableCourse(e,el)local d=a.person;local j=k.Cities()[e]if not j o
 local am=el or((d and d.edu or 1)+1)if am>4 then return nil end
 if am==2 then
 if(j.services and j.services[1]and j.services[1].open>0)or(j.class or 1)>=2 and not a.Works.lacks(e,1)then
-return{targetEdu=2,name=c('öPñ Y~ (ÌØ)'),classes=8,fee=18}end
+return{targetEdu=2,name=c('öN^WB(PzP)'),classes=8,fee=18}end
 elseif am==3 then
 if(j.class or 1)>=2 then
-return{targetEdu=3,name=c('Ğ æfTVäJÿV/ ıe'),classes=12,fee=42}
+return{targetEdu=3,name=c('Ğ wÊeUC*ÿC/ ıWs'),classes=12,fee=42}
 elseif(a.year or 1932)>=1978 and(j.services and j.services[10]and j.services[10].open>0)then
-return{targetEdu=3,name=c('ÄÆ ÌUÙ (RÌ)'),classes=14,fee=46}end
+return{targetEdu=3,name=c('ØÄ~Oç (EM)'),classes=14,fee=46}end
 elseif am==4 then
 if j.services and j.services[2]and j.services[2].open>0 then
-return{targetEdu=4,name=c('ò[NfÆ Ğ£UPoO (öĞ£Ğ—)'),classes=18,fee=95}elseif(a.year or 1932)>=1998 and(j.power or 0)>=65 and(j.class or 1)>=2 then
-return{targetEdu=4,name=c('şØøÆ öĞ£Ğ— (Ğ˜PO)'),classes=20,fee=85}
+return{targetEdu=4,name=c('Ğ“ÙÎDeÄ~Ğ£OóSÍ(öĞ£Ğ—)'),classes=18,fee=95}elseif(a.year or 1932)>=1998 and(j.power or 0)>=65 and(j.class or 1)>=2 then
+return{targetEdu=4,name=c('şDøÄ~öĞ£Ğ— (Ğ˜NV)'),classes=20,fee=85}
 end
 end
 return nil
@@ -574,9 +574,9 @@ end
 function h.enroll(z,bp)local d=a.person
 if not z or h.course then return false end
 if bp then
-if not(a.Jobs and a.Jobs.current)then return false,c('ùfÔÃH[Ì&')end
+if not(a.Jobs and a.Jobs.current)then return false,c('ùîe J@YPQ')end
 elseif d.cash<z.fee then
-return false,c('ùTp Ù ')..a.dollars(z.fee)end
+return false,c('ùîÒBçr')..a.dollars(z.fee)end
 return p.tx(function()if not bp then d.cash=d.cash-z.fee end
 local eA=o(0,(d.stats and d.stats[4]or 5)-5)local eW=o(4,z.classes-eA)
 h.course={targetEdu=z.targetEdu,cid=k.S(a.hero)or 1,name=z.name,classesNeed=eW,classesDone=0,missed=0,sponsored=bp and true or false,bondWeeks=bp and 8 or 0,fee=z.fee,}if bp then h.bond={weeks=8,fee=z.fee}end
@@ -594,7 +594,7 @@ a.Odds.grow(4,100);a.Odds.read(15);a.Odds.xp(50)
 if z.targetEdu>=4 then a.Odds.grow(6,100)end
 end
 h.course=nil
-local P=c('şXRfs')..z.name..c('. Ğ˜ ')..d.stats[4]..'/10.'a.log(c('ş'),P)if s then s.stopReason=P else a.err=P end
+local P=c('ş+ Me&')..z.name..c('. Ğ˜ ')..d.stats[4]..'/10.'a.log(c('ş'),P)if s then s.stopReason=P else a.err=P end
 end
 function h.accrueLoanDays(r,bv)if not r or r.principal<=0 or bv<=0 then return 0 end
 local cH=au(r.principal*r.rate*bv/365.0)r.accruedInt=au((r.accruedInt or 0)+cH)return cH
@@ -628,20 +628,20 @@ end
 return cv
 end
 function h.takeLoan(co,fc,fv,T,ev)local d=a.person;local e=k.S(a.hero);local j=k.city(a.hero)
-if not d or not e or not j or j.ghost then return false,c('ùfd/MAÍEÎ')end
+if not d or not e or not j or j.ghost then return false,c('ùîe /TBÃê')end
 local c0=(a.Jobs and a.Jobs.current~=nil)or(a.Biz and a.Biz.firms and#a.Biz.firms>0)local et=a.Items and next(a.Items.ownedHome)~=nil
 for E=#h.loans,1,-1 do if h.loans[E].principal<=0 then table.remove(h.loans,E)end end
 for x,U in ipairs(h.loans)do
-if U.kind==(T or'general')then return false,c('Ğ¢YèeojAyjVæFG÷=á~RyoVS.')end
+if U.kind==(T or'general')then return false,c('Ğ¢y~sKRrîCzH÷XLBMSCà.')end
 end
 if T=='student'then
 if not ev and not c0 then
 return false,c('ş     (   60+)  ')end
 elseif not c0 and not et then
-return false,c('Ğ‘ rORPÁÆwÖLJwABNfTN')
+return false,c('Ğ‘tæÍMóÁÄ~Y *A+RãuDeUD')
 end
 if T~='student'and T~='family'and co>h.creditLimit()then
-return false,c('Ğ‘ÍHKFDVÃ&V')..a.dollars(h.creditLimit())end
+return false,c('Ğ‘t@Z ÇfÛC')..a.dollars(h.creditLimit())end
 return p.tx(function()local Y=1
 for x,U in ipairs(h.loans)do Y=o(Y,U.id+1)end
 local r={id=Y,country=j.country,principal=au(co),rate=fc,accruedInt=0.0,weeklyPay=fv,nextDueDay=(a.elapsed or 0)+7,stage=0,kind=T or'general',}h.loans[#h.loans+1]=r
@@ -651,7 +651,7 @@ end
 function h.arrestChance(bV,dK)local ff=bV and bV.d and bV.d.safe or 5
 local Q=a.Odds and a.person and a.person.stats and(a.Odds.s(4)-5)*3+(a.Odds.s(6)-5)*2+(a.Odds.s(3)-5)*2 or 0
 return J((dK or 18)+ff*6-Q,5,95)end
-function h.mercy(u)return a.Odds.calc(6,{{k=4,w=3},{k=5,w=3},{K(a.Odds.fame(u.cid)/5),{' '}},{u.hasLawyer and 22 or 0,{''}},{a.Odds.has('law')and 15 or 0,{'=UVZYT'}},{-7*C(4,a.Prison and a.Prison.terms or 0),{'EBEÇ'}}},2,75)
+function h.mercy(u)return a.Odds.calc(6,{{k=4,w=3},{k=5,w=3},{K(a.Odds.fame(u.cid)/5),{' '}},{u.hasLawyer and 22 or 0,{''}},{a.Odds.has('law')and 15 or 0,{'XOCoyU'}},{-7*C(4,a.Prison and a.Prison.terms or 0),{'ËCFä'}}},2,75)
 end
 function h.openCase(e,bt,cX,aB,bv)if a.Prison then aB=C(120,A(aB*(1+0.25*C(4,a.Prison.terms))))end
 local bm=a.person;if bm and(bm.probation or 0)>(a.elapsed or 0)then aB=C(120,aB+10);bm.probation=nil end
@@ -667,22 +667,22 @@ h.legalCase={country=cP,cid=e,charge=bt,dueDay=(a.elapsed or 0)+(bv or 3),fine=c
 end
 function h.commitTheft()local e=k.S(a.hero);local j=k.city(a.hero);local d=a.person
 if not e or not j or j.ghost or not d then return false end
-if d.energy<20 then return false,c('ùT Öd 20dEN.')end
+if d.energy<20 then return false,c('ùîÒ@^d20 YFD.')end
 if not a.Week.spend(120)then return false,a.err end
 return p.tx(function()d.energy=d.energy-10
 local bd=12+j.class*8
 local a7=h.arrestChance(j,20)local Z=a.rollHero(100)if Z<=a7 then
 h.openCase(e,c('ı'),bd*2,14,3)for x,m in ipairs(ak.contacts)do if m.cid==e then m.trust=o(0,m.trust-18)end end
-return false,c('ÄPU! ã=ßTBÎTVIIÌ&N]ÊPå 3Kñ.')else
+return false,c('ØNO! ùXeEUCJJQDEN× 3 .')else
 d.cash=d.cash+bd
 d.stress=J((d.stress or 0)+8,0,100)return true,c('Ğ£ $')..bd
 end
 end)end
 local cF={
-hunger={'Ğ£PİÍX['},illness={'Ğ£PİdzU'},exhaustion={'ùËPX ÕE'},age={'Ğ£PİB*EN'},violence={'tAQyTKz'},road={'tAwE'},
-heart={'Ğ£PİBPø'},tb={'Ğ£Pİ PÙÁZ'},ulcer={'Ğ£Pİ ï'},tumor={'Ğ£PİQÖJ'},sugar={'Ğ£PİKO'},side={'Ğ£Pİ fø*'},
-work={'t^ÔÃÌ'},crash={'tA @+'},crime={'tİ Å Ioz'},luck={'tRÈzBáTN'},fire={'téAÒVíZ'},river={'t,By rÁM'},
-food={'Ğ£P,İIu +ç'},rabies={'Ğ£PİdfN@'},fall={'tWBèÒ'},bone={'Ğ£P,R[uëFõ'},}function h.epitaph()local d=a.person
+hunger={'Ğ£N KWY'},illness={'Ğ£N KW×O'},exhaustion={'ùCÖNLE]'},age={'Ğ£N KDFD'},violence={'ÀéU Å'},road={'Àé]'},
+heart={'Ğ£  ø'},tb={'Ğ£N KNçÁo'},ulcer={'Ğ£  '},tumor={'Ğ£  '},sugar={'Ğ£  '},side={'Ğ£N KeøS'},
+work={'À [J@'},crash={'Àéhi'},crime={'À KÉtJSQ'},luck={'À EQM~èUD'},fire={'À AÜCo'},river={'ÀG^æÁT'},
+food={'Ğ£NG@JÆIiÓ'},rabies={'Ğ£N KeDh'},fall={'ÀGÃrÜ'},bone={'Ğ£NGMÎÆIyDõ'},}function h.epitaph()local d=a.person
 local m=cF[d.deathCause or'exhaustion']or cF.exhaustion
 local b8=c(m[1],m[2])if a.ru and d.sex==2 then b8=b8:gsub('^Ğ£Ğ¼ĞµÑ€([ ,])','Ğ£Ğ¼ĞµÑ€Ğ»Ğ°%1'):gsub('^ĞŸĞ¾Ğ³Ğ¸Ğ± ','ĞŸĞ¾Ğ³Ğ¸Ğ±Ğ»Ğ° ')end
 return b8..', '..k.shortPlace(a.hero)..', '..N.age(d)..c(' .')
@@ -691,11 +691,11 @@ function h.lifeSummary()local d=a.person
 local v={}local b7,X=0,nil
 b7=a.Items and#a.Items.allProps()or 0
 for x,m in ipairs(ak.contacts)do if not X or(m.trust or 0)>X.trust then X=m end end
-v[#v+1]=c('ÀEóHALrs')..K((a.elapsed or 0)/365)..c(' . ')..((a.elapsed or 0)%365)..c('KGĞ¢ÅÕ]B*s')..(d.weeksExp or 0)..c(' .')
-v[#v+1]=c('úØXus')..a.dollars(d.cash)..(b7>0 and(c(',wis')..b7)or'')..((a.Biz and#a.Biz.firms>0)and(c(',Ce+×s')..#a.Biz.firms)or'')..'.'local du,bB=0,0
+v[#v+1]=c('ÀFSEÃæ&')..K((a.elapsed or 0)/365)..c(' . ')..((a.elapsed or 0)%365)..c(' HĞ¢ÉZ~D&')..(d.weeksExp or 0)..c(' .')
+v[#v+1]=c('úDLÙ&')..a.dollars(d.cash)..(b7>0 and(c('G+Z&')..b7)or'')..((a.Biz and#a.Biz.firms>0)and(c('GsìÚ&')..#a.Biz.firms)or'')..'.'local du,bB=0,0
 for E,l in pairs(d.crafts or{})do if l>bB then du,bB=E,l end end
-if bB>0 then v[#v+1]=c('Ğ›ÏVræXs')..N.craftName(du)..' '..bB..'/100.'end
-if X and X.trust>=30 then v[#v+1]=c('tULBÙáOs')..X.name..'.'end
+if bB>0 then v[#v+1]=c('Ğ›CwÊ&')..N.craftName(du)..' '..bB..'/100.'end
+if X and X.trust>=30 then v[#v+1]=c('À+OKAçèV&')..X.name..'.'end
 if a.Past then
 local a4={}for D=2,#a.Past.life do local b1=a.Past.life[D];if b1[4]then a4[#a4+1]=b1[2]..': '..b1[3]end end
 for D=o(1,#a4-2),#a4 do v[#v+1]=a4[D]end
@@ -739,13 +739,13 @@ else
 local aX=bX==r.country
 r.stage=(r.stage or 0)+1
 if r.stage==1 and s then
-s.stopReason=c('ÀEEfC~ÁRèeos$')..r.weeklyPay..'.'elseif r.stage==3 and s then
-s.stopReason=c('Ğ‘dOjPó@FÊOPF X@.')
+s.stopReason=c('ÀFFe PÁ EsS&$')..r.weeklyPay..'.'elseif r.stage==3 and s then
+s.stopReason=c('Ğ‘tÍNÇVóILZ.')
 elseif r.stage==4 and s then
-s.stopReason=c('÷ÎTVrÏUQAMUwí')elseif r.stage>=5 and aX and r.kind~='family'and h.countryLaw(r.country).debtArrest and h.prisonDays==0 then
+s.stopReason=c('÷UCæOCETOAW')elseif r.stage>=5 and aX and r.kind~='family'and h.countryLaw(r.country).debtArrest and h.prisonDays==0 then
 h.prisonDays=7;r.stage=2
 if a.Prison then a.Prison.enter(7)end
-if s then s.stopReason=c('ĞrNpÈÚUVrÏUB[Rw (7K.)')end
+if s then s.stopReason=c('Ğz B=ÆM=OCæO^BEWq(7 .)')end
 end
 end
 end
@@ -753,19 +753,19 @@ end
 end
 local u=h.legalCase
 if u and not u.absent and bX~=u.country and(a.elapsed or 0)>=u.dueDay+30 then
-u.absent=true;u.prisonDays=C(120,u.prisonDays+7);u.fine=K(u.fine*1.5)if s then s.stopReason=c('÷ŞÁdåAy:APÁÌu â€”LñéS]BEê.')end
+u.absent=true;u.prisonDays=C(120,u.prisonDays+7);u.fine=K(u.fine*1.5)if s then s.stopReason=c('÷ ËÁ ×R:RNÁÊIâ€” ÆMKìZp DF.')end
 end
 if u and(a.elapsed or 0)>=u.dueDay and bX==u.country and h.prisonDays<=0 then
 local aW=h.countryLaw(u.country)if a.Odds.hit((h.mercy(u)))then
-h.legalCase=nil;a.Odds.xp(6)a.log(c('÷'),c('úI[Us')..u.charge..'.')if s then s.stopReason=c('÷AyQI[G÷REd&ÏÈR[Fh ^ ~Z.')end
+h.legalCase=nil;a.Odds.xp(6)a.log(c('÷'),c('úJÎO&')..u.charge..'.')if s then s.stopReason=c('÷RrJLH÷^MË* ÛCfMPïwq[Ìo.')end
 elseif not(d.probation)and(a.Prison and a.Prison.terms or 0)==0 and u.prisonDays<=30 and not(d.traits and d.traits.record)and d.cash<u.fine then
 h.legalCase=nil;d.probation=(a.elapsed or 0)+180
-a.log(c('÷'),c('Ğ£XÆBE^RS[s')..u.charge..'.')
-if s then s.stopReason=c('ÀPïÔ:BEjXÆGtS[ ÏÈR[Fh,L=ßw.')end
+a.log(c('÷'),c('Ğ£ZÄ~Ft[MY&')..u.charge..'.')
+if s then s.stopReason=c('ÀNÖ~J&FtZÄHÀWYBCfMPáGXCuÚ.')end
 elseif u.hasLawyer and aj(u.cid,a.elapsed or 1,10)<=aW.courtIndep then
 local bH=C(d.cash,K(u.fine*0.5))d.cash=d.cash-bH
 h.legalCase=nil
-if s then s.stopReason=c('÷QIUäh IÑ„d~S[ ]M!')end
+if s then s.stopReason=c('÷ JO*ïJÑ„+ ÌY^ÏP!')end
 elseif d.cash>=u.fine and u.prisonDays<=14 then
 d.cash=d.cash-u.fine
 h.legalCase=nil
@@ -783,71 +783,71 @@ if h.prisonDays>0 then
 h.prisonDays=h.prisonDays-1
 h.servedDays=(h.servedDays or 0)+1
 d.stress=J((d.stress or 0)+2,0,100)if h.prisonDays==0 then
-a.log(c('÷'),c('÷EQYf,Ë^B]ÃÎ.'))
-if s then s.stopReason=c('÷EQYf,Ë^B]ÃÎ.')end
+a.log(c('÷'),c('÷FtyeGd[uY.'))
+if s then s.stopReason=c('÷FtyeGd[uY.')end
 end
 end
 h.checkDeathBio()end
-local function eb()local d=a.person;local e=k.S(a.hero)a.header(c('Ğ“VzÓh'),c('Ğ— ')..d.health..'/100 Â· '..N.illName(d.illness)..(h.recovery and(c('q^RIÙ ÿÁ ')..h.recovery.daysLeft..c(' .'))or''))
+local function eb()local d=a.person;local e=k.S(a.hero)a.header(c('Ğ“ '),c('Ğ— ')..d.health..'/100 Â· '..N.illName(d.illness)..(h.recovery and(c(' j[MJqÿÁ ')..h.recovery.daysLeft..c(' .'))or''))
 local g=72
 if(d.meds or 0)>0 and(d.illness or 0)>0 then
-a.btn(8,g,464,56,c('À+ñFB]Á zMN] (æF ')..d.meds..')',function()p.tx(function()d.meds=d.meds-1;d.illness=o(0,d.illness-1);N.heal(d,6)end)end)g=g+64
+a.btn(8,g,464,56,c('ÀiÚIÏÁ TDE(zI')..d.meds..')',function()p.tx(function()d.meds=d.meds-1;d.illness=o(0,d.illness-1);N.heal(d,6)end)end)g=g+64
 end
 if e then
 local H,P=h.localClinicState(e)a.bold(16,g+4,k.title(k.Cities()[e])..': '..P,448,18)g=g+34
 if H=='open'then
 local aT=6+(d.illness or 0)*4
-a.btn(8,g,228,60,c('ıAIq 2Êq $')..aT,function()local y,M=h.visitClinic(e);a.err=y and c('öIQirAyL^=ä zßU.')or M
-end)a.btn(244,g,228,60,c('Ğ‘æ~=QPeq 5Ê'),function()local y,M=h.charityVisit(e);a.err=y and c('öyéñJdæ~TGtIMRÁÉefÚ.')or M
+a.btn(8,g,228,60,c('ıRJqj2  j$')..aT,function()local y,M=h.visitClinic(e);a.err=y and c('öJ Ù@QRrAXX* O.')or M
+end)a.btn(244,g,228,60,c('Ğ‘ÊPX^NsIj5 '),function()local y,M=h.charityVisit(e);a.err=y and c('örìôÊPUHÀJñMÁKse=.')or M
 end)g=g+70
 end
 end
-a.line(14,g,466,g)a.bold(16,g+8,c('şÅVÃ&Uø Õ'),448,18)g=g+36
+a.line(14,g,466,g)a.bold(16,g+8,c('şÉCÛOød+'),448,18)g=g+36
 local az=h.findNearestClinics()local aA=0
 for x,S in ipairs(az)do
 if S.cid~=e and aA<4 and g+76<=684 then
 aA=aA+1
 local eg=S.cost and N.stepEnergy(d,S.cost)or 999
 local b_=(d.illness or 0)>=2 or d.health<=35 or eg>d.energy
-a.card(8,g,464,72)a.bold(16,g+8,k.title(S.city),310,19)a.text(16,g+38,(S.steps and(c('YWSs')..S.steps)or c('H&Y IH'))..(b_ and c('qCYQyT')or''),316,17)
+a.card(8,g,464,72)a.bold(16,g+8,k.title(S.city),310,19)a.text(16,g+38,(S.steps and(c('+GZ&')..S.steps)or c('ÛEJM+'))..(b_ and c(' Â·  ')or''),316,17)
 a.btn(334,g+10,130,52,b_ and c('Ğ‘')or c('Ğœ'),function()a.sel=S.hex
 if b_ and e then a.open('transit',1)else a.screen='trip'end
 end)g=g+80
 end
 end
-if aA==0 then a.text(16,g,c('şÅİÒd&UøÈLNT.'),448,18)end
+if aA==0 then a.text(16,g,c('şÉ @Ü ÛOø fzU.'),448,18)end
 a.bottom(a.go(e and'place'or'hero'))end
 local function e4(Z)return string.format('%.1f%%',Z*100)end
 local function ec()local d=a.person;local e=k.S(a.hero);local j=k.city(a.hero)if e and j and j.ghost then e=nil end
-a.header(c('Ğ£ÁWLpY'))
+a.header(c('Ğ£ÁGtAoy'))
 a.tabs({c('Ğ£Á'),c('Ğ‘'),c('Ğ—')})if a.filter==1 then
-local eU=a.ru and{'Ğ³Ñ€Ğ°Ğ¼Ğ¾Ñ‚Ğ½Ğ¾ÑÑ‚ÑŒ','ÑˆĞºĞ¾Ğ»Ğ°','ÑƒÑ‡Ğ¸Ğ»Ğ¸Ñ‰Ğµ','ÑƒĞ½Ğ¸Ğ²ĞµÑ€ÑĞ¸Ñ‚ĞµÑ‚'}or{'literacy','school','college','university'}a.text(16,210,c('úI@Us')..eU[d.edu or 1]..' ('..(d.edu or 1)..c('L 4)qLÌz ')..(d.stats and d.stats[4]or 5),448,18)
+local eU=a.ru and{'Ğ³Ñ€Ğ°Ğ¼Ğ¾Ñ‚Ğ½Ğ¾ÑÑ‚ÑŒ','ÑˆĞºĞ¾Ğ»Ğ°','ÑƒÑ‡Ğ¸Ğ»Ğ¸Ñ‰Ğµ','ÑƒĞ½Ğ¸Ğ²ĞµÑ€ÑĞ¸Ñ‚ĞµÑ‚'}or{'literacy','school','college','university'}a.text(16,210,c('úJZO&')..eU[d.edu or 1]..' ('..(d.edu or 1)..c('  4) Â·  ')..(d.stats and d.stats[4]or 5),448,18)
 local g=240
 if h.course then
 local m=h.course
-local a5=k.Cities()[m.cid]local dq=(e==m.cid)a.bold(16,g,m.name..(a5 and(' Â· '..k.title(a5))or''),448,19)a.bar(g+30,c('Ğ—'),m.classesDone,m.classesNeed)g=a.wrap(dq and c('ÀÒLRAHUM,Br[LÊOPíAßEWæJËAÍEÎL æF 14dENGÀEÿTs')..m.missed..'.'
-or c('ìjJLÍE[jÁ:CÒŞMõhGÀEÿTs')..m.missed..'.',g+72,444,24)+8
+local a5=k.Cities()[m.cid]local dq=(e==m.cid)a.bold(16,g,m.name..(a5 and(' Â· '..k.title(a5))or''),448,19)a.bar(g+30,c('Ğ—'),m.classesDone,m.classesNeed)g=a.wrap(dq and c('ÀdKEpOTGsÓ AVóÓRFGÊôÖéêCAzI14 YFDHÀFÿU&')..m.missed..'.'
+or c('ödLA êBÁ&dËTõáHÀFÿU&')..m.missed..'.',g+72,444,24)+8
 if dq then
 a.btn(8,g,464,58,c('Ğ—  Â· 2 , 16  Â· +1 '),function()
-if h.lastSelfStudyDay==a.elapsed then a.err=c('÷SñËjVZUÜJu.');return end
-if d.energy<24 then a.err=c('ùT Öd 24dEN.');return end
+if h.lastSelfStudyDay==a.elapsed then a.err=c('÷àYRdîCoOLÆ.');return end
+if d.energy<24 then a.err=c('ùîÒ@^d24 YFD.');return end
 if not a.Week.spend(120)then return end
 h.lastSelfStudyDay=a.elapsed or 0
 d.energy=o(0,d.energy-16)m.classesDone=m.classesDone+1
 if m.classesDone>=m.classesNeed then cY(m)end
 end)elseif e and h.availableCourse(e,m.targetEdu)then
-a.btn(8,g,464,58,c('ÀPNuBõ[q $12'),function()
+a.btn(8,g,464,58,c('ÀNzÆIõBj$12'),function()
 if d.cash<12 then a.err=c('ù $12.');return end
 p.tx(function()d.cash=d.cash-12;m.cid=e end)end)elseif a5 then
-a.btn(8,g,464,58,c('ÀFQITs')..k.title(a5),function()a.sel=a5.cells[1];a.screen='trip'end)
+a.btn(8,g,464,58,c('ÀIuJU&')..k.title(a5),function()a.sel=a5.cells[1];a.screen='trip'end)
 end
-a.btn(8,g+66,464,54,c('Ğ‘EÓjÁ'),function()a.confirm(c('Ğ‘EÓjÁ?'),c('ÀEfÆVZñ×LC~*p ÙŞ.'),function()p.tx(function()h.course=nil end)end,c('Ğ‘'))
-end)if h.bond then a.wrap(c('ıQ~×ÔÃH[Ì&:İIÃ*F ÿÁ ')..h.bond.weeks..c('De.,L=ßAPÛFÊyFC~.'),g+134,444,24)end
+a.btn(8,g+66,464,54,c('Ğ‘FŞÁ'),function()a.confirm(c('Ğ‘FŞÁ?'),c('ÀFeÄCoÚ^APBBçrË.'),function()p.tx(function()h.course=nil end)end,c('Ğ‘'))
+end)if h.bond then a.wrap(c('ırP* J@YPQ&@J@ÇÿÁ ')..h.bond.weeks..c(' =.GXCóÕIèDIP.'),g+134,444,24)end
 elseif(d.edu or 1)>=4 then
-g=a.wrap(c('ìÏQI@URßTGöİÒÉØAIßWõ+HWÁÆLdÇE.'),g,444,26)+10
+g=a.wrap(c('öCuJZOCMUHöÓ @ÜdzBJGõiDZGÁÄ AäF.'),g,444,26)+10
 if e and j.services and j.services[2]and j.services[2].open>0 then
-a.btn(8,g,464,60,c('ÀI×ÙéjUPoOVÂ· $35W3ÊW16B'),function()if h.lastSelfStudyDay==a.elapsed then a.err=c('ãBSñ @o^Ç.');return end
-if d.cash<35 or d.energy<20 then a.err=c('ùT $35L 20dEN.');return end
+a.btn(8,g,464,60,c('ÀJç AOóSVCj$35G3 G16ã*'),function()if h.lastSelfStudyDay==a.elapsed then a.err=c('ùBàY^PKXä.');return end
+if d.cash<35 or d.energy<20 then a.err=c('ùîÒ$35 A20 YFD.');return end
 if not a.Week.spend(180)then return end
 h.lastSelfStudyDay=a.elapsed
 d.cash=d.cash-35;d.energy=d.energy-16
@@ -855,28 +855,28 @@ N.gainCraft(d,13,5);N.gainCraft(d,14,3)end)end
 else
 local am=(d.edu or 1)+1
 local z=e and h.availableCourse(e,am)if z then
-a.bold(16,g,z.name,448,20)g=a.wrap(c('Äñ×s')..z.classes..c(',   ,   . Ğœ ÿ  . À   +1.'),g+30,444,24)+8
-a.btn(8,g,464,60,c('ÄFhLQ~Óq $')..z.fee,function()local y,M=h.enroll(z,false);a.err=not y and M or nil
+a.bold(16,g,z.name,448,20)g=a.wrap(c('Ğ—: ')..z.classes..c(',   ,   . Ğœ ÿ  . À   +1.'),g+30,444,24)+8
+a.btn(8,g,464,60,c('ØÆPïAPŞj$')..z.fee,function()local y,M=h.enroll(z,false);a.err=not y and M or nil
 end)g=g+68
 if a.Jobs and a.Jobs.current then
-a.btn(8,g,464,60,c('ÀFC~oÔÃH[Ì&q 8De&B*'),function()
+a.btn(8,g,464,60,c('ÀDIPKJ@YPQIj8 =ÅID'),function()
 local y,M=h.enroll(z,true);a.err=not y and M or nil
 end)g=g+68
 end
 elseif e then
-g=a.wrap((am==4 and c('Ğ£UPoO')or am==3 and c('Ğ£ÿ')or c('Ğ¨'))..c(' ÎuDO.'),g,444,26)+4
+g=a.wrap((am==4 and c('Ğ£OóSV')or am==3 and c('Ğ£ÿ')or c('Ğ¨'))..c('  .'),g,444,26)+4
 end
 local aX=h.findNearestSchools(z and 4 or am)if not(z and am==4)and#aX>0 then
-a.bold(16,g+6,z and c('Ğ“VæFjUPoO:')or c('Ğ‘JVSE[WVá:'),448,18)
+a.bold(16,g+6,z and c('Ğ“CzIOóSV:')or c('Ğ‘ÔC]ÎGCP:'),448,18)
 g=g+34
 for D=1,C(4,#aX)do
 if g+72<=772 then
-local Q=aX[D]a.card(8,g,464,70)a.bold(16,g+8,k.title(Q.city)..' Â· ~'..Q.distKm..c(' '),320,19)a.text(16,g+38,c(' $')..Q.crs.fee..c('që=* $')..Q.wkRent..c('/ Â· ')..Q.econTag,320,17)
+local Q=aX[D]a.card(8,g,464,70)a.bold(16,g+8,k.title(Q.city)..' Â· ~'..Q.distKm..c(' '),320,19)a.text(16,g+38,c(' $')..Q.crs.fee..c(' j+PB$')..Q.wkRent..c('/ Â· ')..Q.econTag,320,17)
 a.btn(340,g+9,124,52,c('Ğœ'),function()a.sel=Q.hex;a.screen='trip'end)g=g+78
 end
 end
 elseif not z and#aX==0 then
-a.wrap(c('ùÎRJNàHDVáGÄUÌRêsYİÒ@õhLpÒ@õh.'),g+8,444,24)
+a.wrap(c('ùCMÔİAÑ+qfPHØOCM&Wd@ÜhõïAoÜhõá.'),g+8,444,24)
 end
 end
 elseif a.filter==2 then
@@ -886,61 +886,61 @@ for x,r in ipairs(h.loans)do
 if r.principal>0 and g<480 then
 cJ=true
 local cw=r.principal+r.accruedInt
-a.card(8,g,464,112)a.bold(16,g+6,(r.kind=='family'and c('÷ ')or r.kind=='student'and c('Ğ£ßÆpÁ')or c('ı'))..' Â· '..string.format('$%.2f',cw),444,20)
-local fk=({[0]=c('~ÌóABE'),c(''),c('HECuidM'),c('PUL X@'),c('rÏUB[')})[C(4,r.stage or 0)]a.text(16,g+34,e4(r.rate)..c('AÍq $')..r.weeklyPay..c('/ Â· ')..fk,444,17)
-a.btn(14,g+60,224,46,c('ö $25'),function()if not h.payLoan(r,25)then a.err=c('ùV@*OKf.')end
-end)a.btn(242,g+60,224,46,c('ÄÒFAu'),function()if not h.payLoan(r,cw)then a.err=c('ù ')..a.dollars(math.ceil(cw))end
+a.card(8,g,464,112)a.bold(16,g+6,(r.kind=='family'and c('÷wÄ~W')or r.kind=='student'and c('Ğ£ Á')or c('ı'))..' Â· '..string.format('$%.2f',cw),444,20)
+local fk=({[0]=c('PAÃF'),c('ËFT'),c(']CÆET'),c('NOC LZ'),c('æOCÎ')})[C(4,r.stage or 0)]a.text(16,g+34,e4(r.rate)..c('éY j$')..r.weeklyPay..c('/ Â· ')..fk,444,17)
+a.btn(14,g+60,224,46,c('ö $25'),function()if not h.payLoan(r,25)then a.err=c('ùCPÍ=.')end
+end)a.btn(242,g+60,224,46,c('ØÜIÊ'),function()if not h.payLoan(r,cw)then a.err=c('ù ')..a.dollars(math.ceil(cw))end
 end)g=g+120
 end
 end
-if not cJ then a.text(16,g+4,c('ıeHjAyDO.'),448,18);g=g+32 end
+if not cJ then a.text(16,g+4,c('ısSZ RrV.'),448,18);g=g+32 end
 if e then
-local as=h.creditLimit()g=a.wrap(as>0 and c('Ğ‘ÍHKFw ')..a.dollars(as)..c('R 10,4%AÍ.')
-or c('Ğ‘åÔÃ,K~LJwÜdKÁ H&YjßÆpÁ.'),g+4,444,24)+8
+local as=h.creditLimit()g=a.wrap(as>0 and c('Ğ‘t@Z ÇE')..a.dollars(as)..c(' M 10,4%éY.')
+or c('Ğ‘× J@GÅB*A+BtÎÁKÛEÄ~oÁ.'),g+4,444,24)+8
 local w=8
 for x,ab in ipairs({100,400,1000})do
 if ab<=as then
 a.btn(w,g,149,60,'$'..ab,function()local dy=math.ceil(ab*0.025)
-a.confirm(c('öFèeo $')..ab..'?',c('ÀÁ $')..dy..c('ADeõW10,4%ÍÕïGtVÁŞEßdjPó@OÊOPF X@.'),function()
+a.confirm(c('öÚIsK$')..ab..'?',c('ÀÁ $')..dy..c('é=ÅõG10,4% YZHÀÙCÁ ËFttNhÍVóILZ.'),function()
 local y,M=h.takeLoan(ab,0.104,dy,'general',false);a.err=not y and M or nil
 end,c('ö'))end)w=w+157
 end
 end
 if w>8 then g=g+70 end
-a.btn(8,g,464,60,c('Ğ£ßÆpÁ $120q 7,5%q $8ADeõ'),function()
+a.btn(8,g,464,60,c('Ğ£Ä~oÁ $120 j7,5% j$8é=Åõ'),function()
 local ay=false
 for x,m in ipairs(ak.contacts)do if(m.trust or 0)>=60 then ay=true end end
 local y,M=h.takeLoan(120,0.075,8,'student',ay);a.err=not y and M or nil
 end)else
-a.text(16,g+8,c('Ğ‘ æF H&YAÍEÎ.'),448,18)end
+a.text(16,g+8,c('Ğ‘tzIÛEÃê.'),448,18)end
 else
 local aW=h.countryLaw(k.C(a.hero))local g=210
-a.bold(16,g,k.title(k.Countries()[k.C(a.hero)]or{})or'',448,20)g=a.wrap((aW.betRule==0 and c('÷*ÇÔrfG')or aW.betRule==1 and c('÷*Ç H&YR JøfG')or c('÷*ÇprÿfG'))
-..(aW.debtArrest and c('Äw iRÓ^DeõG')or c('ÄwÈBõG'))..(aW.courtIndep>=7 and c('÷ÈZW]MÊyHRiíO.')or c('÷p,^ ]M*^ÎÉX.')),g+30,444,24)+10
+a.bold(16,g,k.title(k.Countries()[k.C(a.hero)]or{})or'',448,20)g=a.wrap((aW.betRule==0 and c('÷ëAJæeH')or aW.betRule==1 and c('÷ëAÛEEÔøeH')or c('÷ëAoæÿeH'))
+..(aW.debtArrest and c('Ğ—BWAKMŞ[=ÅõH')or c('Ğ—BWAfõH'))..(aW.courtIndep>=7 and c('÷ =oÆGÏTKèDEMV.')or c('÷ oÆG[ÏPBXdL.')),g+30,444,24)+10
 if h.legalCase then
 local u=h.legalCase
-a.card(8,g,464,92)a.bold(16,g+8,c('ş: ')..u.charge,444,19)local cS=u.dueDay-(a.elapsed or 0)a.text(16,g+36,c('Ñ„ $')..u.fine..c('LJw ')..u.prisonDays..c(' . õ'),444,17)
+a.card(8,g,464,92)a.bold(16,g+8,c('ş: ')..u.charge,444,19)local cS=u.dueDay-(a.elapsed or 0)a.text(16,g+36,c('Ñ„ $')..u.fine..c('   ')..u.prisonDays..c(' . õ'),444,17)
 a.text(16,g+60,cS>0 and(c('  ')..cS..c(' .'))or c('  Á'),444,17)g=g+100
 if not u.hasLawyer then
-a.btn(8,g,464,60,c('ãñF ]M*q $35'),function()if d.cash<35 then a.err=c('ù $35.');return end
-p.tx(function()d.cash=d.cash-35;u.hasLawyer=true end)end)else a.text(16,g+6,c('Ğ]MÍHohèp[Uõ.'),448,18)end
+a.btn(8,g,464,60,c('ùÚIÏPBj$35'),function()if d.cash<35 then a.err=c('ù $35.');return end
+p.tx(function()d.cash=d.cash-35;u.hasLawyer=true end)end)else a.text(16,g+6,c('ĞÏTK@ZSïtosOõ.'),448,18)end
 g=g+66
 local eN,eT=h.mercy(u);a.text(16,g,c('úõ: ')..eN..c('  100 Â· ')..a.Odds.why(eT,2),448,15);g=g+24
 end
 if e then
-a.btn(8,g,464,60,c('Ğ¢Á '),a.go('street'))end
+a.btn(8,g,464,60,c('Ğ¢ÁÄCÅ'),a.go('street'))end
 end
 a.bottom(a.go(e and'place'or'deals'))end
 local function d6()local d=a.person
 if not d then a.screen='start';return end
-a.header(c('Ğ–QYß='))
+a.header(c('Ğ– '))
 a.bold(16,92,d.name,448,30)a.text(16,134,N.birthYear(d)..'â€“'..a.year,448,22)local g=a.wrap((h.epitaph()..'.'):gsub('%.%.$','.')..(d.deathNote and' '..d.deathNote or''),172,444,26)+8
 a.line(14,g,466,g);g=g+10
 for x,Q in ipairs(h.lifeSummary())do g=a.wrap(Q,g,444,26)+8 end
 local c9=N.bioLines(d)local c3=a.Family and#a.Family.heirs()or 0
 for D=1,#c9 do if g<(c3>0 and 420 or 500)then g=a.wrap(c9[D],g,444,22,2)+6 end end
-if c3>0 then a.btn(8,496,464,64,c('ÀEÕÓpB]S rÁM'),a.go('heir'))end
-a.btn(8,568,464,64,c('ãáFğõ ó'),function()a.inGame=false;a.Guide.newGame()end)a.btn(8,640,464,58,c('Ğ— Ñ„'),function()a.inGame=false;a.open('roster',3)end)a.btn(8,706,464,58,c('ã ~ÆàI'),function()a.inGame=false;a.screen='start'end)
+if c3>0 then a.btn(8,496,464,64,c('ÀFWŞBÏàEæÁT'),a.go('heir'))end
+a.btn(8,568,464,64,c('ùÇUõ '),function()a.inGame=false;a.Guide.newGame()end)a.btn(8,640,464,58,c('Ğ— Ñ„'),function()a.inGame=false;a.open('roster',3)end)a.btn(8,706,464,58,c('ùBÌÄ~ÑJ'),function()a.inGame=false;a.screen='start'end)
 end
 function h.pack()local m=h.course
 local d_=m and table.concat({m.targetEdu,m.cid,a9(m.name),m.classesNeed,m.classesDone,m.missed,m.sponsored and 1 or 0},':')or''local cd={}for x,U in ipairs(h.loans)do
@@ -1009,13 +1009,13 @@ function f.branchDef(I)return bO[I or 1]or bO[1]end
 function f.branchName(I)local B=f.branchDef(I);return c(B[2],B[3])end
 function f.rawName(I)local B=f.branchDef(I);return c(B[4],B[5])end
 function f.activeProductsLine(b)
-if b.illegal then return c('Ğ¢f]QÃE')end
+if b.illegal then return c('Ğ¢=Ï~u]')end
 if aD(b)then return a.Plant.line(b)end
 local B=f.branchDef(b.prof or 1)local az=a.ru and B[6]or B[7]local fu=J(b.level or 1,1,3)local v={}for D=1,fu do v[#v+1]=az[D]end
 return table.concat(v,' + ')
 end
 function f.nextWorkshopProduct(b)local B=f.branchDef(b.prof or 1)local az=a.ru and B[6]or B[7]local bk=(b.level or 1)+1
-return az[bk]or c('ĞœPUZø JU')end
+return az[bk]or c('ĞœYNOoø^ÔO')end
 function f.optimalStaff(b)if aD(b)then return a.Plant.stats(b).slots end
 local q=R[b.fmt]or R[1]return o(1,q[5]*(b.level or 1))end
 function f.workerWeeklyWage(b)local j=k.Cities()[b.cid]return J(A((W.meanWeeklyWage(j)or 34)*0.58),14,38)end
@@ -1026,10 +1026,10 @@ for E=1,C(3,#m.items)do
 local ay=m.items[E]if B[9][ay]then return true,k.goods(ay)end
 end
 end
-local S=m.cells[1]if I==1 and k.oreAt(S)then return true,c('ĞœN= Å[/O')end
-if I==2 and(k.B(S)==3 or k.farmAt(S))then return true,c('ĞœNÆVÙÒL X')end
-if I==3 and k.B(S)==1 then return true,c('ĞœN= zM')end
-if I==4 and(k.farmAt(S)or k.B(S)==2)then return true,c('ĞœNÆVÑ„P')end
+local S=m.cells[1]if I==1 and k.oreAt(S)then return true,c('ĞœzX^ÉÎ/VL')end
+if I==2 and(k.B(S)==3 or k.farmAt(S))then return true,c('ĞœzÄCçdAM')end
+if I==3 and k.B(S)==1 then return true,c('ĞœzX^Ê*T')end
+if I==4 and(k.farmAt(S)or k.B(S)==2)then return true,c('ĞœzÄCÑ„N')end
 return false,nil
 end
 function f.scanSupplyChain(e,I)local eI,eH=f.cityProducesBranch(e,I)local cK,cL,bS=nil,nil,999
@@ -1047,17 +1047,17 @@ end
 function f.effectiveSupplyCosts(b)local t,B,m=f.supplyBase(b)if aD(b)then t=o(1,A(t*a.Plant.stats(b).raw))end
 return t,B,m
 end
-function f.supplyBase(b)local q=R[b.fmt]or R[1]if b.illegal then return b.unitCost,b.delivery,c('Ğ¢fïVM=')end
+function f.supplyBase(b)local q=R[b.fmt]or R[1]if b.illegal then return b.unitCost,b.delivery,c('Ğ¢=ÖCTL')end
 if(b.supplyMode or 0)==0 then return b.unitCost,b.delivery,c('Ğ‘ ')end
 local bE=(b.mgrTier and ao[b.mgrTier])and ao[b.mgrTier][6]or 1.0
 local ad=f.scanSupplyChain(b.cid,b.prof or 1)if b.supplyMode==1 then
 if ad.localOk then
-return o(1,A(q[7]*0.75*bE)),0,c('Ğœ Á (-25%)')else
+return o(1,A(q[7]*0.75*bE)),0,c('ĞœzUCÁ (-25%)')else
 return o(1,A(q[7]*1.25*bE)),b.delivery,c('Àÿ (+25%)')end
 else
 if ad.neighborCid then
 local bF=k.Cities()[ad.neighborCid]local ew=a.Transit and#a.Transit.vehicles>0
-local d3=ew and o(2,A(ad.neighborDist*0.6))or o(5,A(ad.neighborDist*1.3))return o(1,A(q[7]*0.72*bE)),d3,c('Ä]L G')..k.title(bF)else
+local d3=ew and o(2,A(ad.neighborDist*0.6))or o(5,A(ad.neighborDist*1.3))return o(1,A(q[7]*0.72*bE)),d3,c('Ğ—  . ')..k.title(bF)else
 return o(1,A(q[7]*1.18*bE)),b.delivery,c('ş ')
 end
 end
@@ -1081,7 +1081,7 @@ a.log(c('ı'),c('ö û'..b.name..'ü  õÿ '..aF.name..' ( '..aF
 end
 return true
 end)end
-function f.openNew(e,ah,ez,d1,em,bT)local d=a.person;local j=k.Cities()[e];local q=R[ah]if not d or not j or j.ghost or not q then return false,c('ù')end
+function f.openNew(e,ah,ez,d1,em,bT)local d=a.person;local j=k.Cities()[e];local q=R[ah]if not d or not j or j.ghost or not q then return false,c('ùsİU')end
 local c6=ez or 0
 local cx=q[4]+c6
 if d.cash<cx then return false,c('ù ')..a.dollars(cx)end
@@ -1098,12 +1098,12 @@ f.selIdx=#f.firms
 if a.log then a.log(c('ş'),c('ú: '..ai..'  . '..k.title(j)..'.'))end
 return true,b
 end)end
-function f.acquireExisting(e,E,a0,dG)local d=a.person;local j=k.Cities()[e]if not d or not j or j.ghost or not j.business or not j.business[E]then return false,c('úÑŠDeNf')end
+function f.acquireExisting(e,E,a0,dG)local d=a.person;local j=k.Cities()[e]if not d or not j or j.ghost or not j.business or not j.business[E]then return false,c('úÑŠK=İe')end
 for x,b2 in ipairs(f.firms)do
-if b2.cid==e and b2.acqK==E and b2.acqU==a0 then return false,c('Ğ£êé=zoA')end
+if b2.cid==e and b2.acqK==E and b2.acqU==a0 then return false,c('Ğ£CìXKh')end
 end
 local x,x,x,cO,dU=W.company(j,E,a0)local ah=E==13 and 5 or 2
-local q=R[ah]local bQ=dG or A(q[4]*(dU and 0.55 or 1.15)*o(2,cO)/8)if d.cash<bQ then return false,c('ÄEf= ø=s')..a.dollars(bQ)end
+local q=R[ah]local bQ=dG or A(q[4]*(dU and 0.55 or 1.15)*o(2,cO)/8)if d.cash<bQ then return false,c('ØËeX^øX&')..a.dollars(bQ)end
 local cQ=(E==13 and j.items and dz[j.items[1]])or f.chosenBranch or 1
 return p.tx(function()d.cash=d.cash-bQ
 local Y=f.nextId;f.nextId=f.nextId+1
@@ -1112,14 +1112,14 @@ local b={id=Y,cid=e,fmt=ah,prof=cQ,name=ai,cash=80,stock=20,unitCost=q[7],sellPr
 conserved=false,cond=o(3,cO),level=1,illegal=false,acqK=E,acqU=a0,lastSales=0,lastProfit=0,lastEvent='',}f.firms[#f.firms+1]=b
 f.selIdx=#f.firms
 if a.Town then a.Town.touch();a.Town.settle(e)end
-if a.log then a.log(c('tÙMK~'),c('ı û'..ai..'ü (: '..f.branchName(cQ)..').'))end
+if a.log then a.log(c('ÀçñÅ'),c('ı û'..ai..'ü (: '..f.branchName(cQ)..').'))end
 return true,b
 end)end
 function f.upgradeCost(b)local q=R[b.fmt]or R[1]return A(q[4]*0.60*(b.level or 1))end
 function f.upgradeFirm(b)local d=a.person
-if not b or b.cond<=0 then return false,c('Àe+×VZÒH')end
-if(b.level or 1)>=5 then return false,c('öVøL JUjêİÒ (Ğ£.5)!')end
-local F=f.upgradeCost(b)if d.cash<F then return false,c('ùTAëÏ&V')..a.dollars(F)end
+if not b or b.cond<=0 then return false,c('ÀsìÚCoÜå')end
+if(b.level or 1)>=5 then return false,c('öCøBAÔOAîC@Üd(Ğ£.5)!')end
+local F=f.upgradeCost(b)if d.cash<F then return false,c('ùîÒÃyQC')..a.dollars(F)end
 local eX=f.nextWorkshopProduct(b)return p.tx(function()d.cash=d.cash-F
 if aD(b)then a.Plant.grow(b)else b.level=(b.level or 1)+1 end
 b.cond=C(10,(b.cond or 8)+2)b.lastEvent=(b.level<=3 and not b.illegal)and c('ú Ğ¦ â„–'..b.level..': '..eX..'!')or c('Ğ  ÿ (Ğ£.'..b.level..')!')
@@ -1136,13 +1136,13 @@ d.cash=d.cash+cm
 if a.Under and a.Under.bookie and a.Under.bookie.cid==b.cid and b.fmt==6 then
 a.Under.bookie=nil
 end
-if a.log then a.log(c('ÀE[K~'),c('Ğ—   û'..b.name..'ü ( +$'..cm..').'))end
+if a.log then a.log(c('ÀFÎBÅ'),c('Ğ—   û'..b.name..'ü ( +$'..cm..').'))end
 table.remove(f.firms,aV)f.selIdx=J(f.selIdx,1,o(1,#f.firms))return true,cm
 end)end
 function f.transferCash(b,aH)local d=a.person
 if not b or not d or aH==0 then return false end
-if aH>0 and d.cash<aH then return false,c('ùV@*OKfAëÏ&')end
-if aH<0 and b.cash<(-aH)then return false,c('ö MK~ÉfVÑHB')end
+if aH>0 and d.cash<aH then return false,c('ùCPÍ=éyQ')end
+if aH<0 and b.cash<(-aH)then return false,c('ö TCÅBeCÑå~')end
 return p.tx(function()d.cash=d.cash-aH
 b.cash=b.cash+aH
 return true
@@ -1150,7 +1150,7 @@ end)end
 function f.buyBatch(b,cr)
 if not b or b.cond<=0 or cr<=0 then return false end
 local bq=(b.supplyMode or 0)==0 and b.unitCost or select(1,f.effectiveSupplyCosts(b))local F=cr*bq
-if b.cash<F then return false,c('ùTA MV')..a.dollars(F)end
+if b.cash<F then return false,c('ùîÒÃTC')..a.dollars(F)end
 return p.tx(function()
 b.cash=b.cash-F
 b.unitCost=bq
@@ -1174,41 +1174,41 @@ return true
 end
 bU=function(b,T)local d=a.person
 if T==1 then
-return{firmId=b.id,title=c('Ğ§ÀA øq Ğ¢IÜjB*M!'),desc=c('ù  û'..b.name..'ü õ     ! Ğ¦ ,    :'),
-opts={{c('ú~ÓAIá,RBLë (-$85)'),function()p.tx(function()f.payFrom(b,85)b.lastEvent=c('ú~ßT zßUVIÃßSLpÿ*B*Y')
-a.log(c('Ğ§À^p]Î'),b.name..': '..b.lastEvent)f.pendingEvent=nil
-end)end},{c('÷F^AÛBiSÔÃßS (-$15W+B[!)'),function()p.tx(function()f.payFrom(b,15);b.cond=o(1,b.cond-1)
-b.lastEvent=c('Ğ¦AÿÁİMRiÔÚT!')if a.rollHero(100)<=50 and a.EduLaw then
-a.EduLaw.openCase(b.cid,c('ãÅÏUQIÆ Å['),180,14,4)end
-a.log(c('÷'),b.name..c('sXALøõRVI HM!'))
+return{firmId=b.id,title=c('Ğ§ÀéøqjĞ¢JBqDT!'),desc=c('ù  û'..b.name..'ü õ     ! Ğ¦ ,    :'),
+opts={{c('úPŞJèGMuCwCAyA(-$85)'),function()p.tx(function()f.payFrom(b,85)b.lastEvent=c('úÌeEOCJàEAoÿSBDZ')
+a.log(c('Ğ§À [oY'),b.name..': '..b.lastEvent)f.pendingEvent=nil
+end)end},{c('÷ÆÇ[qÓEJàE(-$15GitÎ!)'),function()p.tx(function()f.payFrom(b,15);b.cond=o(1,b.cond-1)
+b.lastEvent=c('Ğ¦RÿÁí@T+ MIJ=U!')if a.rollHero(100)<=50 and a.EduLaw then
+a.EduLaw.openCase(b.cid,c('ùÉOCJdÉÎ'),180,14,4)end
+a.log(c('÷'),b.name..c('&LuBÃøõ MCJdåT!'))
 f.pendingEvent=nil
 end)end},}}elseif T==2 then
-return{firmId=b.id,title=c('Ğ§Àq öSIUA ø!'),desc=c('ù   û'..b.name..'ü  ! ú   :'),
-opts={{c('ì@Fd+íLpUF ÿH (-$70,BNB~)'),function()p.tx(function()f.payFrom(b,70)b.lastEvent=c('tdNERfWøByÁ (-$70)')
+return{firmId=b.id,title=c('Ğ§À jöJOCÃø!'),desc=c('ù   û'..b.name..'ü  ! ú   :'),
+opts={{c('öÇiqAoOIÿSt(-$70GDAÌ)'),function()p.tx(function()f.payFrom(b,70)b.lastEvent=c('À DEMeGøãÁí(-$70)')
 a.log(c('À'),b.name..': '..b.lastEvent)f.pendingEvent=nil
-end)end},{c('Ğ¢ÓBç ($0qBS+BÁLRNI[õB*Ç)'),function()p.tx(function()b.stock=0;b.cond=o(1,b.cond-3)
-b.lastEvent=c('÷SrB~B,B*ÇQSrJ (-3BN.)!')a.log(c('À'),b.name..': '..b.lastEvent)f.pendingEvent=nil
+end)end},{c('Ğ¢ŞÓ ($0 jiKÁ AMDJÎõKDä)'),function()p.tx(function()b.stock=0;b.cond=o(1,b.cond-3)
+b.lastEvent=c('÷pQãÌãGDAupQA(-3ãİ.)!')a.log(c('À'),b.name..': '..b.lastEvent)f.pendingEvent=nil
 end)end},}}else
-return{firmId=b.id,title=c('ıÑ„Jq Ğ£EZB*ÇÔÃä'),
+return{firmId=b.id,title=c('ıÑ„ÔKjĞ£FBDAJ'),
 desc=c('÷ û'..b.name..'ü õ   $40  Á ,   :'),opts={{c('ö õ  (-$40,  +20%)'),function()
 p.tx(function()f.payFrom(b,40);b.boost=1
-b.lastEvent=c('ÀrçË~ß= â€”d+í[CPïU~C~!')f.pendingEvent=nil
-end)end},{c('Ğ–ÁNYİMZF (EH ø^Deõ!)'),function()
+b.lastEvent=c('ÀwRÌ[â€” iBòÖMOBÌ!')f.pendingEvent=nil
+end)end},{c('Ğ–ÁDE@TÇ(ËD~øB[=Åõ!)'),function()
 p.tx(function()b.idle=1
-b.lastEvent=c('Ğ¦ŞHoDeõL-ZpyHÇ!')a.log(c('÷'),b.name..': '..b.lastEvent)f.pendingEvent=nil
+b.lastEvent=c('Ğ¦ ËDK=Åõ -BoDZä!')a.log(c('÷'),b.name..': '..b.lastEvent)f.pendingEvent=nil
 end)end},}}end
 end
 function f.bankrupt(b,s)b.cond=0;b.stock=0;b.conserved=true
 b.lastEvent=c('ş û'..b.name..'ü .')a.log(c('Ğ‘'),b.lastEvent)if s then s.stopReason=b.lastEvent end
 end
 function f.setConserved(b,eZ)local d=a.person
-if eZ then return p.tx(function()b.conserved=true;b.rest=0;b.lastEvent=c('şXpiEêTsIÖÕDO.');return true end)end
-if b.cond<2 then return false,c('÷=á~ ri:QÃÅÕ@UVIH.')end
-if d.cash<30 then return false,c('ùT $30^İÒ×.')end
-return p.tx(function()d.cash=d.cash-30;b.conserved=false;b.lastEvent=c('şXBT@İÒH.');return true end)
+if eZ then return p.tx(function()b.conserved=true;b.rest=0;b.lastEvent=c('şQEo]U&JYZ V.');return true end)end
+if b.cond<2 then return false,c('÷XLBw&upZOCJS.')end
+if d.cash<30 then return false,c('ùîÒ$30 [@Ü.')end
+return p.tx(function()d.cash=d.cash-30;b.conserved=false;b.lastEvent=c('şQEUB@Üå.');return true end)
 end
 function f.repairCost(b)return o(8,A((R[b.fmt]or R[1])[4]*0.05))end
-function f.repair(b)local d,m=a.person,f.repairCost(b)if b.cond>=10 then return false,c('úÃÅÕ@UAR.')end
+function f.repair(b)local d,m=a.person,f.repairCost(b)if b.cond>=10 then return false,c('úpZOCÃM.')end
 if d.cash+o(0,b.cash)<m then return false,c('ù ')..a.dollars(m)end
 return p.tx(function()f.payFrom(b,m);b.cond=C(10,b.cond+2);return true end)end
 function f.stepFirmWeek(b,_,s)if not b or b.cond<=0 then return 0 end
@@ -1223,7 +1223,7 @@ local ex=k.C(a.hero)~=j.country
 if(ey or ex)and not b.hasManager then
 local aR=b.rent+b.upkeep+(b.workers or 0)*f.workerWeeklyWage(b)b.cash=b.cash-aR
 b.lastSales=0;b.lastProfit=-aR
-b.lastEvent=c('ùYANK~sIÖ -$')..aR
+b.lastEvent=c('ù+RzAÅ&JYd-$')..aR
 if s then s.bizProfit=(s.bizProfit or 0)-aR end
 if b.cash<-55 then f.bankrupt(b,s)end
 return b.lastProfit
@@ -1253,7 +1253,7 @@ local fb=f.raidRiskPct(b)if a.rollHero(100)<=fb then
 local dr=o(0,b.cash)b.cash=0;b.stock=0;b.cond=o(0,b.cond-4);b.conserved=true
 b.lastSales=0;b.lastProfit=-dr
 b.lastEvent=c('úĞ‘Ğ›ĞöĞ ÀúĞ›Ğ˜Ğ¦Ğ˜Ğ˜! Ğ˜ÑŠ $'..dr..'!')
-a.log(c('ú'),b.name..': '..b.lastEvent)if a.EduLaw then a.EduLaw.openCase(b.cid,c('ùzí&ÆŞ'),90+(b.level or 1)*30,21,3)end
+a.log(c('ú'),b.name..': '..b.lastEvent)if a.EduLaw then a.EduLaw.openCase(b.cid,c('ùQàLÄ~ËQ'),90+(b.level or 1)*30,21,3)end
 if s then s.stopReason=b.lastEvent end
 return b.lastProfit
 end
@@ -1348,60 +1348,60 @@ if e and j and j.ghost then e=nil end
 a.header(c('÷Á '),c('ıÁ ')..a.dollars(d.cash))
 a.tabs({c('ĞœÁ'),c('ú'),c('À')})if a.filter==1 then
 if#f.firms==0 then
-a.wrap(c('÷]SK~RMDOGãáF iTB ~Mp $200:QëoQTSÊXMLDVrOÔÃäGö~M ûúÒFî'),216,444,26)else
+a.wrap(c('÷ÏàEÅBMñVHùÇÒrÌñB$200&ípKYUEQZñAfæÍJHöÌñûúÜğ'),216,444,26)else
 f.selIdx=J(f.selIdx,1,#f.firms)local b=f.firms[f.selIdx]local bq=f.effectiveSupplyCosts(b)local at=f.optimalStaff(b)
 local bN=f.workerWeeklyWage(b)local e3=(b.workers or 0)*bN+(b.hasManager and(b.mgrPay or 0)or 0)local ep=k.Cities()[b.cid]a.card(8,206,464,152)a.bold(16,212,b.name,#f.firms>1 and 330 or 444,20)if#f.firms>1 then
 a.btn(358,210,106,40,f.selIdx..' / '..#f.firms..' â€º',function()f.selIdx=(f.selIdx%#f.firms)+1 end)
 end
-a.text(16,240,k.title(ep)..' Â· '..f.activeProductsLine(b),336,17)a.text(16,264,c('ı ')..a.dollars(b.cash)..c(' Â·  ')..b.stock..c('qpDeõ ')..a.dollars(b.lastProfit),444,18)a.text(16,290,c('Ğ  ')..(b.workers or 0)..c('  ')..at..(a.Works.away(b)>0 and c(' (=BEV')..a.Works.away(b)..')'or'')..c('q X@V$')..e3..c('qB*Ç ')..b.cond..'/10',444,18)
-a.wrap(b.conserved and b.cond>0 and c('şXpÒHLDVIÃ*O.')or b.lastEvent~=''and b.lastEvent or c('Ğ˜HRhARe&U.'),316,444,19,2)if b.cond>0 and b.conserved then
-a.btn(8,368,464,60,c('úÒFBT@q $30'),aO(function()return f.setConserved(b,false)end))
-a.btn(8,436,464,60,c('Ğ  Â· $')..f.repairCost(b),aO(function()return f.repair(b)end))a.btn(8,504,464,60,c('ıyLŞ['),a.go('biz_cash'))elseif b.cond>0 then
-a.btn(8,366,228,54,c('Ğ£]JFÔÃßS'),function()
+a.text(16,240,k.title(ep)..' Â· '..f.activeProductsLine(b),336,17)a.text(16,264,c('ı ')..a.dollars(b.cash)..c(' Â·  ')..b.stock..c(' jB=Åõ ')..a.dollars(b.lastProfit),444,18)a.text(16,290,c('Ğ  ')..(b.workers or 0)..c('  ')..at..(a.Works.away(b)>0 and c(' ([DFC')..a.Works.away(b)..')'or'')..c(' jLZC$')..e3..c(' Â·  ')..b.cond..'/10',444,18)
+a.wrap(b.conserved and b.cond>0 and c('şQEoÜÈAfJ@V.')or b.lastEvent~=''and b.lastEvent or c('Ğ˜åAMÚáéM=ÅO.'),316,444,19,2)if b.cond>0 and b.conserved then
+a.btn(8,368,464,60,c('úÜIUBj$30'),aO(function()return f.setConserved(b,false)end))
+a.btn(8,436,464,60,c('Ğ  Â· $')..f.repairCost(b),aO(function()return f.repair(b)end))a.btn(8,504,464,60,c('ıBAËÎ'),a.go('biz_cash'))elseif b.cond>0 then
+a.btn(8,366,228,54,c('Ğ£WŞJà'),function()
 if(b.workers or 0)>0 then p.tx(function()b.workers=b.workers-1 end)end
-end)a.btn(244,366,228,54,c('ãñFq $')..bN..c('/'),function()if(b.workers or 0)>=at then a.err=c('ĞœNd&ÏDOsJUÔÃäRádKf .');return end
-p.tx(function()b.workers=(b.workers or 0)+1 end)end)a.btn(8,428,228,54,c('÷Á, 40 . Â· $')..(40*bq),aO(function()return f.buyBatch(b,40)end))a.btn(244,428,228,54,b.illegal and c('Ğ   ')..f.raidRiskPct(b)..'% â€º'or(b.supplyMode==1 and c('÷Á: ')or b.supplyMode==2 and c('÷Á:é]T')or c('÷Á: '))..(b.illegal and''or' $'..bq),function()
+end)a.btn(244,366,228,54,c('ù Â· $')..bN..c('/'),function()if(b.workers or 0)>=at then a.err=c('Ğœz ÛCV&ÔO~J~ML deA.');return end
+p.tx(function()b.workers=(b.workers or 0)+1 end)end)a.btn(8,428,228,54,c('÷Á, 40 . Â· $')..(40*bq),aO(function()return f.buyBatch(b,40)end))a.btn(244,428,228,54,b.illegal and c('Ğ ÆtuÌd')..f.raidRiskPct(b)..'% â€º'or(b.supplyMode==1 and c('÷Á&zU')or b.supplyMode==2 and c('÷Á&ìÏU')or c('÷Á: '))..(b.illegal and''or' $'..bq),function()
 if b.illegal then a.Ward.risk(b)else p.tx(function()b.supplyMode=(b.supplyMode==1)and 2 or 1 end)end
 end)a.btn(8,490,228,54,(a.ru and dB or dA)[b.priceMode or 2],function()p.tx(function()b.priceMode=((b.priceMode or 2)%3)+1 end)end)
-a.btn(244,490,228,54,b.hasManager and b.mgrName or c('ãñFjIõÿS'),a.go('biz_mgr'))a.btn(8,552,228,54,c('Ğ  Â· $')..f.repairCost(b),aO(function()return f.repair(b)end))a.btn(244,552,228,54,c('ıyLŞ['),a.go('biz_cash'))
+a.btn(244,490,228,54,b.hasManager and b.mgrName or c('ùÚIJõÿà'),a.go('biz_mgr'))a.btn(8,552,228,54,c('Ğ  Â· $')..f.repairCost(b),aO(function()return f.repair(b)end))a.btn(244,552,228,54,c('ıBAËÎ'),a.go('biz_cash'))
 if aD(b)then
-a.btn(8,614,464,58,f.retail(b)and c('Ğ—[U:İÎLé~Ç')or c('Ğ—[UsøLQÃÅÕ@U'),function()a.Plant.open(b)end)elseif(b.level or 1)<5 then
-local fs=f.upgradeCost(b)local dw=((b.level or 1)<3 and not b.illegal and(c('ù ø: ')..f.nextWorkshopProduct(b))or c('Ğ y+F iÿTF'))..' Â· '..a.dollars(fs)a.btn(8,614,464,58,dw,function()a.confirm(c('Ğ y+FKX?'),dw..c('Gt=ÕhÔÃäLBÁG÷AHES øDfjIõÿ.'),aO(function()return f.upgradeFirm(b)end),c('Ğ '))
+a.btn(8,614,464,58,f.retail(b)and c('Ğ—ÎO&@ÅdA*ä')or c('Ğ—ÎO&øBAupZO'),function()a.Plant.open(b)end)elseif(b.level or 1)<5 then
+local fs=f.upgradeCost(b)local dw=((b.level or 1)<3 and not b.illegal and(c('ù ø: ')..f.nextWorkshopProduct(b))or c('ßŞÿUD'))..' Â· '..a.dollars(fs)a.btn(8,614,464,58,dw,function()a.confirm(c('ßŞÅ?'),dw..c('HÀXuÚïJCAÁH÷E]EøBÕe Jõÿ.'),aO(function()return f.upgradeFirm(b)end),c('Ğ '))
 end)end
-a.text(16,684,c('Ğ˜HDeJBä*OhARe&UjE.'),448,17)else
-a.btn(8,420,464,60,c('ÀE[FQØÇq ')..a.dollars(f.liquidationValue(b)),function()f.closeAndSellFirm(f.selIdx)end)
+a.text(16,684,c('Ğ˜å =ÅASVáéM=ÅOtF.'),448,17)else
+a.btn(8,420,464,60,c('ÀFÇİPAj')..a.dollars(f.liquidationValue(b)),function()f.closeAndSellFirm(f.selIdx)end)
 end
 end
 elseif not e then
-a.wrap(c('úÒFKX iT H&YA ó]RzU.'),216,444,26)elseif a.filter==2 then
+a.wrap(c('úÜIÅEÒÛEÃ+ MQO.'),216,444,26)elseif a.filter==2 then
 local I=f.chosenBranch or 1
 local fB=f.branchDef(I)local ad=f.scanSupplyChain(e,I)
-a.btn(8,206,464,56,c('ú: ')..f.branchName(I)..'  â€º',function()f.chosenBranch=(I%#bO)+1 end)local g=a.wrap(c('÷Á: ')..f.rawName(I)..'. '..(ad.localOk and(c('Ğ•FAÍEV(')..ad.localGood..c('),^ÊOPFKÏz.'))
-or ad.neighborCid and(c('öÓL G')..k.title(k.Cities()[ad.neighborCid])..'.')or c('Ğ¢&Yé]T,wEê.')),270,444,23,3)+6
+a.btn(8,206,464,56,c('ú: ')..f.branchName(I)..'  â€º',function()f.chosenBranch=(I%#bO)+1 end)local g=a.wrap(c('÷Á: ')..f.rawName(I)..'. '..(ad.localOk and(c('Ğ•DIÃêC(')..ad.localGood..c(')G[VóI.'))
+or ad.neighborCid and(c('öŞ H')..k.title(k.Cities()[ad.neighborCid])..'.')or c('Ğ¢ÛEìÏUG].')),270,444,23,3)+6
 for E,D in ipairs({1,2,3,4,9})do
 local q=R[D]local F=q[4]+80
-a.btn(8,g+(E-1)*60,464,54,c(q[2],q[3])..' Â· '..a.dollars(F)..(a.Power.needs(D)and(a.Power.granted(e,D,I)and c('qÔrÏT')or c('qBÔrÏU'))or q[12]>0 and(c('qÔÃä ')..q[12])or c('qdåÔÃä')),function()
+a.btn(8,g+(E-1)*60,464,54,c(q[2],q[3])..' Â· '..a.dollars(F)..(a.Power.needs(D)and(a.Power.granted(e,D,I)and c(' jJæU')or c(' jrJæOw'))or q[12]>0 and(c(' Â·  ')..q[12])or c(' Â·  ')),function()
 if a.Power.needs(D)then a.Power.pick={f=D};a.screen='permit';return end
-if d.cash<F then a.err=c('ùV@*O ')..a.dollars(F-d.cash);return end
-a.confirm(c('ú: ')..c(q[2],q[3])..'?',f.branchName(I)..', '..k.title(j)..'. '..c('Ğ¦ ')..a.dollars(F)..c(',LD $80 A MK~^BÁ.'),function()
+if d.cash<F then a.err=c('ùCPÍ')..a.dollars(F-d.cash);return end
+a.confirm(c('ú: ')..c(q[2],q[3])..'?',f.branchName(I)..', '..k.title(j)..'. '..c('Ğ¦ ')..a.dollars(F)..c('G O $80 KÃTqÅB[Á.'),function()
 local y,M=f.openNew(e,D,80,nil,false,I)if y then a.filter=1 else a.err=M end
 end,c('ú'))end)end
 g=g+5*60
 if j.business and j.business[13]and j.business[13].count>0 and g+54<=686 then
-a.btn(8,g,464,54,c('ìÙÓp]ÍE[s')..k.product(j,1),function()
+a.btn(8,g,464,54,c('öçŞoY ]Î&')..k.product(j,1),function()
 local dh=a.Town.plan(e);for D=1,dh.n do local cj=dh[D];if cj.t=='obj'and cj.k==13 and cj.u==1 then a.Owner.go(e,D);return end end
-a.err=c('Ä]jêŞ[.')end)end
+a.err=c('ØY îCËÎ.')end)end
 else
-local g=a.wrap(c('ãXSDO,é&dNIGù MõDeõAi=Q~@sMŞÁWAydBÓGĞ poİÔ=Lİ HSWYËC~o.'),214,444,25)+10
+local g=a.wrap(c('ùLZ VGìIDJHùETõ =ÅõR[uÌh&TBËÁGBhrKSHĞ ÆtoÆKKJ[AKåG+RdPS.'),214,444,25)+10
 for aV,ah in ipairs({6,7,8})do
 local q=R[ah]a.btn(8,g+(aV-1)*70,464,62,c(q[2],q[3])..' Â· '..a.dollars(q[4]+60),function()
-if ah==6 and a.Under and a.Under.bookie then a.err=c('ıHIjAyjVæF.');return end
+if ah==6 and a.Under and a.Under.bookie then a.err=c('ıpBRrîCz.');return end
 a.Ward.choose(ah)end)end
 end
 a.bottom(a.go(e and'place'or'hero'))end
 local function d9()local b=f.firms[f.selIdx]
 if not b then a.screen='business';return end
-a.header(c('Ğ£õÿ'),b.name)local g=a.wrap(c('÷pÙOBÁRÊXÔÃäLAeÁKX,RMAyDOAÍEÎ.'),74,444,24)+8
+a.header(c('Ğ£õÿ'),b.name)local g=a.wrap(c('÷Ó oçÍÁ M ÆEJ AsÁKÅGMñhr=KÃê.'),74,444,24)+8
 local e7={'ÑÑ‹Ñ€ÑŒÑ‘ Ğ½Ğ° 8% Ğ´Ğ¾Ñ€Ğ¾Ğ¶Ğµ, Ğ´Ğ¾ 2 Ñ†ĞµÑ…Ğ¾Ğ²','ÑÑ‹Ñ€ÑŒÑ‘ Ğ½Ğ° 4% Ğ´ĞµÑˆĞµĞ²Ğ»Ğµ, Ğ´Ğ¾ 3 Ñ†ĞµÑ…Ğ¾Ğ² Ğ¸Ğ»Ğ¸ 9 Ğ¾Ñ‚Ğ´ĞµĞ»Ğ¾Ğ², Ğ°Ğ²Ğ°Ñ€Ğ¸Ğ¹ Ğ²Ğ´Ğ²Ğ¾Ğµ Ğ¼ĞµĞ½ÑŒÑˆĞµ','ÑÑ‹Ñ€ÑŒÑ‘ Ğ½Ğ° 15% Ğ´ĞµÑˆĞµĞ²Ğ»Ğµ, Ğ¿Ñ€Ğ¾Ğ´Ğ°Ğ¶Ğ¸ +22%, Ğ°Ğ²Ğ°Ñ€Ğ¸Ğ¹ Ğ²Ñ‡ĞµÑ‚Ğ²ĞµÑ€Ğ¾ Ğ¼ĞµĞ½ÑŒÑˆĞµ'}local e6={'raw +8% dearer, up to 2 shops','raw -4%, up to 3 shops, half the accidents','raw -15%, sales +22%, a quarter of the accidents'}
 for D,m in ipairs(f.listManagerCandidates(b.cid))do
 local dC=b.hasManager and b.mgrTier==m.tier
@@ -1410,24 +1410,24 @@ if dC then a.text(340,g+16,c(''),120,18,true)else a.btn(340,g+8,124,46,c('ù
 g=g+120
 end
 if b.hasManager then
-a.btn(8,g+4,464,58,c('Ğ£]JFjIõÿS'),function()f.hireManager(b,nil);a.screen='business'end)
+a.btn(8,g+4,464,58,c('Ğ£WŞJõÿà'),function()f.hireManager(b,nil);a.screen='business'end)
 end
 a.bottom(a.go('business'))end
 local function d7()local b=f.firms[f.selIdx];local d=a.person
 if not b or not d then a.screen='business';return end
 a.header(c('ı '),b.name)a.bold(16,74,c('ö  ')..a.dollars(b.cash)..c('     ')..a.dollars(d.cash),448,22)
-a.text(16,112,c('öXÓAKX'),448,18)a.text(16,206,c('ÄIFB'),448,18)for D,t in ipairs({50,250,1000})do
+a.text(16,112,c('öŞÃÅ'),448,18)a.text(16,206,c('Ğ— '),448,18)for D,t in ipairs({50,250,1000})do
 local w=8+(D-1)*158
 a.btn(w,136,148,56,'+$'..t,aO(function()return f.transferCash(b,t)end))
 a.btn(w,230,148,56,'-$'..t,aO(function()return f.transferCash(b,-t)end))end
-local cu=o(0,(b.cash or 0)-(b.reserve or 120))a.btn(8,296,464,58,c('ÄIFAÁBPpy $')..(b.reserve or 120)..' Â· $'..cu,function()
-if cu>0 then f.transferCash(b,-cu)else a.err=c('÷PpyDßSDO.')end
+local cu=o(0,(b.cash or 0)-(b.reserve or 120))a.btn(8,296,464,58,c('ØJIÁãó oB$')..(b.reserve or 120)..' Â· $'..cu,function()
+if cu>0 then f.transferCash(b,-cu)else a.err=c('÷ó oBOàEV.')end
 end)a.btn(8,362,228,58,c('Ğ—: $')..(b.reserve or 120)..'  â€º',function()local Z=b.reserve or 120
 p.tx(function()b.reserve=Z<120 and 120 or Z<240 and 240 or Z<500 and 500 or Z<1000 and 1000 or 60 end)
-end)a.btn(244,362,228,58,c('ì] MõDeõs')..(b.autoDiv and c('')or c('')),function()p.tx(function()b.autoDiv=not b.autoDiv end)end)if b.cond>0 and not b.conserved then
-a.btn(8,440,464,58,c('ÄiEÓKX (åÔÖÕLéJ)'),function()f.setConserved(b,true)end)
+end)a.btn(244,362,228,58,c('öY Tõ =Åõ&')..(b.autoDiv and c('')or c('')),function()p.tx(function()b.autoDiv=not b.autoDiv end)end)if b.cond>0 and not b.conserved then
+a.btn(8,440,464,58,c('Ğ—Ó]ŞÅE(× JYZ AìÔ)'),function()f.setConserved(b,true)end)
 end
-local da=f.liquidationValue(b)a.btn(8,506,464,62,c('ÀE[FKXq ')..a.dollars(da),function()a.confirm(c('ÀE[FKX?'),b.name..'. '..c('ìRoV')..a.dollars(da)..c('ANB MGöPÛFÈ&.'),function()
+local da=f.liquidationValue(b)a.btn(8,506,464,62,c('ÀFÇÅEj')..a.dollars(da),function()a.confirm(c('ÀFÇÅ?'),b.name..'. '..c('ödMSC')..a.dollars(da)..c('RzCrTHöNÕIQ.'),function()
 f.closeAndSellFirm(f.selIdx);a.screen='business'end,c('À'))end)a.bottom(a.go('business'))end
 local function d8()local af=f.pendingEvent
 if not af then a.screen=#f.firms>0 and'business'or'place';return end
@@ -1464,7 +1464,7 @@ local t=w.f and w.f[b.id]if t then b.boost,b.idle,b.rest,b.wear,b.lastEvent=t.b,
 if w.ek and b.id==w.ef then f.pendingEvent=bU(b,w.ek);f.pendingEvent.kind=w.ek end
 end
 end,pack=f.pack,unpack=f.unpack,deal_cards=function(ae)if#f.firms>0 then
-local b=f.firms[1]ae[#ae+1]={b.name..': '..c(' ')..a.dollars(b.cash)..' ('..(b.lastProfit>=0 and'+'or'')..a.dollars(b.lastProfit)..c('pDe.)'),
+local b=f.firms[1]ae[#ae+1]={b.name..': '..c(' ')..a.dollars(b.cash)..' ('..(b.lastProfit>=0 and'+'or'')..a.dollars(b.lastProfit)..c('  .)'),
 function()a.open('business',1)end}end
 end,screens={business=ea,biz_mgr=d9,biz_cash=d7,biz_event=d8,},})
 end

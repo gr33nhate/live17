@@ -193,8 +193,12 @@ function V.pause(units)
   local j = V.task
   if not j then return end
   j.left = j.left - units
-  if j.left <= 0 or V.now() - j.started >= 24 then
+  local ms = V.now() - j.started
+  if j.hush and ms > 0 and ms < 100 then return end -- few and long steps: the sooner the picture is ready
+  if j.left <= 0 or ms >= 24 then
+    local g, oy, frame = V.g, V.oy, V.frameOn -- the screen may be repainted meanwhile
     coroutine.yield()
+    V.g, V.oy, V.frameOn = g, oy, frame
   end
 end
 
