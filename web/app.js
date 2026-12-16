@@ -12,6 +12,7 @@ const TEXT = {
     keys: 'Нажимайте прямо на экран. Карту можно тянуть. Кнопки по бокам листают страницы и вкладки, как на читалке. На клавиатуре: стрелки и Esc для кнопки «Назад».',
     saves: 'Сохранения лежат в этом браузере. Если очистить данные сайта, они пропадут.',
     source: 'Код и файл для читалки', more: 'Ещё', shot: 'Сохранить экран картинкой', cash: 'Добавить $250', energy: 'Вернуть силы', wipe: 'Стереть все сохранения',
+    fresh: 'Вышла новая версия. Нажмите, чтобы обновить: сохранения останутся.',
     sure: 'Стереть все сохранения в этом браузере? Вернуть их будет нельзя.',
   },
   en: {
@@ -21,6 +22,7 @@ const TEXT = {
     keys: 'Tap right on the screen. The map can be dragged. The buttons at the sides turn pages and tabs, as on the reader. On a keyboard: arrows, and Esc for Back.',
     saves: 'Saves stay in this browser. Clearing the site data removes them.',
     source: 'Source code and the file for the reader', more: 'More', shot: 'Save the screen as a picture', cash: 'Add $250', energy: 'Restore energy', wipe: 'Erase all saves',
+    fresh: 'A new version is out. Tap to update: your saves are kept.',
     sure: 'Erase all saves in this browser? This cannot be undone.',
   },
 };
@@ -182,5 +184,27 @@ $('wipe').addEventListener('click', () => {
 });
 // The reader tells the game when it is closed; a tab that goes to the background is the same for us
 document.addEventListener('visibilitychange', () => { if (document.hidden && handle && !wiping) { try { handle('LEAVE'); } catch (e) { console.error(e); } } });
+
+// A tab can stay open for days and keep an old game with its old bugs: look for a newer one on every return to it
+const version = async () => {
+  try { return (await (await fetch('Life17/manifest.json', { cache: 'no-cache' })).json()).version; } catch { return null; } // no network
+};
+const loaded = version();
+let checked = 0;
+async function check() {
+  if (document.hidden || Date.now() - checked < 60000) return;
+  checked = Date.now();
+  const mine = await loaded, now = await version();
+  if (!mine || !now || mine === now || $('fresh')) return;
+  const bar = document.createElement('button'); // made here: the page itself may come from the cache and know nothing of it
+  bar.id = 'fresh';
+  bar.textContent = t.fresh;
+  bar.style.cssText = `position:fixed;top:0;left:0;right:0;z-index:9;padding:14px;border:0;background:${INK};color:${PAPER};font:inherit;cursor:pointer`;
+  bar.addEventListener('click', () => location.reload()); // leaving the page writes the life down
+  document.body.append(bar);
+}
+document.addEventListener('visibilitychange', check);
+window.addEventListener('focus', check);
+setInterval(check, 600000);
 
 boot().catch(e => { console.error(e); note(t.broken + (e.message || e)); });

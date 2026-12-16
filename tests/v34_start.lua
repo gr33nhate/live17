@@ -2,7 +2,7 @@
 _G.__TEST = true
 local disk, count, texts = {}, 0, {}
 local function f() return { draw = function(_, g, x, y, s) texts[#texts + 1] = tostring(s) end, measure = function(_, s) return #tostring(s) * 6 end, height = function() return 20 end } end
-local g = setmetatable({}, { __index = function(_, k) return function(_, p) count = count + 1; if k == "polyline" then assert(#p >= 4 and #p <= 122 and #p % 2 == 0, "polyline " .. #p) end end end })
+local g = setmetatable({}, { __index = function(_, k) return function(_, p, _, s) count = count + 1; if k == "text" then texts[#texts + 1] = tostring(s) elseif k == "polyline" then assert(#p >= 4 and #p <= 122 and #p % 2 == 0, "polyline " .. #p) end end end })
 _G.ctx = { storage = { read = function(_, k) return disk[k] end, write = function(_, k, v) disk[k] = v; return true end }, fonts = { size = f, bold = f, small = f() },
   layers = { create = function() return { draw = function(_, fn) fn(g) end } end }, device = { battery = function() return { percent = 90 } end }, invalidate = function() end }
 dofile(os.getenv("LIFE17_BUNDLE") or "build/index-full.lua"); on_load(ctx)
@@ -49,4 +49,14 @@ for o, org in ipairs(V.Story.ORIGINS) do for s = 1, 12 do
   assert(V.Store.saveSlot(1, true)); local n = #B; assert(V.Store.loadSlot(1)); assert(#V.Past.before == n)
 end end
 print("[2] the past agrees with the beginning, lives " .. lives)
+
+-- the world screen names the map sizes with a multiplication sign: in 3.2.0 the packed letters broke it
+for _, ru in ipairs({ true, false }) do
+  V.setRu(ru)
+  for size = 1, 4 do for mode = 1, 4 do
+    V.Hero.reroll(); V.pending, V.mode, V.start, V.screen = size, mode, 1910 + size * mode * 5, "new"; local s = draw()
+    assert(s:find("30 x 20", 1, true) and s:find("60 x 50", 1, true) and utf8.len(s), s)
+  end end
+end
+print("[3] new world screen: readable text in every size")
 print("v34 start PASSED")
