@@ -57,11 +57,12 @@ function Civic.pickLocal(t, s, n)
 end
 V.pickLocal = Civic.pickLocal
 
-function Civic.mayor(t)
+function Civic.mayor(t, real)
+  if not real and t and t.id and V.Owner and V.Owner.vacant(t.id) > 0 then return L('выбирают нового', 'being chosen') end
   if t and t.id and V.Politics and V.Politics.mayorCid == t.id and V.person then
     return V.person.name
   end
-  local u = t.originId or t.id or 1
+  local u = (t.originId or t.id or 1) + (V.Power and t.id and V.Power.epoch(t.id) * 37 or 0)
   local a = (V.seed + u * 5) % 16 + 1
   local b = (fl((V.seed % 256 + u * 5) / 16) + u * 3) % 16 + 1
   return Ltbl(MAYOR_FIRST_RU, MAYOR_FIRST_EN, a) .. ' ' .. Ltbl(MAYOR_LAST_RU, MAYOR_LAST_EN, b)
@@ -145,7 +146,7 @@ function Civic.shopProfile(t, u)
     return 4, L('Галантерея', 'Haberdashery')
   end
   if idx == 9 and V.year < 1920 then
-    return 4, L('Шорная и кузница', 'Saddlery & smithy')
+    return 4, (V.modernTown(t.id) and L('Авторемонт и прокат', 'Garage & car hire') or V.year >= 1945 and L('Ремонт машин и телег', 'Car & cart repairs') or L('Шорная и кузница', 'Saddlery & smithy'))
   end
   return idx, Ltbl(SHOP_RU, SHOP_EN, idx) .. ' №' .. u
 end
@@ -316,7 +317,31 @@ function Civic.resolve(t)
 end
 V.resolve = Civic.resolve
 
+-- Cuts and ruins close institutions for a while; the census remembers how many there really are
+function Civic.setOpen(t, k, n)
+  if t.open0 ~= t.services then t.open0, t.openN = t.services, {} end
+  if t.openN[k] == nil then t.openN[k] = t.services[k].open end
+  t.services[k].open = n
+end
+-- A building the town did not have before
+function Civic.newService(t, k)
+  if not t.services[k] then
+    t.services[k] = setmetatable({1, 1, 92, 0, 0, 0, 0, 0, 0, 0, 0}, SVC_MT)
+    t.services[k].built = 1
+  end
+  return t.services[k]
+end
+-- Radiators instead of stoves: depends on the year, the size of the town and how rich the country is
+function V.modernTown(cid)
+  local t = W.Cities()[cid or 0]
+  if not t or t.ghost then return false end
+  local inc = (W.Countries()[t.country] or {}).inc or 80
+  local from = t.class >= 3 and 1925 or t.class == 2 and 1938 or 1968
+  return V.year >= from + (inc < 50 and 22 or inc < 75 and 8 or 0)
+end
+
 function Civic.census(t)
+  if t.openN and t.open0 == t.services then for k, n in pairs(t.openN) do t.services[k].open = n end; t.openN = {} end
   local Countries = W.Countries()
   local d = Civic.counts(); t.d = d
   if t.ghost then return end
@@ -369,13 +394,17 @@ function Civic.census(t)
   d.middle = max(0, p - d.rich - d.poor)
   d.pay = 1.0 * d.work * round(205 + means * 19 + pk(10, 160))
   d.road = clamp(round(rg), 1, 10)
-  d.clean = clamp(round(1 + 9 * (0.28 * t.water + 0.33 * t.sewer + 0.39 * t.waste) / 100), 1, 10)
+  -- Pipes and carts set the ceiling; factory smoke, poverty and plain habit take their share
+  d.clean = clamp(round(1 + 9 * (0.28 * t.water + 0.33 * t.sewer + 0.39 * t.waste) / 100
+    - min(3, (t.now or 0) * 0.9) - (means < 40 and 1.5 or 0) - pk(21, 4) * 0.8), 1, 10)
   local polG = t.services[4]
   local pol = (polG and polG.open > 0) and ((polG.health / 100) * min(1, polG.filled * 400 / max(1, p))) or 0
   d.safe = clamp(round(3.4 + 3 * pol + means * 0.032 - 4.8 * unemp + pk(11, 17) * 0.1 - 0.9), 1, 10)
   d.crimes = fl(p * (11 - d.safe) * 0.003)
   d.doctors = t.doctors
   d.care = clamp(round(1 + 5.1 * t.med / 100 + 1.4 * min(1, d.doctors * 900 / max(1, p)) + 0.08 * rg), 1, 10)
+  -- Mayor decrees, origin scars and world events sit on top of the census and survive any recount
+  App.emit('city_mod', t, d)
   d.safeSum, d.careSum, d.cleanSum, d.roadsSum = d.safe * p, d.care * p, d.clean * p, rg * p
   d.births = fl(d.adults * (8 + means * 0.1 + d.care * 0.4) / 1000)
   d.deaths = min(p - 1, fl(p * (4 + (10 - d.care) * 0.8 + (10 - d.clean) * 0.4) / 1000))
@@ -398,7 +427,7 @@ function Civic.econState(t)
   local unemp = (t.d.seek or 0) / totLab
   local struct = 22 + (t.cover or 72) * 0.22 + (1.0 - unemp) * 16 + min(10, (t.now or 0) * 3) + ((t.class or 1) >= 3 and 4 or 0)
   local cycle = (((V.seed or 1) + (t.id or 1) * 37 + fl((V.year or 1932) / 2) * 13) % 41) - 20
-  local score = round(struct + cycle)
+  local score = round(struct + cycle + (t.econMod or 0))
   if score >= 66 then
     return { id = 'boom', tag = L('На подъёме','Booming'), mult = 1.18, ratio = 1.0,
       desc = L('Процветание и подъём: цеха и конторы активно ищут людей (+18% к окладам).','Economic boom: plants and offices are actively hiring (+18% pay).') }
@@ -491,6 +520,18 @@ function Civic.economy()
   for _, c in ipairs(Countries) do c.pop = c.d.pop; Civic.addCounts(V.world, c.d) end
 end
 
+-- Recount people and scores only (after loading module state, a decree or an event)
+function Civic.refresh()
+  local Cities, Countries = W.Cities(), W.Countries()
+  V.world = Civic.counts()
+  for _, c in ipairs(Countries) do c.d = Civic.counts() end
+  for _, t in ipairs(Cities) do
+    Civic.census(t)
+    Civic.addCounts(Countries[t.country].d, t.d)
+  end
+  for _, c in ipairs(Countries) do c.pop = c.d.pop; Civic.addCounts(V.world, c.d) end
+end
+
 function Civic.yearEnd()
   local Cities = W.Cities()
   for _, t in ipairs(Cities) do
@@ -498,7 +539,7 @@ function Civic.yearEnd()
       t.live = max(10, t.d.pop + t.d.births - t.d.deaths)
       t.pop = t.live
       for m, cell in ipairs(t.cells) do W.setP(cell, fl(t.pop / #t.cells) + (m <= t.pop % #t.cells and 1 or 0)) end
-      if V.year >= 1910 and t.futureAir then t.air = true; t.futureAir = nil end
+      if V.year >= W.airYear() and t.futureAir then t.air = true; t.futureAir = nil end
     end
   end
   W.upgradeRoadsYearly()

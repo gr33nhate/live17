@@ -128,6 +128,7 @@ function Know.approxPop(t, lvl)
   if not t or t.ghost then return L('безлюдно','deserted') end
   local p = t.pop or 0
   if (lvl or 1) >= 2 or V.debug then
+    if p >= 1000000 then return string.format('%.1f', p / 1000000) .. L(' млн','M') end
     if p >= 1000 then
       local k = round(p / 100) / 10
       local s = (k == fl(k)) and tostring(fl(k)) or string.format('%.1f', k)
@@ -135,7 +136,8 @@ function Know.approxPop(t, lvl)
     end
     return p .. L(' жит.',' pop.')
   elseif lvl == 1 then
-    if p >= 90000 then return '~' .. (round(p / 10000) * 10) .. L(' тыс.','k')
+    if p >= 1000000 then return '~' .. round(p / 1000000) .. L(' млн','M')
+    elseif p >= 90000 then return '~' .. (round(p / 10000) * 10) .. L(' тыс.','k')
     elseif p >= 10000 then return '~' .. (round(p / 5000) * 5) .. L(' тыс.','k')
     elseif p >= 1500 then return '~' .. max(2, round(p / 1000)) .. L(' тыс.','k')
     else return L('<1.5 тыс.','<1.5k') end
@@ -195,6 +197,7 @@ function Know.publicSummary(cid)
   local trPart = t.air and L(' · Вокзал и аэропорт',' · Rail & airport')
     or t.station and L(' · Есть ж/д вокзал',' · Rail station')
     or L(' · Автобусы / дороги',' · Road access')
+  if V.Prison and V.Prison.has(cid) then trPart = trPart .. L(' · Тюрьма',' · Prison') end
 
   return {
     lvl = lvl, popStr = popStr, econTag = ec.tag,
@@ -267,10 +270,84 @@ function Know.addContact(name, role, cid, trustDelta)
       return c
     end
   end
-  local rec = { id = #Know.contacts + 1, name = name, role = role, cid = cid, trust = clamp(50 + (trustDelta or 0), 0, 100) }
+  local rec = { id = #Know.contacts + 1, name = name, role = role, cid = cid, trust = clamp(14 + (trustDelta or 0), 0, 100) }
   Know.contacts[#Know.contacts + 1] = rec
   V.dirty = true
   return rec
+end
+
+-- ============================================================================
+-- "О ГОРОДЕ": eight plain scales from 1 to 10. Higher is always better for the hero.
+-- Each row: key, title, score, one-line comment, why it is so, what it does to you, actions {label, screen, tab}
+-- ============================================================================
+function Know.cityScale(t)
+  if not t or t.ghost or not t.d then return {} end
+  local Civic, d, svc = V.Civic, t.d, t.services or {}
+  local function open(k) return svc[k] ~= nil and svc[k].open > 0 end
+  local function word(n, a, b, c, e) return n >= 8 and a or n >= 6 and b or n >= 4 and c or e end
+  local ec = Civic.econState(t)
+  local rent = V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(t) or 8
+  local wage = round((Civic.meanWeeklyWage(t) or 25) * (ec.mult or 1))
+  local out = {}
+  local function add(...)
+    local r = { ... }
+    if V.Story and V.Story.whyTown then r[5] = r[5] .. V.Story.whyTown(t.id or W.S(t.cells[1]), r[1]) end
+    out[#out + 1] = r
+  end
+
+  add('clean', L('Чистота','Cleanliness'), clamp(d.clean, 1, 10),
+    word(d.clean, L('улицы ухожены, вода чистая','tidy streets, clean water'), L('в целом чисто','mostly clean'), L('мусор и перебои с водой','rubbish and water cuts'), L('грязно, воду лучше кипятить','dirty, better boil the water')),
+    L('Вода ','Water ') .. round(t.water or 0) .. L('%, стоки ','%, sewage ') .. round(t.sewer or 0) .. L('%, вывоз мусора ','%, rubbish removal ') .. round(t.waste or 0) .. '%.' .. ((t.now or 0) >= 2 and L(' Дымят заводы.',' Factories smoke.') or ''),
+    d.clean <= 3 and L('Вы болеете заметно чаще.','You fall ill noticeably more often.') or L('На здоровье не давит.','No harm to your health.'),
+    { { L('Жильё','Housing'), 'housing' }, { L('Ратуша','Town Hall'), 'politics' } })
+
+  local care = open(3) and clamp(d.care, 1, 10) or min(3, clamp(d.care, 1, 10))
+  add('care', L('Медицина','Medicine'), care,
+    not svc[3] and L('своей больницы нет','no hospital here') or not open(3) and L('больница закрыта','the hospital is closed')
+      or word(care, L('врачи хорошие, очередей нет','good doctors, no queues'), L('принимают каждый день','open every day'), L('очередь с рассвета','queues from dawn'), L('мест почти не бывает','almost never any room')),
+    open(3) and (L('Врачей в городе: ','Doctors in town: ') .. (d.doctors or 0) .. '.') or L('Лечиться ездят к соседям.','People go to other towns for treatment.'),
+    care <= 3 and L('Болезнь здесь опасна: держите лекарство в сумке.','Illness is dangerous here: keep medicine in your bag.') or L('Приём от $6, раз в неделю есть бесплатная очередь.','A visit costs from $6; once a week there is a free queue.'),
+    { { L('Больница','Clinic'), 'clinic' }, { L('Купить лекарство','Buy medicine'), 'shop' } })
+
+  add('safe', L('Безопасность','Safety'), clamp(d.safe, 1, 10),
+    word(d.safe, L('вечерами спокойно','calm evenings'), L('редкие кражи','rare thefts'), L('на рынке берегите карманы','watch your pockets'), L('после темна лучше дома','stay home after dark')),
+    (open(4) and L('Полиция работает. ','Police are at work. ') or L('Полиции нет. ','No police. ')) .. L('Происшествий за год: ','Incidents a year: ') .. V.num(d.crimes or 0) .. '.',
+    d.safe >= 7 and L('Закон здесь строг: за проступок почти наверняка поймают.','The law is strict: offenders are almost surely caught.') or L('Своё дело реже страдает от облав, но помощи ждать неоткуда.','Raids are rarer, but so is help.'),
+    { { L('Закон и суд','Law and court'), 'edu_law', 3 }, { L('Ратуша','Town Hall'), 'politics' } })
+
+  local job = ec.id == 'boom' and 9 or ec.id == 'stable' and 7 or ec.id == 'stagnant' and 4 or 2
+  if wage >= 40 then job = job + 1 elseif wage < 22 then job = job - 1 end
+  job = clamp(job, 1, 10)
+  add('work', L('Работа','Work'), job, V.lower(ec.tag) .. L(', около $',', about $') .. wage .. L(' в неделю',' a week'),
+    ec.desc, (t.now or 0) > 0 and (L('Главное дело города: ','Main industry: ') .. W.product(t, 1) .. '.') or L('Заводов нет: лавки, фермы и мастерские.','No factories: shops, farms and workshops.'),
+    { { L('Вакансии','Vacancies'), 'jobs', 1 }, { L('Своё дело','Own business'), 'business', 2 } })
+
+  local share = wage > 0 and (rent + 14) / wage or 1
+  local price = clamp(round(11 - share * 12), 1, 10)
+  add('price', L('Цены','Prices'), price,
+    word(price, L('жить дёшево','cheap to live'), L('терпимо','bearable'), L('дорого для новичка','dear for a newcomer'), L('не по карману','hard to afford')) .. L(', комната $',', a room $') .. rent,
+    L('Комната и простая еда съедают ','A room and plain food take ') .. clamp(round(share * 100), 5, 200) .. L('% обычного жалованья.','% of the usual wage.'),
+    L('Койка в общежитии стоит на треть меньше комнаты.','A dorm bed costs a third less than a room.'),
+    { { L('Жильё','Housing'), 'housing' }, { L('Магазины','Shops'), 'shop' } })
+
+  local edu = open(2) and 10 or (t.class or 1) >= 2 and 6 or open(1) and 4 or 1
+  add('edu', L('Учёба','Education'), edu, open(2) and L('есть университет','there is a university') or edu == 6 and L('школа и училище','school and college') or edu == 4 and L('только школа','a school only') or L('учиться негде','nowhere to study'),
+    L('Диплом открывает места с жалованьем в полтора-два раза выше.','A diploma opens jobs that pay one and a half to two times more.'),
+    open(2) and L('Можно получить высшее образование.','You can get a degree here.') or L('За университетом придётся ехать.','You will have to travel for a university.'),
+    { { L('Учёба','Study'), 'edu_law', 1 }, { L('Газета','Newspaper'), 'press' } })
+
+  local main = not t.roadNet or t.roadNet == W.mainNet
+  local tr = clamp(1 + (main and 3 or 0) + (t.station and 3 or 0) + (t.air and 2 or 0) + ((d.road or 5) >= 7 and 1 or 0), 1, 10)
+  add('way', L('Транспорт','Transport'), tr, (t.air and L('поезд, автобус, самолёт','train, coach, plane')) or (t.station and L('есть вокзал','there is a station')) or (main and L('только дорога и автобус','road and coach only')) or L('дорог почти нет','hardly any roads'),
+    L('Качество дорог ','Road quality ') .. (d.road or 5) .. '/10.', tr <= 4 and L('Уехать отсюда сложнее: выручат попутки и своя повозка.','Leaving is harder: try lifts or your own cart.') or L('Отсюда легко добраться до соседей.','Neighbouring towns are easy to reach.'),
+    { { L('Касса','Tickets'), 'transit', 1 }, { L('Автостоп','Hitchhike'), 'transit', 3 } })
+
+  local comf = clamp(round((d.clean + d.care + d.safe) / 3 * 0.7 + (t.power or 50) / 100 * 3), 1, 10)
+  add('comf', L('Уют','Comfort'), comf, word(comf, L('жить приятно','pleasant to live in'), L('обычный быт','ordinary life'), L('быт скромный','modest life'), L('живут трудно','life is hard')),
+    (t.power or 0) >= 65 and L('Свет дают без перебоев.','Power runs without outages.') or L('Вечерами отключают свет.','The lights go out in the evenings.'),
+    L('Складывается из чистоты, медицины, безопасности и света.','Combines cleanliness, medicine, safety and power.'),
+    { { L('Погулять','Go for a walk'), 'go_walk' }, { L('Люди','People'), 'place', 3 } })
+  return out
 end
 
 function Know.visitedCityIds()

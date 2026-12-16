@@ -38,6 +38,9 @@ local V = {
   screen = 'start',
   prev = 'map',
   err = nil,
+  oy = 0,            -- Vertical offset applied by every drawing primitive (framed screens)
+  nav = {},          -- Screen stack for Back (see 99_boot)
+  inGame = nil,      -- nil: unknown (tests), false: start menu, true: a life is loaded
   g = nil,
   hits = {},
   hitCount = 0,
@@ -49,6 +52,15 @@ local V = {
 }
 
 App.V = V
+-- A build may hold the texts of one language only (App.only); the loader then swaps to the other one
+function V.setRu(on) if App.only then on = App.only == 'ru' end; V.ru = on and true or false end
+V.setRu(true)
+function V.otherLang()
+  if not App.only then V.setRu(not V.ru); V.layerKey = nil; if V.Store then V.Store.saveIndex() end; return end
+  if not _G.L17swap then return end
+  if V.Store and V.playing() and V.inGame and V.dirty then V.Store.saveSlot(0, true) end
+  V.swapTo = App.only == 'ru' and 'en' or 'ru'
+end
 App.math = { fl = fl, abs = abs, min = min, max = max, round = round, clamp = clamp }
 
 function App.has(name)
@@ -73,6 +85,21 @@ function App.emit(hook, ...)
     local fn = m and m[hook]
     if fn then fn(...) end
   end
+end
+
+-- A new life must not inherit anything from the previous one: every module returns to defaults.
+function App.resetState()
+  V.elapsed = 0 -- "not before day N" defaults must not count from the previous life
+  for i = 1, #App.order do
+    local name = App.order[i]
+    local m = App.mods[name]
+    if m.reset then m.reset()
+    elseif m.unpack and name ~= 'hero_health' and name ~= 'world' then m.unpack(nil) end
+    if m.setExtra and name ~= 'hero_health' then m.setExtra({}) end
+  end
+  V.hr = 19
+  V.report, V.event, V.dlg, V.cancel, V.err = nil, nil, nil, nil, nil
+  V.nav = {}
 end
 
 function App.markDirty()
@@ -112,8 +139,19 @@ function App.tx(fn)
 end
 
 -- Localization helper (zero-table-alloc for scalar strings; use Lpick for static tables)
+-- The build may write frequent Russian letters as one byte (tools/lua_letters.py); App.let turns them back.
+local letters
+if App.let then
+  letters = {}
+  for byte, ch in pairs(App.let) do letters[string.char(byte)] = ch end
+end
 local function L(a, b)
-  if V.ru then return a else return b end
+  if not V.ru then return b or a end -- a name kept in a save of the other language has one text only
+  if letters and type(a) == 'string' then
+    if App.grp and a:find('\127', 1, true) then a = a:gsub('\127([^\127]*)\127?', function(s) return (s:gsub('[%a~^@&*+=%[%]\195-\207\210-\225\227-\244]', App.grp)) end) end
+    return (a:gsub('[\1-\8\14-\31\192\193\245-\255]', letters))
+  end
+  return a or b
 end
 local function Ltbl(ruTbl, enTbl, idx)
   return (V.ru and ruTbl or enTbl)[idx]
@@ -198,13 +236,6 @@ function V.dollars(v)
   return '$' .. formatGroupedPositive(v)
 end
 
-function V.cents(c)
-  local sign = c < 0 and '-' or ''
-  local a = abs(round(c))
-  local d, rem = fl(a / 100), a % 100
-  if rem == 0 then return sign .. '$' .. formatGroupedPositive(d) end
-  return sign .. '$' .. formatGroupedPositive(d) .. L(',', '.') .. string.format('%02d', rem)
-end
 
 function V.money(n)
   local sign = n < 0 and '-' or ''
@@ -225,11 +256,36 @@ function V.per(a, b, k)
   return fl(x / 10) .. L(',', '.') .. (x % 10)
 end
 
+-- Wrapped text in a narrower column; returns the y below it
+function V.wrapAt(s, x, y, w, lineH, maxLines)
+  local size = lineH <= 21 and 17 or 19
+  local room, line, n = fl(w / (size * 0.53)), '', 0
+  for word in tostring(s):gmatch('%S+') do
+    local try = line == '' and word or line .. ' ' .. word
+    local _, len = try:gsub('[^\128-\191]', '')
+    if len > room and line ~= '' then
+      V.text(x, y, line, w, size); y = y + lineH; n = n + 1
+      if n >= (maxLines or 99) then return y end
+      line = word
+    else line = try end
+  end
+  if line ~= '' then V.text(x, y, line, w, size); y = y + lineH end
+  return y
+end
+
 function V.lower(s)
   if not V.ru then return s:lower() end
   local a = string.byte(s, 2)
   if a and a >= 144 and a <= 159 then return string.char(208, a + 32) .. s:sub(3) end
   if a and a >= 160 and a <= 175 then return string.char(209, a - 32) .. s:sub(3) end
+  return s
+end
+
+function V.upper(s)
+  if not V.ru then return s:sub(1, 1):upper() .. s:sub(2) end
+  local a, b = string.byte(s, 1, 2)
+  if a == 208 and b and b >= 176 then return string.char(208, b - 32) .. s:sub(3) end
+  if a == 209 and b and b <= 143 then return string.char(208, b + 32) .. s:sub(3) end
   return s
 end
 
@@ -243,7 +299,6 @@ local WEEKDAYS_EN = {'Mon','Tue','Wed','Thu','Fri','Sat','Sun'}
 local MONTH_LEN = {31,28,31,30,31,30,31,31,30,31,30,31}
 
 function V.calendar() return V.ru and MONTHS_RU or MONTHS_EN end
-function V.seasons() return V.ru and SEASONS_RU or SEASONS_EN end
 function V.weekdays() return V.ru and WEEKDAYS_RU or WEEKDAYS_EN end
 
 function V.date(m)
@@ -337,48 +392,137 @@ local function utf8TrimOne(s)
 end
 
 function V.line(x, y, u, v)
-  V.g:line(clamp(round(x), 0, 479), round(y), clamp(round(u), 0, 479), round(v))
+  V.g:line(clamp(round(x), 0, 479), round(y + V.oy), clamp(round(u), 0, 479), round(v + V.oy))
 end
 
 function V.box(x, y, w, h)
-  V.g:rect(round(x), round(y), round(w), round(h))
+  V.g:rect(round(x), round(y + V.oy), round(w), round(h))
 end
 
 function V.ink(x, y, w, h)
-  V.g:rect(round(x), round(y), round(w), round(h), FILL_BLACK)
+  V.g:rect(round(x), round(y + V.oy), round(w), round(h), FILL_BLACK)
 end
 
 function V.cut(x, y, w, h)
-  V.g:rect(round(x), round(y), round(w), round(h), FILL_WHITE)
+  V.g:rect(round(x), round(y + V.oy), round(w), round(h), FILL_WHITE)
 end
 
+-- The reader's fonts have no arrows, triangles or circles (it prints an empty square), so these are drawn.
+-- Each is cut out of the text and replaced with a figure of the same height
+local PLAIN = { ['№ '] = 'N ', ['№'] = 'N ', ['×'] = 'x', ['…'] = '...', ['–'] = '-', ['−'] = '-', ['•'] = '·' }
+local SIGN = { ['‹'] = 0.42, ['›'] = 0.42, ['▲'] = 0.8, ['▼'] = 0.8, ['→'] = 1.0, ['●'] = 0.72, ['○'] = 0.72 }
+local function plain(s)
+  if not s:find('[\194\195\226]') then return s, false end
+  for a, b in pairs(PLAIN) do if s:find(a, 1, true) then s = s:gsub(a, b) end end
+  return s, s:find('\226[\128\134\150\151]') ~= nil
+end
+-- calls part(text) or sign(char) for the pieces of a line
+local function pieces(s, part, sign)
+  local from, i = 1, 1
+  while i <= #s do
+    if string.byte(s, i) == 226 then
+      local c = s:sub(i, i + 2)
+      if SIGN[c] then
+        if i > from then part(s:sub(from, i - 1)) end
+        sign(c); i = i + 3; from = i
+      else i = i + 3 end
+    else i = i + 1 end
+  end
+  if from <= #s then part(s:sub(from)) end
+end
+local function widthOf(f, s, sz)
+  local _, odd = plain(s)
+  if not odd then return f:measure(s) end
+  local n = 0
+  pieces(s, function(t) n = n + f:measure(t) end, function(c) n = n + round(SIGN[c] * sz) end)
+  return n
+end
+local function drawSign(c, x, y, sz)
+  local h = max(4, fl(sz * 0.26))
+  local cy = y + fl(sz * 0.6)
+  local function go(p)
+    if V.g.polyline then V.g:polyline(p) else for k = 1, #p - 3, 2 do V.g:line(p[k], p[k + 1], p[k + 2], p[k + 3]) end end
+  end
+  if c == '‹' or c == '›' then
+    local d = fl(h * 0.8)
+    local a, b = x + d + 1, x + 1
+    if c == '›' then a, b = b, a end
+    go({ a, cy - h, b, cy, a, cy + h, a + 1, cy + h, b + 1, cy, a + 1, cy - h })
+  elseif c == '▲' or c == '▼' then
+    local p, flip = {}, false
+    for k = 0, h do
+      local yy = c == '▲' and cy - fl(h / 2) + k or cy + fl(h / 2) - k
+      local l, r = x + h + 1 - k, x + h + 1 + k
+      if flip then l, r = r, l end
+      flip = not flip
+      p[#p + 1] = l; p[#p + 1] = yy; p[#p + 1] = r; p[#p + 1] = yy
+    end
+    go(p)
+  elseif c == '→' then
+    local e = x + fl(sz * 0.85)
+    go({ x + 2, cy, e, cy, e - 5, cy - 5, e, cy, e - 5, cy + 5, e, cy, e, cy + 1, x + 2, cy + 1 })
+  else
+    local r = max(3, fl(sz * 0.24))
+    local cx = x + r + 1
+    if c == '○' then
+      local q = fl(r * 0.7 + 0.5)
+      go({ cx - r, cy, cx - q, cy - q, cx, cy - r, cx + q, cy - q, cx + r, cy, cx + q, cy + q, cx, cy + r, cx - q, cy + q, cx - r, cy })
+    else
+      local p, flip = {}, false
+      for k = -r, r do
+        local q = fl((r * r - k * k) ^ 0.5 + 0.5)
+        local l, t = cx - q, cx + q
+        if flip then l, t = t, l end
+        flip = not flip
+        p[#p + 1] = l; p[#p + 1] = cy + k; p[#p + 1] = t; p[#p + 1] = cy + k
+      end
+      go(p)
+    end
+  end
+end
+-- one line of text at real pixels
+local function put(x, y, s, opt, f, sz)
+  local odd
+  s, odd = plain(s)
+  if not odd or not f then V.g:text(x, y, s, opt); return end
+  pieces(s, function(t)
+    if t:find('%S') then V.g:text(x, y, t, opt) end
+    x = x + f:measure(t)
+  end, function(c) drawSign(c, x, y, sz); x = x + round(SIGN[c] * sz) end)
+end
+
+-- 1 год, 2 года, 5 лет
+function V.years(n)
+  local a, b = n % 10, n % 100
+  return n .. L(a == 1 and b ~= 11 and ' год' or a > 1 and a < 5 and (b < 12 or b > 14) and ' года' or ' лет', ' y')
+end
 function V.text(x, y, s, w, sz, mid)
-  s = tostring(s)
+  s = plain(tostring(s))
   w = w or (470 - x)
   sz = sz or 22
   local fc = getFontEntry(sz)
   if not fc then
-    V.g:text(round(x), round(y), s)
+    put(round(x), round(y + V.oy), s)
     return
   end
-  local mw = fc.f:measure(s)
+  local mw = widthOf(fc.f, s, sz)
   while mw > w and sz > 16 do
     sz = sz - 2
     fc = getFontEntry(sz) or fc
-    mw = fc.f:measure(s)
+    mw = widthOf(fc.f, s, sz)
   end
   if mw > w then
     local target = max(8, w - 18)
     -- Fast binary chop by UTF-8 codepoint boundaries when string is way too long
     while #s > 0 and mw > target do
       s = utf8TrimOne(s)
-      mw = fc.f:measure(s)
+      mw = widthOf(fc.f, s, sz)
     end
     s = s .. '..'
-    mw = fc.f:measure(s)
+    mw = widthOf(fc.f, s, sz)
   end
   if mid then x = x + fl((w - mw) / 2) end
-  V.g:text(round(x), round(y), s, fc.opt)
+  put(round(x), round(y + V.oy), s, fc.opt, fc.f, sz)
 end
 
 function V.bold(x, y, s, w, n, mid)
@@ -386,25 +530,40 @@ function V.bold(x, y, s, w, n, mid)
   V.text(x + 1, y, s, w, n, mid)
 end
 
-function V.wrap(s, y, maxW, lineH)
+-- Word wrap at x = 17. Font follows the line height, so tight cards never get overlapping rows.
+-- maxLines (optional) truncates with '..' instead of running over the next widget.
+function V.wrap(s, y, maxW, lineH, maxLines)
   maxW = maxW or 439
-  lineH = lineH or 28
-  local fc = getFontEntry(20) or (ctx and ctx.fonts and ctx.fonts.small and { f = ctx.fonts.small, opt = { font = ctx.fonts.small } })
+  lineH = lineH or 26
+  local sz = lineH < 20 and 16 or lineH <= 22 and 18 or 20
+  local fc = getFontEntry(sz) or (ctx and ctx.fonts and ctx.fonts.small and { f = ctx.fonts.small, opt = { font = ctx.fonts.small } })
   if not fc then return y end
-  local row = ''
-  for w in tostring(s):gmatch('%S+') do
-    local nextrow = row == '' and w or (row .. ' ' .. w)
-    if fc.f:measure(nextrow) > maxW then
-      if y <= 665 then V.g:text(17, y, row, fc.opt) end
-      y = y + lineH
-      row = w
-    else
-      row = nextrow
-    end
-  end
-  if row ~= '' and y <= 665 then
-    V.g:text(17, y, row, fc.opt)
+  local limit = V.frameOn and 684 or 776
+  local row, n = '', 0
+  local function line(str)
+    n = n + 1
+    if y + V.oy <= limit then put(17, round(y + V.oy), str, fc.opt, fc.f, sz) end
     y = y + lineH
+  end
+  for para in (plain(tostring(s)) .. '\n'):gmatch('(.-)\n') do
+    for w in para:gmatch('%S+') do
+      local nextrow = row == '' and w or (row .. ' ' .. w)
+      if row ~= '' and widthOf(fc.f, nextrow, sz) > maxW then
+        if maxLines and n + 1 >= maxLines then
+          while #row > 0 and widthOf(fc.f, row .. '..', sz) > maxW do row = utf8TrimOne(row) end
+          line(row .. '..')
+          return y
+        end
+        line(row)
+        row = w
+      else
+        row = nextrow
+      end
+    end
+    if row ~= '' then
+      line(row); row = ''
+      if maxLines and n >= maxLines then return y end
+    end
   end
   return y
 end
@@ -414,14 +573,15 @@ function V.resetHits()
   V.hitCount = 0
 end
 
-function V.hit(x, y, w, h, fn)
+function V.hit(x, y, w, h, fn, label)
   local n = V.hitCount + 1
   V.hitCount = n
+  y = y + V.oy
   local slot = V.hits[n]
   if slot then
-    slot[1], slot[2], slot[3], slot[4], slot[5] = x, y, w, h, fn
+    slot[1], slot[2], slot[3], slot[4], slot[5], slot[6] = x, y, w, h, fn, label
   else
-    V.hits[n] = { x, y, w, h, fn }
+    V.hits[n] = { x, y, w, h, fn, label }
   end
 end
 
@@ -430,19 +590,24 @@ function V.btn(x, y, w, h, s, fn)
   if s and s ~= '' then
     V.text(x + 6, y + (h - 26) / 2, s, w - 12, 22, true)
   end
-  if fn then V.hit(x, y, w, h, fn) end
+  if fn then V.hit(x, y, w, h, fn, s) end
 end
 
 function V.card(x, y, w, h, fn)
-  local line = V.line
-  line(x + 5, y, x + w - 5, y)
-  line(x + 5, y + h, x + w - 5, y + h)
-  line(x, y + 5, x, y + h - 5)
-  line(x, y + 5, x + 5, y)
-  line(x, y + h - 5, x + 5, y + h)
-  line(x + w, y + 5, x + w, y + h - 5)
-  line(x + w, y + 5, x + w - 5, y)
-  line(x + w, y + h - 5, x + w - 5, y + h)
+  if V.g.polyline then
+    local a, b, c, d = round(x), round(y + V.oy), min(479, round(x + w)), round(y + h + V.oy)
+    V.g:polyline({ a + 5, b, c - 5, b, c, b + 5, c, d - 5, c - 5, d, a + 5, d, a, d - 5, a, b + 5, a + 5, b })
+  else
+    local line = V.line
+    line(x + 5, y, x + w - 5, y)
+    line(x + 5, y + h, x + w - 5, y + h)
+    line(x, y + 5, x, y + h - 5)
+    line(x, y + 5, x + 5, y)
+    line(x, y + h - 5, x + 5, y + h)
+    line(x + w, y + 5, x + w, y + h - 5)
+    line(x + w, y + 5, x + w - 5, y)
+    line(x + w, y + h - 5, x + w - 5, y + h)
+  end
   if fn then V.hit(x, y, w, h, fn) end
 end
 
@@ -455,31 +620,124 @@ function V.go(s)
   return fn
 end
 
-function V.header(s)
-  if V.debug and V.S and V.screen ~= 'start' and V.screen ~= 'new' then
-    V.ink(0, 0, 480, 18)
-    -- Inverted debug banner at very top so player always sees ОТЛАДКА
-    V.text(10, 22, s, 355, 27)
-    V.box(370, 22, 100, 28)
-    V.text(372, 25, L('ОТЛАДКА','DEBUG'), 96, 17, true)
-    V.hit(368, 18, 106, 36, function()
-      V.debug = false
-      V.layerKey = nil
-      V.stocks = nil
-    end)
+-- Navigate to a screen and say explicitly which tab it must open on
+function V.open(s, filter, page)
+  V.screen = s
+  V.navFilter = filter or 1
+  V.filter, V.page = V.navFilter, page or 1
+end
+
+-- One-line message (or error). Drawn in place of the title, so it never covers a control.
+function V.toast(y, h, w)
+  V.toastShown = true
+  w = w or 468
+  V.box(6, y, w, h); V.box(8, y + 2, w - 4, h - 4)
+  local keep = V.frameOn; V.frameOn = nil
+  V.wrap(V.err, y + (h >= 48 and 6 or 4), w - 22, w < 400 and 16 or 19, w < 400 and 3 or 2)
+  V.frameOn = keep
+end
+
+-- First line of every in-game screen: clock, money and all four conditions
+local function vital(x, w, label, v, low)
+  if low then V.box(x, 4, w, 26) end
+  V.text(x + 2, 7, label .. ' ' .. v, w - 4, 17, true)
+end
+function V.statusLine()
+  local p = V.person
+  if not p then return end
+  local oy = V.oy; V.oy = 0
+  V.bold(8, 6, V.clockStr(), 54, 18)
+  V.bold(66, 6, V.dollars(p.cash or 0), 79, 18)
+  vital(146, 60, L('Зд','HP'), round(p.health or 0), (p.health or 0) < 35)
+  vital(207, 76, L('Бодр','En'), round(p.energy or 0), (p.energy or 0) < 25)
+  vital(284, 66, L('Сыт','Fd'), round(p.satiety or 0), (p.satiety or 0) < 35)
+  vital(351, 76, L('Нерв','St'), round(p.stress or 0), (p.stress or 0) >= 65)
+  if not V.frameModal and App.screens.nerves then V.hit(351, 0, 76, 34, V.go('nerves'), L('Нервы','Nerves')) end
+  local okB, bat = pcall(function() return ctx.device:battery().percent end)
+  bat = okB and tonumber(bat) or nil
+  V.text(429, 8, V.debug and 'DBG' or bat and (round(bat) .. '%') or '', 49, 16, true)
+  V.line(0, 34, 479, 34)
+  V.oy = oy
+end
+
+-- Framed layout (real pixels): status 0-34, title/back 35-83, work area 84-702, dock 704-800.
+-- Screens keep their own 0-700 coordinates; V.oy moves the work area under the title.
+local TAB_SHIFT, PLAIN_SHIFT = -70, 18
+function V.header(s, sub)
+  if V.frameOn then
+    V.oy = 0
+    V.statusLine()
+    local w = 480
+    if not V.frameModal and V.UI.skips(83) then w = 351 end
+    if V.err then
+      V.toast(36, 46, w - 12)
+      if not V.frameModal then V.hit(0, 35, w, 48, V.back) end
+    elseif V.frameModal then
+      V.bold(14, sub and 37 or 45, s, 452, 23)
+    else
+      V.bold(12, 41, '‹', 22, 28)
+      V.bold(36, sub and 37 or 45, s, w - 40, 23)
+      V.hit(0, 35, w, 48, V.back, L('Назад','Back'))
+    end
+    if sub and not V.err then V.text(V.frameModal and 14 or 36, 63, sub, w - 40, 16) end
+    V.line(0, 83, 479, 83)
+    V.oy = V.frameTabs and TAB_SHIFT or PLAIN_SHIFT
+    return
+  end
+  if V.err then
+    V.toast(4, 48)
   else
-    V.text(14, 10, s, 450, 31)
+    V.text(14, 10, s, 450, 29)
   end
   V.line(12, 56, 468, 56)
   V.line(12, 59, 468, 59)
 end
 
+-- Framed screens return through the title, the dock or the hardware key, so the old bottom
+-- "Back" button exists only where it is a real action (custom label) or there is no frame.
 function V.bottom(fn, label)
-  V.btn(6, 645, 468, 56, label or L('Назад', 'Back'), fn or V.go('map'))
+  if V.frameOn then
+    V.backFn = fn
+    if label then
+      local oy = V.oy; V.oy = 0
+      V.btn(6, V.frameModal and 726 or 646, 468, 56, label, fn)
+      V.oy = oy
+    end
+    return
+  end
+  V.backFn = fn
+  V.btn(6, 722, 468, 62, label or L('Назад', 'Back'), fn or V.back)
+end
+
+-- Own yes/no dialog. Nothing is executed until the player presses the confirm button.
+function V.confirm(title, text, fn, yes)
+  V.dlg = { title = title, text = text, fn = fn, yes = yes, from = V.screen, filter = V.filter, page = V.page }
+  V.screen = 'confirm'
+end
+function V.dialogAnswer(ok)
+  local d = V.dlg
+  if not d then V.screen = 'start'; return end
+  V.dlg = nil
+  V.screen, V.filter, V.page = d.from, d.filter, d.page
+  if ok and d.fn then d.fn() end
+end
+
+-- Pager: shows "‹ 2 / 5 ›" when a list does not fit; side buttons turn the same pages.
+-- Returns the first and the last index to draw.
+function V.pager(y, total, per)
+  local n = max(1, fl((total + per - 1) / per))
+  V.pageMax = n
+  V.page = clamp(V.page or 1, 1, n)
+  if n > 1 then
+    V.btn(8, y, 130, 50, '‹', function() V.page = max(1, V.page - 1) end)
+    V.text(142, y + 14, V.page .. ' / ' .. n .. '   ▲▼', 196, 18, true)
+    V.btn(342, y, 130, 50, '›', function() V.page = min(n, V.page + 1) end)
+  end
+  return (V.page - 1) * per + 1, min(total, V.page * per)
 end
 
 function V.tab(n, s, fn)
-  V.btn(8, 68 + 55 * n, 464, 54, s, fn)
+  V.btn(8, 70 + 60 * n, 464, 56, s, fn)
 end
 
 function V.info(n, s)
@@ -506,12 +764,14 @@ end
 function V.tabs(labels, actions)
   local cnt = #labels
   local w = fl(462 / cnt)
+  V.tabCount, V.tabActions = cnt, actions
+  V.filter = clamp(V.filter or 1, 1, cnt)
   for i = 1, cnt do
     local x = 9 + (i - 1) * w
-    V.box(x, 160, w, 41)
-    V.text(x + 3, 166, labels[i], w - 6, 19, true)
-    if i == V.filter then V.ink(x, 196, w, 6) end
-    V.hit(x, 157, w, 48, actions and actions[i] or function() V.filter = i; V.page = 1 end)
+    V.box(x, 158, w, 43)
+    V.text(x + 3, 167, labels[i], w - 6, 18, true)
+    if i == V.filter then V.ink(x, 195, w, 6) end
+    V.hit(x, 156, w, 50, actions and actions[i] or function() V.filter = i; V.page = 1 end, labels[i])
   end
 end
 
@@ -570,21 +830,38 @@ V.symbols = {
   {0x020,0x0d8,0x306,0x401,0x603,0x52d,0x471,0x421,0x326,0x0f8,0x020}, -- 8: Resource/Gear
 }
 
+-- Equal runs of neighbouring rows are merged, so a symbol costs about ten commands instead of thirty
+local merged = {}
+function V.mergeRuns(rows)
+  local out, open = {}, {}
+  for y = 1, #rows do
+    local nxt = {}
+    for k = 1, #rows[y], 2 do
+      local key = rows[y][k] * 64 + rows[y][k + 1]
+      local r = open[key]
+      if r then r[4] = r[4] + 1 else r = { rows[y][k], y - 1, rows[y][k + 1], 1 }; out[#out + 1] = r end
+      nxt[key] = r
+    end
+    open = nxt
+  end
+  return out
+end
 function V.symbol(x, y, k, s, inv)
   local dot = inv and V.cut or V.ink
-  local sym = V.symbols[k] or V.symbols[1]
-  for a = 1, #sym do
-    local bits = sym[a]
-    local run
-    for m = 10, -1, -1 do
-      if m >= 0 and fl(bits / 2 ^ m) % 2 == 1 then
-        run = run or m
-      elseif run then
-        dot(x + (5 - run) * s, y + (a - 6) * s, (run - m) * s, s)
-        run = nil
+  local list = merged[k]
+  if not list then
+    local sym, rows = V.symbols[k] or V.symbols[1], {}
+    for a = 1, #sym do
+      local row, run = {}, nil
+      for m = 10, -1, -1 do
+        if m >= 0 and (sym[a] >> m) & 1 == 1 then run = run or m
+        elseif run then row[#row + 1] = 5 - run; row[#row + 1] = run - m; run = nil end
       end
+      rows[a] = row
     end
+    list = V.mergeRuns(rows); merged[k] = list
   end
+  for a = 1, #list do local r = list[a]; dot(x + r[1] * s, y + (r[2] - 5) * s, r[3] * s, r[4] * s) end
 end
 
 -- Zero-substring-alloc start screen logo renderer
@@ -614,4 +891,61 @@ end
 function V.unesc(s)
   if not s or s == '' then return '' end
   return (s:gsub('%%(%x%x)', function(hex) return string.char(tonumber(hex, 16)) end))
+end
+
+-- Compact recursive serializer for module "extra" state: numbers, strings, booleans and nested tables.
+-- A module adds extra() -> table and setExtra(table); Store keeps it next to the old pack() formats,
+-- so new fields never break old saves. Functions are skipped.
+local function packV(v, depth)
+  local ty = type(v)
+  if ty == 'number' then
+    if v ~= v or v == math.huge or v == -math.huge then return 'n0' end
+    return 'n' .. (v == fl(v) and string.format('%.0f', v) or (string.format('%.4f', v):gsub('%.0000$', '')))
+  elseif ty == 'boolean' then return v and 'b1' or 'b0'
+  elseif ty == 'string' then
+    return 's' .. (V.esc(v):gsub('[{}\n]', function(c) return string.format('%%%02X', string.byte(c)) end))
+  elseif ty == 'table' and depth < 6 then
+    local out = {}
+    for k, x in pairs(v) do
+      local kt, ks = type(k), nil
+      if kt == 'number' or kt == 'string' then ks = packV(k, depth + 1) end
+      local xs = ks and packV(x, depth + 1)
+      if xs then out[#out + 1] = ks .. '=' .. xs end
+    end
+    table.sort(out) -- stable order: equal state always gives an equal string
+    return '{' .. table.concat(out, ',') .. '}'
+  end
+end
+function V.packT(t) return packV(t or {}, 0) end
+
+function V.unpackT(s)
+  if type(s) ~= 'string' or s:sub(1, 1) ~= '{' then return {} end
+  local pos = 1
+  local function val()
+    local c = s:sub(pos, pos)
+    if c == '{' then
+      pos = pos + 1
+      local t = {}
+      while pos <= #s and s:sub(pos, pos) ~= '}' do
+        local k = val()
+        if s:sub(pos, pos) ~= '=' then return t end
+        pos = pos + 1
+        local x = val()
+        if k ~= nil then t[k] = x end
+        if s:sub(pos, pos) == ',' then pos = pos + 1 end
+      end
+      pos = pos + 1
+      return t
+    end
+    local a, b = s:find('^[^=,{}]*', pos)
+    local tok = s:sub(a, b)
+    pos = b + 1
+    local ty, body = tok:sub(1, 1), tok:sub(2)
+    if ty == 'n' then
+      local n = tonumber(body) or 0
+      return n == fl(n) and fl(n) or n
+    elseif ty == 'b' then return body == '1'
+    elseif ty == 's' then return V.unesc(body) end
+  end
+  return val() or {}
 end

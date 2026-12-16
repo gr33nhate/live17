@@ -20,7 +20,7 @@ _G.ctx = {
   invalidate = function() end,
 }
 
-dofile("Life17/index.lua")
+dofile(os.getenv("LIFE17_BUNDLE") or "build/index-full.lua")
 on_load(ctx)
 
 local V = App.V
@@ -165,6 +165,17 @@ for i = 1, math.min(3, #ppl) do
   c.trust = 68
 end
 
+-- pages with a decision: look at each, take the first answer that works
+local scenePages = 0
+local function answerScenes()
+  while V.Scene.q[1] do
+    scenePages = scenePages + 1
+    V.screen = "scene"; checkHitboxes("scene_" .. V.Scene.q[1].k)
+    local n, safe = #V.Scene.options(V.Scene.q[1]), V.Scene.q[1].k:sub(1, 2) == "b_"; if ({ b_gas = 1, b_mush = 1, b_roof = 1, b_river = 1 })[V.Scene.q[1].k] then V.Scene.choose(2) end; for i = safe and 1 or n, safe and n or 1, safe and 1 or -1 do if V.Scene.choose(i) then break end end
+    V.err = nil; checkHitboxes("scene_answer"); V.Scene.close()
+  end
+end
+
 local friendReqCount = 0
 local jobEventCount = 0
 local prevFriendTpl = 0
@@ -173,12 +184,15 @@ local prevJobIdx = 0
 local consecutiveSameJobTpl = 0
 
 p.cash = 800; p.health = 95; p.energy = 90; p.stress = 10
+assert(Items.startLease(topLead.cid, "room")) -- a life with "work, rent, food": the homeless case is scenario 5
 for wk = 1, 52 do
   -- Keep friends warm every few weeks so they remain eligible (>32 trust)
   if wk % 4 == 0 then
     for _, c in ipairs(Know.contacts) do c.trust = math.min(90, (c.trust or 50) + 6) end
   end
+  if not Jobs.current then local l = Jobs.listVacancies(topLead.cid, 1, true); for _, v in ipairs(l) do if Jobs.apply(v) then break end end; V.err = nil end -- laid off: takes other work
   for d = 1, 7 do
+    if (p.illness or 0) > 0 and p.cash >= 6 then p.cash = p.cash - 6; p.illness = p.illness - 1 end -- sees a doctor
     local res = Week.stepOneDay()
     if res == "event" and Jobs.pendingEvent then
       jobEventCount = jobEventCount + 1
@@ -197,16 +211,12 @@ for wk = 1, 52 do
 
       -- Verify helping actually costs money, shift output, or stress!
       local cashBefore, stressBefore, shiftsBefore = p.cash, p.stress, (Jobs.current and Jobs.current.shiftsDone or 0)
-      local hitYes = V.hits and V.hits[2] -- First big option button after top/header if any; let's invoke via screen button!
-      -- Trigger button 1 (full help) or 3 (refuse) cleanly:
-      for _, h in ipairs(V.hits) do
-        if h[2] == 224 and h[4] == 62 then h[5](); break end
+      local function press(n) -- the n-th answer of the request
+        local h = V.hits[n]; assert(h, "friend_req has no answer " .. n); h[5]()
       end
+      press(1)
       if Social.pendingReq then
-        -- Couldn't afford full help -> pick refuse button at y=364
-        for _, h in ipairs(V.hits) do
-          if h[2] == 364 then h[5](); break end
-        end
+        on_draw(ctx, mockG); press(3) -- could not afford it: refuse
       else
         local paidSomething = (p.cash < cashBefore) or (p.stress > stressBefore)
           or ((Jobs.current and Jobs.current.shiftsDone or 0) < shiftsBefore)
@@ -214,6 +224,7 @@ for wk = 1, 52 do
         assert(paidSomething, "Helping a friend in template #" .. tpl .. " must have a real, non-zero cost!")
       end
     end
+    answerScenes()
     if Biz.pendingEvent then
       Biz.pendingEvent.opts[1][2]()
     end
@@ -224,16 +235,19 @@ assert(friendReqCount <= 10, "Friend requests spammed too often in 52 weeks: " .
 assert(jobEventCount <= 16, "Workplace Wednesday events spammed too often in 52 weeks: " .. jobEventCount)
 assert(consecutiveSameFriendTpl == 0, "Friend request repeated the exact same template back-to-back!")
 assert(consecutiveSameJobTpl == 0, "Workplace event repeated the exact same template back-to-back!")
-assert(p.alive, "Hero should survive 52 balanced weeks of work, rent, food, and social life!")
+assert(p.alive or (print("    died: " .. tostring(p.deathCause)) and false), "Hero should survive 52 balanced weeks of work, rent, food, and social life!")
 
-print(string.format("[Playtest 4] 52-week loop: friendReqs=%d (0 repeats), jobEvents=%d (0 repeats), hero cash=$%d, health=%d OK",
-  friendReqCount, jobEventCount, p.cash, p.health))
+print(string.format("[Playtest 4] 52-week loop: friendReqs=%d (0 repeats), jobEvents=%d (0 repeats), pages=%d, hero cash=$%d, health=%d OK",
+  friendReqCount, jobEventCount, scenePages, p.cash, p.health))
 
 -- ============================================================================
 -- SCENARIO 5: Exhaustion, Homelessness, Overtime, Illness & Burnout Advisor Verification
 -- ============================================================================
+V.Scene.q = {}; V.noEvents = true
 p.housing = "none"; p.tent = false; Items.lease = nil
 p.energy = 32; p.illness = 0; p.satiety = 80; p.stress = 15
+V.Trip.cur = nil; p.inj = nil; p.ail = nil
+if not Jobs.current then for _, v in ipairs(Jobs.listVacancies(V.World.S(V.hero), 1, true)) do if Jobs.evaluate(p, v) and Jobs.apply(v) then break end end end
 Week.advanceTurn(7)
 assert(Week.lastReport and Week.lastReport.stopCode == "exhausted", "Homeless worker must pause with 'exhausted' stopCode!")
 local diagOpen = Week.diagnose(p, Week.lastReport)

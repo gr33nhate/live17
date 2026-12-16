@@ -12,10 +12,10 @@
 
 local V = App.V
 local L, esc, unesc, hash = V.L, V.esc, V.unesc, V.hash
-local fl, min, max = App.math.fl, App.math.min, App.math.max
+local fl, min, max, clamp = App.math.fl, App.math.min, App.math.max, App.math.clamp
 
 local Store = {
-  slot = 1,          -- Active progress save slot (0 = auto, 1..5 = user slots)
+  slot = 0,          -- The running game always lives in slot 0; slots 1..5 are copies made by hand
   worldId = 1,       -- Active world ID in library
   heroId = 1,        -- Active hero template ID in roster
   maxWorlds = 6,
@@ -44,17 +44,24 @@ end
 
 local function rawWrite(fname, data)
   if not ctx or not ctx.storage or not ctx.storage.write then return false end
+  if data == '' then -- delete
+    Store.ioWrites = Store.ioWrites + 1
+    if ctx.storage.remove then
+      if pcall(ctx.storage.remove, ctx.storage, fname) then return true end
+    end
+    return (pcall(ctx.storage.write, ctx.storage, fname, ''))
+  end
   local ok = pcall(function()
     ctx.storage:write(fname, data)
     Store.ioWrites = Store.ioWrites + 1
   end)
   if not ok then
-    V.err = L('Ошибка записи на карту', 'SD write failed')
+    V.err = L('Не удалось записать на карту памяти', 'SD write failed')
     return false
   end
   local verify = rawRead(fname)
   if verify ~= data then
-    V.err = L('Ошибка проверки файла', 'Storage verify failed')
+    V.err = L('Карта памяти: запись не прошла проверку', 'Storage verify failed')
     return false
   end
   return true
@@ -70,6 +77,19 @@ local function unpackChecked(raw)
   local body, h = raw:match('^(.*)#(%d+)$')
   if not body or hash(body) ~= tonumber(h) then return nil end
   return body
+end
+
+-- Side files (town shelves, city notes, archives) carry the id of the life they belong to, so files
+-- left by a previous game in the same slot are ignored. Files without a tag come from 2.0 saves.
+local function writeSide(fname, payload)
+  return rawWrite(fname, packChecked('g' .. (V.gid or 0) .. '\n' .. payload))
+end
+local function readSide(fname)
+  local body = unpackChecked(rawRead(fname))
+  if not body then return nil end
+  local g, rest = body:match('^g(%d+)\n(.*)$')
+  if not g then return (V.gid or 0) == 0 and body or nil end
+  return tonumber(g) == (V.gid or 0) and rest or nil
 end
 
 -- Dual-buffer atomic file write (`<prefix>_0.txt` / `<prefix>_1.txt` with monotonic seq)
@@ -100,6 +120,26 @@ local function readAtomic(prefix)
   return bestPayload, bestSeq
 end
 
+local function coreNumbers(payload)
+  local core = payload:match('^CORE=([^\n]+)') or payload:match('\nCORE=([^\n]+)')
+  if not core then return nil end
+  local v = {}
+  for tok in core:gmatch('[^,]+') do v[#v + 1] = fl(tonumber(tok) or 0) end
+  return #v >= 20 and v or nil
+end
+
+-- Short description of a save taken from the save itself
+function Store.peek(payload)
+  local v = coreNumbers(payload)
+  if not v then return nil end
+  local m = fl(v[3]) % 100
+  local hero = payload:match('\nMOD:hero_health=([^,\n]*)')
+  local cash = payload:match('\nMOD:hero_health=' .. ('[^,\n]*,'):rep(17) .. '(%-?%d+)')
+  return { wid = v[24] or 1, hid = v[25] or 0, gid = v[28] or 0, placeName = '#' .. v[8],
+    heroName = hero and unesc(hero) or '?', money = tonumber(cash) or 0, modeTag = 'sim',
+    dateStr = string.format('%02d.%02d.%04d', v[16] or 1, m > 0 and m <= 12 and m or 1, v[15] or 0) }
+end
+
 -- Master Registry (`idx2_0.txt` / `idx2_1.txt`): tracks Worlds, Heroes, Save Slots, and Legacy 1.1 save
 function Store.loadIndex()
   if Store.index then return Store.index end
@@ -112,6 +152,7 @@ function Store.loadIndex()
     heroes = {}, -- hid -> { hid, name, sex, age, stats={6}, originNote }
     slots = {},  -- sid -> { sid, seq, wid, hid, heroName, placeName, dateStr, money, modeTag }
     bios = {},   -- completed life summaries { sid, name, years, place, epitaph }
+    nextGid = 1,
     hasLegacy11 = false,
     legacySeed = nil,
   }
@@ -121,8 +162,18 @@ function Store.loadIndex()
     for line in payload:gmatch('[^\n]+') do
       local kind, rest = line:match('^(%u):(.*)$')
       if kind == 'M' then
-        local ls, nw, nh = rest:match('^(%d+),(%d+),(%d+)$')
+        local ls, nw, nh, more = rest:match('^(%d+),(%d+),(%d+)(.*)$')
         if ls then idx.lastSlot, idx.nextWid, idx.nextHid = tonumber(ls), tonumber(nw), tonumber(nh) end
+        local ng, opt, keys = (more or ''):match('^,(%d+),(%d+)(.*)$')
+        if ng then
+          idx.nextGid = tonumber(ng)
+          if not Store.optsLoaded then
+            opt = tonumber(opt)
+            local u, d, pg = keys:match('^,(%d+),(%d+),(%d+)$')
+            if u then V.keys = { up = tonumber(u), down = tonumber(d), page = pg == '1' } end
+            V.setRu(opt % 2 == 0); V.sideOff, V.mapLite = fl(opt / 2) % 2 == 1, fl(opt / 4) % 2 == 1
+          end
+        end
       elseif kind == 'W' then
         local wid, sd, sz, pr, na, de, ch, by, lbl = rest:match('^(%d+),(%d+),(%d+),(%d+),(%d+),(%d+),(%d+),(%d+),(.*)$')
         if wid then
@@ -164,6 +215,21 @@ function Store.loadIndex()
     end
   end
 
+  Store.optsLoaded = true
+  -- Index lost or damaged: find the slots that are still readable on the card
+  if not payload then
+    for sid = 0, Store.maxSlots - 1 do
+      local body, sq = readAtomic('s_' .. sid)
+      local info = body and Store.peek(body)
+      if info then
+        info.sid, info.seq = sid, sq
+        idx.slots[sid] = info
+        idx.nextGid = max(idx.nextGid, info.gid + 1)
+        idx.nextWid = max(idx.nextWid, info.wid + 1)
+      end
+    end
+  end
+
   -- Non-destructively detect Legacy 1.1 / 0.10 saves (`world0.txt` / `world1.txt`)
   for n = 0, 1 do
     local s = rawRead('world' .. n .. '.txt')
@@ -186,7 +252,8 @@ end
 function Store.saveIndex()
   local idx = Store.loadIndex()
   idx.seq = (idx.seq or 0) + 1
-  local lines = { string.format('M:%d,%d,%d', idx.lastSlot or 0, idx.nextWid or 1, idx.nextHid or 1) }
+  local lines = { string.format('M:%d,%d,%d,%d,%d', idx.lastSlot or 0, idx.nextWid or 1, idx.nextHid or 1, idx.nextGid or 1,
+    (V.ru and 0 or 1) + (V.sideOff and 2 or 0) + (V.mapLite and 4 or 0)) .. (V.keys and string.format(',%d,%d,%d', V.keys.up, V.keys.down, V.keys.page and 1 or 0) or '') }
   for wid = 1, idx.nextWid do
     local w = idx.worlds[wid]
     if w then
@@ -227,13 +294,12 @@ function Store.saveHeroTemplate(p, note)
   local idx = Store.loadIndex()
   local hid = p.templateId
   if not hid or not idx.heroes[hid] then
-    -- Count active heroes; reuse oldest if above cap
+    -- Never overwrite somebody silently: a full roster must be cleaned by hand
     local cnt = 0
     for _ in pairs(idx.heroes) do cnt = cnt + 1 end
     if cnt >= Store.maxHeroes then
-      for k = 1, idx.nextHid do
-        if idx.heroes[k] then hid = k; break end
-      end
+      V.err = L('Картотека полна (8 героев). Удалите кого-нибудь в «Картотеке».', 'The roster is full (8). Delete a hero first.')
+      return nil
     else
       hid = idx.nextHid
       idx.nextHid = hid + 1
@@ -278,7 +344,7 @@ function Store.loadHeroTemplate(hid)
     custom = true,
     sex = h.sex,
     age = h.age,
-    portraitId = portraitId,
+    look = h.note and h.note:find('%.') and h.note or nil,
     stats = { h.stats[1], h.stats[2], h.stats[3], h.stats[4], h.stats[5], h.stats[6] },
     h.stats[1], h.stats[2], h.stats[3], h.stats[4], h.stats[5], h.stats[6],
   }
@@ -309,6 +375,17 @@ function Store.registerWorld(label, widOverride)
     end
     wid = idx.nextWid
     idx.nextWid = wid + 1
+    -- Keep the library short: drop the oldest worlds that no save slot refers to
+    local used, cnt = {}, 0
+    for _, s in pairs(idx.slots) do used[s.wid or 0] = true end
+    for _ in pairs(idx.worlds) do cnt = cnt + 1 end
+    for k = 1, wid - 1 do
+      if cnt < Store.maxWorlds then break end
+      if idx.worlds[k] and not used[k] then
+        idx.worlds[k] = nil; cnt = cnt - 1
+        rawWrite('w_' .. k .. '_hist.txt', '')
+      end
+    end
   end
   idx.worlds[wid] = {
     wid = wid,
@@ -349,24 +426,6 @@ function Store.offloadWorldHistory(wid, cities)
 end
 
 -- Read a single city's cold history log back from SD card on demand (zero permanent RAM!)
-function Store.readCityHistory(wid, cityId)
-  if not wid or not cityId then return {} end
-  local raw = unpackChecked(rawRead('w_' .. wid .. '_hist.txt'))
-  if not raw then return {} end
-  local prefix = tostring(cityId) .. '='
-  for line in raw:gmatch('[^\n]+') do
-    if line:sub(1, #prefix) == prefix then
-      local body = line:sub(#prefix + 1)
-      local out = {}
-      for item in body:gmatch('[^;]+') do
-        local y, pop, lbl = item:match('^(%d+):(%d+):(.*)$')
-        if y then out[#out + 1] = { tonumber(y), tonumber(pop), lbl } end
-      end
-      return out
-    end
-  end
-  return {}
-end
 
 -- ============================================================================
 -- 3. ON-DEMAND RAM PAGER (ACTIVE TOWN SWAP + PAGED DIARY/PRESS + DISTANT KNOW)
@@ -382,7 +441,7 @@ function Store.flushActiveTown()
   local mod = App.mods.items_housing
   local payload = mod and mod.packTownState and mod.packTownState(data) or ''
   if payload ~= '' then
-    rawWrite(Store.townFile(Store.slot, cid), packChecked(payload))
+    writeSide(Store.townFile(Store.slot, cid), payload)
   end
   data.dirty = false
 end
@@ -398,7 +457,7 @@ function Store.swapActiveTown(newCid)
   end
   Store.activeTownId = newCid
   if not newCid then return nil end
-  local raw = unpackChecked(rawRead(Store.townFile(Store.slot, newCid)))
+  local raw = readSide(Store.townFile(Store.slot, newCid))
   local mod = App.mods.items_housing
   if raw and mod and mod.unpackTownState then
     Store.activeTownData = mod.unpackTownState(newCid, raw)
@@ -408,26 +467,23 @@ function Store.swapActiveTown(newCid)
   return Store.activeTownData
 end
 
--- Copy per-town swap files when saving from slot A to a different slot B (e.g. Autosave -> Manual Slot 2)
+-- Copy side files between the running game (slot 0) and a manual slot
 function Store.copySlotSidecars(fromSid, toSid, visitedIds, logPages, pressPages)
   if fromSid == toSid then return end
-  if visitedIds then
-    for i = 1, #visitedIds do
-      local cid = visitedIds[i]
-      local tRaw = rawRead(Store.townFile(fromSid, cid))
-      if tRaw then rawWrite(Store.townFile(toSid, cid), tRaw) end
-      local kRaw = rawRead(string.format('s_%d_k%d.txt', fromSid, cid))
-      if kRaw then rawWrite(string.format('s_%d_k%d.txt', toSid, cid), kRaw) end
+  local function copy(a, b)
+    local body = readSide(a)
+    if body then writeSide(b, body) else
+      local old = rawRead(b)
+      if old then rawWrite(b, '') end
     end
   end
-  for p = 1, (logPages or 0) do
-    local lRaw = rawRead(string.format('s_%d_lg%d.txt', fromSid, p))
-    if lRaw then rawWrite(string.format('s_%d_lg%d.txt', toSid, p), lRaw) end
+  for i = 1, #(visitedIds or {}) do
+    local cid = visitedIds[i]
+    copy(Store.townFile(fromSid, cid), Store.townFile(toSid, cid))
+    copy(string.format('s_%d_k%d.txt', fromSid, cid), string.format('s_%d_k%d.txt', toSid, cid))
   end
-  for p = 1, (pressPages or 0) do
-    local pRaw = rawRead(string.format('s_%d_pr%d.txt', fromSid, p))
-    if pRaw then rawWrite(string.format('s_%d_pr%d.txt', toSid, p), pRaw) end
-  end
+  for p = 1, (logPages or 0) do copy(string.format('s_%d_lg%d.txt', fromSid, p), string.format('s_%d_lg%d.txt', toSid, p)) end
+  for p = 1, (pressPages or 0) do copy(string.format('s_%d_pr%d.txt', fromSid, p), string.format('s_%d_pr%d.txt', toSid, p)) end
 end
 
 -- Paged logbook / newspaper archiver: flushes oldest `pageSize` entries to SD when hot buffer exceeds limit
@@ -441,7 +497,7 @@ function Store.pushPagedEntry(buf, pageCounterKey, kindTag, entryStr)
       batch[i] = esc(buf[i])
     end
     local fname = string.format('s_%d_%s%d.txt', Store.slot or 0, kindTag, pageNum)
-    if rawWrite(fname, packChecked(table.concat(batch, '\n'))) then
+    if writeSide(fname, table.concat(batch, '\n')) then
       V[pageCounterKey] = pageNum
       local remain = #buf - Store.pageSize
       for i = 1, remain do buf[i] = buf[i + Store.pageSize] end
@@ -452,7 +508,7 @@ end
 
 function Store.readArchivePage(kindTag, pageNum, sid)
   local fname = string.format('s_%d_%s%d.txt', sid or Store.slot or 0, kindTag, pageNum)
-  local raw = unpackChecked(rawRead(fname))
+  local raw = readSide(fname)
   if not raw then return {} end
   local out = {}
   for line in raw:gmatch('[^\n]+') do out[#out + 1] = unesc(line) end
@@ -462,19 +518,24 @@ end
 -- Distant city knowledge paging (`s_<sid>_k<cid>.txt`)
 function Store.writeCityNotes(cid, serialized, sid)
   local fname = string.format('s_%d_k%d.txt', sid or Store.slot or 0, cid)
-  return rawWrite(fname, packChecked(serialized))
+  return writeSide(fname, serialized)
 end
 
 function Store.readCityNotes(cid, sid)
   local fname = string.format('s_%d_k%d.txt', sid or Store.slot or 0, cid)
-  return unpackChecked(rawRead(fname))
+  return readSide(fname)
 end
 
 -- Hall-of-fame completed biography (`bio_<id>.txt`)
 function Store.saveCompletedBio(heroName, yearsStr, epitaph, fullText)
   local idx = Store.loadIndex()
-  local bid = #idx.bios + 1
-  idx.bios[bid] = { sid = bid, name = heroName, years = yearsStr, epitaph = epitaph }
+  local bid = 1
+  for _, b in ipairs(idx.bios) do bid = max(bid, (b.sid or 0) + 1) end
+  while #idx.bios >= 16 do
+    local old = table.remove(idx.bios, 1)
+    rawWrite('bio_' .. (old.sid or 0) .. '.txt', '')
+  end
+  idx.bios[#idx.bios + 1] = { sid = bid, name = heroName, years = yearsStr, epitaph = epitaph }
   rawWrite('bio_' .. bid .. '.txt', packChecked(fullText))
   Store.saveIndex()
   return bid
@@ -487,167 +548,188 @@ end
 -- ============================================================================
 -- 4. PROGRESS SAVE SLOTS (`s_<sid>_0.txt` / `s_<sid>_1.txt` + Legacy 1.1)
 -- ============================================================================
-function Store.saveSlot(targetSid, force)
-  if not V.S then return false end
-  if not force and not V.dirty then return true end
-  local prevSid = Store.slot or 0
-  local sid = targetSid ~= nil and targetSid or prevSid
+-- The sequence number must continue from the newest file on the card, not from the index: an index
+-- that was lost or rolled back would otherwise make an old save win over a new one.
+local function nextSeq(sid)
+  Store.seqs = Store.seqs or {}
+  if not Store.seqs[sid] then
+    local _, onDisk = readAtomic('s_' .. sid)
+    local meta = Store.loadIndex().slots[sid]
+    Store.seqs[sid] = max(onDisk or 0, meta and meta.seq or 0, 0)
+  end
+  return Store.seqs[sid] + 1
+end
 
-  -- Flush active town sidecar first
-  Store.flushActiveTown()
-
-  local idx = Store.loadIndex()
-  local slotMeta = idx.slots[sid] or { sid = sid, seq = 0 }
-  slotMeta.seq = (slotMeta.seq or 0) + 1
-
-  -- Header core state
-  local hdr = table.concat({
+function Store.buildPayload()
+  local ints = {
     V.seed, V.profile, V.encode(), V.sel, V.center,
     V.ru and 1 or 0, V.boat and 1 or 0, V.hero, V.sizeId,
-    V.ocean and 2 or 1, V.nations, V.density, V.chance,
+    V.ocean and 2 or V.legacy and 0 or 1, V.nations, V.density, V.chance,
     V.base, V.year, V.day, V.hour or 8, V.minute or 0, V.elapsed,
     V.car and 2 or V.boat and 3 or 1,
     V.atlasMode and 1 or 0,
     V.txSeq or 0, V.hr or 19,
     Store.worldId or 1, Store.heroId or 0,
     V.logPages or 0, V.pressPages or 0,
-  }, ',')
-
-  local sections = { 'CORE=' .. hdr }
-
-  -- Save demographic deltas & road upgrades if years advanced
+    V.gid or 0, V.gv or 1,
+  }
+  for i = 1, #ints do ints[i] = string.format('%d', fl(ints[i])) end
+  local sections = { 'CORE=' .. table.concat(ints, ',') }
   if App.mods.world and App.mods.world.packWorldDelta then
     local wd = App.mods.world.packWorldDelta()
     if wd and wd ~= '' then sections[#sections + 1] = 'WDELTA=' .. wd end
   end
-
-  -- Let every enabled module pack its own isolated state slice!
+  local hot = {}
+  for i, e in ipairs(V.logbook or {}) do hot[i] = esc(e):gsub('\n', ' ') end
+  if #hot > 0 then sections[#sections + 1] = 'LOG=' .. table.concat(hot, ';') end
   for i = 1, #App.order do
     local name = App.order[i]
     local m = App.mods[name]
     if m and m.pack then
       local s = m.pack()
-      if s and s ~= '' then
-        sections[#sections + 1] = 'MOD:' .. name .. '=' .. s
-      end
+      if s and s ~= '' then sections[#sections + 1] = 'MOD:' .. name .. '=' .. (tostring(s):gsub('\n', ' ')) end
+    end
+    if m and m.extra then
+      local s = V.packT(m.extra())
+      if s and s ~= '{}' then sections[#sections + 1] = 'EXT:' .. name .. '=' .. s end
     end
   end
+  return table.concat(sections, '\n')
+end
 
-  local payload = table.concat(sections, '\n')
-  if not writeAtomic('s_' .. sid, slotMeta.seq, payload) then
-    return false
+local function visitedIds()
+  local k = App.mods.knowledge
+  return k and k.visitedCityIds and k.visitedCityIds() or nil
+end
+
+function Store.saveSlot(targetSid, force)
+  if not V.S or not V.person then return false end
+  if not force and not V.dirty then return true end
+  local sid = targetSid or 0
+  Store.flushActiveTown()
+  local seqNum = nextSeq(sid)
+  if not writeAtomic('s_' .. sid, seqNum, Store.buildPayload()) then return false end
+  Store.seqs[sid] = seqNum
+  Store.copySlotSidecars(Store.slot or 0, sid, visitedIds(), V.logPages, V.pressPages)
+
+  local idx = Store.loadIndex()
+  local old = idx.slots[sid]
+  local p = V.person
+  local meta = {
+    sid = sid, seq = seqNum, gid = V.gid or 0,
+    wid = Store.worldId or 1, hid = Store.heroId or 0,
+    heroName = p.name or L('Путник', 'Traveller'),
+    placeName = App.mods.world and App.mods.world.shortPlace(V.hero) or ('#' .. V.hero),
+    dateStr = V.stamp(0), money = fl(p.cash or 0), modeTag = V.atlasMode and 'atlas' or 'sim',
+  }
+  idx.slots[sid] = meta
+  idx.lastSlot = 0
+  -- The index only describes slots on the start screen, so rewrite it when the description changed
+  if sid ~= 0 or not old or old.dateStr ~= meta.dateStr or old.placeName ~= meta.placeName or old.heroName ~= meta.heroName then
+    Store.saveIndex()
   end
-
-  -- Copy sidecar files if saving into a different manual slot
-  if prevSid ~= sid then
-    local visited = App.mods.knowledge and App.mods.knowledge.visitedCityIds and App.mods.knowledge.visitedCityIds() or nil
-    Store.copySlotSidecars(prevSid, sid, visited, V.logPages, V.pressPages)
-  end
-
-  Store.slot = sid
-  local heroObj = V.person
-  slotMeta.wid = Store.worldId or 1
-  slotMeta.hid = Store.heroId or 0
-  slotMeta.heroName = heroObj and heroObj.name or L('Путник', 'Traveller')
-  slotMeta.placeName = App.mods.world and App.mods.world.shortPlace(V.hero) or ('#' .. V.hero)
-  slotMeta.dateStr = V.stamp(0)
-  slotMeta.money = heroObj and heroObj.cash or 0
-  slotMeta.modeTag = V.atlasMode and 'atlas' or 'sim'
-  idx.slots[sid] = slotMeta
-  idx.lastSlot = sid
-  Store.saveIndex()
-
-  -- Also keep legacy `world0/1.txt` updated ONLY when in pure 1.1 Atlas mode if desired;
-  -- in Simulator mode we leave original 1.1 `world0.txt`/`world1.txt` untouched as TZ requires!
-  V.dirty = false
+  if sid == 0 then V.dirty = false end
   return true
 end
 
+-- Validate everything first: a damaged slot must leave the running game untouched
 function Store.loadSlot(sid)
-  local payload, seq = readAtomic('s_' .. sid)
-  if not payload then return false end
-  Store.slot = sid
-  Store.activeTownId = nil
-  Store.activeTownData = nil
-
-  local coreLine
-  local modData = {}
-  local wdelta
+  local payload = readAtomic('s_' .. sid)
+  local v = payload and coreNumbers(payload)
+  if not v or not payload:find('\nMOD:hero_health=', 1, true) then
+    V.err = payload and L('Сохранение повреждено и не загружено.', 'This save is damaged and was not loaded.')
+      or L('Сохранение не читается.', 'This save cannot be read.')
+    return false
+  end
+  local modData, extData, wdelta, log = {}, {}, nil, nil
   for line in payload:gmatch('[^\n]+') do
-    if line:sub(1, 5) == 'CORE=' then
-      coreLine = line:sub(6)
-    elseif line:sub(1, 7) == 'WDELTA=' then
-      wdelta = line:sub(8)
+    if line:sub(1, 7) == 'WDELTA=' then wdelta = line:sub(8)
+    elseif line:sub(1, 4) == 'LOG=' then log = line:sub(5)
     else
       local mname, mval = line:match('^MOD:([%w_]+)=(.*)$')
       if mname then modData[mname] = mval end
+      mname, mval = line:match('^EXT:([%w_]+)=(.*)$')
+      if mname then extData[mname] = mval end
     end
   end
-  if not coreLine then return false end
 
-  local v = {}
-  for tok in coreLine:gmatch('[%-%d]+') do v[#v + 1] = tonumber(tok) end
-  if #v < 20 then return false end
-
-  V.seq = seq
+  App.resetState()
+  V.gid, V.gv = v[28] or 0, v[29] or 1
+  Store.slot = sid
+  Store.activeTownId, Store.activeTownData = nil, nil
   V.seed, V.profile = v[1], v[2]
-  local enc, savedSel, savedCenter = v[3], v[4], v[5]
-  V.ru, V.boat = (v[6] == 1), (v[7] == 1)
-  local savedHero = v[8]
-  V.sizeId = v[9] or 1
-  V.ocean = (v[10] == 2)
-  V.legacy = (v[10] == 0)
+  local savedSel, savedCenter, savedHero = v[4], v[5], v[8]
+  V.setRu(v[6] == 1); V.boat = (v[7] == 1)
+  V.sizeId = clamp(v[9] or 1, 1, 4)
+  V.ocean, V.legacy = (v[10] == 2), (v[10] == 0)
   V.nations, V.density, V.chance = v[11] or 3, v[12] or 5, v[13] or 6
   V.pendingChance = V.chance
   V.nn, V.nd = V.nations, V.density
   V.base, V.year, V.day = v[14] or 1932, v[15] or 1932, v[16] or 1
   V.hour, V.minute, V.elapsed = v[17] or 8, v[18] or 0, v[19] or 0
-  local moveMode = v[20] or 1
   V.atlasMode = (v[21] == 1)
   V.txSeq = v[22] or 0
   V.lastTx = V.txSeq
-  V.hr = v[23] or 19
-  Store.worldId = v[24] or 1
-  Store.heroId = v[25] or 0
-  V.logPages = v[26] or 0
-  V.pressPages = v[27] or 0
-  V.civic = true
-  V.modern = true
+  Store.worldId, Store.heroId = v[24] or 1, v[25] or 0
+  V.logPages, V.pressPages = v[26] or 0, v[27] or 0
+  V.civic, V.modern = true, true
+  V.decode(v[3])
+  V.logbook = {}
+  for e in (log or ''):gmatch('[^;]+') do V.logbook[#V.logbook + 1] = unesc(e) end
+  local keepLog = V.logbook
 
-  V.decode(enc)
   if App.mods.world then
     App.mods.world.resize(V.sizeId)
     V.restoredDelta = wdelta
     App.mods.world.gen(savedHero, true)
     V.restoredDelta = nil
   end
-
-  -- Unpack each enabled module's state slice
+  V.hero = savedHero
   for i = 1, #App.order do
-    local name = App.order[i]
-    local m = App.mods[name]
-    if m and m.unpack then
-      m.unpack(modData[name])
-    end
+    local m = App.mods[App.order[i]]
+    if m and m.unpack then m.unpack(modData[App.order[i]]) end
+    if m and m.setExtra then m.setExtra(V.unpackT(extData[App.order[i]])) end
   end
-
+  V.hr = v[23] or 19
+  V.logbook = keepLog
   V.hero = savedHero or V.hero
   V.sel, V.center = savedSel or V.hero, savedCenter or V.hero
+  if App.mods.civic then V.Civic.refresh() end
   if App.mods.world then
-    App.mods.world.pickMode(moveMode)
+    App.mods.world.pickMode(v[20] or 1)
     App.mods.world.updateRoutes()
   end
-
-  -- Load active town sidecar if hero is in a settlement
-  local curCityId = V.S and V.S(V.hero) or 0
-  if curCityId > 0 then Store.swapActiveTown(curCityId) end
-
-  local idx = Store.loadIndex()
-  idx.lastSlot = sid
-  Store.saveIndex()
+  V.layerKey = nil
+  -- From here on the life runs in slot 0, so continuing never touches the manual copy
+  Store.copySlotSidecars(sid, 0, visitedIds(), V.logPages, V.pressPages)
+  Store.slot = 0
+  local cur = V.S and V.S(V.hero)
+  if cur and cur > 0 then Store.swapActiveTown(cur) end
+  V.inGame, V.nav, V.savedDay, V.saveTaps = true, {}, V.elapsed, 0
+  if sid ~= 0 then Store.saveSlot(0, true) end
   V.dirty = false
-  V.screen = 'map'
+  V.screen = cur and 'place' or 'map'
+  V.open(V.screen)
+  if V.person and not V.person.alive and App.screens.bio_end then V.screen = 'bio_end' end
   return true
+end
+
+function Store.deleteSlot(sid)
+  local idx = Store.loadIndex()
+  for b = 0, 1 do rawWrite('s_' .. sid .. '_' .. b .. '.txt', '') end
+  idx.slots[sid] = nil
+  if Store.seqs then Store.seqs[sid] = nil end
+  if idx.lastSlot == sid then idx.lastSlot = 0 end
+  return Store.saveIndex()
+end
+
+-- Give a new life its own id, so nothing left in the side files of slot 0 can leak into it
+function Store.newGame()
+  local idx = Store.loadIndex()
+  V.gid = idx.nextGid or 1
+  idx.nextGid = V.gid + 1
+  Store.slot, Store.activeTownId, Store.activeTownData = 0, nil, nil
+  Store.heroId = 0
 end
 
 -- Non-destructive Legacy 1.1 (`world0.txt` / `world1.txt`) reader & migrator (TZ Compatibility rules!)
@@ -676,6 +758,9 @@ function Store.importLegacy11(asSimulator, targetSid)
   local leg = Store.readLegacy11()
   if not leg then return false end
   local v = leg.nums
+  App.resetState()
+  Store.newGame()
+  V.gv, V.logPages, V.pressPages = 1, 0, 0
   local restored = nil
   local epoch = 2026
   if v[#v] == 10001 and #v >= 21 and v[#v - 1] >= 1850 and v[#v - 1] <= 2005 then
@@ -710,7 +795,7 @@ function Store.importLegacy11(asSimulator, targetSid)
   local savedHero = v[9]
   V.seed, V.profile = v[2], v[3]
   V.sel, V.center = v[5], v[6]
-  V.ru = (v[7] == 1)
+  V.setRu(v[7] == 1)
   V.boat = (v[8] == 1)
   V.decode(v[4])
   V.year, V.day, V.elapsed = year, day, elapsed
@@ -739,10 +824,9 @@ function Store.importLegacy11(asSimulator, targetSid)
   end
 
   Store.registerWorld('#' .. V.seed .. ' (1.1)')
-  Store.slot = targetSid or 1
   if App.mods.world then App.mods.world.updateRoutes() end
-  V.dirty = true
-  Store.saveSlot(Store.slot, true)
+  V.inGame, V.dirty = true, true
+  Store.saveSlot(0, true)
   V.screen = 'map'
   return true
 end

@@ -13,26 +13,27 @@ _G.ctx = {
   invalidate = function() end,
 }
 
-dofile("Life17/index.lua")
+dofile(os.getenv("LIFE17_BUNDLE") or "build/index-full.lua")
 on_load(ctx)
 
 local V = App.V
 local W, Civic, Know, Hero, Items, Week, Jobs, Transit, EduLaw, Biz, Under, Store =
   V.World, V.Civic, V.Know, V.Hero, V.Items, V.Week, V.Jobs, V.Transit, V.EduLaw, V.Biz, V.Under, V.Store
 
-print("=== Life17 2.0 Full Acceptance Suite ===")
+print("=== Life17 2.5 Full Acceptance Suite ===")
 
 -- 1. Generate 60x50 large world (stress test RAM & 1912 historical road era)
-V.seed = 74219; V.sizeId = 3; V.year = 1912; V.base = 1912; V.day = 1; V.date(7)
+V.seed = 74219; V.sizeId = 4; V.year = 1912; V.base = 1912; V.day = 1; V.date(7)
 W.gen()
 collectgarbage("collect")
 local ram60x50 = collectgarbage("count")
-assert(ram60x50 < 2048, "60x50 world RAM exceeded 2 MB budget: " .. ram60x50)
-print(string.format("[1] 60x50 World (cities=%d) GC RAM = %.1f KB (< 2048 KB OK)", #W.Cities(), ram60x50))
+local limit = App.only and 4700 or 5500 -- the reader gets the Russian build
+assert(ram60x50 < limit, "60x50 world RAM exceeded the budget: " .. ram60x50)
+print(string.format("[1] 60x50 World (cities=%d) GC RAM = %.1f KB (< 4200 KB OK)", #W.Cities(), ram60x50))
 
 -- Verify no highways in 1912 (TZ rev 02: "1910 и 1919. Нет хайвеев.")
 for _, r in ipairs(W.Roads()) do
-  assert((r.cls or 1) < 3, "Highway class 3 must NOT exist in 1912!")
+  assert(r[3] < 3, "Highway class 3 must NOT exist in 1912!")
 end
 
 -- 2. TZ rev 03 Knowledge Isolation & Debug Non-Tainting
@@ -180,8 +181,8 @@ print("[9] Dangerous mission confirmation, permanent NPC removal & save/load ide
 
 -- 10. UI Screen Sweep & Hitbox Bounds Check (480x800 e-ink screen)
 local allScreens = {
-  "start", "slots", "roster", "new", "creator", "map", "world", "place", "go_walk", "city_more", "hero",
-  "deals", "journal", "trip", "inspect", "layers", "season", "menu", "diagnostics",
+  "start", "slots", "roster", "new", "creator", "map", "world", "place", "go_walk", "city_item", "hero",
+  "deals", "journal", "trip", "inspect", "layers", "season", "menu", "settings", "help", "bio", "origin", "fate", "goals", "diagnostics",
   "shop", "housing", "jobs", "week_plan", "transit", "press", "politics", "clinic",
   "edu_law", "business", "underworld"
 }

@@ -191,7 +191,7 @@ def collect_data_files(app_dir):
     return files
 
 
-def build_container(manifest_obj, pubkey, code_files, data_files, icons=None):
+def build_container(manifest_obj, pubkey, code_files, data_files, icons=None, big=False):
     obj = collections.OrderedDict(manifest_obj)
     dek, E, wrapped = xtapp.licorice_wrap_dek(pubkey)
     obj['dek_wrap_alg'] = xtapp.LICORICE_ALG
@@ -200,7 +200,9 @@ def build_container(manifest_obj, pubkey, code_files, data_files, icons=None):
     obj['wrapped_dek_pack'] = wrapped.hex()
     iv = os.urandom(16)
     plain = xtapp.build_xtco(code_files)
-    if len(plain) > xtapp.LICORICE_INMEM_MAX:
+    if len(plain) > xtapp.LICORICE_INMEM_MAX and not big:
+        # Above this size the firmware reads the code from the card piece by piece (FUN_42109d7c), each
+        # file up to 1 MB. Nobody has confirmed that path on a device: --big asks for it on purpose.
         raise SystemExit(f'code section {len(plain)} bytes exceeds the in-RAM limit {xtapp.LICORICE_INMEM_MAX}')
     code = xtapp.licorice_ctr(dek, iv, plain)
     obj['iv_code'] = iv.hex()
@@ -310,7 +312,7 @@ def collect_widget_layouts(app_dir, man):
     return out
 
 
-def pack(app_dir, out=None, image=None):
+def pack(app_dir, out=None, image=None, big=False):
     mpath = os.path.join(app_dir, 'manifest.json')
     man = validate_manifest(xtapp.load_manifest(mpath), mpath)
     entry = man.get('entry', 'index.lua')
@@ -330,7 +332,7 @@ def pack(app_dir, out=None, image=None):
     data_files = collect_data_files(app_dir) + collect_widget_layouts(app_dir, man)
     out = out or os.path.join(app_dir, man['app_id'] + '.xtapp')
     icons = collect_icons(app_dir)
-    pkg, _ = build_container(man, device_pubkey(image), code_files, data_files, icons)
+    pkg, _ = build_container(man, device_pubkey(image), code_files, data_files, icons, big)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'wb') as f:
         f.write(pkg)
@@ -345,8 +347,9 @@ def main():
     ap.add_argument('app_dir')
     ap.add_argument('-o', '--out')
     ap.add_argument('--image', help='derive the device key from this Licorice app image instead of the embedded one')
+    ap.add_argument('--big', action='store_true', help='allow a code section over 512 KB (untested on a device)')
     a = ap.parse_args()
-    pack(a.app_dir, a.out, a.image)
+    pack(a.app_dir, a.out, a.image, a.big)
     print("copy to the SD card root, install from All Files (All filter), open from the drawer's Ink App")
 
 

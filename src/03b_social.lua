@@ -12,38 +12,11 @@ local FIRST_F_EN = {'Anna','Vera','Helen','Nina','Olga','Sophia','Maria','Clara'
 local TRAITS_RU = {'открытый человек','бывалый мастер','любит поговорить','сдержанный нрав','душа компании','знает всех в округе'}
 local TRAITS_EN = {'warm & open','seasoned veteran','loves a good chat','quiet & reserved','life of the cafe','knows everyone around'}
 
-local CHAT_LINES_RU = {
-  '«Давно у нас новых лиц не видать. Если руки не ленивые — не пропадёшь!»',
-  '«В нашем деле главное — не спешить. Хороший мастер всегда при куске хлеба.»',
-  '«Вечером в кафе после смены самое то посидеть — и новости узнаешь, и отдохнёшь.»',
-  '«Дружба не за чаем познаётся, а когда выручить надо в трудный день.»',
-  '«Будешь искать жильё — спрашивай сначала у своих, по объявлениям дороже просят.»',
-  '«Читал свежую газету? Пишут, в соседних городах открывают новые цеха и платят выше.»',
-  '«Без диплома сейчас выше бригадира не прыгнешь — присмотрись, в каких городах есть ВУЗ.»',
-  '«Если копишь капитал — лучше своё дело с цехами открыть, чем всю жизнь на чужого дядю.»',
-  '«Следи за напряжением: если работать на износ без отдыха, здоровье мигом посадишь.»',
-  '«В Ратуше опять спорят из-за налогов. Был бы толковый мэр из наших — навёл бы порядок!»',
-  '«Хорошо поговорили! Заходи ещё, не чужие ведь теперь люди.»',
-}
-local CHAT_LINES_EN = {
-  '"We have not seen many newcomers lately. With steady hands you will do fine here!"',
-  '"In our trade, patience beats haste. A skilled artisan always earns better pay."',
-  '"Stopping by the cafe after a shift is the best way to hear news and unwind."',
-  '"True friendship is tested when someone actually needs a hand in tough times."',
-  '"When looking for a room, ask folks you know first—street signs cost more."',
-  '"Read the paper lately? Booming neighbor towns are hiring at higher wages."',
-  '"Without a diploma you hit a ceiling fast — check which nearby cities have a University."',
-  '"Once you save up capital, opening your own workshop beats wage labor."',
-  '"Watch your stress and health — burnout sneaks up if you never rest."',
-  '"City Hall is arguing over taxes again. Someone sensible ought to run for Mayor!"',
-  '"Good talking with you! Drop by anytime, friend."',
-}
-
 local Social = {
   selectedNpc = nil,
   lastLine = nil,
   helpedDay = {},
-  lastReqDay = -40,
+  lastReqDay = -40, talkDay = {},
   lastReqTpl = 0,
   friendReqDay = {},
   pendingReq = nil,
@@ -66,6 +39,22 @@ function Social.findTrust(cid, name)
   return 10
 end
 
+-- One person grows closer once a day: the first conversation counts in full, the rest only lift the mood
+function Social.bond(npc, n)
+  local c = Know.addContact(npc.name, npc.role, npc.cid, 0)
+  local key = npc.cid .. ':' .. npc.name
+  local first = Social.talkDay[key] ~= (V.elapsed or 0)
+  local prev = c.trust or 14
+  if first then
+    Social.talkDay[key] = V.elapsed or 0
+    c.trust = clamp(prev + (V.Story and V.Story.trustGain(V.person, n) or n), 0, 100)
+  end
+  if prev < 55 and c.trust >= 55 then
+    V.log(L('Друзья','Friends'), L('Новый друг: ', 'A new friend: ') .. npc.name .. '.')
+  end
+  return c, first
+end
+
 function Social.townPeople(cid)
   local t = W.Cities()[cid]
   if not t or t.ghost then return {} end
@@ -74,14 +63,23 @@ function Social.townPeople(cid)
   local list = {}
 
   for slot = 1, 5 do
-    local seedKey = cid * 61 + slot * 17
-    local fem = (seedKey % 2 == 0)
+    local seedKey, fullName, fem, wait = cid * 61 + slot * 17, nil, nil, nil
+    for _ = 0, 4 do -- the place of the dead is taken within a week by somebody new
+    fem = (seedKey % 2 == 0)
     local fn = fem and Ltbl(FIRST_F_RU, FIRST_F_EN, (seedKey % #FIRST_F_RU) + 1)
                     or Ltbl(FIRST_M_RU, FIRST_M_EN, (seedKey % #FIRST_M_RU) + 1)
     local sur = Civic.mayor({ originId = cid * 13 + slot * 7 }):match('%S+$') or ''
-    local fullName = fn .. ' ' .. sur
+    fullName = fn .. ' ' .. sur
+    if fem then -- friends from old saves keep the name they were met with
+      local old; for _, c in ipairs(Know.contacts) do if c.name == fullName then old = true end end
+      if not old and not dead[fullName] then fullName = fn .. ' ' .. V.Family.surname(sur, true) end
+    end
 
-    if not dead[fullName] then
+    if not dead[fullName] then break end
+    if V.Owner and V.Owner.gone(fullName) > 0 then wait = true; break end
+    seedKey = seedKey + 1009
+    end
+    if not wait and not dead[fullName] then
       local age = 20 + (seedKey * 3) % 42
       local placeTag, roleName, craftId
       if slot <= 2 and Jobs and Jobs.current and Jobs.current.cid == cid then
@@ -99,7 +97,7 @@ function Social.townPeople(cid)
       elseif slot == 3 or slot == 4 then
         craftId = slot == 3 and 9 or ((cid + slot) % 8 + 1)
         placeTag = L('В кафе','At cafe')
-        roleName = slot == 3 and L('Хозяйка буфета','Cafe host') or (L('Местный · ','Local · ') .. Hero.craftName(craftId))
+        roleName = slot == 3 and L('Держит буфет','Cafe host') or (L('Местный · ','Local · ') .. Hero.craftName(craftId))
       else
         craftId = 12
         placeTag = L('Сосед по улице','Neighbor')
@@ -110,7 +108,7 @@ function Social.townPeople(cid)
       list[#list + 1] = {
         slot = slot, cid = cid, name = fullName, age = age,
         place = placeTag, role = roleName, craftId = craftId,
-        trait = trait, trust = trust,
+        trait = trait, tr = (seedKey % #TRAITS_RU) + 1, trust = trust, fem = fem,
       }
     end
   end
@@ -122,6 +120,7 @@ end
 -- ============================================================================
 function Social.tryTriggerFriendRequest(led, forceForTest)
   if Social.pendingReq then return true end
+  if V.jailed and V.jailed() then return false end
   local nowEl = V.elapsed or 0
   if not forceForTest and (nowEl - (Social.lastReqDay or -40)) < 28 then return false end
 
@@ -182,9 +181,7 @@ local function drawFriendRequestScreen()
   local amt = req.amt or 24
   local halfAmt = max(4, round(amt * 0.4))
 
-  V.header(L('Просьба друга · ', 'Friend Request · ') .. req.name)
-  V.card(8, 66, 464, 144)
-  V.bold(16, 74, req.name .. ' (' .. req.role .. ') · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100', 444, 17)
+  V.header(L('Просьба друга', 'A friend asks'), req.name .. ' · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100')
 
   local desc, yesLbl, midLbl, canYes, canMid, onYes, onMid
   if tpl == 1 then
@@ -300,7 +297,9 @@ local function drawFriendRequestScreen()
       p.cash = p.cash - 14; if c then c.trust = clamp(c.trust + 5, 0, 100) end
     end
   end
-  V.wrap(desc, 104, 444, 19)
+  if V.Talk then desc = V.Talk.request(req, desc) end
+  V.card(8, 68, 116, 124); V.Face.who(13, 74, 1.06, { name = req.name, cid = req.cid, role = req.role }, 2)
+  local y = max(250, V.wrapAt(desc, 136, 76, 332, 27) + 20)
 
   local function finishReq()
     Social.pendingReq = nil
@@ -311,7 +310,7 @@ local function drawFriendRequestScreen()
     end
   end
 
-  V.btn(8, 224, 464, 62, yesLbl, function()
+  V.btn(8, y, 464, 70, yesLbl, function()
     if not canYes then
       V.err = L('Не хватает денег или сил для полной помощи — выберите компромисс или отказ!', 'Not enough cash/stamina — pick compromise or refuse!')
       return
@@ -319,7 +318,7 @@ local function drawFriendRequestScreen()
     App.tx(function() onYes(); finishReq() end)
   end)
 
-  V.btn(8, 296, 464, 58, midLbl, function()
+  V.btn(8, y + 80, 464, 70, midLbl, function()
     if not canMid then
       V.err = L('Даже на частичную помощь сейчас нет средств — придётся отказать.', 'Cannot afford partial help either — must refuse.')
       return
@@ -328,7 +327,7 @@ local function drawFriendRequestScreen()
   end)
 
   local drop = (tpl == 6) and 20 or 18
-  V.btn(8, 364, 464, 58, L('Отказать прямо (-' .. drop .. ' к дружбе, сберечь своё)', 'Refuse ("Cannot help" · -' .. drop .. ' trust)'), function()
+  V.btn(8, y + 160, 464, 70, L('Отказать (-' .. drop .. ' дружбы)', 'Refuse (-' .. drop .. ' trust)'), function()
     App.tx(function()
       if c then c.trust = max(0, c.trust - drop) end
       V.log(L('Друзья','Friends'), L('Отказал в трудной просьбе (' .. req.name .. ') — дружба упала (-' .. drop .. ').', 'Refused ' .. req.name .. ' (-' .. drop .. ' trust).'))
@@ -337,111 +336,9 @@ local function drawFriendRequestScreen()
   end)
 end
 
-function Social.openTalk(npc)
-  Social.selectedNpc = npc
-  local idx = ((npc.cid + npc.slot + (V.day or 1)) % #CHAT_LINES_RU) + 1
-  Social.lastLine = Ltbl(CHAT_LINES_RU, CHAT_LINES_EN, idx)
-  V.err = nil
-  V.screen = 'talk_npc'
-end
-
-local function drawTalkScreen()
-  local npc = Social.selectedNpc
-  local p = V.person; local Hero = V.Hero
-  if not npc or not p then V.screen = 'place'; return end
-  npc.trust = Social.findTrust(npc.cid, npc.name)
-  local tier = Social.friendTier(npc.trust)
-
-  V.header(npc.name .. ' · ' .. npc.age .. L(' л.',' y'))
-  V.card(8, 68, 464, 96)
-  V.bold(16, 76, '[' .. npc.place .. ']  ' .. npc.role, 444, 18)
-  V.text(16, 104, L('Характер: ','Trait: ') .. npc.trait, 444, 17)
-  V.text(16, 130, L('Отношения: ','Bond: ') .. tier .. ' (' .. npc.trust .. '/100)', 444, 18)
-
-  if Social.lastLine then
-    V.card(8, 172, 464, 86)
-    V.wrap(Social.lastLine, 182, 440, 22)
-  end
-
-  V.btn(8, 270, 464, 62, L('Поговорить о жизни и всяком (30 мин, +дружба)','Chat about life & news (30m, +friendship)'), function()
-    if p.energy < 4 then V.err = L('Слишком устали для прогулки','Too tired right now'); return end
-    App.tx(function()
-      V.minute = (V.minute or 0) + 30
-      if V.minute >= 60 then V.minute = V.minute - 60; V.hour = min(23, (V.hour or 8) + 1) end
-      p.energy = max(0, p.energy - 3)
-      p.mood = clamp((p.mood or 60) + 7, 0, 100)
-      p.stress = max(0, (p.stress or 0) - 6)
-      local c = Know.addContact(npc.name, npc.role, npc.cid, 0)
-      local prevT = c.trust == 50 and 12 or c.trust
-      c.trust = clamp(prevT + 8, 0, 100)
-      if prevT < 55 and c.trust >= 55 then
-        V.log(L('Друзья','Friends'), L('Стали настоящими друзьями с ' .. npc.name .. ' (' .. npc.role .. ')!', 'Became true friends with ' .. npc.name .. '!'))
-      end
-      local idx = ((V.hour or 8) + c.trust) % #CHAT_LINES_RU + 1
-      Social.lastLine = Ltbl(CHAT_LINES_RU, CHAT_LINES_EN, idx)
-    end)
-  end)
-
-  local crName = Hero.craftName(npc.craftId)
-  V.btn(8, 340, 464, 62, L('Обсудить дело: ','Talk craft: ') .. crName .. L(' (1 ч, +навык)',' (1h, +skill)'), function()
-    if p.energy < 8 then V.err = L('Нужно отдохнуть перед практикой','Need rest first'); return end
-    App.tx(function()
-      V.hour = min(23, (V.hour or 8) + 1)
-      p.energy = max(0, p.energy - 7)
-      local newLvl = Hero.gainCraft(p, npc.craftId, 3)
-      if V.Jobs and V.Jobs.current and V.Jobs.current.craftId == npc.craftId then
-        V.Jobs.current.weeklyPay = V.Jobs.effectivePay(p, V.Jobs.current.basePay, npc.craftId)
-      end
-      local c = Know.addContact(npc.name, npc.role, npc.cid, 0)
-      c.trust = clamp((c.trust == 50 and 14 or c.trust) + 5, 0, 100)
-      Social.lastLine = L('Переняли тонкости дела («', 'Shared trade tips ("') .. crName .. L('» теперь ', '" is now ') .. newLvl .. '/100)!'
-      V.log(L('Навык','Skill'), L('Беседа с ' .. npc.name .. ': навык «' .. crName .. '» вырос до ' .. newLvl .. '/100.', 'Learned ' .. crName .. ' (' .. newLvl .. '/100).'))
-    end)
-  end)
-
-  V.btn(8, 410, 464, 62, L('Угостить обедом в кафе ($2 · крепче дружба)','Treat to cafe lunch ($2 · strong bond)'), function()
-    if p.cash < 2 then V.err = L('Нужно $2','Need $2'); return end
-    App.tx(function()
-      p.cash = p.cash - 2
-      V.hour = min(23, (V.hour or 8) + 1)
-      p.satiety = clamp((p.satiety or 50) + 32, 0, 100)
-      p.mood = clamp((p.mood or 60) + 10, 0, 100)
-      local c = Know.addContact(npc.name, npc.role, npc.cid, 0)
-      c.trust = clamp((c.trust == 50 and 18 or c.trust) + 12, 0, 100)
-      local t = W.Cities()[npc.cid]
-      local wkRent = V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(t)
-      if wkRent then Know.record(npc.cid, 'rent', '$' .. wkRent .. L('/нед','/wk'), npc.name, false) end
-      Social.lastLine = L('Посидели за обедом в кафе и обсудили жизнь в городе!', 'Shared lunch at the cafe and talked local news!')
-    end)
-  end)
-
-  if npc.trust >= 55 then
-    V.btn(8, 480, 464, 62, L('Попросить дружескую рекомендацию / выручку','Ask friend for recommendation / $12 help'), function()
-      local last = Social.helpedDay[npc.name] or -99
-      if (V.elapsed or 0) - last < 14 then
-        V.err = L('Недавно уже выручал — подождите пару недель','Already helped recently — wait 2 weeks'); return
-      end
-      App.tx(function()
-        Social.helpedDay[npc.name] = V.elapsed or 0
-        p.hasRec = true
-        if p.cash < 15 then p.cash = p.cash + 12 end
-        V.log(L('Друзья','Friends'), L('Друг ' .. npc.name .. ' дал рекомендацию и поддержал в делах.', 'Friend ' .. npc.name .. ' vouched for you.'))
-        Social.lastLine = L('«Для друга не жалко! Замолвлю за тебя словечко перед мастерами.»',
-                            '"Anything for a friend! I will put in a good word for you."')
-      end)
-    end)
-  else
-    V.text(16, 496, L('Дружба от 55/100 даёт выручку, но друзья тоже будут просить вашей помощи!',
-                      'Friends (55+) help you out, though they will also test your loyalty in tough times!'), 448, 16)
-  end
-
-  V.bottom(function() V.filter = 3; V.screen = 'place' end, L('К людям в городе','Back to People'))
-end
-
 V.Social = Social
 App.reg('social', {
   townPeople = Social.townPeople,
-  openTalk = Social.openTalk,
   tryTriggerFriendRequest = Social.tryTriggerFriendRequest,
   day_step = function(p, led)
     for i = #Social.owedReturns, 1, -1 do
@@ -459,10 +356,22 @@ App.reg('social', {
   end,
   week_end = function(p, led)
     -- Gentle cooling of neglected acquaintances (-1/wk) + chance of a reciprocal friend request!
+    local now = V.elapsed or 0
     for _, c in ipairs(Know.contacts) do
-      if (c.trust or 0) > 15 then c.trust = c.trust - 1 end
+      local last = Social.talkDay[c.cid .. ':' .. c.name] or -99
+      if (c.trust or 0) > 15 and now - last > 14 then c.trust = c.trust - 1 end
     end
+    for k, d in pairs(Social.talkDay) do if now - d > 60 then Social.talkDay[k] = nil end end
     Social.tryTriggerFriendRequest(led)
   end,
-  screens = { talk_npc = drawTalkScreen, friend_req = drawFriendRequestScreen },
+  extra = function()
+    return { ow = Social.owedReturns, pr = Social.pendingReq, ld = Social.lastReqDay, lt = Social.lastReqTpl, fd = Social.friendReqDay, hd = Social.helpedDay, td = Social.talkDay }
+  end,
+  setExtra = function(x)
+    Social.owedReturns, Social.pendingReq = x.ow or {}, x.pr
+    Social.lastReqDay, Social.lastReqTpl = x.ld or -40, x.lt or 0
+    Social.friendReqDay, Social.helpedDay, Social.talkDay = x.fd or {}, x.hd or {}, x.td or {}
+    Social.selectedNpc, Social.lastLine = nil, nil
+  end,
+  screens = { friend_req = drawFriendRequestScreen },
 })

@@ -1,6 +1,12 @@
 -- tools/lua_host.lua: Interactive XTOS Licorice 2.0 Host Bridge for Web Simulator & Screenshot Renderer
 _G.__TEST = true
-local sdDir = arg[1] or ".sim_sd"
+-- In the browser version (web/) the page sets L17WEB: it keeps the saves and calls L17handle itself
+local WEB = rawget(_G, 'L17WEB')
+local sdDir = WEB and '/sd' or arg and arg[1] or ".sim_sd"
+-- The stock firmware gives the app none of these, so the game must not see them here either
+local io, os, collectgarbage, print = io, os, collectgarbage, print
+
+local WIDTHS = dofile('tools/font_widths.lua')
 
 local function utf8len(s)
   s = tostring(s or '')
@@ -20,22 +26,38 @@ local function jsonEsc(s)
   end))
 end
 
+-- The reader carries out about 1024 commands per redraw and silently drops the rest; so does this canvas
+local HOST_LIMIT = 1024
 local function makeCanvas(opsList)
+  local count = 0
+  local function room() count = count + 1; return count <= HOST_LIMIT end
   return {
     ops = opsList,
+    issued = function() return count end,
     clear = function(self, c)
       for i = #self.ops, 1, -1 do self.ops[i] = nil end
+      count = 0
       self.ops[1] = string.format('["C",%d]', c or 0)
     end,
     rect = function(self, x, y, w, h, st)
+      if not room() then return end
       local fill = (st and st.fill) and 1 or 0
       local col = (st and st.color == 0) and 0 or 1
       self.ops[#self.ops + 1] = string.format('["R",%d,%d,%d,%d,%d,%d]', math.floor(x+0.5), math.floor(y+0.5), math.floor(w+0.5), math.floor(h+0.5), fill, col)
     end,
+    polyline = function(self, pts)
+      if not room() then return end
+      assert(#pts <= 122, 'polyline longer than about 60 points')
+      local out = {}
+      for k = 1, #pts do out[k] = string.format('%d', math.floor(pts[k] + 0.5)) end
+      self.ops[#self.ops + 1] = '["P",' .. table.concat(out, ',') .. ']'
+    end,
     line = function(self, x1, y1, x2, y2)
+      if not room() then return end
       self.ops[#self.ops + 1] = string.format('["L",%d,%d,%d,%d]', math.floor(x1+0.5), math.floor(y1+0.5), math.floor(x2+0.5), math.floor(y2+0.5))
     end,
     text = function(self, x, y, s, f)
+      if not room() then return end
       local sz = 20
       local bold = 0
       if type(f) == 'table' and f.font then
@@ -45,7 +67,9 @@ local function makeCanvas(opsList)
       self.ops[#self.ops + 1] = string.format('["T",%d,%d,%d,%d,"%s"]', math.floor(x+0.5), math.floor(y+0.5), sz, bold, jsonEsc(s))
     end,
     image = function(self, layerObj, ox, oy)
+      if not room() then return end
       if layerObj and layerObj.ops then
+        self.layerCost = layerObj.canv.issued()
         -- Splice cached layer ops directly (skipping layer's initial clear so background stays white)
         for i = 2, #layerObj.ops do
           self.ops[#self.ops + 1] = layerObj.ops[i]
@@ -62,11 +86,9 @@ local function makeFont(sz, isBold)
   local fobj = {
     n = sz, bold = isBold,
     measure = function(_, s)
-      local str = tostring(s or '')
-      local chars = utf8len(str)
-      local spaces = select(2, str:gsub(' ', ''))
-      local factor = isBold and 0.56 or 0.52
-      return math.floor(((chars - spaces) * factor + spaces * 0.28) * sz + 0.5)
+      local tab, sum = WIDTHS[isBold and 2 or 1], 0
+      for _, c in utf8.codes(tostring(s or '')) do sum = sum + (tab[c] or 600) end
+      return math.ceil(sum * sz / 1000)
     end
   }
   return fobj
@@ -84,9 +106,15 @@ _G.ctx = {
       local f = io.open(sdDir .. '/' .. k, 'wb')
       if not f then return false end
       f:write(tostring(v or '')); f:close()
+      if WEB then WEB.saved(k, (tostring(v or ''):gsub('[%%\128-\255]', function(c) return string.format('%%%02X', c:byte()) end))) end
       return true
-    end
+    end,
+    remove = function(_, k) os.remove(sdDir .. '/' .. k); if WEB then WEB.removed(k) end; return true end,
+    exists = function(_, k) local f = io.open(sdDir .. '/' .. k, 'rb'); if f then f:close() end; return f ~= nil end,
   },
+  clock = { millis = function() return math.floor(os.clock() * 1000) + 1000 * (os.time() % 100000) end },
+  after = function() return false end,
+  set_tick = function() return false end,
   fonts = {
     size = function(_, n) return makeFont(n, false) end,
     bold = function(_, n) return makeFont(n, true) end,
@@ -97,7 +125,7 @@ _G.ctx = {
       local lops = {'["C",0]'}
       local lcanv = makeCanvas(lops)
       return {
-        ops = lops,
+        ops = lops, canv = lcanv,
         draw = function(_, fn) fn(lcanv) end
       }
     end
@@ -110,8 +138,11 @@ _G.ctx = {
   invalidate = function() end,
 }
 
+package.path = './Life17/?.lua' -- the parts of the game, as in the package
 local function loadBundle()
-  dofile('Life17/index.lua')
+  local f = assert(loadfile('Life17/index.lua'))
+  _G.io, _G.os, _G.collectgarbage, _G.print = nil, nil, nil, nil
+  f()
   on_load(ctx)
 end
 
@@ -124,38 +155,38 @@ local function dumpStateJson()
     App.V.step(true)
     guard = guard + 1
   end
+  screenCanvas.layerCost = 0
   on_draw(ctx, screenCanvas)
   local V = App.V
   local p = V.person
   collectgarbage('collect')
   local gc = collectgarbage('count')
   return string.format(
-    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"ops":[%s]}',
-    jsonEsc(V.screen or ''), gc, p and p.cash or 0, p and p.energy or 0, p and p.edu or 1, V.year or 0,
+    '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"ops":[%s]}',
+    jsonEsc(V.screen or ''), gc, p and p.cash or 0, p and p.energy or 0, p and p.edu or 1, V.year or 0, screenCanvas.issued() + (screenCanvas.layerCost or 0),
     table.concat(mainOps, ',')
   )
 end
 
-for line in io.lines() do
+-- One line from the page is one command; the answer is the screen as JSON (nil means quit)
+local function handle(line)
   local cmd, a1, a2, a3, a4 = line:match('^(%S+)%s*(%S*)%s*(%S*)%s*(%S*)%s*(%S*)')
-  if cmd == 'DRAW' then
-    io.write(dumpStateJson(), '\n'); io.flush()
-  elseif cmd == 'CLICK' then
+  if cmd == 'CLICK' then
     local x, y = tonumber(a1) or 0, tonumber(a2) or 0
     on_input(ctx, { type = 'pointer', phase = 'down', x = x, y = y })
     on_input(ctx, { type = 'pointer', phase = 'up', x = x, y = y, down_x = x, down_y = y })
-    io.write(dumpStateJson(), '\n'); io.flush()
   elseif cmd == 'DRAG' then
     local x1, y1, x2, y2 = tonumber(a1) or 0, tonumber(a2) or 0, tonumber(a3) or 0, tonumber(a4) or 0
     on_input(ctx, { type = 'pointer', phase = 'down', x = x1, y = y1 })
     on_input(ctx, { type = 'pointer', phase = 'up', x = x2, y = y2, down_x = x1, down_y = y1 })
-    io.write(dumpStateJson(), '\n'); io.flush()
-  elseif cmd == 'BACK' then
-    on_input(ctx, { type = 'key', key = 'back', phase = 'up' })
-    io.write(dumpStateJson(), '\n'); io.flush()
+  elseif cmd == 'BACK' or cmd == 'KEY' then
+    -- The reader repeats "down" for one press, so the emulator does too
+    local k = cmd == 'BACK' and 'back' or a1
+    on_input(ctx, { type = 'key', key = k, phase = 'down' })
+    on_input(ctx, { type = 'key', key = k, phase = 'down' })
+    on_input(ctx, { type = 'key', key = k, phase = 'up' })
   elseif cmd == 'RELOAD' then
     loadBundle()
-    io.write(dumpStateJson(), '\n'); io.flush()
   elseif cmd == 'CHEAT' then
     local V = App.V; local p = V.person
     if a1 == 'cash' and p then p.cash = p.cash + 250; V.dirty = true
@@ -169,22 +200,34 @@ for line in io.lines() do
         V.Jobs.current.weeklyPay = V.Jobs.effectivePay(p, V.Jobs.current.basePay, cid)
       end
     elseif a1 == 'quickgame' then
-      if not V.World.Cities() or #V.World.Cities() == 0 then
-        V.seed = 74219; V.sizeId = 1; V.year = 1952; V.base = 1952; V.day = 12; V.date(6)
-        V.World.gen()
-        V.person = V.Hero.spawn(V.Hero.reroll())
-        V.screen = 'map'; V.World.prepare()
-      end
+      V.candidate, V.draft, V.pending, V.nn, V.nd, V.start = nil, '74219', 1, 2, 5, 1932
+      V.originPick = tonumber(a2) or 1
+      V.Hero.reroll(); App.mods.ui_shell.createLife()
     elseif a1 == 'goto' and a2 ~= '' then
       V.screen = a2; V.layerKey = nil; if V.World then V.World.prepare() end
     end
-    io.write(dumpStateJson(), '\n'); io.flush()
   elseif cmd == 'EVAL' then
     local code = line:match('^EVAL%s+(.+)$') or ''
     local fn = load(code)
     if fn then pcall(fn) end
-    io.write(dumpStateJson(), '\n'); io.flush()
+  elseif cmd == 'LEAVE' then
+    if on_leave then on_leave(ctx) end
+    return ''
   elseif cmd == 'QUIT' then
-    break
+    return nil
+  elseif cmd ~= 'DRAW' then
+    return ''
   end
+  return dumpStateJson()
+end
+
+if WEB then
+  _G.L17handle = handle
+  return
+end
+
+for line in io.lines() do
+  local out = handle(line)
+  if not out then break end
+  if out ~= '' then io.write(out, '\n'); io.flush() end
 end

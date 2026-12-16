@@ -12,8 +12,14 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "tools"))
+from lua_shrink import shrink_locals  # noqa: E402
+from lua_letters import pack_letters, to_bytes  # noqa: E402
+from lua_lang import one_language  # noqa: E402
+from lua55 import const_loop_errors  # noqa: E402
 SRC_DIR = ROOT / "src"
 CFG_PATH = ROOT / "features.json"
 OUT_PATH = ROOT / "Life17" / "index.lua"
@@ -22,10 +28,12 @@ MODULE_ORDER = [
     ("core",          "00_core.lua",          False),  # root App & V namespace
     ("storage",       "00b_storage.lua",      True),   # SD-card worlds, heroes, slots & RAM pager
     ("world",         "01_world.lua",         True),
+    ("iso",           "01b_iso.lua",          True),   # bird's-eye drawing with hidden lines removed
     ("civic",         "02_civic.lua",         True),
     ("knowledge",     "03_knowledge.lua",     True),
     ("social",        "03b_social.lua",       True),
     ("hero_health",   "04_hero_health.lua",   True),
+    ("face",          "04b_face.lua",         True),   # faces made of parts and their editor
     ("items_housing", "05_items_housing.lua", True),
     ("time_week",     "06_time_week.lua",     True),
     ("jobs_career",   "07_jobs_career.lua",   True),
@@ -34,7 +42,42 @@ MODULE_ORDER = [
     ("edu_law",       "09_edu_law.lua",       True),
     ("business",      "10_business.lua",      True),
     ("underworld",    "11_underworld.lua",    True),
+    ("story",         "13_story.lua",         True),   # origins, stories, goals, world events
+    ("press",         "14_press.lua",         True),   # monthly newspaper, small happenings
+    ("scenes",        "15_scenes.lua",        True),   # pages with a decision, holidays, seasonal work, villagers' stories
+    ("odds",          "15b_odds.lua",         True),   # chances from the hero and the town, training
+    ("family",        "16_family.lua",        True),   # love, children, parents, the heir
+    ("home",          "17_home.lua",          True),   # house improvements, wear and the cost of wealth
+    ("town",          "18_town.lua",          True),   # plan of a town, land and building, my places, nerves
+    ("townart",       "18b_townart.lua",      True),   # what every building of the plan looks like
+    ("works",         "18c_works.lua",        True),   # contractors, pulling down, moving and closing
+    ("market",        "19_market.lua",        True),   # vehicles and homes for sale
+    ("house",         "19b_house.lua",         True),   # a house in section, room by room
+    ("plant",         "19c_plant.lua",        True),   # a business in section: workshops, departments, equipment
+    ("trips",         "23_trips.lua",         True),   # business trips, courses, trade fairs, people on the road
+    ("past",          "20_past.lua",          True),   # wars and epidemics by country, the backstory, the line of fate
+    ("prison",        "21_prison.lua",        True),   # life behind bars
+    ("mayor",         "22_mayor.lua",         True),   # campaign, town budget, dilemmas, corruption
+    ("power",         "24_power.lua",         True),   # permits, bribes, honest or not in office
+    ("body",          "25_body.lua",          True),   # diseases, injuries, accidents, old age
+    ("days",          "26_days.lua",          True),   # stories of every trade and of the street
+    ("runs",          "27_runs.lua",          True),   # drivers, engine drivers, pilots: runs over the map
+    ("hands",         "28_hands.lua",         True),   # the work itself: ten puzzles by trade
+    ("talk",          "29_talk.lua",          True),   # conversations: topics, tempers, questions, presents
+    ("goods",         "30_goods.lua",         True),   # shops of every town, what things do
+    ("band",          "31_band.lua",          True),   # music: songs, a group, concerts, tours
+    ("street",        "32_street.lua",        True),   # robbers, burglary, the gang and the king of the streets
+    ("gigs",          "40_gigs.lua",          True),   # odd jobs and dark deeds as small games
+    ("ring",          "41_ring.lua",          True),   # boxing, wrestling and fights in a cellar
+    ("great",         "33_great.lua",         True),   # disasters with real ruins, great works on the map
+    ("facts",         "34_facts.lua",         True),   # true curiosities, inventions by year, chance meetings
+    ("stock",         "38_stock.lua",         True),   # the exchange
+    ("alive",         "36_alive.lua",         True),   # towns change by themselves
+    ("block",         "37_block.lua",         True),   # buildings by floors
+    ("owner",         "39_owner.lua",         True),   # owners, notices, the journalist
+    ("serv",          "35_serv.lua",          True),   # a cafe, a hotel, a cinema and other houses of one's own
     ("ui_shell",      "12_ui_shell.lua",      True),
+    ("guide",         "12b_guide.lua",        True),   # how to play, ready heroes, side buttons
     ("boot",          "99_boot.lua",          False),  # global XTOS callbacks
 ]
 
@@ -60,24 +103,61 @@ def lua_literal(val) -> str:
     raise TypeError(f"Unsupported config value: {val!r}")
 
 
+TOKEN = re.compile(r"""
+    (?P<comment>--\[\[.*?\]\]|--[^\n]*)
+  | (?P<string>\[\[.*?\]\]|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")
+  | (?P<number>0[xX][0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?|\.\d+)
+  | (?P<name>[A-Za-z_]\w*)
+  | (?P<space>\s+)
+  | (?P<op>\.\.\.|\.\.|==|~=|<=|>=|<<|>>|//|::|.)
+""", re.S | re.X)
+
+
 def compact_lua(code: str) -> str:
-    out = []
-    in_long_str = False
-    for raw in code.splitlines():
-        if not in_long_str:
-            stripped = raw.lstrip()
-            if not stripped or stripped.startswith("--") and not stripped.startswith("--[["):
-                continue
-            line = stripped
-        else:
-            line = raw
-        # Track simple [[ ... ]] blocks if any
-        if "[[" in line and "]]" not in line:
-            in_long_str = True
-        elif "]]" in line and in_long_str:
-            in_long_str = False
-        out.append(line)
-    return "\n".join(out)
+    """Drop comments and every space Lua does not need (the .xtapp code section is limited to 512 KB).
+    A line still breaks after about 240 characters, so an error message points near the right place."""
+    out, prev, gap, width = [], "", "", 0
+    for m in TOKEN.finditer(code):
+        kind, s = m.lastgroup, m.group(0)
+        if kind in ("comment", "space"):
+            gap = "\n" if "\n" in s or gap == "\n" else " "
+            continue
+        if gap == "\n" and width > 240:
+            out.append("\n")
+            width = 0
+        elif out and gap:
+            a, b = prev[-1], s[0]
+            word = (a.isalnum() or a == "_") and (b.isalnum() or b == "_")
+            if word or (a == "-" and b == "-") or (a == "." and (b == "." or b.isdigit())) or (a.isdigit() and b == ".") or (a == "[" and b in "[="):
+                out.append("\n" if gap == "\n" else " ")
+        width += len(s)
+        out.append(s)
+        prev, gap = s, ""
+    return "".join(out)
+
+
+def shrink_checked(bundle: str) -> str:
+    """Short names for local variables, accepted only when the byte code stays exactly the same."""
+    luac = shutil.which("luac")
+    if not luac:
+        print("[WARN] luac not found: local names are left long", file=sys.stderr)
+        return bundle
+    small = shrink_locals(bundle, TOKEN)
+    codes = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for text in (bundle, small):
+            src, out = pathlib.Path(tmp) / "x.lua", pathlib.Path(tmp) / "x.out"
+            src.write_text(text, encoding="utf-8")
+            # run inside tmp so the chunk name is the same for both
+            res = subprocess.run([luac, "-s", "-o", "x.out", "x.lua"], cwd=tmp, capture_output=True, text=True)
+            if res.returncode != 0:
+                print(f"[ERROR] luac: {res.stderr}", file=sys.stderr)
+                sys.exit(1)
+            codes.append(out.read_bytes())
+    if codes[0] != codes[1]:
+        print("[ERROR] renaming locals changed the byte code", file=sys.stderr)
+        sys.exit(1)
+    return small
 
 
 def check_module_locals(mod_path: pathlib.Path, code: str) -> int:
@@ -101,66 +181,154 @@ def check_module_locals(mod_path: pathlib.Path, code: str) -> int:
     return count
 
 
-def build(compact: bool = True, override_disable=None) -> pathlib.Path:
+def device_problems(bundle: str) -> list:
+    """The reader has no io/os/print/collectgarbage, so calling one of them stops the app."""
+    bad = []
+    for n, line in enumerate(bundle.splitlines(), 1):
+        code = re.sub(r"'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\"", "''", line).split("--")[0]
+        m = re.search(r"(?<![\w.:])(collectgarbage|print|dofile|loadfile|require)\s*\(|(?<![\w.:])(io|os|debug)\.\w", code)
+        if m:
+            bad.append(f"line {n}: {m.group(0)} in {line[:80]}")
+    return bad
+
+
+IN_RAM = 0x80000      # a code section up to this size is read into RAM whole; above it the firmware streams it from the card
+FILE_MAX = 0x100000   # the firmware refuses to install a package with a larger code file
+PART_MAX = 110 * 1024  # a part is read and compiled in one go: small ones keep the peak of memory and the pause low
+PARTS = 15            # for each language; a package holds 32 code files at most
+SHARED = {"App", "L17", "ctx"}
+
+
+def bundle_chunks(compact, disable, only=None):
+    """The bundle as chunks [module name, code] with the texts of one language or of both."""
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
-    modules_cfg = dict(cfg.get("modules", {}))
-    if override_disable:
-        for m in override_disable:
-            modules_cfg[m] = False
-    modules_cfg["core"] = True
-    modules_cfg["boot"] = True
-
-    chunks = [
-        "-- Life17 Modular Bundle / Licorice 2.0 (auto-generated by build.py — edit files in src/)",
-        f"local App={{ver={lua_literal(cfg.get('version', '2.0.0'))},on={lua_literal(modules_cfg)},cfg={lua_literal(cfg.get('balance', {}))},mods={{}},order={{}},screens={{}},actions={{}}}}",
-    ]
-
-    included = []
-    skipped = []
-    for mod_key, filename, wrap_do in MODULE_ORDER:
-        mod_path = SRC_DIR / filename
-        if not modules_cfg.get(mod_key, True):
-            skipped.append(mod_key)
+    on = dict(cfg.get("modules", {}))
+    on.update({m: False for m in disable or []})
+    on["core"] = on["boot"] = True
+    chunks = ["-- Life17 (auto-generated by build.py: edit files in src/)\n"
+              f"local App={{ver={lua_literal(cfg.get('version', '2.0.0'))},on={lua_literal(on)},cfg={lua_literal(cfg.get('balance', {}))},"
+              f"mods={{}},order={{}},screens={{}},actions={{}}{f',only={lua_literal(only)}' if only else ''}}}"]
+    names = []
+    for key, filename, wrap_do in MODULE_ORDER:
+        path = SRC_DIR / filename
+        if not on.get(key, True) or not path.exists():
             continue
-        if not mod_path.exists():
-            continue
-        raw = mod_path.read_text(encoding="utf-8")
-        loc_est = check_module_locals(mod_path, raw)
-        if loc_est > 180:
-            print(f"[WARN] {filename} has ~{loc_est} top-level locals (limit 200)", file=sys.stderr)
+        raw = path.read_text(encoding="utf-8")
+        if check_module_locals(path, raw) > 180:
+            print(f"[WARN] {filename} is near the limit of 200 locals", file=sys.stderr)
+        for line, name in const_loop_errors(raw, TOKEN):
+            sys.exit(f"[ERROR] {filename}:{line}: the loop variable {name} is read-only in Lua 5.5")
         body = compact_lua(raw) if compact else raw
-        if wrap_do:
-            chunks.append(f"-- [{mod_key}]\ndo\n{body}\nend")
-        else:
-            chunks.append(f"-- [{mod_key}]\n{body}")
-        included.append((mod_key, filename, len(body)))
-
+        chunks.append(f"--@{key}\n" + (f"do\n{body}\nend" if wrap_do else body))
+        names.append(key)
     bundle = "\n".join(chunks) + "\n"
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(bundle, encoding="utf-8")
+    if only:
+        bundle = one_language(bundle, TOKEN, only)
+    if compact:
+        bundle = pack_letters(bundle, TOKEN, only == "ru")
+    pieces = re.split(r"^--@(\w+)\n", bundle, flags=re.M)
+    assert pieces[1::2] == names, "a module was lost on the way"
+    return pieces[0], list(zip(names, pieces[2::2]))
 
-    luac = shutil.which("luac")
-    if luac:
-        res = subprocess.run([luac, "-p", str(OUT_PATH)], capture_output=True, text=True)
-        if res.returncode != 0:
-            print(f"[ERROR] luac syntax check failed:\n{res.stderr}", file=sys.stderr)
-            sys.exit(1)
 
-    total_kb = len(bundle.encode("utf-8")) / 1024.0
-    print(f"Built {OUT_PATH.relative_to(ROOT)}: {total_kb:.1f} KB across {len(included)} modules"
-          + (f" (disabled: {', '.join(skipped)})" if skipped else ""))
+def finished(code, compact, where):
+    if compact:
+        code = shrink_checked(code)
+    problems = device_problems(code)
+    if problems:
+        sys.exit(f"[ERROR] {where}: the stock firmware would reject this:\n  " + "\n  ".join(problems))
+    return to_bytes(code)
 
-    venv_py = ROOT / ".venv" / "bin" / "python"
-    xtpack_py = ROOT / "tools" / "xtpack.py"
-    xtapp_out = ROOT / "Life17-2.0.xtapp"
-    if venv_py.exists() and xtpack_py.exists():
-        r2 = subprocess.run([str(venv_py), str(xtpack_py), str(ROOT / "Life17"), "-o", str(xtapp_out)],
-                            capture_output=True, text=True)
-        if r2.returncode == 0:
-            print(f"Packed {xtapp_out.name}: {xtapp_out.stat().st_size / 1024.0:.1f} KB")
-        else:
-            print(f"[WARN] xtpack failed: {r2.stderr}", file=sys.stderr)
-    return OUT_PATH
+
+def write_lua(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data)
+    res = subprocess.run(["luac", "-p", str(path)], capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit(f"[ERROR] {path.name}: {res.stderr}")
+
+
+def globals_of(path):
+    """Names the byte code reads or writes in _ENV."""
+    out = subprocess.run(["luac", "-l", "-l", "-p", str(path)], capture_output=True).stdout.decode("utf-8", "replace")
+    return set(re.findall(r'_ENV "(\w+)"', out))
+
+
+def split_even(sizes, parts):
+    """Cut a row of sizes into at most `parts` runs with the largest run as small as possible."""
+    lo, hi = max(sizes), sum(sizes)
+    while lo < hi:
+        mid, runs, acc = (lo + hi) // 2, 1, 0
+        for x in sizes:
+            if acc + x > mid:
+                runs, acc = runs + 1, 0
+            acc += x
+        lo, hi = (lo, mid) if runs <= parts else (mid + 1, hi)
+    cuts, acc = [[]], 0
+    for i, x in enumerate(sizes):
+        if acc + x > lo:
+            cuts.append([])
+            acc = 0
+        cuts[-1].append(i)
+        acc += x
+    return cuts
+
+
+def write_parts(compact, disable, lang, out_dir, known):
+    head, mods = bundle_chunks(compact, disable, lang)
+    runs = split_even([len(to_bytes(c)) for _, c in mods], PARTS)
+    total = 0
+    for n, run in enumerate(runs, 1):
+        code = (head + "L17=App\n" if n == 1 else "local App=L17\n") + "".join(mods[i][1] for i in run)
+        data = finished(code, compact, f"{lang}{n}")
+        path = out_dir / f"{lang}{n}.lua"
+        write_lua(path, data)
+        stray = globals_of(path) - known - SHARED
+        if stray:
+            sys.exit(f"[ERROR] {path.name} uses locals of another part: {', '.join(sorted(stray))}")
+        if len(data) > PART_MAX:
+            print(f"[WARN] {path.name}: {len(data) / 1024:.0f} KB in one part", file=sys.stderr)
+        total += len(data)
+    print(f"{lang}: {total / 1024:.0f} KB in {len(runs)} parts, the largest {max((out_dir / f'{lang}{n}.lua').stat().st_size for n in range(1, len(runs) + 1)) / 1024:.0f} KB")
+    return len(runs)
+
+
+def pack(app_dir: pathlib.Path, out: pathlib.Path) -> None:
+    venv_py, xtpack_py = ROOT / ".venv" / "bin" / "python", ROOT / "tools" / "xtpack.py"
+    files = sorted(app_dir.glob("*.lua"))
+    big = [f.name for f in files if f.stat().st_size > FILE_MAX]
+    if big or len(files) > 32:
+        sys.exit(f"[ERROR] the reader would refuse this package: {big or len(files)}")
+    if not (venv_py.exists() and xtpack_py.exists()):
+        return
+    res = subprocess.run([str(venv_py), str(xtpack_py), str(app_dir), "-o", str(out), "--big"], capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit(f"[ERROR] xtpack failed: {res.stderr}")
+    print(f"Packed {out.name}: {out.stat().st_size / 1024:.0f} KB, {len(files)} code files")
+
+
+def build_all(compact: bool, disable) -> None:
+    """Life17/: what goes to the reader, a loader and the parts of both languages. build/: whole bundles for the tests."""
+    cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
+    version = str(cfg.get("version", "2.0.0"))
+    app_dir = OUT_PATH.parent
+    manifest_path = app_dir / "manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("version") != version:
+        manifest["version"] = version
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    head, mods = bundle_chunks(compact, disable)
+    full = ROOT / "build" / "index-full.lua"
+    write_lua(full, finished(head + "".join(c for _, c in mods), compact, "bundle"))
+    known = globals_of(full)  # whatever else a part reads from _ENV must be a local of another part
+    for old in app_dir.glob("*.lua"):
+        old.unlink()
+    counts = {lang: write_parts(compact, disable, lang, app_dir, known) for lang in ("ru", "en")}
+    loader = (SRC_DIR / "loader.lua").read_text(encoding="utf-8")
+    loader = re.sub(r"local COUNT = \{[^}]*\}", "local COUNT = { ru = %d, en = %d }" % (counts["ru"], counts["en"]), loader)
+    write_lua(OUT_PATH, finished(compact_lua(loader) + "\n", False, "loader"))
+    pack(app_dir, ROOT / f"Life17-{version}.xtapp")
 
 
 if __name__ == "__main__":
@@ -168,4 +336,4 @@ if __name__ == "__main__":
     ap.add_argument("--readable", action="store_true", help="Keep comments and indentation")
     ap.add_argument("--disable", action="append", default=[], help="Temporarily disable a module")
     args = ap.parse_args()
-    build(compact=not args.readable, override_disable=args.disable)
+    build_all(compact=not args.readable, disable=args.disable)

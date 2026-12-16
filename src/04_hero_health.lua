@@ -15,26 +15,10 @@ local STAT_EN = {'Strength','Endurance','Dexterity','Intellect','Charisma','Perc
 local ILL_RU = {'Нет','Лёгкое недомогание','Тяжёлая болезнь','Критическое состояние'}
 local ILL_EN = {'Healthy','Mild illness','Severe illness','Critical condition'}
 
--- 1-bit scanline portraits (male/female)
-local PORT_M = {0x003f00,0x01ffe0,0x03fbb0,0x07de78,0x0ffdfc,0x0fff78,0x0ff808,0x1ff004,0x1fe07c,0x1ce020,0x1a60c8,0x18e004,0x0be002,0x0fc03e,0x07c038,0x0741fc,0x07e008,0x067ff8,0x0e3cf8,0x193ff8,0x3c0ff0,0x7e83c0,0xffc7e0,0xffe3f0,0xfdf3f8,0xfef9fc,0xfffffe}
-local PORT_F = {0x003f00,0x01ffc0,0x03ff70,0x07fdf8,0x0fdffc,0x1fff78,0x3ffb08,0x7ff004,0x7fe07c,0x7fe020,0x7de0c8,0x73e004,0x77e002,0x7fc01e,0x37c008,0x6fc038,0x6fc008,0x6fe008,0x5fc078,0x6fc3c0,0x77c200,0x3bc600,0x3de700,0x1f3f80,0x3ff9c0,0x7ffce0,0xfffe70}
-
 local Hero = {}
 
 function Hero.statNames() return V.ru and STAT_RU or STAT_EN end
 function Hero.illName(lv) return Ltbl(ILL_RU, ILL_EN, (lv or 0) + 1) end
-
-function Hero.portrait(x, y, sex, scale)
-  scale = scale or 4
-  local rows = sex == 2 and PORT_F or PORT_M
-  for j = 1, #rows do
-    local b = rows[j]; local st
-    for i = 0, 24 do
-      if i < 24 and fl(b / 2 ^ (23 - i)) % 2 == 1 then st = st or i
-      elseif st then V.ink(x + st * scale, y + (j - 1) * scale, (i - st) * scale, scale); st = nil end
-    end
-  end
-end
 
 function Hero.rollName(p)
   local fn = p.sex == 1 and (V.ru and FIRST_M_RU or FIRST_M_EN) or (V.ru and FIRST_F_RU or FIRST_F_EN)
@@ -45,10 +29,10 @@ end
 
 -- TZ Editor: Age 18..65; 6 stats scale 1..10, start at 3 each + 15 free points (sum = 33, max 9 before game start!)
 function Hero.reroll()
-  V.hr = 1 + ((V.hr or 19) + V.now() % 99991 + V.seq * 17 + V.start * 103) % 100001
+  V.hr = 1 + ((V.hr or 19) + fl(V.now()) % 99991 + V.seq * 17 + V.start * 103) % 100001
   local p = {
     sex = V.rollHero(2),
-    age = 17 + V.rollHero(48),
+    age = 17 + min(V.rollHero(40), V.rollHero(40)),
     stats = {3, 3, 3, 3, 3, 3},
     custom = false,
   }
@@ -58,6 +42,7 @@ function Hero.reroll()
     while p.stats[k] >= 9 do k = k % 6 + 1 end
     p.stats[k] = p.stats[k] + 1
   end
+  p.look = V.Face and V.Face.random(p.sex) or nil
   V.candidate = p
   return p
 end
@@ -82,7 +67,9 @@ end
 function Hero.spawn(cand)
   local Cities = W.Cities()
   local live = {}
-  for id, t in ipairs(Cities) do if not t.ghost and t.pop > 0 then live[#live + 1] = id end end
+  for id, t in ipairs(Cities) do
+    if not t.ghost and t.pop > 0 and (not t.roadNet or t.roadNet == W.mainNet) then live[#live + 1] = id end
+  end
   local p = cand or V.person or Hero.reroll()
   p.stats = p.stats or {5, 5, 5, 6, 6, 6}
   p.m = p.m or V.rollHero(12)
@@ -97,6 +84,12 @@ function Hero.spawn(cand)
   end
   p.home = homeId
   local startId = V.rollHero(3) == 1 and live[V.rollHero(#live)] or homeId
+  -- The chosen origin may ask for a particular town and then rewrites parts of the biography
+  local Story = App.mods.story
+  if Story and Story.pickTown then
+    local want, native = Story.pickTown(live)
+    if want then startId = want; if native then homeId = want; p.home = want end end
+  end
   p.startCid = startId
   p.start = Cities[startId].cells[1]
   V.hero, V.sel, V.center = p.start, p.start, p.start
@@ -138,15 +131,18 @@ function Hero.spawn(cand)
   p.crafts = p.crafts or {} -- Specialized craft levels (1..10 -> 0..100): Leatherworker, Tailor, Metalworker, etc.
   p.travel = 0
   p.alive = true
+  p.weeksExp, p.hasRec, p.rentDebt, p.traits = 0, false, 0, {}
 
   V.person = p
   V.logbook = {}
   if V.log then
-    V.log(L('Старт','Start'), L(p.name .. ' начинает самостоятельную жизнь в г. ' .. W.title(Cities[startId]) .. ' ($' .. p.cash .. ').',
-                                p.name .. ' begins adult life in ' .. W.title(Cities[startId]) .. ' ($' .. p.cash .. ').'))
+    V.log('', L(p.name .. ' начинает самостоятельную жизнь в г. ' .. W.title(Cities[startId]) .. '.',
+                                p.name .. ' begins adult life in ' .. W.title(Cities[startId]) .. '.'))
   end
   if V.Know then V.Know.onArrive(startId) end
   if V.Store then V.Store.swapActiveTown(startId) end
+  if Story and Story.begin then Story.begin(p, startId) end
+  if V.Family then V.Family.begin(p) end
   return p
 end
 
@@ -158,9 +154,10 @@ function Hero.maxVolume(p)
   if App.mods.transit and App.mods.transit.cargoBonus then _, bv = App.mods.transit.cargoBonus() end
   return App.cfg.baseBagLiters + (BAG_LITERS[p.bagType or 0] or 0) + (bv or 0)
 end
+function Hero.trait(p, name) return p and p.traits and p.traits[name] end
 function Hero.maxWeight(p)
-  local bw = 0
-  if App.mods.transit and App.mods.transit.cargoBonus then bw = App.mods.transit.cargoBonus() end
+  local bw = (Hero.trait(p, 'lame') and -4 or 0) + (V.Odds and V.Odds.has('pack') and 10 or 0)
+  if App.mods.transit and App.mods.transit.cargoBonus then bw = bw + (App.mods.transit.cargoBonus() or 0) end
   return App.cfg.baseCarryKg + App.cfg.strCarryMult * (p.stats and p.stats[1] or 5) + (bw or 0)
 end
 function Hero.curWeight(p)
@@ -183,46 +180,95 @@ function Hero.stepEnergy(p, hexCost)
   local endu = p.stats and p.stats[2] or 5
   local loadRatio = clamp(Hero.curWeight(p) / max(1, Hero.maxWeight(p)), 0, 1.5)
   local mult = (1.25 - 0.05 * endu) * (1 + 0.4 * loadRatio)
+  if Hero.trait(p, 'lame') then mult = mult * (App.mods.items_housing and V.Items.hasItem(15) and 1.2 or 1.5) end
   local baseE = math.ceil(hexCost * mult)
   if (p.illness or 0) == 1 then return math.ceil(baseE * 1.25)
   elseif (p.illness or 0) >= 2 then return baseE * 2 end
   return baseE
 end
 
--- Sleep & overnight recovery per TZ ("Сон и восстановление": 75 home/hotel, 60 dorm, 48 tent, 24 open)
-function Hero.sleepNight(p, shelterKind, skipFood)
+-- The ceiling for health sinks slowly after 50, so a life has a natural end
+function Hero.healthCap(p)
+  local age = Hero.age(p)
+  local cap = 100 - max(0, age - 50) - max(0, age - 70)
+  if Hero.trait(p, 'lungs') then cap = cap - 10 end
+  return clamp(cap, 25, 100)
+end
+
+function Hero.heal(p, n)
+  if p.health < Hero.healthCap(p) then p.health = min(Hero.healthCap(p), p.health + n) end
+end
+
+-- Chance to fall ill tonight, in tenths of a percent; also used to explain the risk to the player
+function Hero.illnessRisk(p, shelterKind)
+  local r, why = 2, {}
+  local function add(n, ru, en) r = r + n; why[#why + 1] = L(ru, en) end
+  local t = W.city(V.hero)
+  local m = V.current()
+  if m == 12 or m <= 2 then
+    if V.Items and V.Items.hasItem(17) then r = r + 0 else add(2, 'зима без тёплой одежды', 'winter without a coat') end
+  end
+  if t and t.d and t.d.clean <= 3 then add(3, 'грязный город', 'dirty town') end
+  if p.satiety < 30 then add(6, 'недоедание', 'hunger') end
+  if p.energy < 20 then add(4, 'усталость', 'exhaustion') end
+  if (p.stress or 0) > 70 then add(3, 'нервы', 'stress') end
+  if Hero.age(p) > 55 then add(2, 'возраст', 'age') end
+  if Hero.trait(p, 'lungs') then add(4, 'слабые лёгкие', 'weak lungs') end
+  if shelterKind == 'open' then add(V.heat(V.hero) <= 5 and 22 or 10, 'ночь под открытым небом', 'sleeping rough') end
+  if V.Events and V.Events.illnessRisk then
+    local e = V.Events.illnessRisk(W.S(V.hero))
+    if e > 0 then add(e, 'эпидемия', 'epidemic') end
+  end
+  if V.Odds and V.Odds.has('hard') then r = round(r / 2) end
+  return r, why
+end
+
+-- Night rest: 75 home/hotel, 60 dorm, 48 tent/coach, 24 open air
+function Hero.sleepNight(p, shelterKind, fed)
   local rec = shelterKind == 'home' and App.cfg.sleepHome
     or shelterKind == 'dorm' and App.cfg.sleepDorm
-    or shelterKind == 'tent' and App.cfg.sleepTent
+    or (shelterKind == 'tent' or shelterKind == 'ride') and App.cfg.sleepTent
     or App.cfg.sleepOpen
-  if V.heat(V.hero) <= 0 and shelterKind == 'open' then
+  if V.Odds then rec = rec + (V.Odds.has('wind') and 8 or 0); if V.Odds.has('nine') and p.illness == 0 then Hero.heal(p, 1) end end
+  local roof = shelterKind ~= 'open'
+  if V.heat(V.hero) <= 0 and not roof then
     rec = fl(rec * 0.5); p.health = max(0, p.health - 6)
   end
   if p.satiety < 25 then rec = fl(rec * 0.65); p.health = max(0, p.health - 3) end
   p.energy = clamp(p.energy + rec, 0, 100)
-  p.stress = max(0, (p.stress or 0) - (shelterKind == 'home' and 8 or 4))
-  -- Daily food consumption (unless handled by weekly food plan)
-  if not skipFood then
-    if (p.rations or 0) > 0 then
-      p.rations = p.rations - 1; p.satiety = clamp(p.satiety + 35, 0, 100)
-    elseif W.S(V.hero) and p.cash >= 2 then
-      p.cash = p.cash - 2; p.satiety = clamp(p.satiety + 30, 0, 100)
-    else
-      p.satiety = max(0, p.satiety - 28)
-      if p.satiety == 0 then p.health = max(0, p.health - 5) end
+  -- Nerves rest by a share, so a calm life is calm and a hard one is never at zero
+  p.stress = max(0, round((p.stress or 0) * (shelterKind == 'home' and 0.86 or roof and 0.9 or 0.97) - 0.4))
+  if p.satiety == 0 then p.health = max(0, p.health - 5) end
+
+  if p.illness == 0 then
+    if roof and p.satiety >= 35 then Hero.heal(p, 1) end
+    if V.rollHero(1000) <= Hero.illnessRisk(p, shelterKind) then
+      p.illness = 1
+      V.log(L('Здоровье','Health'), L('Вы простудились и чувствуете слабость.', 'You caught a chill and feel weak.'))
     end
-  end
-  -- Mild illness recovery or progression
-  if p.illness == 1 then
-    if shelterKind == 'home' and V.rollHero(100) <= 45 then p.illness = 0
-    elseif shelterKind == 'open' and V.rollHero(100) <= 30 then p.illness = 2 end
-  elseif p.illness >= 2 and p.meds > 0 then
+  elseif p.illness == 1 then
+    local cure = shelterKind == 'home' and 40 or roof and 25 or 5
+    local r = V.rollHero(100)
+    if r <= cure then p.illness = 0
+    elseif r > (roof and (p.satiety < 30 and 92 or 98) or 80) then p.illness = 2 end
+  elseif p.meds > 0 then
     p.meds = p.meds - 1; p.illness = p.illness - 1
-  elseif p.illness >= 2 then
-    p.health = max(0, p.health - (p.illness == 3 and 14 or 6))
+  elseif roof and p.satiety >= 35 and V.rollHero(100) <= 12 then
+    p.illness = p.illness - 1 -- the body fights on its own, slowly
+  else
+    p.health = max(0, p.health - (p.illness == 3 and 10 or 4))
   end
-  p.happy = clamp(round(p.happy * 0.85 + p.mood * 0.15), 0, 100)
-  if p.health <= 0 then p.alive = false end
+  p.happy = clamp(round((p.happy or 70) * 0.85 + (p.mood or 60) * 0.15), 0, 100)
+  local m = (p.mood or 60) - ((p.stress or 0) > 60 and 1 or 0)
+  p.mood = clamp(m > 60 and m - max(1, fl((m - 60) * 0.1)) or m < 50 and m + 1 or m, 0, 100)
+  if p.health <= 0 then p.alive = false; p.deathCause = p.deathCause or (p.satiety == 0 and 'hunger' or p.illness > 0 and 'illness' or 'exhaustion') end
+end
+
+-- Once a year, on the birthday
+function Hero.birthday(p)
+  p.age = Hero.age(p)
+  if p.stats and V.Odds then V.Odds.birthday(p) end
+  p.health = min(p.health, Hero.healthCap(p))
 end
 
 function Hero.migrateFrom11(extra, asSim)
@@ -247,7 +293,7 @@ function Hero.bioLines(p)
   local ht = Cities[p.home or 1] or Cities[1]
   local st = Cities[p.startCid or 1] or ht
   local eduTxt = ({
-    L('Базовая грамотность (школу пришлось оставить рано)', 'Basic literacy (left school early)'),
+    L('Базовая грамотность', 'Basic literacy (left school early)'),
     L('Школьный аттестат', 'Secondary school certificate'),
     L('Ремесленное училище', 'Trade school graduate'),
     L('Диплом университета', 'University degree'),
@@ -259,7 +305,8 @@ function Hero.bioLines(p)
   })[p.familyTier or 2]
   local moveTxt = p.startCid ~= p.home
     and L('Переезд перед началом пути в г. ', 'Moved before starting out to ') .. W.title(st) .. '.'
-    or L('Живёт в родном поселении у родных.', 'Living with relatives in hometown.')
+    or p.noKin and L('Родных рядом не осталось.', 'No family is left here.')
+    or L('Родные живут здесь же.', 'The family lives here too.')
   local chrTxt = (p.chronic or 0) > 0
     and L('Особенности: пыль в цехах и амбарах вызывает приступы кашля.', 'Trait: dust in barns and workshops triggers coughing fits.')
     or L('Хронических недугов не замечено.', 'No known chronic conditions.')
@@ -278,27 +325,31 @@ end
 local CRAFTS_RU = {
   'Кожевник', 'Ткач и портной', 'Слесарь-металлист', 'Столяр-плотник', 'Гончар-стекольщик',
   'Механик-сборщик', 'Часовщик-ювелир', 'Земледелец', 'Торговец', 'Городской мастер',
-  'Учёт и финансы', 'Лечебное дело', 'Наука и школа', 'Право и закон', 'Журналистика', 'Госслужба и политика'
+  'Учёт и финансы', 'Лечебное дело', 'Наука и школа', 'Право и закон', 'Журналистика', 'Госслужба и политика',
+  'Электрик и связист', 'Сантехник', 'Водитель', 'Повар и пекарь', 'Строитель', 'Программист', 'Фото и кино', 'Военное дело', 'Музыка и сцена', 'Море и недра'
 }
 local CRAFTS_EN = {
   'Leatherworker', 'Weaver & Tailor', 'Metalworker', 'Carpenter', 'Potter & Glazier',
   'Mechanic', 'Watchmaker', 'Farmer', 'Merchant', 'Public Worker',
-  'Accounting & Finance', 'Medicine', 'Teaching & Science', 'Law & Justice', 'Journalism', 'Politics & Governance'
+  'Accounting & Finance', 'Medicine', 'Teaching & Science', 'Law & Justice', 'Journalism', 'Politics & Governance',
+  'Electrician & Telecom', 'Plumber', 'Driver', 'Cook & Baker', 'Builder', 'Programmer', 'Photo & Film', 'Soldiering', 'Music and stage', 'Sea and earth'
 }
 
 function Hero.craftName(cid) return (V.ru and CRAFTS_RU or CRAFTS_EN)[cid or 3] or CRAFTS_RU[3] end
+-- Desk professions: paid for learning, met by people
+function Hero.brainy(c) return c ~= nil and (c >= 11 and c <= 16 or c == 22) end
 function Hero.craftCount() return #CRAFTS_RU end
 function Hero.craftLevel(p, cid) return (p and p.crafts and p.crafts[cid]) or 0 end
 function Hero.craftWageBonusPct(p, cid)
   local lvl = Hero.craftLevel(p, cid)
-  -- Manual crafts cap at +45%; Intellectual & political professions scale up to +80%!
-  local mult = (cid and cid >= 11) and 0.80 or 0.45
+  -- Manual crafts cap at +25%, intellectual and political ones at +40%
+  local mult = Hero.brainy(cid) and 0.40 or 0.25
   return fl(lvl * mult)
 end
 
 function Hero.craftRankTitle(lvl)
   if lvl >= 90 then return L('Виртуоз','Grandmaster')
-  elseif lvl >= 70 then return L('Старший мастер','Senior Master')
+  elseif lvl >= 70 then return L('Знаток','Senior Master')
   elseif lvl >= 45 then return L('Мастер','Master')
   elseif lvl >= 20 then return L('Подмастерье','Journeyman')
   else return L('Ученик','Apprentice') end
@@ -308,7 +359,8 @@ function Hero.gainCraft(p, cid, pts)
   if not p or not cid or cid < 1 or cid > #CRAFTS_RU then return 0 end
   p.crafts = p.crafts or {}
   local cur = p.crafts[cid] or 0
-  local nxt = clamp(cur + (pts or 1), 0, 100)
+  pts = pts or 1; if pts > 0 and V.Odds and V.Odds.has('learn') then pts = pts + fl(pts / 2) + (pts % 2 == 1 and (V.elapsed or 0) % 2 or 0) end
+  local nxt = clamp(cur + pts, 0, 100)
   p.crafts[cid] = nxt
   p.skills.work = max(p.skills.work or 5, nxt)
   return nxt
@@ -318,8 +370,10 @@ function Hero.pack()
   local p = V.person
   if not p then return '' end
   local s = p.stats or {5,5,5,5,5,5}
+  for _, k in ipairs({'cash', 'health', 'energy', 'satiety', 'mood', 'stress', 'happy'}) do p[k] = round(p[k] or 0) end
   local cr = {}
   for k, v in pairs(p.crafts or {}) do if v > 0 then cr[#cr + 1] = k .. ':' .. v end end
+  table.sort(cr)
   return table.concat({
     esc(p.name or ''), p.sex or 1, p.age or 22, p.m or 7, p.day or 1, p.birthY or 1910,
     s[1], s[2], s[3], s[4], s[5], s[6],
@@ -356,8 +410,22 @@ function Hero.unpack(raw)
     illness = tonumber(t[28]) or 0, rations = tonumber(t[29]) or 0, meds = tonumber(t[30]) or 0,
     bagType = tonumber(t[31]) or 1, tent = tonumber(t[32]) == 1, alive = tonumber(t[33]) ~= 0,
     skills = { work = 10, nav = 10, drive = 0, count = 20 },
-    crafts = crafts,
+    crafts = crafts, weeksExp = 0, hasRec = false, rentDebt = 0, traits = {},
   }
+end
+
+-- Everything the old fixed format does not know goes through the extra section
+local BASE = {}
+for k in ('name sex age m day birthY stats home startCid start familyTier edu cash chronic housing homeCid health energy satiety mood stress happy illness rations meds bagType tent alive crafts job jobTitle'):gmatch('%S+') do BASE[k] = true end
+function Hero.extra()
+  local out = {}
+  for k, v in pairs(V.person or {}) do if not BASE[k] and type(k) == 'string' then out[k] = v end end
+  return out
+end
+function Hero.setExtra(t)
+  if not V.person then return end
+  for k, v in pairs(t) do V.person[k] = v end
+  V.person.traits = V.person.traits or {}
 end
 
 V.Hero = Hero

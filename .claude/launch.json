@@ -1,0 +1,24 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "life17-emulator",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "tools/web_sim.py",
+        "--port",
+        "8170"
+      ],
+      "port": 8170
+    },
+    {
+      "name": "life17-web",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "tools/build_web.py",
+        "--serve"
+      ],
+      "port": 8171
+    }
+  ]
+}

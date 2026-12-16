@@ -1,0 +1,104 @@
+-- loader.lua becomes Life17/index.lua: the game itself lies in parts ru1..ruN / en1..enN next to it.
+-- The firmware takes a code file of 1 MB at most, so only the parts of the chosen language are read, one at a time,
+-- and the sources never lie in memory together. Every part runs at once, so nothing of it stays but the game.
+local COUNT = { ru = 15, en = 15 }
+local NAMES = { 'on_load', 'on_tick', 'on_resume', 'on_draw', 'on_input', 'on_leave' }
+local game, pass = {}, {}
+local lang, part, bad, waiting, ticking, shown = 'ru', 0, nil, false, false, 0
+
+local function readLang()
+  local ok, s = pcall(function() return ctx.storage:read('lang.txt') end)
+  return ok and type(s) == 'string' and s:match('^en') and 'en' or 'ru'
+end
+
+local function redraw() if ctx and ctx.invalidate then pcall(ctx.invalidate, ctx) end end
+
+local function finish()
+  for _, n in ipairs(NAMES) do game[n] = _G[n]; _G[n] = pass[n] end
+  _G.L17 = nil
+  if ticking then pcall(ctx.set_tick, ctx, 0); ticking = false end
+  game.on_load(ctx)
+end
+
+local plan
+local function step()
+  if bad or game.on_draw or not ctx then return end
+  part = part + 1
+  local name = lang .. part
+  if package and package.loaded then package.loaded[name] = nil end
+  local ok, e = pcall(_G.require, name)
+  if package and package.loaded then package.loaded[name] = nil end
+  if ok and not _G.L17 then ok, e = false, lang == 'en' and 'Close the game and open it again.' or 'Закройте игру и откройте снова.' end
+  if not ok then bad = tostring(e); redraw(); return end
+  if part == COUNT[lang] then
+    ok, e = pcall(finish)
+    if not ok then bad = tostring(e); game = {}; redraw() end
+    return
+  end
+  if part % 3 == 0 then pcall(function() ctx.gc:collect() end) end
+  if part - shown >= 4 then shown = part; redraw() end
+  plan()
+end
+
+-- The next part comes from a timer, so that no single call takes long; a tap moves it on as well
+plan = function()
+  if waiting or ticking then return end
+  if ctx.after then
+    waiting = true
+    local ok, r, e = pcall(function() return ctx:after(15, function() if waiting then waiting = false; step() end end) end)
+    if ok and r ~= false and not e then return end
+    waiting = false
+  end
+  if ctx.set_tick then
+    local ok, r, e = pcall(ctx.set_tick, ctx, 30)
+    ticking = ok and r ~= false and not e
+  end
+end
+
+local function start(code)
+  game, lang, part, bad, waiting, ticking, shown = {}, code, 0, nil, false, false, 0
+  _G.L17 = nil
+  if _G.__TEST then while not game.on_draw and not bad do step() end; if bad then error(bad, 0) end; return end
+  redraw(); plan()
+end
+
+-- Called by the game when the player picks the other language
+function _G.L17swap(code)
+  pcall(function() ctx.storage:write('lang.txt', code) end)
+  start(code)
+end
+
+function pass.on_load(c) ctx = c or ctx; start(readLang()) end
+function pass.on_tick(c) ctx = c or ctx; if game.on_tick then return game.on_tick(c) end; if ticking then step() end end
+function pass.on_resume(c) ctx = c or ctx; if game.on_resume then return game.on_resume(c) end; if not game.on_draw and not bad then waiting = false; plan() end end
+function pass.on_leave(...) if game.on_leave then return game.on_leave(...) end end
+function pass.on_input(c, e)
+  ctx = c or ctx
+  if game.on_input then return game.on_input(c, e) end
+  if e.type == 'key' then return false end
+  if not bad and e.phase == 'up' then waiting = false; step() end
+  return true
+end
+function pass.on_draw(c, g)
+  ctx = c or ctx
+  if game.on_draw then return game.on_draw(c, g) end
+  g:clear(0)
+  local f = ctx.fonts and ctx.fonts.small
+  local opt = f and { font = f } or nil
+  local function say(y, s) g:text(40, y, s, opt) end
+  say(300, 'Life17')
+  if bad then
+    say(340, lang == 'en' and 'Could not open the game:' or 'Не удалось открыть игру:')
+    local y, line = 380, ''
+    for w in (bad .. ' '):gmatch('(%S+)%s') do
+      if #line + #w > 60 and line ~= '' then say(y, line); y, line = y + 28, '' end
+      line = line .. w .. ' '
+    end
+    say(y, line)
+    return
+  end
+  say(340, lang == 'en' and 'Opening...' or 'Открываю...')
+  g:rect(40, 390, 400, 22)
+  if part > 0 then g:rect(40, 390, 400 * part // COUNT[lang], 22, { fill = true }) end
+end
+for _, n in ipairs(NAMES) do _G[n] = pass[n] end

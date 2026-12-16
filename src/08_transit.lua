@@ -10,7 +10,6 @@ local Transit = {
   hitchKey = nil,
   hitchRes = nil,
 }
-V.press = V.press or {}
 
 local function roadClassAt(hex)
   local best = 0
@@ -18,12 +17,30 @@ local function roadClassAt(hex)
     local nb = W.near(hex, d)
     local r = nb and W.road(hex, nb)
     if r then
-      local cls = type(r) == 'table' and (r.cls or 1) or 1
+      local rec = type(r) == 'number' and W.Roads()[r] or type(r) == 'table' and r or nil
+      local cls = rec and (tonumber(rec[3]) or 1) or 1
       if cls > best then best = cls end
     end
   end
   return best
 end
+
+-- The journey itself: time, nights and food go through the week engine; nil if the hero died on the way
+local function ride(hours, shelter, destHex)
+  local ok, led = V.Week.travel(hours, shelter)
+  if not ok then return false end
+  V.hero, V.sel, V.center = destHex, destHex, destHex
+  if V.Items then V.Items.onHexEnter(destHex) end
+  Transit.syncHere()
+  W.updateRoutes()
+  local cid = W.S(destHex)
+  if cid then Know.onArrive(cid); if Store then Store.swapActiveTown(cid) end; V.screen = 'place' else V.screen = 'map' end
+  if led and led.stopReason then V.err = led.stopReason end
+  if V.Trip then V.Trip.met(hours) end
+  if V.Body and not (V.Runs and V.Runs.quiet) then V.Body.road(hours) end
+  return true
+end
+Transit.ride = ride
 
 local function isShoreOrWater(hex)
   if W.W(hex) ~= nil then return true end
@@ -70,6 +87,7 @@ end
 function Transit.cargoBonus()
   local v = Transit.getVehicle(Transit.activeVid)
   if not v or v.hex ~= V.hero or v.cond <= 0 then return 0, 0 end
+  if Transit.spec and v.m then local s = Transit.spec(v); return s[11], s[12] end
   if v.kind == 'car' then return 120, 180 end
   if v.kind == 'cart' then return 60, 90 end
   if v.kind == 'boat' then return 50, 80 end
@@ -88,8 +106,9 @@ function Transit.buyVehicle(kind, used)
   if p.cash < price then return false, L('Нужно ','Need ') .. V.dollars(price) end
   return App.tx(function()
     p.cash = p.cash - price
-    local vid = #Transit.vehicles + 1
-    Transit.vehicles[vid] = {
+    local vid = 1
+    for _, v in ipairs(Transit.vehicles) do vid = max(vid, v.id + 1) end
+    Transit.vehicles[#Transit.vehicles + 1] = {
       id = vid, kind = kind, hex = V.hero,
       cond = used and 5 or 9, fuel = kind == 'car' and (used and 8 or 20) or 0,
     }
@@ -102,14 +121,15 @@ end
 function Transit.refuelOrRepair(v)
   local p = V.person
   if not v or not p then return false end
-  if v.kind == 'car' and (v.fuel or 0) < 20 then
+  local tank = Transit.tank and Transit.tank(v) or 20
+  if v.kind == 'car' and (v.fuel or 0) < tank then
     if p.cash < 5 then return false, L('Нужно $5 на топливо','Need $5 for fuel') end
-    return App.tx(function() p.cash = p.cash - 5; v.fuel = 20; Transit.syncHere(); return true end)
+    return App.tx(function() p.cash = p.cash - 5; v.fuel = tank; Transit.syncHere(); return true end)
   end
   if v.cond < 9 then
     local hasParts = V.Items and V.Items.hasItem(9)
-    local cost = hasParts and 0 or 14
-    if p.cash < cost then return false, L('Нужно $14 или запчасти','Need $14 or engine parts') end
+    local cost = hasParts and 0 or Transit.fixCost and Transit.fixCost(v) or 14
+    if p.cash < cost then return false, L('Нужны запчасти или $','Need parts or $') .. cost end
     return App.tx(function()
       if hasParts then V.Items.bag[9] = V.Items.bag[9] - 1; if V.Items.bag[9] <= 0 then V.Items.bag[9] = nil end
       else p.cash = p.cash - cost end
@@ -130,30 +150,30 @@ function Transit.driveTo(destHex)
   return App.tx(function()
     local path, cur = {}, destHex
     while cur and cur ~= V.hero do path[#path + 1] = cur; cur = W.routeParent(cur) end
+    local hours, at, stop = 0, V.hero, nil
     for idx = #path, 1, -1 do
       local nxt = path[idx]
+      local cls = roadClassAt(nxt)
       if v.kind == 'car' then
-        if (v.fuel or 0) <= 0 then V.err = L('Закончилось топливо в пути!','Out of fuel en route!'); break end
+        if (v.fuel or 0) <= 0 then stop = L('Закончилось топливо в пути!','Out of fuel en route!'); break end
         v.fuel = v.fuel - 1
-        if roadClassAt(nxt) == 0 and V.rollHero(100) <= 18 then
+        if cls == 0 and V.rollHero(100) <= (Transit.spec and Transit.spec(v)[9] or 18) then
           v.cond = max(0, v.cond - 2)
-          if v.cond == 0 then V.err = L('Поломка машины на бездорожье!','Car broke down off-road!'); break end
+          if v.cond == 0 then stop = L('Машина сломалась на бездорожье!','The car broke down off-road!'); break end
         end
       elseif v.kind == 'boat' and not isShoreOrWater(nxt) then
-        break -- Regular boat stays at water/shoreline!
+        stop = L('Дальше только пешком: лодка остаётся у воды.', 'On foot from here: the boat stays by the water.'); break
       end
-      local stepE = max(1, fl(Hero.stepEnergy(p, 4) * (v.kind == 'car' and 0.35 or 0.6)))
-      p.energy = max(0, p.energy - stepE)
-      V.hour = min(23, (V.hour or 8) + (v.kind == 'car' and 1 or 2))
-      V.hero = nxt; v.hex = nxt
-      if V.Items then V.Items.onHexEnter(nxt) end
-      if p.energy < App.cfg.energyStop then break end
+      p.energy = max(0, p.energy - max(1, fl(Hero.stepEnergy(p, 4) * (v.kind == 'car' and 0.35 or 0.6))))
+      hours = hours + (Transit.hexHours and Transit.hexHours(v, cls >= 2) or v.kind == 'car' and (cls >= 2 and 0.6 or 1) or 2)
+      at = nxt
+      if p.energy < App.cfg.energyStop then stop = L('Силы кончились, пришлось остановиться.', 'Too tired to go on.'); break end
     end
-    V.sel, V.center = V.hero, V.hero
-    Transit.syncHere()
-    W.updateRoutes()
-    local cid = W.S(V.hero)
-    if cid then Know.onArrive(cid); if Store then Store.swapActiveTown(cid) end; V.screen = 'place' else V.screen = 'map' end
+    if at == V.hero then return false, stop or L('Сдвинуться не удалось.', 'Could not move.') end
+    v.hex = at
+    hours = max(1, math.ceil(hours))
+    if not ride(hours, v.kind == 'car' and 'ride' or 'tent', at) then return true end
+    if stop then V.err = stop end
     return true
   end)
 end
@@ -169,7 +189,7 @@ function Transit.listTickets(fromCid, toCid)
   local out = {}
 
   -- 1. Intercity Bus / Coach ("Дешевле" / "С ночлегом") if road exists on both ends
-  if c1.road and c2.road and dist <= 45 then
+  if c1.roadNet and c1.roadNet == c2.roadNet and dist <= 45 then
     local seats = roll(fromCid * 13 + toCid, (V.elapsed or 0) + 101, 6) - 1
     local hrs = max(2, round(dist * (V.year >= 1955 and 0.45 or 0.75)))
     local overnight = hrs > 10
@@ -182,8 +202,8 @@ function Transit.listTickets(fromCid, toCid)
   end
 
   -- 2. Passenger Train (distinguish freight-only industrial town vs passenger station!)
-  if c1.rail and c2.rail then
-    local freightOnly = (c1.class == 1 and c1.now > 0 and not c1.services[11])
+  if c1.railNet and c1.railNet == c2.railNet then
+    local freightOnly = not c1.station or not c2.station
     if freightOnly then
       out[#out + 1] = {
         mode = 'freight', tag = L('Грузовая ветка','Freight spur'),
@@ -225,29 +245,13 @@ function Transit.buyTicket(tk)
     local cancelRoll = roll(tk.toCid * 41, (V.elapsed or 0) + (V.hour or 8), 100)
     if tk.mode == 'air' and cancelRoll <= 10 then
       p.cash = p.cash + tk.fare -- Full refund!
-      V.hour = min(23, (V.hour or 8) + 1)
+      V.Week.travel(1)
       return false, L('Рейс отменён из-за погоды — деньги за билет возвращены полностью!',
                        'Flight cancelled due to weather — ticket refunded in full!')
     end
     local destCity = W.Cities()[tk.toCid]
-    local destHex = destCity.cells[1]
-    if tk.overnight or (V.hour or 8) + tk.hours >= 24 then
-      local nd, nm, ny = V.future(1); local py = V.year
-      V.day = nd; V.date(nm); V.year = ny; V.elapsed = (V.elapsed or 0) + 1
-      if V.year > py then App.emit('year_end', V.year) end
-      V.hour = (8 + tk.hours) % 24
-      p.energy = clamp(p.energy + (tk.overnight and 40 or -8), 10, 100)
-    else
-      V.hour = min(23, (V.hour or 8) + tk.hours)
-      p.energy = max(10, p.energy - max(2, tk.hours))
-    end
-    V.hero = destHex; V.sel = destHex; V.center = destHex
-    if V.Items then V.Items.onHexEnter(destHex) end
-    Transit.syncHere()
-    W.updateRoutes()
-    Know.onArrive(tk.toCid)
-    if Store then Store.swapActiveTown(tk.toCid) end
-    V.screen = 'place'
+    p.energy = max(0, p.energy - min(16, max(2, tk.hours)))
+    ride(tk.hours, 'ride', destCity.cells[1])
     return true
   end)
 end
@@ -260,6 +264,7 @@ function Transit.checkHitchhike()
   if roadCls <= 0 and not W.city(V.hero) then
     return false, L('Здесь нет проезжей дороги для попуток.', 'No road traffic here for hitchhiking.')
   end
+  if (V.hour or 8) >= 21 then return false, L('Ночью на трассе никого. Лучше найти ночлег.', 'Nobody drives at night. Find a place to sleep.') end
   local key = table.concat({V.hero, V.elapsed or 0, V.hour or 8}, ':')
   if Transit.hitchKey == key then
     return Transit.hitchRes.ok, Transit.hitchRes.msg, Transit.hitchRes.destHex
@@ -275,12 +280,16 @@ function Transit.checkHitchhike()
   local destHex = nil
   if ok then
     -- Pick a town or road hex 3..8 steps away
+    local here, opts = W.city(V.hero), {}
     for cid, c in ipairs(W.Cities()) do
-      if not c.ghost and cid ~= W.S(V.hero) then
+      if not c.ghost and cid ~= W.S(V.hero) and (not here or here.roadNet == c.roadNet) then
         local stp = W.routeSteps(c.cells[1])
-        if stp and stp >= 2 and stp <= 10 then destHex = c.cells[1]; break end
+        if stp and stp >= 2 and stp <= 10 then opts[#opts + 1] = c.cells[1] end
       end
     end
+    -- The town picked on the map is the first wish, otherwise a random one
+    for _, h in ipairs(opts) do if h == V.sel then destHex = h end end
+    destHex = destHex or opts[roll(V.hero * 23, (V.elapsed or 0) * 24 + (V.hour or 8), max(1, #opts))]
     if not destHex then ok = false end
   end
   local msg = ok and (L('Остановился водитель до ', 'Driver offered a lift to ') .. W.shortPlace(destHex))
@@ -290,198 +299,122 @@ function Transit.checkHitchhike()
   return ok, msg, destHex
 end
 
--- ============================================================================
--- NEWSPAPERS (Observation Date + Rural Delivery Delay) & MAYOR RECEPTION (3 Paths)
--- ============================================================================
-function Transit.buyNewspaper()
-  local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
-  if not cid or not t or t.ghost or p.cash < 1 then return false, L('Нужен $1','Need $1') end
-  return App.tx(function()
-    p.cash = p.cash - 1
-    local delay = t.class >= 3 and 0 or t.class == 2 and 1 or 3
-    local obsDay = max(0, (V.elapsed or 0) - delay)
-    local leads = (V.Jobs and V.Jobs.findRegionalLeads) and V.Jobs.findRegionalLeads(cid, nil) or {}
-    local unis = (V.EduLaw and V.EduLaw.findNearestSchools) and V.EduLaw.findNearestSchools(4) or {}
-    local headline
-    if #leads > 0 then
-      local ld = leads[((V.elapsed or 0) % min(3, #leads)) + 1]
-      headline = W.title(ld.city) .. ' [' .. ld.econTag .. ']: ' .. ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед (~','/wk (~') .. ld.distKm .. L(' км)',' km)')
-      Know.record(ld.cid, 'jobs', ld.sample.title .. ' $' .. ld.sample.weeklyPay .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
-      if unis[1] then
-        Know.record(unis[1].cid, 'edu', L('Открыт Университет ($','University open ($') .. unis[1].crs.fee .. ')', L('газета','newspaper'), true, obsDay)
-      end
-    else
-      local cities = W.Cities()
-      local pick = ((cid + (V.elapsed or 0)) % #cities) + 1
-      local tc = cities[pick]
-      local wkRent = (V.Items and V.Items.weeklyRoomRent and V.Items.weeklyRoomRent(tc)) or 8
-      headline = W.title(tc) .. L(': комнаты от $', ': rooms from $') .. wkRent .. L('/нед','/wk')
-      Know.record(pick, 'rent', '$' .. wkRent .. L('/нед','/wk'), L('газета','newspaper'), true, obsDay)
-    end
-    local entry = V.stamp(0) .. L(' [газета] ',' [press] ') .. headline
-    if Store then Store.pushPagedEntry(V.press, 'pressPages', 'pr', entry) else V.press[#V.press + 1] = entry end
-    return true, entry
-  end)
-end
-
 -- Check 3 TZ paths to gain an audience with the Mayor:
 -- 1) Collective petition (2+ contacts in this town), 2) Respected recommendation, 3) Own business in town
-function Transit.mayorAccess(cid)
-  local p = V.person
-  local localContacts, highTrust = 0, false
-  for _, c in ipairs(Know.contacts) do
-    if c.cid == cid then
-      localContacts = localContacts + 1
-      if (c.trust or 0) >= 65 then highTrust = true end
-    end
-  end
-  local hasOwnFirm = V.Biz and V.Biz.hasFirmIn and V.Biz.hasFirmIn(cid) or false
-  if hasOwnFirm then return true, L('Как владелец местного дела', 'As a local business owner') end
-  if p.hasRec or highTrust then return true, L('По рекомендации уважаемого лица', 'By respected recommendation') end
-  if localContacts >= 2 then return true, L('С коллективным обращением жителей', 'With a collective residents petition') end
-  return false, L('Нужно коллективное обращение (2+ знакомых), рекомендация или своё дело в городе.',
-                  'Requires a collective petition (2+ local contacts), a recommendation, or a local business.')
-end
 
 -- UI Screens: Transit/Tickets/Vehicles, Newspaper Stand, and Mayor Reception
+local function guard(destHex, fn)
+  if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(destHex, fn) else fn() end
+end
+
 local function drawTransitScreen()
   local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
   Transit.syncHere()
-  V.header(L('Транспорт и касса · ', 'Transit & Tickets · ') .. W.shortPlace(V.hero))
-  V.tabs({L('Касса','Tickets'), L('Свой транспорт','Vehicles'), L('Автостоп','Hitchhike')})
+  V.header(L('Дорога', 'Travel'), W.shortPlace(V.hero))
+  V.tabs({L('Касса','Tickets'), L('Транспорт','Vehicles'), L('Автостоп','Hitchhike')})
 
   if V.filter == 1 then
     local destCid = W.S(V.sel)
     if not cid then
-      V.info(2, L('Кассы есть только в поселениях.', 'Ticket offices are only in settlements.'))
+      V.wrap(L('Кассы есть только в поселениях.', 'Ticket offices are only in settlements.'), 216, 444, 26)
     elseif not destCid or destCid == cid then
-      V.info(1, L('Выберите другой город на карте, чтобы посмотреть билеты до него.', 'Select a destination town on the Map first to compare tickets.'))
-      -- Quick pick nearest neighbor city
+      -- No town chosen on the map: list everything that leaves from here
+      V.bold(16, 210, L('Куда можно уехать отсюда:', 'Where you can go from here:'), 448, 19)
+      local rows = {}
       for id, c in ipairs(W.Cities()) do
         if id ~= cid and not c.ghost then
-          V.btn(8, 250, 464, 60, L('Показать рейсы в г. ','Show routes to ') .. W.title(c), function() V.sel = c.cells[1] end)
-          break
+          local best
+          for _, tk in ipairs(Transit.listTickets(cid, id)) do if tk.seats >= 0 and (not best or tk.fare < best.fare) then best = tk end end
+          if best then rows[#rows + 1] = { c, best } end
         end
       end
+      table.sort(rows, function(x, y) return x[2].fare < y[2].fare end)
+      if #rows == 0 then V.wrap(L('Отсюда ничего не ходит. Остаются попутки, свой транспорт и дорога пешком.', 'Nothing leaves from here. Try a lift, your own vehicle, or walk.'), 248, 444, 26) end
+      local a, b = V.pager(716, #rows, 7)
+      for k = a, b do
+        local c, tk = rows[k][1], rows[k][2]
+        local y = 242 + (k - a) * 67
+        V.card(8, y, 464, 62, function() V.sel = c.cells[1]; V.page = 1 end)
+        V.bold(16, y + 7, W.title(c), 330, 20)
+        V.text(16, y + 35, tk.title .. ' · ~' .. tk.hours .. L(' ч',' h') .. ' · ' .. W.title(W.Countries()[c.country]), 340, 16)
+        V.bold(366, y + 18, L('от $','from $') .. tk.fare, 96, 20, true)
+      end
     else
-      V.bold(16, 208, L('Направление: ','To: ') .. W.title(W.Cities()[destCid]), 448, 20)
+      V.bold(16, 212, L('До г. ','To ') .. W.title(W.Cities()[destCid]), 290, 21)
+      V.btn(320, 206, 152, 42, L('Другие города','Other towns'), function() V.sel = V.hero end)
       local list = Transit.listTickets(cid, destCid)
       if #list == 0 then
-        V.text(16, 250, L('Прямого сообщения с выбранным городом нет.', 'No direct carrier service to selected town.'), 448, 19)
+        V.wrap(L('Прямого сообщения нет: эти места не связаны дорогой или рельсами. Можно пересесть в другом городе.', 'No direct line: these places are not connected. Try changing in another town.'), 262, 444, 26)
       end
       for i, tk in ipairs(list) do
-        local y = 242 + (i - 1) * 92
-        V.card(8, y, 464, 84)
-        V.bold(16, y + 8, tk.title .. ' · [' .. tk.tag .. ']', 316, 18)
+        local y = 258 + (i - 1) * 96
+        V.card(8, y, 464, 88)
+        V.bold(16, y + 8, tk.title, 316, 20)
         if tk.seats < 0 then
-          V.text(16, y + 40, L('Пассажирских билетов нет','No passenger service'), 316, 17)
+          V.text(16, y + 42, L('Пассажирских билетов нет','No passenger service'), 316, 18)
         else
-          V.text(16, y + 40, '$' .. tk.fare .. ' · ~' .. tk.hours .. L(' ч · мест: ',' h · seats: ') .. tk.seats, 316, 17)
-          V.btn(334, y + 14, 128, 54, L('Купить','Book'), function()
-            local destHex = W.Cities()[tk.toCid].cells[1]
-            local runBuy = function()
-              local ok, msg = Transit.buyTicket(tk)
-              V.err = not ok and msg or nil
-            end
-            if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(destHex, runBuy) else runBuy() end
-          end)
+          V.text(16, y + 36, '$' .. tk.fare .. ' · ' .. L('в пути ','takes ') .. tk.hours .. L(' ч',' h') .. (tk.overnight and L(', с ночлегом',', overnight') or ''), 316, 18)
+          V.text(16, y + 60, tk.seats > 0 and (L('свободных мест: ','seats left: ') .. tk.seats) or L('на сегодня мест нет','sold out today'), 316, 17)
+          if tk.seats > 0 then
+            V.btn(334, y + 16, 128, 56, L('Купить','Buy'), function()
+              guard(W.Cities()[tk.toCid].cells[1], function()
+                local ok, msg = Transit.buyTicket(tk)
+                if not ok then V.err = msg end
+              end)
+            end)
+          end
         end
       end
     end
   elseif V.filter == 2 then
     local here = Transit.vehiclesAt(V.hero)
     local y = 208
-    for i = 1, min(2, #here) do
+    local a, b = V.pager(716, #here, 3)
+    for i = a, b do
       local v = here[i]
-      local nm = v.kind == 'car' and L('Автомобиль','Automobile') or v.kind == 'cart' and L('Повозка','Cart') or L('Лодка','Boat')
-      V.card(8, y, 464, 82)
-      V.bold(16, y + 8, nm .. (v.id == Transit.activeVid and L(' [выбран]',' [active]') or '') .. ' · ' .. v.cond .. '/10', 290, 19)
-      V.text(16, y + 38, v.kind == 'car' and (L('Топливо: ','Fuel: ') .. v.fuel .. '/20') or L('Стоит на этом гексе','Parked at this hex'), 290, 17)
-      V.btn(306, y + 14, 156, 52, L('Обслужить','Service'), function()
-        Transit.activeVid = v.id; local ok, m = Transit.refuelOrRepair(v); V.err = not ok and m or nil
-      end)
-      y = y + 90
+      local tank = Transit.tank(v)
+      V.card(8, y, 464, 108)
+      V.bold(16, y + 7, Transit.name(v) .. (v.id == Transit.activeVid and L(' · едете на ней',' · in use') or ''), 448, 20)
+      V.text(16, y + 33, L('состояние ','condition ') .. v.cond .. '/10' .. (v.kind == 'car' and (L(' · топливо ',' · fuel ') .. v.fuel .. '/' .. tank) or '') .. L(' · груз +',' · cargo +') .. Transit.spec(v)[11] .. L(' кг',' kg'), 448, 17)
+      local x = 12
+      local function small(label, fn) V.btn(x, y + 56, 150, 46, label, fn); x = x + 152 end
+      if v.kind == 'car' and v.fuel < tank or v.cond < 9 then
+        small(v.kind == 'car' and v.fuel < tank and L('Бензин $5','Fuel $5') or V.Items and V.Items.hasItem(9) and L('Чинить: детали','Repair: parts') or L('Ремонт $','Repair $') .. Transit.fixCost(v), function()
+          Transit.activeVid = v.id; local ok, m = Transit.refuelOrRepair(v); V.err = not ok and m or nil
+        end)
+      end
+      if v.id ~= Transit.activeVid then small(L('Ехать на ней','Use it'), function() App.tx(function() Transit.activeVid = v.id; Transit.syncHere(); W.updateRoutes() end) end) end
+      if cid then
+        small(L('Продать $','Sell $') .. Transit.value(v), function()
+          V.confirm(L('Продать: ', 'Sell: ') .. Transit.name(v) .. '?', L('Вы получите ', 'You will get ') .. V.dollars(Transit.value(v)) .. '.', function() V.Market.sellVehicle(v) end, L('Продать','Sell'))
+        end)
+      end
+      y = y + 114
     end
+    if #here == 0 then y = V.wrap(L('Здесь вашего транспорта нет. Машина ждёт там, где вы её оставили.', 'None of your vehicles is here. They wait where you left them.'), 212, 444, 24) + 8 end
     if cid and t and not t.ghost then
-      V.btn(8, 404, 228, 56, L('Повозка ($38)','Buy Cart ($38)'), function() local ok, m = Transit.buyVehicle('cart', false); V.err = not ok and m or nil end)
-      V.btn(244, 404, 228, 56, L('Лодка ($46)','Buy Boat ($46)'), function() local ok, m = Transit.buyVehicle('boat', false); V.err = not ok and m or nil end)
-      V.btn(8, 468, 228, 56, L('Б/у авто ($145)','Used Car ($145)'), function() local ok, m = Transit.buyVehicle('car', true); V.err = not ok and m or nil end)
-      V.btn(244, 468, 228, 56, L('Автосалон ($320)','New Car ($320)'), function() local ok, m = Transit.buyVehicle('car', false); V.err = not ok and m or nil end)
-    else
-      V.text(16, 420, L('Покупка транспорта доступна в поселениях. Оставленный транспорт ждёт вас на том гексе, где вы его оставили.',
-                       'Vehicles are sold in towns and remain parked on the exact hex where left.'), 448, 18)
+      V.btn(8, 574, 464, 62, L('Рынок: машины, повозки, лодки','Market: cars, carts, boats'), V.go('cars'))
     end
+    if #Transit.vehicles > #here then V.btn(8, 644, 464, 62, L('Где остальное: мои места','Where the rest is: my places'), V.go('spots')) end
   else
     local ok, msg, destHex = Transit.checkHitchhike()
-    V.wrap(msg, 220, 444, 25)
+    local y = V.wrap(msg, 216, 444, 26)
     if ok and destHex then
-      V.btn(8, 340, 464, 64, L('Сесть в попутку до ','Take ride to ') .. W.shortPlace(destHex), function()
-        App.tx(function()
-          V.hour = min(23, (V.hour or 8) + 2)
-          V.hero = destHex; V.sel = destHex; V.center = destHex
-          if V.Items then V.Items.onHexEnter(destHex) end
-          Transit.syncHere(); W.updateRoutes()
-          local ncid = W.S(destHex)
-          if ncid then Know.onArrive(ncid); if Store then Store.swapActiveTown(ncid) end; V.screen = 'place' else V.screen = 'map' end
+      V.btn(8, y + 16, 464, 64, L('Сесть в попутку до ','Take the ride to ') .. W.shortPlace(destHex), function()
+        guard(destHex, function()
+          App.tx(function()
+            Hero.gainCraft(p, 8, 0)
+            ride(min(12, max(2, (W.routeSteps(destHex) or 3))), 'ride', destHex)
+          end)
         end)
       end)
+      y = y + 80
     end
-    V.btn(8, 420, 464, 62, L('Ждать на обочине ещё 1 час','Wait by the road 1 hour'), function()
-      App.tx(function()
-        V.hour = (V.hour or 8) + 1
-        if V.hour >= 24 then
-          local nd, nm, ny = V.future(1); V.day = nd; V.date(nm); V.year = ny; V.elapsed = (V.elapsed or 0) + 1; V.hour = 8
-        end
-        p.energy = max(0, p.energy - 3)
-      end)
+    V.btn(8, y + 16, 464, 64, L('Ждать на обочине ещё час','Wait by the road for an hour'), function()
+      if V.Week.spend(60) then p.energy = max(0, p.energy - 3) end
     end)
   end
   V.bottom(V.go(cid and 'place' or 'map'))
-end
-
-local function drawPressScreen()
-  V.header(L('Газетный киоск и пресса', 'Newspaper Stand & Press'))
-  V.btn(8, 72, 464, 60, L('Купить свежий выпуск газеты ($1)', 'Buy latest newspaper ($1)'), function()
-    local ok, m = Transit.buyNewspaper()
-    if not ok then V.err = m else V.err = nil end
-  end)
-  if #V.press == 0 then
-    V.text(16, 166, L('Выпусков газет пока нет. В газетах печатают сводки о соседних городах с задержкой доставки.',
-                     'No issues read yet. Newspapers report regional jobs & closures with delivery delay.'), 448, 19)
-  else
-    for i = #V.press, max(1, #V.press - 5), -1 do
-      local idx = #V.press - i + 1
-      V.wrap(V.press[i], 150 + (idx - 1) * 78, 448, 22)
-      V.line(14, 218 + (idx - 1) * 78, 466, 218 + (idx - 1) * 78)
-    end
-  end
-  V.bottom(V.go('place'))
-end
-
-local function drawMayorScreen()
-  local cid = W.S(V.hero); local t = W.city(V.hero)
-  if not cid or not t then V.screen = 'place'; return end
-  V.header(L('Приёмная мэра · ', 'Mayor Office · ') .. Civic.mayor(t))
-  local ok, reason = Transit.mayorAccess(cid)
-  V.wrap(reason, 84, 444, 24)
-  if ok then
-    V.btn(8, 210, 464, 64, L('Добиться субсидии на чистоту и воду', 'Petition for sanitation & clean water'), function()
-      App.tx(function()
-        t.d.clean = clamp(t.d.clean + 1, 0, 10)
-        Know.record(cid, 'mayor_act', L('Одобрена уборка улиц','Sanitation grant approved'), Civic.mayor(t), true)
-        V.err = L('Мэр подписал распоряжение об уборке!', 'Mayor signed sanitation order!')
-      end)
-    end)
-    if t.services[3] and t.services[3].open == 0 then
-      V.btn(8, 286, 464, 64, L('Потребовать открыть местную больницу', 'Petition to reopen local clinic'), function()
-        App.tx(function()
-          t.services[3].open = 1; t.d.care = clamp(t.d.care + 2, 0, 10)
-          Know.record(cid, 'clinic', L('Больница вновь открыта','Clinic reopened'), Civic.mayor(t), true)
-        end)
-      end)
-    end
-  end
-  V.bottom(V.go('place'))
 end
 
 -- Hook into `drawTrip` so player can drive active hex vehicle directly from Trip screen!
@@ -489,15 +422,15 @@ function Transit.tripOptions(yStart)
   Transit.syncHere()
   local v = Transit.getVehicle(Transit.activeVid)
   if v and v.hex == V.hero and v.cond > 0 then
-    local nm = v.kind == 'car' and L('Поехать на автомобиле','Drive automobile')
-      or v.kind == 'cart' and L('Ехать на повозке','Ride cart') or L('Плыть на лодке','Sail boat')
-    V.btn(8, min(484, yStart + 8), 464, 62, nm, function()
+    local nm = L('Ехать: ','Go by: ') .. Transit.name(v)
+    V.btn(8, min(600, yStart + 8), 464, 62, nm, function()
       local runDrive = function()
         local ok, m = Transit.driveTo(V.sel)
         if not ok then V.err = m end
       end
       if V.Jobs and V.Jobs.guardLeaveTown then V.Jobs.guardLeaveTown(V.sel, runDrive) else runDrive() end
     end)
+    return true
   end
 end
 
@@ -506,15 +439,13 @@ function Transit.pack()
   for _, v in ipairs(Transit.vehicles) do
     vs[#vs + 1] = table.concat({v.id, v.kind, v.hex, v.cond, v.fuel or 0}, ':')
   end
-  local pr = {}
-  for i = max(1, #V.press - 8), #V.press do pr[#pr + 1] = esc(V.press[i]) end
-  return Transit.activeVid .. '|' .. table.concat(vs, ',') .. '|' .. table.concat(pr, '\t')
+  return Transit.activeVid .. '|' .. table.concat(vs, ',') .. '|'
 end
 
 function Transit.unpack(raw)
-  Transit.vehicles, Transit.activeVid, V.press = {}, 0, {}
+  Transit.vehicles, Transit.activeVid = {}, 0
   if not raw or raw == '' then return end
-  local av, vp, pp = raw:match('^(%d+)|([^|]*)|(.*)$')
+  local av, vp = raw:match('^(%d+)|([^|]*)|(.*)$')
   Transit.activeVid = tonumber(av) or 0
   for tok in (vp or ''):gmatch('[^,]+') do
     local id, knd, hx, cnd, flv = tok:match('^(%d+):([^:]+):(%d+):(%d+):(%d+)$')
@@ -522,7 +453,6 @@ function Transit.unpack(raw)
       Transit.vehicles[#Transit.vehicles + 1] = { id = tonumber(id), kind = knd, hex = tonumber(hx), cond = tonumber(cnd), fuel = tonumber(flv) }
     end
   end
-  for tok in (pp or ''):gmatch('[^\t]+') do V.press[#V.press + 1] = unesc(tok) end
   Transit.syncHere()
 end
 
@@ -533,13 +463,7 @@ App.reg('transit', {
   tripOptions = Transit.tripOptions,
   pack = Transit.pack,
   unpack = Transit.unpack,
-  place_actions = function(t, acts)
-    acts[#acts + 1] = { L('Вокзал, транспорт и автостоп', 'Station, vehicles & hitchhiking'), function() V.filter = 1; V.err = nil; V.screen = 'transit' end }
-    acts[#acts + 1] = { L('Газетный киоск ($1)', 'Newspaper stand ($1)'), function() V.err = nil; V.screen = 'press' end }
-  end,
   screens = {
     transit = drawTransitScreen,
-    press = drawPressScreen,
-    mayor = drawMayorScreen,
   },
 })

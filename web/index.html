@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Life17</title>
+<meta name="description" content="Life17: симулятор жизни для читалки Xteink X4 Pro. Играть в браузере. / A life simulator for an e-ink reader, playable in the browser.">
+<link rel="icon" href="Life17/icon.png">
+<style>
+  :root { --paper: #f6f5f0; --ink: #141518; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; background: #d9d6cc; color: var(--ink); font: 15px/1.45 Arial, sans-serif; display: flex; flex-wrap: wrap; justify-content: center; align-content: safe center; gap: 20px 36px; padding: 10px; }
+  main { --w: min(480px, 100vw - 24px, (100vh - 96px) * .6); width: calc(var(--w) + 4px); }
+  @supports (height: 1dvh) { main { --w: min(480px, 100vw - 24px, (100dvh - 96px) * .6); } }
+  .screen { position: relative; border: 2px solid var(--ink); background: var(--paper); }
+  canvas { display: block; width: var(--w); height: calc(var(--w) / .6); cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; background: var(--paper); white-space: pre-line; overflow: auto; }
+  #note[hidden] { display: none; }
+  .keys { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  button { font: inherit; min-height: 44px; padding: 6px 12px; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 0; cursor: pointer; touch-action: manipulation; }
+  button:hover { background: #fff; }
+  button:active { background: var(--ink); color: var(--paper); }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #14151888; outline-offset: 2px; }
+  aside { width: 300px; max-width: 100%; align-self: center; }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  a { color: inherit; }
+  summary { cursor: pointer; padding: 8px 0; }
+  details div { display: grid; gap: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="screen">
+    <canvas id="screen" width="480" height="800"></canvas>
+    <div id="note" role="status">…</div>
+  </div>
+  <div class="keys">
+    <button data-cmd="BACK" data-t="back"></button>
+    <button data-cmd="KEY up" aria-label="▲">▲</button>
+    <button data-cmd="KEY down" aria-label="▼">▼</button>
+  </div>
+</main>
+<aside>
+  <h1>Life17</h1>
+  <p data-t="about"></p>
+  <p data-t="keys"></p>
+  <p data-t="saves"></p>
+  <p><a href="https://github.com/gr33nhate/live17" data-t="source"></a></p>
+  <details>
+    <summary data-t="more"></summary>
+    <div>
+      <button id="shot" data-t="shot"></button>
+      <button data-cmd="CHEAT cash" data-t="cash"></button>
+      <button data-cmd="CHEAT energy" data-t="energy"></button>
+      <button id="wipe" data-t="wipe"></button>
+    </div>
+  </details>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/wasmoon@1.16.0/dist/index.js" integrity="sha384-5L/cu3YcvA5cVntTMFaEw24CrZg2ka3UYPm+hXLjp3jKXUSROddLvOhoBky9PtwG" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>

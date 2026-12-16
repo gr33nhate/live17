@@ -14,6 +14,8 @@ local EduLaw = {
   prisonDays = 0,
   bioSaved = false,
   lastSelfStudyDay = -1,
+  bond = nil,       -- { weeks, fee }: the employer paid for the course
+  charityDay = -99,
 }
 
 -- Deterministic per-country legal code (betting rules, court independence, debt arrest)
@@ -71,18 +73,35 @@ function EduLaw.visitClinic(cid)
   if st ~= 'open' then return false, msg end
   local fee = 6 + (p.illness or 0) * 4
   if p.cash < fee then return false, L('Приём стоит ','Visit costs ') .. V.dollars(fee) end
+  if EduLaw.visitDay == V.elapsed then return false, L('Врач вас сегодня уже смотрел.', 'The doctor has already seen you today.') end
+  if not V.Week.spend(120) then return false, V.err end
   return App.tx(function()
+    EduLaw.visitDay = V.elapsed
     p.cash = p.cash - fee
-    V.hour = min(23, (V.hour or 8) + 2)
     -- Consultation starts recovery plan rather than instant magic cure!
     if (p.illness or 0) >= 2 then p.illness = p.illness - 1 end
-    p.health = clamp(p.health + 12, 1, 100)
+    Hero.heal(p, 12)
     EduLaw.recovery = {
       daysLeft = 3 + (p.illness or 0) * 2,
       followupDay = (V.elapsed or 0) + 4,
       cid = cid,
     }
     Know.record(cid, 'clinic', L('Осмотр $','Visit $') .. fee, L('больница','clinic'), true)
+    return true
+  end)
+end
+
+-- No money: a free queue once a week. Slow and modest, but nobody has to die for a lack of $6
+function EduLaw.charityVisit(cid)
+  local p = V.person; local st, msg = EduLaw.localClinicState(cid)
+  if st ~= 'open' then return false, msg end
+  if (V.elapsed or 0) - EduLaw.charityDay < 7 then return false, L('Бесплатный приём — раз в неделю.', 'The free queue is once a week.') end
+  if not V.Week.spend(300) then return false, V.err end
+  return App.tx(function()
+    EduLaw.charityDay = V.elapsed or 0
+    if (p.illness or 0) >= 2 then p.illness = p.illness - 1 end
+    Hero.heal(p, 5)
+    EduLaw.recovery = { daysLeft = 6 + (p.illness or 0) * 2, followupDay = (V.elapsed or 0) + 7, cid = cid }
     return true
   end)
 end
@@ -96,7 +115,7 @@ function EduLaw.availableCourse(cid, forTier)
   local nextTier = forTier or ((p and p.edu or 1) + 1)
   if nextTier > 4 then return nil end
   if nextTier == 2 then
-    if (t.services and t.services[1] and t.services[1].open > 0) or (t.class or 1) >= 2 then
+    if (t.services and t.services[1] and t.services[1].open > 0) or (t.class or 1) >= 2 and not V.Works.lacks(cid, 1) then
       return { targetEdu = 2, name = L('Вечерняя школа (аттестат)','Evening school (certificate)'), classes = 8, fee = 18 }
     end
   elseif nextTier == 3 then
@@ -164,8 +183,34 @@ function EduLaw.enroll(crs, sponsorByEmployer)
       sponsored = sponsorByEmployer and true or false,
       bondWeeks = sponsorByEmployer and 8 or 0, fee = crs.fee,
     }
+    if sponsorByEmployer then EduLaw.bond = { weeks = 8, fee = crs.fee } end
     return true
   end)
+end
+
+-- Leaving the employer who paid for the course: the rest of the fee is returned
+function EduLaw.onJobQuit()
+  local b, p = EduLaw.bond, V.person
+  if not b or not p then return end
+  local due = max(1, round(b.fee * b.weeks / 8))
+  local paid = min(p.cash, due)
+  p.cash = p.cash - paid; p.rentDebt = p.rentDebt or 0
+  EduLaw.bond = nil
+  if EduLaw.course then EduLaw.course.sponsored = false end
+  V.log(L('Учёба','Study'), L('Целевой договор расторгнут: вернули $' .. paid .. '.', 'Tuition bond broken: paid back $' .. paid .. '.'))
+end
+
+local function graduate(crs, led)
+  local p = V.person
+  p.edu = max(p.edu or 1, crs.targetEdu)
+  if p.stats then
+    V.Odds.grow(4, 100); V.Odds.read(15); V.Odds.xp(50)
+    if crs.targetEdu >= 4 then V.Odds.grow(6, 100) end
+  end
+  EduLaw.course = nil
+  local msg = L('Диплом получен: ', 'Graduated: ') .. crs.name .. L('. Интеллект ', '. Intellect ') .. p.stats[4] .. '/10.'
+  V.log(L('Диплом','Diploma'), msg)
+  if led then led.stopReason = msg else V.err = msg end
 end
 
 -- ============================================================================
@@ -180,6 +225,7 @@ end
 
 function EduLaw.payLoan(ln, amount)
   local p = V.person
+  if ln then amount = min(amount, roundCents((ln.principal or 0) + (ln.accruedInt or 0))) end
   if not ln or not p or amount <= 0 or p.cash < math.ceil(amount) then return false end
   return App.tx(function()
     local cashSpend = math.ceil(amount)
@@ -194,11 +240,44 @@ function EduLaw.payLoan(ln, amount)
   end)
 end
 
+-- How much the bank trusts this person with: eight weekly incomes, more against property
+function EduLaw.creditLimit()
+  local inc = V.Jobs and V.Jobs.current and V.Jobs.current.weeklyPay or 0
+  inc = inc + (V.Politics and V.Politics.mayorSalary and V.Politics.mayorSalary() or 0)
+  for _, f in ipairs(V.Biz and V.Biz.firms or {}) do if not f.illegal then inc = inc + max(0, f.lastProfit or 0) end end
+  local lim = fl(inc * 8 / 10) * 10
+  if V.person.traits and V.person.traits.record then lim = fl(lim / 20) * 10 end
+  if V.Items and next(V.Items.ownedHome) ~= nil then lim = max(1000, lim) end
+  return lim
+end
+
+-- From the third missed payment a quarter of every wage goes to the bank
+function EduLaw.garnish(pay)
+  local taken = 0
+  for _, ln in ipairs(EduLaw.loans) do
+    if ln.principal > 0 and (ln.stage or 0) >= 3 then
+      local x = min(fl(pay / 4), math.ceil(ln.principal + ln.accruedInt))
+      if x > 0 then
+        local i = min(ln.accruedInt, x)
+        ln.accruedInt = roundCents(ln.accruedInt - i)
+        ln.principal = max(0, roundCents(ln.principal - (x - i)))
+        taken = taken + x
+      end
+      break
+    end
+  end
+  return taken
+end
+
 function EduLaw.takeLoan(principal, rate, weeklyPay, kind, hasGuarantor)
   local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
   if not p or not cid or not t or t.ghost then return false, L('Нужен банк/касса в городе','Need a town bank') end
   local hasIncome = (V.Jobs and V.Jobs.current ~= nil) or (V.Biz and V.Biz.firms and #V.Biz.firms > 0)
   local hasAsset = V.Items and next(V.Items.ownedHome) ~= nil
+  for k = #EduLaw.loans, 1, -1 do if EduLaw.loans[k].principal <= 0 then table.remove(EduLaw.loans, k) end end
+  for _, l in ipairs(EduLaw.loans) do
+    if l.kind == (kind or 'general') then return false, L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.') end
+  end
   if kind == 'student' then
     if not hasGuarantor and not hasIncome then
       return false, L('Для студенческого займа нужен поручитель (знакомый с доверием 60+) или доход','Student loan requires guarantor (trust 60+) or income')
@@ -206,15 +285,20 @@ function EduLaw.takeLoan(principal, rate, weeklyPay, kind, hasGuarantor)
   elseif not hasIncome and not hasAsset then
     return false, L('Банк требует подтверждённый доход или дом в собственности','Bank requires verified income or owned property')
   end
+  if kind ~= 'student' and kind ~= 'family' and principal > EduLaw.creditLimit() then
+    return false, L('Банк готов дать не больше ','The bank offers at most ') .. V.dollars(EduLaw.creditLimit())
+  end
   return App.tx(function()
-    local id = #EduLaw.loans + 1
-    EduLaw.loans[id] = {
+    local id = 1
+    for _, l in ipairs(EduLaw.loans) do id = max(id, l.id + 1) end
+    local ln = {
       id = id, country = t.country, principal = roundCents(principal),
       rate = rate, accruedInt = 0.0, weeklyPay = weeklyPay,
       nextDueDay = (V.elapsed or 0) + 7, stage = 0, kind = kind or 'general',
     }
+    EduLaw.loans[#EduLaw.loans + 1] = ln
     p.cash = p.cash + fl(principal)
-    return true, EduLaw.loans[id]
+    return true, ln
   end)
 end
 
@@ -224,24 +308,45 @@ end
 -- Arrest probability strictly increases with city `d.safe`, remaining > 0 even at `safe == 0`!
 function EduLaw.arrestChance(cityObj, baseRisk)
   local safe = cityObj and cityObj.d and cityObj.d.safe or 5
-  return clamp((baseRisk or 18) + safe * 6, 5, 95)
+  local s = V.Odds and V.person and V.person.stats and (V.Odds.s(4) - 5) * 3 + (V.Odds.s(6) - 5) * 2 + (V.Odds.s(3) - 5) * 2 or 0
+  return clamp((baseRisk or 18) + safe * 6 - s, 5, 95)
+end
+
+-- One court hears everything together: charges add up instead of replacing each other
+-- the chance that the court lets the hero go: wits, a tongue, a good name and a lawyer
+function EduLaw.mercy(lc)
+  return V.Odds.calc(6, { { k = 4, w = 3 }, { k = 5, w = 3 }, { fl(V.Odds.fame(lc.cid) / 5), {'ваше имя','your name'} }, { lc.hasLawyer and 22 or 0, {'адвокат','the lawyer'} }, { V.Odds.has('law') and 15 or 0, {'знание законов','knowing the law'} }, { -7 * min(4, V.Prison and V.Prison.terms or 0), {'прошлые сроки','earlier terms'} } }, 2, 75)
+end
+function EduLaw.openCase(cid, charge, fine, prisonDays, days)
+  if V.Prison then prisonDays = min(120, round(prisonDays * (1 + 0.25 * min(4, V.Prison.terms)))) end
+  local pr = V.person; if pr and (pr.probation or 0) > (V.elapsed or 0) then prisonDays = min(120, prisonDays + 10); pr.probation = nil end -- the suspended sentence is added -- repeat offenders get more
+  if V.Mayor then V.Mayor.onCase(charge, prisonDays) end
+  local t = W.Cities()[cid]
+  local country = t and t.country or 1
+  local lc = EduLaw.legalCase
+  if lc and lc.country == country then
+    if not lc.charge:find(charge, 1, true) then lc.charge = lc.charge .. ', ' .. V.lower(charge) end
+    lc.fine = lc.fine + fine
+    lc.prisonDays = min(120, max(lc.prisonDays, prisonDays) + fl(min(lc.prisonDays, prisonDays) / 2))
+    return lc
+  end
+  EduLaw.legalCase = { country = country, cid = cid, charge = charge, dueDay = (V.elapsed or 0) + (days or 3), fine = fine, prisonDays = prisonDays, hasLawyer = false }
+  return EduLaw.legalCase
 end
 
 function EduLaw.commitTheft()
   local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
   if not cid or not t or t.ghost or not p then return false end
+  if p.energy < 20 then return false, L('Нужно хотя бы 20 бодрости.', 'You need at least 20 energy.') end
+  if not V.Week.spend(120) then return false, V.err end
   return App.tx(function()
+    p.energy = p.energy - 10
     local gain = 12 + t.class * 8
     local chance = EduLaw.arrestChance(t, 20)
     local r = V.rollHero(100)
-    V.hour = min(23, (V.hour or 8) + 2)
     if r <= chance then
       -- Caught! Open dated legal proceeding (NOT instant prison without trial!)
-      EduLaw.legalCase = {
-        country = t.country, cid = cid,
-        charge = L('Кража чужого имущества', 'Theft of property'),
-        dueDay = (V.elapsed or 0) + 3, fine = gain * 2, prisonDays = 14, hasLawyer = false,
-      }
+      EduLaw.openCase(cid, L('Кража', 'Theft'), gain * 2, 14, 3)
       for _, c in ipairs(Know.contacts) do if c.cid == cid then c.trust = max(0, c.trust - 18) end end
       return false, L('Задержание! Назначено судебное разбирательство через 3 дня.', 'Detained! Court hearing scheduled in 3 days.')
     else
@@ -252,15 +357,56 @@ function EduLaw.commitTheft()
   end)
 end
 
+local CAUSES = {
+  hunger = {'Умер от голода', 'Died of hunger'}, illness = {'Умер от болезни', 'Died of illness'},
+  exhaustion = {'Не выдержало здоровье', 'Health gave out'}, age = {'Умер от старости', 'Died of old age'},
+  violence = {'Погиб в опасном деле', 'Killed on a dangerous job'}, road = {'Погиб в дороге', 'Died on the road'},
+  heart = {'Умер от сердца', 'Died of a heart attack'}, tb = {'Умер от туберкулёза', 'Died of tuberculosis'}, ulcer = {'Умер от язвы', 'Died of an ulcer'},
+  tumor = {'Умер от опухоли', 'Died of a tumour'}, sugar = {'Умер от диабета', 'Died of diabetes'}, side = {'Умер от аппендицита', 'Died of appendicitis'},
+  work = {'Погиб на работе', 'Killed at work'}, crash = {'Погиб в аварии', 'Killed in a crash'}, crime = {'Погиб от рук грабителей', 'Killed by robbers'},
+  luck = {'Погиб по нелепой случайности', 'Killed by absurd chance'}, fire = {'Погиб при взрыве газа', 'Killed by a gas blast'}, river = {'Погиб, спасая ребёнка', 'Died saving a child'},
+  food = {'Умер, отравившись грибами', 'Poisoned by mushrooms'}, rabies = {'Умер от бешенства', 'Died of rabies'}, fall = {'Погиб, упав с крыши', 'Fell off a roof'}, bone = {'Умер, подавившись костью', 'Choked on a fish bone'},
+}
+function EduLaw.epitaph()
+  local p = V.person
+  local c = CAUSES[p.deathCause or 'exhaustion'] or CAUSES.exhaustion
+  local how = L(c[1], c[2])
+  if V.ru and p.sex == 2 then how = how:gsub('^Умер([ ,])', 'Умерла%1'):gsub('^Погиб ', 'Погибла ') end
+  return how .. ', ' .. W.shortPlace(V.hero) .. ', ' .. Hero.age(p) .. L(' л.', ' y')
+end
+
+-- What remains of a life, in a few lines
+function EduLaw.lifeSummary()
+  local p = V.person
+  local out = {}
+  local homes, best = 0, nil
+  homes = V.Items and #V.Items.allProps() or 0
+  for _, c in ipairs(Know.contacts) do if not best or (c.trust or 0) > best.trust then best = c end end
+  out[#out + 1] = L('Прожито в игре: ','Lived in the game: ') .. fl((V.elapsed or 0) / 365) .. L(' г. ',' y ') .. ((V.elapsed or 0) % 365) .. L(' дн. Трудовой стаж: ',' d. Weeks worked: ') .. (p.weeksExp or 0) .. L(' нед.','.')
+  out[#out + 1] = L('Осталось: ','Left behind: ') .. V.dollars(p.cash) .. (homes > 0 and (L(', домов: ',', houses: ') .. homes) or '') .. ((V.Biz and #V.Biz.firms > 0) and (L(', предприятий: ',', firms: ') .. #V.Biz.firms) or '') .. '.'
+  local top, lvl = 0, 0
+  for k, v in pairs(p.crafts or {}) do if v > lvl then top, lvl = k, v end end
+  if lvl > 0 then out[#out + 1] = L('Лучшее ремесло: ','Best craft: ') .. Hero.craftName(top) .. ' ' .. lvl .. '/100.' end
+  if best and best.trust >= 30 then out[#out + 1] = L('Помнит и скучает: ','Remembered by: ') .. best.name .. '.' end
+  if V.Past then
+    local big = {}
+    for i = 2, #V.Past.life do local e = V.Past.life[i]; if e[4] then big[#big + 1] = e[2] .. ': ' .. e[3] end end
+    for i = max(1, #big - 2), #big do out[#out + 1] = big[i] end
+  end
+  if V.Story and V.Story.epitaphLine then local s = V.Story.epitaphLine(); if s then out[#out + 1] = s end end
+  return out
+end
+
 function EduLaw.checkDeathBio()
   local p = V.person
   if p and not p.alive and not EduLaw.bioSaved then
     EduLaw.bioSaved = true
     if V.Jobs and V.Jobs.current then V.Jobs.current = nil; p.job = nil end
-    local yrs = (p.birthY or 1910) .. '–' .. V.year
-    local ep = L('Завершил путь в ', 'Ended journey at ') .. W.shortPlace(V.hero) .. ' (' .. Hero.age(p) .. L(' л.)',' y)')
-    local full = table.concat(Hero.bioLines(p), '\n') .. '\n' .. ep .. ' · ' .. V.dollars(p.cash)
+    local yrs = Hero.birthYear(p) .. '–' .. V.year
+    local ep = EduLaw.epitaph()
+    local full = table.concat(Hero.bioLines(p), '\n') .. '\n' .. table.concat(EduLaw.lifeSummary(), '\n') .. '\n' .. ep
     if Store then Store.saveCompletedBio(p.name, yrs, ep, full) end
+    V.dirty = true
     V.screen = 'bio_end'
   end
 end
@@ -269,9 +415,9 @@ local function onDayStep(p, led)
   -- 1. Recovery plan progress
   if EduLaw.recovery then
     EduLaw.recovery.daysLeft = EduLaw.recovery.daysLeft - 1
-    p.health = clamp(p.health + 4, 1, 100)
+    Hero.heal(p, 3)
     if EduLaw.recovery.daysLeft <= 0 then
-      p.illness = (p.chronic or 0) > 0 and 0 or 0
+      p.illness = 0
       EduLaw.recovery = nil
     end
   end
@@ -283,16 +429,7 @@ local function onDayStep(p, led)
     if (V.hour or 16) < 18 and p.energy >= 14 and W.S(V.hero) == crs.cid then
       p.energy = max(0, p.energy - 10)
       crs.classesDone = crs.classesDone + 1
-      if crs.classesDone >= crs.classesNeed then
-        p.edu = max(p.edu or 1, crs.targetEdu)
-        -- Graduating school/college/university permanently raises Intelligence (+1 per tier, up to 10)!
-        if p.stats then
-          p.stats[4] = min(10, (p.stats[4] or 5) + 1)
-          if crs.targetEdu >= 4 then p.stats[6] = min(10, (p.stats[6] or 5) + 1) end
-        end
-        EduLaw.course = nil
-        if led then led.stopReason = L('Диплом получен (ступень ' .. p.edu .. '/4)! Интеллект вырос до ' .. p.stats[4] .. '!', 'Graduated (tier ' .. p.edu .. '/4)! Intelligence rose to ' .. p.stats[4] .. '!') end
-      end
+      if crs.classesDone >= crs.classesNeed then graduate(crs, led) end
     else
       crs.missed = (crs.missed or 0) + 1
     end
@@ -307,15 +444,19 @@ local function onDayStep(p, led)
         ln.nextDueDay = (V.elapsed or 0) + 7
         if p.cash >= ln.weeklyPay then
           EduLaw.payLoan(ln, min(ln.principal + ln.accruedInt, ln.weeklyPay))
-        elseif curCountry == ln.country then
+        else
+          local near = curCountry == ln.country
           -- 1: Notice -> 2: Restructure offer -> 3: Collection -> 4: Court order -> 5: Contempt arrest (only if country law allows!)
           ln.stage = (ln.stage or 0) + 1
           if ln.stage == 1 and led then
-            led.stopReason = L('Уведомление банка о просрочке платежа', 'Bank overdue payment notice')
+            led.stopReason = L('Просрочен платёж по кредиту: $', 'Loan payment overdue: $') .. ln.weeklyPay .. '.'
+          elseif ln.stage == 3 and led then
+            led.stopReason = L('Банк будет удерживать четверть жалованья.', 'The bank will take a quarter of your wages.')
           elseif ln.stage == 4 and led then
             led.stopReason = L('Судебное решение о взыскании долга', 'Court debt judgment issued')
-          elseif ln.stage >= 5 and EduLaw.countryLaw(ln.country).debtArrest and EduLaw.prisonDays == 0 then
-            EduLaw.prisonDays = 7
+          elseif ln.stage >= 5 and near and ln.kind ~= 'family' and EduLaw.countryLaw(ln.country).debtArrest and EduLaw.prisonDays == 0 then
+            EduLaw.prisonDays = 7; ln.stage = 2
+            if V.Prison then V.Prison.enter(7) end
             if led then led.stopReason = L('Арест за неисполнение решения суда по долгу (7 дн.)', 'Detained for defying court debt order (7d)') end
           end
         end
@@ -325,9 +466,22 @@ local function onDayStep(p, led)
 
   -- 4. Scheduled Court Hearing
   local lc = EduLaw.legalCase
-  if lc and (V.elapsed or 0) >= lc.dueDay and curCountry == lc.country then
+  if lc and not lc.absent and curCountry ~= lc.country and (V.elapsed or 0) >= lc.dueDay + 30 then
+    -- Hiding abroad: convicted in absence, the sentence waits at the border
+    lc.absent = true; lc.prisonDays = min(120, lc.prisonDays + 7); lc.fine = fl(lc.fine * 1.5)
+    if led then led.stopReason = L('Суд прошёл без вас: вернётесь — исполнят приговор строже.', 'Tried in absence: a harsher sentence waits if you return.') end
+  end
+  if lc and (V.elapsed or 0) >= lc.dueDay and curCountry == lc.country and EduLaw.prisonDays <= 0 then
     local law = EduLaw.countryLaw(lc.country)
-    if lc.hasLawyer and roll(lc.cid, V.elapsed or 1, 10) <= law.courtIndep then
+    if V.Odds.hit((EduLaw.mercy(lc))) then
+      EduLaw.legalCase = nil; V.Odds.xp(6)
+      V.log(L('Суд','Court'), L('Оправдание: ', 'Acquitted: ') .. lc.charge .. '.')
+      if led then led.stopReason = L('Суд вас оправдал. Судья попросил больше не попадаться ему на глаза.', 'The court acquitted you. The judge asked you to keep out of his sight.') end
+    elseif not (p.probation) and (V.Prison and V.Prison.terms or 0) == 0 and lc.prisonDays <= 30 and not (p.traits and p.traits.record) and p.cash < lc.fine then
+      EduLaw.legalCase = nil; p.probation = (V.elapsed or 0) + 180
+      V.log(L('Суд','Court'), L('Условный срок на полгода: ', 'A suspended sentence for half a year: ') .. lc.charge .. '.')
+      if led then led.stopReason = L('Первый раз: срок условный. Полгода лучше не попадаться, иначе добавят.', 'First offence: a suspended sentence. Keep clean for half a year or it will be added.') end
+    elseif lc.hasLawyer and roll(lc.cid, V.elapsed or 1, 10) <= law.courtIndep then
       -- Lawyer reduced sentence to fine!
       local paid = min(p.cash, fl(lc.fine * 0.5))
       p.cash = p.cash - paid
@@ -338,225 +492,242 @@ local function onDayStep(p, led)
       EduLaw.legalCase = nil
       if led then led.stopReason = L('По решению суда взыскан штраф $' .. lc.fine, 'Court collected fine of $' .. lc.fine) end
     else
-      EduLaw.prisonDays = lc.prisonDays
+      EduLaw.prisonDays = lc.prisonDays; EduLaw.servedDays = 0
+      p.traits = p.traits or {}; p.traits.record = true
       EduLaw.legalCase = nil
       if V.Jobs and V.Jobs.current then V.Jobs.quit() end
+      if V.Prison then V.Prison.enter(EduLaw.prisonDays) end
       if led then led.stopReason = L('Приговор суда: заключение на ' .. EduLaw.prisonDays .. ' дн.', 'Court sentence: ' .. EduLaw.prisonDays .. ' days in prison') end
     end
   end
 
   if EduLaw.prisonDays > 0 then
     EduLaw.prisonDays = EduLaw.prisonDays - 1
+    EduLaw.servedDays = (EduLaw.servedDays or 0) + 1
+    p.stress = clamp((p.stress or 0) + 2, 0, 100)
+    if EduLaw.prisonDays == 0 then
+      V.log(L('Суд','Court'), L('Срок окончен, вы на свободе.', 'Sentence served, you are free.'))
+      if led then led.stopReason = L('Срок окончен, вы на свободе.', 'Sentence served, you are free.') end
+    end
   end
   EduLaw.checkDeathBio()
 end
 
 -- ============================================================================
--- UI SCREENS: Clinic ("Где лечиться?"), Study & Loans, Law/Court, Memorial Bio
+-- UI SCREENS: Clinic ("Где лечиться?"), Study & Loans, Law/Court, Prison, Memorial Bio
 -- ============================================================================
 local function drawClinicScreen()
   local p = V.person; local cid = W.S(V.hero)
-  V.header(L('Здоровье · Где лечиться?', 'Health · Where to get treated?'))
-  V.info(0, L('Состояние: ','Status: ') .. Hero.illName(p.illness) .. '   ·   ' .. L('Здоровье: ','Health: ') .. p.health .. '/100')
-  if EduLaw.recovery then
-    V.info(1, L('План восстановления: осталось ','Recovery plan: ') .. EduLaw.recovery.daysLeft .. L(' дн.',' days'))
+  V.header(L('Где лечиться', 'Getting treated'), L('Здоровье ','Health ') .. p.health .. '/100 · ' .. Hero.illName(p.illness) .. (EduLaw.recovery and (L(' · на поправку ещё ',' · recovering, ') .. EduLaw.recovery.daysLeft .. L(' дн.',' d')) or ''))
+  local y = 72
+  if (p.meds or 0) > 0 and (p.illness or 0) > 0 then
+    V.btn(8, y, 464, 56, L('Принять своё лекарство (есть ','Take your medicine (have ') .. p.meds .. ')', function()
+      App.tx(function() p.meds = p.meds - 1; p.illness = max(0, p.illness - 1); Hero.heal(p, 6) end)
+    end)
+    y = y + 64
   end
   if cid then
     local st, msg = EduLaw.localClinicState(cid)
-    V.card(8, 134, 464, 82)
-    V.bold(16, 142, W.title(W.Cities()[cid]) .. ': ' .. msg, 444, 18)
+    V.bold(16, y + 4, W.title(W.Cities()[cid]) .. ': ' .. msg, 448, 18)
+    y = y + 34
     if st == 'open' then
       local fee = 6 + (p.illness or 0) * 4
-      V.btn(16, 172, 448, 38, L('Пройти осмотр врача ($','See doctor ($') .. fee .. ')', function()
-        local ok, m = EduLaw.visitClinic(cid); V.err = not ok and m or nil
+      V.btn(8, y, 228, 60, L('К врачу · 2 ч · $','See a doctor · 2 h · $') .. fee, function()
+        local ok, m = EduLaw.visitClinic(cid); V.err = ok and L('Врач осмотрел вас и назначил лечение.', 'The doctor examined you and prescribed treatment.') or m
       end)
-    elseif st == 'unknown' then
-      V.btn(16, 172, 448, 38, L('Спросить прохожих о больнице (15 мин)','Ask locals about hospital (15m)'), function()
-        App.tx(function() Know.onArrive(cid); Know.record(cid, 'clinic', msg, L('опрос','locals'), false) end)
+      V.btn(244, y, 228, 60, L('Бесплатная очередь · 5 ч','Free queue · 5 h'), function()
+        local ok, m = EduLaw.charityVisit(cid); V.err = ok and L('Вас приняли бесплатно. Поправка пойдёт медленнее.', 'You were seen for free. Recovery will be slower.') or m
       end)
+      y = y + 70
     end
   end
-  V.bold(16, 228, L('Ближайшие действующие больницы:', 'Nearest operating hospitals:'), 448, 19)
+  V.line(14, y, 466, y)
+  V.bold(16, y + 8, L('Другие больницы рядом', 'Other hospitals nearby'), 448, 18)
+  y = y + 36
   local list = EduLaw.findNearestClinics()
-  for i = 1, min(3, #list) do
-    local h = list[i]; local y = 258 + (i - 1) * 90
-    local enNeed = h.cost and Hero.stepEnergy(p, h.cost) or 999
-    local danger = (p.illness or 0) >= 2 or p.health <= 35 or enNeed > p.energy
-    V.card(8, y, 464, 82)
-    V.bold(16, y + 6, W.title(h.city) .. ' · ' .. (h.steps and (h.steps .. L(' ш.',' st')) or L('транспортом','by transit')), 316, 18)
-    V.text(16, y + 36, danger and L('РИСК СМЕРТИ пешком — берите билет!','DEATH RISK on foot — book transit!') or L('Доступен переход','Reachable'), 316, 17)
-    V.btn(332, y + 14, 130, 52, L('Маршрут >','Route >'), function()
-      V.sel = h.hex; V.screen = 'trip'
-    end)
+  local n = 0
+  for _, h in ipairs(list) do
+    if h.cid ~= cid and n < 4 and y + 76 <= 684 then
+      n = n + 1
+      local enNeed = h.cost and Hero.stepEnergy(p, h.cost) or 999
+      local danger = (p.illness or 0) >= 2 or p.health <= 35 or enNeed > p.energy
+      V.card(8, y, 464, 72)
+      V.bold(16, y + 8, W.title(h.city), 310, 19)
+      V.text(16, y + 38, (h.steps and (L('пешком, шагов: ','on foot, steps: ') .. h.steps) or L('только транспортом','by transport only')) .. (danger and L(' · пешком опасно',' · walking is risky') or ''), 316, 17)
+      V.btn(334, y + 10, 130, 52, danger and L('Билеты','Tickets') or L('Маршрут','Route'), function()
+        V.sel = h.hex
+        if danger and cid then V.open('transit', 1) else V.screen = 'trip' end
+      end)
+      y = y + 80
+    end
   end
-  if V.year >= 2000 and V.Items and V.Items.hasItem(10) then
-    V.btn(8, 540, 464, 54, L('Позвонить в регистратуру с мобильного ($1)','Call hospital registry via mobile ($1)'), function()
-      if p.cash >= 1 and list[1] then App.tx(function() p.cash = p.cash - 1; Know.record(list[1].cid, 'clinic', L('Места подтверждены по телефону','Confirmed by phone'), L('телефон','phone'), true) end) end
-    end)
-  end
+  if n == 0 then V.text(16, y, L('Других открытых больниц не известно.', 'No other open hospitals are known.'), 448, 18) end
   V.bottom(V.go(cid and 'place' or 'hero'))
 end
 
+local function pctTxt(r) return string.format('%.1f%%', r * 100) end
+
 local function drawEduLoanScreen()
   local p = V.person; local cid = W.S(V.hero); local t = W.city(V.hero)
-  V.header(L('Учёба, кредиты и связь', 'Education, Loans & Comms'))
-  V.tabs({L('Образование','Study'), L('Банк и кредиты','Loans'), L('Закон и суд','Law')})
+  if cid and t and t.ghost then cid = nil end
+  V.header(L('Учёба, банк и закон', 'Study, bank and law'))
+  V.tabs({L('Учёба','Study'), L('Банк','Bank'), L('Закон','Law')})
 
   if V.filter == 1 then
-    local eduTitlesRu = {'Грамотность (1/4)','Школа (2/4)','Училище/Колледж (3/4)','Университет (4/4)'}
-    local eduTitlesEn = {'Literacy (1/4)','School (2/4)','College (3/4)','University (4/4)'}
-    V.info(0, L('Образование: ','Education: ') .. (V.ru and eduTitlesRu or eduTitlesEn)[p.edu or 1] .. '  ·  ' .. L('Интеллект: ','Intellect: ') .. (p.stats and p.stats[4] or 5))
+    local names = V.ru and {'грамотность','школа','училище','университет'} or {'literacy','school','college','university'}
+    V.text(16, 210, L('Образование: ','Education: ') .. names[p.edu or 1] .. ' (' .. (p.edu or 1) .. L(' из 4) · интеллект ',' of 4) · intellect ') .. (p.stats and p.stats[4] or 5), 448, 18)
+    local y = 240
     if EduLaw.course then
       local c = EduLaw.course
       local cTown = W.Cities()[c.cid]
       local sameTown = (cid == c.cid)
-      V.card(8, 206, 464, 108)
-      V.bold(16, 214, c.name .. ' (' .. (cTown and W.title(cTown) or '?') .. ')', 444, 18)
-      V.text(16, 242, L('Уроков пройдено: ','Classes done: ') .. c.classesDone .. '/' .. c.classesNeed .. L(' · Пропусков: ',' · Missed: ') .. c.missed, 444, 17)
-      V.text(16, 268, sameTown and L('Вечерние пары Вт–Чт (или занимайтесь сами ниже)','Evening classes Tue-Thu (or self-study below)')
-        or L('ВНИМАНИЕ: вы не в городе учёбы — пары пропускаются!','WARNING: away from campus town — missing classes!'), 444, 15)
-
+      V.bold(16, y, c.name .. (cTown and (' · ' .. W.title(cTown)) or ''), 448, 19)
+      V.bar(y + 30, L('Занятия','Lessons'), c.classesDone, c.classesNeed)
+      y = V.wrap(sameTown and L('Пары идут по вторникам, средам и четвергам вечером, если вы в городе и есть 14 бодрости. Пропущено: ', 'Classes run Tue, Wed and Thu evenings if you are in town with 14 energy. Missed: ') .. c.missed .. '.'
+        or L('Вы уехали из города учёбы: пары пропускаются. Пропущено: ', 'You left the study town: classes are missed. Missed: ') .. c.missed .. '.', y + 72, 444, 24) + 8
       if sameTown then
-        local studiedToday = (EduLaw.lastSelfStudyDay == (V.elapsed or 0))
-        V.btn(8, 326, 464, 56, studiedToday and L('Сегодня доп. занятие уже пройдено','Extra study already done today')
-          or L('Заниматься дополнительно (2 ч, -16 сил, +1 урок)','Extra evening study (2h, -16 en, +1 class)'), function()
-          if studiedToday then V.err = L('Доп. занятие доступно раз в день','Once per day'); return end
-          if p.energy < 24 then V.err = L('Нужно хотя бы 24 бодрости для учёбы','Need at least 24 energy'); return end
-          App.tx(function()
-            EduLaw.lastSelfStudyDay = V.elapsed or 0
-            p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 2)
-            c.classesDone = c.classesDone + 1
-            if c.classesDone >= c.classesNeed then
-              p.edu = max(p.edu or 1, c.targetEdu)
-              if p.stats then
-                p.stats[4] = min(10, (p.stats[4] or 5) + 1)
-                if c.targetEdu >= 4 then p.stats[6] = min(10, (p.stats[6] or 5) + 1) end
-              end
-              V.log(L('Диплом','Diploma'), L('Окончен курс «' .. c.name .. '»! Интеллект вырос до ' .. p.stats[4] .. '.', 'Completed ' .. c.name))
-              EduLaw.course = nil
-              V.err = L('Поздравляем! Диплом получен, Интеллект +1!','Graduated! Intelligence +1!')
-            end
-          end)
+        V.btn(8, y, 464, 58, L('Заниматься самому · 2 ч, 16 сил · +1 занятие','Study alone · 2 h, 16 energy · +1 lesson'), function()
+          if EduLaw.lastSelfStudyDay == V.elapsed then V.err = L('Сегодня вы уже занимались.', 'You have already studied today.'); return end
+          if p.energy < 24 then V.err = L('Нужно хотя бы 24 бодрости.', 'You need at least 24 energy.'); return end
+          if not V.Week.spend(120) then return end
+          EduLaw.lastSelfStudyDay = V.elapsed or 0
+          p.energy = max(0, p.energy - 16)
+          c.classesDone = c.classesDone + 1
+          if c.classesDone >= c.classesNeed then graduate(c) end
         end)
       elseif cid and EduLaw.availableCourse(cid, c.targetEdu) then
-        V.btn(8, 326, 464, 56, L('Перевести документы в этот город ($12)','Transfer enrollment to this town ($12)'), function()
-          if p.cash < 12 then V.err = L('Нужно $12 за перевод','Need $12 transfer fee'); return end
+        V.btn(8, y, 464, 58, L('Перевестись сюда · $12','Transfer here · $12'), function()
+          if p.cash < 12 then V.err = L('Нужно $12.', 'You need $12.'); return end
           App.tx(function() p.cash = p.cash - 12; c.cid = cid end)
         end)
       elseif cTown then
-        V.btn(8, 326, 464, 56, L('Маршрут обратно в г. ','Route back to ') .. W.title(cTown) .. ' >', function()
-          V.sel = cTown.cells[1]; V.screen = 'trip'
-        end)
+        V.btn(8, y, 464, 58, L('Путь обратно: ','Way back: ') .. W.title(cTown), function() V.sel = cTown.cells[1]; V.screen = 'trip' end)
       end
-      V.btn(8, 392, 464, 54, L('Уйти в академический отпуск','Drop / pause course'), function() App.tx(function() EduLaw.course = nil end) end)
+      V.btn(8, y + 66, 464, 54, L('Бросить учёбу','Drop out'), function()
+        V.confirm(L('Бросить учёбу?', 'Drop out?'), L('Пройденные занятия и плата за курс пропадут.', 'Finished lessons and the fee are lost.'), function() App.tx(function() EduLaw.course = nil end) end, L('Бросить','Drop out'))
+      end)
+      if EduLaw.bond then V.wrap(L('Курс оплатил работодатель: отработать ещё ', 'Your employer paid: work ') .. EduLaw.bond.weeks .. L(' нед., иначе вернуть часть платы.', ' more weeks or return part of the fee.'), y + 134, 444, 24) end
     elseif (p.edu or 1) >= 4 then
-      V.card(8, 210, 464, 92)
-      V.bold(16, 220, L('Высшее образование (4/4) получено!','University degree (4/4) completed!'), 444, 19)
-      V.text(16, 250, L('Вам открыты все высшие должности врачей, юристов, учёных и банкиров.','All top intellectual & executive careers are unlocked.'), 444, 16)
-      if cid and t and (t.services and t.services[2] and t.services[2].open > 0) then
-        V.btn(8, 316, 464, 58, L('Научный практикум при ВУЗе ($35 · +5 к науке/праву)','Postgrad seminar ($35 · +5 science/law skill)'), function()
-          if p.cash < 35 or p.energy < 20 then V.err = L('Нужно $35 и 20 бодрости','Need $35 and 20 energy'); return end
-          App.tx(function()
-            p.cash = p.cash - 35; p.energy = max(0, p.energy - 16); V.hour = min(23, (V.hour or 8) + 3)
-            Hero.gainCraft(p, 13, 5); Hero.gainCraft(p, 14, 3)
-          end)
+      y = V.wrap(L('Высшее образование получено. Вам открыты места врачей, юристов, учёных и банкиров.', 'You have a degree. Doctors, lawyers, scientists and bankers are open to you.'), y, 444, 26) + 10
+      if cid and t.services and t.services[2] and t.services[2].open > 0 then
+        V.btn(8, y, 464, 60, L('Практикум при университете · $35, 3 ч, 16 сил','University seminar · $35, 3 h, 16 energy'), function()
+          if EduLaw.lastSelfStudyDay == V.elapsed then V.err = L('На сегодня хватит науки.', 'Enough science for today.'); return end
+          if p.cash < 35 or p.energy < 20 then V.err = L('Нужно $35 и 20 бодрости.', 'You need $35 and 20 energy.'); return end
+          if not V.Week.spend(180) then return end
+          EduLaw.lastSelfStudyDay = V.elapsed
+          p.cash = p.cash - 35; p.energy = p.energy - 16
+          Hero.gainCraft(p, 13, 5); Hero.gainCraft(p, 14, 3)
         end)
       end
-    elseif cid then
+    else
       local nextTier = (p.edu or 1) + 1
-      local crs = EduLaw.availableCourse(cid, nextTier)
+      local crs = cid and EduLaw.availableCourse(cid, nextTier)
       if crs then
-        V.card(8, 206, 464, 84)
-        V.bold(16, 214, crs.name .. ' · $' .. crs.fee, 444, 18)
-        V.text(16, 244, L('Вечерние пары (Вт–Чт) · уроков: ','Evening classes (Tue-Thu) · lessons: ') .. crs.classes .. L(' · даёт +1 Интеллекта',' · grants +1 Intellect'), 444, 15)
-        V.btn(8, 298, 464, 54, L('Оплатить курс и записаться ($','Pay & enroll ($') .. crs.fee .. ')', function()
+        V.bold(16, y, crs.name, 448, 20)
+        y = V.wrap(L('Занятий: ', 'Lessons: ') .. crs.classes .. L(', вечером по вторникам, средам и четвергам. Можно совмещать с работой. После диплома интеллект +1.', ', evenings on Tue, Wed and Thu. Fits with a job. The diploma adds +1 intellect.'), y + 30, 444, 24) + 8
+        V.btn(8, y, 464, 60, L('Записаться и оплатить · $','Enroll and pay · $') .. crs.fee, function()
           local ok, m = EduLaw.enroll(crs, false); V.err = not ok and m or nil
         end)
-        local yNext = 360
+        y = y + 68
         if V.Jobs and V.Jobs.current then
-          V.btn(8, 360, 464, 54, L('Целевой договор от работы ($0 за 8 нед. стажа)','Employer tuition bond ($0 for 8 wk service)'), function()
+          V.btn(8, y, 464, 60, L('Пусть платит работодатель · 8 недель стажа','Let the employer pay · 8 weeks bond'), function()
             local ok, m = EduLaw.enroll(crs, true); V.err = not ok and m or nil
           end)
-          yNext = 424
+          y = y + 68
         end
-        -- If town lacks a University (4/4), proactively show the nearest University city!
-        if nextTier < 4 and not (t.services and t.services[2] and t.services[2].open > 0) then
-          local unis = EduLaw.findNearestSchools(4)
-          if unis[1] then
-            local u = unis[1]
-            V.card(8, yNext + 6, 464, 72)
-            V.bold(16, yNext + 14, L('Где есть ВУЗ (4/4): г. ','Nearest University: ') .. W.title(u.city) .. ' (~' .. u.distKm .. L(' км)',' km)'), 320, 16)
-            V.text(16, yNext + 40, u.econTag .. L(' · жильё ~$',' · rent ~$') .. u.wkRent .. L('/нед','/wk'), 320, 15)
-            V.btn(336, yNext + 16, 126, 50, L('На карте >','Route >'), function() V.sel = u.hex; V.screen = 'trip' end)
+      elseif cid then
+        y = V.wrap((nextTier == 4 and L('Университета','A university') or nextTier == 3 and L('Училища','A college') or L('Школы','A school')) .. L(' здесь нет.', ' is not available here.'), y, 444, 26) + 4
+      end
+      local near = EduLaw.findNearestSchools(crs and 4 or nextTier)
+      if not (crs and nextTier == 4) and #near > 0 then
+        V.bold(16, y + 6, crs and L('Где есть университет:', 'Where the university is:') or L('Ближайшие города, где учат:', 'Nearest towns that teach it:'), 448, 18)
+        y = y + 34
+        for i = 1, min(4, #near) do
+          if y + 72 <= 772 then
+            local s = near[i]
+            V.card(8, y, 464, 70)
+            V.bold(16, y + 8, W.title(s.city) .. ' · ~' .. s.distKm .. L(' км',' km'), 320, 19)
+            V.text(16, y + 38, L('курс $','fee $') .. s.crs.fee .. L(' · комната $',' · room $') .. s.wkRent .. L('/нед · ','/wk · ') .. s.econTag, 320, 17)
+            V.btn(340, y + 9, 124, 52, L('Маршрут','Route'), function() V.sel = s.hex; V.screen = 'trip' end)
+            y = y + 78
           end
         end
-      else
-        local needWord = nextTier == 4 and L('Университета (ВУЗа)','University')
-          or nextTier == 3 and L('училища / колледжа','trade college') or L('вечерней школы','evening school')
-        V.bold(16, 206, L('Здесь нет ','No local ') .. needWord .. L('. Ближайшие города для учёбы:',' — nearest cities to study:'), 448, 17)
-        local near = EduLaw.findNearestSchools(nextTier)
-        if #near == 0 then
-          V.wrap(L('Подходящих открытых учебных заведений на континенте сейчас не найдено.','No open institutions of this tier found.'), 244, 444, 20)
-        else
-          for i = 1, min(3, #near) do
-            local s = near[i]; local y = 236 + (i - 1) * 96
-            local uniBadge = s.hasUni and L(' [Школа+Колледж+ВУЗ]',' [Full University]') or L(' [Училище]',' [College]')
-            V.card(8, y, 464, 88)
-            V.bold(16, y + 8, W.title(s.city) .. uniBadge, 320, 17)
-            V.text(16, y + 34, '~' .. s.distKm .. L(' км · ',' km · ') .. W.title(W.Countries()[s.city.country]) .. ' · ' .. s.econTag, 320, 15)
-            V.text(16, y + 56, L('Курс $','Tuition $') .. s.crs.fee .. L(' · аренда ~$',' · rent ~$') .. s.wkRent .. L('/нед','/wk'), 320, 15)
-            V.btn(336, y + 18, 126, 52, L('Ехать >','Travel >'), function()
-              V.sel = s.hex; V.screen = 'trip'
-            end)
-          end
-        end
+      elseif not crs and #near == 0 then
+        V.wrap(L('Нигде поблизости этому не учат. Загляните позже: школы открываются и закрываются.', 'Nobody teaches it nearby. Try later: schools open and close.'), y + 8, 444, 24)
       end
     end
   elseif V.filter == 2 then
-    local y = 206
-    for i = 1, min(2, #EduLaw.loans) do
-      local ln = EduLaw.loans[i]
-      if ln.principal > 0 then
-        V.card(8, y, 464, 86)
-        V.bold(16, y + 8, string.format('%s $%.2f (+$%.2f %%) · %.1f%%', L('Долг','Debt'), ln.principal, ln.accruedInt, ln.rate * 100), 312, 18)
-        V.text(16, y + 38, L('Стадия: ','Stage: ') .. ln.stage .. L(' · Платёж $',' · Weekly $') .. ln.weeklyPay, 312, 17)
-        V.btn(328, y + 14, 134, 54, L('Внести $25','Pay $25'), function() EduLaw.payLoan(ln, min(25, ln.principal + ln.accruedInt)) end)
-        y = y + 94
-      end
-    end
-    local hasGuarantor = false
-    for _, c in ipairs(Know.contacts) do if (c.trust or 0) >= 60 then hasGuarantor = true end end
-    V.btn(8, 410, 464, 58, L('Студенческий заём $120 под 7.5% ($8/нед)','Student loan $120 @ 7.5% ($8/wk)'), function()
-      local ok, m = EduLaw.takeLoan(120, 0.075, 8, 'student', hasGuarantor); V.err = not ok and m or nil
-    end)
-    V.btn(8, 476, 464, 58, L('Нецелевой кредит $1000 под 10.4% ($25/нед)','General loan $1000 @ 10.4% ($25/wk)'), function()
-      local ok, m = EduLaw.takeLoan(1000, 0.104, 25, 'general', false); V.err = not ok and m or nil
-    end)
-  else
-    local cId = W.C(V.hero)
-    local law = EduLaw.countryLaw(cId)
-    if V.debug then
-      V.info(1, string.format('[DEBUG] Country #%d · CourtIndep=%d · BetRule=%d · DebtArrest=%s', cId, law.courtIndep, law.betRule, tostring(law.debtArrest)))
-    end
-    if EduLaw.prisonDays > 0 then
-      V.info(2, L('Вы отбываете наказание. Осталось дней: ','Serving sentence. Days remaining: ') .. EduLaw.prisonDays)
-      V.btn(8, 320, 464, 62, L('Отбыть следующий день срока','Serve next day'), function()
-        if V.Week then V.Week.advanceTurn() end
-      end)
-    elseif EduLaw.legalCase then
-      local lc = EduLaw.legalCase
-      V.card(8, 214, 464, 96)
-      V.bold(16, 224, lc.charge, 444, 19)
-      V.text(16, 258, L('Штраф $','Fine $') .. lc.fine .. L(' · Назначено на день ',' · Hearing day ') .. lc.dueDay, 444, 18)
-      if not lc.hasLawyer then
-        V.btn(8, 324, 464, 58, L('Нанять адвоката ($35)','Hire defense lawyer ($35)'), function()
-          if p.cash >= 35 then App.tx(function() p.cash = p.cash - 35; lc.hasLawyer = true end) end
+    local y = 208
+    local any = false
+    for _, ln in ipairs(EduLaw.loans) do
+      if ln.principal > 0 and y < 480 then
+        any = true
+        local total = ln.principal + ln.accruedInt
+        V.card(8, y, 464, 112)
+        V.bold(16, y + 6, (ln.kind == 'family' and L('Семейный долг','Family debt') or ln.kind == 'student' and L('Учебный заём','Student loan') or L('Кредит','Loan')) .. ' · ' .. string.format('$%.2f', total), 444, 20)
+        local stTxt = ({ [0] = L('платежи в срок','on time'), L('просрочка','overdue'), L('второе письмо банка','second notice'), L('удержание из жалованья','wage garnishment'), L('решение суда','court order') })[min(4, ln.stage or 0)]
+        V.text(16, y + 34, pctTxt(ln.rate) .. L(' в год · $',' a year · $') .. ln.weeklyPay .. L('/нед · ','/wk · ') .. stTxt, 444, 17)
+        V.btn(14, y + 60, 224, 46, L('Внести $25','Pay $25'), function()
+          if not EduLaw.payLoan(ln, 25) then V.err = L('Не хватает денег.', 'Not enough money.') end
         end)
+        V.btn(242, y + 60, 224, 46, L('Закрыть весь','Pay off'), function()
+          if not EduLaw.payLoan(ln, total) then V.err = L('Нужно ', 'You need ') .. V.dollars(math.ceil(total)) end
+        end)
+        y = y + 120
       end
-    elseif cid and t and not t.ghost then
-      V.btn(8, 380, 464, 60, L('Пойти на кражу (высокий риск задержания и суда)','Commit theft (arrest & trial risk)'), function()
-        local _, m = EduLaw.commitTheft(); V.err = m
+    end
+    if not any then V.text(16, y + 4, L('Кредитов у вас нет.', 'You have no loans.'), 448, 18); y = y + 32 end
+    if cid then
+      local lim = EduLaw.creditLimit()
+      y = V.wrap(lim > 0 and L('Банк готов дать до ', 'The bank offers up to ') .. V.dollars(lim) .. L(' под 10,4% в год.', ' at 10.4% a year.')
+        or L('Без работы, дела или дома банк даёт только учебный заём.', 'Without a job, business or house only a student loan is possible.'), y + 4, 444, 24) + 8
+      local x = 8
+      for _, amt in ipairs({100, 400, 1000}) do
+        if amt <= lim then
+          V.btn(x, y, 149, 60, '$' .. amt, function()
+            local wk = math.ceil(amt * 0.025)
+            V.confirm(L('Взять кредит $', 'Take a loan of $') .. amt .. '?', L('Платёж $', 'Payment $') .. wk .. L(' в неделю, 10,4% годовых. После трёх просрочек банк удерживает четверть жалованья.', ' a week, 10.4% a year. After three missed payments the bank takes a quarter of your wages.'), function()
+              local ok, m = EduLaw.takeLoan(amt, 0.104, wk, 'general', false); V.err = not ok and m or nil
+            end, L('Взять','Take it'))
+          end)
+          x = x + 157
+        end
+      end
+      if x > 8 then y = y + 70 end
+      V.btn(8, y, 464, 60, L('Учебный заём $120 · 7,5% · $8 в неделю','Student loan $120 · 7.5% · $8 a week'), function()
+        local g = false
+        for _, c in ipairs(Know.contacts) do if (c.trust or 0) >= 60 then g = true end end
+        local ok, m = EduLaw.takeLoan(120, 0.075, 8, 'student', g); V.err = not ok and m or nil
       end)
+    else
+      V.text(16, y + 8, L('Банк есть только в городе.', 'Banks are only in towns.'), 448, 18)
+    end
+  else
+    local law = EduLaw.countryLaw(W.C(V.hero))
+    local y = 210
+    V.bold(16, y, W.title(W.Countries()[W.C(V.hero)] or {}) or '', 448, 20)
+    y = V.wrap((law.betRule == 0 and L('Ставки разрешены. ','Betting is allowed. ') or law.betRule == 1 and L('Ставки только по лицензии. ','Betting needs a licence. ') or L('Ставки запрещены. ','Betting is banned. '))
+      .. (law.debtArrest and L('За долги могут посадить на неделю. ','Debtors may be jailed for a week. ') or L('За долги не сажают. ','No jail for debts. '))
+      .. (law.courtIndep >= 7 and L('Суд независимый, адвокат часто помогает.','Courts are independent and a lawyer often helps.') or L('Суд зависим, на адвоката надежды мало.','Courts are not independent; a lawyer helps little.')), y + 30, 444, 24) + 10
+    if EduLaw.legalCase then
+      local lc = EduLaw.legalCase
+      V.card(8, y, 464, 92)
+      V.bold(16, y + 8, L('Дело: ','Case: ') .. lc.charge, 444, 19)
+      local dleft = lc.dueDay - (V.elapsed or 0)
+      V.text(16, y + 36, L('штраф $','fine $') .. lc.fine .. L(' или до ',' or up to ') .. lc.prisonDays .. L(' дн. тюрьмы',' days in jail'), 444, 17)
+      V.text(16, y + 60, dleft > 0 and (L('суд через ','hearing in ') .. dleft .. L(' дн.',' d')) or L('суд вас ждёт','the court is waiting'), 444, 17)
+      y = y + 100
+      if not lc.hasLawyer then
+        V.btn(8, y, 464, 60, L('Нанять адвоката · $35','Hire a lawyer · $35'), function()
+          if p.cash < 35 then V.err = L('Нужно $35.', 'You need $35.'); return end
+          App.tx(function() p.cash = p.cash - 35; lc.hasLawyer = true end)
+        end)
+      else V.text(16, y + 6, L('Адвокат готовится к заседанию.', 'Your lawyer is preparing.'), 448, 18) end
+      y = y + 66
+      local mc, mw = EduLaw.mercy(lc); V.text(16, y, L('Оправдают: ', 'Acquittal: ') .. mc .. L(' из 100 · ', ' of 100 · ') .. V.Odds.why(mw, 2), 448, 15); y = y + 24
+    end
+    if cid then
+V.btn(8, y, 464, 60, L('Тёмные дела', 'Dark deeds'), V.go('street'))
     end
   end
   V.bottom(V.go(cid and 'place' or 'deals'))
@@ -564,16 +735,20 @@ end
 
 local function drawBioEndScreen()
   local p = V.person
-  V.header(L('Завершённая биография · Память', 'Completed Biography · Memorial'))
-  if p then
-    V.bold(16, 82, p.name .. '  (' .. (p.birthY or 1910) .. '–' .. V.year .. ')', 448, 24)
-    local lines = Hero.bioLines(p)
-    local y = 128
-    for i = 1, #lines do y = V.wrap(lines[i], y, 444, 24) + 8 end
-    V.wrap(L('Календарь остановлен. Запись сохранена в зал биографий на SD-карте.',
-             'Calendar stopped. Biography archived to the SD-card Hall of Biographies.'), y + 16, 444, 24)
-  end
-  V.bottom(V.go('start'), L('На стартовый экран','Back to Start'))
+  if not p then V.screen = 'start'; return end
+  V.header(L('Жизнь окончена', 'A life has ended'))
+  V.bold(16, 92, p.name, 448, 30)
+  V.text(16, 134, Hero.birthYear(p) .. '–' .. V.year, 448, 22)
+  local y = V.wrap((EduLaw.epitaph() .. '.'):gsub('%.%.$', '.') .. (p.deathNote and ' ' .. p.deathNote or ''), 172, 444, 26) + 8
+  V.line(14, y, 466, y); y = y + 10
+  for _, s in ipairs(EduLaw.lifeSummary()) do y = V.wrap(s, y, 444, 26) + 8 end
+  local lines = Hero.bioLines(p)
+  local heirs = V.Family and #V.Family.heirs() or 0
+  for i = 1, #lines do if y < (heirs > 0 and 420 or 500) then y = V.wrap(lines[i], y, 444, 22, 2) + 6 end end
+  if heirs > 0 then V.btn(8, 496, 464, 64, L('Продолжить за своего ребёнка','Go on as your child'), V.go('heir')) end
+  V.btn(8, 568, 464, 64, L('Начать новую жизнь','Start a new life'), function() V.inGame = false; V.Guide.newGame() end)
+  V.btn(8, 640, 464, 58, L('Зал биографий','Hall of biographies'), function() V.inGame = false; V.open('roster', 3) end)
+  V.btn(8, 706, 464, 58, L('На главный экран','Main screen'), function() V.inGame = false; V.screen = 'start' end)
 end
 
 function EduLaw.pack()
@@ -588,6 +763,7 @@ end
 
 function EduLaw.unpack(raw)
   EduLaw.course, EduLaw.loans, EduLaw.legalCase, EduLaw.recovery, EduLaw.prisonDays, EduLaw.bioSaved = nil, {}, nil, nil, 0, false
+  EduLaw.bond, EduLaw.charityDay, EduLaw.lastSelfStudyDay, EduLaw.visitDay, EduLaw.servedDays = nil, -99, -1, nil, 0
   if not raw or raw == '' then return end
   local pd, cp, lp = raw:match('^(%d+)|([^|]*)|(.*)$')
   EduLaw.prisonDays = tonumber(pd) or 0
@@ -616,21 +792,38 @@ App.reg('edu_law', {
   payLoan = EduLaw.payLoan,
   checkDeathBio = EduLaw.checkDeathBio,
   day_step = onDayStep,
+  week_end = function()
+    local b = EduLaw.bond
+    if b and V.Jobs and V.Jobs.current then
+      b.weeks = b.weeks - 1
+      if b.weeks <= 0 then EduLaw.bond = nil end
+    end
+  end,
+  extra = function()
+    local c = EduLaw.course
+    return { lc = EduLaw.legalCase, rec = EduLaw.recovery, bond = EduLaw.bond, ch = EduLaw.charityDay, st = EduLaw.lastSelfStudyDay,
+      v = EduLaw.visitDay, sd = EduLaw.servedDays, bio = EduLaw.bioSaved, fee = c and c.fee }
+  end,
+  setExtra = function(x)
+    EduLaw.legalCase, EduLaw.recovery, EduLaw.bond = x.lc, x.rec, x.bond
+    EduLaw.charityDay, EduLaw.lastSelfStudyDay, EduLaw.visitDay, EduLaw.servedDays = x.ch or -99, x.st or -1, x.v, x.sd or 0
+    EduLaw.bioSaved = x.bio or false
+    if EduLaw.course then EduLaw.course.fee = x.fee or 40 end
+  end,
   pack = EduLaw.pack,
   unpack = EduLaw.unpack,
-  place_actions = function(t, acts)
-    acts[#acts + 1] = { L('Где лечиться? (больница и помощь)', 'Where to get treated? (clinic)'), function() V.err = nil; V.screen = 'clinic' end }
-    acts[#acts + 1] = { L('Учёба, кредиты и закон', 'Education, loans & law'), function() V.filter = 1; V.err = nil; V.screen = 'edu_law' end }
-  end,
   deal_cards = function(cards)
     for _, l in ipairs(EduLaw.loans) do
       if l.principal > 0 then
-        cards[#cards + 1] = { string.format('%s: $%.2f (+$%.2f)', L('Кредит','Loan'), l.principal, l.accruedInt), function() V.filter = 2; V.screen = 'edu_law' end }
+        cards[#cards + 1] = { string.format('%s: $%.2f (+$%.2f)', L('Кредит','Loan'), l.principal, l.accruedInt), function() V.open('edu_law', 2) end }
         break
       end
     end
     if EduLaw.course then
-      cards[#cards + 1] = { L('Учёба: ','Course: ') .. EduLaw.course.classesDone .. '/' .. EduLaw.course.classesNeed, function() V.filter = 1; V.screen = 'edu_law' end }
+      cards[#cards + 1] = { L('Учёба: ','Course: ') .. EduLaw.course.classesDone .. '/' .. EduLaw.course.classesNeed, function() V.open('edu_law', 1) end }
+    end
+    if EduLaw.legalCase then
+      cards[#cards + 1] = { L('Суд через ','Court in ') .. max(0, EduLaw.legalCase.dueDay - (V.elapsed or 0)) .. L(' дн.: ',' d: ') .. EduLaw.legalCase.charge, function() V.open('edu_law', 3) end }
     end
   end,
   screens = {
