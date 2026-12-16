@@ -1,53 +1,60 @@
 # Life17
 
-Симулятор жизни для читалки Xteink X4 Pro (XTOS Licorice, экран 480×800). Работает и прямо в браузере. Русский и английский.
+**English** · [Русский](README.ru.md)
 
-**[Играть в браузере](https://gr33nhate.github.io/live17/)** · **[Скачать для читалки](Life17-3.4.0.xtapp)** · [English](#english)
+A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800 screen). It also runs right in the browser. English and Russian.
 
-| Карта | План города | Герой |
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-3.4.0.xtapp)**
+
+| Map | Town plan | Hero |
 |:---:|:---:|:---:|
-| ![Карта с горами, лесом и городом](docs/img/map.png) | ![План города сверху](docs/img/plan.png) | ![Экран героя](docs/img/hero.png) |
-| **Бой** | **Кража в лавке** | **Работа** |
-| ![Бой в подвале](docs/img/fight.png) | ![Мини-игра: кража в лавке](docs/img/shelf.png) | ![Список работ](docs/img/jobs.png) |
+| ![Map](docs/img/en/map.png) | ![Town plan](docs/img/en/plan.png) | ![Hero](docs/img/en/hero.png) |
+| **Work** | **Your factory** | **Law of the land** |
+| ![Work](docs/img/en/jobs.png) | ![Your factory](docs/img/en/business.png) | ![Law of the land](docs/img/en/code.png) |
+| **A run in fog** | **Cellar fight** | **In court** |
+| ![A run in fog](docs/img/en/run.png) | ![Cellar fight](docs/img/en/fight.png) | ![In court](docs/img/en/court.png) |
+| **A house at night** | **Shoplifting** | **The staff map** |
+| ![A house at night](docs/img/en/house.png) | ![Shoplifting](docs/img/en/shelf.png) | ![The staff map](docs/img/en/war.png) |
 
-## Что в игре
+## What is in the game
 
-Вы проживаете одну жизнь в придуманном мире, начиная с любого года между 1910 и 2005. Ход длится день или неделю. Обязательной цели нет.
+You live one life in an invented world, starting in any year from 1910 to 2005. A turn is a day or a week. There is no goal you must reach.
 
-- **Мир.** Карта, страны и города создаются заново для каждой игры. Города богатеют, беднеют, горят и отстраиваются.
-- **Работа.** Десятки профессий. Водитель, машинист и пилот едут по настоящей карте и успевают к сроку, врач и монтёр решают задачи руками, судья и адвокат ведут дела.
-- **Своё дело.** От ларька до сети заведений и завода, который можно вывести на биржу.
-- **Город.** Любой участок можно попробовать выкупить: уговорить хозяина, переплатить, пригрозить. Дом строится по комнатам, здание по этажам.
-- **Семья.** Свадьба, дети и наследник, за которого можно играть дальше.
-- **Власть.** Выборы, бюджет, указы, взятки и ревизии.
-- **Тёмная сторона.** Кражи, банда, суд, тюрьма и побег.
-- **Армия.** Служба от рядового до генерала. Если случится война: рядовой бежит через поле, генерал двигает батальоны по карте. Может быть и мирная жизнь.
-- **Развитие.** Шесть характеристик, 18 умений, тренировки, бокс, борьба и подпольные бои.
-- **Смерть.** Старость, болезни, аварии и глупые случайности.
+- **The world.** The map, countries and towns are made anew for every game. Towns grow rich, grow poor, burn and are rebuilt.
+- **Work.** Dozens of jobs. Truck drivers, train drivers and pilots travel the real map against the clock, doctors and electricians solve problems by hand, judges and lawyers run cases.
+- **Your own business.** From a $350 stall to a $2.2 million plant. The bank lends money for a big one, and a plant can go public.
+- **The town.** You can try to buy any plot: talk the owner round, overpay or threaten. A house is built room by room, a building floor by floor.
+- **Family.** A wedding, children and an heir you can play on as.
+- **Power.** Elections, the budget, decrees, bribes and audits. Or gifts to the town in your own name.
+- **The dark side.** Thefts, a gang, illegal workshops, a flight abroad with the treasury.
+- **The law.** Every country has its own code. The term depends on the crime and the sum, up to life in prison and the death penalty. Hire a lawyer, defend yourself, appeal or ask for a pardon.
+- **The army.** Service from private to general. If war comes, a private runs across the field and a general moves battalions on the map. Or life may stay peaceful.
+- **Growth.** Six traits, 18 skills, training, boxing, wrestling and cellar fights.
+- **Death.** Old age, illness, accidents and silly chance.
 
-Подробно по версиям: [Life17-2.5-gameplay.md](Life17-2.5-gameplay.md).
+Notes on every version are in Russian: [Life17-2.5-gameplay.md](Life17-2.5-gameplay.md).
 
-## Как играть в браузере
+## Play in the browser
 
-Откройте [страницу игры](https://gr33nhate.github.io/live17/). Ставить ничего не нужно, на телефоне тоже работает.
+Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to install, and it works on a phone too. If it opens in Russian, press English on the first screen.
 
-- Нажимайте прямо на экран, карту можно тянуть.
-- На клавиатуре: стрелки вверх и вниз вместо боковых кнопок, Esc вместо «Назад».
-- Сохранения лежат в вашем браузере. Если очистить данные сайта, они пропадут.
+- Tap the screen itself, and drag the map to move it.
+- On a keyboard, the up and down arrows stand for the side buttons and Esc for Back.
+- Saves are kept in your browser. If you clear the site data, they are gone.
 
-## Как поставить на читалку
+## Install on the reader
 
-Нужна обычная прошивка XTOS Licorice, менять её не надо.
+You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Скачайте [Life17-3.4.0.xtapp](Life17-3.4.0.xtapp).
-2. Скопируйте файл в корень карты microSD.
-3. Откройте его на читалке в «Все файлы» с фильтром «Все». Игра появится среди приложений.
+1. Download [Life17-3.4.0.xtapp](Life17-3.4.0.xtapp).
+2. Copy the file to the root of the microSD card.
+3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 
-Игра запускается не сразу: читалка загружает её по частям. Если синхронизация не принимает файл, проверьте, нет ли на читалке файла с таким же именем.
+The game takes a while to start, because the reader loads it in parts. If syncing refuses the file, check whether the reader already has a file with the same name.
 
-## Для разработки
+## For developers
 
-Нужны Python 3 и Lua 5.4 (вместе с `luac`). Для файла `.xtapp` и локального эмулятора ещё Pillow и cryptography.
+You need Python 3 and Lua 5.4 (with `luac`). The `.xtapp` file and the local emulator also need Pillow and cryptography.
 
 ```bash
 python3 -m venv .venv
@@ -57,59 +64,52 @@ python3 -m venv .venv
 .venv/bin/pip install pillow cryptography
 ```
 
-Собрать игру из `src/`. Получатся части в `Life17/` и файл `Life17-<версия>.xtapp`:
+Build the game from `src/`. You get the parts in `Life17/` and the file `Life17-<version>.xtapp`:
 
 ```bash
 python3 build.py
 ```
 
-Запустить браузерную версию у себя на http://127.0.0.1:8171:
+Run the browser version locally at http://127.0.0.1:8171:
 
 ```bash
 python3 tools/build_web.py --serve
 ```
 
-Запустить эмулятор разработчика на http://127.0.0.1:8170. В нём видны память и число команд рисования, есть читы:
+Run the developer emulator at http://127.0.0.1:8170. It shows memory and the number of draw commands, and it has cheats:
 
 ```bash
 .venv/bin/python tools/web_sim.py
 ```
 
-Проверить игру в условиях, похожих на читалку:
+Test the game in conditions close to the reader:
 
 ```bash
-LANG17=ru lua5.4 tests/device.lua
+LANG17=en lua5.4 tests/device.lua
 ```
 
-Прогнать общую проверку:
+Take the screenshots for both READMEs again:
+
+```bash
+.venv/bin/python tools/readme_shots.py
+```
+
+Run the general check:
 
 ```bash
 LUA_PATH="./Life17/?.lua;;" lua5.4 tests/verify_all.lua
 ```
 
-| Папка | Что внутри |
+| Folder | What is inside |
 |---|---|
-| `src/` | Код игры по модулям |
-| `Life17/` | Собранная игра, руками не править |
-| `web/` | Страница браузерной версии |
-| `tools/` | Сборка, упаковка в `.xtapp`, эмулятор |
-| `tests/` | Проверки и прогоны целых жизней |
-| `features.json` | Версия, включённые модули, баланс |
+| `src/` | The game code by module |
+| `Life17/` | The built game, do not edit by hand |
+| `web/` | The page of the browser version |
+| `tools/` | Build, packing into `.xtapp`, emulator |
+| `tests/` | Checks and runs of whole lives |
+| `docs/img/` | README screenshots: `ru` and `en` |
+| `features.json` | Version, enabled modules, balance |
 
-Браузерная версия обновляется сама после каждого пуша в `main` ([pages.yml](.github/workflows/pages.yml)). Lua в браузере исполняет [wasmoon](https://github.com/ceifa/wasmoon), он загружается с jsDelivr.
+The browser version updates itself after every push to `main` ([pages.yml](.github/workflows/pages.yml)). Lua runs in the browser on [wasmoon](https://github.com/ceifa/wasmoon), loaded from jsDelivr.
 
-Номер версии меняется в `features.json`. Поднимайте его перед каждым файлом для читалки: синхронизация не принимает повторное имя.
-
-## English
-
-Life17 is a life simulator for the Xteink X4 Pro e-ink reader (stock XTOS Licorice firmware). It also runs in the browser, in English and Russian.
-
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-3.4.0.xtapp)**
-
-You live one life in a generated world, starting in any year from 1910 to 2005. Find work, open a shop or a factory, build a house room by room, marry, run for mayor, fight in a cellar, go to prison, or die of something silly. If you have children, you can play on as your heir.
-
-**On the reader:** copy the `.xtapp` file to the root of the microSD card, open it in All Files with the "All" filter, then start Life17 from the app list.
-
-**In the browser:** tap the screen, drag the map, use the up and down arrows for the side buttons and Esc for Back. Saves stay in your browser.
-
-**To build:** run `python3 build.py` (needs Python 3 and Lua 5.4), then `python3 tools/build_web.py --serve` for the browser version.
+The version number is set in `features.json` and in the links of both READMEs. Raise it before every file for the reader: syncing refuses a repeated name.
