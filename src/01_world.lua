@@ -1378,19 +1378,21 @@ end
 -- what is over the limit the reader would drop without a word, and that could be the hero
 local plainness = 0
 local function townLevel(i, t, lv)
+  if lv == 4 and not t.ghost and i ~= V.hero and (t.class == 1 or N(i) == 1) then return t.class >= 3 and 't1' or nil end -- small places become plain signs
   if t.ghost or t.class == 1 or lv == 0 or i == V.hero then return townName(i, t) end
   if N(i) == 1 then return lv < 3 and townName(i, t) or 't3' end
   if lv == 1 then return 't' .. (roll(i, 77, 6) % 2 + 1) end
+  if lv == 4 and roll(i, 78, 5) % 5 < 2 then return false end -- the last resort: a part of the suburbs is left out
 end
 local function choosePlainness(left)
-  for lv = 0, 3 do
+  for lv = 0, 4 do
     local n = 0
     for k = 1, cacheN do
       local x, i = cache[k] & 0x1FF, (cache[k] >> 19) & 0xFFF
       local t = V.on[1] and World.city(i)
       if t and (x >= 26 and x <= 453 or i == V.hero) then
         local name = townLevel(i, t, lv)
-        if name then local d = TOWNS[name]; local _, c = d[3]:gsub('%S+', ''); n = n + c + #d[4] // 4 else n = n + 24 end
+        if name then local d = TOWNS[name]; local _, c = d[3]:gsub('%S+', ''); n = n + c + #d[4] // 4 elseif name == nil then n = n + (t.class > 1 and 24 or 9) end
       end
     end
     plainness = lv
@@ -1399,7 +1401,7 @@ local function choosePlainness(left)
 end
 local function drawTown(i, x, y, t)
   local name = not V.mapLite and townLevel(i, t, plainness)
-  if name then townPic(name, x, y); return end
+  if name then townPic(name, x, y); return elseif name == false and not V.mapLite then return end
   -- the plain map: one small sign and the name
   if t.ghost then at(x, y, { -8,6, -8,-4, -3,0, 0,-7, 4,-1, 8,-5, 8,6, -8,6 }); return end
   local big = t.class > 1
@@ -1642,7 +1644,7 @@ local function drawLocal()
   drawPen(line); drawPen(river); drawPen(road); drawPen(rails); drawPen(grid); drawPen(water)
 
   local hx, hy, hs
-  if not V.mapLite then choosePlainness(MAP_BUDGET - 100 - spent) end
+  if not V.mapLite then choosePlainness(MAP_BUDGET - 150 - spent) end
   for k = 1, cacheN do
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF

@@ -394,7 +394,7 @@ local function week(p)
   if not (H.cur and H.cur.gig) and (not j or H.cur and now() - H.last > 13) then H.cur = nil end -- a task left for two weeks is done by others
   if not p.alive or V.noEvents or not j or now() < H.next or Scene.q[1] or not H.ready() or (j.weeksWorked or 0) < 1 or (p.illness or 0) > 1 or V.Trip and V.Trip.away() or H.cur then return end
   local k = H.pick(j)
-  if k and Scene.push('hand_call', { k = k, n = T(CALL[k]) }) then H.next = now() + 28 + dice(21) end
+  if k and Scene.push('hand_call', { k = k, n = T(CALL[k]) }) then H.next = now() + round((28 + dice(21)) * min(3, 1 + H.n / 15)) end -- an old hand is called less often; one can always take a task
 end
 App.reg('hands', {
   reset = function() H.cur, H.next, H.last, H.n, H.three, H.back, H.log, H.kept = nil, 10, -9, 0, 0, nil, {}, nil end, week_end = week,

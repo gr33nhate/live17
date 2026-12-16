@@ -531,6 +531,8 @@ local function drawWeekReport()
   if r.stopReason then y = V.wrap(r.stopReason, y, 444, 28, 4) + 6; V.line(14, y, 466, y); y = y + 8
   elseif r.note then y = V.wrap(r.note, y, 444, 26, 2) + 6 end
 
+  if V.Habit and not r.usual then r.usual = V.Habit.line() or '' end
+  if (r.usual or '') ~= '' then y = V.wrap(r.usual, y, 444, 22, 4) + 6; V.line(14, y, 466, y); y = y + 8 end
   local net = p.cash - (r.startCash or p.cash)
   V.bold(16, y, V.dollars(p.cash) .. '  (' .. (net >= 0 and '+' or '') .. V.dollars(net) .. ')', 448, 26)
   y = y + 38

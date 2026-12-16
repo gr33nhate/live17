@@ -710,7 +710,7 @@ local function rollEvent()
   if not cid then return end
   local t = cities[cid]
   local pool = { 'epidemic', 'building', 'fair', 'fair', 'harvest' }
-  if jobHere(cid) and t.class >= 2 then pool[#pool + 1] = 'strike'; pool[#pool + 1] = 'strike' end
+  if jobHere(cid) and t.class >= 2 then pool[#pool + 1] = 'strike' end
   local wet = false
   for d = 1, 6 do local nb = W.near(t.cells[1], d); if nb and W.W(nb) ~= nil then wet = true end end
   if wet then pool[#pool + 1] = 'flood' end
@@ -897,11 +897,12 @@ local function drawWorldEvent()
   local y = V.wrap((T(k.x):gsub('{c}', W.title(t))), 92, 444, 30) + 14
   V.line(14, y, 466, y)
   y = V.wrap(T(k.e), y + 12, 444, 26) + 20
-  for _, o in ipairs(k.o) do
+  for i, o in ipairs(k.o) do
     V.btn(8, y, 464, 68, T(o[1]), function()
       local done = App.tx(function()
         if o[2] and o[2](V.person, { cid = cid, left = ev.left }) == false then return false end
         Events.pending = nil
+        if V.Habit then V.Habit.world(ev.k, i) end
         return true
       end)
       if done then

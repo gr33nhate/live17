@@ -166,7 +166,7 @@ do local p = life(12, 1955); local n = 0
 do local n, odd = 0, 0; local p = life(13, 1955); local cid = W.S(V.hero)
   V.Jobs.current = { cid = cid, roleId = 1, craftId = 24, posTitle = "x", tier = 2, employer = "y", basePay = 40, weeklyPay = 40, hireDay = 0, shiftsDone = 0, weeksWorked = 9, load = 2, lastShiftDay = -1 }
   for k, d in pairs(Scene.defs) do if k:sub(1, 2) == "q_" then for o = 1, #d.o do for _ = 1, 6 do fit(); p.traits.eye, p.traits.blind = nil, nil; Scene.q = { { k = k, a = { c = cid } } }; V.screen = "scene"; draw(); assert(Scene.choose(o), k); draw(); n = n + 1; Scene.q = {}; if not V.Jobs.current then V.Jobs.current = { cid = cid, roleId = 1, craftId = 24, posTitle = "x", tier = 2, employer = "y", basePay = 40, weeklyPay = 40, hireDay = 0, shiftsDone = 0, weeksWorked = 9, load = 2, lastShiftDay = -1 } end end end end end
-  local D, met, seen = V.Days, 0, {}; V.noEvents = false
+  local D, met, seen = V.Days, 0, {}; V.noEvents = false; V.Habit.off = true
   for _ = 1, 52 do V.elapsed = V.elapsed + 7; fit(); Scene.q = {}; App.mods.days.week_end(p, {}); if Scene.q[1] then met = met + 1; seen[Scene.q[1].k] = 1 end end
   local kinds = 0; for _ in pairs(seen) do kinds = kinds + 1 end; Scene.q = {}; V.noEvents = true
   print("[6] answers read: " .. n .. "; stories in a year: " .. met .. ", different " .. kinds); assert(met >= 15 and kinds >= 12) end

@@ -89,6 +89,9 @@ MODULE_ORDER = [
     ("owner",         "39_owner.lua",         True),   # owners, notices, the journalist
     ("ward",          "42_wards.lua",         True),   # districts: names, wealth, lists of buildings, raids
     ("serv",          "35_serv.lua",          True),   # a cafe, a hotel, a cinema and other houses of one's own
+    ("foe",           "55_foe.lua",           True),   # an enemy for life who grows along with the hero
+    ("echo",          "56_echo.lua",          True),   # deeds that come back years later
+    ("habit",         "57_habit.lua",         True),   # familiar pages settle themselves
     ("ui_shell",      "12_ui_shell.lua",      True),
     ("guide",         "12b_guide.lua",        True),   # how to play, ready heroes, side buttons
     ("boot",          "99_boot.lua",          False),  # global XTOS callbacks

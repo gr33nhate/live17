@@ -131,6 +131,7 @@ local function drawScene()
     local y = who and max(204, V.wrapAt(e.r, 136, 76, 332, 27)) + 24 or V.wrap(e.r, 100, 444, 30) + 24
     if who then face(1) end
     V.btn(8, max(y, 300), 464, 70, L('Дальше','Go on'), Scene.close)
+    if V.Habit then V.Habit.button(e, max(y, 300) + 84) end
     return
   end
   local y = who and max(200, V.wrapAt(Scene.say(d.x, e.a), 136, 76, 332, 27)) or V.wrap(Scene.say(d.x, e.a), 92, 444, 29)
@@ -377,7 +378,7 @@ local function villagers()
     if s.q then page = now - s.q >= 21 and 'peace' or nil; if page then s.q = nil end
     elseif s.s == 0 and npc.trust >= 30 then page = 'v' .. vilOf(npc) .. 'a'; s.s = 1
     elseif s.s == 1 and npc.trust >= 60 then page = 'v' .. vilOf(npc) .. 'b'; s.s = 2
-    elseif s.s >= 1 and npc.trust >= 45 and dice(16) == 1 then page = 'quarrel' end
+    elseif s.s >= 1 and npc.trust >= 45 and dice(60) == 1 then page = 'quarrel' end
     if page and Scene.push(page, a) then Scene.vil[key] = s; Scene.vnext = now + 14 + dice(14); return end
   end
 end

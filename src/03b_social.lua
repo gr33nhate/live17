@@ -165,6 +165,7 @@ function Social.tryTriggerFriendRequest(led, forceForTest)
     idx = pick.idx, name = c.name, role = c.role, cid = c.cid,
     tpl = tpl, amt = amt,
   }
+  if not forceForTest and V.Habit and V.Habit.settleFriend() then return false end
   if led then
     led.stopReason = L('Обращение знакомого (' .. c.name .. ') — нужно решение!', 'Friend (' .. c.name .. ') asks for help!')
   end
@@ -172,7 +173,10 @@ function Social.tryTriggerFriendRequest(led, forceForTest)
   return true
 end
 
-local function drawFriendRequestScreen()
+local ASKS = { {'деньги на врача','money for a doctor'}, {'залог за жильё','a deposit for a room'}, {'ремонт','repairs'}, {'переезд','moving house'}, {'подменить на смене','covering a shift'} }
+Social.ASKS = ASKS
+-- settle = 1, 2 or 3: the same answer as before, without a screen (a habit)
+local function drawFriendRequestScreen(settle)
   local req = Social.pendingReq; local p = V.person
   if not req or not p then V.screen = 'place'; return end
   local c = Know.contacts[req.idx]
@@ -181,7 +185,7 @@ local function drawFriendRequestScreen()
   local amt = req.amt or 24
   local halfAmt = max(4, round(amt * 0.4))
 
-  V.header(L('Просьба друга', 'A friend asks'), req.name .. ' · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100')
+  if not settle then V.header(L('Просьба друга', 'A friend asks'), req.name .. ' · ' .. Social.friendTier(curTrust) .. ' ' .. curTrust .. '/100') end
 
   local desc, yesLbl, midLbl, canYes, canMid, onYes, onMid
   if tpl == 1 then
@@ -297,6 +301,12 @@ local function drawFriendRequestScreen()
       p.cash = p.cash - 14; if c then c.trust = clamp(c.trust + 5, 0, 100) end
     end
   end
+  local drop = (tpl == 6) and 20 or 18
+  if settle then
+    if settle ~= 3 and not (settle == 1 and canYes and p.cash >= amt * 4 or settle == 2 and canMid and p.cash >= amt * 2) then return false end
+    if settle == 1 then onYes() elseif settle == 2 then onMid() elseif c then c.trust = max(0, c.trust - drop) end
+    Social.pendingReq = nil; return true
+  end
   if V.Talk then desc = V.Talk.request(req, desc) end
   V.card(8, 68, 116, 124); V.Face.who(13, 74, 1.06, { name = req.name, cid = req.cid, role = req.role }, 2)
   local y = max(250, V.wrapAt(desc, 136, 76, 332, 27) + 20)
@@ -310,12 +320,13 @@ local function drawFriendRequestScreen()
     end
   end
 
+  local function did(i, label) if V.Habit and ASKS[tpl] then V.Habit.friend(tpl, i, label) end end
   V.btn(8, y, 464, 70, yesLbl, function()
     if not canYes then
       V.err = L('Не хватает денег или сил для полной помощи — выберите компромисс или отказ!', 'Not enough cash/stamina — pick compromise or refuse!')
       return
     end
-    App.tx(function() onYes(); finishReq() end)
+    App.tx(function() onYes(); did(1, yesLbl); finishReq() end)
   end)
 
   V.btn(8, y + 80, 464, 70, midLbl, function()
@@ -323,18 +334,18 @@ local function drawFriendRequestScreen()
       V.err = L('Даже на частичную помощь сейчас нет средств — придётся отказать.', 'Cannot afford partial help either — must refuse.')
       return
     end
-    App.tx(function() onMid(); finishReq() end)
+    App.tx(function() onMid(); did(2, midLbl); finishReq() end)
   end)
 
-  local drop = (tpl == 6) and 20 or 18
   V.btn(8, y + 160, 464, 70, L('Отказать (-' .. drop .. ' дружбы)', 'Refuse (-' .. drop .. ' trust)'), function()
     App.tx(function()
       if c then c.trust = max(0, c.trust - drop) end
       V.log(L('Друзья','Friends'), L('Отказал в трудной просьбе (' .. req.name .. ') — дружба упала (-' .. drop .. ').', 'Refused ' .. req.name .. ' (-' .. drop .. ' trust).'))
-      finishReq()
+      did(3, L('Отказать', 'Refuse')); finishReq()
     end)
   end)
 end
+function Social.settle(i) return drawFriendRequestScreen(i) end
 
 V.Social = Social
 App.reg('social', {

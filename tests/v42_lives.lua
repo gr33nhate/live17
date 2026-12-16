@@ -57,7 +57,7 @@ local function answer()
     local l = {}; for i = 1, V.hitCount do if V.hits[i][2] > 84 and V.hits[i][2] < 706 then l[#l + 1] = i end end
     if #l == 0 then for i = 1, V.hitCount do l[#l + 1] = i end end
     if #l == 0 then bug("no buttons on " .. s); Scene.q = {}; V.Story.pending = false; return end
-    local was = Scene.q[1] and Scene.q[1].k or s; local b = l[R(#l)]; local safe = ({ b_side = 1, b_heart = 1, b_gas = 2, b_river = 2, b_mush = 2, b_dog = 1, b_roof = 2, b_bone = 1 })[was]; if safe and R(10) > 1 then b = l[safe] or b end; local lb = ""; for _, t in ipairs(texts) do lb = t end; press(b); if not p.alive then how["СМЕРТЬ:" .. tostring(was) .. "#" .. b] = 1 end; if V.dlg then V.dialogAnswer(true); settle() end
+    local was = Scene.q[1] and Scene.q[1].k or s; local b = l[R(#l)]; local safe = ({ b_side = 1, b_heart = 1, b_gas = 2, b_river = 2, b_mush = 2, b_dog = p.cash >= 15 and 1 or nil, b_roof = 2, b_bone = 1 })[was]; if safe and R(10) > 1 then b = l[safe] or b end; local lb = ""; for _, t in ipairs(texts) do lb = t end; press(b); if not p.alive then how["СМЕРТЬ:" .. tostring(was) .. "#" .. b] = 1 end; if V.dlg then V.dialogAnswer(true); settle() end
     if V.Ring.get().f and not V.Ring.get().f.over then call(V.Ring.yield) end
     if V.Runs.cur then V.Runs.cur = nil end
   end
