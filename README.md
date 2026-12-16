@@ -2,7 +2,7 @@
 
 Симулятор жизни для читалки Xteink X4 Pro (XTOS Licorice, экран 480×800). Работает и прямо в браузере. Русский и английский.
 
-**[Играть в браузере](https://gr33nhate.github.io/live17/)** · **[Скачать для читалки](Life17-3.3.0.xtapp)** · [English](#english)
+**[Играть в браузере](https://gr33nhate.github.io/live17/)** · **[Скачать для читалки](Life17-3.4.0.xtapp)** · [English](#english)
 
 | Карта | План города | Герой |
 |:---:|:---:|:---:|
@@ -39,7 +39,7 @@
 
 Нужна обычная прошивка XTOS Licorice, менять её не надо.
 
-1. Скачайте [Life17-3.3.0.xtapp](Life17-3.3.0.xtapp).
+1. Скачайте [Life17-3.4.0.xtapp](Life17-3.4.0.xtapp).
 2. Скопируйте файл в корень карты microSD.
 3. Откройте его на читалке в «Все файлы» с фильтром «Все». Игра появится среди приложений.
 
@@ -104,7 +104,7 @@ LUA_PATH="./Life17/?.lua;;" lua5.4 tests/verify_all.lua
 
 Life17 is a life simulator for the Xteink X4 Pro e-ink reader (stock XTOS Licorice firmware). It also runs in the browser, in English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-3.3.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-3.4.0.xtapp)**
 
 You live one life in a generated world, starting in any year from 1910 to 2005. Find work, open a shop or a factory, build a house room by room, marry, run for mayor, fight in a cellar, go to prison, or die of something silly. If you have children, you can play on as your heir.
 

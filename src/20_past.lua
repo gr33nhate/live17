@@ -348,7 +348,7 @@ local function watch(p)
     if s.l >= 3 and (o.l or 0) < 3 and not o.l3 then s.l3 = 1; Past.add(L('Завод вырос до трёх цехов.', 'The plant grew to three workshops.'), true); Scene.push('fate_plant', { c = W.S(V.hero) }) end
     if s.h > o.h then Past.add(s.h == 1 and L('Куплено своё жильё.', 'Bought a home.') or L('Недвижимости стало больше: ', 'More property: ') .. s.h .. '.', s.h == 1) end
     if s.e > o.e then Past.add(s.e == 4 and L('Получен диплом университета.', 'A university degree.') or s.e == 3 and L('Окончен колледж.', 'Finished college.') or L('Получен школьный аттестат.', 'A school certificate.'), true) end
-    if s.j > o.j then Past.add(L('Приговор и тюрьма: ', 'Sentenced to prison: ') .. V.EduLaw.prisonDays .. L(' дн.', ' days.'), true)
+    if s.j > o.j then Past.add(L('Приговор и тюрьма: ', 'Sentenced to prison: ') .. (V.Prison.kind == 'death' and L('смертная казнь', 'death') or V.Code.span(V.EduLaw.prisonDays)) .. '.', true)
     elseif s.j < o.j then Past.freed = now(); Past.add(L('Снова на свободе.', 'Free again.'), true); if not V.Prison or V.Prison.terms <= 1 or V.Prison.terms % 4 == 0 then Scene.push('fate_free', { c = W.S(V.hero) }) end end
     if s.s > o.s and F.p then Past.add(s.s == 3 and L('Свадьба: ', 'Wedding: ') .. F.p.n .. '.' or s.s == 2 and L('Живёте вместе: ', 'Living together: ') .. F.p.n .. '.' or L('Роман: ', 'In love: ') .. F.p.n .. '.', s.s == 3) elseif s.s < o.s then Past.add(L('Вы снова один человек в доме.', 'On your own again.'), true) end
     if s.k > o.k then Past.add(L('Родился ребёнок: ', 'A child was born: ') .. F.kids[s.k].n .. '.', true) end

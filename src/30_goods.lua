@@ -28,12 +28,12 @@ local NEW = {
   { {'Крепкая настойка','Strong bitters'}, 0.8, 0.7, 3, 0, 1, 1, 70, {'Нервы -20, здоровье -4. Утром стыдно','Stress -20, health -4. Shame in the morning'}, { k = 'now', g = 1, like = '25', fx = { stress = -20, mood = 6, health = -4, energy = -14 }, risk = { 18, { cash = -3, fame = 0, mood = -8 }, {'Наутро не нашлось шляпы и $3.','In the morning a hat and $3 were missing.'} } } },
   { {'Табак и трубка','Tobacco and pipe'}, 0.2, 0.3, 3, 0, 1, 1, 80, {'Нервы -10, здоровье -3','Stress -10, health -3'}, { k = 'now', g = 1, like = '26', fx = { stress = -10, health = -3 } } },
   -- clothes
-  { {'Крепкие сапоги','Sturdy boots'}, 1.6, 3.0, 14, 0, 2, 1, 70, {'Пешком легче на 15%. Первую неделю жмут','Walking 15% easier. They pinch at first'}, { k = 'keep', n = 45, start = { stress = 4, energy = -4 }, made = {11} } },
-  { {'Тёплое бельё','Warm underwear'}, 0.5, 1.2, 6, 0, 2, 1, 60, {'Зимой реже болеете. Летом лежит без дела','Fewer winter colds. Idle in summer'}, { k = 'keep', n = 30, made = {8, 9, 28, 29} } },
-  { {'Модная шляпа','Fashionable hat'}, 0.3, 4.0, 9, 0, 2, 2, 55, {'Обаяние +10%. Её уносит ветром','Charm +10%. The wind takes it away'}, { k = 'keep', n = 40, g = 1, like = '56', charm = 10, lose = { 5, {'Ветер примерил вашу шляпу и ушёл в ней.','The wind tried on your hat and left in it.'} }, made = {9} } },
-  { {'Шёлковый платок','Silk scarf'}, 0.1, 0.2, 8, 0, 2, 2, 45, {'Обаяние +6%, желанный подарок','Charm +6%, a welcome present'}, { k = 'keep', n = 50, g = 1, like = '1356', charm = 6, made = {28, 9} } },
+  { {'Крепкие сапоги','Sturdy boots'}, 1.6, 3.0, 14, 0, 2, 1, 70, {'Пешком легче на 15%. Первую неделю жмут','Walking 15% easier. They pinch at first'}, { k = 'keep', on = 'feet', n = 45, start = { stress = 4, energy = -4 }, made = {11} } },
+  { {'Тёплое бельё','Warm underwear'}, 0.5, 1.2, 6, 0, 2, 1, 60, {'Зимой реже болеете. Летом лежит без дела','Fewer winter colds. Idle in summer'}, { k = 'keep', on = 'under', n = 30, made = {8, 9, 28, 29} } },
+  { {'Модная шляпа','Fashionable hat'}, 0.3, 4.0, 9, 0, 2, 2, 55, {'Обаяние +10%. Её уносит ветром','Charm +10%. The wind takes it away'}, { k = 'keep', on = 'head', n = 40, g = 1, like = '56', charm = 10, lose = { 5, {'Ветер примерил вашу шляпу и ушёл в ней.','The wind tried on your hat and left in it.'} }, made = {9} } },
+  { {'Шёлковый платок','Silk scarf'}, 0.1, 0.2, 8, 0, 2, 2, 45, {'Обаяние +6%, желанный подарок','Charm +6%, a welcome present'}, { k = 'keep', on = 'neck', n = 50, g = 1, like = '1356', charm = 6, made = {28, 9} } },
   { {'Зонт','Umbrella'}, 0.6, 1.5, 4, 0, 2, 1, 75, {'Нервы -1 в неделю. Любит оставаться в гостях','Stress -1 a week. Likes to stay behind'}, { k = 'keep', n = 50, wk = { stress = -1 }, lose = { 8, {'Зонт остался в чужой прихожей. Ему там лучше.','The umbrella stayed in somebody\'s hall. It is happier there.'} } } },
-  { {'Белая панама','White sun hat'}, 0.1, 0.8, 3, 0, 2, 1, 55, {'В жару бодрость +4 в неделю','In the heat energy +4 a week'}, { k = 'keep', n = 24, hot = true, wk = { energy = 4 }, zone = 3 } },
+  { {'Белая панама','White sun hat'}, 0.1, 0.8, 3, 0, 2, 1, 55, {'В жару бодрость +4 в неделю','In the heat energy +4 a week'}, { k = 'keep', on = 'head', n = 24, hot = true, wk = { energy = 4 }, zone = 3 } },
   { {'Духи или одеколон','Scent or cologne'}, 0.2, 0.2, 7, 1860, 2, 2, 60, {'Обаяние +12%, 10 недель. Чихают не все','Charm +12%, 10 weeks. Not everybody sneezes'}, { k = 'keep', n = 10, g = 1, like = '1356', charm = 12 } },
   { {'Бритвенный набор','Shaving set'}, 0.3, 0.4, 5, 0, 2, 1, 65, {'Собеседование +2. Иногда порезы','Job interviews +2. Cuts at times'}, { k = 'keep', n = 35, job = 2, bad = { 8, { health = -1, mood = -2 }, {'Порезались, пока спешили выглядеть лучше.','You cut yourself hurrying to look better.'} } } },
   -- home and leisure
@@ -47,7 +47,7 @@ local NEW = {
   { {'Примус','Paraffin stove'}, 2.0, 5.0, 8, 1893, 3, 1, 65, {'Дома: еда дешевле на $1 в неделю. Бывает, вспыхнет','At home: $1 a week off food. It may flare'}, { k = 'keep', n = 120, home = true, wk = { cash = 1 }, bad = { 3, { health = -7, stress = 8 }, {'Примус вспыхнул. Бровь отрастёт.','The stove flared up. The eyebrow will grow back.'} }, made = {16, 15} }, 1975 },
   { {'Фикус в горшке','Potted fig'}, 3.0, 10.0, 4, 0, 3, 1, 55, {'Дома: настроение +1. Сохнет без вас','At home: mood +1. Dries up without you'}, { k = 'keep', n = 120, home = true, g = 1, like = '14', wk = { mood = 1 }, lose = { 2, {'Фикус сбросил листья. Говорят, из-за сквозняка. Или из-за вас.','The fig shed its leaves. A draught, they say. Or you.'} } } },
   { {'Кот в корзинке','Cat in a basket'}, 3.2, 9.0, 2, 0, 3, 1, 40, {'Нервы -3, настроение +3. Ест на $0.7 в неделю','Stress -3, mood +3. Eats $0.7 a week'}, { k = 'keep', n = 500, g = 1, like = '14', wk = { stress = -3, mood = 3, cash = -0.7 }, bad = { 9, { energy = -5, mood = 1 }, {'Кот в три часа ночи вспомнил о важном.','At three in the morning the cat remembered something important.'} }, lose = { 1, {'Кот ушёл по делам. Когда вернётся, не сказал.','The cat left on business and did not say when he would be back.'} } } },
-  { {'Наручные часы','Wrist watch'}, 0.1, 0.1, 24, 1905, 3, 2, 50, {'Собеседование +3, нервы -1. Любят воров','Interviews +3, stress -1. Thieves like them'}, { k = 'keep', n = 220, g = 1, like = '256', job = 3, wk = { stress = -1 }, lose = { 2, {'В толпе спросили, который час. Часов уже не было.','In the crowd somebody asked the time. The watch was gone.'}, city = 2 }, made = {14} } },
+  { {'Наручные часы','Wrist watch'}, 0.1, 0.1, 24, 1905, 3, 2, 50, {'Собеседование +3, нервы -1. Любят воров','Interviews +3, stress -1. Thieves like them'}, { k = 'keep', on = 'wrist', n = 220, g = 1, like = '256', job = 3, wk = { stress = -1 }, lose = { 2, {'В толпе спросили, который час. Часов уже не было.','In the crowd somebody asked the time. The watch was gone.'}, city = 2 }, made = {14} } },
   { {'Удочка','Fishing rod'}, 1.0, 3.0, 5, 0, 3, 1, 65, {'У воды: сытость +12 в неделю, нервы -2','By water: food +12 a week, stress -2'}, { k = 'keep', n = 70, water = true, wk = { satiety = 12, stress = -2 }, bad = { 12, { mood = -2 }, {'Поймали сапог. Левый. Прошлый тоже был левый.','You caught a boot. A left one. So was the last.'} } } },
   -- books
   { {'Роман в трёх томах','Novel in three volumes'}, 1.5, 2.0, 5, 0, 4, 1, 70, {'Настроение +5 три недели, недосып','Mood +5 for three weeks, too little sleep'}, { k = 'keep', n = 3, g = 1, like = '134', wk = { mood = 5, stress = -3, energy = -4 }, made = {23} } },
@@ -66,23 +66,23 @@ local NEW = {
   { {'Порошок бодрости','Pep powder'}, 0.1, 0.1, 6, 1890, 5, 2, 45, {'Бодрость +35, потом здоровье -5, нервы +10','Energy +35, then health -5, stress +10'}, { k = 'now', fx = { energy = 35, health = -5, stress = 10 } } },
   { {'Бинты и йод','Bandages and iodine'}, 0.3, 0.6, 4, 1865, 5, 1, 80, {'Здоровье +5. Щиплет: настроение -1','Health +5. Stings: mood -1'}, { k = 'now', fx = { health = 5, mood = -1 }, made = {10} } },
   -- road and work
-  { {'Рабочие перчатки','Work gloves'}, 0.2, 0.3, 2, 0, 6, 1, 80, {'Физический труд: нервы -2 в неделю, 12 недель','Manual work: stress -2 a week, 12 weeks'}, { k = 'keep', n = 12, hands = true, wk = { stress = -2, energy = 2 } } },
+  { {'Рабочие перчатки','Work gloves'}, 0.2, 0.3, 2, 0, 6, 1, 80, {'Физический труд: нервы -2 в неделю, 12 недель','Manual work: stress -2 a week, 12 weeks'}, { k = 'keep', on = 'hands', n = 12, hands = true, wk = { stress = -2, energy = 2 } } },
   { {'Карманный фонарь','Pocket torch'}, 0.4, 0.4, 6, 1900, 6, 1, 60, {'Ночью реже грабят','Fewer robberies at night'}, { k = 'keep', n = 60, safe = true, made = {7} } },
   { {'Термос','Vacuum flask'}, 0.8, 1.3, 7, 1907, 6, 1, 60, {'В мороз бодрость +5 в неделю. Бьётся','In frost energy +5 a week. It breaks'}, { k = 'keep', n = 80, cold = true, wk = { energy = 5 }, lose = { 4, {'Термос звякнул изнутри. Это были его последние слова.','The flask tinkled inside. Those were its last words.'} }, made = {22, 16} } },
   -- presents
   { {'Букет цветов','Bunch of flowers'}, 0.3, 2.0, 2, 0, 7, 1, 70, {'Подарок. Через неделю завянет','A present. Withers in a week'}, { k = 'gift', n = 1, g = 1, like = '1356', warm = true } },
   { {'Игрушка','Toy'}, 0.5, 1.2, 4, 0, 7, 1, 60, {'Дети дома: близость +6. Всем прочим тоже можно','Children at home: closeness +6. Others may like it too'}, { k = 'now', g = 1, like = '15', kids = 6, fx = { mood = 3 }, made = {13, 24} } },
   { {'Фарфоровая чашка','Porcelain cup'}, 0.3, 0.6, 7, 0, 7, 2, 45, {'Подарок для своих. Хрупкая','A present for friends. Fragile'}, { k = 'gift', n = 150, g = 1, like = '146', lose = { 2, {'Чашка разбилась на счастье. Чьё, неясно.','The cup broke for good luck. Whose, is not clear.'} }, made = {17, 25, 16} } },
-  { {'Серебряная брошь','Silver brooch'}, 0.1, 0.1, 30, 0, 7, 2, 40, {'Дорогой подарок. Обаяние +8%. Заметна ворам','A dear present. Charm +8%. Thieves notice'}, { k = 'keep', n = 400, g = 1, like = '1356', charm = 8, keepPrice = true, lose = { 2, {'Брошь расстегнулась. Или её расстегнули.','The brooch came undone. Or was undone.'}, city = 2 }, made = {5} } },
+  { {'Серебряная брошь','Silver brooch'}, 0.1, 0.1, 30, 0, 7, 2, 40, {'Дорогой подарок. Обаяние +8%. Заметна ворам','A dear present. Charm +8%. Thieves notice'}, { k = 'keep', on = 'pin', n = 400, g = 1, like = '1356', charm = 8, keepPrice = true, lose = { 2, {'Брошь расстегнулась. Или её расстегнули.','The brooch came undone. Or was undone.'}, city = 2 }, made = {5} } },
   { {'Лотерейный билет','Lottery ticket'}, 0.0, 0.0, 2, 1860, 7, 1, 80, {'Выигрывает каждый седьмой. Обычно сосед','One in seven wins. Usually a neighbour'}, { k = 'now', lottery = true, fx = {} } },
   -- what only one kind of town makes: cid % 10 decides
   { {'Печатный пряник','Stamped gingerbread'}, 0.5, 0.6, 3, 0, 7, 1, 100, {'Местная гордость. В других городах дороже','Local pride. Dearer elsewhere'}, { k = 'now', g = 1, like = '135', here = 0, fx = { satiety = 16, mood = 6 } } },
   { {'Глиняная свистулька','Clay whistle'}, 0.2, 0.3, 2, 0, 7, 1, 100, {'Местная гордость. Соседи её не любят','Local pride. The neighbours hate it'}, { k = 'gift', n = 200, g = 1, like = '35', here = 1 } },
   { {'Круг сыра','Wheel of cheese'}, 1.5, 1.6, 5, 0, 7, 1, 100, {'Местная гордость. Сытость +45, запах','Local pride. Food +45, and the smell'}, { k = 'now', g = 1, like = '126', here = 2, fx = { satiety = 45, mood = -1, health = 1 } } },
-  { {'Кружевной воротник','Lace collar'}, 0.1, 0.2, 9, 0, 7, 1, 100, {'Местная гордость. Обаяние +8%','Local pride. Charm +8%'}, { k = 'keep', n = 60, g = 1, like = '1456', charm = 8, here = 3 } },
+  { {'Кружевной воротник','Lace collar'}, 0.1, 0.2, 9, 0, 7, 1, 100, {'Местная гордость. Обаяние +8%','Local pride. Charm +8%'}, { k = 'keep', on = 'neck', n = 60, g = 1, like = '1456', charm = 8, here = 3 } },
   { {'Резная шкатулка','Carved box'}, 0.6, 1.0, 8, 0, 7, 1, 100, {'Местная гордость. Мастерам нравится','Local pride. Masters like it'}, { k = 'gift', n = 300, g = 1, like = '246', here = 4 } },
   { {'Горный бальзам','Mountain balm'}, 0.4, 0.4, 6, 0, 7, 1, 100, {'Местная гордость. Здоровье +4, нервы -8, хмель','Local pride. Health +4, stress -8, tipsy'}, { k = 'now', g = 1, like = '256', here = 5, fx = { health = 4, stress = -8, energy = -5 } } },
-  { {'Вязаная шаль','Knitted shawl'}, 0.5, 1.2, 10, 0, 7, 1, 100, {'Местная гордость. Зимой теплее, обаяние +4%','Local pride. Warm in winter, charm +4%'}, { k = 'keep', n = 80, g = 1, like = '14', charm = 4, warmth = true, here = 6 } },
+  { {'Вязаная шаль','Knitted shawl'}, 0.5, 1.2, 10, 0, 7, 1, 100, {'Местная гордость. Зимой теплее, обаяние +4%','Local pride. Warm in winter, charm +4%'}, { k = 'keep', on = 'neck', n = 80, g = 1, like = '14', charm = 4, warmth = true, here = 6 } },
   { {'Складной нож','Clasp knife'}, 0.2, 0.2, 7, 0, 7, 1, 100, {'Местная гордость. Собеседник уважает','Local pride. Commands respect'}, { k = 'keep', n = 200, g = 1, like = '25', safe = true, here = 7 } },
   { {'Варенье из морошки','Cloudberry jam'}, 0.8, 0.8, 4, 0, 7, 1, 100, {'Местная гордость. Настроение +8, сытость +12','Local pride. Mood +8, food +12'}, { k = 'now', g = 1, like = '13456', here = 8, fx = { mood = 8, satiety = 12 } } },
   { {'Хрустальный шар','Crystal ball'}, 1.1, 1.0, 12, 0, 7, 1, 100, {'Местная гордость. Будущее видно плохо','Local pride. The future is hazy'}, { k = 'keep', n = 300, g = 1, like = '36', here = 9, wk = { mood = 1 }, bad = { 6, { stress = 4 }, {'В шаре показалось ваше лицо. Усталое.','Your face appeared in the ball. A tired one.'} } } },
@@ -92,7 +92,7 @@ for _, n in ipairs(NEW) do
   local id = #CAT + 1
   CAT[id] = { id, n[1][1], n[1][2], n[2], n[3], n[4], n[5], n[6] == 1 and 1 or n[6] == 5 and 7 or 3, nil, n[11] }
   n[10].dep, n[10].class, n[10].seen = n[6], n[7], n[8]
-  G[id] = n[10]; NOTE[id] = n[9]
+  G[id] = n[10]; NOTE[id] = n[9]; Items.SLOT[id] = n[10].on
 end
 Goods.G, Goods.first = G, FIRST
 -- departments of the old things
@@ -183,7 +183,9 @@ function Items.sell(cid, id)
 end
 local buy = Items.buy
 function Items.buy(cid, id, away)
+  local put = not away and Items.canWear(id)
   local ok, msg = buy(cid, id, away)
+  if ok and put then Items.tidy(); V.err = L(CAT[id][2], CAT[id][3]) .. L(': куплено и сразу надето, сумка свободна.', ': bought and put on at once, the bag stays free.') end
   local g = G[id]
   if ok and g and not away and g.n and (Items.bag[id] or 0) == 1 then
     Goods.w[id] = g.n
@@ -329,7 +331,7 @@ function Goods.buyUsed(cid, u)
   local p, d, g = V.person, CAT[u.id], G[u.id]
   if p.cash < u.pr then return false, L('Не хватает денег','Not enough money') end
   if (Items.bag[u.id] or 0) > 0 then return false, L('Такая вещь у вас уже есть.', 'You already have one.') end
-  if not g.home and (Hero.curWeight(p) + d[4] > Hero.maxWeight(p) or Hero.curVolume(p) + d[5] > Hero.maxVolume(p)) then return false, L('Не помещается в багаж.', 'Does not fit in your bag.') end
+  if not g.home and not Items.canWear(u.id) and (Hero.curWeight(p) + d[4] > Hero.maxWeight(p) or Hero.curVolume(p) + d[5] > Hero.maxVolume(p)) then return false, L('Не помещается в багаж.', 'Does not fit in your bag.') end
   return App.tx(function()
     p.cash = p.cash - u.pr; Goods.sold[u.key] = 1
     if g.home then local st = Store.swapActiveTown(cid); st.locker[u.id] = (st.locker[u.id] or 0) + (u.dud and 0 or 1); st.dirty = true
@@ -379,7 +381,7 @@ local function shop()
       V.text(288, y + 7, d[4] .. L(' кг · ',' kg · ') .. d[5] .. L(' л',' L') .. tag, 178, 16, true)
       V.text(16, y + 28, Items.note(id), 446, 16)
       local left = has and g and g.n and Goods.w[id]
-      V.text(16, y + 58, (qty > 0 and qty .. L(' шт.',' left') or '') .. (left and L(' нед. ', ' wk ') .. left or has and L(' есть',' owned') or ''), 120, 16)
+      V.text(16, y + 58, (qty > 0 and qty .. L(' шт.',' left') or '') .. (left and L(' нед. ', ' wk ') .. left or has and (Items.worn(id) and L(' надето',' worn') or L(' есть',' owned')) or ''), 120, 16)
       local now1 = g and g.k == 'now'
       if has and now1 then V.btn(138, y + 46, 100, 40, L('Применить','Use'), function() Goods.use(id) end)
       elseif qty > 0 and not d[9] and not now1 then
@@ -388,7 +390,7 @@ local function shop()
         end)
       end
       if has and not d[9] then V.btn(241, y + 46, 114, 40, L('Продать $','Sell $') .. Goods.payout(t, id), function() local ok, msg = Items.sell(cid, id); V.err = not ok and (msg or L('Не берут.', 'Not bought here.')) or nil end) end
-      if qty > 0 then V.btn(358, y + 46, 112, 40, L('Купить $','Buy $') .. pr, function() local ok, msg = Items.buy(cid, id, false); V.err = not ok and msg or nil end) end
+      if qty > 0 then V.btn(358, y + 46, 112, 40, L('Купить $','Buy $') .. pr, function() local ok, msg = Items.buy(cid, id, false); if not ok then V.err = msg end end) end
     end
   end
   V.bottom(V.go('place'))

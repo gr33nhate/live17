@@ -36,7 +36,7 @@ print("[1] letters OK")
 -- 2. rooms: purposes, extensions to twelve, letting, living, the save, old houses
 do
   local p = life(77, 1955, 2); local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere()
-  p.cash = 500000
+  p.cash = 5000000
   local t = W.Cities()[cid]
   for tp, d in ipairs(Market.HOMES) do for _, sh in ipairs(d[8]) do
     local n = 0; for f, k in ipairs(sh) do n = n + k; assert(k <= 6 and (f == 1 or k <= sh[f - 1])) end
@@ -99,7 +99,7 @@ do
   local S, Pol, M, Biz = V.Works, V.Politics, V.Mayor, V.Biz
   local function mayor(seed, year)
     local p = life(seed, year, 2); V.noEvents = true; local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere(); p.cash = 50000
-    Pol.ensureCityGov(cid); Pol.mayorCid = cid; Pol.termWeeksLeft = 50; Pol.approval[cid] = 70; Pol.treasury[cid] = 20000; Town.show(cid)
+    Pol.ensureCityGov(cid); Pol.mayorCid = cid; Pol.termWeeksLeft = 50; Pol.approval[cid] = 70; Pol.treasury[cid] = 1000000000000; Town.show(cid)
     return p, cid, W.Cities()[cid]
   end
   local p, cid, t = mayor(91, 1960)
@@ -110,7 +110,7 @@ do
   local job = S.plan(cid, i, "raze", nil, "city")
   for _, f in ipairs(S.offers(job)) do assert(f.price >= f.n * f.weeks * wg * 0.9, "below wages"); assert(f.n * f.weeks >= job.mw) end
   print(string.format("    wage $%d, raze sewage: %s", wg, (function() local s = {}; for _, f in ipairs(S.offers(job)) do s[#s + 1] = f.n .. " x " .. f.weeks .. "w = $" .. f.price .. " late " .. f.late .. " early " .. f.early .. " scam " .. f.scam end; return table.concat(s, "; ") end)()))
-  for _, k in ipairs({ "park", "1", "3", "17", "social" }) do local j = S.plan(cid, Town.site(cid), "build", k, "city"); print("    build " .. k .. " $" .. S.usual(cid, j) .. ", budget a week $" .. Pol.potential(cid)) end
+  for _, k in ipairs({ "park", "1", "3", "17", "social" }) do local j = S.plan(cid, Town.site(cid), "build", k, "city"); print("    build " .. k .. " $" .. S.usual(cid, j) .. ", budget a week $" .. Pol.base(cid)) end
   -- screens
   for _, a in ipairs({ "raze", "move" }) do S.tender(S.plan(cid, i, a, "17", "city")); draw() end
   Town.sel = i; V.screen = "orders"; draw(); Town.sel = find(1); V.screen = "orders"; draw()
@@ -137,14 +137,14 @@ do
   for n = 1, plan.n do if plan[n].t == "park" then ap = Pol.approval[cid]; local j = S.plan(cid, n, "raze", nil, "city"); assert(S.start(j, S.offers(j)[3])); assert(Pol.approval[cid] < ap); finish(true); assert(Town.cityBuild(cid, n, "social")); finish(true); local a, b = S.social(cid, n); print("    social housing: the poor +" .. a .. ", the rich -" .. b); break end end
   for _, k in ipairs({ 13, 19, 6 }) do local x = find(k); if x then assert(not S.can(cid, x, "raze")) end end
   -- everything the town owns can go, and the town feels it
-  Pol.treasury[cid] = 900000
+  Pol.treasury[cid] = 1000000000000
   for n = 1, Town.plan(cid).n do Pol.approval[cid] = 90; if S.can(cid, n, "raze") then local j = S.plan(cid, n, "raze", nil, "city"); assert(S.start(j, S.offers(j)[2]), V.err) end end
   finish(true); for d = 1, Town.districts(t) do Town.d, Town.sel = d, nil; V.screen = "town"; draw() end
   assert(t.d.clean <= 3 and t.d.care <= 4 and M.mood(cid) < -10, t.d.clean .. " " .. t.d.care .. " " .. M.mood(cid))
   local was = t.services[3].count; V.Civic.economy(); V.Civic.refresh(); Town.touch(); assert(t.d.clean <= 3 and S.lacks(cid, 3), t.d.clean .. " " .. tostring(S.lacks(cid, 3)) .. " " .. was .. " " .. t.services[3].count .. " " .. select(2, S.loss(cid, 3)))
   V.screen = "mayor_office"; for f = 1, 4 do V.filter = f; for pg = 1, 3 do V.page = pg; draw() end end
   -- an empty treasury stops the work
-  local e = Town.site(cid); Pol.treasury[cid] = 5000; assert(Town.cityBuild(cid, e, "3")); Pol.treasury[cid] = 0; local w = Town.own[cid][e].mw; Town.own[cid][e].ct.s = 0; Town.week(p); assert(Town.own[cid][e].mw == w and Town.own[cid][e].ct.w); draw()
+  local e = Town.site(cid); Pol.treasury[cid] = 900000000; assert(Town.cityBuild(cid, e, "3")); Pol.treasury[cid] = 0; local w = Town.own[cid][e].mw; Town.own[cid][e].ct.s = 0; Town.week(p); assert(Town.own[cid][e].mw == w and Town.own[cid][e].ct.w); draw()
   -- statistics of three kinds of contractors
   local st = {}
   for k = 1, 3 do
@@ -161,7 +161,7 @@ do
 
   -- 5. A plant owner sends his own people
   p, cid, t = mayor(92, 1955); Pol.mayorCid = 0
-  assert(Biz.openNew(cid, 4, 4000)); local f = Biz.firms[#Biz.firms]; f.workers = 8; f.cash = 9000; f.stock = 900
+  p.cash = 5000000; assert(Biz.openNew(cid, 4, 4000)); local f = Biz.firms[#Biz.firms]; f.workers = 80; f.cash = 900000; f.stock = 9000
   Town.settle(cid); plan = Town.plan(cid); local n
   for x = 1, plan.n do if plan[x].t == "house" then n = x; break end end
   assert(Town.buyLand(cid, n)); local j = S.plan(cid, n, "raze", nil, "me"); Town.sel = n; Town.d = math.ceil(n / 36); V.screen = "town"; draw(); S.tender(j); draw()
@@ -169,7 +169,7 @@ do
   assert(Town.own[cid][n].w >= 8, "one man is slow: " .. Town.own[cid][n].w); draw()
   assert(S.crew(cid, n, 1) and S.crew(cid, n, 1) and S.away(f) == 3); V.screen = "business"; V.filter = 1; draw()
   V.screen = "place"; assert(V.Store.saveSlot(2, true)); assert(V.Store.loadSlot(2)); p = V.person; f = Biz.firms[1]; assert(S.away(f) == 3)
-  local function sales() f.stock, f.cash, f.cond, f.workers, f.idle = 900, 9000, 10, Biz.optimalStaff(f), 0; local s = 0; for _ = 1, 12 do f.cond = 10; f.stock = 900; f.cash = 9000; f.idle = 0; Biz.pendingEvent = nil; Biz.stepFirmWeek(f); s = s + f.lastSales end; return s end
+  local function sales() f.stock, f.cash, f.cond, f.workers, f.idle = 9000, 900000, 10, Biz.optimalStaff(f), 0; local s = 0; for _ = 1, 12 do f.cond = 10; f.stock = 9000; f.cash = 900000; f.idle = 0; Biz.pendingEvent = nil; Biz.stepFirmWeek(f); s = s + f.lastSales end; return s end
   local few = sales(); local o = Town.own[cid][n]; o.cw.n = 0; local all = sales(); assert(few < all, "the plant does not notice: " .. few .. " " .. all); print("    sales in 12 weeks: 3 away $" .. few .. ", all in place $" .. all)
   o.cw.n = 3; finish(); assert(Town.own[cid][n].k == "lot" and not Town.own[cid][n].b and S.away(f) == 0)
   for _, k in ipairs({ "home", "rent" }) do S.tender(S.plan(cid, n, "build", k, "me")); draw() end

@@ -203,7 +203,7 @@ function P.begin(job, off)
     Biz.payFrom(f, cost)
     local o = { k = 'shop', f = f.id, fl = job.fl, mw = job.mw }
     if off.crew then o.cw = { f = f.id, n = off.crew }; o.w = Works.crewWeeks(job.mw, off.crew)
-    else local rest = off.price - off.first; o.w = off.weeks; o.ct = { n = T(off.name), p = off.n, r = rest, q = ceil(rest / off.weeks), d = off.late, s = off.scam, e = off.early, t = off.weeks } end
+    else local rest = off.price - off.first; o.w = off.weeks; o.ct = { n = T(off.name), p = off.pace or off.n, r = rest, q = ceil(rest / off.weeks), d = off.late, s = off.scam, e = off.early, t = off.weeks } end
     f.b = o
     V.log(L('Стройка','Building'), f.name .. L(': начата пристройка, недель: ', ': the extension has begun, weeks: ') .. o.w .. '.')
     return true

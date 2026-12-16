@@ -889,11 +889,13 @@ local function drawHeroScreen()
     if p.tent then list[#list + 1] = { L('Палатка','Tent'), L('сон в дороге +48 вместо +24','sleep on the road +48, not +24') } end
     local ids = {}
     for id, q in pairs(V.Items and V.Items.bag or {}) do if q > 0 and V.Items.def(id) then ids[#ids + 1] = id end end
-    table.sort(ids)
+    V.Items.tidy()
+    table.sort(ids, function(a, b) local x, y = V.Items.worn(a), V.Items.worn(b); if x ~= y then return x end; return a < b end) -- what is worn comes first
     for _, id in ipairs(ids) do
+      local worn = V.Items.worn(id)
       local d, q = V.Items.def(id), V.Items.bag[id]
       local g, left = V.Goods and V.Goods.G[id], V.Goods and V.Goods.w[id]
-      list[#list + 1] = { L(d[2], d[3]) .. (q > 1 and (' × ' .. q) or '') .. (g and g.k ~= 'now' and left and L(' · недель: ', ' · weeks: ') .. left or ''), V.Items.note(id), g and g.k == 'now' and L('Применить','Use') or nil, function() V.Goods.use(id) end }
+      list[#list + 1] = { (worn and L('На вас: ', 'Worn: ') or '') .. L(d[2], d[3]) .. (q > 1 and (' × ' .. q) or '') .. (g and g.k ~= 'now' and left and L(' · недель: ', ' · weeks: ') .. left or ''), V.Items.note(id), g and g.k == 'now' and L('Применить','Use') or V.Items.SLOT[id] and (worn and L('Снять','Take off') or L('Надеть','Put on')) or nil, function() if V.Items.SLOT[id] then V.Items.dress(id) else V.Goods.use(id) end end }
     end
     local a, b = V.pager(644, #list, 5)
     if #list == 0 then V.text(16, 316, L('Пусто. Нужное продаётся в магазинах.','Empty. Useful things are sold in shops.'), 448, 19) end

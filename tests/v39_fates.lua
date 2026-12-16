@@ -46,13 +46,16 @@ function B.wire(c, good)
   if good then for k, p in ipairs(c.sol) do if not H.G.wire.joined(c, k) then for q = 1, #p do H.G.wire.tap(c, p[q]); if c.stars then return end end end end
   else H.G.wire.tap(c, rnd(c.w * c.h)) end
 end
+local function clear(n, last, left) -- is there a way across without mistakes
+  if left == 0 then return 0 end
+  for k = 1, 5 do if n[k] > 0 and (not last or (k - last) % 5 == 2 or (k - last) % 5 == 3) then n[k] = n[k] - 1; local r = clear(n, k, left - 1); n[k] = n[k] + 1; if r then return k end end end
+end
 function B.wheel(c, good)
   local W1 = H.G.wheel
-  if good then
-    if c.slope then c.stones = 1 end; if c.soft then c.board = 1 end
-    if not c.up then for k = 1, 5 do local r = c.n[k]; if r >= 0 then c.tool = r >= 2 and 2 or r == 1 and 1 or 1; W1.nut(c, k); return end end; W1.jack(c); return end
-    W1.nut(c, ({ 1, 3, 5, 2, 4 })[#c.seq + 1])
-  else if rnd(5) == 1 then W1.jack(c) else c.tool = rnd(3); W1.nut(c, rnd(5)) end end
+  if c.st == 1 then return W1.prop(c, good and c.where or rnd(3)) elseif c.st == 3 then return W1.lift(c) end
+  if not good then return W1.nut(c, rnd(5)) end
+  local left = 0; for q = 1, 5 do left = left + c.n[q] end
+  local k = clear(c.n, c.last, left); assert(k, "no way round the wheel"); W1.nut(c, k)
 end
 function B.motor(c, good)
   local M = H.G.motor

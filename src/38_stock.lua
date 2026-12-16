@@ -125,7 +125,7 @@ function M.worth(f) return max(0, V.Biz.liquidationValue(f)) + max(0, round((S.a
 function M.issue(f, share)
   local w = M.worth(f)
   if f.illegal then V.err = L('Подпольный цех на биржу не берут.', 'An illegal workshop is not listed.'); return false end
-  if w < 800 then V.err = L('Биржа берёт дело от $800. Ваше тянет на ', 'The exchange lists firms from $800. Yours makes ') .. V.dollars(w) .. '.'; return false end
+  if w < 5000 then V.err = L('Биржа берёт дело от $5000. Ваше тянет на ', 'The exchange lists firms from $5000. Yours makes ') .. V.dollars(w) .. '.'; return false end
   local q = S.ipo[f.id] or { s = 0, m = 60 }
   if q.s + share > 80 then V.err = L('Больше 80% продать нельзя.', 'No more than 80% can be sold.'); return false end
   return App.tx(function()

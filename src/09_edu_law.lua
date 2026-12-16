@@ -246,9 +246,43 @@ function EduLaw.creditLimit()
   inc = inc + (V.Politics and V.Politics.mayorSalary and V.Politics.mayorSalary() or 0)
   for _, f in ipairs(V.Biz and V.Biz.firms or {}) do if not f.illegal then inc = inc + max(0, f.lastProfit or 0) end end
   local lim = fl(inc * 8 / 10) * 10
+  for _, f in ipairs(V.Biz and V.Biz.firms or {}) do if not f.illegal and f.cond > 0 then lim = lim + fl(V.Biz.liquidationValue(f) / 20) * 10 end end -- half of what the bank could sell
+  for _, l in ipairs(EduLaw.loans) do if l.kind == 'biz' then lim = lim - l.principal end end
+  lim = max(0, fl(lim / 10) * 10)
   if V.person.traits and V.person.traits.record then lim = fl(lim / 20) * 10 end
   if V.Items and next(V.Items.ownedHome) ~= nil then lim = max(1000, lim) end
   return lim
+end
+
+-- A business bought on credit: two fifths of one's own, the rest from the bank, and the business stands as the pledge
+function EduLaw.finance(cost)
+  local own = math.ceil(cost * 0.4); local n = cost - own
+  for _, l in ipairs(EduLaw.loans) do if l.kind == 'biz' and l.principal > 0 then return nil, L('Сначала погасите прежний кредит на дело.', 'Pay off the earlier business loan first.') end end
+  if V.person.traits and V.person.traits.record then return nil, L('С судимостью банк кредит на дело не даёт.', 'With a record the bank gives no business loan.') end
+  return own, n, math.ceil(n * 0.0075)
+end
+function EduLaw.buyOnCredit(cost, buy)
+  local own, n, wk = EduLaw.finance(cost)
+  local p = V.person
+  if not own or p.cash < own then return false, wk end
+  p.cash = p.cash + n
+  local ok, e = buy()
+  if not ok then p.cash = p.cash - n; return false, e end
+  local id = 1
+  for k = #EduLaw.loans, 1, -1 do if EduLaw.loans[k].principal <= 0 then table.remove(EduLaw.loans, k) end end
+  for _, l in ipairs(EduLaw.loans) do id = max(id, l.id + 1) end
+  EduLaw.loans[#EduLaw.loans + 1] = { id = id, country = W.C(V.hero), principal = n * 1.0, rate = 0.08, accruedInt = 0.0, weeklyPay = wk, nextDueDay = (V.elapsed or 0) + 21, stage = 0, kind = 'biz' }
+  return true, e
+end
+-- the bank sells the pledge: the dearest business goes first
+local function pledge(ln, led)
+  local best, v
+  for n, f in ipairs(V.Biz.firms) do local x = V.Biz.liquidationValue(f); if not f.illegal and x > (v or 0) then best, v = n, x end end
+  if not best then return end
+  local name, p = V.Biz.firms[best].name, V.person
+  V.Biz.closeAndSellFirm(best)
+  EduLaw.payLoan(ln, min(p.cash, ln.principal + ln.accruedInt))
+  if led then led.stopReason = L('Банк продал за долги ваше дело: ', 'The bank sold your business for the debt: ') .. name .. '.' end
 end
 
 -- From the third missed payment a quarter of every wage goes to the bank
@@ -317,22 +351,7 @@ end
 function EduLaw.mercy(lc)
   return V.Odds.calc(6, { { k = 4, w = 3 }, { k = 5, w = 3 }, { fl(V.Odds.fame(lc.cid) / 5), {'ваше имя','your name'} }, { lc.hasLawyer and 22 or 0, {'адвокат','the lawyer'} }, { lc.speech or 0, {'ваша речь','your speech'} }, { V.Odds.has('law') and 15 or 0, {'знание законов','knowing the law'} }, { -7 * min(4, V.Prison and V.Prison.terms or 0), {'прошлые сроки','earlier terms'} } }, 2, 75)
 end
-function EduLaw.openCase(cid, charge, fine, prisonDays, days)
-  if V.Prison then prisonDays = min(120, round(prisonDays * (1 + 0.25 * min(4, V.Prison.terms)))) end
-  local pr = V.person; if pr and (pr.probation or 0) > (V.elapsed or 0) then prisonDays = min(120, prisonDays + 10); pr.probation = nil end -- the suspended sentence is added -- repeat offenders get more
-  if V.Mayor then V.Mayor.onCase(charge, prisonDays) end
-  local t = W.Cities()[cid]
-  local country = t and t.country or 1
-  local lc = EduLaw.legalCase
-  if lc and lc.country == country then
-    if not lc.charge:find(charge, 1, true) then lc.charge = lc.charge .. ', ' .. V.lower(charge) end
-    lc.fine = lc.fine + fine
-    lc.prisonDays = min(120, max(lc.prisonDays, prisonDays) + fl(min(lc.prisonDays, prisonDays) / 2))
-    return lc
-  end
-  EduLaw.legalCase = { country = country, cid = cid, charge = charge, dueDay = (V.elapsed or 0) + (days or 3), fine = fine, prisonDays = prisonDays, hasLawyer = false }
-  return EduLaw.legalCase
-end
+-- openCase, hearing and the sentences live in 54_code.lua
 
 function EduLaw.commitTheft()
   local cid = W.S(V.hero); local t = W.city(V.hero); local p = V.person
@@ -363,6 +382,7 @@ local CAUSES = {
   violence = {'Погиб в опасном деле', 'Killed on a dangerous job'}, road = {'Погиб в дороге', 'Died on the road'},
   heart = {'Умер от сердца', 'Died of a heart attack'}, tb = {'Умер от туберкулёза', 'Died of tuberculosis'}, ulcer = {'Умер от язвы', 'Died of an ulcer'},
   tumor = {'Умер от опухоли', 'Died of a tumour'}, sugar = {'Умер от диабета', 'Died of diabetes'}, side = {'Умер от аппендицита', 'Died of appendicitis'},
+  verdict = {'Казнён по приговору суда', 'Executed by sentence of the court'},
   work = {'Погиб на работе', 'Killed at work'}, crash = {'Погиб в аварии', 'Killed in a crash'}, crime = {'Погиб от рук грабителей', 'Killed by robbers'},
   luck = {'Погиб по нелепой случайности', 'Killed by absurd chance'}, fire = {'Погиб при взрыве газа', 'Killed by a gas blast'}, river = {'Погиб, спасая ребёнка', 'Died saving a child'},
   food = {'Умер, отравившись грибами', 'Poisoned by mushrooms'}, rabies = {'Умер от бешенства', 'Died of rabies'}, fall = {'Погиб, упав с крыши', 'Fell off a roof'}, bone = {'Умер, подавившись костью', 'Choked on a fish bone'},
@@ -371,7 +391,7 @@ function EduLaw.epitaph()
   local p = V.person
   local c = CAUSES[p.deathCause or 'exhaustion'] or CAUSES.exhaustion
   local how = L(c[1], c[2])
-  if V.ru and p.sex == 2 then how = how:gsub('^Умер([ ,])', 'Умерла%1'):gsub('^Погиб ', 'Погибла ') end
+  if V.ru and p.sex == 2 then how = how:gsub('^Умер([ ,])', 'Умерла%1'):gsub('^Погиб ', 'Погибла '):gsub('^Казнён', 'Казнена') end
   return how .. ', ' .. W.shortPlace(V.hero) .. ', ' .. Hero.age(p) .. L(' л.', ' y')
 end
 
@@ -448,7 +468,8 @@ local function onDayStep(p, led)
           local near = curCountry == ln.country
           -- 1: Notice -> 2: Restructure offer -> 3: Collection -> 4: Court order -> 5: Contempt arrest (only if country law allows!)
           ln.stage = (ln.stage or 0) + 1
-          if ln.stage == 1 and led then
+          if ln.stage >= 4 and ln.kind == 'biz' then pledge(ln, led)
+          elseif ln.stage == 1 and led then
             led.stopReason = L('Просрочен платёж по кредиту: $', 'Loan payment overdue: $') .. ln.weeklyPay .. '.'
           elseif ln.stage == 3 and led then
             led.stopReason = L('Банк будет удерживать четверть жалованья.', 'The bank will take a quarter of your wages.')
@@ -465,41 +486,8 @@ local function onDayStep(p, led)
   end
 
   -- 4. Scheduled Court Hearing
-  local lc = EduLaw.legalCase
-  if lc and not lc.absent and curCountry ~= lc.country and (V.elapsed or 0) >= lc.dueDay + 30 then
-    -- Hiding abroad: convicted in absence, the sentence waits at the border
-    lc.absent = true; lc.prisonDays = min(120, lc.prisonDays + 7); lc.fine = fl(lc.fine * 1.5)
-    if led then led.stopReason = L('Суд прошёл без вас: вернётесь — исполнят приговор строже.', 'Tried in absence: a harsher sentence waits if you return.') end
-  end
-  if lc and (V.elapsed or 0) >= lc.dueDay and curCountry == lc.country and EduLaw.prisonDays <= 0 then
-    local law = EduLaw.countryLaw(lc.country)
-    if V.Odds.hit((EduLaw.mercy(lc))) then
-      EduLaw.legalCase = nil; V.Odds.xp(6)
-      V.log(L('Суд','Court'), L('Оправдание: ', 'Acquitted: ') .. lc.charge .. '.')
-      if led then led.stopReason = L('Суд вас оправдал. Судья попросил больше не попадаться ему на глаза.', 'The court acquitted you. The judge asked you to keep out of his sight.') end
-    elseif not (p.probation) and (V.Prison and V.Prison.terms or 0) == 0 and lc.prisonDays <= 30 and not (p.traits and p.traits.record) and p.cash < lc.fine then
-      EduLaw.legalCase = nil; p.probation = (V.elapsed or 0) + 180
-      V.log(L('Суд','Court'), L('Условный срок на полгода: ', 'A suspended sentence for half a year: ') .. lc.charge .. '.')
-      if led then led.stopReason = L('Первый раз: срок условный. Полгода лучше не попадаться, иначе добавят.', 'First offence: a suspended sentence. Keep clean for half a year or it will be added.') end
-    elseif lc.hasLawyer and roll(lc.cid, V.elapsed or 1, 10) <= law.courtIndep then
-      -- Lawyer reduced sentence to fine!
-      local paid = min(p.cash, fl(lc.fine * 0.5))
-      p.cash = p.cash - paid
-      EduLaw.legalCase = nil
-      if led then led.stopReason = L('Суд ограничился штрафом благодаря адвокату!', 'Lawyer secured a fine instead of prison!') end
-    elseif p.cash >= lc.fine and lc.prisonDays <= 14 then
-      p.cash = p.cash - lc.fine
-      EduLaw.legalCase = nil
-      if led then led.stopReason = L('По решению суда взыскан штраф $' .. lc.fine, 'Court collected fine of $' .. lc.fine) end
-    else
-      EduLaw.prisonDays = lc.prisonDays; EduLaw.servedDays = 0
-      p.traits = p.traits or {}; p.traits.record = true
-      EduLaw.legalCase = nil
-      if V.Jobs and V.Jobs.current then V.Jobs.quit() end
-      if V.Prison then V.Prison.enter(EduLaw.prisonDays) end
-      if led then led.stopReason = L('Приговор суда: заключение на ' .. EduLaw.prisonDays .. ' дн.', 'Court sentence: ' .. EduLaw.prisonDays .. ' days in prison') end
-    end
-  end
+  if EduLaw.prisonDays > 0 then V.Code.day(p, led); if not p.alive then return end
+  else EduLaw.hearing(p, led) end
 
   if EduLaw.prisonDays > 0 then
     EduLaw.prisonDays = EduLaw.prisonDays - 1
@@ -663,11 +651,11 @@ local function drawPage(page)
         any = true
         local total = ln.principal + ln.accruedInt
         V.card(8, y, 464, 112)
-        V.bold(16, y + 6, (ln.kind == 'family' and L('Семейный долг','Family debt') or ln.kind == 'student' and L('Учебный заём','Student loan') or L('Кредит','Loan')) .. ' · ' .. string.format('$%.2f', total), 444, 20)
+        V.bold(16, y + 6, (ln.kind == 'family' and L('Семейный долг','Family debt') or ln.kind == 'student' and L('Учебный заём','Student loan') or ln.kind == 'biz' and L('Кредит на дело','Business loan') or L('Кредит','Loan')) .. ' · ' .. (total < 10000 and string.format('$%.2f', total) or V.dollars(math.ceil(total))), 444, 20)
         local stTxt = ({ [0] = L('платежи в срок','on time'), L('просрочка','overdue'), L('второе письмо банка','second notice'), L('удержание из жалованья','wage garnishment'), L('решение суда','court order') })[min(4, ln.stage or 0)]
-        V.text(16, y + 34, pctTxt(ln.rate) .. L(' в год · $',' a year · $') .. ln.weeklyPay .. L('/нед · ','/wk · ') .. stTxt, 444, 17)
-        V.btn(14, y + 60, 224, 46, L('Внести $25','Pay $25'), function()
-          if not EduLaw.payLoan(ln, 25) then V.err = L('Не хватает денег.', 'Not enough money.') end
+        V.text(16, y + 34, pctTxt(ln.rate) .. L(' в год · ',' a year · ') .. V.money(ln.weeklyPay) .. L('/нед · ','/wk · ') .. stTxt, 444, 17)
+        V.btn(14, y + 60, 224, 46, L('Внести ','Pay ') .. V.money(max(25, ln.weeklyPay * 4)), function()
+          if not EduLaw.payLoan(ln, max(25, ln.weeklyPay * 4)) then V.err = L('Не хватает денег.', 'Not enough money.') end
         end)
         V.btn(242, y + 60, 224, 46, L('Закрыть весь','Pay off'), function()
           if not EduLaw.payLoan(ln, total) then V.err = L('Нужно ', 'You need ') .. V.dollars(math.ceil(total)) end
@@ -681,11 +669,12 @@ local function drawPage(page)
       y = V.wrap(lim > 0 and L('Банк готов дать до ', 'The bank offers up to ') .. V.dollars(lim) .. L(' под 10,4% в год.', ' at 10.4% a year.')
         or L('Без работы, дела или дома банк даёт только учебный заём.', 'Without a job, business or house only a student loan is possible.'), y + 4, 444, 24) + 8
       local x = 8
-      for _, amt in ipairs({100, 400, 1000}) do
+      local function r2(n) local s = 10; while n / s >= 100 do s = s * 10 end; return fl(n / s) * s end
+      for _, amt in ipairs(lim > 4000 and { r2(lim / 4), r2(lim / 2), r2(lim) } or {100, 400, 1000}) do
         if amt <= lim then
-          V.btn(x, y, 149, 60, '$' .. amt, function()
-            local wk = math.ceil(amt * 0.025)
-            V.confirm(L('Взять кредит $', 'Take a loan of $') .. amt .. '?', L('Платёж $', 'Payment $') .. wk .. L(' в неделю, 10,4% годовых. После трёх просрочек банк удерживает четверть жалованья.', ' a week, 10.4% a year. After three missed payments the bank takes a quarter of your wages.'), function()
+          V.btn(x, y, 149, 60, V.money(amt), function()
+            local wk = math.ceil(amt * (amt > 4000 and 0.01 or 0.025))
+            V.confirm(L('Взять кредит ', 'Take a loan of ') .. V.dollars(amt) .. '?', L('Платёж ', 'Payment ') .. V.dollars(wk) .. L(' в неделю, 10,4% годовых. После трёх просрочек банк удерживает четверть жалованья.', ' a week, 10.4% a year. After three missed payments the bank takes a quarter of your wages.'), function()
               local ok, m = EduLaw.takeLoan(amt, 0.104, wk, 'general', false); V.err = not ok and m or nil
             end, L('Взять','Take it'))
           end)
@@ -704,27 +693,14 @@ local function drawPage(page)
   else
     local law = EduLaw.countryLaw(W.C(V.hero))
     local y = 76
-    V.bold(16, y, W.title(W.Countries()[W.C(V.hero)] or {}) or '', 448, 20)
+    V.btn(284, 68, 188, 44, L('Кодекс страны','The code'), V.go('law_code'))
+    V.bold(16, y, W.title(W.Countries()[W.C(V.hero)] or {}) or '', 260, 20)
     y = V.wrap((law.betRule == 0 and L('Ставки разрешены. ','Betting is allowed. ') or law.betRule == 1 and L('Ставки только по лицензии. ','Betting needs a licence. ') or L('Ставки запрещены. ','Betting is banned. '))
       .. (law.debtArrest and L('За долги могут посадить на неделю. ','Debtors may be jailed for a week. ') or L('За долги не сажают. ','No jail for debts. '))
-      .. (law.courtIndep >= 7 and L('Суд независимый, адвокат часто помогает.','Courts are independent and a lawyer often helps.') or L('Суд зависим, на адвоката надежды мало.','Courts are not independent; a lawyer helps little.')), y + 30, 444, 24) + 10
+      .. (law.courtIndep >= 7 and L('Суд независимый, адвокат часто помогает.','Courts are independent and a lawyer often helps.') or L('Суд зависим, на адвоката надежды мало.','Courts are not independent; a lawyer helps little.')), y + 38, 444, 24) + 10
     if EduLaw.legalCase then
       local lc = EduLaw.legalCase
-      V.card(8, y, 464, 92)
-      V.bold(16, y + 8, L('Дело: ','Case: ') .. lc.charge, 444, 19)
-      local dleft = lc.dueDay - (V.elapsed or 0)
-      V.text(16, y + 36, L('штраф $','fine $') .. lc.fine .. L(' или до ',' or up to ') .. lc.prisonDays .. L(' дн. тюрьмы',' days in jail'), 444, 17)
-      V.text(16, y + 60, dleft > 0 and (L('суд через ','hearing in ') .. dleft .. L(' дн.',' d')) or L('суд вас ждёт','the court is waiting'), 444, 17)
-      y = y + 100
-      if not lc.hasLawyer then
-        V.btn(8, y, 464, 60, L('Нанять адвоката · $35','Hire a lawyer · $35'), function()
-          if p.cash < 35 then V.err = L('Нужно $35.', 'You need $35.'); return end
-          App.tx(function() p.cash = p.cash - 35; lc.hasLawyer = true end)
-        end)
-      else V.text(16, y + 6, L('Адвокат готовится к заседанию.', 'Your lawyer is preparing.'), 448, 18) end
-      y = y + 66
-      if V.Hands and EduLaw.defend and not lc.speech then V.btn(8, y, 464, 60, L('Защищать себя самому · 2 ч', 'Defend yourself · 2 h'), EduLaw.defend); y = y + 68 end
-      local mc, mw = EduLaw.mercy(lc); V.text(16, y, L('Оправдают: ', 'Acquittal: ') .. mc .. L(' из 100 · ', ' of 100 · ') .. V.Odds.why(mw, 2), 448, 15); y = y + 24
+      y = V.Code.card(lc, y)
     end
     if cid then
 V.btn(8, y, 464, 60, L('Тёмные дела', 'Dark deeds'), V.go('street'))
@@ -815,7 +791,7 @@ App.reg('edu_law', {
   deal_cards = function(cards)
     for _, l in ipairs(EduLaw.loans) do
       if l.principal > 0 then
-        cards[#cards + 1] = { string.format('%s: $%.2f (+$%.2f)', L('Кредит','Loan'), l.principal, l.accruedInt), function() V.open('bank', 1) end }
+        cards[#cards + 1] = { L('Кредит: ','Loan: ') .. V.dollars(math.ceil(l.principal + l.accruedInt)), function() V.open('bank', 1) end }
         break
       end
     end

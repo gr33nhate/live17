@@ -38,7 +38,7 @@ end
 function P.price(cid, q)
   local t = W.Cities()[cid]
   local c = t.class or 1
-  local n = q.k == 'chief' and 30 + c * 25 or q.k == 'roof' and 40 + c * 40 or q.k == 'plot' and plotCost(cid, q.i) or q.k == 'case' and round(V.EduLaw.legalCase.fine * 0.8 + V.EduLaw.legalCase.prisonDays * 6 + 40)
+  local n = q.k == 'chief' and 30 + c * 25 or q.k == 'roof' and 40 + c * 40 or q.k == 'plot' and plotCost(cid, q.i) or q.k == 'case' and round(V.EduLaw.legalCase.fine * 0.8 + min(V.EduLaw.legalCase.prisonDays, 9000) * 6 + 40)
     or (30 + (t.class or 1) * 30) * (q.f == 4 and 2 or 1) + max(0, 60 - P.chance(cid, q.f, q.b, q.d)) * 2
   return max(20, round(n / 5) * 5)
 end
@@ -73,9 +73,9 @@ end
 function P.buyPrice(cid, i)
   local o = Town.plan(cid)[i]
   local t = W.Cities()[cid]
-  local land = (Items.homePrice(t) or 400) * 0.06 * V.Ward.land(cid, i)
+  local land = Town.land(cid, i) * 1.3
   local g, closed = Town.grade(cid, o.k, o.u)
-  local biz = (o.k == 13 and 1500 or o.k == 21 and 4200 or 420) * (closed and 0.4 or 0.6 + g * 0.05)
+  local biz = (o.k == 13 and Biz.FORMATS[5][4] or o.k == 21 and 160000 or Biz.FORMATS[2][4]) * (closed and 0.6 or 0.6 + g * 0.05)
   return round((land + biz) / 5) * 5
 end
 function P.buy(cid, i)
@@ -339,8 +339,8 @@ function P.open(cid, f, b)
   local x = P.granted(cid, f, b)
   if not x then return false, L('Нужно разрешение города.', 'A town permit is needed.') end
   local extra = x.k and P.filterCost(f) or 0
-  if V.person.cash < Biz.FORMATS[f][4] + 80 + extra then return false, L('Нужно ', 'You need ') .. V.dollars(Biz.FORMATS[f][4] + 80 + extra) .. '.' end
-  local ok, e = Biz.openNew(cid, f, 80, nil, false, b)
+  if V.person.cash < Biz.FORMATS[f][4] + Biz.start(f) + extra then return false, L('Нужно ', 'You need ') .. V.dollars(Biz.FORMATS[f][4] + Biz.start(f) + extra) .. '.' end
+  local ok, e = Biz.openNew(cid, f, Biz.start(f), nil, false, b)
   if not ok then return false, e end
   V.person.cash = V.person.cash - extra
   P.perm[P.key(cid, f, b)] = nil
@@ -366,7 +366,9 @@ local function drawPermit()
   local x = P.granted(cid, q.f, bid)
   if x then
     V.wrap(L('Разрешение есть: ', 'The permit is here: ') .. V.Ward.name(cid, x.d or 1) .. L(', ещё дней ', ', days left ') .. x.t - now() .. L('. Дело откроется в этом районе, участок под него город уже отвёл.', '. The business will open in this district, the plot is set aside.') .. (x.k and L(' По бумаге нужны фильтры: ещё ', ' The paper demands filters: another ') .. V.dollars(P.filterCost(q.f)) .. '.' or ''), 90, 444, 27)
-    V.btn(8, 260, 464, 70, L('Открыть · ','Open · ') .. V.dollars(Biz.FORMATS[q.f][4] + 80 + (x.k and P.filterCost(q.f) or 0)), function()
+    local full = Biz.FORMATS[q.f][4] + Biz.start(q.f) + (x.k and P.filterCost(q.f) or 0)
+    V.btn(8, 260, 464, 70, L('Открыть · ','Open · ') .. V.dollars(Biz.FORMATS[q.f][4] + Biz.start(q.f) + (x.k and P.filterCost(q.f) or 0)), function()
+      if V.person.cash < full then Biz.credit(full, V.upper(P.title(q.f, bid)), function() return P.open(cid, q.f, bid) end); return end
       local ok, m = P.open(cid, q.f, bid)
       if ok then V.screen = 'business'; V.filter = 1; V.navFilter = true else V.err = m end
     end)
@@ -501,7 +503,7 @@ local function week(p, led)
     end
   else P.dirt = max(0, P.dirt - 1) end
   if o == 'clerk' and P.dirt > 8 and dice(1000) <= P.dirt * 2.2 * strict then
-    V.EduLaw.openCase(cid, L('Взятки', 'Bribery'), 60 + P.dirt * 2, 30, 7)
+    V.EduLaw.openCase(cid, L('Взятки', 'Corruption'), 60 + P.dirt * 2, 30, 7)
     V.Jobs.quit(); P.dirt = 0
     stop(L('Проверка нашла следы взяток: вы уволены, назначен суд.', 'An inspection found traces of bribes: you are dismissed and face a trial.'))
     return

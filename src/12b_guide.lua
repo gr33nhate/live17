@@ -49,10 +49,10 @@ local TOPICS = {
     {'Чужой магазин или завод можно выкупить и работать, а можно купить под снос и построить своё.','Another man\'s shop or plant can be bought and run, or bought to be pulled down for something of your own.'},
     {'Строят подрядчики: дешёвые тянут и пропадают, дорогие приходят вовремя.','Contractors build: cheap ones are late and vanish, dear ones are on time.'} } },
   { {'Своё дело','Your own business'}, {'ларёк, магазин, завод','a stall, a shop, a factory'}, {
-    {'Начните с ларька за $200: он не требует рабочих. Раз в неделю заглядывайте: товар, касса, цена.','Begin with a stall for $200: it needs no workers. Look in once a week: stock, cash, price.'},
+    {'Начните с ларька за $350: он не требует рабочих. Раз в неделю заглядывайте: товар, касса, цена.','Begin with a stall for $350: it needs no workers. Look in once a week: stock, cash, price.'},
     {'Мастерской и фабрике нужно разрешение города. В богатом центре дым не любят, в бедном городе рады рабочим местам. Помогают окраина и фильтры.','A workshop and a factory need a town permit. A rich centre hates smoke, a poor town is glad of jobs. The outskirts and filters help.'},
     {'Здание делится на цеха или отделы. Каждому выбирают назначение и оборудование, рядом пристраивают новые.','The building consists of workshops or departments. Choose the purpose and equipment of each and add new ones.'},
-    {'Когда цехов больше двух, нужен управляющий. Он же работает, пока вы в отъезде. С прибыли больше $250 в неделю город берёт четверть и больше.','With more than two workshops you need a manager. He also works while you are away. Of a profit above $250 a week the town takes a quarter or more.'} } },
+    {'Когда цехов больше двух, нужен управляющий. Он же работает, пока вы в отъезде. Не хватает денег на большое дело? Две пятых свои, остальное даст банк, но за просрочки он дело продаст.','With more than two workshops you need a manager. He also works while you are away. Short of money for a big one? Two fifths of your own, the rest from the bank, but for missed payments it sells the business.'} } },
   { {'Дорога','The road'}, {'карта, билеты, палатка','the map, tickets, trips'}, {
     {'На карте нажмите на город и «Маршрут». Пешком идут по часам и бодрости, ночуют в палатке. Билеты и попутка быстрее.','Tap a town on the map, then Route. Walking takes hours and energy, nights are spent in a tent. Tickets and lifts are faster.'},
     {'Перед дальней дорогой возьмите два-три пайка и лекарство.','Before a long way take two or three rations and medicine.'},
@@ -89,6 +89,15 @@ local TOPICS = {
     {'Чтобы стать мэром, нужны аттестат, известность и полгода стажа. Потом у вас бюджет, стройка и одобрение: ниже 22% снимают.','To become mayor you need a certificate, fame and half a year of work. Then you have the budget, building and approval: below 22% you are out.'},
     {'Мэр может снести, перенести и построить почти всё. Люди запоминают, чего лишились.','A mayor can pull down, move and build almost anything. People remember what they lost.'},
     {'Мэр и начальник полиции берут не всегда, а сумму называете вы: одному хватит обычного конверта, другому мало и пачки. Честный позовёт свидетелей. Сначала разузнайте.','The mayor and the police chief do not always take, and you name the sum: an envelope is enough for one, a pack is too little for another. An honest one calls witnesses. Ask around first.'} } },
+  { {'Суд и кодекс','The court and the code'}, {'сроки, помилование, казнь','terms, pardon, death'}, {
+    {'У каждой страны свой кодекс: «Дела», «Суд и закон», «Кодекс страны». Срок зависит от преступления, от суммы и от того, в который раз вы попались.','Every country has its own code: Affairs, Court and law, The code. The term depends on the crime, the sum and how often you were caught.'},
+    {'Срок короче, если нанять адвоката, самому подготовить речь, признать вину или вернуть деньги. После признания не оправдают.','A lawyer, your own speech, a confession or giving the money back make it shorter. After a confession nobody is acquitted.'},
+    {'За убийство могут дать пожизненное, а где есть смертная казнь, то и её. До казни месяца три: жалоба, прошение или побег.','Murder may bring prison for life or, where it exists, the death penalty. There are about three months before it: an appeal, a petition or an escape.'},
+    {'В тюрьме можно прожить сразу месяц или год. Досрочно выпускают после половины срока, после долгого позже.','In prison you can live a month or a year at once. Parole comes after half the term, later for a long one.'} } },
+  { {'Деньги города','The town\'s money'}, {'бюджет, побег, меценаты','budget, flight, patrons'}, {
+    {'Город живёт на долю с зарплат, с выручки предприятий и с земли. В «Бюджете» нажмите на строку: увидите, сколько там людей и кто сколько получает.','The town lives on a share of wages, of what firms sell and of land. In Budget tap a line to see how many people it pays and how much each gets.'},
+    {'Из казны можно взять любую сумму. Чем больше доля, тем скорее ревизия. С деньгами можно бежать за границу: домой тогда нельзя, и вас будут искать.','Any sum may be taken from the treasury. The bigger the part, the sooner the audit. You may flee abroad with the money: then there is no way home, and you will be looked for.'},
+    {'Пожертвовать городу может каждый, в ратуше. Город помнит всё, что вы дали: сначала табличка, потом почётный гражданин, потом улица.','Anybody may give to the town, at the Town Hall. The town remembers all you gave: first a plaque, then honorary citizen, then a street.'} } },
   { {'Районы города','Districts'}, {'богатые, бедные, облавы','rich, poor, raids'}, {
     {'У районов свои имена, достаток и порядок. Центр не всегда лучший: бывает, что пригород богаче. «План», «Списком» покажут все здания по районам.','Districts have names, wealth and order of their own. The centre is not always the best: a suburb may be richer. Plan, A list shows all buildings by district.'},
     {'В богатом районе земля дороже, а магазины и подпольные дела продают больше.','In a rich district land costs more, and shops and illegal firms sell more.'},
@@ -105,17 +114,18 @@ local function drawHelp()
   if not t then
     V.header(L('Как играть', 'How to play'))
     local n = #TOPICS
+    local h = min(68, fl(618 / fl((n + 1) / 2)))
     for k, d in ipairs(TOPICS) do
-      local x, y = 8 + (k - 1) % 2 * 234, 72 + fl((k - 1) / 2) * 68
-      V.card(x, y, k == n and n % 2 == 1 and 464 or 230, 64, function() G.topic = k end)
-      V.bold(x + 12, y + 7, T(d[1]), k == n and 440 or 210, 19); V.text(x + 12, y + 35, T(d[2]), k == n and 440 or 210, 16)
+      local x, y = 8 + (k - 1) % 2 * 234, 72 + fl((k - 1) / 2) * h
+      V.card(x, y, k == n and n % 2 == 1 and 464 or 230, h - 4, function() G.topic = k end)
+      V.bold(x + 12, y + 7, T(d[1]), k == n and 440 or 210, 19); V.text(x + 12, y + h - 33, T(d[2]), k == n and 440 or 210, 16)
     end
     V.bottom(V.go(V.playing() and 'menu' or 'start'))
     return
   end
   V.header(T(t[1]))
   local y = 80
-  if t[3] then for _, s in ipairs(t[3]) do y = V.wrap(T(s), y, 444, 26) + 16 end
+  if t[3] then for _, s in ipairs(t[3]) do local tight = #t[3] >= 5; y = V.wrap(T(s), y, 444, tight and 22 or 26) + (tight and 12 or 16) end
   else
     local live = V.playing() and V.person.alive
     local now = live and G.nextStep()

@@ -294,7 +294,7 @@ end
 -- ---------------------------------------------------------------- 4. loading: everything in the yard must go in so many trips
 G.load.at = { 440, 67 }
 Rules.add('load', G.load.name, {'Увезти все ящики за указанное число рейсов.','Take all the crates away in the given number of trips.'},
-  {'Нажмите на ящик, и он встанет на телегу. Нажмите на него на телеге, и он вернётся во двор. Больше предела телега не берёт, поэтому подбирайте ящики так, чтобы в каждом рейсе почти не оставалось места.','Tap a crate and it goes onto the cart. Tap it on the cart and it comes back to the yard. The cart takes no more than its limit, so choose the crates to leave hardly any room on each trip.'},
+  {'Нажмите на ящик, и он встанет на прицеп. Нажмите на него на прицепе, и он вернётся во двор. Больше предела прицеп не берёт, поэтому подбирайте ящики так, чтобы в каждом рейсе почти не оставалось места.','Tap a crate and it goes onto the trailer. Tap it on the trailer and it comes back to the yard. The trailer takes no more than its limit, so choose the crates to leave hardly any room on each trip.'},
   {'Уложились в рейсы: блестяще. Понадобился лишний рейс: сойдёт. Что осталось после него, увезут другие.','All gone in time: splendid. One trip more: good enough. What is left after that somebody else will take.'})
 function G.load.new(c, lv)
   c.trips, c.trip, c.w, c.on = lv == 1 and 2 or 3, 1, {}, {}
@@ -316,10 +316,8 @@ local function crate(x, g, s)
   Pen.box(x - m, g - s, s, s)
 end
 local function wheel(x, y, r)
-  Pen.ball(x, y, 5)
-  for k = 0, 9 do local a = k * math.pi / 5; for q = -1, 1, 2 do Pen.path({ x + math.cos(a + q * 0.25) * 6, y + math.sin(a + q * 0.25) * 6, x + math.cos(a + q * 0.05) * (r - 6), y + math.sin(a + q * 0.05) * (r - 6) }) end end
-  for q = 5, 7 do local p = Pen.oval(x, y, r - q, r - q, 30); p[#p + 1] = p[1]; p[#p + 1] = p[2]; Pen.path(p) end
-  Pen.ball(x, y, r, 2)
+  Pen.ball(x, y, 5); for k = 0, 5 do local a = k * math.pi / 3; Pen.ball(x + math.cos(a) * 11, y + math.sin(a) * 11, 2) end
+  Pen.ball(x, y, r * 0.5, 2); Pen.ball(x, y, r * 0.6, 2); Pen.ball(x, y, r, 1)
 end
 function G.load.draw(c, y)
   local extra = fl(max(0, V.Odds.s(1) - 5) / 2) + (V.Odds.has('pack') and 2 or 0); local cap = c.cap + extra
@@ -342,10 +340,14 @@ function G.load.draw(c, y)
   Pen.show(key, 4, 128, 475, 572, function()
     table.sort(spot, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end; return a[4] < b[4] end)
     for _, t in ipairs(spot) do crate(t[1], t[2], t[3]) end
-    wheel(134, 334, 42); wheel(350, 334, 42)
-    for q = 0, 1 do Pen.box(64 + q * 350, 246, 8, 46) end
-    Pen.lines(62, 292, 362, 12, 4); Pen.box(60, 290, 366, 16); Pen.box(96, 306, 292, 8)
-    Pen.shape({ 426, 294, 470, 338, 466, 342, 424, 304 }, 2)
+    -- a lorry trailer: two pairs of tyres under a mudguard, boards, lamps, the drawbar and its little wheel
+    wheel(196, 341, 34); wheel(276, 341, 34)
+    Pen.shape({ 152, 326, 162, 306, 310, 306, 320, 326, 312, 326, 304, 313, 168, 313, 160, 326 }, 1)
+    for q = 0, 1 do Pen.box(62 + q * 354, 240, 8, 50) end
+    Pen.solid(68, 298, 12, 8); Pen.box(84, 297, 22, 11)
+    Pen.solid(58, 290, 372, 4); for k = 1, 5 do Pen.path({ 60 + k * 61, 294, 60 + k * 61, 316 }) end; Pen.box(60, 294, 368, 22)
+    Pen.ball(466, 312, 6, 1); Pen.shape({ 428, 300, 464, 308, 464, 316, 428, 314 }, 1)
+    Pen.ball(446, 367, 8, 1); Pen.solid(443, 314, 6, 48); Pen.solid(74, 316, 6, 59); Pen.solid(66, 372, 22, 4)
     -- the store behind: a gate, planks, a lamp and a roof; the cobbles of the yard
     Pen.lamp(34, 374, 150)
     Pen.path({ 180, 376, 180, 190, 300, 190, 300, 376 }); for k = 0, 5 do Pen.lines(184, 194 + k * 30, 112, 27, 9) end; Pen.mark({ 180, 376, 180, 190, 300, 190, 300, 376 })
@@ -362,13 +364,13 @@ function G.load.draw(c, y)
     end), (c.on[k] == 1 and 'off ' or 'crate ') .. k)
   end
   V.oy = o
-  V.btn(8, 562, 464, 62, L('Отправить телегу', 'Send the cart off'), act(function()
-    if sum == 0 then V.err = L('Возить воздух лошадь отказалась.', 'The horse refused to carry air.'); return end
+  V.btn(8, 562, 464, 62, L('Отправить прицеп', 'Send the trailer off'), act(function()
+    if sum == 0 then V.err = L('Воздух шофёр возить отказался.', 'The driver refused to carry air.'); return end
     for k = 1, #c.w do if c.on[k] == 1 then c.on[k] = 2 end end
     c.trip = c.trip + 1
-    if left == 0 then finish(c.trip - 1 <= c.trips and 3 or sum <= c.cap / 2 and 2 or 1, c.trip - 1 <= c.trips and L('Двор пуст, хоть танцуй. Хозяин пересчитал ящики дважды и молча пожал руку.', 'The yard is empty, one could dance in it. The owner counted twice and silently shook your hand.') or L('Увезли всё, но лошадь запомнила лишний рейс.', 'All gone, but the horse will remember the extra trip.'))
+    if left == 0 then finish(c.trip - 1 <= c.trips and 3 or sum <= c.cap / 2 and 2 or 1, c.trip - 1 <= c.trips and L('Двор пуст, хоть танцуй. Хозяин пересчитал ящики дважды и молча пожал руку.', 'The yard is empty, one could dance in it. The owner counted twice and silently shook your hand.') or L('Увезли всё, но шофёр запомнил лишний рейс.', 'All gone, but the driver will remember the extra trip.'))
     elseif c.trip > c.trips + 1 then finish(left <= 2 and 1 or 0, L('Осталось ящиков: ', 'Crates left: ') .. left .. L('. На них уже сидит сторож и ужинает.', '. The watchman is sitting on them, having supper.'))
-    elseif c.trip > c.trips then V.err = L('Рейсы кончились. Уговорили лошадь ещё на один.', 'No trips left. You talked the horse into one more.') end
+    elseif c.trip > c.trips then V.err = L('Рейсы кончились. Уговорили шофёра ещё на один.', 'No trips left. You talked the driver into one more.') end
   end))
 end
 

@@ -31,7 +31,16 @@ end
 -- The usual price, for plans: wages, a quarter for the firm, materials or rubbish removal
 function S.buildMat(cid, mw) return round(mw * S.wage(cid) * 0.4) end
 function S.razeMat(cid, mw) return round(mw * S.wage(cid) * 0.1) end
-function S.usual(cid, job) return round(job.mw * S.wage(cid) * 1.25 + job.mat) end
+-- A hospital is not a shed: what the town orders costs on the scale of the town. The price is mostly materials,
+-- machines and the project; wages of the builders are the smaller part
+function S.big(job) -- a hall for a plant is built by a trust, not by ten men
+  if job.pay == 'city' then return nil end
+  local f = job.fid and S.firm(job.fid) or not job.fid and job.a == 'build' and (job.key == 'shop' or job.key == 'store') and Town.firmNear(job.cid, job.i)
+  return f and V.Biz.size(f) or 1
+end
+function S.k(job) return S.big(job) or V.Politics.k(job.cid) end
+local function nice(n) local s = 1; while n / s >= 1000 do s = s * 10 end; return round(n / s) * s end
+function S.usual(cid, job) local n = job.mw * S.wage(cid) * 1.25 + job.mat; return job.pay == 'city' and nice(n * V.Politics.k(cid)) or round(n) end
 
 -- A job on a plot: a = build | raze | move, key = what to build, pay = 'city' or the hero
 function S.plan(cid, i, a, key, pay)
@@ -68,15 +77,18 @@ local CREW = {
 -- Three contractors bid for every job; new ones come every two weeks
 function S.offers(job)
   local out, wg, b = {}, S.wage(job.cid), fl(now() / 14)
-  local s = job.cid * 1000 + job.i
+  local s, big = job.cid * 1000 + job.i, S.k(job)
+  local own_ = S.big(job) or 1
+  local mw, mat = job.mw / own_, job.mat / own_
   for k = 1, 3 do
     local function r(q, n) return roll(s + k * 7, b * 5 + 861 + q, n) end
     local n = k == 1 and 1 + r(1, 3) or k == 2 and 4 + r(1, 3) or 9 + r(1, 5)
-    n = min(n, max(k + 1, ceil(job.mw / (k == 3 and 1.2 or 2))))
-    local weeks = max(1, ceil(job.mw / n))
+    n = min(n, max(k + 1, ceil(mw / (k == 3 and 1.2 or 2))))
+    local weeks = max(1, ceil(mw / n))
     local margin = k == 1 and 7 + r(2, 8) or k == 2 and 20 + r(2, 10) or 38 + r(2, 17)
-    local price = round(n * weeks * wg * (k == 1 and 0.9 or k == 3 and 1.15 or 1) * (1 + margin / 100) + job.mat)
-    out[k] = { name = CREW[k][r(3, 5)], n = n, weeks = weeks, price = price, first = ceil(price * 0.4), k = k,
+    local price = round(n * weeks * wg * (k == 1 and 0.9 or k == 3 and 1.15 or 1) * (1 + margin / 100) + mat)
+    if big > 1 then price = nice(price * big) end
+    out[k] = { name = CREW[k][r(3, 5)], n = n, pace = n * own_, men = job.pay == 'city' and round(n * max(1, big / 12)) or round(n * max(1, big / 2)), weeks = weeks, price = price, first = ceil(price * 0.4), k = k,
       late = k == 1 and 48 + r(4, 17) or k == 2 and 22 + r(4, 13) or 5 + r(4, 8),
       scam = k == 1 and 1 + r(5, 2) or k == 2 and 1 or 0,
       early = k == 1 and 0 or k == 2 and 8 + r(6, 7) or 32 + r(6, 16) }
@@ -116,7 +128,7 @@ function S.crew(cid, i, d)
   local o = own(cid)[i]
   if not o or not o.cw then return false end
   local f = S.firm(o.cw.f)
-  if not f or d > 0 and (f.workers or 0) - S.away(f) < 1 then return false, L('Свободных рабочих нет.', 'There are no free workers.') end
+  if not f or d > 0 and (f.workers or 0) - S.away(f) < d then return false, L('Свободных рабочих нет.', 'There are no free workers.') end
   if o.cw.n + d < 0 then return false end
   return App.tx(function() o.cw.n = o.cw.n + d; if o.cw.n > 0 then o.w = S.crewWeeks(o.mw, o.cw.n) end; return true end)
 end
@@ -245,7 +257,7 @@ function S.start(job, off)
     else
       local rest = off.price - off.first
       r.cw = nil; r.w = off.weeks
-      r.ct = { n = T(off.name), p = off.n, r = rest, q = ceil(rest / off.weeks), d = off.late, s = off.scam, e = off.early, t = off.weeks }
+      r.ct = { n = T(off.name), p = off.pace or off.n, r = rest, q = ceil(rest / off.weeks), d = off.late, s = off.scam, e = off.early, t = off.weeks }
     end
     if job.a == 'raze' then
       local key = keyOf(o)
@@ -399,7 +411,7 @@ local function drawTender()
   local city = job.pay == 'city'
   local rec0 = own(cid)[job.i]
   local money = purse({ py = city and 'c' or nil, f = job.fid or rec0 and rec0.f or (job.key == 'shop' or job.key == 'store') and (Town.firmNear(cid, job.i) or {}).id or nil }, cid)
-  V.header(title(job), (city and L('в казне ', 'treasury ') or L('у вас ', 'you have ')) .. V.dollars(money) .. L(' · рабочий получает ', ' · a worker gets ') .. V.dollars(S.wage(cid)) .. L('/нед', '/wk'))
+  V.header(title(job), (city and L('в казне ', 'treasury ') or L('у вас ', 'you have ')) .. V.dollars(money) .. L(' · рабочему ', ' · a worker gets ') .. V.dollars(S.wage(cid)) .. L('/нед', '/wk'))
   local function go(off)
     if job.a == 'sec' then
       local ok, m = V.Plant.begin(job, off)
@@ -416,7 +428,7 @@ local function drawTender()
   for _, f in ipairs(S.offers(job)) do
     V.card(8, y, 464, 130)
     V.bold(18, y + 7, T(f.name), 440, 20)
-    V.text(18, y + 35, L('людей ', 'people ') .. f.n .. L(' · недель ', ' · weeks ') .. f.weeks .. L(' · всего ', ' · total ') .. V.dollars(f.price), 440, 19)
+    V.text(18, y + 35, L('людей ', 'people ') .. f.men .. L(' · недель ', ' · weeks ') .. f.weeks .. L(' · всего ', ' · total ') .. V.dollars(f.price), 440, 19)
     V.text(18, y + 61, L('могут затянуть: ', 'may be late: ') .. f.late .. '%' .. (f.early > 0 and f.weeks > 1 and L(' · раньше срока: ', ' · early: ') .. f.early .. '%' or ''), 440, 17)
     V.text(18, y + 85, f.scam > 0 and L('могут пропасть', 'may vanish') or L('не подводили', 'never let down'), 270, 17)
     V.text(18, y + 106, f.scam > 0 and L('с авансом: ', 'with the advance: ') .. f.scam .. '%' or L('ни разу', 'anybody'), 270, 17)
@@ -431,7 +443,7 @@ local function drawTender()
     if f then
       V.text(16, y + 30, f.name .. L(': свободно ', ': free ') .. free .. L(' · материалы ', ' · materials ') .. V.dollars(job.mat), 448, 17)
       local x = 8
-      for _, n in ipairs({ 1, 3, 6 }) do
+      for _, n in ipairs(free >= 100 and { 20, 60, 100 } or free >= 20 and { 5, 10, 20 } or { 1, 3, 6 }) do
         if n == 1 or n <= free then
           V.btn(x, y + 54, 150, 50, n .. L(' чел. · ', ' ppl · ') .. S.crewWeeks(job.mw, n) .. L(' нед', ' wk'), function() go({ crew = n }) end)
           x = x + 157

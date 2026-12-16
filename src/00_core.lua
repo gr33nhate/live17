@@ -243,13 +243,14 @@ function V.dollars(v)
 end
 
 
+-- A short sum for narrow places: 5596 as it is, then $50.5k, $5.5M, $1.2B
 function V.money(n)
-  local sign = n < 0 and '-' or ''
-  local a = abs(n)
-  local k = a >= 1e9 and 1e9 or a >= 1e6 and 1e6 or a >= 1e3 and 1e3 or 1
-  local val = round(a * 10.0 / k) / 10
-  local suf = k == 1e9 and L(' млрд', 'B') or k == 1e6 and L(' млн', 'M') or k == 1e3 and L(' тыс.', 'K') or ''
-  return sign .. '$' .. val .. suf
+  local a, sign = abs(round(n or 0)), (n or 0) < 0 and '-' or ''
+  if a < 10000 then return V.dollars(round(n or 0)) end
+  local u, name = 1e3, 'k'
+  if a >= 1e6 then u, name = 1e6, 'M' end
+  if a >= 1e9 then u, name = 1e9, 'B' end
+  return sign .. '$' .. (string.format('%.1f', fl(a * 10 / u + 1e-6) / 10):gsub('%.0$', '')) .. name
 end
 
 function V.pct(a, b)
@@ -671,7 +672,7 @@ function V.statusLine()
   if not p then return end
   local oy = V.oy; V.oy = 0
   V.bold(8, 6, V.clockStr(), 54, 18)
-  V.bold(66, 6, V.dollars(p.cash or 0), 79, 18)
+  V.bold(66, 6, V.money(p.cash or 0), 79, 18)
   vital(146, 60, L('Зд','HP'), round(p.health or 0), (p.health or 0) < 35)
   vital(207, 76, L('Бодр','En'), round(p.energy or 0), (p.energy or 0) < 25)
   vital(284, 66, L('Сыт','Fd'), round(p.satiety or 0), (p.satiety or 0) < 35)

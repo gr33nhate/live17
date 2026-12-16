@@ -186,7 +186,7 @@ App.screens.confirm = function()
 end
 
 -- Places a prisoner or a finished life may still open
-local FREE = { prison = 1, escape = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
+local FREE = { prison = 1, plea = 1, escape = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
   diagnostics = 1, confirm = 1, week_report = 1, friend_req = 1, biz_event = 1, story = 1, world_event = 1, scene = 1, heir = 1, help = 1 }
 local function forcedScreen(s)
   if V.inGame and V.person and V.person.alive and V.Way and V.Way.film then local f = V.Way.force(s); if f then return f end end

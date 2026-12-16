@@ -124,9 +124,9 @@ end
 -- 5. A plant on its own land: buy the neighbour plot, clear it, build a workshop and a warehouse
 do
   local p = life(909, 1, 1950, 2); fit(p); V.noEvents = true; V.Story.pending = false; V.Story.s = nil
-  local cid = big(); go(cid); p.cash = 100000
-  local function finish() for _ = 1, 40 do local w = false; for _, o in pairs(Town.own[cid]) do if o.st then o.w, o.mw, o.st = 1, nil, nil end; w = w or o.w end; if not w then return end; p.cash = 100000; Town.week(p) end; error("endless works") end
-  assert(Biz.openNew(cid, 4, 4000)); local f = Biz.firms[#Biz.firms]; f.cash = 9000
+  local cid = big(); go(cid); p.cash = 900000
+  local function finish() for _ = 1, 40 do local w = false; for _, o in pairs(Town.own[cid]) do if o.st then o.w, o.mw, o.st = 1, nil, nil end; w = w or o.w end; if not w then return end; p.cash = 900000; Town.week(p) end; error("endless works") end
+  assert(Biz.openNew(cid, 4, 4000)); local f = Biz.firms[#Biz.firms]; f.cash = 900000
   Town.showFirm(f); draw(); local at = Town.sel; assert(Town.own[cid][at].f == f.id)
   local built, want = 0, { "shop", "store", "rent", "home" }
   for i = 1, Town.plan(cid).n do
@@ -140,7 +140,7 @@ do
   end
   assert(built == 4, "built " .. built)
   local lvl = f.level; roundtrip(); p = V.person; f = Biz.firms[1]
-  for _ = 1, 8 do f.cash = 5000; App.emit("week_end", p, V.Week.newLedger(p)) end
+  for _ = 1, 8 do f.cash = 500000; App.emit("week_end", p, V.Week.newLedger(p)) end
   finish(); assert(f.level == 2 and Town.store(f) and #Items.props(cid) == 1, "workshop " .. f.level .. " store " .. tostring(Town.store(f)))
   for d = 1, Town.districts(W.Cities()[cid]) do Town.d = d; Town.sel = nil; V.screen = "town"; draw() end
   tabs("town_sum", 3); tabs("business", 2)
@@ -175,12 +175,12 @@ do
   for _ = 1, 4 do assert(M.change(cid, "care", 25)) end; assert(M.spending(cid) == spend0 and t.d.care == care0, "care does not come back")
   -- a town without a hospital gets one
   t.services[3] = nil; V.Civic.refresh(); V.screen = "mayor_office"; V.filter = 1; draw()
-  Pol.treasury[cid] = 9000; assert(Town.autoBuild(cid, "3")); for _ = 1, 16 do Pol.approval[cid] = 70; Pol.treasury[cid] = 9000; App.emit("week_end", p, V.Week.newLedger(p)) end
+  Pol.treasury[cid] = 900000000; assert(Town.autoBuild(cid, "3")); for _ = 1, 16 do Pol.approval[cid] = 70; Pol.treasury[cid] = 900000000; App.emit("week_end", p, V.Week.newLedger(p)) end
   assert(t.services[3] and t.services[3].open >= 1 and E.localClinicState(cid) == "open", "no new hospital")
-  for _, m in ipairs(Town.MUN) do Pol.treasury[cid] = 9000; assert(Town.autoBuild(cid, tostring(m[1])) or not Town.site(cid)) end
+  for _, m in ipairs(Town.MUN) do Pol.treasury[cid] = 900000000; assert(Town.autoBuild(cid, tostring(m[1])) or not Town.site(cid)) end
   tabs("mayor_office", 4); Town.show(cid); draw(); roundtrip(); assert(Pol.mayorCid == cid)
   -- repairs
-  local done = 0; for k = 1, 23 do local s = t.services[k]; if s and s.open > 0 and Town.grade(cid, k, 1) < 9 then Pol.treasury[cid] = 500; local g0 = Town.grade(cid, k, 1); assert(Town.repair(cid, k, 1)); assert(Town.grade(cid, k, 1) > g0); done = done + 1 end end
+  local done = 0; for k = 1, 23 do local s = t.services[k]; if s and s.open > 0 and Town.grade(cid, k, 1) < 9 then Pol.treasury[cid] = 900000000; local g0 = Town.grade(cid, k, 1); assert(Town.repair(cid, k, 1)); assert(Town.grade(cid, k, 1) > g0); done = done + 1 end end
   -- crime ends the career
   E.openCase(cid, "Налёт", 5000, 30, 3); assert(Pol.mayorCid == 0, "a criminal stays mayor"); assert(not M.nominate(cid))
   print("[6] election, budget, hospital, " .. done .. " repairs, dismissal OK")

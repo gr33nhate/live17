@@ -6,17 +6,18 @@ local W, Civic = V.World, V.Civic
 
 -- Formats: { id, ru, en, setupCost, slotsPerShop, unitsPerSlot, unitCost, sellPrice, rent, delivery, upkeep, startWorkers, illegal }
 local FORMATS = {
-  {1, 'Рыночный ларёк',        'Market stall',         120, 1, 50, 3,  6,  25, 12,  5, 0, false},
-  {2, 'Магазин',               'Retail shop',          380, 2, 45, 4,  8,  45, 18,  8, 1, false},
-  {3, 'Мастерская',            'Craft workshop',       420, 3, 30, 5,  9,  35, 14,  9, 2, false},
-  {4, 'Фабрика',               'Factory',              1600, 4, 48, 6, 10,  80, 28, 18, 3, false},
-  {5, 'Промышленный завод',    'Industrial plant',    4200, 6, 70, 7, 11, 160, 55, 35, 5, false},
-  {6, 'Подпольный тотализатор','Underground bookie',   160, 2, 35, 2,  7,  18,  0,  6, 1, true},
-  {7, 'Ростовщическая касса',  'Shadow loan office',   260, 2, 45, 2,  8,  22,  0,  8, 1, true},
-  {8, 'Подпольный цех',        'Bootleg workshop',     480, 3, 50, 3,  8,  35, 10, 12, 2, true},
-  {9, 'Универмаг',             'Department store',    3200, 2, 45, 4,  8, 130, 40, 28, 6, false},
+  {1, 'Рыночный ларёк',        'Market stall',            180,   1, 50, 3,  5,   25,   12,    5,   0, false},
+  {2, 'Магазин',               'Retail shop',            6500,   2, 45, 4, 7.5,   45,   18,    8,   1, false},
+  {3, 'Мастерская',            'Craft workshop',         12000,   6, 30, 5, 10,   70,   28,   18,   4, false},
+  {4, 'Фабрика',               'Factory',              200000,  40, 48, 6, 10,  800,  280,  180,  30, false},
+  {5, 'Промышленный завод',    'Industrial plant',    2200000, 240, 70, 7, 11, 6400, 2200, 1400, 200, false},
+  {6, 'Подпольный тотализатор','Underground bookie',      700,   2, 35, 2,  7,   18,    0,    6,   1, true},
+  {7, 'Ростовщическая касса',  'Shadow loan office',     1500,   2, 45, 2,  8,   22,    0,    8,   1, true},
+  {8, 'Подпольный цех',        'Bootleg workshop',       2900,   6, 50, 3,  8,   70,   20,   24,   4, true},
+  {9, 'Универмаг',             'Department store',     400000,  20, 45, 4,  8, 1300,  400,  280,  60, false},
 }
-
+-- How many times bigger than a corner workshop the format is: accidents, tax steps and the till follow it
+local SIZE = { 1, 1, 2, 10, 40, 1, 1, 2, 10 }
 -- 5 Real Industrial Branches: Raw Input + 3 Progressive Workshop Product Lines (Цех №1 -> Цех №2 -> Цех №3)!
 local BRANCHES = {
   {1, 'Металлообработка', 'Metalworks',
@@ -69,8 +70,17 @@ local Biz = {
   selIdx = 1,
   chosenBranch = 1,
   pendingEvent = nil, -- Industrial emergency requiring player decision! { firmId, title, desc, opts }
-  FORMATS = FORMATS,
+  FORMATS = FORMATS, SIZE = SIZE,
 }
+function Biz.size(f) return SIZE[f.fmt] or 1 end
+-- money that goes into the till on the first day: raw stock for a week and a week of wages
+function Biz.start(fmt)
+  local d = FORMATS[fmt]
+  local n = d[5] * d[6] * d[7] * (fmt == 9 and 4 or 1) + d[12] * 34 + 20
+  local s = n >= 10000 and 1000 or n >= 1000 and 100 or 10
+  return round(n / s) * s
+end
+function Biz.debtLimit(f) return f.illegal and 55 or max(55, round(Biz.start(f.fmt) * 0.4)) end
 -- A stall, a shop and a department store sell; the rest make things
 function Biz.retail(f) return f.fmt <= 2 or f.fmt == 9 end
 local function built(f) return V.Plant and V.Plant.has(f) end
@@ -104,9 +114,14 @@ function Biz.optimalStaff(f)
   return max(1, d[5] * (f.level or 1))
 end
 
+function Biz.weekNeed(f)
+  if built(f) then return fl(V.Plant.stats(f).cap) end
+  return Biz.optimalStaff(f) * FORMATS[f.fmt][6]
+end
+
 function Biz.workerWeeklyWage(f)
   local t = W.Cities()[f.cid]
-  return clamp(round((Civic.meanWeeklyWage(t) or 34) * 0.58), 14, 38)
+  return clamp(round((Civic.meanWeeklyWage(t) or 34) * 0.68), 14, 60)
 end
 
 -- Check if city `cid` produces raw/intermediate inputs for branch `bid`
@@ -150,7 +165,7 @@ end
 
 function Biz.effectiveSupplyCosts(f)
   local a, b, c = Biz.supplyBase(f)
-  if built(f) then a = max(1, round(a * V.Plant.stats(f).raw)) end
+  if built(f) then a = max(1, round(a * V.Plant.stats(f).raw * 10) / 10) end
   return a, b, c
 end
 function Biz.supplyBase(f)
@@ -161,18 +176,18 @@ function Biz.supplyBase(f)
   local sc = Biz.scanSupplyChain(f.cid, f.prof or 1)
   if f.supplyMode == 1 then
     if sc.localOk then
-      return max(1, round(d[7] * 0.75 * mgrMult)), 0, L('Местное сырьё (-25%)','Local raw (-25%)')
+      return max(1, round(d[7] * 0.75 * mgrMult * 10) / 10), 0, L('Местное сырьё (-25%)','Local raw (-25%)')
     else
-      return max(1, round(d[7] * 1.25 * mgrMult)), f.delivery, L('Перекупщики (+25%)','Middlemen (+25%)')
+      return max(1, round(d[7] * 1.12 * mgrMult * 10) / 10), f.delivery, L('Перекупщики (+12%)','Middlemen (+12%)')
     end
   else
     if sc.neighborCid then
       local nc = W.Cities()[sc.neighborCid]
       local hasVeh = V.Transit and #V.Transit.vehicles > 0
-      local deliv = hasVeh and max(2, round(sc.neighborDist * 0.6)) or max(5, round(sc.neighborDist * 1.3))
-      return max(1, round(d[7] * 0.72 * mgrMult)), deliv, L('Завоз из г. ','From ') .. W.title(nc)
+      local deliv = hasVeh and max(2, round(sc.neighborDist * 0.6 * SIZE[f.fmt])) or max(5, round(sc.neighborDist * 1.3 * SIZE[f.fmt]))
+      return max(1, round(d[7] * 0.72 * mgrMult * 10) / 10), deliv, L('Завоз из г. ','From ') .. W.title(nc)
     else
-      return max(1, round(d[7] * 1.18 * mgrMult)), f.delivery, L('Дальний опт','Distant supply')
+      return max(1, round(d[7] * 1.08 * mgrMult * 10) / 10), f.delivery, L('Дальний опт','Distant supply')
     end
   end
 end
@@ -188,14 +203,15 @@ function Biz.raidRiskPct(f)
 end
 
 -- Generate 3 named Manager Candidates for city `cid`
-function Biz.listManagerCandidates(cid)
+function Biz.listManagerCandidates(cid, f)
+  local big = (f and Biz.size(f) or 1) ^ 0.6 -- who runs two hundred people is paid for it
   local out = {}
   for tier = 1, 3 do
     local mt = MGR_TIERS[tier]
     local nm = Civic.mayor({ originId = cid * 19 + tier * 11 })
     out[tier] = {
       tier = tier, name = nm, role = L(mt[2], mt[3]),
-      exp = mt[4], salary = mt[5], maxShops = mt[8],
+      exp = mt[4], salary = round(mt[5] * big), maxShops = mt[8],
     }
   end
   return out
@@ -238,7 +254,7 @@ function Biz.openNew(cid, fmtId, initialCashbox, customName, forceLicensed, bran
       taxPct = isIllegal and 0 or clamp(round(cRate * 0.25), 3, 12),
       workers = branchOverride == nil and d[12] or max(1, d[12]),
       hasManager = false, mgrTier = 0, mgrName = '', mgrPay = 0,
-      autoDiv = false, reserve = 120,
+      autoDiv = false, reserve = Biz.start(fmtId),
       conserved = false, cond = 9, level = 1, illegal = isIllegal,
       acqK = 0, acqU = 0, lastSales = 0, lastProfit = 0, lastEvent = '',
     }
@@ -268,11 +284,11 @@ function Biz.acquireExisting(cid, k, u, ask)
     local nm = k == 13 and (L('Завод «','Plant "') .. W.product(t, 1) .. '»') or select(2, Civic.shopProfile(t, u))
     local f = {
       id = id, cid = cid, fmt = fmtId, prof = detectedBranch, name = nm,
-      cash = 80, stock = 20,
+      cash = Biz.start(fmtId), stock = round(d[5] * d[6] * 0.3),
       unitCost = d[7], sellPrice = d[8], priceMode = 2, supplyMode = 1,
       rent = 0, delivery = d[10], upkeep = d[11], taxPct = 5,
       workers = d[12], hasManager = false, mgrTier = 0, mgrName = '', mgrPay = 0,
-      autoDiv = false, reserve = 160,
+      autoDiv = false, reserve = Biz.start(fmtId),
       conserved = false, cond = max(3, condScore), level = 1, illegal = false,
       acqK = k, acqU = u, lastSales = 0, lastProfit = 0, lastEvent = '',
     }
@@ -349,7 +365,7 @@ end
 function Biz.buyBatch(f, qty)
   if not f or f.cond <= 0 or qty <= 0 then return false end
   local uCost = (f.supplyMode or 0) == 0 and f.unitCost or select(1, Biz.effectiveSupplyCosts(f))
-  local cost = qty * uCost
+  local cost = round(qty * uCost)
   if f.cash < cost then return false, L('Нужно в кассе ','Firm cash needed: ') .. V.dollars(cost) end
   return App.tx(function()
     f.cash = f.cash - cost
@@ -385,6 +401,7 @@ end
 
 -- Built from the firm and the kind only, so a saved emergency can be restored after a reload
 buildEmergency = function(f, kind)
+  local z = Biz.size(f)
   local p = V.person
   if kind == 1 then
     return {
@@ -393,20 +410,20 @@ buildEmergency = function(f, kind)
       desc = L('На предприятии «' .. f.name .. '» токарю намотало рукав на вал станка! Цех остановлен, рабочие ждут вашего решения:',
                'At "' .. f.name .. '", a machinist\'s sleeve caught in a lathe! The shop floor has stopped and awaits your decision:'),
       opts = {
-        { L('Оплатить врача, пособие семье и кожухи (-$85)', 'Pay clinic, family aid & safety guards (-$85)'), function()
+        { L('Оплатить врача, пособие семье и кожухи (-$' .. 85 * z .. ')', 'Pay clinic, family aid & safety guards (-$' .. 85 * z .. ')'), function()
           App.tx(function()
-            Biz.payFrom(f, 85)
+            Biz.payFrom(f, 85 * z)
             f.lastEvent = L('Оплачено лечение рабочего и защита станков', 'Paid medical care & safety guards')
             V.log(L('ЧП на заводе','Emergency'), f.name .. ': ' .. f.lastEvent)
             Biz.pendingEvent = nil
           end)
         end },
-        { L('Списать на вину самого рабочего (-$15, риск суда!)', 'Blame the worker (-$15, inspection & court risk!)'), function()
+        { L('Списать на вину самого рабочего (-$' .. 15 * z .. ', риск суда!)', 'Blame the worker (-$' .. 15 * z .. ', inspection & court risk!)'), function()
           App.tx(function()
-            Biz.payFrom(f, 15); f.cond = max(1, f.cond - 1)
+            Biz.payFrom(f, 15 * z); f.cond = max(1, f.cond - 1)
             f.lastEvent = L('Цех возмущён отказом помочь раненому!', 'Workers angry over injury handling!')
             if V.rollHero(100) <= 50 and V.EduLaw then
-              V.EduLaw.openCase(f.cid, L('Нарушение охраны труда','Workplace safety violation'), 180, 14, 4)
+              V.EduLaw.openCase(f.cid, L('Нарушение охраны труда','Workplace safety violation'), 180 * z, 14, 4)
             end
             V.log(L('Скандал','Scandal'), f.name .. L(': жалоба в инспекцию после травмы токаря!', ': a complaint to the inspectors after the injury!'))
             Biz.pendingEvent = nil
@@ -421,10 +438,10 @@ buildEmergency = function(f, kind)
       desc = L('На складе сырья «' .. f.name .. '» вспыхнула проводка! Огонь подбирается к станкам:',
                'Wiring caught fire near the raw material bay at "' .. f.name .. '"!'),
       opts = {
-        { L('Вызвать бригаду и заменить щиток (-$70, спасти склад)', 'Pay fire & electrical crew (-$70, save stock)'), function()
+        { L('Вызвать бригаду и заменить щиток (-$' .. 70 * z .. ', спасти склад)', 'Pay fire & electrical crew (-$' .. 70 * z .. ', save stock)'), function()
           App.tx(function()
-            Biz.payFrom(f, 70)
-            f.lastEvent = L('Пожар быстро потушен, цех спасён (-$70)', 'Fire contained, stock saved (-$70)')
+            Biz.payFrom(f, 70 * z)
+            f.lastEvent = L('Пожар быстро потушен, цех спасён (-$' .. 70 * z .. ')', 'Fire contained, stock saved (-$' .. 70 * z .. ')')
             V.log(L('Пожар','Fire'), f.name .. ': ' .. f.lastEvent)
             Biz.pendingEvent = nil
           end)
@@ -443,12 +460,12 @@ buildEmergency = function(f, kind)
     return {
       firmId = f.id,
       title = L('Конфликт · Угроза стачки рабочих', 'Labor Dispute · Strike Threat'),
-      desc = L('Сотрудники «' .. f.name .. '» требуют недельной надбавки $40 за тяжёлые смены, иначе остановят станки:',
-               'Workers at "' .. f.name .. '" demand a $40 bonus this week or threaten a walkout:'),
+      desc = L('Сотрудники «' .. f.name .. '» требуют недельной надбавки $' .. 40 * z .. ' за тяжёлые смены, иначе остановят станки:',
+               'Workers at "' .. f.name .. '" demand a $' .. 40 * z .. ' bonus this week or threaten a walkout:'),
       opts = {
-        { L('Выплатить премию бригаде (-$40, сбыт +20%)', 'Pay crew bonus (-$40, output +20%)'), function()
+        { L('Выплатить премию бригаде (-$' .. 40 * z .. ', сбыт +20%)', 'Pay crew bonus (-$' .. 40 * z .. ', output +20%)'), function()
           App.tx(function()
-            Biz.payFrom(f, 40); f.boost = 1
+            Biz.payFrom(f, 40 * z); f.boost = 1
             f.lastEvent = L('Премия выплачена — бригада перевыполнила план!', 'Bonus paid — crew boosted output!')
             Biz.pendingEvent = nil
           end)
@@ -473,12 +490,14 @@ function Biz.bankrupt(f, led)
   if led then led.stopReason = f.lastEvent end
 end
 
+function Biz.reopen(f) return 30 * Biz.size(f) end
 function Biz.setConserved(f, on)
   local p = V.person
   if on then return App.tx(function() f.conserved = true; f.rest = 0; f.lastEvent = L('Дело заморожено: расходов нет.', 'Mothballed: no costs.'); return true end) end
   if f.cond < 2 then return false, L('Сначала ремонт: оборудование разбито.', 'Repair first: the equipment is wrecked.') end
-  if p.cash < 30 then return false, L('Нужно $30 на открытие.', 'You need $30 to reopen.') end
-  return App.tx(function() p.cash = p.cash - 30; f.conserved = false; f.lastEvent = L('Дело снова открыто.', 'Open again.'); return true end)
+  local c = Biz.reopen(f)
+  if p.cash < c then return false, L('Нужно ', 'You need ') .. V.dollars(c) .. '.' end
+  return App.tx(function() p.cash = p.cash - c; f.conserved = false; f.lastEvent = L('Дело снова открыто.', 'Open again.'); return true end)
 end
 
 function Biz.repairCost(f) return max(8, round((FORMATS[f.fmt] or FORMATS[1])[4] * 0.05)) end
@@ -508,7 +527,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
     f.lastSales = 0; f.lastProfit = -due
     f.lastEvent = L('Некому вести дела: расходы -$', 'Nobody in charge: costs -$') .. due
     if led then led.bizProfit = (led.bizProfit or 0) - due end
-    if f.cash < -55 then Biz.bankrupt(f, led) end
+    if f.cash < -Biz.debtLimit(f) then Biz.bankrupt(f, led) end
     return f.lastProfit
   end
 
@@ -559,7 +578,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
     if f.hasManager and f.stock < laborCap and f.cash >= effUnitCost * 5 then
       local needQ = min(laborCap - f.stock, fl((f.cash * 0.72) / effUnitCost))
       if needQ > 0 then
-        f.cash = f.cash - needQ * effUnitCost
+        f.cash = f.cash - round(needQ * effUnitCost)
         f.unitCost = effUnitCost
         f.stock = f.stock + needQ
       end
@@ -568,7 +587,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
     -- an owner behind his own counter orders goods for a week, on the supplier's word if the till is empty
     if ownerSlot == 1 and V.person and f.stock < laborCap * 0.5 then
       local q = min(laborCap, fl(max(0, f.cash + 25) * 0.8 / max(1, effUnitCost)))
-      if q > 0 then f.cash = f.cash - q * effUnitCost; f.unitCost = effUnitCost; f.stock = f.stock + q end
+      if q > 0 then f.cash = f.cash - round(q * effUnitCost); f.unitCost = effUnitCost; f.stock = f.stock + q end
     end
     maybeTriggerEmergency(f, led)
   end
@@ -591,7 +610,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
   -- Higher workshop lines (e.g. Radiators & Tools in addition to Pots) raise average product value!
   local lineValueBonus = demandOverride ~= nil and 0 or st and st.val or (((f.level or 1) - 1) * 2)
   local pm = f.priceMode or 2
-  local sellP = demandOverride ~= nil and f.sellPrice or ((pm == 1 and max(effUnitCost + 1, d[8] - 1) or pm == 3 and (d[8] + 3) or d[8]) + lineValueBonus)
+  local sellP = demandOverride ~= nil and f.sellPrice or ((pm == 1 and max(effUnitCost + 0.5, d[8] * 0.9) or pm == 3 and d[8] * 1.2 or d[8]) + lineValueBonus)
   local pmDemandMult = pm == 1 and 1.28 or pm == 3 and 0.74 or 1.0
   local mgrSalesMult = (f.hasManager and f.mgrTier and MGR_TIERS[f.mgrTier]) and MGR_TIERS[f.mgrTier][7] or 1.0
 
@@ -605,9 +624,9 @@ function Biz.stepFirmWeek(f, demandOverride, led)
 
   local baseDemand = demandOverride or fl((st and st.dem or machineCap) * marketFactor * pmDemandMult * mgrSalesMult * boost)
   local sold = min(maxOutput, max(0, baseDemand))
-  local cogs = sold * f.unitCost
+  local cogs = round(sold * f.unitCost)
   f.stock = f.stock - sold
-  local revenue = sold * sellP
+  local revenue = round(sold * sellP)
 
   -- Payroll (`workers * wage` — ALL hired workers get paid even if overstaffed or out of raw stock!) + Manager salary
   local wage = Biz.workerWeeklyWage(f)
@@ -618,8 +637,8 @@ function Biz.stepFirmWeek(f, demandOverride, led)
   -- The bigger the profit, the bigger the share of the treasury
   f.lastTax = nil
   if demandOverride == nil and not f.illegal then
-    local g = revenue - cogs - expenses
-    local n = round(max(0, g - 250) * 0.25 + max(0, g - 1000) * 0.2)
+    local g, z = revenue - cogs - expenses, Biz.size(f)
+    local n = round(max(0, g - 250 * z) * 0.25 + max(0, g - 1000 * z) * 0.2)
     if n > 0 then expenses = expenses + n; f.lastTax = n end
   end
 
@@ -642,9 +661,9 @@ function Biz.stepFirmWeek(f, demandOverride, led)
 
   -- Auto-dividend payout to hero wallet if enabled!
   local divPaid = 0
-  if demandOverride == nil and f.autoDiv and f.cash > (f.reserve or 120) and V.person then
-    divPaid = f.cash - (f.reserve or 120)
-    f.cash = f.reserve or 120
+  if demandOverride == nil and f.autoDiv and f.cash > (f.reserve or Biz.start(f.fmt)) and V.person then
+    divPaid = f.cash - (f.reserve or Biz.start(f.fmt))
+    f.cash = f.reserve or Biz.start(f.fmt)
     V.person.cash = V.person.cash + divPaid
   end
   if led then
@@ -652,7 +671,7 @@ function Biz.stepFirmWeek(f, demandOverride, led)
     led.bizDivs = (led.bizDivs or 0) + divPaid
   end
 
-  if demandOverride == nil and f.cash < -55 then
+  if demandOverride == nil and f.cash < -Biz.debtLimit(f) then
     Biz.bankrupt(f, led)
   end
   return f.lastProfit
@@ -665,7 +684,7 @@ end
 function Biz.getOwnedOverride(cid, k, u)
   for _, f in ipairs(Biz.firms) do
     if f.cid == cid and f.acqK == k and f.acqU == u and f.cond > 0 then
-      return { annualSales = (f.lastSales or 0) * 52, condition = f.cond }
+      return { annualSales = (f.lastSales or 0) * 312, condition = f.cond }
     end
   end
   return nil
@@ -675,7 +694,7 @@ function Biz.getNewFirmsCityDelta(cid, countryRate)
   local extraSales, extraTax = 0, 0
   for _, f in ipairs(Biz.firms) do
     if f.cid == cid and f.acqK == 0 and not f.illegal and not f.conserved and f.cond > 0 then
-      local ann = (f.lastSales or 0) * 52
+      local ann = (f.lastSales or 0) * 312 -- the census counts the same way: Politics.YEAR
       extraSales = extraSales + ann
       extraTax = extraTax + fl(ann * (countryRate or 5) / 100)
     end
@@ -696,8 +715,8 @@ local function drawBizScreen()
 
   if V.filter == 1 then
     if #Biz.firms == 0 then
-      V.wrap(L('Своего дела пока нет. Начать можно с ларька за $200: он кормит одного человека и не требует рабочих. Вкладка «Открыть».',
-               'You own nothing yet. A market stall for $200 feeds one person and needs no workers. See "Open new".'), 216, 444, 26)
+      V.wrap(L('Своего дела пока нет. Начать можно с ларька за $350: он кормит одного человека и не требует рабочих. Вкладка «Открыть».',
+               'You own nothing yet. A market stall for $350 feeds one person and needs no workers. See "Open new".'), 216, 444, 26)
     else
       Biz.selIdx = clamp(Biz.selIdx, 1, #Biz.firms)
       local f = Biz.firms[Biz.selIdx]
@@ -713,21 +732,24 @@ local function drawBizScreen()
       end
       V.text(16, 240, W.title(ft) .. ' · ' .. Biz.activeProductsLine(f), 336, 17)
       V.text(16, 264, L('Касса ','Cash ') .. V.dollars(f.cash) .. L(' · сырья ',' · raw ') .. f.stock .. L(' · за неделю ',' · last week ') .. V.dollars(f.lastProfit), 444, 18)
-      V.text(16, 290, L('Рабочих ','Workers ') .. (f.workers or 0) .. L(' из ',' of ') .. optSlots .. (V.Works.away(f) > 0 and L(' (на стройке ',' (on site ') .. V.Works.away(f) .. ')' or '') .. L(' · жалованье $',' · wages $') .. payroll .. L(' · станки ',' · gear ') .. f.cond .. '/10', 444, 18)
+      V.text(16, 290, L('Рабочих ','Workers ') .. (f.workers or 0) .. L(' из ',' of ') .. optSlots .. (V.Works.away(f) > 0 and L(' (на стройке ',' (on site ') .. V.Works.away(f) .. ')' or '') .. L(' · жалованье ',' · wages ') .. V.dollars(payroll) .. L(' · станки ',' · gear ') .. f.cond .. '/10', 444, 18)
       V.wrap(f.conserved and f.cond > 0 and L('Дело закрыто и не работает.', 'Closed, not working.') or f.lastEvent ~= '' and f.lastEvent or L('Итоги появятся в понедельник.', 'Results come on Monday.'), 316, 444, 19, 2)
       if f.cond > 0 and f.conserved then
-        V.btn(8, 368, 464, 60, L('Открыть снова · $30','Reopen · $30'), tryDo(function() return Biz.setConserved(f, false) end))
-        V.btn(8, 436, 464, 60, L('Ремонт · $','Repair · $') .. Biz.repairCost(f), tryDo(function() return Biz.repair(f) end))
+        V.btn(8, 368, 464, 60, L('Открыть снова · ','Reopen · ') .. V.dollars(Biz.reopen(f)), tryDo(function() return Biz.setConserved(f, false) end))
+        V.btn(8, 436, 464, 60, L('Ремонт · ','Repair · ') .. V.dollars(Biz.repairCost(f)), tryDo(function() return Biz.repair(f) end))
         V.btn(8, 504, 464, 60, L('Касса и продажа','Cash and sale'), V.go('biz_cash'))
       elseif f.cond > 0 then
-        V.btn(8, 366, 228, 54, L('Уволить рабочего','Fire a worker'), function()
-          if (f.workers or 0) > 0 then App.tx(function() f.workers = f.workers - 1 end) end
+        local step = optSlots >= 100 and 20 or optSlots >= 20 and 5 or 1
+        V.btn(8, 366, 228, 54, step > 1 and L('Уволить: ','Fire: ') .. step or L('Уволить рабочего','Fire a worker'), function()
+          if (f.workers or 0) > 0 then App.tx(function() f.workers = max(0, f.workers - step) end) end
         end)
-        V.btn(244, 366, 228, 54, L('Нанять · $','Hire · $') .. wage .. L('/нед','/wk'), function()
+        V.btn(244, 366, 228, 54, (step > 1 and L('Нанять: ','Hire: ') .. step or L('Нанять','Hire')) .. ' · ' .. V.dollars(wage * step) .. L('/нед','/wk'), function()
           if (f.workers or 0) >= optSlots then V.err = L('Мест больше нет: лишний рабочий получал бы деньги зря.', 'No more places: an extra worker would be paid for nothing.'); return end
-          App.tx(function() f.workers = (f.workers or 0) + 1 end)
+          App.tx(function() f.workers = min(optSlots, (f.workers or 0) + step) end)
         end)
-        V.btn(8, 428, 228, 54, L('Сырьё, 40 шт. · $','Raw, 40 pcs · $') .. (40 * uCost), tryDo(function() return Biz.buyBatch(f, 40) end))
+        local lack = Biz.weekNeed(f) - (f.stock or 0)
+        local q = lack > 0 and max(5, min(lack, fl(max(0, f.cash - 1) / uCost))) or 0
+        V.btn(8, 428, 228, 54, q > 0 and L('Сырьё: ','Raw: ') .. q .. ' · ' .. V.dollars(round(q * uCost)) or L('Сырья хватит на неделю','Raw stock for a week'), tryDo(function() if q <= 0 then return true end; return Biz.buyBatch(f, q) end))
         V.btn(244, 428, 228, 54, f.illegal and L('Риск облавы ','Raid risk ') .. Biz.raidRiskPct(f) .. '% ›' or (f.supplyMode == 1 and L('Сырьё: местное','Raw: local') or f.supplyMode == 2 and L('Сырьё: привозное','Raw: imported') or L('Сырьё: опт','Raw: wholesale')) .. (f.illegal and '' or ' $' .. uCost), function()
           if f.illegal then V.Ward.risk(f) else App.tx(function() f.supplyMode = (f.supplyMode == 1) and 2 or 1 end) end
         end)
@@ -735,7 +757,7 @@ local function drawBizScreen()
           App.tx(function() f.priceMode = ((f.priceMode or 2) % 3) + 1 end)
         end)
         V.btn(244, 490, 228, 54, f.hasManager and f.mgrName or L('Нанять управляющего','Hire a manager'), V.go('biz_mgr'))
-        V.btn(8, 552, 228, 54, L('Ремонт · $','Repair · $') .. Biz.repairCost(f), tryDo(function() return Biz.repair(f) end))
+        V.btn(8, 552, 228, 54, L('Ремонт · ','Repair · ') .. V.dollars(Biz.repairCost(f)), tryDo(function() return Biz.repair(f) end))
         V.btn(244, 552, 228, 54, L('Касса и продажа','Cash and sale'), V.go('biz_cash'))
         if built(f) then
           V.btn(8, 614, 464, 58, Biz.retail(f) and L('Здание: отделы и прилавки','The building: departments and counters') or L('Здание: цеха и оборудование','The building: workshops and equipment'), function() V.Plant.open(f) end)
@@ -762,12 +784,15 @@ local function drawBizScreen()
       or sc.neighborCid and (L('Возить из г. ','Bring from ') .. W.title(W.Cities()[sc.neighborCid]) .. '.') or L('Только привозное, дороже.','Imported only, dearer.')), 270, 444, 23, 3) + 6
     for k, i in ipairs({ 1, 2, 3, 4, 9 }) do
       local d = FORMATS[i]
-      local cost = d[4] + 80
-      V.btn(8, y + (k - 1) * 60, 464, 54, L(d[2], d[3]) .. ' · ' .. V.dollars(cost) .. (V.Power.needs(i) and (V.Power.granted(cid, i, bid) and L(' · разрешено',' · permitted') or L(' · с разрешением',' · permit needed')) or d[12] > 0 and (L(' · рабочих ',' · workers ') .. d[12]) or L(' · без рабочих',' · no workers')), function()
+      local till = Biz.start(i)
+      local cost = d[4] + till
+      local small = (t.d and t.d.pop or 0) < d[5] * 18
+      V.btn(8, y + (k - 1) * 60, 464, 54, L(d[2], d[3]) .. ' · ' .. V.money(cost) .. (small and L(' · город мал',' · town too small') or '') .. (V.Power.needs(i) and (V.Power.granted(cid, i, bid) and L(' · разрешено',' · permitted') or L(' · с разрешением',' · permit needed')) or d[12] > 0 and (L(' · рабочих ',' · workers ') .. d[12]) or L(' · без рабочих',' · no workers')), function()
+        if small then V.err = L('Здесь не наберётся столько рабочих и покупателей. Нужен город покрупнее.', 'There are not enough workers and buyers here. You need a bigger town.'); return end
         if V.Power.needs(i) then V.Power.pick = { f = i }; V.screen = 'permit'; return end
-        if p.cash < cost then V.err = L('Не хватает ', 'You are short of ') .. V.dollars(cost - p.cash); return end
-        V.confirm(L('Открыть: ', 'Open: ') .. L(d[2], d[3]) .. '?', Biz.branchName(bid) .. ', ' .. W.title(t) .. '. ' .. L('Цена ', 'Price ') .. V.dollars(cost) .. L(', из них $80 лягут в кассу дела на сырьё.', ', of which $80 goes to the firm for raw stock.'), function()
-          local ok, m = Biz.openNew(cid, i, 80, nil, false, bid)
+        if p.cash < cost then Biz.credit(cost, L(d[2], d[3]), function() return Biz.openNew(cid, i, till, nil, false, bid) end); return end
+        V.confirm(L('Открыть: ', 'Open: ') .. L(d[2], d[3]) .. '?', Biz.branchName(bid) .. ', ' .. W.title(t) .. '. ' .. L('Цена ', 'Price ') .. V.dollars(cost) .. L(', из них ', ', of which ') .. V.dollars(till) .. L(' лягут в кассу: на сырьё и первую получку.', ' goes into the till for raw stock and the first wages.'), function()
+          local ok, m = Biz.openNew(cid, i, till, nil, false, bid)
           if ok then V.filter = 1 else V.err = m end
         end, L('Открыть','Open'))
       end)
@@ -784,13 +809,29 @@ local function drawBizScreen()
              'No taxes and quick profit. But every week a raid may take the cash and put you on trial. The risk depends on the district and on whom you pay.'), 214, 444, 25) + 10
     for idx, fmtId in ipairs({6, 7, 8}) do
       local d = FORMATS[fmtId]
-      V.btn(8, y + (idx - 1) * 70, 464, 62, L(d[2], d[3]) .. ' · ' .. V.dollars(d[4] + 60), function()
+      V.btn(8, y + (idx - 1) * 70, 464, 62, L(d[2], d[3]) .. ' · ' .. V.dollars(d[4] + Biz.start(fmtId)), function()
         if fmtId == 6 and V.Under and V.Under.bookie then V.err = L('Контора у вас уже есть.', 'You already have an office.'); return end
         V.Ward.choose(fmtId)
       end)
     end
   end
   V.bottom(V.go(cid and 'place' or 'hero'))
+end
+
+-- Not enough money: the bank may lend three fifths of a big purchase, the business itself is the pledge
+function Biz.credit(cost, name, buy)
+  local p = V.person
+  local own, loan, wk = V.EduLaw.finance(cost)
+  if cost < 3000 or not own or p.cash < own then
+    V.err = L('Не хватает ', 'You are short of ') .. V.dollars(cost - p.cash) .. '.' .. (cost >= 3000 and (own and L(' В кредит нужно своих ', ' On credit you need ') .. V.dollars(own) .. L('.', ' of your own.') or ' ' .. loan) or ''); return
+  end
+  V.confirm(L('Купить в кредит?', 'Buy on credit?'), name .. '. ' .. L('Своих ', 'Your own ') .. V.money(own) .. L(', банк даст ', ', the bank lends ') .. V.money(loan) .. L(' под 8% в год, платёж ', ' at 8% a year, payment ') .. V.dollars(wk) .. L(' в неделю. После четырёх просрочек банк продаст дело.', ' a week. After four missed payments the bank sells the business.'), function()
+    App.tx(function()
+      local ok, m = V.EduLaw.buyOnCredit(cost, buy)
+      if ok then V.filter = 1; V.navFilter = true; V.screen = 'business' else V.err = m; return false end
+      return true
+    end)
+  end, L('Взять','Take it'))
 end
 
 -- Screen: Choose Manager from 3 Candidates (Experience vs Weekly Salary + Auto-Restock!)
@@ -801,7 +842,7 @@ local function drawBizManagerScreen()
   local y = V.wrap(L('Сам закупает сырьё под число рабочих и ведёт дело, пока вас нет в городе.', 'Buys raw stock for the crew and runs the business while you are away.'), 74, 444, 24) + 8
   local perksRu = { 'сырьё на 8% дороже, до 2 цехов', 'сырьё на 4% дешевле, до 3 цехов или 9 отделов, аварий вдвое меньше', 'сырьё на 15% дешевле, продажи +22%, аварий вчетверо меньше' }
   local perksEn = { 'raw +8% dearer, up to 2 shops', 'raw -4%, up to 3 shops, half the accidents', 'raw -15%, sales +22%, a quarter of the accidents' }
-  for i, c in ipairs(Biz.listManagerCandidates(f.cid)) do
+  for i, c in ipairs(Biz.listManagerCandidates(f.cid, f)) do
     local active = f.hasManager and f.mgrTier == c.tier
     V.card(8, y, 464, 112)
     V.bold(16, y + 8, c.name, 320, 20)
@@ -825,18 +866,20 @@ local function drawBizCashScreen()
   V.bold(16, 74, L('В кассе ','Firm ') .. V.dollars(f.cash) .. L('   у вас ','   you ') .. V.dollars(p.cash), 448, 22)
   V.text(16, 112, L('Вложить в дело', 'Put into the firm'), 448, 18)
   V.text(16, 206, L('Забрать себе', 'Take for yourself'), 448, 18)
-  for i, a in ipairs({50, 250, 1000}) do
+  local big = Biz.size(f) >= 40 and 100 or Biz.size(f) >= 10 and 20 or 1
+  for i, a in ipairs({50 * big, 250 * big, 1000 * big}) do
     local x = 8 + (i - 1) * 158
-    V.btn(x, 136, 148, 56, '+$' .. a, tryDo(function() return Biz.transferCash(f, a) end))
-    V.btn(x, 230, 148, 56, '-$' .. a, tryDo(function() return Biz.transferCash(f, -a) end))
+    V.btn(x, 136, 148, 56, '+' .. V.Purse.short(a), tryDo(function() return Biz.transferCash(f, a) end))
+    V.btn(x, 230, 148, 56, '-' .. V.Purse.short(a), tryDo(function() return Biz.transferCash(f, -a) end))
   end
-  local surplus = max(0, (f.cash or 0) - (f.reserve or 120))
-  V.btn(8, 296, 464, 58, L('Забрать всё сверх запаса $','Take all above the reserve $') .. (f.reserve or 120) .. ' · $' .. surplus, function()
+  local surplus = max(0, (f.cash or 0) - (f.reserve or Biz.start(f.fmt)))
+  V.btn(8, 296, 464, 58, L('Забрать всё сверх запаса · ','Take all above the reserve · ') .. V.dollars(surplus), function()
     if surplus > 0 then Biz.transferCash(f, -surplus) else V.err = L('Сверх запаса ничего нет.', 'Nothing above the reserve.') end
   end)
-  V.btn(8, 362, 228, 58, L('Запас: $','Reserve: $') .. (f.reserve or 120) .. '  ›', function()
-    local r = f.reserve or 120
-    App.tx(function() f.reserve = r < 120 and 120 or r < 240 and 240 or r < 500 and 500 or r < 1000 and 1000 or 60 end)
+  V.btn(8, 362, 228, 58, L('Запас: ','Reserve: ') .. V.Purse.short(f.reserve or Biz.start(f.fmt)) .. '  ›', function()
+    local r = f.reserve or Biz.start(f.fmt)
+    local n = Biz.start(f.fmt)
+    App.tx(function() f.reserve = r < n and n or r < n * 2 and n * 2 or r < n * 4 and n * 4 or r < n * 8 and n * 8 or round(n / 2) end)
   end)
   V.btn(244, 362, 228, 58, L('Вывод каждую неделю: ','Weekly payout: ') .. (f.autoDiv and L('да','on') or L('нет','off')), function()
     App.tx(function() f.autoDiv = not f.autoDiv end)
@@ -868,6 +911,15 @@ local function drawBizEventScreen()
   end
 end
 
+-- Before 3.4 a plant had six workers and cost a thousand. The same firm goes on at its real size
+function Biz.grow(f)
+  local d, z = FORMATS[f.fmt] or FORMATS[1], Biz.size(f)
+  f.unitCost, f.sellPrice, f.delivery, f.upkeep = d[7], d[8], d[10], d[11]
+  if f.rent > 0 then f.rent = d[9] end
+  f.workers, f.stock, f.cash, f.mgrPay = f.workers * z, f.stock * z, f.cash * z, round((f.mgrPay or 0) * z ^ 0.6)
+  f.lastSales, f.lastProfit, f.reserve = f.lastSales * z, f.lastProfit * z, Biz.start(f.fmt)
+end
+
 function Biz.pack()
   local out = {}
   for _, f in ipairs(Biz.firms) do
@@ -876,7 +928,7 @@ function Biz.pack()
       f.rent, f.delivery, f.upkeep, f.taxPct, f.workers, f.hasManager and 1 or 0,
       f.conserved and 1 or 0, f.cond, f.acqK, f.acqU, f.lastSales, f.lastProfit,
       f.level or 1, f.illegal and 1 or 0, f.prof or 1, f.priceMode or 2, f.supplyMode or 1,
-      f.mgrTier or 0, esc(f.mgrName or ''), f.mgrPay or 0, f.autoDiv and 1 or 0, f.reserve or 120
+      f.mgrTier or 0, esc(f.mgrName or ''), f.mgrPay or 0, f.autoDiv and 1 or 0, f.reserve or Biz.start(f.fmt)
     }, ':')
   end
   return Biz.nextId .. '|' .. table.concat(out, ';')
@@ -901,7 +953,7 @@ function Biz.unpack(raw)
         level = tonumber(p[21]) or 1, illegal = p[22] == '1',
         prof = tonumber(p[23]) or 1, priceMode = tonumber(p[24]) or 2, supplyMode = tonumber(p[25]) or 1,
         mgrTier = tonumber(p[26]) or 0, mgrName = unesc(p[27] or ''), mgrPay = tonumber(p[28]) or 0,
-        autoDiv = p[29] == '1', reserve = tonumber(p[30]) or 120, lastEvent = '',
+        autoDiv = p[29] == '1', reserve = tonumber(p[30]), lastEvent = '',
       }
     end
   end
@@ -922,11 +974,12 @@ App.reg('business', {
     local f2 = {}
     for _, f in ipairs(Biz.firms) do f2[f.id] = { b = f.boost, i = f.idle, r = f.rest, w = f.wear, e = f.lastEvent } end
     local ev = Biz.pendingEvent
-    return { f = f2, ek = ev and ev.kind, ef = ev and ev.firmId, sel = Biz.selIdx }
+    return { z = 1, f = f2, ek = ev and ev.kind, ef = ev and ev.firmId, sel = Biz.selIdx }
   end,
   setExtra = function(x)
     Biz.selIdx = x.sel or 1
     for _, f in ipairs(Biz.firms) do
+      if not x.z then Biz.grow(f) end
       local a = x.f and x.f[f.id]
       if a then f.boost, f.idle, f.rest, f.wear, f.lastEvent = a.b, a.i, a.r, a.w, a.e or '' end
       if x.ek and f.id == x.ef then Biz.pendingEvent = buildEmergency(f, x.ek); Biz.pendingEvent.kind = x.ek end

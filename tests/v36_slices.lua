@@ -60,7 +60,7 @@ local function tap(name, fn) -- as a touch does: the action, then the picture
 end
 for _, size in ipairs({ 1, 4 }) do
   V.draft = "74219"; V.pending, V.nn, V.nd, V.start, V.originPick = size, 6, 9, 1955, 1; V.Hero.reroll(); App.mods.ui_shell.createLife()
-  local p = V.person; V.Story.pending = false; V.Story.s = nil; V.noEvents = true; p.cash = 90000
+  local p = V.person; V.Story.pending = false; V.Story.s = nil; V.noEvents = true; p.cash = 9000000
   local W, best = V.World, 1; for c, t in ipairs(W.Cities()) do if not t.ghost and t.pop > W.Cities()[best].pop then best = c end end
   V.hero = W.cityHex(best); V.sel, V.center = V.hero, V.hero; V.Transit.syncHere(); V.Items.syncHousing()
   tap("map", function() V.screen = "map"; V.layerKey = nil end)

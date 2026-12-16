@@ -25,7 +25,7 @@ local function life(seed, year, size) V.setRu(true); V.draft = tostring(seed); V
 local function big() local b; for id, t in ipairs(W.Cities()) do if not t.ghost and (not b or t.pop > W.Cities()[b].pop) then b = id end end; return b end
 
 local Biz, Plant, Jobs, Scene, Works, P, Pol = V.Biz, V.Plant, V.Jobs, V.Scene, V.Works, V.Power, V.Politics
-local function town(p) local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere(); Items.syncHousing(); p.cash = 50000; return cid, W.Cities()[cid] end
+local function town(p) local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere(); Items.syncHousing(); p.cash = 9000000; return cid, W.Cities()[cid] end
 local function save() V.screen = "place"; assert(V.Store.saveSlot(2, true)); assert(V.Store.loadSlot(2)); return V.person end
 local function find(cid, fn) local pl = Town.plan(cid); for i = 1, pl.n do if fn(pl[i]) then return i end end end
 local function at(cid, id) for i, o in pairs(Town.own[cid] or {}) do if o.f == id and o.k == "firm" then return i end end end
@@ -60,7 +60,7 @@ do
   rich = rich or big(); local n = Town.districts(W.Cities()[rich])
   print("    metal factory: rich centre " .. P.chance(rich, 4, 1, 1) .. "%, rich outskirts " .. P.chance(rich, 4, 1, n) .. "%, with filters " .. P.chance(rich, 4, 1, n, true) .. "%, village " .. P.chance(poor, 4, 1, 1) .. "%; bakery workshop in the centre " .. P.chance(rich, 3, 4, 1) .. "%")
   assert(P.chance(rich, 4, 1, 1) < 15 and P.chance(poor, 4, 1, 1) > 45 and P.chance(rich, 4, 1, n) > P.chance(rich, 4, 1, 1) and P.chance(rich, 3, 4, 1) > P.chance(rich, 4, 1, 1))
-  V.hero = W.cityHex(rich); V.Transit.syncHere(); p.cash = 9000
+  V.hero = W.cityHex(rich); V.Transit.syncHere(); p.cash = 9000000
   assert(not P.open(rich, 4, 1)); Biz.chosenBranch = 1; V.open("business", 2); draw(); P.pick = { f = 4 }; V.screen = "permit"; draw(); rested(); assert(P.file(rich, 4, 1, n, true), V.err); draw(); V.screen = "deals"; draw(); p = save(); assert(P.app)
   for _ = 1, 20 do V.elapsed = V.elapsed + 1; App.mods.power.day_step(V.person, {}) end; assert(not P.app); V.screen = "permit"; P.pick = { f = 4 }; draw()
   P.perm[P.key(rich, 4, 1)] = { t = V.elapsed + 100, d = n, k = true }; draw(); p = save(); P.pick = { f = 4 }; V.screen = "permit"; draw(); assert(P.open(rich, 4, 1), V.err); assert(math.ceil(at(rich, Biz.firms[1].id) / 36) == n, "wrong district"); assert(not P.granted(rich, 4, 1)); V.screen = "business"; draw()
@@ -94,7 +94,7 @@ do
   P.st = "honest"; for _ = 1, 13 do App.mods.power.week_end(p, {}) end; assert(Jobs.current.weeklyPay > 60, "no rise")
   for k, d in pairs(Scene.defs) do if k:match("^g_") then for i = 1, #d.o do Scene.q = {}; p.cash = 500; V.jailed = nil; assert(Scene.push(k, { c = cid })); V.screen = "scene"; draw(); assert(Scene.choose(i), V.err); draw() end end end
   Scene.q = {}; P.st = "take"; P.dirt = 0; local c, w = p.cash, 0; while Jobs.current and w < 400 do w = w + 1; V.elapsed = V.elapsed + 7; Scene.q = {}; App.mods.power.week_end(p, {}) end; print("    a clerk who takes lasts weeks: " .. w .. ", got " .. V.dollars(p.cash - c)); assert(w < 400 and V.EduLaw.legalCase); V.EduLaw.legalCase = nil
-  Pol.ensureCityGov(cid); Pol.mayorCid, Pol.termWeeksLeft, Pol.approval[cid], Pol.treasury[cid] = cid, 40, 70, 5000
+  Pol.ensureCityGov(cid); Pol.mayorCid, Pol.termWeeksLeft, Pol.approval[cid], Pol.treasury[cid] = cid, 40, 70, 900000000
   local i = find(cid, function(o) return o.t == "obj" and P.forSale(o) end); P.st = "honest"; assert(not Works.can(cid, i, "raze")); P.st = "take"; assert(Works.can(cid, i, "raze")); Town.show(cid, i); draw(); V.screen = "orders"; draw(); local s = V.Mayor.susp; assert(Works.start(Works.plan(cid, i, "raze", nil, "city"), Works.offers(Works.plan(cid, i, "raze", nil, "city"))[2]), V.err); assert(V.Mayor.susp > s)
   V.screen = "stance"; draw(); Biz.chosenBranch = 1; P.pick = { f = 4 }; V.screen = "permit"; draw(); local a = Pol.approval[cid]; assert(P.sign(cid, 4, 1, 1)); assert(Pol.approval[cid] < a); draw()
 end

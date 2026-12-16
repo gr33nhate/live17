@@ -32,9 +32,9 @@ local MUN = {
   { 3, {'Больница','Hospital'}, -8, 7, {'медицина +1','health care +1'} },
   { 4, {'Участок полиции','Police station'}, -6, 4, {'безопасность +1','safety +1'} },
   { 11, {'Пожарная часть','Fire station'}, -5, 5, {'безопасность +1','safety +1'} },
-  { 'social', {'Социальное жильё','Social housing'}, -6, 0, {'бедные рады, богатые нет','the poor are glad, the rich are not'} },
-  { 'homes', {'Жилые дома','Housing'}, 24, 5, {'казне +$24 в неделю','treasury +$24 a week'} },
-  { 21, {'Рынок','Market hall'}, 18, 4, {'казне +$18 в неделю','treasury +$18 a week'} },
+  { 'social', {'Социальное жильё','Social housing'}, -6, 0, {'рады бедные','the poor are glad'} },
+  { 'homes', {'Жилые дома','Housing'}, 24, 5, {'новые квартиры','new flats'} },
+  { 21, {'Рынок','Market hall'}, 18, 4, {'торговля под крышей','trade under a roof'} },
   { 16, {'Водокачка','Water works'}, -6, 5, {'чистота +1','cleanliness +1'} },
   { 17, {'Очистные','Sewage works'}, -6, 4, {'чистота +1','cleanliness +1'} },
   { 18, {'Свалка','Landfill'}, -3, 0, {'чистота +1','cleanliness +1'} },
@@ -44,9 +44,9 @@ local MUN = {
   { 10, {'Почта','Post office'}, -3, 3, {'почта в городе','a post office'} },
   { 12, {'Музей','Museum'}, -4, 4, {'есть куда сходить','a place to go'} },
   { 2, {'Университет','University'}, -10, 8, {'свой вуз в городе','a university'} },
-  { 'flat', {'Многоквартирный дом','Block of flats'}, 30, 6, {'казне +$30 в неделю','treasury +$30 a week'} },
-  { 'bc', {'Бизнес-центр','Business centre'}, 40, 2, {'казне +$40 в неделю, конторы и биржа','treasury +$40 a week, offices and an exchange'}, 1925 },
-  { 13, {'Завод','Plant'}, 34, 1, {'казне +$34 в неделю, и дым','treasury +$34 a week, and smoke'} },
+  { 'flat', {'Многоквартирный дом','Block of flats'}, 30, 6, {'новые квартиры','new flats'} },
+  { 'bc', {'Бизнес-центр','Business centre'}, 40, 2, {'конторы и биржа','offices and an exchange'}, 1925 },
+  { 13, {'Завод','Plant'}, 34, 1, {'работа и дым','jobs and smoke'} },
   { 'sq', {'Сквер','Square'}, -2, 3, {'скамейки и воробьи','benches and sparrows'} },
   { 9, {'Памятник','Monument'}, -1, 2, {'голуби уже ждут','the pigeons are waiting'} },
 }
@@ -54,6 +54,11 @@ Town.MUN = MUN
 local MKEY = {}
 for _, m in ipairs(MUN) do MKEY[tostring(m[1])] = m end
 Town.MKEY = MKEY
+-- what a town building does and what it brings or costs in a week
+function Town.effect(cid, m)
+  local n = V.Politics.big(cid, m[3])
+  return T(m[5]) .. ' · ' .. (n > 0 and '+' or '') .. V.Purse.short(n) .. L('/нед', '/wk')
+end
 local LAND = { free = {'Пустырь','Waste ground'}, wood = {'Роща','Grove'}, field = {'Огороды','Allotments'}, ruin = {'Развалины','Ruins'}, bld = {'Здание','Building'}, house = {'Жилой дом','Dwelling house'} }
 
 function Town.districts(t) return t.ghost and 1 or clamp(t.class or 1, 1, 4) end
@@ -237,7 +242,7 @@ local function word(g)
 end
 Town.word = word
 local function mayorOf(cid) return V.Politics and V.Politics.mayorCid == cid end
-function Town.fixCost(cid, k, g) return 8 + round((10 - g) * V.Works.wage(cid) * ((k == 2 or k == 3 or k >= 14) and 0.8 or 0.5)) end
+function Town.fixCost(cid, k, g) return V.Politics.big(cid, 8 + (10 - g) * V.Works.wage(cid) * ((k == 2 or k == 3 or k >= 14) and 0.8 or 0.5)) end
 function Town.repair(cid, k, u)
   local Pol = V.Politics
   local g, closed = Town.grade(cid, k, u)
@@ -250,14 +255,14 @@ function Town.repair(cid, k, u)
     Town.fix[cid] = Town.fix[cid] or {}; Town.fix[cid][k .. ':' .. u] = now()
     Pol.changeApproval(cid, 2)
     Civic.refresh(); touch()
-    V.log(L('Мэрия','Mayor'), Civic.placeName(k) .. L(': ремонт сделан, -$', ': repaired, -$') .. cost .. L(' казны.', ' of the treasury.'))
+    V.log(L('Мэрия','Mayor'), Civic.placeName(k) .. L(': ремонт сделан, -', ': repaired, -') .. V.dollars(cost) .. L(' казны.', ' of the treasury.'))
     return true
   end)
 end
 
 function Town.revenue(cid)
   local n = 0
-  for _, o in pairs(Town.own[cid] or {}) do if o.k == 'm' and not o.w then n = n + MKEY[o.s][3] end end
+  for _, o in pairs(Town.own[cid] or {}) do if o.k == 'm' and not o.w then n = n + V.Politics.big(cid, MKEY[o.s][3]) end end
   return n
 end
 function Town.store(f)
@@ -267,11 +272,24 @@ end
 
 -- ---------------------------------------------------------------- land and building
 local function worth(cid) return Items.homePrice(W.Cities()[cid]) or 400 end
+-- Blocks from the Town Hall, for the central district only
+function Town.far(cid, i)
+  if i > PER then return nil end
+  local c = Town.plan(cid)
+  if not c.hall then for j = 1, PER do if c[j] and c[j].t == 'hall' then c.hall = j; break end end; c.hall = c.hall or 15 end
+  local a, b = i - 1, c.hall - 1
+  return max(math.abs(a % COLS - b % COLS), math.abs(fl(a / COLS) - fl(b / COLS)))
+end
+-- Bare land: next to the Town Hall it costs sixteen times more than at the edge, and a big town is dearer than a small one
+local NEAR, SIZE = { 16, 8, 4, 2, 1.5 }, { 0.7, 1, 1.7, 3, 4.5, 7 }
+function Town.near(cid, i) local n = Town.far(cid, i); return n and NEAR[clamp(n, 1, 5)] or 1 end
+function Town.land(cid, i) return worth(cid) * 0.045 * V.Ward.land(cid, i) * Town.near(cid, i) * (SIZE[W.Cities()[cid].class or 1] or 1) end
+-- What a good address adds to rent and trade
+function Town.address(cid, i) return 1 + (({ [16] = 0.6, [8] = 0.4, [4] = 0.2, [2] = 0.1 })[Town.near(cid, i)] or 0) end
 function Town.landPrice(cid, i)
   local o = Town.plan(cid)[i]
-  local s = ({ free = 0.045, field = 0.06, wood = 0.05, ruin = 0.035 })[o.t] or o.t == 'house' and 0.16 + 0.04 * (o.c or 5)
-  -- a rich district costs more than a poor one
-  return s and max(8, round(worth(cid) * s * V.Ward.land(cid, i)))
+  local s = ({ free = 1, field = 1.3, wood = 1.1, ruin = 0.8, house = 1 })[o.t]
+  return s and max(8, round(Town.land(cid, i) * s + (o.t == 'house' and worth(cid) * V.Ward.land(cid, i) * (0.12 + 0.04 * (o.c or 5)) or 0)))
 end
 local firmNear
 function Town.firmNear(cid, i)
@@ -306,7 +324,7 @@ function Town.clearLand(cid, i, off)
 end
 -- what: shop, store, home, rent
 function Town.buildCost(cid, what, f)
-  if what == 'shop' then return V.Biz.upgradeCost(f) elseif what == 'store' then return 220
+  if what == 'shop' then return V.Biz.upgradeCost(f) elseif what == 'store' then return 220 * (f and V.Biz.size(f) or 1)
   elseif what:sub(1, 2) == 'g:' then return V.Block.price(cid, what)
   elseif what == 'home' then return round(worth(cid) * 0.75) else return round(worth(cid) * 0.95) end
 end
@@ -403,7 +421,7 @@ local function week(p, led)
             end
           elseif o.k:sub(1, 2) == 'g:' then V.Block.made(o)
           elseif o.k == 'home' then
-            local rent = Civic.monthlyRoomRent(t) or 40
+            local rent = round((Civic.monthlyRoomRent(t) or 40) * Town.address(cid, i))
             Items.addProp(cid, { cond = 10, upkeep = max(4, round(rent * 0.18)), tenant = false, rentRate = rent, tp = 4, f = 1 })
           elseif o.k == 'm' then
             if o.mv then after[#after + 1] = function() V.Works.moved(cid, o) end
@@ -417,7 +435,7 @@ local function week(p, led)
           if led and not o.ci and not led.stopReason then led.stopReason = L('Стройка закончена: ', 'Building finished: ') .. name .. '.' end
         end
       elseif o.k == 'rent' and not o.g and t and not t.ghost then
-        local n = round((Items.weeklyRoomRent(t) or 6) * 1.5)
+        local n = round((Items.weeklyRoomRent(t) or 6) * 1.5 * Town.address(cid, i))
         p.cash = p.cash + n
         if led then led.earned = (led.earned or 0) + n end
       end
@@ -508,8 +526,9 @@ local function describe(cid, i, here)
         return name, L('Подрядчик исчез с авансом, работа стоит.', 'The contractor vanished with the advance, the work has stopped.'), acts
       end
       if q.cw then
-        add(L('Отправить ещё одного','Send one more'), try(function() return V.Works.crew(cid, i, 1) end))
-        if q.cw.n > 0 then add(L('Вернуть одного в цех','Recall one'), try(function() return V.Works.crew(cid, i, -1) end)) end
+        local hf = V.Works.firm(q.cw.f); local z = hf and (hf.workers >= 100 and 20 or hf.workers >= 20 and 5) or 1
+        add(L('Отправить ещё: ','Send more: ') .. z, try(function() return V.Works.crew(cid, i, z) end))
+        if q.cw.n > 0 then add(L('Вернуть в цех: ','Recall: ') .. min(z, q.cw.n), try(function() return V.Works.crew(cid, i, -min(z, q.cw.n)) end)) end
         return name, L('Работают свои, человек: ', 'Your own people at work: ') .. q.cw.n .. (q.cw.n > 0 and L('. Осталось недель: ', '. Weeks left: ') .. q.w or L('. Работа стоит', '. The work has stopped')) .. '.', acts
       end
       return name, (q.ct and q.ct.n .. L(', людей ', ', people ') .. q.ct.p .. '. ' or '') .. L('Осталось недель: ', 'Weeks left: ') .. q.w .. '.' .. (q.ct and q.ct.r > 0 and L(' Ещё заплатить ', ' Still to pay ') .. V.dollars(q.ct.r) .. '.' or '') .. (q.ct and q.ct.w and L(' Работа стоит: нет денег.', ' Stopped: no money.') or '') .. (q.mv and L(' Потом снесут старое здание.', ' Then the old building goes.') or ''), acts
@@ -518,7 +537,7 @@ local function describe(cid, i, here)
       if q.s == 'bc' and here then add(L('Биржа','The exchange'), function() V.open('stock', 1) end); add(L('Вакансии','Vacancies'), function() V.open('jobs', 2) end) end
       if (q.s == 'park' or q.s == 'sq') and here then add(L('Погулять · 1 ч','Take a walk · 1 h'), rest(60, 0, function() calm(10, 6); return L('Час без спешки. Нервы -10.', 'An hour without hurry. Stress -10.') end)) end
       orders(); local w = V.Owner.of(cid, i); if here and w then see(w) end
-      return name, (q.mn and L('Бронза, цветы и голубь на голове.', 'Bronze, flowers and a pigeon on the head.') or L('Построено городом: ', 'Built by the town: ') .. T(MKEY[q.s][5]) .. '.'), acts
+      return name, (q.mn and L('Бронза, цветы и голубь на голове.', 'Bronze, flowers and a pigeon on the head.') or L('Построено городом: ', 'Built by the town: ') .. Town.effect(cid, MKEY[q.s]) .. '.'), acts
     elseif q.k == 'firm' or q.k == 'shop' or q.k == 'store' then
       local f, n
       for j, e in ipairs(V.Biz.firms) do if e.id == q.f then f, n = e, j end end
@@ -575,6 +594,8 @@ local function describe(cid, i, here)
   local price = Town.landPrice(cid, i)
   local text = o.t == 'house' and (L('Состояние ', 'Condition ') .. word(o.c or 5) .. ', ' .. (o.c or 5) .. '/10. ') or ''
   if price then
+    local far = Town.far(cid, i)
+    if far and far <= 3 then text = text .. (far == 1 and L('Рядом с ратушей, земля самая дорогая. ', 'Next to the Town Hall, the dearest land. ') or L('До ратуши кварталов: ', 'Blocks to the Town Hall: ') .. far .. '. ') end
     text = text .. (V.Works.razeMan(o) > 0 and (L('Расчистка около ', 'Clearing about ') .. V.dollars(V.Works.usual(cid, V.Works.plan(cid, i, 'raze', nil, 'me'))) .. '. ') or '')
     local f = firmNear(cid, i)
     if f then text = text .. L('Рядом ваш завод: здесь можно поставить цех.', 'Your plant is next door: a workshop fits here.') end
@@ -654,7 +675,7 @@ local function drawTown()
     for k = a, b do
       local m = list[k]
       local job = V.Works.plan(cid, Town.sel, 'build', tostring(m[1]), 'city')
-      V.btn(8 + (k - a) % 2 * 234, 532 + fl((k - a) / 2) * 34, 230, 32, T(m[2]) .. ' ' .. V.dollars(V.Works.usual(cid, job)), function()
+      V.btn(8 + (k - a) % 2 * 234, 532 + fl((k - a) / 2) * 34, 230, 32, T(m[2]) .. ' ' .. V.Purse.short(V.Works.usual(cid, job)), function()
         local ok, e = Town.canCity(cid, Town.sel)
         if ok then V.Works.tender(job) else V.err = e or L('Здесь нельзя.', 'Not here.') end
       end)
@@ -690,7 +711,7 @@ local function drawSum()
     V.line(16, y, 464, y); y = y + 8
     row(L('Бедные','Poor'), num(d.poor)); row(L('Средний достаток','Middle'), num(d.middle)); row(L('Богатые','Rich'), num(d.rich))
     V.line(16, y, 464, y); y = y + 8
-    row(L('Родилось и умерло за год','Born and died in a year'), num(d.births) .. ' / ' .. num(d.deaths)); row(L('Врачей','Doctors'), num(d.doctors)); row(L('Преступлений за год','Crimes in a year'), num(d.crimes))
+    row(L('Родилось и умерло за год','Born and died in a year'), num(d.births) .. ' / ' .. num(d.deaths)); row(L('Врачей','Doctors'), num(V.Purse.doctors(cid))); row(L('Преступлений за год','Crimes in a year'), num(d.crimes))
     V.text(16, y + 2, L('Медицина ','Care ') .. d.care .. L(' · чистота ',' · clean ') .. d.clean .. L(' · порядок ',' · safety ') .. d.safe .. L(' · дороги ',' · roads ') .. d.road, 448, 18)
   elseif V.filter == 2 then
     local list = {}
@@ -717,15 +738,18 @@ local function drawSum()
       y = y + 62
     end
   else
-    row(L('Предприятий','Firms'), num(t.firms)); row(L('Оборот за год','Turnover a year'), '$' .. num(t.turnover)); row(L('Налоги за год','Taxes a year'), '$' .. num(t.tax))
-    for _, k in ipairs({ 19, 20, 21, 13 }) do local g = t.business and t.business[k]; if g then row('  ' .. Civic.placeName(k) .. ' · ' .. g.open, '$' .. num(g.tax)) end end
+    local f = Pol.flow(cid)
+    local short = V.Purse.short
+    row(L('Работают','At work'), num(f.work)); row(L('Средняя зарплата','Average wage'), V.dollars(f.wage) .. L('/нед','/wk')); row(L('Все зарплаты за неделю','All wages a week'), short(f.pay))
+    row(L('Предприятий','Firms'), num(t.firms)); row(L('Их выручка за неделю','Their sales a week'), short(f.sales))
+    for _, k in ipairs({ 19, 20, 21, 13 }) do local g = t.business and t.business[k]; if g then row('  ' .. Civic.placeName(k) .. ' · ' .. g.open, short(g.sales / Pol.YEAR)) end end
     V.line(16, y, 464, y); y = y + 8
     if mayorOf(cid) or V.Jobs and V.Jobs.current and V.Jobs.current.cid == cid and V.Jobs.current.craftId == 16 then
       local tax, treas, appr = Pol.ensureCityGov(cid)
       local rev, spend, net = Pol.cityBudgetNumbers(cid)
-      row(L('Казна мэра','Town treasury'), V.dollars(treas)); row(L('Местный налог','Local tax'), tax .. '%'); row(L('Сборы за неделю','Weekly revenue'), V.dollars(rev)); row(L('Расходы за неделю','Weekly spending'), V.dollars(spend))
-      row(L('  из них постройки мэра','  mayor\'s buildings'), V.dollars(Town.revenue(cid))); row(L('Итог недели','Weekly result'), V.dollars(net)); row(L('Одобрение','Approval'), appr .. '%')
-      if mayorOf(cid) and here then V.btn(8, y + 6, 464, 54, L('В кабинет мэра','To the mayor\'s office'), V.go('politics')) end
+      row(L('Казна города','Town treasury'), short(treas)); row(L('Местный налог','Local tax'), tax .. '%'); row(L('Сборы за неделю','Weekly revenue'), short(rev)); row(L('Расходы за неделю','Weekly spending'), short(spend))
+      row(L('Итог недели','Weekly result'), short(net)); row(L('Одобрение','Approval'), appr .. '%')
+      V.btn(8, y + 4, 464, 48, L('Откуда деньги и куда идут','Where the money comes from and goes'), function() V.Purse.go('flow') end)
     else V.wrap(L('Казну и еженедельные расходы видят только мэр и служащие ратуши.', 'Only the mayor and the town hall staff see the treasury and weekly spending.'), y + 4, 444, 24) end
   end
   V.bottom(V.go('town'))

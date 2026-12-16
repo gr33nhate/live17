@@ -16,7 +16,7 @@ local ACTS = {
   { 'books', {'Библиотека','The library'}, {'право и наука растут, нервы -3 в день','law and science grow, stress -3 a day'} },
   { 'gym', {'Двор и гири','The yard and weights'}, {'сила и умение драться, здоровье','strength and fighting, health'} },
   { 'gang', {'Держаться блатных','Stay with the gang'}, {'уважение +, охрана -, полезные знакомства','respect +, guards -, useful contacts'} },
-  { 'dig', {'Готовить побег','Prepare an escape'}, {'лаз растёт, но могут поймать: +20 дней','the tunnel grows, but if caught: +20 days'} },
+  { 'dig', {'Готовить побег','Prepare an escape'}, {'лаз растёт, но могут поймать: срок +10%','the tunnel grows, but if caught: term +10%'} },
 }
 
 Scene.ext.resp = function(_, v) Pr.resp = clamp(Pr.resp + v, 0, 100); return L('Уважение ','Respect ') .. (v > 0 and '+' or '') .. v .. '.' end
@@ -101,6 +101,7 @@ function Pr.enter(days)
     Know.onArrive(to); if V.Store.swapActiveTown then V.Store.swapActiveTown(to) end
     V.log(L('Суд','Court'), L('В вашем городе тюрьмы нет. Этапом, в вагоне с решёткой, вас привезли в город ', 'Your town has no prison. A barred railway car took you to ') .. W.title(W.Cities()[to]) .. '.')
   end
+  if days > 7 and V.Purse then V.Purse.seize() end
   Pr.act, Pr.resp, Pr.guard, Pr.dig, Pr.total, Pr.served = 'quiet', 15 + min(25, (V.Under and V.Under.rank or 0) * 10), 50, 0, days, 0
   Pr.terms, Pr.asked, Pr.next = Pr.terms + 1, -99, now() + 8 + dice(4)
   Scene.q = {}
@@ -116,18 +117,20 @@ function Pr.enter(days)
 end
 function Pr.parole()
   local p = V.person
-  if Pr.served * 2 < Pr.total then return false, L('Просить можно, отсидев половину срока.', 'You may ask after half of the term.') end
+  local b = V.Code.board() - Pr.served
+  if b > 0 then return false, Pr.kind == 'death' and L('Приговорённых к казни комиссия не слушает.', 'The board does not hear those sentenced to death.') or L('Просить можно через: ', 'You may ask in: ') .. V.Code.span(b) .. '.' end
   if now() - Pr.asked < 14 then return false, L('Комиссия собирается раз в две недели.', 'The board meets every two weeks.') end
   return App.tx(function()
     Pr.asked = now()
-    local chance = clamp(Pr.guard - 10 + p.stats[5] * 2 + fl(Hero.craftLevel(p, 14) / 3) - Pr.terms * 8, 3, 92)
+    local chance = clamp(Pr.guard - 10 + p.stats[5] * 2 + fl(Hero.craftLevel(p, 14) / 3) - Pr.terms * 8 - (Pr.kills or 0) * 12, 3, 92)
     if dice(100) <= chance then
-      EduLaw.prisonDays = 1
+      EduLaw.prisonDays = 1; Pr.kind, Pr.kill = nil, nil
       V.err = L('Комиссия согласилась: завтра вы свободны.', 'The board agreed: you are free tomorrow.')
     else V.err = L('Комиссия отказала. Помогают работа и хорошие отношения с охраной.', 'The board refused. Work and good terms with the guards help.') end
     return true
   end)
 end
+function Pr.late(n) return max(n, fl(min(Pr.total, 9000) / 10)) end -- an attempt costs a tenth of the term
 function Pr.escape() return App.tx(function() Pr.e = V.Escape.new(); V.screen = 'escape'; return true end) end
 function Pr.escaped(ok)
   local p = V.person
@@ -137,14 +140,15 @@ function Pr.escaped(ok)
       local left = EduLaw.prisonDays
       EduLaw.prisonDays = 0
       local cid = W.S(V.hero) or 1
-      EduLaw.openCase(cid, L('Побег','Escape'), 200, min(120, left + 40), 10)
+      local lc = EduLaw.openCase(cid, L('Побег','Escape'), 200, min(25 * 365, left) + 40 + min(365, fl(left / 4)), 10)
+      lc.kills = Pr.kills; Pr.kind, Pr.kill, Pr.kills = nil, nil, nil
       if V.Past then V.Past.add(L('Побег из тюрьмы. Теперь вас ищут в этой стране.', 'Escaped from prison. This country is now looking for you.'), true) end
       V.err = L('Вы на воле. За десять дней лучше пересечь границу.', 'You are out. Better cross the border within ten days.')
       V.screen = W.S(V.hero) and 'place' or 'map'
     else
       Pr.dig = 20; Pr.guard = max(0, Pr.guard - 30)
-      EduLaw.prisonDays = min(160, EduLaw.prisonDays + 25); Pr.total = Pr.total + 25; p.health = max(8, p.health - 10)
-      V.err = L('Поймали во дворе. Срок +25 дней.', 'Caught in the yard. Term +25 days.'); V.screen = 'prison'
+      local add = Pr.late(25); EduLaw.prisonDays = EduLaw.prisonDays + add; Pr.total = Pr.total + add; p.health = max(8, p.health - 10)
+      V.err = L('Поймали во дворе. Срок +', 'Caught in the yard. Term +') .. V.Code.span(add) .. '.'; V.screen = 'prison'
     end
     return true
   end)
@@ -169,8 +173,8 @@ local function day(p)
   elseif a == 'dig' then
     Pr.dig = min(100, Pr.dig + 4 + fl(p.stats[1] / 4)); stress(1)
     if dice(100) <= (Pr.guard < 35 and 5 or 3) then
-      EduLaw.prisonDays = min(160, EduLaw.prisonDays + 20); Pr.total = Pr.total + 20; Pr.dig, Pr.guard, Pr.act = 0, max(0, Pr.guard - 25), 'quiet'
-      V.log(L('Тюрьма','Prison'), L('Лаз нашли. Срок +20 дней.', 'The tunnel was found. Term +20 days.'))
+      local add = Pr.late(20); EduLaw.prisonDays = EduLaw.prisonDays + add; Pr.total = Pr.total + add; Pr.dig, Pr.guard, Pr.act = 0, max(0, Pr.guard - 25), 'quiet'
+      V.log(L('Тюрьма','Prison'), L('Лаз нашли. Срок +', 'The tunnel was found. Term +') .. V.Code.span(add) .. '.')
     end
   end
   -- the weak and unprotected have a harder time
@@ -181,7 +185,7 @@ local function day(p)
     local left = {}; for i, q in ipairs(WEEKLY) do if not Pr.told[i] then left[#left + 1] = i end end
     if #left == 0 then Pr.told = {}; for i = 1, #WEEKLY do left[i] = i end end
     local i = left[dice(#left)]; local k = WEEKLY[i]
-    if Scene.push(k, {}) then Pr.told[i] = 1; Pr.last = k; Pr.next = now() + 7 + dice(6) end
+    if Scene.push(k, {}) then Pr.told[i] = 1; Pr.last = k; Pr.next = now() + 7 + dice(6) + fl(min(Pr.total, 9000) / 60) end
   end
 end
 
@@ -190,7 +194,7 @@ local function draw()
   if not V.jailed() then V.screen = W.S(V.hero) and 'place' or 'map'; return end
   if Pr.e then V.screen = 'escape'; return end
   local d = EduLaw.prisonDays
-  V.header(L('Тюрьма города ', 'Prison of ') .. W.title(W.city(V.hero)), L('осталось ','left ') .. d .. L(' дн. из ',' days of ') .. max(Pr.total, d + Pr.served) .. (Pr.terms > 1 and L(' · срок номер ',' · sentence number ') .. Pr.terms or ''))
+  V.header(L('Тюрьма города ', 'Prison of ') .. W.title(W.city(V.hero)), V.Code.left() .. (Pr.terms > 1 and L(' · срок номер ',' · sentence number ') .. Pr.terms or ''))
   V.bar(70, L('Здоровье','Health'), p.health, 100)
   V.bar(102, L('Нервы','Stress'), p.stress or 0, 100)
   V.bar(134, L('Уважение','Respect'), Pr.resp, 100)
@@ -204,11 +208,14 @@ local function draw()
     V.bold(20, y + 5, (on and '● ' or '') .. T(a[2]) .. (a[1] == 'dig' and Pr.dig > 0 and ' · ' .. Pr.dig .. '%' or ''), 440, 19)
     V.text(20, y + 30, T(a[3]), 440, 16)
   end
-  V.btn(8, 598, 228, 56, L('Прожить день','One day'), function() V.Week.advanceTurn(1) end)
-  V.btn(244, 598, 228, 56, d > 7 and L('Неделя','A week') or L('До конца срока','Serve the rest'), function() V.Week.advanceTurn(min(7, d)) end)
-  if Pr.dig >= 100 then V.btn(8, 660, 228, 56, L('Бежать!','Escape!'), function() V.confirm(L('Бежать сегодня ночью?', 'Escape tonight?'), L('Если поймают, срок вырастет на 25 дней. Если уйдёте, вас будут искать в этой стране.', 'If caught, 25 more days. If you get away, this country will be looking for you.'), Pr.escape, L('Бежать','Run')) end)
-  else V.btn(8, 660, 228, 56, L('Просить досрочно','Ask for parole'), function() local ok, m = Pr.parole(); if not ok then V.err = m end end) end
-  V.btn(244, 660, 228, 56, L('Меню','Menu'), V.go('menu'))
+  V.btn(8, 598, 110, 56, L('День','Day'), function() V.Week.advanceTurn(1) end)
+  V.btn(126, 598, 110, 56, L('Неделя','Week'), function() V.Week.advanceTurn(min(7, d)) end)
+  V.btn(244, 598, 110, 56, L('Месяц','Month'), function() V.Week.advanceTurn(min(30, d)) end)
+  V.btn(362, 598, 110, 56, d < 365 and L('До конца','To the end') or L('Год','Year'), function() V.Week.advanceTurn(min(365, d)) end)
+  if Pr.dig >= 100 then V.btn(8, 660, 149, 56, L('Бежать!','Escape!'), function() V.confirm(L('Бежать сегодня ночью?', 'Escape tonight?'), L('Если поймают, срок вырастет на десятую часть. Если уйдёте, вас будут искать в этой стране.', 'If caught, the term grows by a tenth. If you get away, this country will look for you.'), Pr.escape, L('Бежать','Escape')) end)
+  else V.btn(8, 660, 149, 56, L('Досрочно','Parole'), function() local ok, m = Pr.parole(); if not ok then V.err = m end end) end
+  V.btn(165, 660, 150, 56, L('Прошения','Petitions'), V.go('plea'))
+  V.btn(323, 660, 149, 56, L('Меню','Menu'), V.go('menu'))
   V.text(16, 728, L('На воле дела идут без вас. Судимость закроет мэрию','Life goes on outside. A record closes the town hall'), 448, 17)
   V.text(16, 750, L('и службу на три года.','and public service for three years.'), 448, 17)
 end

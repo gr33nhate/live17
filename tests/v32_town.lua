@@ -64,7 +64,7 @@ print("[2] notices and owners OK: " .. owners .. " owners, " .. bought .. " home
 -- 3. ways to an owner: words, money, threats, the gang, murder
 local stat = {}
 for seed = 1, 40 do
-  local p = life(seed, 1950); local cid = where(); p.cash = 500000
+  local p = life(seed, 1950); local cid = where(); p.cash = 5000000
   local st = V.Street.get()
   for i = 1, Town.plan(cid).n do
     local q = Own.of(cid, i)
@@ -106,7 +106,7 @@ assert(honest > 0 and dirty > 0); print("[4] journalists OK: " .. honest .. " ho
 
 -- 5. a building by floors
 do
-  local p = life(3, 1950); local cid = where(); p.cash = 500000
+  local p = life(3, 1950); local cid = where(); p.cash = 5000000
   V.screen = "town"; local i = assert(Town.site(cid)); Town.own[cid] = Town.own[cid] or {}; Town.own[cid][i] = { k = "lot", c = 20 }; Town.touch()
   V.screen = "town"; Town.show(cid, i); local t = draw(1200); assert(t:find("Построить") or t:find("Build"), t)
   for _, use in ipairs({ 1, 2, 3, 4, 5, 6, 7 }) do

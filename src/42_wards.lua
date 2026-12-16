@@ -78,7 +78,6 @@ end
 function D.word(w) return w >= 9 and L('очень богатый', 'very rich') or w >= 7 and L('богатый', 'rich') or w >= 5 and L('среднего достатка', 'of modest means') or w >= 3 and L('бедный', 'poor') or L('нищий', 'destitute') end
 -- Land and walls cost more where the rich live; trade goes better there too
 function D.land(cid, i) local d = D.of(i); return (0.7 + 0.06 * D.base(cid, d)) * (d == 1 and D.count(cid) > 1 and 1.1 or 1) end
-function D.trade(f) return 0.8 + 0.04 * D.info(f.cid, D.firm(f)).wealth end
 
 local function find(f)
   for i, o in pairs(Town.own[f.cid] or {}) do if o.f == f.id and o.k == 'firm' then return i end end
@@ -88,6 +87,11 @@ function D.firm(f) -- the district a business stands in
   local i = find(f)
   if not i then Town.settle(f.cid); i = find(f) end
   return clamp(i and D.of(i) or 1, 1, D.count(f.cid))
+end
+
+function D.trade(f) -- a shop by the Town Hall sells more: that is what the dear land is for
+  local d = D.firm(f); local i = f.id and find(f)
+  return (0.8 + 0.04 * D.info(f.cid, d).wealth) * (i and 1 + (Town.address(f.cid, i) - 1) / 3 or 1)
 end
 
 -- ---------------------------------------------------------------- the weekly risk of a raid, with its reasons
@@ -114,7 +118,7 @@ end
 -- ---------------------------------------------------------------- opening in a chosen district and moving there
 function D.open(cid, fmt, d)
   local ok, f
-  if fmt == 6 and V.Under then ok, f = V.Under.openBookie(cid, false, 60) else ok, f = Biz.openNew(cid, fmt, 60) end
+  if fmt == 6 and V.Under then ok, f = V.Under.openBookie(cid, false, Biz.start(6)) else ok, f = Biz.openNew(cid, fmt, Biz.start(fmt)) end
   if not ok then return false, f end
   V.Power.settle(Biz.firms[#Biz.firms], { d = d })
   return true
@@ -143,14 +147,14 @@ local function drawShady()
   if not q or q.id and not f or not t or t.ghost then V.screen = 'business'; return end
   local def = Biz.FORMATS[f and f.fmt or q.fmt]
   local at = f and D.firm(f)
-  V.header(f and L('Риск облавы', 'The risk of a raid') or L('В каком районе открыть?', 'In which district?'), (f and f.name or L(def[2], def[3]) .. ' · ' .. V.dollars(def[4] + 60)) .. ' · ' .. W.title(t))
+  V.header(f and L('Риск облавы', 'The risk of a raid') or L('В каком районе открыть?', 'In which district?'), (f and f.name or L(def[2], def[3]) .. ' · ' .. V.dollars(def[4] + Biz.start(def[1]))) .. ' · ' .. W.title(t))
   local n, y = D.count(cid), 76
   for d = 1, n do
     local m = D.info(cid, d)
     local pct, why = D.raid(f or { cid = cid, level = 1 }, d)
     V.card(8, y, 464, 88, function()
       if not f then
-        V.confirm(L('Открыть незаконное дело?', 'Open an illegal business?'), L(def[2], def[3]) .. ', ' .. D.name(cid, d) .. '. ' .. L('Риск облавы в неделю ', 'Weekly raid risk ') .. pct .. L('%. Цена ', '%. Price ') .. V.dollars(def[4] + 60) .. '.', function()
+        V.confirm(L('Открыть незаконное дело?', 'Open an illegal business?'), L(def[2], def[3]) .. ', ' .. D.name(cid, d) .. '. ' .. L('Риск облавы в неделю ', 'Weekly raid risk ') .. pct .. L('%. Цена ', '%. Price ') .. V.dollars(def[4] + Biz.start(def[1])) .. '.', function()
           local ok, e = D.open(cid, q.fmt, d)
           if ok then V.open('business', 1) else V.err = e end
         end, L('Открыть', 'Open'))

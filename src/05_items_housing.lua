@@ -49,6 +49,36 @@ local Items = {
   warnExitDest = nil,
 }
 
+-- What is worn lies on the hero and not in the bag: one thing for every place on the body
+Items.SLOT = { [3] = 'suit', [4] = 'suit', [17] = 'coat', [15] = 'cane', [16] = 'ear' }
+Items.on, Items.off = {}, {} -- place -> item; items the player has taken off on purpose
+function Items.tidy()
+  local S = Items.SLOT
+  for k, id in pairs(Items.on) do if (Items.bag[id] or 0) <= 0 then Items.on[k] = nil end end
+  for id in pairs(Items.off) do if (Items.bag[id] or 0) <= 0 then Items.off[id] = nil end end
+  local free
+  for id, q in pairs(Items.bag) do if q > 0 and S[id] and not Items.on[S[id]] and not Items.off[id] then free = free or {}; free[#free + 1] = id end end
+  if free then table.sort(free); for _, id in ipairs(free) do if not Items.on[S[id]] then Items.on[S[id]] = id end end end
+end
+function Items.worn(id) local s = Items.SLOT[id]; return s ~= nil and Items.on[s] == id and (Items.bag[id] or 0) > 0 end
+function Items.canWear(id) Items.tidy(); local s = Items.SLOT[id]; return s ~= nil and not Items.on[s] and (Items.bag[id] or 0) == 0 end
+local function carried(id, q) return q - (Items.worn(id) and 1 or 0) end
+-- put on (the old thing goes into the bag) or take off
+function Items.dress(id)
+  local s, p = Items.SLOT[id], V.person
+  if not s or (Items.bag[id] or 0) <= 0 then return false end
+  local was, off = Items.on[s], Items.off[id]
+  return App.tx(function()
+    if was == id then Items.on[s] = nil; for k in pairs(Items.bag) do if Items.SLOT[k] == s then Items.off[k] = 1 end end
+    else Items.on[s] = id; Items.off[id] = nil; if was then Items.off[was] = 1 end end
+    if Hero.curWeight(p) > Hero.maxWeight(p) or Hero.curVolume(p) > Hero.maxVolume(p) then
+      Items.on[s], Items.off[id] = was, off; if was then Items.off[was] = nil end
+      V.err = L('В сумке нет места для снятой вещи.', 'There is no room in the bag for it.'); return false
+    end
+    return true
+  end)
+end
+
 function Items.catalog() return ITEMS end
 function Items.def(id) return ITEMS[id] end
 function Items.note(id) local n = NOTES[id]; return n and L(n[1], n[2]) or '' end
@@ -58,18 +88,20 @@ function Items.shiftRelief(j) return j and (j.load or 1) >= 2 and Items.hasItem(
 
 function Items.bagWeight()
   local w = 0
+  Items.tidy()
   for id, qty in pairs(Items.bag) do
     local d = ITEMS[id]
-    if d and not d[9] and id ~= 1 and id ~= 2 and id ~= 7 then w = w + d[4] * qty end
+    if d and not d[9] and id ~= 1 and id ~= 2 and id ~= 7 then w = w + d[4] * carried(id, qty) end
   end
   return w
 end
 
 function Items.bagVolume()
   local v = 0
+  Items.tidy()
   for id, qty in pairs(Items.bag) do
     local d = ITEMS[id]
-    if d and not d[9] and id ~= 1 and id ~= 2 and id ~= 7 then v = v + d[5] * qty end
+    if d and not d[9] and id ~= 1 and id ~= 2 and id ~= 7 then v = v + d[5] * carried(id, qty) end
   end
   return v
 end
@@ -136,7 +168,7 @@ function Items.buy(cid, itemId, toLocker)
   if p.cash < price then return false, L('Не хватает денег','Not enough money') end
   if d[9] and d[9] <= (p.bagType or 0) then return false, L('Ваша сумка не хуже этой.', 'Your bag is already as good.') end
   if itemId == 7 and p.tent and not toLocker then return false, L('Палатка у вас уже есть.', 'You already have a tent.') end
-  if not toLocker and not d[9] then
+  if not toLocker and not d[9] and not Items.canWear(itemId) then
     if Hero.curWeight(p) + d[4] > Hero.maxWeight(p) then return false, L('Перегруз по весу (нужна доставка/склад)','Too heavy (send to storage)') end
     if Hero.curVolume(p) + d[5] > Hero.maxVolume(p) then return false, L('Не хватает места в сумке','Not enough bag volume') end
   end
@@ -409,7 +441,7 @@ end
 local function takeFromLocker(st, id)
   local p, d = V.person, ITEMS[id]
   if (id == 7 and p.tent) then V.err = L('Палатка у вас уже есть.', 'You already have a tent.'); return end
-  if Hero.curWeight(p) + d[4] > Hero.maxWeight(p) or Hero.curVolume(p) + d[5] > Hero.maxVolume(p) then
+  if not Items.canWear(id) and (Hero.curWeight(p) + d[4] > Hero.maxWeight(p) or Hero.curVolume(p) + d[5] > Hero.maxVolume(p)) then
     V.err = L('Не помещается в багаж.', 'Does not fit in your bag.'); return
   end
   App.tx(function()
@@ -561,6 +593,7 @@ end
 
 function Items.unpack(raw)
   Items.bag, Items.lease, Items.ownedHome, Items.flats = {}, nil, {}, {}
+  Items.on, Items.off = {}, {}
   if not raw or raw == '' then return end
   local bpart, lpart, opart = raw:match('^([^|]*)|([^|]*)|(.*)$')
   for tok in (bpart or ''):gmatch('[^,]+') do local k, v = tok:match('^(%d+):(%d+)$'); if k then Items.bag[tonumber(k)] = tonumber(v) end end
@@ -595,10 +628,11 @@ App.reg('items_housing', {
   extra = function()
     local wear = {}
     for cid, h in pairs(Items.ownedHome) do wear[cid] = h.wear or 0 end
-    return { fl = Items.flats, wear = wear, nights = Items.lease and Items.lease.nightsLived or nil }
+    return { on = Items.on, off = next(Items.off) and (function() local o = {}; for id in pairs(Items.off) do o[#o + 1] = id end; return o end)() or nil, fl = Items.flats, wear = wear, nights = Items.lease and Items.lease.nightsLived or nil }
   end,
   setExtra = function(x)
     Items.flats = x.fl or {}
+    Items.on, Items.off = x.on or {}, {}; for _, id in ipairs(x.off or {}) do Items.off[id] = 1 end
     for cid, w in pairs(x.wear or {}) do if Items.ownedHome[cid] then Items.ownedHome[cid].wear = w end end
     if Items.lease then Items.lease.nightsLived = x.nights or 0 end
   end,

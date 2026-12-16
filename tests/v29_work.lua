@@ -25,17 +25,17 @@ local function life(seed, year, size) V.setRu(true); V.draft = tostring(seed); V
 local function big() local b; for id, t in ipairs(W.Cities()) do if not t.ghost and (not b or t.pop > W.Cities()[b].pop) then b = id end end; return b end
 
 local Biz, Plant, Trip, Jobs, Scene, Works = V.Biz, V.Plant, V.Trip, V.Jobs, V.Scene, V.Works
-local function town(p) local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere(); Items.syncHousing(); p.cash = 50000; return cid, W.Cities()[cid] end
+local function town(p) local cid = big(); V.hero = W.cityHex(cid); V.Transit.syncHere(); Items.syncHousing(); p.cash = 5000000; return cid, W.Cities()[cid] end
 local function save() V.screen = "place"; assert(V.Store.saveSlot(2, true)); assert(V.Store.loadSlot(2)); return V.person end
 local function show(f) Plant.open(f); draw(); for a, r in ipairs(f.r) do for c in ipairs(r) do Plant.f, Plant.c, Plant.add = a, c, nil; draw(); for _, m in ipairs({ "room", "gear" }) do Plant.mode = m; V.screen = "plant_pick"; draw(); V.screen = "plant" end end end; Plant.add = #f.r + 1; draw(); Plant.add = 1; draw(); Plant.add = nil end
-local function weeks(f, n) local s = 0; for _ = 1, n do f.cond, f.stock, f.cash, f.workers, f.idle = 10, 9000, 20000, Biz.optimalStaff(f), 0; Biz.pendingEvent = nil; Biz.stepFirmWeek(f); s = s + f.lastProfit end; return math.floor(s / n) end
+local function weeks(f, n) local s = 0; for _ = 1, n do f.cond, f.stock, f.cash, f.workers, f.idle = 10, 90000, 900000, Biz.optimalStaff(f), 0; Biz.pendingEvent = nil; Biz.stepFirmWeek(f); s = s + f.lastProfit end; return math.floor(s / n) end
 
 -- 1. every kind of business: purposes, equipment, extensions, the save
 for _, year in ipairs({ 1932, 1965 }) do
   local p = life(77, year, 2); local cid = town(p)
   for _, fmt in ipairs({ 1, 2, 3, 4, 5, 9 }) do for prof = 1, 5 do
-    p.cash = 50000; assert(Biz.openNew(cid, fmt, 900, nil, false, prof)); local f = Biz.firms[#Biz.firms]; Plant.rooms(f); show(f)
-    f.cash = 90000
+    p.cash = 100000000; assert(Biz.openNew(cid, fmt, 900, nil, false, prof)); local f = Biz.firms[#Biz.firms]; Plant.rooms(f); show(f)
+    f.cash = 90000000
     while Plant.total(f) < Plant.limit(f) do
       local a; for k = #f.r + 1, 1, -1 do if Plant.canAdd(f, k) and (#f.r < 3 or k <= #f.r) then a = k; break end end
       assert(a, "nowhere to grow"); local n = Plant.total(f); local j = Plant.job(f, a); Works.tender(j); draw()
@@ -58,18 +58,18 @@ print("[1] plants and shops OK")
 -- 2. what the parts are worth, saves, workers as builders, a plant from an older save
 do
   local p = life(78, 1960, 2); local cid, t = town(p)
-  assert(Biz.openNew(cid, 4, 900, nil, false, 1)); local f = Biz.firms[1]; f.cash = 50000; f.hasManager, f.mgrTier = true, 3
+  assert(Biz.openNew(cid, 4, 900, nil, false, 1)); local f = Biz.firms[1]; f.cash = 500000; f.hasManager, f.mgrTier = true, 3
   local function with(r) f.r = r; Plant.sync(f); V.hr = 5; return weeks(f, 40) end
   local base = with({ { "a1" } })
   print("    factory, profit a week: hand " .. base .. ", machines " .. with({ { "a2" } }) .. ", precise " .. with({ { "a3" } }) .. ", line " .. with({ { "a4" } }) .. ", three goods " .. with({ { "a1", "b1", "c1" } }) .. ", three alike " .. with({ { "a1", "a1", "a1" } }))
   assert(with({ { "a2" } }) > base and with({ { "a1", "b1", "c1" } }) > with({ { "a1", "a1", "a1" } }))
   local ten = with({ { "a1", "b1", "c1", "a1", "b1", "c1" }, { "a1", "b1", "c1", "a1" } }); f.mgrTier = 1; assert(with(f.r) < ten); f.mgrTier = 3
-  f.r = { { "a2", "b1", "store" }, { "lab" } }; Plant.sync(f); f.workers = 5; f.cash = 9000
-  local j = Plant.job(f, 1); assert(Plant.begin(j, { crew = 2 })); assert(Works.away(f) == 2); show(f)
+  f.r = { { "a2", "b1", "store" }, { "lab" } }; Plant.sync(f); f.workers = 40; f.cash = 900000
+  local j = Plant.job(f, 1); assert(Plant.begin(j, { crew = 20 })); assert(Works.away(f) == 20); show(f)
   f.deal = { m = 1.25, w = 8 }
-  p = save(); f = Biz.firms[1]; assert(f.r[1][1] == "a2" and f.r[2][1] == "lab" and f.b and f.b.cw.n == 2 and f.deal.w == 8 and f.level == 2)
-  f.b.cw.n = 0; V.err = nil; Plant.open(f); draw(); f.b.cw.n = 2
-  for _ = 1, 80 do if f.b then f.workers = 5; App.mods.plant.week_end(p, {}) end end; assert(f.r[1][4] == "empty")
+  p = save(); f = Biz.firms[1]; assert(f.r[1][1] == "a2" and f.r[2][1] == "lab" and f.b and f.b.cw.n == 20 and f.deal.w == 8 and f.level == 2)
+  f.b.cw.n = 0; V.err = nil; Plant.open(f); draw(); f.b.cw.n = 20
+  for _ = 1, 400 do if f.b then f.workers = 40; App.mods.plant.week_end(p, {}) end end; assert(f.r[1][4] == "empty")
   f.r, f.st, f.ext, f.level = nil, nil, nil, 3; Plant.rooms(f); assert(#f.r[1] == 3 and f.ext == 2 and f.level == 3); Town.settle(cid)
   assert(Biz.openNew(cid, 2, 900)); local s = Biz.firms[2]; s.hasManager, s.mgrTier = true, 2
   local function shop(r) s.r = r; Plant.sync(s); return weeks(s, 40) end

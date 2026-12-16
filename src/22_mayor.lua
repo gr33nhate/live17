@@ -32,9 +32,9 @@ function M.cost(cid, ln, lvl)
   -- a closed building costs nothing
   local share, n = 0, 0
   for _, k in ipairs(ln[4] or {}) do if t.services[k] then n = n + 1; share = share + V.Works.loss(cid, k) end end
-  return round(Pol.potential(cid) * 0.92 * ln[3] * (lvl or M.level(cid, ln[1])) / 100 * (n > 0 and 1 - 0.8 * share / n or 1))
+  return round(Pol.base(cid) * 0.92 * ln[3] * (lvl or M.level(cid, ln[1])) / 100 * (n > 0 and 1 - 0.8 * share / n or 1))
 end
-function M.spending(cid) local n = 0; for _, ln in ipairs(LINES) do n = n + M.cost(cid, ln) end; return n + (M.debt > 0 and Pol.mayorCid == cid and 24 or 0) end
+function M.spending(cid) local n = 0; for _, ln in ipairs(LINES) do n = n + M.cost(cid, ln) end; return n + (M.debt > 0 and Pol.mayorCid == cid and M.debtWk or 0) end
 function M.change(cid, key, d)
   if Pol.mayorCid ~= cid then return false end
   local was = M.level(cid, key)
@@ -103,7 +103,8 @@ function M.nominate(cid)
 end
 
 Scene.ext.appr = function(_, v) local c = Pol.mayorCid; if c > 0 then Pol.changeApproval(c, v); return L('Одобрение ','Approval ') .. (v > 0 and '+' or '') .. v .. '%.' end end
-Scene.ext.treas = function(_, v) local c = Pol.mayorCid; if c > 0 then Pol.ensureCityGov(c); Pol.treasury[c] = Pol.treasury[c] + v; return L('Казна ','Treasury ') .. (v > 0 and '+$' or '-$') .. math.abs(v) .. '.' end end
+Scene.ext.treas = function(_, v) local c = Pol.mayorCid; if c > 0 then Pol.ensureCityGov(c); v = Pol.big(c, v); Pol.treasury[c] = Pol.treasury[c] + v; return L('Казна ','Treasury ') .. (v > 0 and '+' or '') .. V.dollars(v) .. '.' end end
+Scene.ext.kick = function(p, v) local n = Pol.big(max(1, Pol.mayorCid), v); p.cash = p.cash + n; M.took = M.took + n; return L('Вам ','You get ') .. V.dollars(n) .. '.' end
 Scene.ext.susp = function(_, v) M.susp = clamp(M.susp + v, 0, 100); return v > 0 and L('Об этом могут узнать.', 'People may find out.') or nil end
 Scene.ext.votes = function(_, v) if M.camp then M.camp.pts = M.camp.pts + v; return L('Голоса ','Votes ') .. (v > 0 and '+' or '') .. v .. '.' end end
 
@@ -113,14 +114,14 @@ Scene.add({
       { {'Пошутить', 'Make a joke'}, function(p, a) local ok = dice(12) <= p.stats[5]; return Scene.fx(p, { votes = ok and 9 or -4 }, a) .. (ok and L(' Смеялся даже соперник. Потом пожалел.', ' Even your rival laughed. Then regretted it.') or L(' Шутку поняли буквально.', ' The joke was taken literally.')) end },
       { {'Припомнить ему старое', 'Dig up his past'}, { votes = 4, fame = -3, stress = 8 }, {'Он припомнил вам в ответ. Зал остался доволен обоими.', 'He dug up yours in reply. The hall was pleased with both.'} },
       { {'Рассказать о войне', 'Speak of the war'}, function(p, a) local h = V.Past and V.Past.hero(p) or 0; return Scene.fx(p, { votes = h > 0 and 11 or p.vet and -5 or -6 }, a) .. (h > 0 and L(' Зал встал.', ' The hall stood up.') or p.vet and L(' О проигранной войне слушать не хотят.', ' Nobody wants to hear about a lost war.') or L(' Спросили, где вы служили. Вышло неловко.', ' They asked where you served. It was awkward.')) end } } },
-  m_bribe = { t = {'Конверт', 'An envelope'}, x = {'Подрядчик хвалит вид из окна и забывает на столе конверт. В нём $120 и смета на мост, в которой мост стоит как два.', 'A contractor praises the view and forgets an envelope on the desk. Inside are $120 and an estimate for a bridge priced as two.'},
-    o = { { {'Взять', 'Take it'}, { cash = 120, susp = 28, treas = -70 }, {'Мост построят. Один. Наверное.', 'The bridge will be built. One. Probably.'} }, { {'Вернуть при свидетелях', 'Return it before witnesses'}, { appr = 7, stress = 4 }, {'Подрядчик сказал, что это были фотографии. Свидетели записали.', 'The contractor said it was photographs. The witnesses wrote that down.'} }, { {'Отдать в казну', 'Hand it to the treasury'}, { treas = 120, appr = 3, susp = 4 }, {'Бухгалтер долго искал, как это назвать. Назвал «прочее».', 'The accountant searched for a name for it. He chose "other".'} } } },
+  m_bribe = { t = {'Конверт', 'An envelope'}, x = {'Подрядчик хвалит вид из окна и забывает на столе конверт. В нём {$15} и смета на мост, в которой мост стоит как два.', 'A contractor praises the view and forgets an envelope on the desk. Inside are {$15} and an estimate for a bridge priced as two.'},
+    o = { { {'Взять', 'Take it'}, { kick = 15, susp = 28, treas = -70 }, {'Мост построят. Один. Наверное.', 'The bridge will be built. One. Probably.'} }, { {'Вернуть при свидетелях', 'Return it before witnesses'}, { appr = 7, stress = 4 }, {'Подрядчик сказал, что это были фотографии. Свидетели записали.', 'The contractor said it was photographs. The witnesses wrote that down.'} }, { {'Отдать в казну', 'Hand it to the treasury'}, { treas = 15, appr = 3, susp = 4 }, {'Бухгалтер долго искал, как это назвать. Назвал «прочее».', 'The accountant searched for a name for it. He chose "other".'} } } },
   m_nurse = { t = {'Белые халаты', 'White coats'}, x = {'Медсёстры пришли под окна без крика, с термосами. Это хуже, чем крик. Просят прибавку и новый автоклав.', 'The nurses came to your windows without shouting, with thermos flasks. That is worse than shouting. They want a raise and a new steriliser.'},
-    o = { { {'Дать $60 из казны', 'Give $60 from the treasury'}, { treas = -60, appr = 8 }, {'Вам оставили термос. Чай был отличный.', 'They left you a flask. The tea was excellent.'} }, { {'Пообещать к весне', 'Promise by spring'}, { appr = -3, stress = 4 }, {'Они записали ваше обещание. С датой.', 'They wrote your promise down. With the date.'} }, { {'Уволить зачинщиц', 'Dismiss the leaders'}, { appr = -12, treas = 15 }, {'Через неделю в больнице некому было делать уколы.', 'A week later there was nobody to give injections.'} } } },
+    o = { { {'Дать {$60} из казны', 'Give {$60} from the treasury'}, { treas = -60, appr = 8 }, {'Вам оставили термос. Чай был отличный.', 'They left you a flask. The tea was excellent.'} }, { {'Пообещать к весне', 'Promise by spring'}, { appr = -3, stress = 4 }, {'Они записали ваше обещание. С датой.', 'They wrote your promise down. With the date.'} }, { {'Уволить зачинщиц', 'Dismiss the leaders'}, { appr = -12, treas = 15 }, {'Через неделю в больнице некому было делать уколы.', 'A week later there was nobody to give injections.'} } } },
   m_smoke = { t = {'Чёрный снег', 'Black snow'}, x = {'Бельё у Заречья сохнет серым. Завод даёт треть налогов и половину дыма. Директор уже сидит в приёмной и смотрит на часы.', 'Laundry dries grey in the riverside quarter. The plant gives a third of the taxes and half of the smoke. Its director is already in the waiting room, looking at his watch.'},
-    o = { { {'Заставить ставить фильтры', 'Make them fit filters'}, { appr = 9, treas = -30 }, {'Снег побелел. Директор тоже.', 'The snow turned white. So did the director.'} }, { {'Взять с завода $80 в казну', 'Take $80 for the treasury'}, { treas = 80, appr = -5 }, {'Теперь это называется «экологический сбор».', 'It is now called an "ecology fee".'} }, { {'Купить всем мыло', 'Buy everyone soap'}, { treas = -12, appr = -1, mood = 4 }, {'Мыло кончилось быстрее, чем дым.', 'The soap ran out sooner than the smoke.'} } } },
+    o = { { {'Заставить ставить фильтры', 'Make them fit filters'}, { appr = 9, treas = -30 }, {'Снег побелел. Директор тоже.', 'The snow turned white. So did the director.'} }, { {'Взять с завода {$80} в казну', 'Take {$80} for the treasury'}, { treas = 80, appr = -5 }, {'Теперь это называется «экологический сбор».', 'It is now called an "ecology fee".'} }, { {'Купить всем мыло', 'Buy everyone soap'}, { treas = -12, appr = -1, mood = 4 }, {'Мыло кончилось быстрее, чем дым.', 'The soap ran out sooner than the smoke.'} } } },
   m_dogs = { t = {'Собачий вопрос', 'The dog question'}, x = {'Стая заняла рынок. Половина города требует её убрать, другая половина кормит и дала всем имена.', 'A pack has taken over the market. Half the town demands its removal, the other half feeds it and has named every dog.'},
-    o = { { {'Построить приют · $40 казны', 'Build a shelter · $40'}, { treas = -40, appr = 6 }, {'Директором назначили женщину, которая помнит всех по именам.', 'The woman who knows them all by name was made director.'} }, { {'Раздать по дворам', 'Give them to households'}, { appr = 4, energy = -8 }, {'Одну вы взяли себе. Временно. Она так не считает.', 'You took one yourself. Temporarily. She disagrees.'} }, { {'Ничего не делать', 'Do nothing'}, { appr = -4 }, {'Вожак стаи теперь встречает вас у мэрии как равного.', 'The leader of the pack now greets you at the hall as an equal.'} } } },
+    o = { { {'Построить приют · {$40} казны', 'Build a shelter · {$40}'}, { treas = -40, appr = 6 }, {'Директором назначили женщину, которая помнит всех по именам.', 'The woman who knows them all by name was made director.'} }, { {'Раздать по дворам', 'Give them to households'}, { appr = 4, energy = -8 }, {'Одну вы взяли себе. Временно. Она так не считает.', 'You took one yourself. Temporarily. She disagrees.'} }, { {'Ничего не делать', 'Do nothing'}, { appr = -4 }, {'Вожак стаи теперь встречает вас у мэрии как равного.', 'The leader of the pack now greets you at the hall as an equal.'} } } },
   m_press = { t = {'Журналист', 'The journalist'}, x = {'Молодой репортёр спрашивает, сколько стоил новый фонтан и почему он похож на вашего тестя. Карандаш наготове.', 'A young reporter asks how much the new fountain cost and why it looks like your father-in-law. The pencil is ready.'},
     o = { { {'Показать все счета', 'Show him all the bills'}, function(p, a) return Scene.fx(p, M.susp > 20 and { appr = -10, susp = 12 } or { appr = 8 }, a) .. (M.susp > 20 and L(' Он нашёл в них лишнее.', ' He found something extra in them.') or L(' Статья вышла скучной и честной. Вам поверили.', ' The article was dull and honest. People believed you.')) end }, { {'Выгнать', 'Throw him out'}, { appr = -6, stress = 4 }, {'Назавтра фонтан был на первой полосе.', 'The next day the fountain was on the front page.'} }, { {'Предложить ему должность', 'Offer him a post'}, { susp = 8, treas = -15 }, {'Он согласился. И стал писать заметно хуже.', 'He accepted. And began to write noticeably worse.'} } } },
   m_evict = { t = {'Дом на снос', 'A house to be pulled down'}, x = {'Под новую улицу надо снести дом, где живёт старуха с геранью. Проект подписан, трактор уже греется.', 'A house where an old woman lives with her geraniums must go for a new street. The plan is signed, the tractor is warming up.'},
@@ -137,7 +138,7 @@ function M.fall(msg)
   Pol.mayorCid = 0; Pol.lastRunDay = now()
   V.person.jobTitle = nil
   Pol.lastActionMsg = msg
-  M.susp, M.took, M.terms, M.debt = 0, 0, 0, 0
+  M.susp, M.took, M.terms, M.debt, M.debtWk = 0, 0, 0, 0, nil
   V.log(L('Отставка','Dismissed'), msg)
 end
 -- A criminal case against the mayor or a candidate is front-page news
@@ -183,10 +184,12 @@ function M.week(p, cid, led)
   local n = M.mood(cid)
   if Pol.approval[cid] > 65 then n = n - 1 end -- people get used to good things
   if W.S(V.hero) ~= cid then M.away = M.away + 1; if M.away >= 2 then n = n - 4 end else M.away = 0 end
-  if M.debt > 0 then M.debt = max(0, M.debt - 21) end
+  if M.debt > 0 then M.debt = max(0, M.debt - (M.debtWk or 1)); if M.debt == 0 then M.debtWk = nil end end
   M.susp = max(0, M.susp - 1)
-  if M.susp > 8 and dice(100) <= M.susp / 4 then
-    V.EduLaw.openCase(cid, L('Взятки','Bribery'), 120 + M.took * 2, 45, 7)
+  if M.susp > 8 and dice(100) <= M.susp / 3 + min(10, M.took / Pol.base(cid) * 20) then
+    local took = M.took
+    V.Purse.owe(cid, took)
+    local lc = V.EduLaw.openCase(cid, took > 0 and L('Казнокрадство','Embezzlement') or L('Взятки','Corruption'), 120 + fl(min(took, 4000000) / 4), V.Purse.term(cid, took), 7); if V.Code.grand(cid, took) then lc.grand = 1 end
     if led then led.stopReason = L('Ревизия нашла следы взяток. Назначен суд.', 'Auditors found traces of bribes. A trial is set.') end
     M.susp = 0
     return 0
@@ -207,7 +210,7 @@ local function drawOffice()
   local tax, treas, appr = Pol.ensureCityGov(cid)
   local rev, spend, net = Pol.cityBudgetNumbers(cid)
   local function try(fn) return function() local ok, m = fn(); if not ok then V.err = m or L('Сейчас нельзя.', 'Not now.') end end end
-  V.header(L('Мэрия: ','Town Hall: ') .. W.title(t), L('казна ','treasury ') .. V.dollars(treas) .. (net >= 0 and ' +' or ' ') .. net .. L('/нед · одобрение ','/wk · approval ') .. appr .. '%')
+  V.header(L('Мэрия: ','Town Hall: ') .. W.title(t), L('казна ','treasury ') .. V.Purse.short(treas) .. L(' · одобрение ',' · approval ') .. appr .. '%')
   V.tabs({ L('Бюджет','Budget'), L('Стройка','Works'), L('Дела','Affairs'), L('Город','The town') })
   if V.filter == 1 then
     local y = 206
@@ -216,8 +219,9 @@ local function drawOffice()
       V.bold(14, y + 4, T(ln[2]), 226, 19)
       if ex then
         for k = 1, 6 do local x = 14 + (k - 1) * 26; if lvl >= k * 25 then V.ink(x, y + 33, 22, 12) else V.box(x, y + 33, 22, 12) end end
-        V.text(176, y + 29, lvl .. '%', 64, 18)
-        V.bold(240, y + 16, '$' .. M.cost(cid, ln), 74, 20, true)
+        V.text(176, y + 29, lvl .. '%', 50, 18)
+        V.bold(222, y + 28, V.Purse.short(M.cost(cid, ln)), 92, 18, true)
+        V.hit(8, y, 306, 56, function() V.Purse.go('line', ln[1]) end, T(ln[2]))
         V.btn(318, y + 4, 74, 48, '-', try(function() return M.change(cid, ln[1], -25) end))
         V.btn(398, y + 4, 74, 48, '+', try(function() return M.change(cid, ln[1], 25) end))
       else
@@ -231,7 +235,7 @@ local function drawOffice()
     V.btn(244, y + 4, 110, 48, '-2%', try(function() return Pol.adjustTax(cid, -2) end))
     V.btn(362, y + 4, 110, 48, '+2%', try(function() return Pol.adjustTax(cid, 2) end))
     y = y + 60
-    V.text(14, y, L('сборы $','taxes $') .. rev .. L(' · расходы $',' · spending $') .. spend .. L(' · итог ',' · result ') .. (net >= 0 and '+' or '') .. net .. L(' в неделю',' a week'), 452, 18)
+    V.text(14, y, L('сборы ','taxes ') .. V.Purse.short(rev) .. L(' · расходы ',' · spending ') .. V.Purse.short(spend) .. L(' · итог ',' · result ') .. (net >= 0 and '+' or '') .. V.Purse.short(net) .. L('/нед','/wk'), 452, 18)
     local md = M.mood(cid)
     V.wrap(L('Настроение от бюджета: ', 'Mood from the budget: ') .. (md == 0 and '0' or (md > 0 and '+' or '') .. string.format('%.1f', md)) .. L('% в неделю. Ниже 50% половина учреждений закрывается, при 0% закрываются все.', '% a week. Below 50% half of the institutions close, at 0% all of them.'), y + 26, 444, 22, 3)
   elseif V.filter == 2 then
@@ -246,9 +250,9 @@ local function drawOffice()
       for _, o in pairs(V.Town.own[cid] or {}) do if o.k == 'm' and o.s == tostring(s) then if o.w then wk = min(wk or 99, o.w) else built = built + 1 end end end
       local have = s == 'park' and built + ((t.class or 1) >= 2 and not (V.Works.gone[cid] or {})['park:1'] and 1 or 0) or max(g and g.open or 0, built)
       V.bold(14, y + 3, T(m[2]), 300, 19)
-      V.text(14, y + 28, (wk and (L('строится, недель: ','building, weeks: ') .. wk) or (have > 0 and L('есть: ','have: ') .. have or L('нет','none'))) .. ' · ' .. T(m[5]), 316, 16)
+      V.text(14, y + 28, (wk and (L('строится, недель: ','building, weeks: ') .. wk) or (have > 0 and L('есть: ','have: ') .. have or L('нет','none'))) .. ' · ' .. V.Town.effect(cid, m), 316, 16)
       local job = site and V.Works.plan(cid, site, 'build', tostring(s), 'city')
-      V.btn(336, y + 2, 136, 48, job and V.dollars(V.Works.usual(cid, job)) or L('нет земли','no land'), function()
+      V.btn(336, y + 2, 136, 48, job and V.Purse.short(V.Works.usual(cid, job)) or L('нет земли','no land'), function()
         if job then V.Works.tender(job) else V.err = L('Свободной земли в городе не осталось: что-то надо снести.', 'There is no free land left: something must go.') end
       end)
       V.line(14, y + 53, 466, y + 53)
@@ -272,26 +276,23 @@ local function drawOffice()
       return App.tx(function()
         M.grant = now()
         local ok = dice(100) <= 35 + fl(Hero.craftLevel(p, 16) / 2) + p.stats[5] * 2
-        local n = 120 + (t.class or 1) * 110
+        local n = Pol.big(cid, 120 + (t.class or 1) * 110)
         if ok then Pol.treasury[cid] = treas + n; V.err = L('Столица дала ', 'The capital gave ') .. V.dollars(n) .. '.' else V.err = L('Столица ответила: «Держитесь».', 'The capital replied: "Hold on."') end
         return true
       end)
     end))
-    b(M.debt > 0 and L('Городской заём: осталось ','Town loan: left ') .. V.dollars(M.debt) or L('Взять городской заём $600','Take a town loan of $600'), try(function()
-      if M.debt > 0 then return false, L('Гасится по $24 в неделю.', 'Repaid at $24 a week.') end
-      return App.tx(function() M.debt = 690; Pol.treasury[cid] = treas + 600; V.err = L('Казна пополнена. Возврат по $24 в неделю.', 'The treasury is refilled. Repay $24 a week.'); return true end)
+    b(M.debt > 0 and L('Городской заём: осталось ','Town loan: left ') .. V.dollars(M.debt) or L('Взять городской заём ','Take a town loan of ') .. V.dollars(Pol.big(cid, 600)), try(function()
+      if M.debt > 0 then return false, L('Гасится по ', 'Repaid at ') .. V.dollars(M.debtWk or 1) .. L(' в неделю.', ' a week.') end
+      return App.tx(function() M.debt, M.debtWk = Pol.big(cid, 690), Pol.big(cid, 24); Pol.treasury[cid] = treas + Pol.big(cid, 600); V.err = L('Казна пополнена. Возврат по ', 'The treasury is refilled. Repay ') .. V.dollars(M.debtWk) .. L(' в неделю, с процентами.', ' a week, with interest.'); return true end)
     end))
-    b(L('Взять из казны себе $60','Take $60 from the treasury for yourself'), function()
-      V.confirm(L('Запустить руку в казну?', 'Dip into the treasury?'), L('Деньги ваши, но ревизия может найти след. Тогда суд, отставка и до полутора месяцев тюрьмы.', 'The money is yours, but auditors may find the trail. Then a trial, dismissal and up to a month and a half in jail.'), try(function()
-        if treas < 60 then return false, L('Казна пуста.', 'The treasury is empty.') end
-        return App.tx(function() Pol.treasury[cid] = treas - 60; p.cash = p.cash + 60; M.took = M.took + 60; M.susp = min(100, M.susp + 22); V.err = L('Никто не заметил. Кажется.', 'Nobody noticed. It seems.'); return true end)
-      end), L('Взять','Take'))
-    end)
-    b(L('Уйти в отставку','Resign'), function()
-      V.confirm(L('Уйти с поста мэра?', 'Resign as mayor?'), L('Следующие выборы не раньше чем через полгода.', 'No election for half a year.'), function() App.tx(function() M.fall(L('Вы ушли в отставку сами.', 'You resigned of your own accord.')) end); V.screen = 'politics' end, L('Уйти','Resign'))
-    end)
+    V.btn(8, y, 228, 54, L('Взять из казны себе','Take from the treasury'), function() V.Purse.go('steal') end)
+    V.btn(244, y, 228, 54, L('Бежать за границу','Flee abroad'), function() V.Purse.go('flee') end); y = y + 60
+    V.btn(8, y, 228, 54, L('Пожертвовать городу','Give to the town'), function() V.Purse.go('gift') end)
+    V.btn(244, y, 228, 54, L('Уйти в отставку','Resign'), function()
+      V.confirm(L('Уйти с поста мэра?', 'Resign as mayor?'), L('Следующие выборы не раньше чем через полгода.', 'No election for half a year.'), function() App.tx(function() M.fall(L('Вы ушли в отставку.', 'You resigned.')); V.screen = 'politics'; return true end) end, L('Уйти','Resign'))
+    end); y = y + 60
     if Pol.lastActionMsg then y = V.wrap(Pol.lastActionMsg, y + 6, 444, 22, 3) end
-    V.wrap(L('Одобрение ниже 22% или казна ниже -$300: совет снимет вас. Две недели вне города тоже стоят голосов.', 'Below 22% approval or -$300 the council removes you. Two weeks out of town cost votes too.'), max(y + 6, 660), 444, 21, 3)
+    V.wrap(L('Одобрение ниже 22% или казна ниже недельного сбора в минус: совет снимет вас. Две недели вне города тоже стоят голосов.', 'Below 22% approval or a treasury a week of taxes in the red the council removes you. Two weeks out of town cost votes too.'), max(y + 6, 660), 444, 21, 3)
   else
     local d = t.d
     local y = 212
@@ -309,13 +310,14 @@ local function drawOffice()
   V.bottom(V.go('place'))
 end
 
-local function reset() M.budget, M.camp, M.susp, M.took, M.terms, M.next, M.meet, M.grant, M.debt, M.away, M.last = {}, nil, 0, 0, 0, 0, -99, -99, 0, 0, nil end
+local function reset() M.budget, M.camp, M.susp, M.took, M.terms, M.next, M.meet, M.grant, M.debt, M.away, M.last, M.debtWk = {}, nil, 0, 0, 0, 0, -99, -99, 0, 0, nil, nil end
 App.reg('mayor', {
   reset = reset, day_step = day, city_mod = cityMod,
-  extra = function() return { b = M.budget, c = M.camp, s = M.susp, t = M.took, n = M.terms, x = M.next, m = M.meet, g = M.grant, d = M.debt, a = M.away, l = M.last } end,
+  extra = function() return { b = M.budget, c = M.camp, s = M.susp, t = M.took, n = M.terms, x = M.next, m = M.meet, g = M.grant, d = M.debt, a = M.away, l = M.last, p = M.debtWk } end,
   setExtra = function(x)
     reset()
     M.budget, M.camp, M.susp, M.took, M.terms, M.next, M.meet, M.grant, M.debt, M.away, M.last = x.b or {}, x.c, x.s or 0, x.t or 0, x.n or 0, x.x or 0, x.m or -99, x.g or -99, x.d or 0, x.a or 0, x.l
+    M.debtWk = x.p
     if next(M.budget) and #W.Cities() > 0 then Civic.refresh() end
   end,
   deal_cards = function(cards)

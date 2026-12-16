@@ -1,5 +1,5 @@
 {
-  "version": "3.3.0",
+  "version": "3.4.0",
   "modules": {
     "core": true,
     "storage": true,
@@ -63,6 +63,8 @@
     "court": true,
     "army": true,
     "care": true,
+    "purse": true,
+    "code": true,
     "chance": true,
     "ui_shell": true
   },

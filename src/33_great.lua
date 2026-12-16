@@ -191,8 +191,11 @@ local function push(w, n) w.p = w.p + n; if w.p >= need(w) and not w.e then fini
 function M.give(w, n)
   local p = V.person
   if p.cash < n then V.err = L('Не хватает денег.', 'Not enough money.'); return false end
-  return App.tx(function() p.cash = p.cash - n; w.me = w.me + fl(n / 8); known(w.c, max(1, fl(n / 25))); V.err = L('Деньги ушли в бетон. Вас записали в книгу дарителей.', 'The money went into concrete. You are in the book of donors.'); push(w, n / 8); return true end)
+  return App.tx(function() p.cash = p.cash - n; w.me = w.me + fl(n / 40); V.Purse.note(w.c, n); V.err = L('Деньги ушли в бетон. Вас записали в книгу дарителей.', 'The money went into concrete. You are in the book of donors.'); push(w, n / M.point(w.c)); return true end)
 end
+-- one point of work in dollars: a railway costs a town several yearly budgets, the country pays most of it
+function M.point(cid) return V.Politics.big(cid, 100) end
+function M.total(cid, k) return WORK[k][2] * M.point(cid) end
 function M.work(w)
   local p = V.person
   if W.S(V.hero) ~= w.c then V.err = L('Стройка в городе ', 'The site is in ') .. title(w.c) .. '.'; return false end
@@ -206,7 +209,7 @@ function M.work(w)
     return true
   end)
 end
-M.COST = 150
+M.COST = 600
 function M.propose(cid, k)
   local p = V.person
   local mayor = V.Politics and V.Politics.mayorCid == cid
@@ -304,10 +307,10 @@ local function draw()
     local w = G.list[M.sel]
     V.bold(16, 212, M.name(w), 448, 22); V.text(16, 242, title(w.c) .. (w.e and L(' · открыто в ', ' · opened in ') .. w.e or L(' · начато в ', ' · begun in ') .. w.y), 448, 18)
     V.bar(272, L('Готово','Ready'), w.e and 100 or min(99, fl(w.p / need(w) * 100)), 100)
-    local y = V.wrap(L('Даёт: ', 'Gives: ') .. T(WORK[w.k][3]) .. L('. Ваш вклад ', '. Your part: ') .. w.me .. (w.me >= 25 and L('. Имя будет на плите.', '. Your name will be on the plaque.') or L(' из 25, чтобы имя попало на плиту.', ' of 25 to have your name on the plaque.')), 306, 444, 26) + 10
+    local y = V.wrap(L('Даёт: ', 'Gives: ') .. T(WORK[w.k][3]) .. L('. Вся стройка: ', '. The whole work: ') .. V.Purse.short(M.total(w.c, w.k)) .. L('. Ваш вклад ', '. Your part: ') .. w.me .. (w.me >= 25 and L('. Имя будет на плите.', '. Your name will be on the plaque.') or L(' из 25, чтобы имя попало на плиту.', ' of 25 to have your name on the plaque.')), 306, 444, 26) + 10
     if not w.e then
       V.btn(8, y, 464, 60, L('Отработать смену · 5 ч', 'Work a shift · 5 h'), function() M.work(w) end)
-      V.btn(8, y + 68, 228, 60, L('Дать $25', 'Give $25'), function() M.give(w, 25) end); V.btn(244, y + 68, 228, 60, L('Дать $100', 'Give $100'), function() M.give(w, 100) end)
+      V.btn(8, y + 68, 464, 60, L('Дать денег на стройку', 'Give money to the works'), function() V.Purse.go('great', w) end)
     end
     V.btn(8, y + 136, 464, 60, L('Показать на карте', 'Show on the map'), function() V.sel, V.center, V.layerKey = w.h, w.h, nil; V.screen = 'map' end)
     V.bottom(function() M.sel = nil end); return
@@ -320,10 +323,10 @@ local function draw()
       V.bold(20, y + 7, M.name(w), 440, 19); V.text(20, y + 34, title(w.c) .. ' · ' .. (w.e and L('с ', 'since ') .. w.e or L('готово на ', 'ready: ') .. min(99, fl(w.p / need(w) * 100)) .. '%'), 440, 17) end
   elseif not cid then V.wrap(L('Предлагать надо городу, а его здесь нет.', 'You must propose it to a town and there is none here.'), 220, 444, 26)
   else
-    local y = V.wrap(title(cid) .. L('. Проект и первый взнос стоят $150, дальше город строит сам год-три. Быстрее, если помогать.', '. The project and the first payment cost $150, then the town builds for one to three years. Faster if you help.'), 210, 444, 24) + 6
+    local y = V.wrap(title(cid) .. L('. Чертежи и хлопоты оплачиваете вы: $600. Саму стройку оплачивают город и страна год-три. Быстрее, если помогать.', '. You pay for the drawings and the papers: $600. The town and the country pay for the work itself, one to three years. Faster if you help.'), 210, 444, 24) + 6
     M.c = M.c and M.c.d == now() and M.c.i == cid and M.c.n == #G.list and M.c or (function() local l = {}; for _, k in ipairs(ORDER) do if M.fits(cid, k) then l[#l + 1] = k end end; return { d = now(), i = cid, n = #G.list, l = l } end)()
     for _, k in ipairs(M.c.l) do if y < 650 then V.btn(8, y, 464, 44, T(WORK[k][1]), function()
-      V.confirm(T(WORK[k][1]) .. '?', L('Городу это даст: ', 'The town gets: ') .. T(WORK[k][3]) .. L('. Цена вашего слова ', '. Your word costs ') .. V.dollars(M.COST) .. '.', function() if M.propose(cid, k) then M.sel = #G.list end end, L('Предложить', 'Propose')) end); y = y + 49 end end
+      V.confirm(T(WORK[k][1]) .. '?', L('Городу это даст: ', 'The town gets: ') .. T(WORK[k][3]) .. L('. Вся стройка стоит ', '. The whole work costs ') .. V.Purse.short(M.total(cid, k)) .. L('. С вас за чертежи ', '. You pay for the drawings ') .. V.dollars(M.COST) .. '.', function() if M.propose(cid, k) then M.sel = #G.list end end, L('Предложить', 'Propose')) end); y = y + 49 end end
   end
   V.bottom(V.back)
 end

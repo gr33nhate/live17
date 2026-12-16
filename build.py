@@ -79,6 +79,8 @@ MODULE_ORDER = [
     ("army",          "51_army.lua",          True),   # service, the battlefield, the staff map, lasting injuries
     ("chance",        "50_chance.lua",        True),   # more things that happen: streets, weather, trades, the road
     ("care",          "52_care.lua",          True),   # what to do when health, energy, food or nerves run low
+    ("purse",         "53_purse.lua",         True),   # the town purse: where money goes, theft, flight abroad, gifts
+    ("code",          "54_code.lua",          True),   # the criminal code: terms, trial day, appeal, pardon, life and death
     ("great",         "33_great.lua",         True),   # disasters with real ruins, great works on the map
     ("facts",         "34_facts.lua",         True),   # true curiosities, inventions by year, chance meetings
     ("stock",         "38_stock.lua",         True),   # the exchange
@@ -205,7 +207,7 @@ def device_problems(bundle: str) -> list:
 
 IN_RAM = 0x80000      # a code section up to this size is read into RAM whole; above it the firmware streams it from the card
 FILE_MAX = 0x100000   # the firmware refuses to install a package with a larger code file
-PART_MAX = 110 * 1024  # a part is read and compiled in one go: small ones keep the peak of memory and the pause low
+PART_MAX = 118 * 1024  # a part is read and compiled in one go: small ones keep the peak of memory and the pause low
 PARTS = 15            # for each language; a package holds 32 code files at most
 SHARED = {"App", "L17", "ctx"}
 

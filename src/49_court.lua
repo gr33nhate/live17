@@ -49,16 +49,26 @@ local CASE = {
     { {'Опоздавший жених','A late bridegroom'}, {'Я видел его на башне. Он махнул и пробил пять. Было три.','I saw him on the tower. He waved and struck five. It was three.'}, {'На башне был человек с рыжей бородой.','There was a man with a ginger beard on the tower.'} },
     { {'Журнал башни','The tower book'}, {'Подпись его, время любое.','The signature is his, the time is any.'}, {'По журналу в те дни он лежал в больнице.','By the book he lay in hospital on those days.'} },
     { {'Часовщик','The watchmaker'}, {'Он приносил стрелки и просил «забыть».','He brought me the hands and asked me to "forget".'}, {'Часы сломались сами. Я докладывал, бумага у мэра.','The clock broke by itself. I reported it, the mayor has the paper.'} } } },
+  { {'Гертруда Вольф','Gertrude Wolf'}, true, 58, 4, {'Отравила трёх мужей подряд. Все трое хвалили её грибной суп.','Poisoned three husbands in a row. All three had praised her mushroom soup.'}, {
+    { {'Аптекарь','The pharmacist'}, {'Мышьяк она брала от мышей. Мышей у неё нет.','She bought arsenic for mice. She has no mice.'}, {'Мышьяк брала соседка. Я перепутал дома.','The neighbour bought the arsenic. I mixed up the houses.'} },
+    { {'Кухарка','The cook'}, {'Сама суп не ела никогда. Говорила, бережёт фигуру.','She never ate the soup. She said she was keeping her figure.'}, {'Суп ели всем домом. Добавки просила и я.','The whole house ate the soup. I had seconds too.'} },
+    { {'Страховые полисы','The insurance papers'}, {'Три полиса, один почерк, одна неделя.','Three policies, one hand, one week.'}, {'Полисы оформлял сын первого мужа, на себя.','The first husband\'s son took them out, for himself.'} },
+    { {'Врач','The doctor'}, {'У всех троих одно и то же. И одна и та же тарелка.','All three had the same thing. And the same plate.'}, {'Старость, простуда и лестница. Я сам писал заключения.','Old age, a cold and a staircase. I wrote the papers myself.'} } } },
+  { {'Роман Стригун','Roman Strigun'}, false, 33, 4, {'Ограбил банк и застрелил сторожа. Взял ровно на новую шляпу.','Robbed a bank and shot the watchman. He took just enough for a new hat.'}, {
+    { {'Кассир','The cashier'}, {'Он снял шляпу, когда вошёл. Лицо я видел ясно.','He took his hat off when he came in. I saw the face clearly.'}, {'Грабитель был ниже прилавка. Этот выше двери.','The robber was lower than the counter. This one is taller than the door.'} },
+    { {'Шляпник','The hatter'}, {'Платил новыми купюрами, номера подряд.','He paid in new notes, the numbers in a row.'}, {'Шляпу он заказал и оплатил за месяц.','He ordered and paid for the hat a month before.'} },
+    { {'Револьвер','The revolver'}, {'Найден у него под половицей, одной пули нет.','Found under his floorboard, one round missing.'}, {'Ржавый насквозь. Из него не стреляли со времён деда.','Rusted through. Nobody has fired it since grandfather\'s day.'} },
+    { {'Сестра','His sister'}, {'Он вернулся ночью и велел молчать. Я не умею.','He came back at night and told me to keep quiet. I cannot.'}, {'В тот вечер он нянчил моих троих. Спросите их.','That evening he was minding my three. Ask them.'} } } },
 }
 H.CASES = CASE
 local SOFT = { {'Дома трое детей и бабушка с характером. Раньше к суду не привлекался никто в роду.','Three children at home and a granny with a temper. Nobody in the family has been in court before.'}, {'Ущерб уже возместили, даже с пирогом.','The damage has been paid for, and a pie was added.'}, {'Весь город подписал письмо с просьбой о снисхождении. Есть одна лапа.','The whole town signed a letter asking for mercy. One signature is a paw.'} }
 local HARD = { {'Это уже третий раз. Прошлые два дела лежат здесь же, в папке потолще.','It is the third time. The other two files lie here, in a thicker folder.'}, {'Пострадавшая осталась без зимних дров и без веры в людей.','The victim was left without winter wood or faith in people.'}, {'На допросе смеялись. Протокол подтверждает: смеялись громко.','There was laughter at the questioning. The record confirms it was loud.'} }
 local PLAIN = { {'Обычная жизнь, обычный долг в лавке, обычный кот.','An ordinary life, an ordinary debt at the shop, an ordinary cat.'} }
-local FINE = { {'Отпустить с предупреждением','Let off with a warning'}, {'Штраф','A fine'}, {'Исправительные работы','Corrective labour'}, {'Тюрьма','Prison'} }
+local FINE = { {'Отпустить с предупреждением','Let off with a warning'}, {'Штраф','A fine'}, {'Исправительные работы','Corrective labour'}, {'Тюрьма','Prison'}, {'Высшая мера','The highest measure'} }
 local CALM = { {'Повторяет слово в слово и смотрит прямо.','Repeats it word for word and looks straight at you.'}, {'Обижается, но ни в чём не сбивается.','Takes offence but does not stumble.'}, {'Добавляет мелочь, и мелочь сходится.','Adds a detail, and the detail fits.'} }
 local LOST = { {'Путает день, потом час, потом зал суда.','Mixes up the day, then the hour, then the courtroom.'}, {'Краснеет и просит воды. Третий стакан.','Blushes and asks for water. The third glass.'}, {'Вдруг вспоминает, что, собственно, стоял спиной.','Suddenly recalls having stood with his back turned.'} }
 local PAPER = { {'Бумагу подделали: чернила ещё пахнут.','It is forged: the ink still smells.'}, {'Настоящее. Печать, дата, жирное пятно, всё на месте.','Genuine. The stamp, the date, the greasy spot, all in place.'} }
-local THING = { ['1:4'] = 1, ['2:2'] = 1, ['2:3'] = 1, ['3:3'] = 1, ['5:4'] = 1, ['7:3'] = 1, ['8:3'] = 1 }
+local THING = { ['9:3'] = 1, ['10:3'] = 1, ['1:4'] = 1, ['2:2'] = 1, ['2:3'] = 1, ['3:3'] = 1, ['5:4'] = 1, ['7:3'] = 1, ['8:3'] = 1 }
 
 -- ---------------------------------------------------------------- the judge
 G.judge = { name = {'Судебное заседание','In court'}, at = { 438, 64 } }
@@ -77,13 +87,15 @@ function G.judge.new(c, lv)
   -- one of the liars has a tell that a keen eye notices
   c.eye = dice(100) <= 20 + O.s(6) * 7 and 1 or 0
 end
-function G.judge.right(c) return clamp(1 + CASE[c.n][4] + c.cir, 1, 4) end
+function G.judge.right(c) return clamp(1 + CASE[c.n][4] + c.cir, 1, CASE[c.n][4] == 4 and 5 or 4) end
+-- what the highest measure is called in this country
+function G.judge.top() local l = V.Code.law(V.World.C(V.hero)); return l.death and L('Смертная казнь', 'The death penalty') or l.life and L('Пожизненное заключение', 'Prison for life') or L('Самый долгий срок: ', 'The longest term: ') .. V.Code.span(l.top * 365) end
 function G.judge.ask(c, k)
   if c.s[k] >= (k == 5 and 1 or 2) then return end
   if c.left <= 0 then V.err = L('Время вышло: пора решать.', 'Time is up: you must decide.'); return end
   c.s[k] = c.s[k] + 1; c.left = c.left - 1
 end
-function G.judge.rule(c, v) -- 0 not guilty, 1..4 the sentence, 9 back to the police
+function G.judge.rule(c, v) -- 0 not guilty, 1..5 the sentence, 9 back to the police
   if v == 9 then finish(1, L('Дело вернули следователю. Следователь вернул шляпу на вешалку и вздохнул.', 'The case went back to the detective. The detective hung his hat up again and sighed.')); return end
   local d = v > 0 and math.abs(v - G.judge.right(c)) or 0
   if c.g == 1 and v == 0 then finish(0, L('Отпустили виновного. Вечером он прислал вам цветы, и это хуже всего.', 'You let the guilty one go. In the evening flowers came from them, and that is the worst part.'))
@@ -103,7 +115,7 @@ function G.judge.draw(c, y)
     V.wrap(L('Закон обычно советует: ', 'The law usually suggests: ') .. V.lower(T(FINE[1 + q[4]])) .. '. ' .. (c.s[5] > 0 and (c.cir < 0 and L('Обстоятельства смягчают.', 'The circumstances are mitigating.') or c.cir > 0 and L('Обстоятельства отягчают.', 'The circumstances are aggravating.') or L('Особых обстоятельств нет.', 'There are no special circumstances.')) or L('Обстоятельств вы не узнали.', 'You did not learn the circumstances.')), 200, 444, 24, 3)
     V.btn(8, 280, 464, 58, L('Невиновен', 'Not guilty'), act(function() G.judge.rule(c, 0) end))
     V.text(16, 348, L('Виновен:', 'Guilty:'), 448, 19)
-    for k = 1, 4 do V.btn(8, 374 + (k - 1) * 56, 464, 50, T(FINE[k]), act(function() G.judge.rule(c, k) end)) end
+    for k = 1, 5 do V.btn(8, 372 + (k - 1) * 46, 464, 42, k == 5 and G.judge.top() or T(FINE[k]), act(function() G.judge.rule(c, k) end)) end
     V.btn(8, 602, 228, 50, L('На доследование', 'Back to the police'), act(function() G.judge.rule(c, 9) end))
     V.btn(244, 602, 228, 50, L('Ещё подумать', 'Think again'), act(function() c.vote = nil end))
     return
@@ -235,6 +247,6 @@ function EduLaw.defend()
   if not lc or lc.speech then return false end
   if V.person.energy < 20 then V.err = L('Нужно 20 бодрости.', 'You need 20 energy.'); return false end
   if not V.Week.spend(120) then return false end
-  return App.tx(function() V.person.energy = V.person.energy - 10; return H.gig('plead', { id = 'own_case', lv = lc.prisonDays > 30 and 3 or lc.prisonDays > 10 and 2 or 1, back = 'law', hard = 1 }) end)
+  return App.tx(function() V.person.energy = V.person.energy - 10; return H.gig('plead', { id = 'own_case', lv = lc.prisonDays > 1500 and 3 or lc.prisonDays > 120 and 2 or 1, back = 'law', hard = 1 }) end)
 end
 App.reg('court', { reset = function() H.lastCase = nil end })

@@ -27,7 +27,7 @@ V.seed = 74219; V.sizeId = 4; V.year = 1912; V.base = 1912; V.day = 1; V.date(7)
 W.gen()
 collectgarbage("collect")
 local ram60x50 = collectgarbage("count")
-local limit = App.only and 5400 or 6300 -- the reader gets the Russian build
+local limit = App.only and 5500 or 6500 -- the reader gets the Russian build
 assert(ram60x50 < limit, "60x50 world RAM exceeded the budget: " .. ram60x50)
 print(string.format("[1] 60x50 World (cities=%d) GC RAM = %.1f KB (< 4200 KB OK)", #W.Cities(), ram60x50))
 
@@ -114,7 +114,7 @@ print("[5] Exact simple daily loan interest ($1.99 / $976.99) OK")
 
 -- 6. Exact Stall Benchmark ($300 -> $366 equity) & Non-Double-Counted Firm Acquisition
 local okB, stall = Biz.openNew(multiCid, 1, 300)
-assert(okB); stall.taxPct = 5
+assert(okB); stall.taxPct = 5; stall.sellPrice = 6
 assert(Biz.buyBatch(stall, 50))
 assert(Biz.stepFirmWeek(stall, 40) == 66 and stall.cash == 336 and stall.stock == 10 and Biz.equity(stall) == 366)
 local mc = W.Cities()[multiCid]

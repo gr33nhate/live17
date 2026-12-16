@@ -6,6 +6,7 @@ local W, Civic, Know, Hero = V.World, V.Civic, V.Know, V.Hero
 
 local Politics = {
   fame = {},         -- cid -> 0..100 public recognition
+  old = {},          -- treasuries read from an old save
   mayorCid = 0,      -- cid where hero is currently Mayor
   termWeeksLeft = 0,
   cityTax = {},      -- cid -> local tax rate % (4..20, default 10)
@@ -29,7 +30,14 @@ function Politics.ensureCityGov(cid)
   local t = W.Cities()[cid]
   if not t then return 10, 150, 55 end
   if not Politics.cityTax[cid] then Politics.cityTax[cid] = 10 end
-  if not Politics.treasury[cid] then Politics.treasury[cid] = 360 + t.class * 240 end
+  local old = Politics.old[cid] -- a save made before the budget was counted from wages
+  if old then
+    local k = Politics.base(cid) / clamp(round((t.pop or 2000) / 110) + (t.now or 0) * 48, 120, 1260)
+    Politics.old[cid] = nil; Politics.treasury[cid] = round(old * k)
+    local m = V.Mayor
+    if m and Politics.mayorCid == cid and m.debt > 0 and not m.debtWk then m.debt = round(m.debt * k); m.debtWk = max(1, round(m.debt / 28)) end
+  end
+  if not Politics.treasury[cid] then Politics.treasury[cid] = round(Politics.base(cid) * 3) end
   if not Politics.approval[cid] then Politics.approval[cid] = clamp(t.support or 56, 35, 75) end
   return Politics.cityTax[cid], Politics.treasury[cid], Politics.approval[cid]
 end
@@ -40,10 +48,26 @@ function Politics.changeApproval(cid, delta)
   return Politics.approval[cid]
 end
 
--- What a 10% tax could bring a week
-function Politics.potential(cid)
+-- What people and firms of the town earn in a week, and what they pay it when the tax is 10%:
+-- 6% of wages, 2.5% of the turnover, a little for land and houses. Everything else in the budget follows from this
+Politics.YEAR = 312 -- the census counts turnover in its own units: six of them make a dollar, and a year has 52 weeks
+function Politics.flow(cid)
   local t = W.Cities()[cid]
-  return clamp(round((t.pop or 2000) / 110) + (t.now or 0) * 48, 120, 1260)
+  local wage = Civic.meanWeeklyWage(t) or 25
+  local work = max(60, t.d and t.d.work or 0)
+  local pay = 1.0 * work * wage
+  local sales = 1.0 * (t.turnover or 0) / Politics.YEAR
+  return { wage = wage, work = work, pay = pay, sales = sales, people = pay * 0.06, firms = min(sales * 0.025, pay * 0.06), land = pay * 0.01 }
+end
+function Politics.base(cid) local f = Politics.flow(cid); return max(400, round(f.people + f.firms + f.land)) end
+-- How many real dollars stand behind one dollar of a town price list: a big town builds big
+function Politics.k(cid) return max(6, 160 * (Politics.base(cid) / 80000) ^ 0.85) end
+-- A town sum, rounded the way people say it
+function Politics.big(cid, n)
+  if n == 0 then return 0 end
+  local v, s = math.abs(n) * Politics.k(cid), 1
+  while v / s >= 100 do s = s * 10 end
+  return round(v / s) * s * (n < 0 and -1 or 1)
 end
 
 -- Weekly municipal tax revenue vs public service upkeep
@@ -51,7 +75,7 @@ function Politics.cityBudgetNumbers(cid)
   local t = W.Cities()[cid]
   if not t or t.ghost then return 0, 0, 0 end
   local taxPct = Politics.ensureCityGov(cid)
-  local basePotential = Politics.potential(cid)
+  local basePotential = Politics.base(cid)
   -- Over-taxation (>14%) shrinks economic activity (Laffer curve penalty)!
   local activityMult = taxPct > 14 and max(0.55, 1.0 - (taxPct - 14) * 0.06) or (taxPct < 8 and 1.10 or 1.0)
   local revWk = round(basePotential * (taxPct / 10.0) * activityMult)
@@ -183,10 +207,10 @@ function Politics.mayorDecree(cid, area)
   local t = W.Cities()[cid]
   if Politics.mayorCid ~= cid or not t then return false end
   local _, treas = Politics.ensureCityGov(cid)
-  local cost = area == 'care' and 220 or area == 'edu' and 250 or 190
+  local cost = Politics.big(cid, area == 'care' and 220 or area == 'edu' and 250 or 190)
   if treas < cost then
-    return false, L('В казне города не хватает средств (нужно $' .. cost .. ', есть $' .. treas .. ')!',
-                    'City treasury lacks funds (need $' .. cost .. ', have $' .. treas .. ')!')
+    return false, L('В казне города не хватает средств (нужно ' .. V.dollars(cost) .. ', есть ' .. V.dollars(treas) .. ')!',
+                    'City treasury lacks funds (need ' .. V.dollars(cost) .. ', have ' .. V.dollars(treas) .. ')!')
   end
   if (V.elapsed or 0) - (Politics.lastDecree[area] or -99) < 14 then
     return false, L('Работы уже идут. Новое распоряжение — через две недели.', 'Work is under way. Next order in two weeks.')
@@ -204,7 +228,7 @@ function Politics.mayorDecree(cid, area)
       or area == 'clean' and L('Вода и уборка: чистота ', 'Water and streets: ') .. d.clean .. '/10'
       or area == 'safe' and L('Патрули: безопасность ', 'Patrols: safety ') .. d.safe .. '/10'
       or L('Школы и университет получили деньги', 'Schools and university funded')
-    Politics.lastActionMsg = what .. ' · -$' .. cost .. L(' казны · одобрение ', ' treasury · approval ') .. (pts > 0 and '+' or '') .. pts .. '%'
+    Politics.lastActionMsg = what .. ' · -' .. V.dollars(cost) .. L(' казны · одобрение ', ' treasury · approval ') .. (pts > 0 and '+' or '') .. pts .. '%'
     V.log(L('Мэрия','Mayor'), Politics.lastActionMsg)
     return true
   end)
@@ -262,7 +286,7 @@ local function stepMayorWeek(p, led)
     appr = appr - 6
     local a = Politics.acts[cid] or {}; Politics.acts[cid] = a
     a.clean = { max(-4, (a.clean and a.clean[1] or 0) - 1), 12 }; changed = true
-    Politics.lastActionMsg = L('Казна пуста ($' .. treas .. '): службам не платят, чистота и рейтинг падают.', 'Empty treasury ($' .. treas .. '): services go unpaid, cleanliness and approval drop.')
+    Politics.lastActionMsg = L('Казна пуста (' .. V.dollars(treas) .. '): службам не платят, чистота и рейтинг падают.', 'Empty treasury (' .. V.dollars(treas) .. '): services go unpaid, cleanliness and approval drop.')
     V.log(L('Мэрия','Mayor'), Politics.lastActionMsg)
   else
     local ev = V.rollHero(100)
@@ -272,14 +296,14 @@ local function stepMayorWeek(p, led)
       Politics.lastActionMsg = L('Прорвало коллектор: улицы в грязи, одобрение -4%.', 'A sewer main burst: muddy streets, approval -4%.')
       V.log(L('Мэрия','Mayor'), Politics.lastActionMsg)
     elseif ev >= 92 then
-      treas = treas + 130; appr = appr + 3
-      Politics.lastActionMsg = L('Ярмарка принесла казне $130, одобрение +3%.', 'The fair brought $130 to the treasury, approval +3%.')
+      local fair = Politics.big(cid, 130); treas = treas + fair; appr = appr + 3
+      Politics.lastActionMsg = L('Ярмарка принесла казне ', 'The fair brought the treasury ') .. V.dollars(fair) .. L(', одобрение +3%.', ', approval +3%.')
     end
   end
   if changed then Civic.refresh() end
   Politics.treasury[cid], Politics.approval[cid] = treas, clamp(round(appr), 0, 100)
 
-  if Politics.approval[cid] < 22 or treas < -300 then
+  if Politics.approval[cid] < 22 or treas < -Politics.base(cid) then
     Politics.treasury[cid] = max(0, treas)
     removeFromOffice(p, led, L('Совет выразил недоверие: вы больше не мэр.', 'The council voted no confidence: you are no longer mayor.'), L('Отставка','Impeached'))
     return
@@ -344,9 +368,8 @@ local function drawPoliticsScreen()
       end, L('Выдвинуться','Run'))
     end)
   end
-  if not isAideHere then
-    V.btn(8, y + 198, 464, 52, L('Вакансии в ратуше','Town Hall vacancies'), function() V.open('jobs', 3) end)
-  end
+  if not isAideHere then V.btn(8, y + 198, 228, 52, L('Вакансии','Vacancies'), function() V.open('jobs', 3) end) end
+  V.btn(isAideHere and 8 or 244, y + 198, isAideHere and 464 or 228, 52, L('Пожертвовать городу','Give to the town'), function() V.Purse.go('gift') end)
   if not (camp and camp.cid == cid) then
     local yy = y + 256
     V.bold(16, yy, L('Что нужно кандидату','What a candidate needs'), 448, 18); yy = yy + 25
@@ -356,6 +379,7 @@ local function drawPoliticsScreen()
 end
 
 function Politics.pack()
+  for cid in pairs(Politics.old) do if W.Cities()[cid] then Politics.ensureCityGov(cid) end end
   local fm, tx, tr, ap = {}, {}, {}, {}
   for cid, v in pairs(Politics.fame) do if v ~= 0 then fm[#fm + 1] = cid .. ':' .. v end end
   for cid, v in pairs(Politics.cityTax) do tx[#tx + 1] = cid .. ':' .. v end
@@ -363,14 +387,14 @@ function Politics.pack()
   for cid, v in pairs(Politics.approval) do ap[#ap + 1] = cid .. ':' .. v end
   return table.concat({
     Politics.mayorCid, Politics.termWeeksLeft,
-    table.concat(fm, ','), table.concat(tx, ','), table.concat(tr, ','), table.concat(ap, ',')
+    table.concat(fm, ','), table.concat(tx, ','), table.concat(tr, ','), table.concat(ap, ','), 2
   }, '|')
 end
 
 function Politics.unpack(raw)
   Politics.fame, Politics.cityTax, Politics.treasury, Politics.approval = {}, {}, {}, {}
   Politics.mayorCid, Politics.termWeeksLeft, Politics.lastActionMsg = 0, 0, nil
-  Politics.acts, Politics.lastDecree = {}, {}
+  Politics.acts, Politics.lastDecree, Politics.old = {}, {}, {}
   Politics.lastSpeechDay, Politics.lastAdsDay, Politics.lastRunDay = -9, -9, -999
   if not raw or raw == '' then return end
   local p = {}
@@ -385,6 +409,7 @@ function Politics.unpack(raw)
   end
   loadMap(p[3], Politics.fame); loadMap(p[4], Politics.cityTax)
   loadMap(p[5], Politics.treasury); loadMap(p[6], Politics.approval)
+  if p[7] ~= '2' then Politics.old, Politics.treasury = Politics.treasury, {} end
 end
 
 V.Politics = Politics

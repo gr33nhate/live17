@@ -100,8 +100,8 @@ function M.worth(q)
   if o.t == 'obj' then return V.Power.buyPrice(cid, i) end
   local n = Town.landPrice(cid, i)
   if n then return max(10, round(n * (o.t == 'house' and 1.6 or 1))) end
-  local land = (V.Items.homePrice(W.Cities()[cid]) or 400) * (i <= 36 and 1.25 or 1)
-  return max(10, round(land * (o.t == 'bank' and 3 or o.t == 'club' and 1.6 or o.t == 'church' and 1.4 or o.t == 'own' and (o.o.k == 'clear' and 0.045 or 0.7) or 0.3)))
+  local land = V.Items.homePrice(W.Cities()[cid]) or 400
+  return max(10, round(Town.land(cid, i) + land * (o.t == 'bank' and 3 or o.t == 'club' and 1.6 or o.t == 'church' and 1.4 or o.t == 'own' and (o.o.k == 'clear' and 0 or 0.7) or 0.3)))
 end
 function M.price(q) return q.deal.a or M.worth(q) end
 -- the sum below which the owner only laughs. It is never shown

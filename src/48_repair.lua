@@ -148,95 +148,158 @@ function G.wire.draw(c, y)
   V.btn(8, 594, 464, 58, L('Позвать другого мастера', 'Call another man'), act(function() c.quit = 1; finish(0, L('Свет провёл другой. Вы подержали стремянку.', 'Another man put in the light. You held the ladder.')) end))
 end
 
--- ---------------------------------------------------------------- 2. the wheel: loosen, lift, change, tighten crosswise
+-- ---------------------------------------------------------------- 2. the wheel: four plain steps, one rule: the next nut lies across, never beside
 G.wheel = { name = {'Сменить колесо','Change the wheel'}, at = { 438, 64 } }
 Rules.add('wheel', G.wheel.name,
-  {'Снять колесо, поставить запасное и успеть до темноты.','Take the wheel off, put the spare on, and be done before dark.'},
-  {'Сначала на земле сорвите все пять гаек: выберите инструмент и нажмите на гайку. Точки у гайки это ржавчина. Ключ берёт чистую, масло снимает точку, труба срывает любую, но может сломать шпильку. Посмотрите на дорогу: на уклоне нужны камни, на мягкой земле доска. Потом домкрат.','First loosen all five nuts on the ground: choose a tool and tap a nut. Dots by a nut are rust. The wrench takes a clean one, oil removes a dot, the pipe takes any but may snap a stud. Look at the road: a slope needs stones, soft ground needs a board. Then the jack.'},
-  {'Запасное затягивают крест-накрест, через одну гайку, иначе колесо поведёт.','The spare is tightened crosswise, every other nut, or the wheel goes askew.'})
-local TOOL = { { {'Ключ','Wrench'}, 2 }, { {'Масло','Oil'}, 3 }, { {'Труба','Pipe'}, 2 } }
+  {'Снять спущенное колесо и поставить запасное. Ошибок должно быть меньше четырёх.','Take off the flat wheel and put on the spare. Make fewer than four mistakes.'},
+  {'Сначала решите, нужна ли машине опора. Потом откручивайте гайки: число на гайке это сколько раз её ещё повернуть. После каждого поворота берите гайку через одну, не соседнюю и не ту же: годные обведены. Думайте наперёд, чтобы не застрять.','First decide whether the car needs a support. Then undo the nuts: the number on a nut is how many turns it still needs. After each turn take the next nut but one, not a neighbour and not the same one: the good ones are ringed. Think ahead so as not to get stuck.'},
+  {'Капля масла одна: после неё можно взять любую гайку. Без ошибок три звезды, с каждой ошибкой меньше.','There is one drop of oil: after it any nut may be taken. No mistakes is three stars, each mistake costs.'})
+local STEP = { {'Опора','Support'}, {'Открутить','Undo'}, {'Поднять','Lift'}, {'Закрутить','Tighten'} }
+local PLACE = {
+  { {'Бутылка из багажника сама покатилась по дороге и скрылась за поворотом.','A bottle from the boot rolled off down the road by itself and vanished round the bend.'}, {'Машина поехала вслед за бутылкой. Поймали у канавы.','The car went after the bottle. You caught it by the ditch.'} },
+  { {'Ночью шёл дождь. Каблук ушёл в обочину по самый шнурок.','It rained at night. Your heel sank into the roadside up to the lace.'}, {'Домкрат ушёл в землю, машина осталась на месте. Откопали.','The jack went down, the car stayed where it was. You dug it out.'} },
+  { {'Сухая ровная дорога, хоть танцуй. Кузнечики уже начали.','A dry level road, fit for dancing. The grasshoppers have begun.'}, {'Подложили, постояли, убрали. Здесь и так всё стояло.','You put it there, stood a while and took it away. All was steady anyway.'} } }
 function G.wheel.new(c, lv)
-  c.t, c.n, c.tool, c.bad, c.snap, c.skew, c.seq = 29 + lv * 4, {}, 1, 0, 0, 0, {}
-  for k = 1, 5 do c.n[k] = min(3, dice(lv + 2) - 1) end; if lv > 1 then c.n[dice(5)] = 3 end
-  c.slope, c.soft = dice(2) == 1, dice(2) == 1
+  c.st, c.where, c.n, c.err, c.oil, c.last = 1, dice(3), { 0, 0, 0, 0, 0 }, 0, 1, nil
+  -- the turns are counted along a walk across the wheel, so there is always a way without mistakes
+  local k = dice(5)
+  local function go(d) k = (k - 1 + d) % 5 + 1; c.n[k] = c.n[k] + 1 end
+  for _ = 1, 5 do go(2) end
+  for _ = 1, 1 + lv * 2 do go(dice(2) == 1 and 2 or 3) end
 end
-local function spend(c, n) c.t = c.t - n; if c.t <= 0 and not c.stars then finish(0, L('Стемнело. Колесо так и лежит рядом, похожее на луну.', 'It grew dark. The wheel lies beside you, looking like the moon.')) return true end end
+local function bad(c, why)
+  c.err = c.err + 1; c.msg = why
+  if c.err >= 4 then finish(0, L('Колесо перекосило намертво. Гайки лежат в траве, и две из них кузнечики.', 'The wheel is jammed askew. The nuts lie in the grass, and two of them are grasshoppers.')); return true end
+end
+function G.wheel.prop(c, k) -- 1 stones, 2 a board, 3 nothing
+  c.put = k ~= 3 and c.where == k and k or nil
+  if c.where == k then c.msg = k == 3 and L('Верно: здесь и так ровно.', 'Right: it is level here.') or k == 1 and L('Камни под колёса. Машина передумала ехать.', 'Stones under the wheels. The car thought better of leaving.') or L('Доска под домкрат. Теперь он не утонет.', 'A board under the jack. It will not sink now.')
+  else if bad(c, T(PLACE[c.where][2])) then return end; c.put = c.where ~= 3 and c.where or nil end
+  c.st = 2
+end
+function G.wheel.across(c, k) return not c.last or (k - c.last) % 5 == 2 or (k - c.last) % 5 == 3 end
 function G.wheel.nut(c, k)
-  if c.up then
-    for _, q in ipairs(c.seq) do if q == k then V.err = L('Эта уже затянута.', 'This one is tight.'); return end end
-    local was = c.seq[#c.seq]; c.seq[#c.seq + 1] = k
-    if was and (abs(was - k) == 1 or abs(was - k) == 4) and #c.seq < 5 then c.skew = c.skew + 1; c.msg = L('Соседняя. Колесо чуть повело.', 'A neighbour. The wheel went a little askew.') else c.msg = L('Легла ровно.', 'It sits well.') end
-    if #c.seq == 5 then
-      local e = c.bad + c.snap + (c.skew > 0 and 1 or 0)
-      finish(e == 0 and 3 or e == 1 and 2 or 1, c.skew > 0 and L('Едет. Слегка виляет, как собака, которая рада.', 'It goes. It wags a little, like a happy dog.') or L('Опустили, постучали, поехали. Старое колесо легло в багажник думать.', 'Down, a tap, and off. The old wheel lies in the boot, thinking.'))
-    else spend(c, 1) end
-    return
-  end
-  local r = c.n[k]
-  if r < 0 then V.err = L('Эта уже сорвана.', 'This one is loose already.'); return end
-  if c.tool == 2 then if r == 0 then V.err = L('Здесь чисто.', 'It is clean here.'); return end; c.n[k] = r - 1; c.msg = L('Масло зашипело и пошло в резьбу.', 'The oil hissed and crept into the thread.')
-  elseif c.tool == 1 then
-    if dice(100) <= ({ 100, 88, 45, 12 })[r + 1] + (O.s(1) - 5) * 4 then c.n[k] = -1; c.msg = L('Пошла!', 'It turns!') else c.msg = L('Ни с места. Ключ соскочил, костяшки запомнили.', 'Not an inch. The wrench slipped and the knuckles will remember.') end
-  else
-    c.n[k] = -1
-    if dice(100) <= r * 15 then c.snap = c.snap + 1; c.msg = L('Хрустнуло. Гайка сошла вместе со шпилькой.', 'A crack. The nut came off together with the stud.') else c.msg = L('Труба длинная, спорить с ней трудно. Сорвалась.', 'The pipe is long and hard to argue with. It gave way.') end
-    if c.snap >= 3 then finish(0, L('Трёх шпилек нет. Колесо держится на уважении, ехать так нельзя.', 'Three studs are gone. The wheel holds on respect alone; you cannot drive so.')); return end
-  end
-  spend(c, TOOL[c.tool][2])
+  if c.st ~= 2 and c.st ~= 4 then return end
+  if c.n[k] < 1 then V.err = c.st == 2 and L('Эта уже откручена.', 'This one is off already.') or L('Эта уже затянута.', 'This one is tight already.'); return end
+  local fine = G.wheel.across(c, k) or c.free
+  c.n[k] = c.n[k] - 1; c.msg = nil
+  if not fine and bad(c, c.last == k and L('Та же гайка два раза подряд. Колесо скрипнуло и повернулось боком.', 'The same nut twice in a row. The wheel creaked and turned sideways.') or L('Соседняя гайка. Колесо перекосило.', 'A neighbouring nut. The wheel went askew.')) then return end
+  c.free = nil; c.last = k
+  local left = 0; for q = 1, 5 do left = left + c.n[q] end
+  if left > 0 then return end
+  if c.st == 2 then c.st, c.last, c.msg = 3, nil, nil; return end
+  finish(c.err == 0 and 3 or c.err == 1 and 2 or 1, c.err == 0 and L('Колесо встало как родное. Старое легло в багажник думать.', 'The wheel sits as if born there. The old one lies in the boot, thinking.') or L('Едет. Слегка виляет, как собака, которая рада.', 'It goes. It wags a little, like a happy dog.'))
 end
-function G.wheel.jack(c)
-  local loose = true; for k = 1, 5 do loose = loose and c.n[k] < 0 end
-  if not loose then c.bad = c.bad + 1; c.msg = L('Подняли, а гайки держат, и колесо крутится вместе с ключом. Опустили обратно.', 'You lifted it, but the nuts hold and the wheel turns with the wrench. Down again.'); spend(c, 5); return end
-  if c.slope and not c.stones then c.bad = c.bad + 1; c.stones = 1; c.msg = L('Машина тихо покатилась с домкрата. Поймали, подложили камни.', 'The car rolled quietly off the jack. You caught it and put stones under the wheels.'); spend(c, 8); return end
-  if c.soft and not c.board then c.bad = c.bad + 1; c.board = 1; c.msg = L('Домкрат ушёл в землю, машина осталась. Нашли доску.', 'The jack went down, the car did not go up. You found a board.'); spend(c, 6); return end
-  c.up = 1; c.msg = L('Запасное на месте. Теперь затяните гайки через одну.', 'The spare is on. Now tighten the nuts, every other one.'); spend(c, 4)
+function G.wheel.lift(c) c.st, c.last, c.msg = 4, nil, nil; for q = 1, 5 do c.n[q] = 1 end end
+-- the pictures: what is nearer is drawn first
+local function tyre(x, y, r, flat)
+  if flat then Pen.ball(x, y, 5, 1); Pen.ball(x, y, r * 0.5, 2); Pen.ball(x, y + 3, r + 5, 1, r - 5); return end
+  Pen.ball(x, y, 5, 1); for k = 0, 4 do local a = k * 2 * pi / 5; Pen.ball(x + cos(a) * r * 0.36, y + sin(a) * r * 0.36, 2.5, 1) end
+  Pen.ball(x, y, r * 0.58, 2); Pen.ball(x, y, r, 1)
+end
+local function scene(c)
+  local old, up, slope = V.year < 1948, c.st == 3, c.where == 1 and 0.085 or 0
+  local bx, by = 128, 372
+  local function at(a, x, y) return bx + x * cos(a) - y * sin(a), by + x * sin(a) + y * cos(a) end
+  local ang = slope - (up and 0.075 or 0)
+  local function P(...) local q, o = { ... }, {}; for k = 1, #q, 2 do o[k], o[k + 1] = at(ang, q[k], q[k + 1]) end; return o end
+  local function S(kind, ...) Pen.shape(P(...), kind) end
+  local function E(x, y, r, kind, b) local a, d = at(ang, x, y); Pen.ball(a, d, r, kind, b) end
+  local r = old and 37 or 34
+  -- supports lie on the ground, not on the car
+  local function G0(x, y) return at(slope, x, y) end
+  if c.put == 1 then for _, q in ipairs({ { 46, 0 }, { -46, 0 } }) do local x, y = G0(q[1], q[2] - 9); Pen.shape(Pen.soft({ x - 13, y + 9, x - 10, y - 8, x + 4, y - 12, x + 13, y - 3, x + 13, y + 9 }, 1), 3) end end
+  if up then
+    local x, y = G0(150, 0); local _, t = at(ang, 150, old and -42 or -26)
+    Pen.solid(x - 18, t, 36, 5); local h = y - t - 12
+    for k = 0, 1 do local a, b = t + 5 + h * k / 2, t + 5 + h * (k + 1) / 2; Pen.path({ x - 14, a, x + 14, b }); Pen.path({ x + 14, a, x - 14, b }); Pen.path({ x - 11, a, x + 17, b }); Pen.path({ x + 11, a, x - 17, b }) end
+    Pen.solid(x - 22, y - 8, 44, 8)
+    if c.put == 2 then Pen.box(x - 40, y, 80, 9) end
+    local a, b = at(ang, 210, -r); Pen.ball(a, b, 5, 1); Pen.ball(a, b, 15, 2) -- the bare hub
+    local u, v = G0(304, 0); tyre(u, v - r, r) -- the spare waits
+  elseif c.put == 2 then local x, y = G0(150, 0); Pen.box(x - 40, y - 2, 80, 9) end
+  local sunk = c.where == 2 and 6 or 0
+  do local x, y = at(ang, 0, -r + sunk); tyre(x, y, r) end
+  if not up then local x, y = at(ang, 210, -r + sunk); tyre(x, y, r, true) end
+  local function arch(x, R, base) local p = {}; for k = 0, 12 do local e = pi + k * pi / 12; p[#p + 1] = x + cos(e) * R; p[#p + 1] = base + sin(e) * R end; return P(table.unpack(p)) end
+  if old then
+    Pen.shape(arch(0, 50, -38), 4); Pen.shape(arch(210, 50, -38), 4); S(1, 44, -34, 166, -34, 166, -27, 44, -27)
+    E(250, -98, 12, 2); E(250, -98, 5, 1); S(1, 244, -86, 250, -86, 250, -60, 244, -60)
+    S(3, -24, -92, -24, -126, 24, -126, 24, -92); S(3, 34, -92, 34, -126, 84, -126, 90, -92)
+    Pen.path(P(29, -130, 29, -40)); Pen.path(P(94, -86, 94, -40)); S(1, 68, -78, 84, -78, 84, -74, 68, -74)
+    for k = 0, 5 do Pen.path(P(124 + k * 13, -82, 124 + k * 13, -52)) end
+    S(1, 232, -96, 240, -96, 240, -40, 232, -40)
+    S(1, -44, -140, 104, -140, 108, -132, -44, -132)
+    S(2, -38, -34, -38, -134, 92, -134, 100, -96, 236, -92, 236, -34)
+  else
+    Pen.shape(arch(0, 42, -26), 2); Pen.shape(arch(210, 42, -26), 2)
+    E(256, -56, 8, 2, 9); S(1, -66, -62, -58, -62, -58, -50, -66, -50)
+    S(1, 236, -36, 270, -36, 270, -27, 236, -27); S(1, -74, -36, -44, -36, -44, -27, -74, -27)
+    S(3, 12, -82, 30, -112, 72, -112, 72, -82); S(3, 79, -82, 79, -112, 116, -112, 150, -82)
+    Pen.path(P(76, -116, 76, -30)); Pen.path(P(154, -78, 150, -30)); S(1, 84, -70, 100, -70, 100, -66, 84, -66); S(1, 12, -70, 28, -70, 28, -66, 12, -66)
+    Pen.path(P(-60, -58, 250, -56))
+    S(2, -66, -26, -68, -66, -56, -78, -6, -84, 20, -116, 34, -122, 112, -122, 124, -116, 162, -80, 246, -72, 264, -58, 266, -26)
+  end
+  -- the road and what stands by it
+  local a1, b1 = at(slope, -124, 0)
+  for e = 0, 3 do Pen.path({ 8, b1 + e + (8 - a1) * slope, 471, b1 + e + (471 - a1) * slope }) end
+  if c.where == 1 then local x, y = G0(318, 0); Pen.solid(x - 3, y - 62, 5, 62); Pen.shape({ x - 22, y - 62, x, y - 100, x + 22, y - 62 }, 2); Pen.shape({ x - 9, y - 68, x + 9, y - 68, x + 9, y - 80 }, 1)
+  elseif c.where == 2 then for k, q in ipairs({ { 58, 390, 34 }, { 190, 398, 44 }, { 330, 392, 50 }, { 424, 400, 30 } }) do Pen.ball(q[1], q[2], q[3], k % 2 == 0 and 4 or 3, 7) end
+    for k = 0, 14 do local x, y = 20 + k * 31, 146 + k * 47 % 90; Pen.path({ x, y, x - 7, y + 16 }) end
+  else for k = 0, 3 do Pen.solid(40 + k * 120, 396, 56, 5) end end
+  for k = 0, 2 do local x = 28 + k * 170; local y = 158 + k * 47 % 30; Pen.path({ x, y, x + 10, y - 8, x + 20, y }) end
+  Pen.hill(150, 340, 130, 70); Pen.hill(370, 340, 150, 96)
+end
+local X, Y0, R = 240, 280, 140
+local function close(c)
+  Pen.show('wheel_n' .. (c.st == 2 and 1 or 2), 8, 128, 471, 432, function()
+    if c.st == 4 then Pen.ball(X, Y0, 20, 2) else Pen.ball(X, Y0, 20, 3) end
+    for k = 0, 4 do local a = (k + 0.5) * 2 * pi / 5 - pi / 2; Pen.ball(X + cos(a) * 82, Y0 + sin(a) * 82, 11, 1) end
+    Pen.ball(X, Y0, 100, 2); Pen.ball(X, Y0, 106, 2); Pen.ball(X, Y0, 121, 1); Pen.ball(X, Y0, 124, 2)
+    if c.st == 2 then Pen.ball(X, Y0 + 6, R + 8, 1, R - 2) else Pen.ball(X, Y0, R, 1) end
+    local p = {}; for k = 0, 24 do local a = pi + k * pi / 24; p[#p + 1] = X + cos(a) * 168; p[#p + 1] = Y0 + 16 + sin(a) * 160 end
+    Pen.path(p); for e = 1, 2 do local q = {}; for k = 1, #p, 2 do q[k], q[k + 1] = p[k], p[k + 1] - e end; Pen.path(q) end; Pen.mark(p)
+    Pen.path({ 8, Y0 + 16, X - 168, Y0 + 16 }); Pen.path({ X + 168, Y0 + 16, 471, Y0 + 16 }); Pen.lines(8, 150, 463, 9, 4)
+    for e = 0, 3 do Pen.path({ 8, (c.st == 2 and 422 or 427) + e, 471, (c.st == 2 and 422 or 427) + e }) end
+  end)
+  local function hex(x, y, r) local p = {}; for e = 0, 6 do p[#p + 1] = round(x + cos(e * pi / 3) * r); p[#p + 1] = round(y + sin(e * pi / 3) * r) end; V.g:polyline(p) end
+  for k = 1, 5 do
+    local a = (k - 1) * 2 * pi / 5 - pi / 2; local x, z = round(X + cos(a) * 58), round(Y0 + sin(a) * 58)
+    local n = c.n[k]
+    if c.st == 2 and n == 0 then V.ink(x - 4, z - 4, 9, 9); hex(x, z, 10)
+    elseif c.st == 4 and n == 0 then for r = 1, 18 do hex(x, z, r) end
+    else
+      hex(x, z, 19); hex(x, z, 18)
+      if c.st == 2 then V.bold(x - 18, z - 12, tostring(n), 36, 22, true) else V.ink(x - 3, z - 3, 7, 7) end
+      if c.last and (c.free or G.wheel.across(c, k)) then for r = 23, 26 do hex(x, z, r) end end
+    end
+    V.hit(x - 32, z - 32, 64, 64, act(function() G.wheel.nut(c, k) end), 'nut ' .. k)
+  end
 end
 function G.wheel.draw(c, y)
-  local X, Y0, R = 240, 290, 128
-  V.text(16, 70, L('До темноты, мин: ', 'Until dark, min: ') .. c.t, 200, 19)
-  V.wrapAt((c.slope and L('Дорога идёт под уклон. ', 'The road goes downhill. ') or L('Место ровное. ', 'The place is level. ')) .. (c.soft and L('Обочина мягкая.', 'The roadside is soft.') or L('Земля твёрдая.', 'The ground is hard.')), 16, 94, 410, 20, 2)
-  Pen.show('wheel' .. (c.up or 0) .. (c.slope and 1 or 0) .. (c.stones or 0) .. (c.board or 0), 8, 140, 471, 452, function()
-    local g = 440
-    if c.stones then Pen.ball(86, g - 14, 18, 3, 14); Pen.ball(400, g - 12, 16, 3, 12) end
-    if c.up then -- the jack stands by the wheel
-      Pen.solid(392, g - 62, 40, 6); Pen.path({ 396, g - 12, 430, g - 34, 396, g - 34, 430, g - 56 }); Pen.path({ 430, g - 12, 396, g - 34 }); Pen.path({ 430, g - 34, 396, g - 56 }); Pen.box(390, g - 12, 44, 8)
-    end
-    if c.board then Pen.box(372, g - 4, 84, 8); Pen.path({ 380, g, 440, g + 1 }) end
-    Pen.ball(X, Y0, 15, 1)
-    for k = 0, 4 do local a = k * 2 * pi / 5 - pi / 2; Pen.ball(X + cos(a) * 52, Y0 + sin(a) * 52, 20, 2) end
-    Pen.ball(X, Y0, 80, 2); Pen.ball(X, Y0, 86, c.up and 2 or 3)
-    for k = 0, 23 do local a = k * pi / 12; Pen.path({ X + cos(a) * (R - 12), Y0 + sin(a) * (R - 12), X + cos(a + 0.07) * (R - 1), Y0 + sin(a + 0.07) * (R - 1) }) end
-    if c.up then Pen.ball(X, Y0, R - 14, 4); Pen.ball(X, Y0, R, 2) else Pen.ball(X, Y0, R - 14, 4); Pen.shape(Pen.oval(X, Y0 + 4, R + 4, R - 3, 40), 2) end
-    -- the wing and the side of the car
-    Pen.slope(20, 152, 440, 20, 7)
-    local p = { 8, 172 }; for k = 0, 16 do local a = pi + k * pi / 16; p[#p + 1] = X + cos(a) * (R + 22); p[#p + 1] = Y0 + 8 + sin(a) * (R + 24) end
-    p[#p + 1] = 471; p[#p + 1] = 298; p[#p + 1] = 471; p[#p + 1] = 144; p[#p + 1] = 8; p[#p + 1] = 144; p[#p + 1] = 8; p[#p + 1] = 298
-    Pen.path({ 8, 298, X - R - 22, 298 }); Pen.path({ X + R + 22, 298, 471, 298 }); Pen.path({ 8, 160, 471, 160 })
-    local q = {}; for k = 0, 24 do local a = pi + k * pi / 24; q[#q + 1] = X + cos(a) * (R + 22); q[#q + 1] = Y0 + 8 + sin(a) * (R + 24) end; Pen.path(q)
-    local tilt = c.slope and 10 or 0
-    for e = 0, 2 do Pen.path({ 8, g - tilt + e, 471, g + tilt * 0.3 + e }) end
-    if c.soft then for k = 0, 12 do Pen.path({ 20 + k * 36, g + 8, 26 + k * 36, g + 2, 32 + k * 36, g + 8 }) end end
-  end)
+  if not c.st then G.wheel.new(c, 2) end -- a wheel begun in an older version
+  for k, t in ipairs(STEP) do local x = 8 + (k - 1) * 106
+    if k == c.st then V.bold(x, 68, k .. '. ' .. T(t), 106, 16); V.line(x, 90, x + 92, 90); V.line(x, 91, x + 92, 91); V.line(x, 92, x + 92, 92) else V.text(x, 68, k .. '. ' .. T(t), 106, 16) end end
   local o = V.oy; V.oy = 0
-  for k = 1, 5 do
-    local a = (k - 1) * 2 * pi / 5 - pi / 2; local x, z = round(X + cos(a) * 52), round(Y0 + sin(a) * 52)
-    local tight = false; for _, q in ipairs(c.seq) do tight = tight or q == k end
-    local p = {}; for e = 0, 6 do p[#p + 1] = round(x + cos(e * pi / 3) * 12); p[#p + 1] = round(z + sin(e * pi / 3) * 12) end
-    V.g:polyline(p)
-    if (c.up and tight) or (not c.up and c.n[k] >= 0) then V.ink(x - 6, z - 6, 13, 13) end
-    if not c.up and c.n[k] > 0 then for e = 1, c.n[k] do local b = a + (e - (c.n[k] + 1) / 2) * 0.32; V.ink(round(X + cos(b) * 79) - 3, round(Y0 + sin(b) * 79) - 3, 7, 7) end end
-    V.hit(x - 25, z - 25, 50, 50, act(function() G.wheel.nut(c, k) end), 'nut ' .. k)
-  end
+  if c.st == 1 or c.st == 3 then Pen.show('wheel_c' .. c.st .. c.where .. (c.put or 0) .. (V.year < 1948 and 1 or 2), 8, 128, 471, 412, function() scene(c) end) else close(c) end
   V.oy = o
-  if c.msg then V.wrap(c.msg, 430, 444, 22, 2) end
-  if c.up then V.text(16, 492, L('Затянуто гаек: ', 'Nuts tightened: ') .. #c.seq .. L(' из 5', ' of 5'), 448, 20); V.wrap(L('Нажимайте на гайки через одну, не на соседние.', 'Tap every other nut, not the next one.'), 522, 444, 24, 2); return end
-  for k, t in ipairs(TOOL) do
-    local x = 8 + (k - 1) * 156
-    V.btn(x, 480, 152, 54, T(t[1]) .. ' · ' .. t[2] .. L(' мин', ' min'), act(function() c.tool = k end)); if c.tool == k then for q = 2, 4 do V.box(x + q, 480 + q, 152 - q * 2, 54 - q * 2) end end
+  local e = L('Ошибок: ', 'Mistakes: ') .. c.err .. L(' из 4', ' of 4')
+  if c.st == 1 then
+    local yy = V.wrap(T(PLACE[c.where][1]), 402, 444, 24, 3)
+    V.bold(16, yy + 4, L('Что подложить?', 'What goes under?'), 440, 20)
+    for k, t in ipairs({ L('Камни под колёса', 'Stones under the wheels'), L('Доску под домкрат', 'A board under the jack'), L('Ничего, и так стоит', 'Nothing, it stands well') }) do V.btn(8, 490 + (k - 1) * 56, 464, 50, t, act(function() G.wheel.prop(c, k) end)) end
+  elseif c.st == 3 then
+    V.wrap(L('Гайки сняты, машина на домкрате. Запасное колесо ждёт рядом.', 'The nuts are off and the car is on the jack. The spare is waiting.'), 406, 444, 24, 2)
+    V.text(16, 462, e, 440, 18)
+    V.btn(8, 500, 464, 62, L('Поставить запасное', 'Put on the spare'), act(function() G.wheel.lift(c) end))
+  else
+    V.bold(16, 424, e, 440, 19)
+    local yy = 452; if c.msg then yy = V.wrap(c.msg, yy, 444, 24, 2) end
+    if not c.msg or not c.last then V.wrap((c.free and L('Масло капнуло. Сейчас можно взять любую гайку.', 'The oil has dripped. Any nut will do now.'))
+      or (not c.last and (c.st == 2 and L('Откручивайте гайки. Число это сколько поворотов осталось. Начните с любой.', 'Undo the nuts. The number is how many turns are left. Begin with any.') or L('Теперь закрутите каждую по разу. Начните с любой.', 'Now tighten each one once. Begin with any.')))
+      or L('Следующая через одну: годные обведены.', 'Next but one: the good ones are ringed.'), yy, 444, 24, 3) end
+    if c.st == 2 then V.btn(8, 548, 464, 56, c.free and L('Капнули: берите любую', 'Dripped: take any') or c.oil > 0 and L('Капнуть масла · один раз', 'A drop of oil · once') or L('Масло кончилось', 'The oil is gone'), act(function() if c.oil > 0 and c.last then c.oil, c.free, c.msg = 0, 1, nil elseif c.oil > 0 then V.err = L('Пока не нужно: начать можно с любой.', 'Not needed yet: begin with any.') end end)) end
   end
-  V.btn(8, 540, 228, 50, c.stones and L('Камни лежат', 'Stones in place') or L('Подложить камни · 2', 'Put stones · 2'), act(function() if not c.stones then c.stones = 1; spend(c, 2) end end))
-  V.btn(244, 540, 228, 50, c.board and L('Доска лежит', 'Board in place') or L('Подложить доску · 2', 'Put a board · 2'), act(function() if not c.board then c.board = 1; spend(c, 2) end end))
-  V.btn(8, 596, 464, 58, L('Поднять домкратом и сменить', 'Jack it up and change'), act(function() G.wheel.jack(c) end))
 end
 
 -- ---------------------------------------------------------------- 3. the engine: petrol and spark go along two rows; find where they stop

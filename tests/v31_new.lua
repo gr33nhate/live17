@@ -133,7 +133,7 @@ for seed = 1, 5 do
   local q = life(80 + seed, 1955, 3); local GW = V.Great
   for k in pairs(GW.WORK) do if not done[k] then for c, t in ipairs(W.Cities()) do if not t.ghost and not t.x and GW.fits(c, k) then
     local w = GW.start(c, k); V.center, V.sel, V.layerKey, V.screen = w.h, w.h, nil, "map"; draw(1200)
-    fresh(); q.cash = 9000; GW.give(w, 1000); assert(w.e, k .. " is not finished"); V.layerKey = nil; V.screen = "map"; draw(1200); V.screen = "inspect"; draw()
+    fresh(); local sum = GW.total(c, k); assert(sum > 30000, k .. " is too cheap"); q.cash = sum + 9000; assert(not GW.give(w, 1) or not w.e); GW.give(w, sum); assert(w.e, k .. " is not finished"); V.layerKey = nil; V.screen = "map"; draw(1200); V.screen = "inspect"; draw()
     if k == "rail" then assert(t.station and t.railNet) elseif k == "air" then assert(t.air) end
     done[k] = true; GW.sel = 1; V.open("great", 1); draw(); GW.sel = nil; draw()
     save(); if k == "rail" then assert(W.Cities()[c].station and W.Cities()[c].railNet, "the railway is lost in the save") elseif k == "air" then assert(W.Cities()[c].air) end
