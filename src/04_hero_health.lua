@@ -27,19 +27,21 @@ function Hero.rollName(p)
   p.name = fn[V.rollHero(#fn)] .. ' ' .. ln[k] .. (V.ru and p.sex == 2 and (k == 3 or k == 4 or k >= 7) and 'а' or '')
 end
 
--- TZ Editor: Age 18..65; 6 stats scale 1..10, start at 3 each + 15 free points (sum = 33, max 9 before game start!)
+-- Editor: age 18..65; six stats 1..10, at the start 24 points in all and 7 at most: an all-round hero is merely average,
+-- a strong side costs a weak one, and practice adds up to three to each (V.Odds.cap)
+Hero.POINTS, Hero.TOP = 24, 7
 function Hero.reroll()
   V.hr = 1 + ((V.hr or 19) + fl(V.now()) % 99991 + V.seq * 17 + V.start * 103) % 100001
   local p = {
     sex = V.rollHero(2),
     age = 17 + min(V.rollHero(40), V.rollHero(40)),
-    stats = {3, 3, 3, 3, 3, 3},
+    stats = {2, 2, 2, 2, 2, 2},
     custom = false,
   }
   Hero.rollName(p)
-  for _ = 1, 15 do
+  for _ = 1, Hero.POINTS - 12 do
     local k = V.rollHero(6)
-    while p.stats[k] >= 9 do k = k % 6 + 1 end
+    while p.stats[k] >= Hero.TOP do k = k % 6 + 1 end
     p.stats[k] = p.stats[k] + 1
   end
   p.look = V.Face and V.Face.random(p.sex) or nil
@@ -49,7 +51,7 @@ end
 
 function Hero.freePoints(p)
   local s = p.stats
-  return 33 - (s[1] + s[2] + s[3] + s[4] + s[5] + s[6])
+  return Hero.POINTS - (s[1] + s[2] + s[3] + s[4] + s[5] + s[6])
 end
 
 function Hero.birthYear(p)
@@ -71,7 +73,7 @@ function Hero.spawn(cand)
     if not t.ghost and t.pop > 0 and (not t.roadNet or t.roadNet == W.mainNet) then live[#live + 1] = id end
   end
   local p = cand or V.person or Hero.reroll()
-  p.stats = p.stats or {5, 5, 5, 6, 6, 6}
+  p.stats = p.stats or {4, 4, 4, 4, 4, 4}
   p.m = p.m or V.rollHero(12)
   p.day = p.day or V.rollHero(28)
   p.birthY = Hero.birthYear(p)

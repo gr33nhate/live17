@@ -110,6 +110,7 @@ MODULE_ORDER = [
     ("feast", "72_feast.lua", True),
     ("axe", "73_axe.lua", True),
     ("stake", "74_stake.lua", True),
+    ("goal", "75_goal.lua", True),
     ("ui_shell",      "12_ui_shell.lua",      True),
     ("guide",         "12b_guide.lua",        True),   # how to play, ready heroes, side buttons
     ("boot",          "99_boot.lua",          False),  # global XTOS callbacks

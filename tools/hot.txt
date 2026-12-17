@@ -17,7 +17,6 @@ alive:build
 alive:green
 alive:now
 alive:pick
-alive:raze
 alive:rec
 alive:say
 alive:wish
@@ -30,6 +29,7 @@ army:M.unfit
 army:week
 art:Pen.forget
 art:Rules.add
+art:Rules.page
 axe:Jobs.listVacancies
 axe:job
 axe:now
@@ -40,6 +40,7 @@ band:week
 block:M.week
 body:
 body:B.ageRisk
+body:B.die
 body:B.find
 body:B.hurt
 body:B.yearly
@@ -114,7 +115,9 @@ civic:Civic.yearBuilt
 civic:Civic.yearEnd
 civic:V.modernTown
 clan:
+clan:H.bury
 clan:H.hall
+clan:H.kind
 clan:H.pick
 clan:Law.checkDeathBio
 clan:father
@@ -199,6 +202,7 @@ days:now
 days:try
 days:week
 dream:D.on
+dream:V.Story.epitaphLine
 dream:now
 dream:turn
 dream:week
@@ -207,10 +211,13 @@ echo:Scene.choose
 echo:now
 echo:week
 edu_law:EduLaw.checkDeathBio
+edu_law:EduLaw.epitaph
 edu_law:EduLaw.garnish
+edu_law:EduLaw.lifeSummary
 edu_law:EduLaw.localClinicState
 edu_law:EduLaw.pack
 edu_law:EduLaw.unpack
+edu_law:drawBioEndScreen
 edu_law:onDayStep
 era:
 era:M.no
@@ -240,11 +247,13 @@ face:smooth
 face:stroke
 face:strokes
 face:white
+facts:M.line
 facts:M.take
 facts:T
 facts:day
 facts:week
 family:Fam.begin
+family:Fam.heirs
 family:Fam.together
 family:Fam.weekCost
 family:Fam.weekIncome
@@ -266,9 +275,8 @@ foe:F.title
 foe:S
 foe:T
 foe:bite
-foe:fame
 foe:firm
-foe:hate
+foe:lose
 foe:make
 foe:money
 foe:note
@@ -278,6 +286,7 @@ foe:somebody
 foe:try
 foe:week
 foe:year
+fork:echo
 fork:now
 fork:week
 fork:write
@@ -287,6 +296,7 @@ friend:P.make
 friend:P.options
 friend:S
 friend:T
+friend:V.Story.epitaphLine
 friend:calm
 friend:later
 friend:met
@@ -300,6 +310,8 @@ friend:week
 friend:year
 gigs:day
 gigs:week
+goal:share
+goal:week
 goods:Goods.bonus
 goods:Goods.has
 goods:Goods.restock
@@ -345,6 +357,15 @@ habit:Scene.push
 habit:V.Events.spawn
 habit:key
 habit:usable
+hands:G.order.new
+hands:H.kind
+hands:H.pick
+hands:H.ready
+hands:H.start
+hands:T
+hands:act
+hands:draw
+hands:level
 hands:now
 hands:week
 heist:act
@@ -352,6 +373,7 @@ heist:flee
 heist:ways
 heist:week
 hero_health:Hero.age
+hero_health:Hero.bioLines
 hero_health:Hero.birthYear
 hero_health:Hero.birthday
 hero_health:Hero.brainy
@@ -399,6 +421,7 @@ jobs_career:Jobs.pack
 jobs_career:Jobs.unpack
 jobs_career:Jobs.workShift
 jobs_career:tradeFits
+kin:Fam.next
 kin:Fam.weekCost
 kin:N.cost
 kin:week
@@ -422,6 +445,8 @@ mogul:ripe
 mogul:week
 obit:check
 odds:O.birthday
+odds:O.cap
+odds:O.grow
 odds:O.has
 odds:O.hit
 odds:O.prey
@@ -432,6 +457,7 @@ odds:blank
 odds:born
 odds:calc
 odds:fame
+odds:now
 odds:week
 opus:def
 opus:week
@@ -531,6 +557,7 @@ scenes:drawScene
 scenes:reset
 scenes:villagers
 secret:T
+secret:V.Story.epitaphLine
 secret:begin
 secret:now
 secret:week
@@ -553,6 +580,7 @@ stock:step
 storage:Store.buildPayload
 storage:Store.copySlotSidecars
 storage:Store.flushActiveTown
+storage:Store.keep
 storage:Store.kept
 storage:Store.loadIndex
 storage:Store.loadSlot
@@ -561,6 +589,7 @@ storage:Store.offloadWorldHistory
 storage:Store.pushPagedEntry
 storage:Store.readCityNotes
 storage:Store.registerWorld
+storage:Store.saveCompletedBio
 storage:Store.saveIndex
 storage:Store.saveSlot
 storage:Store.swapActiveTown
@@ -584,6 +613,7 @@ story:Events.spawn
 story:Events.title
 story:Story.begin
 story:Story.check
+story:Story.epitaphLine
 story:Story.pickTown
 story:Story.start
 story:T
@@ -706,6 +736,7 @@ world:V.roadGrade
 world:V.tech
 world:W
 world:World.airYear
+world:World.askMore
 world:World.buildIndustryAndRail
 world:World.buildNets
 world:World.centuries
@@ -716,14 +747,18 @@ world:World.crossing
 world:World.distances
 world:World.drawMan
 world:World.drawMiniIcon
+world:World.drawMore
 world:World.farmAt
 world:World.gen
 world:World.goods
+world:World.names
 world:World.oreAt
 world:World.packWorldDelta
 world:World.pickMode
 world:World.prepare
 world:World.product
+world:World.recorder
+world:World.replay
 world:World.resize
 world:World.restoreDelta
 world:World.road
@@ -757,6 +792,7 @@ world:hexPaths
 world:hill
 world:ice
 world:ink
+world:middle
 world:mountain
 world:near
 world:newPen

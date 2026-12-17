@@ -15,7 +15,7 @@ local STEPS = {
   { {'Отложить $50','Save $50'}, {'Это запас на болезнь. Врач стоит от $6, пропущенная неделя дороже.','A reserve for illness. A doctor costs from $6, a lost week costs more.'}, function(p) return p.cash >= 50 end, nil },
   { {'Выучиться или вырасти в ремесле','Study or grow in a trade'}, {'Вечерняя школа: «Место», «Учёба». Навык растёт и сам, на каждой смене.','Evening school: Place, Study. Skill also grows by itself with every shift.'}, function(p) return (p.edu or 1) >= 2 or V.EduLaw.course ~= nil end, 'edu_law' },
   { {'Познакомиться с людьми','Meet people'}, {'«Место», «Люди». Друзья подскажут работу, помогут деньгами, проголосуют за вас.','Place, People. Friends find you work, help with money and vote for you.'}, function() return #V.Know.contacts >= 2 end, 'place' },
-  { {'Выбрать, ради чего жить','Choose what to live for'}, {'Свой дом, завод, семья, кресло мэра, дорога. Цели лежат в «Делах».','A house, a factory, a family, the mayor\'s chair, the road. Goals are in Affairs.'}, function(p) return p.housing == 'own' or V.Biz and #V.Biz.firms > 0 or V.Family and V.Family.p ~= nil or V.Politics.mayorCid > 0 end, 'goals' },
+  { {'Выбрать, ради чего жить','Choose what to live for'}, {'«Дела», «Цели жизни»: выберите три. За каждую достигнутую наследник родится сильнее.','Affairs, Life goals: choose three. For each one reached the heir is born stronger.'}, function(p) return V.Goal and V.Goal.chosen() >= 3 or p.housing == 'own' or V.Biz and #V.Biz.firms > 0 or V.Family and V.Family.p ~= nil or V.Politics.mayorCid > 0 end, 'goals' },
 }
 function G.nextStep() for k, s in ipairs(STEPS) do if not s[3](V.person) then return k, s end end end
 

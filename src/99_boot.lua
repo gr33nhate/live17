@@ -398,6 +398,7 @@ function on_resume(c) ctx = c or ctx; if V.task then V.step() end end
 function on_draw(c, gg)
   ctx = c or ctx
   if V.task or V.failure then V.busy(gg); return end
+  if V.mapGo then V.mapGo = nil; if V.World.drawMore(gg) then return end end
   V.g = gg
   local ok, e = pcall(drawDispatch)
   if not ok and V.full(e) then V.clean(); ok, e = pcall(drawDispatch) end
@@ -464,6 +465,7 @@ V.ready = finish
 
 function on_input(c, e)
   ctx = c or ctx
+  V.mapGo, V.mapMore = nil, nil
   local key = e.type == 'key'
   if key and not keyFires(e) then return true end
   if V.failure then

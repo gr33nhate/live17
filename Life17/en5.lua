@@ -119,10 +119,10 @@ if aF~=u and not aF.ghost and aF.cells[1]then local s,v=o.xy(aF.cells[1]);local 
 end
 return cT
 end
-function L.fill(...)return(c.F[5054]or c.cold(5054,function()return aJ,T,e,R,aQ,B,L,b,o,m,b9,bA end))(...)end
-local function cn(...)return(c.F[5055]or c.cold(5055,function()return bZ,L,b4,m end))(...)end
+function L.fill(...)return(c.F[5049]or c.cold(5049,function()return aJ,T,e,R,aQ,B,L,b,o,m,b9,bA end))(...)end
+local function cn(...)return(c.F[5050]or c.cold(5050,function()return bZ,L,b4,m end))(...)end
 L.pick=cn
-function L.advice(...)return(c.F[5056]or c.cold(5056,function()return aJ,bZ,aK,e,L,b,o,b4,bA,I,ao,A end))(...)end
+function L.advice(...)return(c.F[5051]or c.cold(5051,function()return aJ,bZ,aK,e,L,b,o,b4,bA,I,ao,A end))(...)end
 function L.open(ae)ae.tr=ae.tr or 1
 aQ.selectedNpc=ae
 L.ask,L.said,L.list=nil,nil,nil
@@ -131,7 +131,7 @@ aQ.openTalk=L.open
 c.mods.social.openTalk=L.open
 local function ew(h,cj,fi)h.mood=N((h.mood or 60)+cj,0,100);h.stress=N((h.stress or 0)+fi,0,100)end
 local function eO(ae,g)local a=aK.addContact(ae.name,ae.role,ae.cid,0);a.trust=N((a.trust or 14)-g,0,100)end
-function L.say(...)return(c.F[5057]or c.cold(5057,function()return bE,cD,aK,e,cE,cF,cG,ba,cM,bn,aQ,L,b,m,ew,b9,as,eO,y,I,cn,ao,A end))(...)end
+function L.say(...)return(c.F[5052]or c.cold(5052,function()return bE,cD,aK,e,cE,cF,cG,ba,cM,bn,aQ,L,b,m,ew,b9,as,eO,y,I,cn,ao,A end))(...)end
 function L.question(ae,g)local f,V=b4(ae),{}for M,S in ipairs(aY)do
 if not S[3]or bZ[S[3]](f)then local cm;for U,r in ipairs(L.seen)do cm=cm or r==100000+M end;if not cm then V[#V+1]=M end end
 end
@@ -140,12 +140,12 @@ local M=g or V[m(#V)]L.seen[#L.seen+1]=100000+M
 if#L.seen>60 then table.remove(L.seen,1)end
 L.ask=M;L.askText=L.fill(aY[M][1],ae)end
 L.questions=#aY
-function L.answer(...)return(c.F[5058]or c.cold(5058,function()return aY,c,aK,e,R,L,b,N end))(...)end
-local function bw(...)return(c.F[5059]or c.cold(5059,function()return T,e,aQ,L,b,y,I end))(...)end
-local function eP(...)return(c.F[5060]or c.cold(5060,function()return aK,e,aQ,L,b,o,N,I end))(...)end
-local function eI(...)return(c.F[5061]or c.cold(5061,function()return c,e,aQ,L,b,I end))(...)end
-function L.give(...)return(c.F[5062]or c.cold(5062,function()return c,aK,e,L,b,N,F,as,O,I,A end))(...)end
-local function ay(...)return(c.F[5063]or c.cold(5063,function()return aY,e,dT,aQ,B,d7,L,b,N,F,eI,as,bw,eP,y,O end))(...)end
+function L.answer(...)return(c.F[5053]or c.cold(5053,function()return aY,c,aK,e,R,L,b,N end))(...)end
+local function bw(...)return(c.F[5054]or c.cold(5054,function()return T,e,aQ,L,b,y,I end))(...)end
+local function eP(...)return(c.F[5055]or c.cold(5055,function()return aK,e,aQ,L,b,o,N,I end))(...)end
+local function eI(...)return(c.F[5056]or c.cold(5056,function()return c,e,aQ,L,b,I end))(...)end
+function L.give(...)return(c.F[5057]or c.cold(5057,function()return c,aK,e,L,b,N,F,as,O,I,A end))(...)end
+local function ay(...)return(c.F[5058]or c.cold(5058,function()return aY,e,dT,aQ,B,d7,L,b,N,F,eI,as,bw,eP,y,O end))(...)end
 local cL={{{false,'"{h}, I am bad at asking, so quickly: I need ${a}. My daughter has coughed for three weeks and the doctor without money only sympathises. I will repay in two weeks."'},
 {false,'Comes at night, crumpling a hat. "Teeth. All at once. ${a} and I am human again. I will pay back in two weeks, not in teeth."'},{false,'"The cow is ill, and she is our breadwinner. The vet wants ${a}, I will settle in two weeks."'}},
 {{false,'"The landlord put my case on the stairs. The case does not complain, but I would rather not. I need a ${a} deposit for two weeks."'},
@@ -250,13 +250,13 @@ end
 function aa.initTownState(t)local ac=c7(t);ac.stock[0]=nil;P.restock(ac);ac.dirty=false;return ac end
 c.mods.items_housing.initTownState=aa.initTownState
 local e2=aa.localPrice
-function aa.localPrice(...)return(c.F[5064]or c.cold(5064,function()return i,b,o,dd,y,e2,ao,A end))(...)end
+function aa.localPrice(...)return(c.F[5059]or c.cold(5059,function()return i,b,o,dd,y,e2,ao,A end))(...)end
 function P.payout(u,C)local Q,k=am[C],i[C]local h=aa.localPrice(u,Q)
 if not k then return y(1,F(h*0.55))end
 if k.here then return y(1,F(h*0.8))end
 local a5=k.n and P.w[C]and N(P.w[C]/k.n,0.2,1)or 1
 return y(1,F(h*(k.keepPrice and 0.75 or 0.5)*(k.keepPrice and 1 or a5)))end
-function aa.sell(...)return(c.F[5065]or c.cold(5065,function()return c,am,P,aa,e,bb,b,o end))(...)end
+function aa.sell(...)return(c.F[5060]or c.cold(5060,function()return c,am,P,aa,e,bb,b,o end))(...)end
 local eg=aa.buy
 function aa.buy(t,C,bd)local e3=not bd and aa.canWear(C)local aL,eS=eg(t,C,bd)if aL and e3 then aa.tidy();b.err=e(am[C][2],am[C][3])..e(false,': bought and put on at once, the bag stays free.')end
 local k=i[C]if aL and k and not bd and k.n and(aa.bag[C]or 0)==1 then
@@ -271,7 +271,7 @@ aa.bag[C]=g>1 and g-1 or nil
 P.w[C]=g>1 and i[C]and i[C].n or nil
 return true
 end
-function P.use(...)return(c.F[5066]or c.cold(5066,function()return c,am,aJ,i,P,aa,aK,e,R,B,b,o,N,m,O,A end))(...)end
+function P.use(...)return(c.F[5061]or c.cold(5061,function()return c,am,aJ,i,P,aa,aK,e,R,B,b,o,N,m,O,A end))(...)end
 local function fs(C,by)if(aa.bag[C]or 0)>0 then return'bag'end
 if i[C].home and by and(by[C]or 0)>0 then return'home'end
 end
@@ -322,9 +322,9 @@ function T.stepEnergy(h,a)local x=fh(h,a);if(aa.bag[bk+10]or 0)>0 then x=math.ce
 function T.illnessRisk(h,au)local z,aX=e5(h,au)local w=b.current()if(w==12 or w<=2)and((aa.bag[bk+11]or 0)>0 or P.has('warmth'))then z=y(1,z-2)end
 return z,aX
 end
-function P.used(...)return(c.F[5067]or c.cold(5067,function()return am,dG,bk,i,P,b,o,y,ci,ao,A end))(...)end
-function P.buyUsed(...)return(c.F[5068]or c.cold(5068,function()return c,am,i,P,T,aa,e,bb,b,F,y end))(...)end
-local function fb(...)return(c.F[5069]or c.cold(5069,function()return am,dH,i,P,T,aa,e,bb,B,b,o,F end))(...)end
+function P.used(...)return(c.F[5062]or c.cold(5062,function()return am,dG,bk,i,P,b,o,y,ci,ao,A end))(...)end
+function P.buyUsed(...)return(c.F[5063]or c.cold(5063,function()return c,am,i,P,T,aa,e,bb,b,F,y end))(...)end
+local function fb(...)return(c.F[5064]or c.cold(5064,function()return am,dH,i,P,T,aa,e,bb,B,b,o,F end))(...)end
 local function bB()P.w,P.sold,P.cents,P.d,P.line={},{},0,1,nil end
 c.reg('goods',{reset=bB,week_end=P.week,extra=function()local r={};for d in pairs(P.sold)do r[#r+1]=d end;return{w=P.w,s=r,c=A((P.cents or 0)*100)}end,setExtra=function(f)bB();P.w=f.w or{};for U,d in ipairs(f.s or{})do P.sold[d]=1 end;P.cents=(f.c or 0)/100 end,
 screens={shop=fb},})
@@ -379,9 +379,9 @@ b.log(e(false,'Music'),e(false,'You go on stage as '..az..'.'))
 if b.Past then b.Past.add(e(false,'On stage for the first time: '..az..'.'))end
 return true
 end)end
-function j.rehearse(...)return(c.F[5070]or c.cold(5070,function()return c,D,aZ,T,e,b,aB,br,m,bz,I,aO,aV end))(...)end
-function j.compose(...)return(c.F[5071]or c.cold(5071,function()return c,D,aZ,T,e,B,d4,d5,b,aB,N,m,I,A,aO,aV end))(...)end
-function j.people(...)return(c.F[5072]or c.cold(5072,function()return D,cC,B,b,ao end))(...)end
+function j.rehearse(...)return(c.F[5065]or c.cold(5065,function()return c,D,aZ,T,e,b,aB,br,m,bz,I,aO,aV end))(...)end
+function j.compose(...)return(c.F[5066]or c.cold(5066,function()return c,D,aZ,T,e,B,d4,d5,b,aB,N,m,I,A,aO,aV end))(...)end
+function j.people(...)return(c.F[5067]or c.cold(5067,function()return D,cC,B,b,ao end))(...)end
 function j.hire(w)if#D.m>=4 then b.err=e(false,'There are five of you. A sixth will not fit on the poster.');return false end
 if w.s>35+j.fame()and w.s>aO()+25 then b.err=e(false,'"With you? Some day. When people have heard of you."');return false end
 return c.tx(function()D.m[#D.m+1]=w;D.tie=y(5,D.tie-12);b.err=w.n..e(false,' is with you now.');b.log(e(false,'Music'),b.err);return true end)
@@ -401,7 +401,7 @@ end
 function j.crowd(t,d)local q,h=a_[d],D.pop[t]or 0
 local cp=d==1 and 0.5 or N(0.3+h/100*0.8-(d-2)*0.07,0.06,1)if D.last[t]and I()-D.last[t]<28 then cp=cp*0.45 end
 local u=o.Cities()[t]return y(3,O(q[2],A(q[2]*cp),A((u.live or u.pop)*0.25)))end
-function j.play(...)return(c.F[5073]or c.cold(5073,function()return c,D,bi,a_,e,j,b,o,m,F,bx,I,A,aV end))(...)end
+function j.play(...)return(c.F[5068]or c.cold(5068,function()return c,D,bi,a_,e,j,b,o,m,F,bx,I,A,aV end))(...)end
 function j.effect(s)local k,h=D.gig,b.person
 if not k.hall then k.hall,k.air=N(20+k.p*5,5,70),60 end
 local dx=bi[k.q[k.i]][2]==s
@@ -411,8 +411,8 @@ if s==k.prev then q=A(q/2)-2 end
 if k.air+cR<0 then q=-8 end
 return q,cR,dx
 end
-function j.number(...)return(c.F[5074]or c.cold(5074,function()return c,D,bE,aZ,dL,a_,T,e,j,B,b,o,aB,bp,br,N,m,F,y,bz,I,A,fe end))(...)end
-function j.record(...)return(c.F[5075]or c.cold(5075,function()return c,D,e,b,o,cc,bx,I,A end))(...)end
+function j.number(...)return(c.F[5069]or c.cold(5069,function()return c,D,bE,aZ,dL,a_,T,e,j,B,b,o,aB,bp,br,N,m,F,y,bz,I,A,fe end))(...)end
+function j.record(...)return(c.F[5070]or c.cold(5070,function()return c,D,e,b,o,cc,bx,I,A end))(...)end
 local function cs()return D.m[1]and D.m[m(#D.m)]end
 R.ext.pop=function(U,n)local a=o.S(b.hero);for d in pairs(D.pop)do bp(d,n)end;if a then bp(a,n)end;return e(false,'The group\'s fame ')..(n>0 and'+'or'')..n..'.'end
 R.ext.band=function(U,n)bz(n);D.tie=br(D.tie+F(n/2));return e(false,'The group\'s spirits ')..(n>0 and'+'or'')..n..'.'end
@@ -435,17 +435,17 @@ D.next=I()+21+m(21)end
 end
 b.Rules.add('gig',{false,'A concert'},{false,'Warm up the hall in five numbers: the bar "Hall" should come to its end.'},
 {false,'The hall shows what it wants, and that number is marked by a black square. Please it and it warms three times as much. Fast songs take strength, slow ones and talking give it back. A fast one right after a slow one hits harder, a repeat is dull. Save the big song: when the hall is past 60 it thunders.'},
-{false,'The warmer the hall at the end, the more money and fame. Without strength a number falls apart.'})local function eJ(...)return(c.F[5076]or c.cold(5076,function()return b end))(...)end
-local function dr(...)return(c.F[5077]or c.cold(5077,function()return D,b,N,F,eJ,O,A end))(...)end
-local function eq(...)return(c.F[5078]or c.cold(5078,function()return c,D,bi,dI,a_,e,j,B,b,o,cc,A,dr end))(...)end
-local function fg(...)return(c.F[5079]or c.cold(5079,function()return D,e,j,dU,cN,B,b,dr end))(...)end
-local function dm(...)return(c.F[5080]or c.cold(5080,function()return D,a_,j,ap,o,I,A end))(...)end
+{false,'The warmer the hall at the end, the more money and fame. Without strength a number falls apart.'})local function eJ(...)return(c.F[5071]or c.cold(5071,function()return b end))(...)end
+local function dr(...)return(c.F[5072]or c.cold(5072,function()return D,b,N,F,eJ,O,A end))(...)end
+local function eq(...)return(c.F[5073]or c.cold(5073,function()return c,D,bi,dI,a_,e,j,B,b,o,cc,A,dr end))(...)end
+local function fg(...)return(c.F[5074]or c.cold(5074,function()return D,e,j,dU,cN,B,b,dr end))(...)end
+local function dm(...)return(c.F[5075]or c.cold(5075,function()return D,a_,j,ap,o,I,A end))(...)end
 j.routes=dm
 function j.go(z)local h=b.person
 if h.cash<z.cost then b.err=e(false,'The tickets cost ')..b.dollars(z.cost)..'.';return false end
 b0.guardLeaveTown(o.cityHex(z.c),function()local aL,w=c.tx(function()h.cash=h.cash-(z.cost-z.tk.fare);return true end)aL,w=ap.buyTicket(z.tk)if aL then if b.person.alive and o.S(b.hero)==z.c and b.screen=='place'then b.screen='band';b.filter=1 end else b.err=w or b.err end
 end)end
-local function ay(...)return(c.F[5081]or c.cold(5081,function()return D,aZ,a_,cC,aP,e,j,cN,B,b,o,y,I,A,dm,aO,fg end))(...)end
+local function ay(...)return(c.F[5076]or c.cold(5076,function()return D,aZ,a_,cC,aP,e,j,cN,B,b,o,y,I,A,dm,aO,fg end))(...)end
 c.reg('band',{reset=function()D=aC()end,week_end=a8,extra=function()return D end,setExtra=function(f)D=aC();for d,n in pairs(f)do D[d]=n end end,
 deal_cards=function(aD)aD[#aD+1]={D.on and'«'..D.name..'»: '..j.rank()or e(false,'Music: form a group and tour'),function()b.open('band',1)end}end,screens={band=ay,gig=eq},})
 end
@@ -473,7 +473,7 @@ local function bL()local g=0;for U,w in ipairs(l.gang)do g=g+w.s end;return g en
 local function eK()local g=0;for U,n in pairs(l.turf)do if n>=100 then g=g+1 end end;return g end
 function j.title()local d=eK()return d>=3 and e(false,'king of the streets')or d>0 and e(false,'boss of a town')or l.rep>=50 and e(false,'people step aside')or l.rep>=20 and e(false,'a known name')or l.rep>0 and e(false,'small fry')or e(false,'clean hands')
 end
-function j.boss(...)return(c.F[5082]or c.cold(5082,function()return l,B,o,ao end))(...)end
+function j.boss(...)return(c.F[5077]or c.cold(5077,function()return l,B,o,ao end))(...)end
 local function a0(t,eh,ez,em,ea)local a=b.Odds.caught(t,14+(ea or 0))if m(100)>a then return false end
 aA.openCase(t,eh,ez,em,3);b.Politics.addFame(t,-5);return true
 end
@@ -533,13 +533,13 @@ for J in('сглотнул сжал шагнул заговорил понял �
 a2[#a2+1]={'Он ','Она '};a2[#a2+1]={' он ',' она '}local function c5(r)if b.ru and l.m and l.m.k==4 then for U,h in ipairs(a2)do r=r:gsub(h[1],h[2])end elseif l.m and l.m.k==4 then r=r:gsub('%f[%a]He%f[%A]','She'):gsub('%f[%a]he%f[%A]','she'):gsub('%f[%a]His%f[%A]','Her'):gsub('%f[%a]his%f[%A]','her'):gsub('%f[%a]him%f[%A]','her'):gsub('himself','herself')end;return r end
 function j.mugOdds()local w=l.m;return N(62+A(a6(b.person)/2)+bc()-bH[w.k][2],15,92)end
 local function eT(w,fq,bQ)bQ=c5(bQ);w.over,w.win,w.say=true,fq,bQ;b.log(e(false,'Night'),bQ);return true end
-function j.answer(...)return(c.F[5083]or c.cold(5083,function()return c,e,j,bH,l,b,o,bc,a0,N,m,F,y,O,eT,az,a6,I,A,bC,a7 end))(...)end
+function j.answer(...)return(c.F[5078]or c.cold(5078,function()return c,e,j,bH,l,b,o,bc,a0,N,m,F,y,O,eT,az,a6,I,A,bC,a7 end))(...)end
 local function eW(p,f,G,x)p.lines(f-15,G+34,30,22,3);p.box(f-15,G+34,30,22)p.path({f-x*9,G+4,f-x*2,G+14,f-x*3,G+26});p.path({f+x*12,G+6,f+x*2,G+10})p.limb(f+x*12,G+16,6,f+x*26,G-6,5,2)
 p.shape(p.soft({f-18,G-4,f+18,G-4,f+15,G+36,f-15,G+36},2),2)for d=0,3 do local s=f-13+d*9;p.limb(s,G+2,4.6,s+(d-1.5)*2.4,G-28-({2,7,8,1})[x>0 and d+1 or 4-d],4,2)end
 end
-local function eA(...)return(c.F[5084]or c.cold(5084,function()return  end))(...)end
-function j.hands(...)return(c.F[5085]or c.cold(5085,function()return eA,eW end))(...)end
-local function es(...)return(c.F[5086]or c.cold(5086,function()return dC,c,bi,e,j,l,B,b,F,c5 end))(...)end
+local function eA(...)return(c.F[5079]or c.cold(5079,function()return  end))(...)end
+function j.hands(...)return(c.F[5080]or c.cold(5080,function()return eA,eW end))(...)end
+local function es(...)return(c.F[5081]or c.cold(5081,function()return dC,c,bi,e,j,l,B,b,F,c5 end))(...)end
 j.kit={can=bf,take=bC,warm=a7,caught=a0,name=az,nerve=a6,armed=bc}local cA={{false,'Awl'},{false,'Beard'},{false,'Student'},{false,'Red Rose'},{false,'Sailor'},{false,'Vixen'},{false,'Brick'},{false,'Mute'},{false,'Countess'},{false,'Baker'}}
 function j.recruits(t)local af,de={},b.year*12+b.current()for d=1,3 do local M=ao(t*19+d,de,#cA);local g=B(cA[M]);local cb
 for U,w in ipairs(l.gang)do if w.n==g then cb=true end end;for U,w in ipairs(af)do if w.n==g then cb=true end end
@@ -552,13 +552,13 @@ if l.rep<5 then b.err=e(false,'"And who are you?" First make a name by deeds.');
 if h.cash<b7 then b.err=e(false,'An advance: ')..b.dollars(b7)..'.';return false end
 return c.tx(function()h.cash=h.cash-b7;l.gang[#l.gang+1]=w;b.err=w.n..e(false,' is with you now.');return true end)end
 local bU={{{false,'The jeweller'},1,90,25},{{false,'The mail car'},2,220,45},{{false,'The bank'},3,520,70}}
-local b3={{{false,'At night, by the roof'},-10,0.8},{{false,'By day, masked and fast'},12,1.15},{{false,'Dressed as cash guards'},0,1}}function j.big(...)return(c.F[5087]or c.cold(5087,function()return c,bU,e,b3,l,b,o,bf,I end))(...)end
-function j.raid(...)return(c.F[5088]or c.cold(5088,function()return c,bU,e,b3,l,B,b,o,a0,N,bL,m,F,aS,y,O,az,a6,A,bC,a7 end))(...)end
-function j.fight(...)return(c.F[6001]or c.cold(6001,function()return c,aA,e,j,l,b,o,bc,bf,a0,N,bL,m,F,y,O,az,a6,I,a7 end))(...)end
+local b3={{{false,'At night, by the roof'},-10,0.8},{{false,'By day, masked and fast'},12,1.15},{{false,'Dressed as cash guards'},0,1}}function j.big(...)return(c.F[5082]or c.cold(5082,function()return c,bU,e,b3,l,b,o,bf,I end))(...)end
+function j.raid(...)return(c.F[5083]or c.cold(5083,function()return c,bU,e,b3,l,B,b,o,a0,N,bL,m,F,aS,y,O,az,a6,A,bC,a7 end))(...)end
+function j.fight(...)return(c.F[5084]or c.cold(5084,function()return c,aA,e,j,l,b,o,bc,bf,a0,N,bL,m,F,y,O,az,a6,I,a7 end))(...)end
 function j.bribe()b.Power.go({k='chief',back='street'})end
 function j.income(t)local u=o.Cities()[t];local n=l.turf[t]or 0;return A(n/100*(6+u.class*11)*(n>=100 and 1.4 or 1))end
 local function eC(h,s)if b.Odds.hit((b.Odds.run(62)))then return e(false,'You ran until the town ended. Then you came back.')end;h.cash=y(0,h.cash-s.m);h.health=y(6,h.health-12);return e(false,'They caught you at the second corner. You lost ')..b.dollars(s.m)..'.'end
-local function ee(...)return(c.F[6002]or c.cold(6002,function()return e,b,bc,m,y,az,a6 end))(...)end
+local function ee(...)return(c.F[5085]or c.cold(5085,function()return e,b,bc,m,y,az,a6 end))(...)end
 R.later('st_hit st_home st_ghost st_vend st_kid',115,function()return aA,e,l,R,b,o,ee,N,bL,m,eC,y,O,az,I end)local function b8(h)if not h.alive or b.noEvents or R.q[1]or b.jailed and b.jailed()then return end
 local t,u=o.S(b.hero),o.city(b.hero)if l.ghost and I()>=l.ghost then l.ghost=nil;R.push('st_ghost',{});return end
 if l.vend and I()>=l.vend then l.vend=nil;if t then R.push('st_vend',{})end;return end
@@ -588,7 +588,7 @@ local t=o.S(b.hero)if t and not ce and not b.noEvents and aS(t)>=55 and m(100)<=
 aA.openCase(t,e(false,'Robbery and extortion'),80,25,3);a7(t,-30)local r=e(false,'A raid. You were dragged out of bed and given three days until the trial.');b.log(e(false,'Police'),r);if bg then bg.stopReason=r end
 elseif l.rep>=10 and t and m(18)==1 and not R.q[1]then R.push('st_kid',{})end
 end
-local function ay(...)return(c.F[6003]or c.cold(6003,function()return c,bU,e,j,b3,l,B,b,o,bc,bL,F,aS,a6,A end))(...)end
+local function ay(...)return(c.F[5086]or c.cold(5086,function()return c,bU,e,j,b3,l,B,b,o,bc,bL,F,aS,a6,A end))(...)end
 c.reg('street',{wire=eu,reset=function()l=aC()end,day_step=b8,week_end=a8,
 extra=function()return l end,setExtra=function(f)l=aC();for d,n in pairs(f)do l[d]=n end end,deal_cards=function(aD)aD[#aD+1]={e(false,'The street: ')..j.title(),function()if l.h then b.screen='burgle'else b.open('street',1)end end}end,screens={street=ay,mug=es},
 })
@@ -610,7 +610,7 @@ a.need,a.got,a.al,a.i,a.left,a.h,a.who=3+(X>=2 and 1 or 0),0,0,m(g),12+(Y.has('p
 a.h[1]=a.p[a.i]end
 local function eE(a)a.i=a.i%#a.p+1;a.left=a.left-1;a.h[#a.h+1]=a.p[a.i];if#a.h>8 then table.remove(a.h,1)end
 if a.left<=0 and a.got<a.need then a.quit=1;W(0,e(false,'The tram came and took the purse away together with its owner.'))end end
-function i.purse.draw(...)return(c.F[6004]or c.cold(6004,function()return e,dQ,Y,B,b,ad,ev,W,eE,y,A end))(...)end
+function i.purse.draw(...)return(c.F[6001]or c.cold(6001,function()return e,dQ,Y,B,b,ad,ev,W,eE,y,A end))(...)end
 i.load={name={false,'Loading'}}local b_={
 {'fair_till',{false,'Behind a stall at the fair'},{false,'The stallholder left you the till for an hour. A long hour.'},'till',150,12,0.8,9,{5,10}},{'fair_load',{false,'Put up tents at the fair'},{false,'Poles, ropes and an elephant that helps the wrong way.'},'load',180,22,1,21,{5,10}},
 {'till',{false,'Stand in for the cashier'},{false,'The cashier is having a baby. His wife is, but he cannot work either.'},'till',180,12,0.9,9},{'cart',{false,'Load a trailer'},{false,'The owner is in a hurry, the driver is at lunch.'},'load',150,22,0.9,21},
@@ -624,14 +624,14 @@ i.load={name={false,'Loading'}}local b_={
 }j.JOB=b_
 local function b5(C)for U,ab in ipairs(b_)do if ab[1]==C then return ab end end end
 function j.pay(t,ab)return y(2,A((aJ.meanWeeklyWage(o.Cities()[t])or 20)/5*ab[7]))end
-function j.offers(...)return(c.F[6005]or c.cold(6005,function()return b_,b,I,ao end))(...)end
-function j.take(...)return(c.F[6006]or c.cold(6006,function()return c,H,T,e,l,b,o,aB,b5,y,I end))(...)end
+function j.offers(...)return(c.F[6002]or c.cold(6002,function()return b_,b,I,ao end))(...)end
+function j.take(...)return(c.F[6003]or c.cold(6003,function()return c,H,T,e,l,b,o,aB,b5,y,I end))(...)end
 j.ENDS,j.NAMES={},{}c.mods.street.wire()function j.title(a)local ab=b5(a.gig.id);return ab and B(ab[2])or j.NAMES[a.gig.id]and B(j.NAMES[a.gig.id])or nil end
-function j.done(...)return(c.F[6007]or c.cold(6007,function()return T,e,j,Y,l,B,b,b5,O,A end))(...)end
+function j.done(...)return(c.F[6004]or c.cold(6004,function()return T,e,j,Y,l,B,b,b5,O,A end))(...)end
 function j.leave(k)if H.kept then H.cur=H.kept;H.kept=nil end;b.screen=k.back or(o.S(b.hero)and'place'or'map');if b.screen=='street'then b.filter=1 end end
 local cz={till={false,'change'},load={false,'loading'},order={false,'memory'},ledger={false,'mistakes in papers'},lock={false,'a lock'},seek={false,'a search'},field={false,'a path without repeats'},truth={false,'who lies'},pipes={false,'pipes'}}
 j.GAME=cz
-local function ay(...)return(c.F[6008]or c.cold(6008,function()return cz,e,j,Y,l,B,b,o,F,I,A end))(...)end
+local function ay(...)return(c.F[6005]or c.cold(6005,function()return cz,e,j,Y,l,B,b,o,F,I,A end))(...)end
 local function b8()local a=H.cur;if a and a.gig and not a.stars and I()>=(a.day or 0)+1 then a.quit=1;H.finish(0,e(false,'Time ran out and the job fell apart by itself.'));H.cur=nil end end
 local function a8(h,bg)local t=o.S(b.hero);local u=t and o.Cities()[t]if not h.alive or not u or u.ghost or b.jailed and b.jailed()or b.noEvents then return end
 if not b.Jobs.current and h.cash<6 and h.health>15 then
@@ -667,22 +667,22 @@ local bW={{{false,'A student in glasses'},{false,'took off his glasses and canno
 local function df(E)return E.k==2 and cH[2]or cH[1]end
 function j.foe(au)local g=O(9,l.r[au]+1);return g,bW[g],2+g*1.05+(au==3 and 0.5 or 0)end
 function j.prize(t,au)local g=j.foe(au);local fn=b.Civic.meanWeeklyWage(o.Cities()[t])or 20;return y(3,A(fn/5*(0.8+g*0.45)*aP[au][6]*(0.8+Y.s(5)*0.04)))end
-function j.can(...)return(c.F[6009]or c.cold(6009,function()return aP,e,l,b,o,I end))(...)end
-function j.start(...)return(c.F[6010]or c.cold(6010,function()return c,T,e,j,Y,l,B,b,o,aB,I,A end))(...)end
+function j.can(...)return(c.F[6006]or c.cold(6006,function()return aP,e,l,b,o,I end))(...)end
+function j.start(...)return(c.F[6007]or c.cold(6007,function()return c,T,e,j,Y,l,B,b,o,aB,I,A end))(...)end
 function j.think()local E=l.f
 local aV=E.ebr<25
 E.m=aV and({3,3,1,4})[m(4)]or({1,1,2,2,2,3,4,E.ehp<E.meh*0.4 and 3 or 1})[m(8)]
 E.tl=m(100)<=N(44+Y.s(6)*5+(Y.has('eye')and 12 or 0)-E.n*2,40,96)and E.m or m(4)end
 local dS={{{0.7,0.7},{0.9,0.6},{0.2,0},{0.8,0.1}},{{0.7,0.9},{1.1,1.1},{0.5,0},{0.1,0.7}},{{0,0.2},{0.2,0.4},{0,0},{0,0}},{{0.2,0.7},{1,0.1},{0.1,0},{0,0}},
-}local dF={7,13,-9,5}function j.act(...)return(c.F[6011]or c.cold(6011,function()return c,dF,aP,e,j,dS,Y,l,B,b,N,m,y,O,df,A end))(...)end
+}local dF={7,13,-9,5}function j.act(...)return(c.F[6008]or c.cold(6008,function()return c,dF,aP,e,j,dS,Y,l,B,b,N,m,y,O,df,A end))(...)end
 function j.yield()if not l.f or l.f.over then return false end;return c.tx(function()return j.over(false,false)end)end
-function j.over(...)return(c.F[6012]or c.cold(6012,function()return bW,T,aP,e,Y,l,B,b,m,F,y,O,A end))(...)end
+function j.over(...)return(c.F[6009]or c.cold(6009,function()return bW,T,aP,e,Y,l,B,b,m,F,y,O,A end))(...)end
 R.later('ring_fix',116,function()return e,Y,l,R,b,o,m,y,I end)
 local function a8(h)if not h.alive or b.noEvents or R.q[1]or l.w<3 or I()-l.last>40 or not o.S(b.hero)then return end
 if m(9)==1 then local g=15+l.w*4;R.push('ring_fix',{n=b.dollars(g),m=g})end
 end
 local dD={{10,2,40,6,70,-6,2,12,26,10},{10,0,44,-6,84,-20,0,12,24,8},{12,4,34,16,28,-18,4,10,38,-4},{8,4,26,20,36,0,-6,12,16,14}}
-local bN={}local function ey(...)return(c.F[6013]or c.cold(6013,function()return dD,c,b,F,y,O,A end))(...)end
+local bN={}local function ey(...)return(c.F[6010]or c.cold(6010,function()return dD,c,b,F,y,O,A end))(...)end
 local function ec(f,G,Q,di,cU)
 local as=di+(cU and 10 or 0)+(Q>0 and 100 or 0)local h=bN[as]if not h then
 h={};local g=0
@@ -691,7 +691,7 @@ end
 if b.dry then return end
 for d=1,#h,5 do if h[d+4]==1 then b.ink(h[d],h[d+1],h[d+2],h[d+3])else b.cut(h[d],h[d+1],h[d+2],h[d+3])end end
 end
-local function ex(...)return(c.F[6014]or c.cold(6014,function()return c,bW,aP,e,j,l,B,d6,b,ec,F,y,df,A end))(...)end
+local function ex(...)return(c.F[6011]or c.cold(6011,function()return c,bW,aP,e,j,l,B,d6,b,ec,F,y,df,A end))(...)end
 local function ay()if l.f then b.screen='fight';return end
 if next(bN)then bN={}end
 local t=o.S(b.hero);local u=t and o.Cities()[t]if not u or u.ghost then b.screen='map';return end
@@ -728,14 +728,14 @@ a.s={}end
 local function b6(a)local g=2;for d=1,#bm do if a.v[d]==2 then g=g-1 end end;return g end
 i.cut.clamps=b6
 local function c9(a)local g=0;for d=1,#bm do if a.v[d]==1 then g=g+a.s[d]*2 end end;return g+(a.sleep<=0 and 8 or 0)end
-local function ck(...)return(c.F[6015]or c.cold(6015,function()return e,b,o,m,W,c9 end))(...)end
-function i.cut.step(...)return(c.F[6016]or c.cold(6016,function()return e,bm,b,m,W,ck end))(...)end
+local function ck(...)return(c.F[6012]or c.cold(6012,function()return e,b,o,m,W,c9 end))(...)end
+function i.cut.step(...)return(c.F[6013]or c.cold(6013,function()return e,bm,b,m,W,ck end))(...)end
 function i.cut.tap(a,d)if a.v[d]==1 then
 if b6(a)==0 then b.err=e(false,'Both clamps are in use. Tie a vessel and one is free.');return end
 a.v[d]=2;a.msg=e(false,'The clamp holds.')else a.v[d]=3;a.msg=e(false,'Tied.')end
 ck(a)end
-local function eY(...)return(c.F[6017]or c.cold(6017,function()return at,p,ak,aE,aM,aI end))(...)end
-function i.cut.draw(...)return(c.F[6018]or c.cold(6018,function()return ag,i,e,p,bm,bn,B,b,ad,b6,aE,F,c9,O,ck,eY,aM,A,aI end))(...)end
+local function eY(...)return(c.F[6014]or c.cold(6014,function()return at,p,ak,aE,aM,aI end))(...)end
+function i.cut.draw(...)return(c.F[6015]or c.cold(6015,function()return ag,i,e,p,bm,bn,B,b,ad,b6,aE,F,c9,O,ck,eY,aM,A,aI end))(...)end
 i.tune={name={false,'A melody'},at={440,67}}_.add('tune',i.tune.name,{false,'Repeat the melody. It grows: three notes at first, then the same ones and one more.'},
 {false,'Numbered balls stand right above the keys: 1 is pressed first, 2 second. Remember and play. You may look again.'},
 {false,'The fourth mistake ends the concert. No mistakes and no second looks make it brilliant.'})local a1={{false,'Do'},{false,'Re'},{false,'Mi'},{false,'Fa'},{false,'Sol'}}
@@ -748,7 +748,7 @@ p.shape({f-3,128,f,118,f+3,128,f,133},1,1);p.solid(f-3,135,6,20);p.shape({f-9,15
 for d=0,4 do local f=54+d*93;p.path({f,136,f,356})end
 p.box(22,130,436,228);p.box(17,126,446,237)
 p.lines(8,120,464,6,2);p.box(8,116,464,11)p.lines(8,364,464,12,2);p.box(8,363,464,14)end
-function i.tune.draw(...)return(c.F[6019]or c.cold(6019,function()return e,a1,p,B,b,ad,W,F,y,eZ,A end))(...)end
+function i.tune.draw(...)return(c.F[6016]or c.cold(6016,function()return e,a1,p,B,b,ad,W,F,y,eZ,A end))(...)end
 i.quiz={name={false,'The seating'},at={440,67}}
 _.add('quiz',i.quiz.name,{false,'Seat six people so that every wish comes true.'},{false,'Tap one person, then another: they change places. Next to means beside, in front or behind, never across. A black mark by a wish: it has come true.'},
 {false,'As soon as all are content the job is done. The fewer moves the better, and after the fourteenth patience runs out.'})local dN={{false,'Peter'},{false,'Vera'},{false,'Luke'},{false,'Nina'},{false,'Thomas'},{false,'Ada'}}
@@ -759,32 +759,32 @@ end
 local function bK(ax,V)local g=0;for U,J in ipairs(V)do if ca(ax,J)then g=g+1 end end;return g end
 i.quiz.content=bK
 local function bM()local V,aF={1,2,3,4,5,6},{};for d=1,6 do aF[d]=table.remove(V,m(#V))end;return aF end
-function i.quiz.new(...)return(c.F[6020]or c.cold(6020,function()return bK,bM,m,ca end))(...)end
-function i.quiz.swap(...)return(c.F[6021]or c.cold(6021,function()return e,bK,W end))(...)end
-function i.quiz.draw(...)return(c.F[6022]or c.cold(6022,function()return i,dN,e,B,b,ad,bK,W,F,ca,y end))(...)end
+function i.quiz.new(...)return(c.F[6017]or c.cold(6017,function()return bK,bM,m,ca end))(...)end
+function i.quiz.swap(...)return(c.F[6018]or c.cold(6018,function()return e,bK,W end))(...)end
+function i.quiz.draw(...)return(c.F[6019]or c.cold(6019,function()return i,dN,e,B,b,ad,bK,W,F,ca,y end))(...)end
 i.lock={name={false,'A lock'},at={440,67}}_.add('lock',i.lock.name,{false,'Lift every pin exactly to the line. Once in place it clicks and turns black.'},{false,'Choose a pin and push it by 1, 2 or 3. The word below tells how far it is: "tight" 1 or 2, "springy" 3 or 4, "easy" 5 and more. Push too far and the pin falls back.'},
 {false,'If the moves run out before all the pins are set, you will be heard. The sooner it opens, the better.'})function i.lock.new(a,X)local g=2+X;a.a,a.s,a.on={},{},1
 for d=1,g do a.a[d]=3+m(6);a.s[d]=0 end
 a.left=g*3+4-X+(Y.s(3)>=7 and 1 or 0)+(Y.has('pick')and 2 or 0)end
-function i.lock.push(...)return(c.F[6023]or c.cold(6023,function()return e,b,W end))(...)end
+function i.lock.push(...)return(c.F[6020]or c.cold(6020,function()return e,b,W end))(...)end
 function i.lock.word(a,d)local Q=a.a[d]-a.s[d];return Q==0 and e(false,'set')or Q<=2 and e(false,'tight')or Q<=4 and e(false,'springy')or e(false,'easy')end
 local function ed(g)
 local J=F(400/g)for d=1,g do local f=40+(d-0.5)*J;p.box(f-21,138,42,226)end
 for x=-1,1,2 do p.ball(240+x*208,134,6,2);p.ball(240+x*208,366,6,2)end
 p.shape({60,388,300,384,312,376,320,384,316,392,60,396},2);p.shape({320,380,440,376,462,384,462,396,440,402,320,398},4,1)
 p.slope(20,122,440,252,7);p.box(20,122,440,252);p.box(14,116,452,264)end
-function i.lock.draw(...)return(c.F[6024]or c.cold(6024,function()return i,e,Y,p,B,b,ad,ed,W,F,y,A end))(...)end
+function i.lock.draw(...)return(c.F[6021]or c.cold(6021,function()return i,e,Y,p,B,b,ad,ed,W,F,y,A end))(...)end
 i.safe={name={false,'A safe'},at={440,67}}_.add('safe',i.safe.name,{false,'Find three numbers on the dial quickly and carry out as many bags as you can.'},{false,'Tap the marks and listen. A sign stays by each mark: three arcs mean the right number is next to it, two mean near, one means rather far, a dot means silence. Every try you have left is a bag you can still take: a bag costs a move too.'},
 {false,'The moves are shared by the dial and the bags. If they run out before it opens, the watchman finds you at the safe.'})local bl,bT=16,6
 function i.safe.new(a,X)a.left,a.i,a.t,a.bags=16-X+(Y.has('pick')and 2 or 0),1,{},0;a.a=m(bl)end
 local function bd(s,v)local Q=ak(s-v);return O(Q,bl-Q)end
 i.safe.away=bd
-function i.safe.listen(...)return(c.F[6025]or c.cold(6025,function()return e,bl,bd,m,W,y end))(...)end
+function i.safe.listen(...)return(c.F[6022]or c.cold(6022,function()return e,bl,bd,m,W,y end))(...)end
 function i.safe.take(a)a.bags=a.bags+1;a.left=a.left-1;a.msg=nil
 if a.bags>=bT or a.left<=0 then W(a.bags>=4 and 3 or a.bags>=2 and 2 or 1,a.bags>=bT and e(false,'You carried out everything, even the sign "Till closed".')or e(false,'The watchman was jingling his keys as the last bag went out of the window.'))end
 end
-local function fm(...)return(c.F[6026]or c.cold(6026,function()return p,bl,aE,F,aM,aI end))(...)end
-function i.safe.draw(...)return(c.F[6027]or c.cold(6027,function()return bT,i,e,p,bl,b,ad,aE,W,aM,A,aI,fm end))(...)end
+local function fm(...)return(c.F[6023]or c.cold(6023,function()return p,bl,aE,F,aM,aI end))(...)end
+function i.safe.draw(...)return(c.F[6024]or c.cold(6024,function()return bT,i,e,p,bl,b,ad,aE,W,aM,A,aI,fm end))(...)end
 i.shelf={name={false,'The shop'},at={440,67}}_.add('shelf',i.shelf.name,{false,'Take the dearer things from the stands and leave by the door. You are in black, at the door.'},
 {false,'Tap a neighbouring square. One step of yours, one of his. Shaded squares are those he sees; racks block his view. The line above tells what he will do next: walk, stand or turn round. A coin distracts him for three moves.'},
 {false,'Seen a second time: you leave through the police station. The dearer the loot, the better.'})local b1={{'......','.##.#.','......','.#.##.','......','..D...'},{'......','.#.##.','......','.##.#.','......','...D..'}}
@@ -803,26 +803,26 @@ a.x,a.y=b1[a.m][6]:find('D'),6
 local bA,bt={13,33,43,63,23,53},{11,61,31,41,21,51}for d=1,2 do a.g[table.remove(bA,m(#bA))]=d end
 for d=3,4 do a.g[table.remove(bt,m(#bt))]=d end
 end
-local function dq(...)return(c.F[6028]or c.cold(6028,function()return e,Y,b,N,W,bP end))(...)end
-function i.shelf.go(...)return(c.F[6029]or c.cold(6029,function()return e,B,cO,b,ak,W,bP,dq,ds,bS end))(...)end
-local function fk(...)return(c.F[6030]or c.cold(6030,function()return at,p end))(...)end
+local function dq(...)return(c.F[6025]or c.cold(6025,function()return e,Y,b,N,W,bP end))(...)end
+function i.shelf.go(...)return(c.F[6026]or c.cold(6026,function()return e,B,cO,b,ak,W,bP,dq,ds,bS end))(...)end
+local function fk(...)return(c.F[6027]or c.cold(6027,function()return at,p end))(...)end
 local function e9(av,n)for d=1,5 do local u=d/6;at.line({av+u,n+0.08,0,av+u,n+0.92,0})end
 end
 function p.board(J,q,ah)for d=0,J do at.line({d,0,0,d,q,0})end;for d=0,q do at.line({0,d,0,J,d,0})end
 local s,v={at.P(0,0,0)},{at.P(J,0,0)};local x={at.P(0,q,0)}p.path({x[1],x[2],x[1],x[2]-ah,s[1],s[2]-ah,v[1],v[2]-ah,v[1],v[2]});p.path({s[1],s[2],s[1],s[2]-ah})
 at.hatch(s[1],s[2]-ah,v[1],v[2]-ah,v[1],v[2]-ah+6,s[1],s[2]-ah+6,5)end
-function i.shelf.draw(...)return(c.F[6031]or c.cold(6031,function()return i,at,e,b1,p,b,ak,ad,W,F,bP,e9,dq,ds,fk,bS end))(...)end
+function i.shelf.draw(...)return(c.F[6028]or c.cold(6028,function()return i,at,e,b1,p,b,ak,ad,W,F,bP,e9,dq,ds,fk,bS end))(...)end
 _.add('till',i.till.name,{false,'Give exact change to three buyers in a row.'},
 {false,'Above are the price and what was given. Tap coins and notes, they go to the counter. The fewer, the better.'},{false,'One wrong change spoils the job, two ruin it.'})
-i.till.at={440,67}local cx={{'1','1'},{'5','5'},{'10','10'},{'25','25'},{'50','50'},{'$1','$1'},{'$2','$2'}}local function ej(...)return(c.F[6032]or c.cold(6032,function()return cx,b,aE,aM,A,aI end))(...)end
+i.till.at={440,67}local cx={{'1','1'},{'5','5'},{'10','10'},{'25','25'},{'50','50'},{'$1','$1'},{'$2','$2'}}local function ej(...)return(c.F[6029]or c.cold(6029,function()return cx,b,aE,aM,A,aI end))(...)end
 local function ek()for d=0,3 do for S=0,2 do p.box(384+d*17,168+S*13,11,8)end end
 p.box(388,132,60,18);p.box(380,126,76,28);p.shape({374,220,380,158,456,158,464,220},2);p.lines(364,222,104,12,3);p.box(364,220,104,16)p.shape({182,236,190,222,226,218,234,236},3);p.path({196,221,200,208,216,206,220,219})p.lines(8,238,464,10,2);p.box(8,236,464,13)
 for d=0,5 do p.box(16+d*76,340,68,14)end;p.box(8,334,464,26)end
-function i.till.draw(...)return(c.F[6033]or c.cold(6033,function()return cx,H,e,p,B,b,ad,ej,ek,F end))(...)end
-local function eH(...)return(c.F[6034]or c.cold(6034,function()return p,F,A end))(...)end
+function i.till.draw(...)return(c.F[6030]or c.cold(6030,function()return cx,H,e,p,B,b,ad,ej,ek,F end))(...)end
+local function eH(...)return(c.F[6031]or c.cold(6031,function()return p,F,A end))(...)end
 _.add('seek',i.seek.name,{false,'Find what you were sent for. It lies in one of the squares.'},
 {false,'Tap a square and a board appears with a number: how many steps it is to the find, up, down and sideways, never across. A 1 means: it is in the next square. Compare two boards and few squares are left.'},
-{false,'When the tries run out somebody else will find it. The fewer tries, the better.'})i.seek.at={440,67}function i.seek.draw(...)return(c.F[6035]or c.cold(6035,function()return H,b0,e,p,b,ad,m,F,eH end))(...)end
+{false,'When the tries run out somebody else will find it. The fewer tries, the better.'})i.seek.at={440,67}function i.seek.draw(...)return(c.F[6032]or c.cold(6032,function()return H,b0,e,p,b,ad,m,F,eH end))(...)end
 _.add('pipes',i.pipes.name,{false,'Lead the line from the inlet on the left to the outlet at the lower right.'},{false,'Tap a piece to turn it. Pieces join at their edges.'},{false,'When the line is whole, it is done. The fewer turns, the better.'})
 _.add('lathe',i.lathe.name,{false,'Take off the blank exactly as much as is needed.'},{false,'A rough pass takes off a lot, a fine one a little, and both vary slightly. Rough at first, careful near the size.'},{false,'What is cut off cannot be put back.'})
 _.add('order',i.order.name,{false,'Repeat the order from memory, in the same order.'},{false,'Read the list, tap "Got it", then choose the cards in order.'},{false,'Mistakes are counted. Without them it is brilliant.'})
@@ -840,7 +840,7 @@ function an.guard(x,u)local f,Q=bR(1,aw,u+x.o[3]);return f,x.gr,Q end
 function an.seen(x,f,G,u)if not x.box[f*10+G]then for d=1,2 do local s,v=an.light(x,d,u);if ak(s-f)+ak(v-G)<=1 then return d end end end
 local s,v,Q=an.guard(x,u)return v==G and(s==f or s+Q==f)and 3 or nil
 end
-function an.solve(...)return(c.F[6036]or c.cold(6036,function()return an,aw end))(...)end
+function an.solve(...)return(c.F[6033]or c.cold(6033,function()return an,aw end))(...)end
 function an.new()local x
 for d=1,40 do
 x={x=1+m(2),y=aw,t=0,gx=2+m(4),o={m(12),m(8),m(12)},row=2+m(3),gr=3+m(2),box={},left=0+(Y.s(3)>=7 and 1 or 0)+(b.Hero.craftLevel(b.person,24)>=40 and 1 or 0)}
@@ -850,12 +850,12 @@ if not an.seen(x,x.x,x.y,0)then local g=an.solve(x);if g and g>=9 then break end
 b.pause(1)end
 return x
 end
-function an.go(...)return(c.F[6037]or c.cold(6037,function()return c,an,e,aw,b,ak end))(...)end
+function an.go(...)return(c.F[6034]or c.cold(6034,function()return c,an,e,aw,b,ak end))(...)end
 local bX,bY,dW,dX=32,19,240,198
-local function ft(...)return(c.F[6038]or c.cold(6038,function()return an,at,aw,p,ak end))(...)end
-local function eo(...)return(c.F[6039]or c.cold(6039,function()return an,bX,bY,e,aw,dW,dX,p,_,b,ft end))(...)end
+local function ft(...)return(c.F[6035]or c.cold(6035,function()return an,at,aw,p,ak end))(...)end
+local function eo(...)return(c.F[6036]or c.cold(6036,function()return an,bX,bY,e,aw,dW,dX,p,_,b,ft end))(...)end
 c.reg('play',{screens={escape=eo}})_.add('fight',{false,'A fight'},{false,'Knock him down or be ahead after three rounds.'},{false,'His pose tells what he will do: a shoulder drawn back means a heavy blow, hands at the chest a guard. Dodge the heavy ones, be patient or quick against a guard. Heavy blows use up breath, and without it you hit weakly.'},
-{false,'No strength left: a knockout. You may give up, but without the prize.'})function p.hall(...)return(c.F[6040]or c.cold(6040,function()return p end))(...)end
+{false,'No strength left: a knockout. You may give up, but without the prize.'})function p.hall(...)return(c.F[6037]or c.cold(6037,function()return p end))(...)end
 end
 do
 local b=c.V
@@ -881,22 +881,22 @@ local bV={{{false,'Report on a fire in the bath-house'},{{false,'It caught fire 
 {2,{false,'Two wheels, one of them the third.'}},{4,{false,'No brake, it works perfectly.'}},{5,{false,'Not built yet, on the road for two years.'}}},}H.DOC=bV
 local dM={{false,'Kegs'},{false,'Crates'},{false,'Sacks'},{false,'Bottles'},{false,'Clocks'},{false,'Hats'}}i.ledger={name={false,'Find the mistake'},at={440,67}}_.add('ledger',i.ledger.name,{false,'Find what is wrong at each of three desks.'},
 {false,'A document: one line argues with the rest or with common sense. A store: count the things on the shelves, one line of the note lies. Stamps: five are alike and one is forged. Tap what is wrong.'},
-{false,'One miss is forgiven, the second is not.'})local function dp(...)return(c.F[6041]or c.cold(6041,function()return bV,m end))(...)end
+{false,'One miss is forgiven, the second is not.'})local function dp(...)return(c.F[6038]or c.cold(6038,function()return bV,m end))(...)end
 function i.ledger.new(a,X)local s={1,2,3};a.kind={}for d=1,3 do a.kind[d]=table.remove(s,m(#s))end
 a.lv,a.i,a.miss,a.z=X,1,0,a.z;dp(a)
 end
-local function eb(...)return(c.F[6042]or c.cold(6042,function()return e,b,ad,W,dp end))(...)end
-local function c3(...)return(c.F[6043]or c.cold(6043,function()return p end))(...)end
-local function ff(...)return(c.F[6044]or c.cold(6044,function()return p end))(...)end
-function i.ledger.draw(...)return(c.F[6045]or c.cold(6045,function()return bV,dM,e,p,B,b,eb,F,c3,ff end))(...)end
+local function eb(...)return(c.F[6039]or c.cold(6039,function()return e,b,ad,W,dp end))(...)end
+local function c3(...)return(c.F[6040]or c.cold(6040,function()return p end))(...)end
+local function ff(...)return(c.F[6041]or c.cold(6041,function()return p end))(...)end
+function i.ledger.draw(...)return(c.F[6042]or c.cold(6042,function()return bV,dM,e,p,B,b,eb,F,c3,ff end))(...)end
 i.scale.at={440,67}_.add('scale',i.scale.name,{false,'Weigh out the right amount of powder, three times.'},{false,'The powder lies on the left pan. Below are two boxes of weights: from the left one a weight goes beside the powder and adds to it, from the right one it goes opposite. Tap a weight again to put it back.'},
 {false,'The scales stand level: pour. The further from the prescription, the worse the medicine.'})local cQ,cP={22,27,33,40},{24,31,39,48}local function fo(f,k,d,r)local J,q=cQ[d]*r/2,cP[d]*r;local g=J*0.4
 p.box(f-J*0.62,k-q*0.5,J*1.24,q*0.36)p.shape({f-J,k,f-J,k-q*0.58,f-g,k-q*0.68,f-g*0.7,k-q*0.8,f+g*0.7,k-q*0.8,f+g,k-q*0.68,f+J,k-q*0.58,f+J,k},1)p.ball(f,k-q*0.9,g,1,q*0.12)end
-function i.scale.draw(...)return(c.F[6046]or c.cold(6046,function()return H,e,p,B,b,cP,cQ,ak,ad,N,W,F,O,fo end))(...)end
+function i.scale.draw(...)return(c.F[6043]or c.cold(6043,function()return H,e,p,B,b,cP,cQ,ak,ad,N,W,F,O,fo end))(...)end
 _.add('field',i.field.name,{false,'Cover every free square without stepping on any of them twice.'},
 {false,'Diamonds show where you may step. In a field the tall corn waits and furrows stay behind you. In town the letter boxes wait. Tapping the previous square takes a step back. Trees, ponds and houses are passed by.'},
 {false,'Everything covered: done. The fewer steps back, the better. At a dead end go back, or leave it at that.'})local bX,bY=46,32
-function i.field.draw(...)return(c.F[6047]or c.cold(6047,function()return H,bX,bY,at,e,p,b,ak,ad,W,F end))(...)end
+function i.field.draw(...)return(c.F[6044]or c.cold(6044,function()return H,bX,bY,at,e,p,b,ak,ad,W,F end))(...)end
 i.load.at={440,67}_.add('load',i.load.name,{false,'Take all the crates away in the given number of trips.'},{false,'Tap a crate and it goes onto the trailer. Tap it on the trailer and it comes back to the yard. The trailer takes no more than its limit, so choose the crates to leave hardly any room on each trip.'},
 {false,'All gone in time: splendid. One trip more: good enough. What is left after that somebody else will take.'})function i.load.new(a,X)a.trips,a.trip,a.w,a.on=X==1 and 2 or 3,1,{},{}
 a.cap=70+m(6)*5;local fd=({4,2,1})[X]or 2
@@ -912,7 +912,7 @@ for d=1,3 do p.path({f-w+x+(r-2*x)*d/4,k-x,f-w+x+(r-2*x)*d/4,k-r+x})end
 p.path({f-w+x,k-x,f+w-x,k-x,f+w-x,k-r+x,f-w+x,k-r+x,f-w+x,k-x})p.box(f-w,k-r,r,r)end
 local function fp(f,G,z)p.ball(f,G,5);for d=0,5 do local s=d*math.pi/3;p.ball(f+math.cos(s)*11,G+math.sin(s)*11,2)end
 p.ball(f,G,z*0.5,2);p.ball(f,G,z*0.6,2);p.ball(f,G,z,1)end
-function i.load.draw(...)return(c.F[6048]or c.cold(6048,function()return e,p,b,ad,el,W,F,y,O,fp end))(...)end
+function i.load.draw(...)return(c.F[6045]or c.cold(6045,function()return e,p,b,ad,el,W,F,y,O,fp end))(...)end
 i.dx.at={440,67}_.add('dx',i.dx.name,{false,'Hear the patient out and name the illness.'},{false,'The patient complains, you ask or examine. Every answer gives one sign, and it goes into your notes. The questions are few. The handbook tells which signs belong to which illness. When you know, tap "Give a diagnosis".'},
 {false,'A diagnosis is given once. The fewer the questions, the greater the skill.'})local aY={{false,'Breathe deeply'},{false,'Let us take your temperature'},{false,'Where does the belly hurt?'},{false,'A drop of blood, please'},{false,'Say "ah"'},{false,'What did you eat?'}}
 local ba={{{false,'I am breathing. It used to be free.'},{false,'Hear the whistle? It is not me, it is inside.'},{false,'It has been out of step since I was a child.'}},
@@ -922,7 +922,7 @@ local ba={{{false,'I am breathing. It used to be free.'},{false,'Hear the whistl
 }local a1={{{false,'chest clear'},{false,'rattling chest'},{false,'a heart murmur'}},{{false,'no fever'},{false,'a slight fever'},{false,'a high fever'}},{{false,'belly soft'},{false,'sore on the right'},{false,'sore in the pit'}},
 {{false,'blood normal'},{false,'inflammation'},{false,'low iron'}},{{false,'throat normal'},{false,'throat red'},{false,'a white coating'}},{{false,'eats as usual'},{false,'ate mushrooms'},{false,'eats only rusks'}},
 }local d_={{{false,'Doctor, for three days I am now in an oven, now in an ice hole.'},{false,'I sneeze and cough, the neighbours count aloud.'}},{{false,'My belly, doctor. As if they moved furniture in there.'},{false,'I did not sleep, I sat and listened to my belly.'}},
-{{false,'No strength. I climb to the first floor in two goes.'},{false,'Nothing hurts, but somehow everywhere.'}},}local d1={1,1,1,2,2,3,2,3,3,1}function i.dx.draw(...)return(c.F[6049]or c.cold(6049,function()return aY,H,e,a1,d_,p,ba,d1,B,b,ad,m,W,F,c3,y end))(...)end
+{{false,'No strength. I climb to the first floor in two goes.'},{false,'Nothing hurts, but somehow everywhere.'}},}local d1={1,1,1,2,2,3,2,3,3,1}function i.dx.draw(...)return(c.F[6046]or c.cold(6046,function()return aY,H,e,a1,d_,p,ba,d1,B,b,ad,m,W,F,c3,y end))(...)end
 end
 do
 local b=c.V
@@ -952,28 +952,28 @@ local bj={foot={{{false,'A cart has caught up with you. The carter moves over: "
 {{false,'A man in a cap takes a toll at the bridge. The cap belongs to another uniform.'},{{false,'Pay · $2'},{c=-2},{false,'He wrote a receipt. On the back was somebody\'s school test.'}},{{false,'Ask for his papers'},{m=8},{false,'He had none. The bridge opened by itself.'},{5,60},{c=-4,st=5},{false,'He had them. With the fine it cost more.'}}},
 },}K.EV=bj
 K.EV=bj
-local function bJ(...)return(c.F[6050]or c.cold(6050,function()return e,ap,b,N,m,F,y,O end))(...)end
+local function bJ(...)return(c.F[6047]or c.cold(6047,function()return e,ap,b,N,m,F,y,O end))(...)end
 local function fj(f,a)local r={}local function J(n,e6,et)if n and n~=0 then r[#r+1]=e(e6,et)..' '..(n>0 and'+'or'')..n end end
 J(f.t,'минут','minutes');J(f.e,'бодрость','energy');J(f.h,'здоровье','health');J(f.s,'сытость','food');J(f.c,'$','$');J(f.r,'пайки','rations');J(f.k,'состояние машины','vehicle')return r[1]and' ('..table.concat(r,', ')..')'or''end
 function K.locked()return K.cur~=nil end
-function K.start(...)return(c.F[6051]or c.cold(6051,function()return c,e,bo,ap,b,o,K,m,y,A end))(...)end
+function K.start(...)return(c.F[6048]or c.cold(6048,function()return c,e,bo,ap,b,o,K,m,y,A end))(...)end
 local function bD(a,M)if not a.sky then a.sky=bo.make(a.path)end;return a.sky[M or a.i+1]or 1 end
 local function aW(a)return a.v and ap.getVehicle(a.v)or nil end
-function K.plan(...)return(c.F[6052]or c.cold(6052,function()return T,bo,ap,b,o,F,y,A,aW,bD end))(...)end
+function K.plan(...)return(c.F[6049]or c.cold(6049,function()return T,bo,ap,b,o,F,y,A,aW,bD end))(...)end
 function K.town(a)local r=o.S(b.hero);local u=r and o.Cities()[r];return u and not u.ghost and r or nil end
 local cJ={{false,'a jar with something alive'},{false,'a letter with three seals'},{false,'a cake that must not be tilted'},{false,'spectacles for somebody\'s granny'},{false,'a violin without a case'}}
-local function W(...)return(c.F[6053]or c.cold(6053,function()return e,cJ,B,ap,b,o,K,F,A end))(...)end
+local function W(...)return(c.F[6050]or c.cold(6050,function()return e,cJ,B,ap,b,o,K,F,A end))(...)end
 function K.stop()local a=K.cur;if not a then return false end;return c.tx(function()W(a,a.msg);return true end)end
 local function cY(h)if not h.alive and(h.deathCause==nil or h.deathCause=='exhaustion')then h.deathCause='road'end;if not h.alive then K.cur=nil end;return not h.alive end
 function K.limit(a)return(a.m=='ride'and aW(a)and aW(a).kind=='car'and 24 or 22)*60 end
-function K.go(...)return(c.F[6054]or c.cold(6054,function()return c,bj,e,ap,b,o,K,bJ,m,W,F,y,aW end))(...)end
-function K.answer(...)return(c.F[6055]or c.cold(6055,function()return c,bj,e,Y,B,b,K,bJ,N,cY,m,fj,aW end))(...)end
-function K.rest(...)return(c.F[6056]or c.cold(6056,function()return c,e,b,K,bJ end))(...)end
+function K.go(...)return(c.F[6051]or c.cold(6051,function()return c,bj,e,ap,b,o,K,bJ,m,W,F,y,aW end))(...)end
+function K.answer(...)return(c.F[6052]or c.cold(6052,function()return c,bj,e,Y,B,b,K,bJ,N,cY,m,fj,aW end))(...)end
+function K.rest(...)return(c.F[6053]or c.cold(6053,function()return c,e,b,K,bJ end))(...)end
 local function fa(a)if K.town(a)then return nil,b.Trip and''or''end
 if a.m=='ride'and aW(a)and aW(a).kind=='car'then return'ride'end
 return b.person.tent and'tent'or'open'end
-function K.night(...)return(c.F[6057]or c.cold(6057,function()return c,e,b,aB,K,N,cY,O,fa end))(...)end
-function K.fuel(...)return(c.F[6058]or c.cold(6058,function()return e,ap,b,K,aW end))(...)end
+function K.night(...)return(c.F[6054]or c.cold(6054,function()return c,e,b,aB,K,N,cY,O,fa end))(...)end
+function K.fuel(...)return(c.F[6055]or c.cold(6055,function()return e,ap,b,K,aW end))(...)end
 function K.onward()local a=K.cur
 if not a then return false end
 local e8=a.seen
@@ -983,12 +983,12 @@ if K.cur~=a or a.broken or a.ev or a.msg or a.seen~=e8 or bD(a)~=bD(a,a.i)then b
 b.pause(3)end
 return true
 end
-local function e4(...)return(c.F[6059]or c.cold(6059,function()return o end))(...)end
+local function e4(...)return(c.F[6056]or c.cold(6056,function()return o end))(...)end
 local function fc(s,v)local ct,cu=o.xy(s);local dA,dB=o.xy(v);local Q=y(ak(ct-dA),ak(cu-dB));local h={}
 for d=0,Q do h[d+1]=1+A(ct+(dA-ct)*d/Q)+A(cu+(dB-cu)*d/Q)*b.cols end
 return h
 end
-local dZ={rail='train',air='plane',bus='bus',lift='lorry'}function K.roll(...)return(c.F[6060]or c.cold(6060,function()return b,o,K,e4,fc end))(...)end
+local dZ={rail='train',air='plane',bus='bus',lift='lorry'}function K.roll(...)return(c.F[6057]or c.cold(6057,function()return b,o,K,e4,fc end))(...)end
 function K.tick()local E=K.film
 if not E then return false end
 E.wait=nil
@@ -1016,13 +1016,13 @@ local aL,z=pcall(function()return ctx:after(E.m=='air'and 500 or 420,function()
 if K.film~=E or not E.wait or b.task then E.wait=nil;return end
 b.run(function()return b.ready(b.act(K.tick))end,false)end)end)E.hand=not aL or z==false
 end
-local function dv(...)return(c.F[6061]or c.cold(6061,function()return bo,b,o,y,O end))(...)end
+local function dv(...)return(c.F[6058]or c.cold(6058,function()return bo,b,o,y,O end))(...)end
 local function eD(f,G,eL,n,w)b.text(f,G,eL,130,15);b.box(f+120,G+2,98,12);local g=F(94*N(n,0,w)/w);if g>0 then b.ink(f+122,G+4,g,8)end
 end
 _.add('way',{false,'The road'},{false,'Get there on foot or in your vehicle. Every move is one square of the map.'},
 {false,'Choose a pace, calm or fast. Faster takes more strength, fuel and risk. "Rest" gives strength back in an hour, "Night" takes you to the morning. The weather is seen ahead: snow and ice are slower and more dangerous. In a town on the way you may refuel, mend or stay. "Go on" keeps the pace until a decision is needed.'},
-{false,'On the road you meet people, beasts and weather. How it ends depends on your traits.'})local function ep(...)return(c.F[6062]or c.cold(6062,function()return e,dZ,B,b,o,K,F,y,O,bR,dv end))(...)end
-local function ay(...)return(c.F[6063]or c.cold(6063,function()return c,bj,e,cJ,_,bo,B,ap,b,o,K,ep,F,eD,A,aW,dv,bD end))(...)end
+{false,'On the road you meet people, beasts and weather. How it ends depends on your traits.'})local function ep(...)return(c.F[6059]or c.cold(6059,function()return e,dZ,B,b,o,K,F,y,O,bR,dv end))(...)end
+local function ay(...)return(c.F[6060]or c.cold(6060,function()return c,bj,e,cJ,_,bo,B,ap,b,o,K,ep,F,eD,A,aW,dv,bD end))(...)end
 K.wx,K.apply=bD,bJ
 c.reg('way',{
 reset=function()K.cur,K.film=nil,nil end,extra=function()return{c=K.cur}end,setExtra=function(f)K.cur,K.film=f.c,nil end,screens={way=ay},})
@@ -1047,7 +1047,7 @@ work={10,{false,'a set of chisels in velvet'},{false,'a micrometer, dear and exa
 gym={6,{false,'a cup for the second place'},{false,'signed boxing gloves'}},bath={4,{false,'a bottle of scent, nearly full'},{false,'a silver soap dish'}},
 garage={11,{false,'tools and a can of petrol'},{false,'a headlamp in its box, new'}},empty={9,{false,'a box of old letters, coins beneath'},{false,'a painting with its face to the wall'}},
 }local function dl(d)return d=='hall'and e(false,'Hall')or dP.roomName(d)end
-function j.plan(...)return(c.F[6064]or c.cold(6064,function()return bF,b,F,I,ao end))(...)end
+function j.plan(...)return(c.F[6061]or c.cold(6061,function()return bF,b,F,I,ao end))(...)end
 local function cX(z)local g=0;for U,aU in ipairs(z)do g=g+#aU end;return g end
 local function aG(q,M)for E,aU in ipairs(q.b.r)do if M<=#aU then return E,M end;M=M-#aU end end
 local function cl(q,E,a)local g=a;for d=1,E-1 do g=g+#q.b.r[d]end;return g end
@@ -1070,21 +1070,21 @@ b.Rules.add('burgle',{false,'A stranger\'s house'},{false,'Go through the rooms,
 function j.scout(d)local t=o.S(b.hero)if not t or d>o.Cities()[t].class+1 then b.err=e(false,'There are no such houses here.');return false end
 j.look=d;b.screen='houses';return true
 end
-function j.burgle(...)return(c.F[6065]or c.cold(6065,function()return c,a9,e,j,b,o,I end))(...)end
-local function er(...)return(c.F[6066]or c.cold(6066,function()return bF,bG,e,j,B,b,o,cX end))(...)end
-function j.enter(...)return(c.F[6067]or c.cold(6067,function()return c,e,j,b,cX,m,cf,A end))(...)end
+function j.burgle(...)return(c.F[6062]or c.cold(6062,function()return c,a9,e,j,b,o,I end))(...)end
+local function er(...)return(c.F[6063]or c.cold(6063,function()return bF,bG,e,j,B,b,o,cX end))(...)end
+function j.enter(...)return(c.F[6064]or c.cold(6064,function()return c,e,j,b,cX,m,cf,A end))(...)end
 local function da(q,aX)local h=b.person
 q.over=true;a9.warm(q.c,aX and 14 or 7);a9.take(h,q.got)if q.got>0 then a9.name(aX and 1 or 3)end
 q.case=a9.caught(q.c,e(false,'Burglary'),40+q.got,12+q.k*4,aX and 35 or-12)b.log(e(false,'Night'),e(false,'A stranger\'s house. Taken: ')..b.dollars(q.got)..'.')
 end
-local function cq(...)return(c.F[6068]or c.cold(6068,function()return e,j,y,O end))(...)end
+local function cq(...)return(c.F[6065]or c.cold(6065,function()return e,j,y,O end))(...)end
 local function dj()return A(Y.s(3)*0.8+T.craftLevel(b.person,24)/16+(Y.has('soft')and 4 or 0))end
 local function bq(q)return not q or q.over or q.met end
-function j.step(...)return(c.F[6069]or c.cold(6069,function()return c,e,j,b,bq,m,bO,cf,y,aG,dj,dl,cq end))(...)end
-function j.search(...)return(c.F[6070]or c.cold(6070,function()return c,e,dR,j,B,b,bq,m,cf,y,dj,A,cq end))(...)end
+function j.step(...)return(c.F[6066]or c.cold(6066,function()return c,e,j,b,bq,m,bO,cf,y,aG,dj,dl,cq end))(...)end
+function j.search(...)return(c.F[6067]or c.cold(6067,function()return c,e,dR,j,B,b,bq,m,cf,y,dj,A,cq end))(...)end
 function j.still()local q=j.get().h;if bq(q)then return false end;return c.tx(function()q.note,q.say=e(false,'You keep still and count someone\'s breaths.'),nil;cq(q,0);return true end)end
-function j.out(...)return(c.F[6071]or c.cold(6071,function()return c,e,j,Y,b,bq,da,y,aG end))(...)end
-function j.awake(...)return(c.F[6072]or c.cold(6072,function()return c,aA,a9,e,j,Y,b,N,m,F,da,y,I,aG end))(...)end
+function j.out(...)return(c.F[6068]or c.cold(6068,function()return c,e,j,Y,b,bq,da,y,aG end))(...)end
+function j.awake(...)return(c.F[6069]or c.cold(6069,function()return c,aA,a9,e,j,Y,b,N,m,F,da,y,I,aG end))(...)end
 local bv
 local function e_(q)
 local db=q.up==2 and not q.over and q.own
@@ -1114,7 +1114,7 @@ end end
 end,function(f,G,al,aN,E,a)local M=cl(q,E,a)if not q.over and M~=db and M~=q.at then p.slope(f+3,G+3,al-6,aN-6,8)end
 end)bv={k=as,out=af}return af
 end
-local function ay(...)return(c.F[6073]or c.cold(6073,function()return c,bF,bG,at,e,j,B,b,bq,O,e_,aG,dl,A end))(...)end
+local function ay(...)return(c.F[6070]or c.cold(6070,function()return c,bF,bG,at,e,j,B,b,bq,O,e_,aG,dl,A end))(...)end
 c.reg('night',{reset=function()bv,j.look=nil,nil end,screens={burgle=ay,houses=er}})
 end
 do
@@ -1128,18 +1128,18 @@ local function B(n)return e(n[1],n[2])end
 local function I()return b.elapsed or 0 end
 i.wire={name={false,'The circuit'},at={438,64}}_.add('wire',i.wire.name,{false,'Join every device to the fuse with the same number.'},
 {false,'Tap a device, then lead the wire: tap the next nail or a farther one in a straight line. Wires do not cross and do not go through beams. Tap your own wire to cut it back to that place, but a metre is lost.'},
-{false,'The wire on the reel is counted. The less you relay, the higher the mark.'})local dJ,dK={0,1,0,-1},{-1,0,1,0}function i.wire.new(...)return(c.F[6074]or c.cold(6074,function()return dJ,dK,b,ak,m,F end))(...)end
+{false,'The wire on the reel is counted. The less you relay, the higher the mark.'})local dJ,dK={0,1,0,-1},{-1,0,1,0}function i.wire.new(...)return(c.F[6071]or c.cold(6071,function()return dJ,dK,b,ak,m,F end))(...)end
 local function dh(a,M)for d,h in ipairs(a.p)do if h[1]==M or h[2]==M then return d,true end;for U,ab in ipairs(a.l[d])do if ab==M then return d,false end end end
 for U,ab in ipairs(a.b)do if ab==M then return 0,true end end
 end
 function i.wire.left(a)local g=a.m-a.cut;for U,V in ipairs(a.l)do g=g-y(0,#V-1)end;return g end
 local function bO(a,d)local V,h=a.l[d],a.p[d];return#V>1 and(V[#V]==h[1]or V[#V]==h[2])end
 i.wire.joined=bO
-function i.wire.tap(...)return(c.F[6075]or c.cold(6075,function()return i,e,b,ak,W,F,bO,y,dh end))(...)end
-local function en(...)return(c.F[6076]or c.cold(6076,function()return p,aE,aI end))(...)end
+function i.wire.tap(...)return(c.F[6072]or c.cold(6072,function()return i,e,b,ak,W,F,bO,y,dh end))(...)end
+local function en(...)return(c.F[6073]or c.cold(6073,function()return p,aE,aI end))(...)end
 local function eG(a)local r=F(O(438/a.w,400/a.h));return r,F(240-r*a.w/2),130 end
-local function fr(...)return(c.F[6077]or c.cold(6077,function()return b,ak,y,O end))(...)end
-function i.wire.draw(...)return(c.F[6078]or c.cold(6078,function()return i,e,p,b,ad,en,W,F,eG,dh,fr end))(...)end
+local function fr(...)return(c.F[6074]or c.cold(6074,function()return b,ak,y,O end))(...)end
+function i.wire.draw(...)return(c.F[6075]or c.cold(6075,function()return i,e,p,b,ad,en,W,F,eG,dh,fr end))(...)end
 i.wheel={name={false,'Change the wheel'},at={438,64}}
 _.add('wheel',i.wheel.name,{false,'Take off the flat wheel and put on the spare. Make fewer than four mistakes.'},{false,'First decide whether the car needs a support. Then undo the nuts: the number on a nut is how many turns it still needs. After each turn take the next nut but one, not a neighbour and not the same one: the good ones are ringed. Think ahead so as not to get stuck.'},
 {false,'There is one drop of oil: after it any nut may be taken. No mistakes is three stars, each mistake costs.'})local bn={{false,'Support'},{false,'Undo'},{false,'Lift'},{false,'Tighten'}}
@@ -1160,15 +1160,15 @@ else if be(a,B(cK[a.where][2]))then return end;a.put=a.where~=3 and a.where or n
 a.st=2
 end
 function i.wheel.across(a,d)return not a.last or(d-a.last)%5==2 or(d-a.last)%5==3 end
-function i.wheel.nut(...)return(c.F[6079]or c.cold(6079,function()return i,e,b,be,W end))(...)end
+function i.wheel.nut(...)return(c.F[6076]or c.cold(6076,function()return i,e,b,be,W end))(...)end
 function i.wheel.lift(a)a.st,a.last,a.msg=4,nil,nil;for S=1,5 do a.n[S]=1 end end
 local function fl(f,G,z,eB)if eB then p.ball(f,G,5,1);p.ball(f,G,z*0.5,2);p.ball(f,G+3,z+5,1,z-5);return end
 p.ball(f,G,5,1);for d=0,4 do local s=d*2*aM/5;p.ball(f+aE(s)*z*0.36,G+aI(s)*z*0.36,2.5,1)end
 p.ball(f,G,z*0.58,2);p.ball(f,G,z,1)end
-local function e7(...)return(c.F[6080]or c.cold(6080,function()return p,b,aE,aM,aI,fl end))(...)end
+local function e7(...)return(c.F[6077]or c.cold(6077,function()return p,b,aE,aM,aI,fl end))(...)end
 local ar,d8,d0=240,280,140
-local function ei(...)return(c.F[6081]or c.cold(6081,function()return i,p,d0,b,ar,d8,ad,aE,aM,A,aI end))(...)end
-function i.wheel.draw(...)return(c.F[6082]or c.cold(6082,function()return i,e,cK,p,bn,B,b,ad,ei,e7 end))(...)end
+local function ei(...)return(c.F[6078]or c.cold(6078,function()return i,p,d0,b,ar,d8,ad,aE,aM,A,aI end))(...)end
+function i.wheel.draw(...)return(c.F[6079]or c.cold(6079,function()return i,e,cK,p,bn,B,b,ad,ei,e7 end))(...)end
 i.motor={name={false,'The engine is silent'},at={438,64}}_.add('motor',i.motor.name,{false,'Find what broke, replace it and start the engine.'},{false,'The upper row is the way of petrol, the lower one the way of the spark. Tap a circle behind a part to see whether it reaches that place: a tick means yes, a cross means no. The broken part is the one it reaches but does not leave. Tap the part and replace it.'},
 {false,'A check takes three minutes, a replacement eight. Begin in the middle, it is faster.'})local dY={{{false,'Tank'},{false,'Tap'},{false,'Pump'},{false,'Filter'},{false,'Carburettor'}},{{false,'Battery'},{false,'Cable'},{false,'Coil'},{false,'Distributor'},{false,'Plugs'}}}
 function i.motor.new(a,X)local g=X==1 and 1 or X==2 and m(2)or 2
@@ -1191,8 +1191,8 @@ function i.motor.start(a)if#a.f==0 then W(a.wrong==0 and a.looks<=a.all*3 and 3 
 a.msg=i.motor.sign(a);aV(a,2)end
 function i.motor.sign(a)local s,v=not i.motor.flows(a,1,5),not i.motor.flows(a,2,5)return s and v and e(false,'It does not catch, the plugs are dry and dark: neither petrol nor spark.')or s and e(false,'There is a spark but the plugs are dry: no petrol comes.')or e(false,'It smells of petrol, but there is no spark.')
 end
-local function eX(...)return(c.F[6083]or c.cold(6083,function()return p,ak end))(...)end
-function i.motor.draw(...)return(c.F[6084]or c.cold(6084,function()return i,e,dY,p,B,b,ad,aE,as,eX,aM,aI end))(...)end
+local function eX(...)return(c.F[6080]or c.cold(6080,function()return p,ak end))(...)end
+function i.motor.draw(...)return(c.F[6081]or c.cold(6081,function()return i,e,dY,p,B,b,ad,aE,as,eX,aM,aI end))(...)end
 local aq={}b.Fix=aq
 local ba={wheel={{false,'A bang, and the car began to limp. A flat tyre.'},{false,'A wheel quietly left the game. It says "everlasting" on it.'}},motor={{false,'The engine coughed and fell silent as if it remembered an insult.'},{false,'Something sighed under the bonnet, and one could hear the grasshoppers.'}}}
 function aq.breakdown(a,au)a.broken=au or(m(2)==1 and'wheel'or'motor');a.tried=nil
@@ -1213,12 +1213,12 @@ end
 function aq.wait(a,ah)return c.tx(function()if ah=='way'and(b.hour or 8)>=19 then b.Way.night();a=b.Way.cur;if not a then return true end else c8(a,ah,150)end
 a.broken,a.tried=nil,nil;a.msg=e(false,'Over two hours later a man with spanners drove by. He took no money, only your word that you will help the next one.');return true
 end)end
-function aq.panel(...)return(c.F[7001]or c.cold(7001,function()return aq,e,b end))(...)end
+function aq.panel(...)return(c.F[6082]or c.cold(6082,function()return aq,e,b end))(...)end
 function aq.service(n)local h,g=b.person,ap.fixCost(n)if n.cond>=9 then b.err=e(false,'Nothing to mend.');return false end
 if h.cash<g then b.err=e(false,'You need ')..b.dollars(g)..'.';return false end
 return c.tx(function()h.cash=h.cash-g;n.cond=O(10,n.cond+4);ap.syncHere();b.err=e(false,'Mended. The bill is longer than the list of faults.');return true end)
 end
-function aq.garage(...)return(c.F[7002]or c.cold(7002,function()return c,aq,e,b,m,I end))(...)end
+function aq.garage(...)return(c.F[6083]or c.cold(6083,function()return c,aq,e,b,m,I end))(...)end
 aj.NAMES.fix_run,aj.NAMES.fix_way,aj.NAMES.fix_home={false,'By the roadside'},{false,'By the roadside'},{false,'With your own hands'}
 local function bw(Z)if Z>0 then T.gainCraft(b.person,6,Z);return T.craftName(6)..' +'..Z..'. 'end;return''end
 local bI={40,35,25,15}function aj.ENDS.fix_run(a,Z)local z=b.Runs.cur;if not z then return''end
@@ -1298,7 +1298,7 @@ function ar.show(a)if not a.at or not a.e then b.err=e(false,'Choose the witness
 if ef(a,a.side,a.at,a.e)then a.won=a.side;a.msg=e(false,'Caught! ')..B(ag[a.n][a.side][1])..e(false,' blushes, goes pale and confesses.');return true end
 a.miss=(a.miss or 0)+1;a.msg=B(cI[m(#cI)]);a.at,a.e=nil,nil
 end
-local function cV(...)return(c.F[7003]or c.cold(7003,function()return ag,e,B,b,ar,ad,F,e1,dn end))(...)end
+local function cV(...)return(c.F[6084]or c.cold(6084,function()return ag,e,B,b,ar,ad,F,e1,dn end))(...)end
 i.plead={name={false,'For the defence'},at={438,64}}_.add('plead',i.plead.name,{false,'Your client is innocent, and the prosecution\'s witness is lying somewhere. Catch them.'},
 {false,'Choose one of the witness\'s statements, then the evidence that contradicts it, and press Present. For example, the witness saw a face by moonlight, but the evidence says there was no moon.'},
 {false,'A mistake costs the court\'s trust: after three (two in a hard case) you lose. Pressing hints: a liar is nervous more often, but an honest witness sometimes is too. The fewer mistakes, the more stars.'})
@@ -1318,8 +1318,8 @@ function i.judge.new(a,X)dg(a);a.g=m(100)<=55 and 1 or 0;a.lies=a.g==1 and 7 or 
 function i.judge.right(a)return N(1+ag[a.n][4]+a.cir,1,ag[a.n][4]==4 and 5 or 4)end
 function i.judge.top()local V=b.Code.law(b.World.C(b.hero));return V.death and e(false,'The death penalty')or V.life and e(false,'Prison for life')or e(false,'The longest term: ')..b.Code.span(V.top*365)end
 function i.judge.show(a)if ar.show(a)or(a.miss or 0)>=a.max then a.vote=1 end end
-function i.judge.rule(...)return(c.F[7004]or c.cold(7004,function()return ag,cy,i,e,B,b,W end))(...)end
-function i.judge.draw(...)return(c.F[7005]or c.cold(7005,function()return ag,cy,i,dO,e,d2,B,b,d9,ad,cV end))(...)end
+function i.judge.rule(...)return(c.F[6085]or c.cold(6085,function()return ag,cy,i,e,B,b,W end))(...)end
+function i.judge.draw(...)return(c.F[6086]or c.cold(6086,function()return ag,cy,i,dO,e,d2,B,b,d9,ad,cV end))(...)end
 H.ROLE[18],H.ROLE[114],H.ROLE[115],H.ROLE[19]='plead','plead','judge','judge'H.CALL.judge={false,'Today\'s case: two witnesses, and one of them will lie. The courtroom is full, and so is the buffet.'}
 H.CALL.plead={false,'Your client is innocent, but the prosecution\'s witness swears otherwise. Somewhere they are lying.'}H.THANKS.judge={false,'Both bowed to you in the street: the one you convicted and the one you did not. They say it was fair.'}
 H.THANKS.plead={false,'Your former client opened a shop and named a pie after you. A cabbage pie.'}aj.GAME.judge,aj.GAME.plead={false,'a trial'},{false,'a defence'}

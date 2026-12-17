@@ -325,7 +325,7 @@ function Fam.continueAs(i)
     if V.Mogul then V.Mogul.heir() end
     if V.Pal then V.Pal.heir(old.name) end
     if V.Clan then V.Clan.heir(old) end
-    for _, n in ipairs({ 'Temper', 'Secret', 'Fork', 'Opus', 'Dare', 'Heist', 'Axe', 'Stake' }) do if V[n] and V[n].heir then V[n].heir(old) end end
+    for _, n in ipairs({ 'Goal', 'Temper', 'Secret', 'Fork', 'Opus', 'Dare', 'Heist', 'Axe', 'Stake' }) do if V[n] and V[n].heir then V[n].heir(old) end end
     if k then V.Temper.give(k.ch) end
     if work > 0 and p.startCid then V.Jobs.begin(p, p.startCid, 75) end
     if V.Story then V.Story.goal, V.Story.goalDone = 0, false; if not V.noStory then V.Story.start('legacy', p.startCid) end end
@@ -457,6 +457,80 @@ local function drawHeir()
   end
   V.btn(8, 706, 464, 58, L('Назад','Back'), V.go('bio_end'))
 end
+-- The family tree, on the hero's own page: the house before you, you and your partner, the children and their children
+local function cell(x, y, w, h, a, b, fn)
+  if fn then V.card(x, y, w, h, fn) else V.box(x, y, w, h) end
+  V.bold(x + 5, y + 3, a, w - 10, 17); if b then V.text(x + 5, y + 24, b, w - 10, 15) end
+end
+function N.tree(y)
+  local p, q = V.person, Fam.p
+  local heads = V.Clan and V.Clan.s.heads or {}
+  local mid = 118
+  local up = {}
+  for i = max(1, #heads - 2), #heads do local h = heads[i]; up[#up + 1] = { h.n, h.b .. '-' .. h.d } end
+  if not up[1] then for _, o in ipairs(Fam.kin) do up[#up + 1] = { o.n, V.years(V.year - o.by) } end end -- the first generation: the parents
+  if up[1] then
+    local n = #up; local w = fl(464 / n)
+    V.text(14, y, heads[1] and L('Род · поколение ', 'The house · generation ') .. Fam.gen or L('Родители', 'Parents'), 448, 16); y = y + 22
+    for i, h in ipairs(up) do
+      local x = 8 + (i - 1) * w
+      cell(x, y, w - 18, 46, h[1], h[2])
+      if i < n then V.line(x + w - 18, y + 23, x + w, y + 23) end
+    end
+    mid = 8 + (n - 1) * w + fl((w - 18) / 2)
+    V.line(mid, y + 46, mid, y + 58); y = y + 58
+  end
+  -- you and your partner, joined by a double line
+  V.line(mid, y, 118, y); V.line(118, y, 118, y + 4); y = y + 4
+  cell(8, y, 220, 48, p.name, V.years(Hero.age(p)) .. L(' · вы', ' · you'), function() V.screen = 'family' end)
+  if q then
+    cell(252, y, 220, 48, q.n, V.years(V.year - q.by) .. ' · ' .. (q.f and L('жена', 'wife') or L('муж', 'husband')), function() V.screen = 'family' end)
+    V.line(228, y + 21, 252, y + 21); V.line(228, y + 27, 252, y + 27)
+  else V.text(256, y + 14, L('пары нет', 'no partner'), 210, 17) end
+  y = y + 48
+  local kids = Fam.kids
+  if #kids == 0 then
+    return V.wrap(q and L('Детей пока нет. В «Семье» есть кнопка «Хотим ребёнка». Или приют, если город большой.', 'No children yet. Family has a Want a child button. Or the orphanage, in a big town.')
+      or L('Древо растёт от свадьбы: с тем, кто вам близок, можно съехаться и пожениться.', 'The tree grows from a wedding: you may move in and marry somebody close.'), y + 14, 444, 21)
+  end
+  -- the children hang from one line under the couple
+  local n = min(5, #kids); local w = fl(464 / n)
+  local from = q and 240 or 118
+  V.line(from, y, from, y + 12); V.line(8 + fl(w / 2) - 4, y + 12, 8 + (n - 1) * w + fl(w / 2) - 4, y + 12)
+  y = y + 12
+  for i = 1, n do
+    local k, x = kids[i], 8 + (i - 1) * w
+    local cx = x + fl(w / 2) - 4
+    V.line(cx, y, cx, y + 8)
+    local age = Fam.kidAge(k)
+    cell(x, y + 8, w - 8, 66, k.n, V.years(age) .. (k.sp and ' · ' .. k.sp.n or ''), function() Fam.sel = i; V.screen = 'kid' end)
+    V.text(x + 5, y + 50, age >= 18 and N.job(k) or N.learning(k), w - 10, 14)
+    -- grandchildren under their parent
+    local g = k.gk or {}
+    if g[1] then
+      V.line(cx, y + 74, cx, y + 84)
+      for j = 1, min(3, #g) do
+        local o = g[j]
+        V.text(x + 4, y + 84 + (j - 1) * 21, o.n .. ', ' .. max(0, V.year - o.by), w - 8, 15)
+      end
+      if #g > 3 then V.text(x + 4, y + 147, L('и ещё ', 'and ') .. (#g - 3), w - 8, 15) end
+    end
+  end
+  if #kids > 5 then V.text(14, y + 170, L('Ещё детей: ', 'More children: ') .. (#kids - 5) .. L(', все в «Семье».', ', all under Family.'), 448, 16) end
+  return y + 190
+end
+
+-- A grown child who knows the law stands up for a parent in court: as good as a hired lawyer, a famous one if the child got far
+function N.lawyer()
+  for _, k in ipairs(Fam.kids) do
+    if Fam.kidAge(k) >= 22 and (k.craft == 14 or (k.uni or (k.edu or 1) >= 4) and N.fit(k).st[4] >= 7) then return k end
+  end
+end
+function N.defend(lc, k)
+  if (k.bond or 50) < 30 then V.err = k.n .. L(': «Ты и сам справишься. Ты всегда справлялся».', ': "You will manage. You always did."'); k.bond = min(100, (k.bond or 50) + 3); return end
+  App.tx(function() lc.hasLawyer, lc.kin = true, k.n; lc.star = (k.r or 1) >= 3 and 1 or nil; k.bond = min(100, (k.bond or 50) + 8) end)
+end
+
 App.reg('kin', {
   reset = function() N.s = {} end, week_end = week,
   year_end = function() for i, k in ipairs(Fam.kids) do year(k, i) end end,

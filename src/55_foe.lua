@@ -51,6 +51,7 @@ local WHY = {
   shop = {'Ваше дело разорило {его|её} лавку.','Your business ruined {his|her} shop.'},
   love = {'Вы вместе с тем человеком, которого {он|она} {любил|любила}.','You are with the person {he|she} loved.'},
   blood = {'Вражда досталась по наследству.','The feud was inherited.'},
+  bust = {'Вы засудили {его|её}, когда общее дело прогорело.','You took {him|her} to court when your shared venture failed.'},
 }
 local function make(a, p, h, why, sur, rank)
   local c = W.S(V.hero) or V.person.home

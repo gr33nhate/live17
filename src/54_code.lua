@@ -351,6 +351,9 @@ function C.card(lc, y)
       App.tx(function() p.cash = p.cash - n; lc.hasLawyer = true; lc.star = star and 1 or nil end)
     end end
     V.btn(8, y, 228, 58, L('Адвокат · ','Lawyer · ') .. V.money(C.fee(lc)), hire()); V.btn(244, y, 228, 58, L('Известный · ','Famous · ') .. V.money(C.fee(lc, true)), hire(true))
+    local k = V.Kin and V.Kin.lawyer()
+    if k then y = y + 64; V.btn(8, y, 464, 58, (k.f and L('Защитит дочь, ', 'Your daughter defends you, ') or L('Защитит сын, ', 'Your son defends you, ')) .. k.n .. L(' · даром', ' · free'), function() V.Kin.defend(lc, k) end) end
+  elseif lc.kin then V.text(16, y + 16, lc.kin .. L(' читает дело по ночам и не берёт денег.', ' reads the case at night and takes no money.'), 448, 18)
   else V.text(16, y + 16, lc.star and L('Знаменитый адвокат точит перо.', 'The famous lawyer is sharpening a pen.') or L('Адвокат готовится к заседанию.', 'Your lawyer is preparing.'), 448, 18) end
   y = y + 64
   if Law.defend and not lc.speech then V.btn(8, y, 464, 58, L('Подготовить речь самому · 2 ч', 'Prepare your own speech · 2 h'), Law.defend); y = y + 66 end

@@ -34,6 +34,7 @@ local function makeCanvas(opsList)
   return {
     ops = opsList,
     issued = function() return count end,
+    fresh = function() count = 0 end, -- a frame drawn over the last one: the limit is per redraw
     clear = function(self, c)
       for i = #self.ops, 1, -1 do self.ops[i] = nil end
       count = 0
@@ -180,7 +181,7 @@ local function dumpStateJson()
     App.V.step(true)
     guard = guard + 1
   end
-  screenCanvas.layerCost = 0
+  screenCanvas.layerCost = 0; screenCanvas.fresh()
   local work, stretch = spent, longest
   measured(function() on_draw(ctx, screenCanvas) end)
   local paint = spent; spent, longest = work, stretch
@@ -191,7 +192,7 @@ local function dumpStateJson()
   return string.format(
     '{"screen":"%s","gc":%.1f,"cash":%d,"energy":%d,"edu":%d,"year":%d,"draws":%d,"work":%d,"stretch":%d,"paint":%d,"left":%s,"film":%s,"sand":%s,"msg":"%s","ops":[%s]}',
     jsonEsc(V.screen or ''), gc, p and p.cash or 0, p and p.energy or 0, p and p.edu or 1, V.year or 0, screenCanvas.issued() + (screenCanvas.layerCost or 0),
-    work, stretch, paint, tostring(_G.L17left == true), tostring(V.Way ~= nil and V.Way.film ~= nil and V.screen == 'way'), tostring(sand ~= nil), jsonEsc(message),
+    work, stretch, paint, tostring(_G.L17left == true), tostring(V.Way ~= nil and V.Way.film ~= nil and V.screen == 'way' or V.mapMore == true), tostring(sand ~= nil), jsonEsc(message),
     table.concat(mainOps, ',')
   )
 end
@@ -237,7 +238,8 @@ handle1 = function(line)
     on_input(ctx, { type = 'key', key = k, phase = 'up' })
   elseif cmd == 'FILM' then
     local V = App.V
-    if V.Way and V.Way.film then V.run(function() return V.ready(V.act(V.Way.tick)) end, false) end
+    if V.Way and V.Way.film then V.run(function() return V.ready(V.act(V.Way.tick)) end, false)
+    elseif V.mapMore then V.mapGo = true end -- the second frame of the map, over the first
   elseif cmd == 'RELOAD' then
     loadBundle()
   elseif cmd == 'CHEAT' then

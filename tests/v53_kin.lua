@@ -115,9 +115,9 @@ end
 do
   for seed = 1, 4 do life(seed, 1960); p.cash = 90000; p.housing = 'own'
     for c, t in ipairs(W.Cities()) do if not t.ghost and t.class == seed + 1 then V.hero = W.cityHex(c); V.Transit.syncHere(); break end end
+    V.Week.foodPlan = 40; local c0 = p.cash; V.UI.live(7); ok(p.cash < c0, 'the cook is free') -- before a cruise takes the hero to sea
     for _, i in ipairs(V.Feast.open()) do V.hour, V.minute = 8, 0; p.energy = 90; S.q = {}; V.Feast.go(i); crash('luxe ' .. i); V.screen = 'luxe'; draw(); if S.q[1] then V.screen = 'scene'; draw(); S.choose(1); crash('lx') end end
     for _, pl in ipairs(V.Week.PLANS) do V.Week.foodPlan = pl; V.screen = 'table'; draw(); V.screen = 'week_plan'; draw() end
-    V.Week.foodPlan = 40; local c0 = p.cash; V.UI.live(7); ok(p.cash < c0, 'the cook is free')
   end
 end
 -- everything comes back after a save

@@ -528,8 +528,7 @@ sv_wed={t={false,'A wedding'},x={false,'They ask you to host a wedding for a hun
 })
 end,
 [28]=function(z,b,f,d,L,g,n,Q,U,E,h,k,v,aT,i)
-f.add({
-fo_post={t={false,'One post'},x={false,'The boss puts you in charge of a big order. {n} has waited six years for this. {He|She} shakes your hand and holds it too long.'},
+f.add({fo_post={t={false,'One post'},x={false,'The boss puts you in charge of a big order. {n} has waited six years for this. {He|She} shakes your hand and holds it too long.'},
 o={{{false,'The post is mine, I earned it'},function(a,c)local e=h(10,d.Jobs.current and d.Jobs.current.weeklyPay or 10);a.cash=a.cash+e;n(2);return b(false,'A bonus of ')..d.dollars(e)..'. '..E(c,g(2)==1 and'power'or'trade',60,'post')end},
 {{false,'Say you cannot do it without {n}'},function(a,c)if i(5,30)then a.mood=k(100,(a.mood or 60)+6);return b(false,'You did the order together and split the bonus.')..' '..U(c)end;return b(false,'You were appointed anyway, and your words were passed on with a sneer.')..' '..E(c,'power',45,'post')end},
 {{false,'Give up the post'},function(a,c)a.mood=h(0,(a.mood or 60)-8);return U(c)end,{false,'At home it took you long to explain why this was right.'}}}},fo_till={t={false,'Somebody else\'s till'},x={false,'You walked into the shop at the wrong moment. {n} is moving money from the till into a boot. {He|She} looks up and waits to see what you will do.'},

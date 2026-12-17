@@ -979,6 +979,10 @@ end
 -- so everything is built from long polylines (one command each) and the total is kept below MAP_BUDGET.
 -- ============================================================================
 local MAP_BUDGET, MAX_PTS = 520, 56
+-- The middle of the map may wait for a second frame, drawn over the first without clearing it: the reader obeys
+-- about a thousand commands per redraw, so two frames carry twice the engraving. MORE is its budget
+local MORE_BUDGET, FIRST_BUDGET = 500, 380
+local more, flat -- strokes of the second frame; the first frame's strokes when there are no layers
 local thin = false -- too little of the budget is left for full forests
 local spent = 0
 
@@ -1552,6 +1556,9 @@ local function along(pts, gap, fn)
   end
 end
 
+-- Only the middle of the map may wait for the second frame: near the edges it would cover the bars and buttons
+local function middle(x, y) return y >= 140 and y <= 530 and not (x > 380 and y > 280) and not (x < 100 and y > 500) and not (x < 150 and y < 160) end
+
 local function drawLocal()
   local grid, river, road, rails, line, water = newPen(), newPen(), newPen(), newPen(), newPen(), newPen()
   local rawRiver, rawCoast, rawLine, sea = newRaw(), newRaw(), newRaw(), {}
@@ -1644,14 +1651,15 @@ local function drawLocal()
   end
   drawPen(line); drawPen(river); drawPen(road); drawPen(rails); drawPen(grid); drawPen(water)
 
-  local hx, hy, hs
-  if not V.mapLite then choosePlainness(MAP_BUDGET - 150 - spent) end
+  local hx, hy, hs, late = nil, nil, nil, {}
+  local whole = V.twoPass and FIRST_BUDGET + MORE_BUDGET or MAP_BUDGET
+  if not V.mapLite then choosePlainness(whole - 150 - spent) end
   for k = 1, cacheN do
     local pt = cache[k]
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
     local t = V.on[1] and World.city(i)
     if k % 8 == 0 then V.pause(2) end
-    if t and x >= 26 and x <= 453 and i ~= V.hero then drawTown(i, x, y, t) end
+    if t and x >= 26 and x <= 453 and i ~= V.hero then if V.twoPass and i ~= V.sel and middle(x, y) then late[#late + 1] = k else drawTown(i, x, y, t) end end
     if t and i == V.hero then drawTown(i, x, y, t) end
     if V.Great and x >= 34 and x <= 445 then V.Great.mark(i, x, y, at) end
     -- a flag over every town where the hero owns, works or is awaited
@@ -1680,21 +1688,38 @@ local function drawLocal()
 
   -- Decoration comes last and stops at the budget: roads, towns and the hero are never lost.
   -- The hexes are taken in a scattered order, so a shortage never leaves the lower half of the map empty
-  local room = ((V.follow and 540 or MAP_BUDGET) - spent) / max(1, cacheN)
+  local room = ((V.follow and 540 or whole) - spent) / max(1, cacheN)
   thin = room < 10
   local jump = 1
   for _, q in ipairs({ 17, 19, 23 }) do if cacheN % q ~= 0 then jump = q; break end end
   -- the chosen hex is drawn first and in full; when the budget grows short, the rest get one quiet sign each instead of nothing
-  local top = V.follow and 540 or MAP_BUDGET
-  local first
-  for k = 1, cacheN do if (cache[k] >> 19) & 0xFFF == V.sel then first = k; break end end
-  for n = 0, cacheN do
-    if spent >= top then break end
+  local top = V.follow and 540 or V.twoPass and math.max(FIRST_BUDGET, spent + 40) or MAP_BUDGET
+  local first, hero, order, inner = nil, nil, {}, {}
+  for k = 1, cacheN do local i = (cache[k] >> 19) & 0xFFF; if i == V.sel then first = k end; if i == V.hero then hero = k end end
+  order[1] = first; if hero and hero ~= first then order[#order + 1] = hero end
+  -- only the middle may wait for the second frame: near the edges it would cover the bars and buttons
+  for n = 1, cacheN do
+    local k = (n * jump) % cacheN + 1
+    if k ~= first and k ~= hero then
+      local pt = cache[k]; local x, y = pt & 0x1FF, (pt >> 9) & 0x3FF
+      if V.twoPass and middle(x, y) then inner[#inner + 1] = k else order[#order + 1] = k end
+    end
+  end
+  local edge = #order
+  for _, k in ipairs(inner) do order[#order + 1] = k end
+  local rec2, pages2, g1 = nil, nil, V.g
+  local function second() -- the towns of the middle open the second frame
+    rec2, pages2 = World.recorder(); V.g = rec2; spent = 0; top = MORE_BUDGET
+    for _, k in ipairs(late) do V.pause(2); local pt = cache[k]; local i = (pt >> 19) & 0xFFF; drawTown(i, pt & 0x1FF, (pt >> 9) & 0x3FF, World.city(i)) end
+  end
+  for n = 1, #order do
     if n % 4 == 0 then V.pause(2) end
-    local k = n == 0 and first or (n * jump) % cacheN + 1
-    if not k or n > 0 and k == first then goto next end
+    local k = order[n]
+    if n > edge and not rec2 and (late[1] or spent >= top and V.twoPass) then second() end
+    if spent >= top and (rec2 or not V.twoPass or n > edge) then break end
     local pt = cache[k]
-    local lite = V.mapLite or n > 0 and top - spent < (cacheN - n + 1) * 3
+    local left = (rec2 or not V.twoPass) and #order - n + 1 or n <= edge and edge - n + 1 or 0
+    local lite = V.mapLite or n > 1 and top - spent < left * 3
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
     local town = V.on[1] and S(i)
     if x >= 34 and x <= 445 then
@@ -1734,8 +1759,9 @@ local function drawLocal()
         else at(x + 20, y - 20, { -3,-3, 3,-3, 3,3, -3,3, -3,-3, -6,-6, -3,-3, 3,-3, 6,-6, 3,-3, 3,3, 6,6, 3,3, -3,3, -6,6 }) end
       end
     end
-    ::next::
   end
+  if late[1] and not rec2 then second() end
+  if rec2 then more = pages2; V.g = g1 end
   V.pause(2)
   if hx and hx > 16 and hx < 463 then drawHeroPin(hx, hy, hs) end
 end
@@ -1842,12 +1868,13 @@ function World.prepare()
   if V.screen ~= 'map' and V.screen ~= 'world' then
     -- Free world overview cache when leaving map screens!
     if cacheN > 64 then cache = {}; cacheN = 0 end
+    more, flat = nil, nil
     return
   end
   if not G1 then return end
   local big = (V.screen == 'world')
   local keyNow = table.concat({V.screen, V.center, V.sel, V.hero, V.encode(), V.year, V.debug and 1 or 0, V.follow and V.follow.key or 0}, ':')
-  if V.layerKey == keyNow and layer then return end
+  if V.layerKey == keyNow and (layer or flat) then return end
 
   local cx, cy = xy(V.center)
   local origin = clamp(cx * 80 + cy % 2 * 40, 200, V.cols * 80 - 240)
@@ -1879,79 +1906,100 @@ function World.prepare()
   for k = cacheN + 1, #cache do cache[k] = nil end
   V.tiles = cache; V.tileCount = cacheN
 
-  if ctx and ctx.layers and layer ~= false then
-    local old = V.g
-    local ok, err = pcall(function()
-      if not layer then layer = ctx.layers:create(480, 576) end
-      -- The strokes are worked out first: breaks are possible here, but not inside layer:draw, where the firmware waits.
-      -- Then they go onto the layer all at once. A point is kept as one number (x, y and a mark: 0 = the line goes on,
-      -- 1 = a new line, 2 = a box, 3 = a filled box, 4 = a text), in pages of 512: as tables they took up to a megabyte
-      local pages, page, n = {}, nil, 0
-      local function add(v)
-        if not page or n == 512 then page = {}; pages[#pages + 1] = page; n = 0 end
-        n = n + 1; page[n] = v
-      end
-      local function at(x, y, mark)
-        x, y = (x + 512.5) // 1 | 0, (y + 512.5) // 1 | 0
-        add((x < 0 and 0 or x > 2047 and 2047 or x) | (y < 0 and 0 or y > 2047 and 2047 or y) << 11 | mark << 22)
-      end
-      V.g = {
-        polyline = function(_, p) for k = 1, #p - 1, 2 do at(p[k], p[k + 1], k == 1 and 1 or 0) end; V.pause(#p > 60 and 2 or 0) end,
-        rect = function(_, x, y, w, h, f) at(x, y, (f or 0) ~= 0 and 3 or 2); at(w, h, 0); if (f or 0) ~= 0 then add(f) end end,
-        line = function(_, a, b, c, d) at(a, b, 1); at(c, d, 0) end,
-        text = function(_, x, y, t, f) at(x, y, 4); add(t); add(f or 0) end,
-      }
-      spent = 0
-      if big then drawOverview() else drawLocal() end
-      V.g = old
-      layer:draw(function(lg)
-        lg:clear(0)
-        -- no calls per point here: nothing may take long inside layer:draw
-        local line, m, args, need = nil, 0, nil, 0
-        local function done()
-          if m == 4 or not lg.polyline then for q = 1, m - 3, 2 do lg:line(line[q], line[q + 1], line[q + 2], line[q + 3]) end else lg:polyline(line) end
-          line = nil
-        end
-        for a = 1, #pages do
-          local page = pages[a]
-          for k = 1, #page do
-            local v = page[k]
-            if need > 0 then -- the rest of a box or a text
-              args[#args + 1] = v; need = need - 1
-              if need == 0 then
-                local mark, x, y = args[1], args[2], args[3]
-                if mark == 4 then if args[5] == 0 then lg:text(x, y, args[4]) else lg:text(x, y, args[4], args[5]) end
-                else
-                  local w, h = (args[4] & 2047) - 512, (args[4] >> 11 & 2047) - 512
-                  if mark == 3 then lg:rect(x, y, w, h, args[5]) else lg:rect(x, y, w, h) end
-                end
-              end
-            elseif v < 4194304 then line[m + 1] = (v & 2047) - 512; line[m + 2] = (v >> 11) - 512; m = m + 2
-            else
-              if line then done() end
-              local mark, x, y = v >> 22, (v & 2047) - 512, (v >> 11 & 2047) - 512
-              if mark == 1 then line = { x, y }; m = 2 else args = { mark, x, y }; need = mark == 2 and 1 or 2 end
-            end
+  local old = V.g
+  local ok, err = pcall(function()
+    local rec, pages = World.recorder()
+    V.g, spent, more, flat = rec, 0, nil, nil
+    V.twoPass = not big and not V.follow and not V.mapLite and (V.hostFilm or ctx and ctx.after) and true or nil
+    if big then drawOverview() else drawLocal() end
+    V.g = old
+    if layer == nil and ctx and ctx.layers then
+      local made, l = pcall(function() return ctx.layers:create(480, 576) end)
+      layer = made and l or false
+    end
+    if layer then layer:draw(function(lg) lg:clear(0); World.replay(lg, pages) end) else flat = pages end
+  end)
+  V.g = old
+  if ok then V.layerKey, V.mapAgain = keyNow, nil
+  elseif V.full and V.full(err) and not V.mapAgain then V.mapAgain = true; V.clean(); return World.prepare()
+  elseif V.full and V.full(err) then V.mapAgain = nil; V.err = L('Карте не хватило памяти. Нажмите ещё раз.', 'Not enough memory for the map. Tap again.')
+  else error(err, 0) end
+end
+
+-- The strokes are worked out first, where breaks are possible, and kept as numbers: x, y and a mark (0 = the line
+-- goes on, 1 = a new line, 2 = a box, 3 = a filled box, 4 = a text), in pages of 512. As tables they took a megabyte
+function World.recorder()
+  local pages, page, n = {}, nil, 0
+  local function add(v)
+    if not page or n == 512 then page = {}; pages[#pages + 1] = page; n = 0 end
+    n = n + 1; page[n] = v
+  end
+  local function at(x, y, mark)
+    x, y = (x + 512.5) // 1 | 0, (y + 512.5) // 1 | 0
+    add((x < 0 and 0 or x > 2047 and 2047 or x) | (y < 0 and 0 or y > 2047 and 2047 or y) << 11 | mark << 22)
+  end
+  return {
+    polyline = function(_, p) for k = 1, #p - 1, 2 do at(p[k], p[k + 1], k == 1 and 1 or 0) end; V.pause(#p > 60 and 2 or 0) end,
+    rect = function(_, x, y, w, h, f) at(x, y, (f or 0) ~= 0 and 3 or 2); at(w, h, 0); if (f or 0) ~= 0 then add(f) end end,
+    line = function(_, a, b, c, d) at(a, b, 1); at(c, d, 0) end,
+    text = function(_, x, y, t, f) at(x, y, 4); add(t); add(f or 0) end,
+  }, pages
+end
+
+-- ...and drawn all at once: inside layer:draw the firmware waits, so there are no calls per point here
+function World.replay(lg, pages)
+  local line, m, args, need = nil, 0, nil, 0
+  local function done()
+    if m == 4 or not lg.polyline then for q = 1, m - 3, 2 do lg:line(line[q], line[q + 1], line[q + 2], line[q + 3]) end else lg:polyline(line) end
+    line = nil
+  end
+  for a = 1, #pages do
+    local page = pages[a]
+    for k = 1, #page do
+      local v = page[k]
+      if need > 0 then -- the rest of a box or a text
+        args[#args + 1] = v; need = need - 1
+        if need == 0 then
+          local mark, x, y = args[1], args[2], args[3]
+          if mark == 4 then if args[5] == 0 then lg:text(x, y, args[4]) else lg:text(x, y, args[4], args[5]) end
+          else
+            local w, h = (args[4] & 2047) - 512, (args[4] >> 11 & 2047) - 512
+            if mark == 3 then lg:rect(x, y, w, h, args[5]) else lg:rect(x, y, w, h) end
           end
         end
+      elseif v < 4194304 then line[m + 1] = (v & 2047) - 512; line[m + 2] = (v >> 11) - 512; m = m + 2
+      else
         if line then done() end
-      end)
-    end)
-    V.g = old
-    if ok then V.layerKey, V.mapAgain = keyNow, nil
-    elseif V.full and V.full(err) and not V.mapAgain then V.mapAgain = true; V.clean(); return World.prepare()
-    elseif V.full and V.full(err) and layer then V.mapAgain = nil; V.err = L('Карте не хватило памяти. Нажмите ещё раз.', 'Not enough memory for the map. Tap again.')
-    elseif not layer then layer = false end -- no layers here at all: the map is drawn straight onto the screen
+        local mark, x, y = v >> 22, (v & 2047) - 512, (v >> 11 & 2047) - 512
+        if mark == 1 then line = { x, y }; m = 2 else args = { mark, x, y }; need = mark == 2 and 1 or 2 end
+      end
+    end
   end
+  if line then done() end
+end
+
+-- The second frame: the middle of the map is drawn over the first one, then the town names again on top
+function World.askMore()
+  if not more or V.dry or V.screen ~= 'map' then return end
+  V.mapMore = true
+  if not V.hostFilm and ctx and ctx.after then
+    pcall(function() return ctx:after(60, function() if V.mapMore then V.mapGo = true; if ctx.invalidate then ctx:invalidate() end end end) end)
+  end
+end
+function World.drawMore(g)
+  V.mapMore = nil
+  if not more or V.screen ~= 'map' then return false end
+  V.g = g; World.replay(g, more); World.names(true)
+  return true
 end
 
 function World.showmap(big)
-  if layer then
-    V.g:image(layer, 0, 0)
-  else
-    spent = 0
-    if big then drawOverview() else drawLocal() end
-  end
+  if layer then V.g:image(layer, 0, 0) elseif flat then World.replay(V.g, flat) end
+  World.names(false, big)
+end
+
+-- Names of countries or towns over the map; again=true only draws them, the buttons are there already
+function World.names(again, big)
   if big and V.on[1] then
     for n, l in ipairs(labels) do
       if l.k > 0 then
@@ -1967,11 +2015,12 @@ function World.showmap(big)
         local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
         if S(i) and N(i) == 1 and y >= 118 and y <= 524 then
           local by = y + 18; local bx = clamp(x - 52, 6, by > 298 and 314 or 366) -- not under the side buttons
-          V.cut(bx - 1, by - 1, 107, 26); V.card(bx, by, 105, 24, function() V.sel = i; V.layerKey = nil end)
+          V.cut(bx - 1, by - 1, 107, 26); V.card(bx, by, 105, 24, not again and function() V.sel = i; V.layerKey = nil end or nil)
           V.bold(bx + 3, by + 2, World.title(World.city(i)), 99, 17, true)
         end
       end
     end
+    if again then return end
     -- Country banner at top-left + 10 km engraved scale bar at bottom-left!
     local curC = W(V.center) == nil and Countries[C(V.center)] or nil
     if curC then

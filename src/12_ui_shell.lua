@@ -385,14 +385,15 @@ local function drawCreator()
     V.bold(186, y + 5, tostring(p.stats[i]), 34, 22)
     V.text(14, y + 32, what[i], 208, 16)
     V.btn(224, y, 60, 56, '-', function() p.stats[i] = max(1, p.stats[i] - 1) end)
-    for k = 1, 9 do local x = 278 + k * 13; if k <= p.stats[i] then V.ink(x, y + 18, 9, 20) else V.box(x, y + 18, 9, 20) end end
+    for k = 1, Hero.TOP do local x = 278 + k * 15; if k <= p.stats[i] then V.ink(x, y + 18, 9, 20) else V.box(x, y + 18, 9, 20) end end
     V.btn(410, y, 60, 56, '+', function()
       if left <= 0 then V.err = L('Свободных очков нет: убавьте что-нибудь.','No free points: lower something first.')
-      elseif p.stats[i] < 9 then p.stats[i] = p.stats[i] + 1 end
+      elseif p.stats[i] < Hero.TOP then p.stats[i] = p.stats[i] + 1
+      else V.err = L('Больше 7 при рождении не бывает: остальное даст жизнь.', 'Nobody is born above 7: life gives the rest.') end
     end)
   end
   V.bold(12, 650, L('Свободных очков: ','Free points: ') .. left, 456, 21, true)
-  V.text(12, 680, L('от 1 до 9, всего 33 очка на шесть свойств', 'from 1 to 9, 33 points for six abilities'), 456, 16, true)
+  V.text(12, 680, L('от 1 до 7, 24 очка на шесть свойств; работа и учёба добавят до трёх', 'from 1 to 7, 24 points for six; work and study add up to three'), 456, 16, true)
   V.btn(8, 722, 148, 66, L('Назад','Back'), function() V.candidate = nil; V.screen = 'pick' end)
   V.btn(164, 722, 308, 66, L('Сохранить героя','Keep the hero'), function()
     if left > 0 and not p.warned then p.warned = true; V.err = L('Остались свободные очки. Нажмите ещё раз, если так и надо.', 'Free points are left. Press again if you mean it.'); return end
@@ -521,6 +522,7 @@ local function drawMapScreen()
     V.btn(306, 640, 160, 50, L('Маршрут','Route'), V.go('trip'))
   end
   UI.dock()
+  if not big then W.askMore() end
 end
 
 -- ============================================================================
@@ -811,7 +813,7 @@ local function drawHeroScreen()
   Hero.portrait(404, 80, p, 0.62); V.hit(398, 79, 80, 72, V.go('face'), 'face')
   V.bold(16, 84, p.name .. ', ' .. Hero.age(p), 380, 24)
   V.text(16, 118, (p.illness or 0) > 0 and Hero.illName(p.illness) or V.Past and V.Past.standing() or '', 380, 18)
-  V.tabs({L('Сейчас','Now'), L('Умения','Skills'), L('Сумка','Bag'), L('Судьба','Fate')})
+  V.tabs({L('Сейчас','Now'), L('Умения','Skills'), L('Сумка','Bag'), L('Семья','Family'), L('Судьба','Fate')})
 
   if V.filter == 1 then
     local j = V.Jobs and V.Jobs.current
@@ -900,6 +902,10 @@ local function drawHeroScreen()
       V.text(18, y + 33, e[2], e[3] and 310 or 440, 16)
       if e[3] then V.btn(338, y + 6, 128, 48, e[3], e[4]) end
     end
+
+  elseif V.filter == 4 then
+    V.Kin.tree(212)
+    V.btn(8, 640, 464, 48, L('Вся семья: супруг, дети, расходы', 'The whole family: partner, children, costs'), V.go('family'))
 
   else
     local Past = V.Past

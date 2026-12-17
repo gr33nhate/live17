@@ -566,6 +566,7 @@ end
 function Story.epitaphLine()
   local out = {}
   if Story.goal > 0 then out[#out + 1] = L('Цель «', 'Goal "') .. Story.goalTitle() .. (Story.goalDone and L('» достигнута', '" reached') or L('» осталась мечтой', '" remained a dream')) end
+  for _, g in ipairs(V.Goal and V.Goal.gifts() or {}) do out[#out + 1] = L('цель «', 'goal "') .. T(g.t) .. L('» достигнута', '" reached') end
   if Story.s and Story.s.ended then out[#out + 1] = L('история «', 'story "') .. T(Story.def().t) .. L('» дожита до конца', '" lived to the end') end
   return #out > 0 and (table.concat(out, ', ') .. '.') or nil
 end
@@ -869,7 +870,7 @@ local function drawFate()
     V.text(354, y + 38, V.num(fl(a)) .. ' / ' .. V.num(b), 110, 18)
     y = y + 68
   end
-  V.btn(8, min(620, y + 6), 464, 56, Story.goal > 0 and L('Сменить цель','Change the goal') or L('Выбрать цель жизни','Choose a life goal'), V.go('goals'))
+  V.btn(8, min(620, y + 6), 464, 56, L('Цели жизни: ', 'Life goals: ') .. (V.Goal and V.Goal.chosen() or 0) .. L(' из 3', ' of 3'), V.go('aims'))
   V.bottom(V.go('deals'))
 end
 
@@ -947,11 +948,10 @@ App.reg('story', {
     if s and not s.ended and not s.off then
       cards[#cards + 1] = { T(Story.def().t) .. ': ' .. Story.aimText(), function() V.screen = s.pend and 'story' or 'fate' end }
     end
-    if Story.goal > 0 then
+    -- the single goal of old saves is shown while it lasts; new lives choose three in V.Goal
+    if Story.goal > 0 and not Story.goalDone then
       local a, b = Story.goalProgress()
-      cards[#cards + 1] = { L('Цель: ','Goal: ') .. Story.goalTitle() .. ' · ' .. (Story.goalDone and L('достигнута','reached') or (V.num(fl(a)) .. ' / ' .. V.num(b))), V.go('fate') }
-    else
-      cards[#cards + 1] = { L('Цель жизни не выбрана','No life goal chosen'), V.go('goals') }
+      cards[#cards + 1] = { L('Цель: ','Goal: ') .. Story.goalTitle() .. ' · ' .. V.num(fl(a)) .. ' / ' .. V.num(b), V.go('fate') }
     end
     for _, ev in ipairs(Events.here(W.S(V.hero) or 0)) do
       cards[#cards + 1] = { T(KINDS[ev.k].t) .. L(': ещё ',': ') .. ev.left .. L(' нед.',' wk left'), function() V.err = T(KINDS[ev.k].e) end }
