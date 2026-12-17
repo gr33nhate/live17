@@ -12,21 +12,24 @@ local sin, cos, pi = math.sin, math.cos, math.pi
 G.cut = { name = {'Операция','An operation'}, at = { 438, 412 } }
 Rules.add('cut', G.cut.name,
   {'Провести больного через пять шагов: разрезать, раздвинуть, убрать причину, зашить, зашить.','Lead the patient through five steps: cut, open, remove the cause, sew, sew.'},
-  {'Большая кнопка делает следующий шаг. После шага открываются сосуды: чем больше капель рядом, тем больше крови уходит за ход. Нажмите на сосуд, и вы поставите зажим. Нажмите ещё раз, и вы перевяжете его ниткой, а зажим освободится. Зажимов всего два.','The big button does the next step. After a step vessels open: the more drops beside one, the more blood is lost each move. Tap a vessel to put a clamp on. Tap again to tie it, and the clamp is free. There are only two clamps.'},
-  {'Силы кончились: больной не выдержал. Сон кончился: он просыпается и теряет силы вдвое быстрее. Чем больше сил осталось, тем лучше.','No strength left: the patient gives in. No sleep left: they wake and weaken twice as fast. The more strength is left, the better.'})
+  {'Каждый шаг открывает сосуды; капли под сосудом показывают, сколько сил уходит за ход. Зажим ставится сразу, но их только два. Нитка на зажатый сосуд стоит хода, остальные в это время текут. Через три хода зажим соскальзывает.','Each step opens vessels; the drops show how much strength is lost each move. A clamp goes on at once, but there are only two. Tying a clamped vessel costs a move while the rest bleed. After three moves a clamp slips.'},
+  {'Силы кончились: больной не выдержал. Проснулся: ещё 8 сил за ход. Чем больше сил в конце, тем лучше.','No strength left: the patient gives in. No sleep left: they wake and lose 8 more strength each move. The more strength is left, the better.'})
 local CASE = { {'аппендикс','the appendix'}, {'осколок','the splinter'}, {'язву','the ulcer'}, {'камень','the stone'}, {'грыжу','the hernia'} }
 local STEP = { {'Разрезать кожу','Cut the skin'}, {'Раздвинуть мышцы','Open the muscle'}, {'Убрать: ','Remove '}, {'Зашить мышцы','Sew the muscle'}, {'Зашить кожу','Sew the skin'} }
 local SPOT = { { -118, -44 }, { -44, -72 }, { 44, -74 }, { 118, -46 }, { -92, 54 }, { 0, 76 }, { 92, 56 } }
 function G.cut.new(c, lv)
-  c.lv, c.case, c.blood, c.st, c.v, c.drip, c.ether, c.sleep, c.lost = lv, dice(#CASE), 100, 0, {}, 2, 2, 17 + lv, 0
-  for k = 1, #SPOT do c.v[k] = 0 end
+  c.lv, c.case, c.blood, c.st, c.v, c.drip, c.ether, c.sleep, c.lost, c.ct = lv, dice(#CASE), 100, 0, {}, 2, 2, 15 - lv, 0, {}
+  for k = 1, #SPOT do c.v[k] = 0; c.ct[k] = 0 end
   c.s = {}
 end
 local function clamps(c) local n = 2; for k = 1, #SPOT do if c.v[k] == 2 then n = n - 1 end end; return n end
 G.cut.clamps = clamps
 local function leak(c) local n = 0; for k = 1, #SPOT do if c.v[k] == 1 then n = n + c.s[k] * 2 end end; return n + (c.sleep <= 0 and 8 or 0) end
 local function moved(c)
+  c.ct = c.ct or {} -- an operation saved by an older version
   local n = leak(c); c.blood = c.blood - n; c.lost = c.lost + n
+  -- a clamp left too long slips: what is clamped has to be tied soon
+  for k = 1, #SPOT do if c.v[k] == 2 then c.ct[k] = (c.ct[k] or 0) + 1; if c.ct[k] >= 3 then c.v[k] = 1; c.msg = L('Зажим соскользнул, сосуд снова кровит.', 'A clamp slipped and the vessel bleeds again.') end end end
   if c.sleep > 0 then c.sleep = c.sleep - 1; if c.sleep == 0 then c.msg = L('Больной открыл глаза и спросил, долго ли ещё.', 'The patient opened their eyes and asked how much longer.') end end
   if c.blood > 0 then return end
   c.blood = 0
@@ -36,19 +39,20 @@ end
 function G.cut.step(c)
   if c.st >= 3 then for k = 1, #SPOT do if c.v[k] == 1 or c.v[k] == 2 then V.err = L('Нельзя зашивать: сначала перевяжите все сосуды.', 'You cannot sew yet: first tie every vessel.'); return end end end
   c.st = c.st + 1
-  if c.st == 5 then finish(c.blood >= 70 and 3 or c.blood >= 40 and 2 or 1, L('Последний стежок. Больной проснулся и попросил щей. Щи пока нельзя.', 'The last stitch. The patient woke and asked for soup. No soup yet.')); return end
+  if c.st == 5 then finish(c.blood >= 70 and 3 or c.blood >= 48 and 2 or c.blood >= 25 and 1 or 0, c.blood >= 25 and L('Последний стежок. Больной проснулся и попросил щей. Щи пока нельзя.', 'The last stitch. The patient woke and asked for soup. No soup yet.') or L('Зашили, но больного увезли под капельницами, и старший долго молчал.', 'It is sewn up, but the patient was wheeled away on drips and the senior said nothing for a long time.')); return end
   c.msg = nil
-  local n = ({ 1, 2, 1, 0 })[c.st] + (c.st < 4 and dice(4) < c.lv and 1 or 0)
+  local n = ({ 2, 3, 2, 0 })[c.st] + (c.st < 4 and dice(4) < c.lv and 1 or 0) -- more bleeding than clamps: choose
   for _ = 1, n do local free = {}; for k = 1, #SPOT do if c.v[k] == 0 then free[#free + 1] = k end end
     if #free > 0 then local k = free[dice(#free)]; c.v[k] = 1; c.s[k] = dice(3) end end
   moved(c)
 end
 function G.cut.tap(c, k)
+  c.ct = c.ct or {}
   if c.v[k] == 1 then
     if clamps(c) == 0 then V.err = L('Оба зажима заняты. Перевяжите один сосуд, зажим освободится.', 'Both clamps are in use. Tie a vessel and one is free.'); return end
-    c.v[k] = 2; c.msg = L('Зажим держит.', 'The clamp holds.')
+    c.v[k], c.ct[k] = 2, 0; c.msg = L('Зажим держит.', 'The clamp holds.'); return -- a clamp goes on at once
   else c.v[k] = 3; c.msg = L('Перевязано.', 'Tied.') end
-  moved(c)
+  moved(c) -- a knot takes a move, and everything without a clamp bleeds meanwhile
 end
 local function patient(c)
   local x, y = 240, 284; local s = c.st
@@ -131,7 +135,7 @@ local function piano()
   Pen.lines(8, 364, 464, 12, 2); Pen.box(8, 363, 464, 14)
 end
 function G.tune.draw(c, y)
-  V.text(16, y - 4, L('Нот: ', 'Notes: ') .. c.n .. L(' из ', ' of ') .. c.last .. L(' · ошибок ', ' · mistakes ') .. c.bad .. L(' из 3', ' of 3'), 400, 19)
+  V.text(16, y - 4, L('Нот: ', 'Notes: ') .. c.n .. L(' из ', ' of ') .. c.last .. L(' · ошибок ', ' · mistakes ') .. c.bad .. L(' из 4', ' of 4'), 400, 19)
   Pen.show('piano', 8, 114, 471, 380, piano)
   local o = V.oy; V.oy = 0
   local l = c.look and c.q or c.put; local n = c.look and c.n or #c.put
@@ -173,7 +177,7 @@ G.quiz = { name = {'Рассадка','The seating'}, at = { 440, 67 } }
 Rules.add('quiz', G.quiz.name,
   {'Рассадить шестерых так, чтобы исполнились все желания.','Seat six people so that every wish comes true.'},
   {'Нажмите на одного, потом на другого: они поменяются местами. Рядом значит сбоку, спереди или сзади, но не наискосок. Чёрная метка у желания: исполнено.','Tap one person, then another: they change places. Next to means beside, in front or behind, never across. A black mark by a wish: it has come true.'},
-  {'Как только все довольны, дело сделано. Чем меньше пересадок, тем лучше, а после четырнадцатой терпение кончится.','As soon as all are content the job is done. The fewer moves the better, and after the fourteenth patience runs out.'})
+  {'Как только все довольны, дело сделано. Чем меньше пересадок, тем лучше, а после одиннадцатой терпение кончится.','As soon as all are content the job is done. The fewer moves the better, and after the eleventh patience runs out.'})
 local GUEST = { {'Пётр','Peter'}, {'Вера','Vera'}, {'Лука','Luke'}, {'Нина','Nina'}, {'Фома','Thomas'}, {'Ада','Ada'} }
 local function beside(a, b) local x, y, u, v = (a - 1) % 3, fl((a - 1) / 3), (b - 1) % 3, fl((b - 1) / 3); return abs(x - u) + abs(y - v) == 1 end
 local function place(at, p) for k = 1, 6 do if at[k] == p then return k end end end
@@ -203,10 +207,10 @@ function G.quiz.swap(c, k)
   if c.pick == k then c.pick = nil; return end
   c.at[k], c.at[c.pick] = c.at[c.pick], c.at[k]; c.pick = nil; c.n = c.n + 1
   if content(c.at, c.w) == #c.w then finish(c.n <= 5 and 3 or c.n <= 9 and 2 or 1, L('Все сидят и улыбаются друг другу. На фотографии никто не отвернулся.', 'Everyone is seated and smiles at each other. Nobody looked away in the photograph.'))
-  elseif c.n >= 14 then finish(0, L('Гости устали пересаживаться и ушли стоять в коридор. Там им хорошо.', 'The guests got tired of changing seats and went to stand in the corridor. They are happy there.')) end
+  elseif c.n >= 11 then finish(0, L('Гости устали пересаживаться и ушли стоять в коридор. Там им хорошо.', 'The guests got tired of changing seats and went to stand in the corridor. They are happy there.')) end
 end
 function G.quiz.draw(c, y)
-  V.text(16, y - 4, L('Окно', 'Window'), 90, 18); V.text(110, y - 4, L('Пересадок: ', 'Moves: ') .. c.n .. L(' из 14', ' of 14'), 220, 18, true); V.text(340, y - 4, L('Дверь', 'Door'), 88, 18, true)
+  V.text(16, y - 4, L('Окно', 'Window'), 90, 18); V.text(110, y - 4, L('Пересадок: ', 'Moves: ') .. c.n .. L(' из 11', ' of 11'), 220, 18, true); V.text(340, y - 4, L('Дверь', 'Door'), 88, 18, true)
   y = y + 28
   for k = 1, 6 do
     V.pause(3)
@@ -301,6 +305,7 @@ function G.safe.listen(c, k)
   if d == 0 then
     c.i = c.i + 1; c.t = {}; c.msg = c.i <= 3 and L('Щёлк! Диск пошёл в другую сторону. Ищите следующее число.', 'Click! The dial turns the other way. Find the next number.')
     if c.i > 3 then c.open = 1; c.left = max(1, c.left); c.msg = L('Дверь открылась. Успевайте, пока сторож далеко.', 'The door opened. Be quick while the watchman is far.') else c.a = (c.a + 2 + dice(RIM - 5)) % RIM + 1 end
+    if c.i <= 3 and c.left <= 0 then c.msg = nil; finish(0, L('Щелчок услышали: сторож вышел раньше, чем нашлось последнее число.', 'The click was heard: the watchman came out before the last number was found.')) end -- the last try may find a number, not the door
     return
   end
   c.t[k] = d == 1 and 3 or d <= 3 and 2 or d <= 5 and 1 or 4
@@ -359,7 +364,7 @@ G.shelf = { name = {'Лавка','The shop'}, at = { 440, 67 } }
 Rules.add('shelf', G.shelf.name,
   {'Взять с прилавков что подороже и выйти в дверь. Вы в чёрном, у двери.','Take the dearer things from the stands and leave by the door. You are in black, at the door.'},
   {'Нажимайте на соседнюю клетку. Один ваш шаг, один шаг хозяина. Заштрихованы клетки, которые он видит, стеллажи закрывают обзор. Над полем написано, что он сделает следующим: пойдёт, постоит или обернётся. Монета отвлечёт его на три хода.','Tap a neighbouring square. One step of yours, one of his. Shaded squares are those he sees; racks block his view. The line above tells what he will do next: walk, stand or turn round. A coin distracts him for three moves.'},
-  {'Замечены второй раз: выход через участок. Чем дороже добыча, тем лучше.','Seen a second time: you leave through the police station. The dearer the loot, the better.'})
+  {'Замечены второй раз: выход через участок. Через 32 хода лавка закрывается, и всё придётся вернуть. Чем дороже добыча, тем лучше.','Seen a second time: you leave through the police station. After 32 moves the shop closes and it all goes back. The dearer the loot, the better.'})
 local MAPS = { { '......', '.##.#.', '......', '.#.##.', '......', '..D...' }, { '......', '.#.##.', '......', '.##.#.', '......', '...D..' } }
 local THING = { { {'сыр','cheese'}, 1 }, { {'банка кофе','a tin of coffee'}, 2 }, { {'часы','a clock'}, 3 }, { {'шкатулка','a casket'}, 5 } }
 local function wall(c, x, y) local r = MAPS[c.m][y]; return not r or x < 1 or x > 6 or r:sub(x, x) == '#' or y == 6 and r:sub(x, x) ~= 'D' end
@@ -381,7 +386,9 @@ function G.shelf.new(c, lv)
   for k = 1, 2 do c.g[table.remove(near, dice(#near))] = k end
   for k = 3, 4 do c.g[table.remove(far, dice(#far))] = k end
 end
+local SHUT = 32 -- the shop closes: patience alone does not win
 local function spotted(c)
+  if c.n >= SHUT and not c.stars then V.err = nil; finish(0, L('«Закрываемся!» Хозяин встал у двери, и мимо него с полными карманами не пройти. Пришлось всё вернуть.', '"Closing time!" The owner stood at the door, and nobody passes him with full pockets. You put it all back.')); return end
   local v, x, y = sees(c)
   if c.y == 6 or not (v[c.x * 10 + c.y] or x == c.x and y == c.y) then return end
   if O.hit(clamp(6 + (O.s(3) - 5) * 4 + (O.has('soft') and 12 or 0), 0, 40)) then V.err = L('Он смотрел прямо на вас и думал о налогах.', 'He looked straight at you and thought of taxes.'); return end
@@ -459,7 +466,7 @@ function G.shelf.draw(c, y)
     end, a .. ':' .. b); if not (a == ox and b == oy) then V.g:polyline({ x - 30, z, x, z - 18, x + 30, z, x, z + 18, x - 30, z }) end end
   end
   V.oy = o
-  V.text(16, 480, L('Ромбами показано, куда можно шагнуть.', 'Diamonds show where you may step.'), 448, 17)
+  V.text(16, 480, L('Ромбами показано, куда можно шагнуть. До закрытия ходов: ', 'Diamonds show where you may step. Moves until closing: ') .. max(0, SHUT - c.n), 448, 17)
   V.btn(8, 506, 228, 62, L('Ждать', 'Wait'), act(function() c.n = c.n + 1; stroll(c); spotted(c) end))
   V.btn(244, 506, 228, 62, L('Бросить монету · ', 'Toss a coin · ') .. c.coin, act(function() if c.coin > 0 then c.coin, c.blind, c.n = c.coin - 1, 3, c.n + 1; V.err = L('Монета покатилась под прилавок. Хозяин пошёл её слушать.', 'The coin rolled under a counter. The owner went to listen to it.') else V.err = L('Монет больше нет.', 'No coins left.') end end))
   V.btn(8, 576, 464, 56, L('Вернуть всё и уйти', 'Put it all back and leave'), act(function() c.quit = 1; finish(0, L('Вы вернули всё на полки и купили спички.', 'You put everything back and bought matches.')) end))
@@ -522,7 +529,7 @@ local function ground(x, y, s, k, r) -- what stands in a square: 1 wood, 2 pond,
 end
 Rules.add('seek', G.seek.name,
   {'Найти то, за чем вас послали. Оно лежит в одной из клеток.','Find what you were sent for. It lies in one of the squares.'},
-  {'Нажмите на клетку, и появится табличка с числом: сколько шагов до находки, считая вверх, вниз и вбок, но не наискосок. Табличка 1 значит: ищите в соседней клетке. Сравните две таблички, и клеток останется мало.','Tap a square and a board appears with a number: how many steps it is to the find, up, down and sideways, never across. A 1 means: it is in the next square. Compare two boards and few squares are left.'},
+  {'Нажмите на клетку, и появится табличка с числом: сколько шагов до находки, считая вверх, вниз и вбок, но не наискосок. Табличка 1 значит: ищите в соседней клетке. Дальше трёх шагов табличка пишет только «4+», поэтому от углов толку мало.','Tap a square and a board appears with a number: how many steps it is to the find, up, down and sideways, never across. A board with 1 means the next square. Beyond three steps a board only says "4+", so the corners tell little.'},
   {'Пробы кончатся: найдёт кто-то другой. Чем меньше проб, тем лучше.','When the tries run out somebody else will find it. The fewer tries, the better.'})
 G.seek.at = { 440, 67 }
 function G.seek.draw(c, y)
@@ -539,7 +546,7 @@ function G.seek.draw(c, y)
   local o = V.oy; V.oy = 0
   for b = 1, c.w do for a = 1, c.w do
     local x, z = x0 + (a - 1) * s, top + (b - 1) * s; local k = a * 10 + b; local v = c.t[k]
-    if v then local m = x + fl(s / 2); local h = z + fl(s / 2) - 24; V.cut(m - 22, h - 4, 44, 52); V.box(m - 20, h, 40, 34); V.box(m - 18, h + 2, 36, 30); V.ink(m - 2, h + 34, 4, 14); V.bold(m - 20, h + 5, tostring(v), 40, 23, true)
+    if v then local m = x + fl(s / 2); local h = z + fl(s / 2) - 24; V.cut(m - 22, h - 4, 44, 52); V.box(m - 20, h, 40, 34); V.box(m - 18, h + 2, 36, 30); V.ink(m - 2, h + 34, 4, 14); V.bold(m - 20, h + 5, v >= 4 and '4+' or tostring(v), 40, 23, true)
     else V.hit(x, z, s, s, act(function() H.dig(c, a, b) end), a .. ':' .. b) end
   end end
   V.oy = o
@@ -551,8 +558,8 @@ end
 Rules.add('pipes', G.pipes.name, {'Провести линию от входа слева до выхода справа внизу.','Lead the line from the inlet on the left to the outlet at the lower right.'}, {'Нажмите на кусок, и он повернётся. Куски соединяются краями.','Tap a piece to turn it. Pieces join at their edges.'}, {'Линия сошлась: готово. Чем меньше поворотов, тем лучше.','When the line is whole, it is done. The fewer turns, the better.'})
 Rules.add('lathe', G.lathe.name, {'Снять с заготовки ровно столько, сколько нужно.','Take off the blank exactly as much as is needed.'}, {'Грубый проход снимает много, чистый мало, и оба чуть гуляют. Сначала грубо, у размера осторожно.','A rough pass takes off a lot, a fine one a little, and both vary slightly. Rough at first, careful near the size.'}, {'Снять лишнее нельзя исправить.','What is cut off cannot be put back.'})
 Rules.add('order', G.order.name, {'Повторить заказ по памяти, в том же порядке.','Repeat the order from memory, in the same order.'}, {'Прочитайте список, нажмите «Запомнил», потом выбирайте карточки по порядку.','Read the list, tap "Got it", then choose the cards in order.'}, {'Ошибки считают. Без них выйдет блестяще.','Mistakes are counted. Without them it is brilliant.'})
-Rules.add('truth', G.truth.name, {'Найти того, кто лжёт.','Find the one who lies.'}, {'Слова правдивых не спорят друг с другом. Ищите того, чьи слова мешают всем сойтись, и нажмите на него.','The words of the honest agree. Look for the one whose words keep the rest from fitting, and tap them.'}, {'Две истории подряд. Обвините не того, и настоящий уйдёт.','Two stories in a row. Accuse the wrong one and the real one walks away.'})
-Rules.add('purse', G.purse.name, {'Вытянуть кошелёк, пока прохожий смотрит в другую сторону.','Pull out the purse while the passer-by looks elsewhere.'}, {'Взгляд ходит по кругу, и круг повторяется. Понаблюдайте, запомните порядок и тяните, когда он не смотрит на вас.','The eyes go round and the round repeats. Watch, remember the order and pull when he is not looking at you.'}, {'Подозрение дошло до края: вас поймали. Трамвай пришёл раньше: кошелёк уехал.','Suspicion is full: you are caught. The tram comes first: the purse is gone.'})
+Rules.add('truth', G.truth.name, {'Найти виноватого.','Find the guilty one.'}, {'Сверху сказано, сколько из четырёх сказали правду. Примерьте вину на каждого: виноват тот, при ком правдой оказывается ровно столько слов. Нажмите на него.','The top line says how many of the four told the truth. Try the blame on each: the guilty one is the one with whom exactly that many statements come true. Tap them.'}, {'Две попытки. Со второй выйдет только одна звезда, после двух ошибок виноватый уйдёт.','Two tries. The second one earns a single star; after two mistakes the guilty one walks away.'})
+Rules.add('purse', G.purse.name, {'Вытащить кошелёк в трамвае за четыре движения, пока хозяин не вышел.','Get the purse out in four moves of the hand on a tram, before its owner gets off.'}, {'Видно путь впереди. Каждое движение руки шумит, а тряска вагона прячет шум: стык немного, остановка больше, поворот лучше всего. Самое громкое движение третье, его берегите для поворота. «Ждать» успокаивает. «Отвлечь» на два хода вдвое глушит руку.','You see the track ahead. Each move of the hand makes noise and the shaking of the car hides it: a joint a little, a stop more, a curve best. The third move is the loudest; keep it for a curve. Waiting calms him. Distracting halves the noise for two moves.'}, {'Подозрение до края: поймали. Встревоженный хлопает по карману: застегнётся, а с кошельком в руке вы попались. Его остановка: он ушёл.','Suspicion full: you are caught. A worried man pats his pocket: he buttons up, and with the purse in your hand you are caught. His stop: he is gone.'})
 
 -- ---------------------------------------------------------------- 9. the escape: a prison yard at night, two searchlights, a guard
 -- everything moves by a known plan and the next place is shown, so the way out is found by looking, not by luck
@@ -686,7 +693,7 @@ App.reg('play', { screens = { escape = drawEscape } })
 -- ---------------------------------------------------------------- 10. the hall around a fight: drawn once, the fighters stand over it
 Rules.add('fight', {'Бой','A fight'},
   {'Свалить соперника или быть впереди после трёх раундов.','Knock him down or be ahead after three rounds.'},
-  {'По позе видно, что он сделает: плечо назад значит сильный удар, руки у груди защита. На сильный отвечайте уклоном, на защиту терпением или быстрым ударом. Тяжёлые удары съедают дыхание, без него бьют слабо.','His pose tells what he will do: a shoulder drawn back means a heavy blow, hands at the chest a guard. Dodge the heavy ones, be patient or quick against a guard. Heavy blows use up breath, and without it you hit weakly.'},
+  {'По позе видно, что он сделает: плечо назад значит сильный удар, руки у груди защита. Уклон наказывает сильный удар, быстрый ловит того, кто уклоняется, защита гасит быстрый, а сильный пробивает защиту. Одним ударом весь бой не выиграть. Тяжёлые удары съедают дыхание, защита его возвращает.','His pose tells what he will do: a shoulder drawn back means a heavy blow, hands at the chest a guard. A dodge punishes a heavy blow, a quick one catches a dodger, a guard stops a quick one and a heavy one breaks a guard. No single move wins a fight. Heavy blows use up breath, a guard gives it back.'},
   {'Силы кончились: нокаут. Сдаться можно, но без приза.','No strength left: a knockout. You may give up, but without the prize.'})
 function Pen.hall(kind)
   Pen.show('hall' .. kind, 8, 172, 471, 432, function()

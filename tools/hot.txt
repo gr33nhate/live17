@@ -147,6 +147,7 @@ core:V.decode
 core:V.dollars
 core:V.encode
 core:V.esc
+core:V.flow
 core:V.future
 core:V.go
 core:V.hash
@@ -310,6 +311,7 @@ friend:week
 friend:year
 gigs:day
 gigs:week
+goal:G.gifts
 goal:share
 goal:week
 goods:Goods.bonus

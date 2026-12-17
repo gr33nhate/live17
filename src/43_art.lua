@@ -20,6 +20,7 @@ function Pen.show(key, x0, y0, x1, y1, fn, view)
     local lod = Iso.lod; Iso.lod = 0
     fn()
     Iso.lod = lod
+    V.pause(4) -- a break between a big picture and its tidying, so the reader does not think the app hung
     out = Iso.tidy(14); Iso.out = {}
     kept[key] = out; order[#order + 1] = key
     if #order > 4 then kept[table.remove(order, 1)] = nil end
@@ -192,21 +193,20 @@ V.Rules = Rules
 local PAGE = {}
 Rules.PAGE = PAGE
 function Rules.add(key, name, ...) PAGE[key] = { name, ... } end
-function Rules.page(key, y)
-  local HEAD = { {'Что нужно','The aim'}, {'Как играть','How to play'}, {'Чем кончится','How it ends'} }
-  local r = PAGE[key]
-  for k = 2, #r do
-    V.bold(16, y, L(HEAD[k - 1][1], HEAD[k - 1][2]), 448, 22); V.ink(16, y + 30, 60, 2)
-    y = V.wrap(L(r[k][1], r[k][2]), y + 36, 444, 24) + 12
-  end
-  return y
+-- the rules go into the common text box: what does not fit above the button is turned over in pages
+local HEAD = { {'Что нужно','The aim'}, {'Как играть','How to play'}, {'Чем кончится','How it ends'} }
+function Rules.page(key, y, bottom)
+  local r, b = PAGE[key], {}
+  for k = 2, #r do b[#b + 1] = { L(HEAD[k - 1][1], HEAD[k - 1][2]), L(r[k][1], r[k][2]) } end
+  local _, n = V.flow(b, y, bottom or 760, 'rules:' .. key)
+  return n
 end
 -- call it first on a game's own screen: true means the rules are shown instead
 function Rules.gate(key)
   local r = PAGE[key]
   if Rules.seen[key] and Rules.over ~= key then return false end
   V.header(L(r[1][1], r[1][2]), L('правила', 'the rules'))
-  Rules.page(key, 84)
+  Rules.page(key, 84, 592)
   V.btn(8, 600, 464, 70, L('Понятно', 'I see'), function() Rules.seen[key] = 1; Rules.over = nil; V.dirty = true end)
   return true
 end

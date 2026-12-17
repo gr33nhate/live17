@@ -595,7 +595,7 @@ function V.wrap(s, y, maxW, lineH, maxLines)
   local row, n = '', 0
   local function line(str)
     n = n + 1
-    if y + V.oy <= limit then put(17, round(y + V.oy), str, fc.opt, fc.f, sz) end
+    if V.cap then V.cap[#V.cap + 1] = str elseif y + V.oy <= limit then put(17, round(y + V.oy), str, fc.opt, fc.f, sz) end -- V.cap: collect the lines, draw nothing
     y = y + lineH
   end
   for para in (plain(tostring(s)) .. '\n'):gmatch('(.-)\n') do
@@ -787,6 +787,34 @@ function V.pager(y, total, per)
     V.btn(342, y, 130, 50, '›', function() V.page = min(n, V.page + 1) end)
   end
   return (V.page - 1) * per + 1, min(total, V.page * per)
+end
+
+-- One text box for any long text: blocks of { head, text } are cut into lines; what does not fit
+-- between y and bottom goes onto pages turned by two buttons at the bottom. key keeps the page apart for each text.
+V.flowAt = {}
+function V.flow(blocks, y, bottom, key)
+  local rows = {}
+  for _, b in ipairs(blocks) do
+    if b[1] then rows[#rows + 1] = { 36, b[1], true } end
+    V.cap = {}; V.wrap(b[2], 0, 444, 24); local got = V.cap; V.cap = nil
+    for i, s in ipairs(got) do rows[#rows + 1] = { i == #got and 36 or 24, s } end
+  end
+  local h, all = bottom - y, 0
+  for _, r in ipairs(rows) do all = all + r[1] end
+  local pages, at = { 1 }, 0
+  if all > h then h = h - 50; for i, r in ipairs(rows) do if at + r[1] > h and at > 0 then pages[#pages + 1] = i; at = 0 end; at = at + r[1] end end
+  local n = #pages; local p = clamp(V.flowAt[key] or 1, 1, n); V.flowAt[key] = p
+  local last = (pages[p + 1] or #rows + 1) - 1
+  for i = pages[p], last do local r = rows[i]
+    if r[3] then V.bold(16, y, r[2], 448, 22); V.ink(16, y + 30, 60, 2) else V.wrap(r[2], y, 444, 24) end
+    y = y + r[1]
+  end
+  if n > 1 then
+    V.btn(8, bottom - 46, 150, 44, L('‹ Назад', '‹ Back'), function() V.flowAt[key] = max(1, p - 1) end)
+    V.text(160, bottom - 34, p .. ' / ' .. n, 160, 18, true)
+    V.btn(322, bottom - 46, 150, 44, L('Дальше ›', 'Next ›'), function() V.flowAt[key] = min(n, p + 1) end)
+  end
+  return y, n
 end
 
 function V.tab(n, s, fn)

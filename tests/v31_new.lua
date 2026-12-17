@@ -101,7 +101,9 @@ for _ = 1, 60 do fresh(); V.EduLaw.legalCase = nil; V.EduLaw.prisonDays = 0; V.H
   for k = 1, 9 do local m = st.get().m; if not m or m.over then break end; draw(); st.answer(_ % 3 == 0 and k % 5 + 1 or m.cue) end
   local m = st.get().m; if m then assert(m.over); draw(); robbed[m.win and "won" or "lost"] = robbed[m.win and "won" or "lost"] + 1; st.get().m = nil end; p.alive = true end
 print("    robberies: won " .. robbed.won .. ", lost " .. robbed.lost); assert(robbed.won > 4 and robbed.lost > 4)
+V.EduLaw.prisonDays, V.EduLaw.legalCase = 0, nil; if V.Prison then V.Prison.kind, V.Prison.kill = nil, nil end p.cash = math.max(p.cash, 600) -- a knife now kills tough marks more often: start the gang free and with an advance in hand
 st.get().rep = 60; for _ = 1, 3 do for _, m in ipairs(st.recruits(W.S(V.hero))) do V.elapsed = V.elapsed + 31; st.hire(m) end end
+local gg = st.get().gang; assert(#gg >= 1, "nobody joins the gang"); while #gg < 3 do gg[#gg + 1] = { n = "Тихий" .. #gg, f = false, s = 40, l = 80, c = W.S(V.hero) } end -- who comes depends on the month
 for t = 1, 3 do V.open("street", t); draw() end
 local best = 0; for n = 1, 60 do fresh(); for _, m in ipairs(st.get().gang) do m.s, m.l = 50, 90 end; V.EduLaw.legalCase = nil; st.fight(n % 2 + 1); best = math.max(best, st.get().turf[W.S(V.hero)] or 0); p.alive = true end
 assert(best >= 60, "the streets cannot be taken"); fresh(); st.bribe(); V.open("street", 3); draw()

@@ -100,7 +100,9 @@ local function add(x, y)
   if n >= 112 then local from = cur; cur = { from[n - 1], from[n] }; n = 2; Iso.out[#Iso.out + 1] = cur end
   cur[n + 1] = x; cur[n + 2] = y
 end
-local function start(x, y) cur = { x, y }; Iso.out[#Iso.out + 1] = cur end
+local strokes = 0
+-- every new stroke counts; a long picture takes a break now and then, so the reader does not think the app hung
+local function start(x, y) cur = { x, y }; Iso.out[#Iso.out + 1] = cur; strokes = strokes + 1; if strokes >= 150 then strokes = 0; V.pause(1) end end
 local function stop(x, y) local n = #cur; if cur[n - 1] ~= x or cur[n] ~= y then add(x, y) end end
 local function path(p)
   if worked > 2500 then worked = 0; V.pause(8) end

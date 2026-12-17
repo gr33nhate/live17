@@ -312,7 +312,7 @@ local PART = { { {'Бак','Tank'}, {'Кран','Tap'}, {'Насос','Pump'}, {
 function G.motor.new(c, lv)
   local n = lv == 1 and 1 or lv == 2 and dice(2) or 2
   c.f, c.s = {}, {}; while #c.f < n do local a, b = dice(2), dice(5); if not c.f[1] or c.f[1][1] ~= a or c.f[1][2] ~= b then c.f[#c.f + 1] = { a, b } end end
-  c.all, c.t, c.wrong, c.looks = n, 14 + n * 21, 0, 0
+  c.all, c.t, c.wrong, c.looks = n, 14 + n * 16, 0, 0
 end
 local function broken(c, r, k) for i, f in ipairs(c.f) do if f[1] == r and f[2] == k then return i end end end
 -- does it come as far as the place behind part k

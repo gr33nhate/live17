@@ -95,7 +95,7 @@ end
 -- may this end on the gallows here?
 function C.capital(lc, law)
   law = law or C.law(lc.country)
-  return law.death and ((lc.kills or 0) >= 2 or law.harsh >= 2 and (lc.kills or 0) >= 1 or lc.war == 1 or law.harsh == 3 and lc.grand == 1) or false
+  return law.death and ((lc.kills or 0) >= 2 or law.harsh >= 2 and (lc.kills or 0) >= 1 or lc.war == 1 and law.harsh >= 2 or law.harsh == 3 and lc.grand == 1) or false
 end
 -- what may be given: from, to and the highest measure (nil, 'life' or 'death')
 function C.range(lc)

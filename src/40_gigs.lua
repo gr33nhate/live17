@@ -13,44 +13,87 @@ local S = { day = -1, n = 0 }
 function M.get() return S end
 local function eye(n) return O.has('eye') or O.s(6) >= n end
 
--- ---------------------------------------------------------------- 1. a pocket: the eyes of the victim go round in a circle
-local LOOK = { {'читает газету','reads the paper'}, {'смотрит на трамвай','looks at the tram'}, {'поправляет шляпу','adjusts the hat'}, {'смотрит на вас','looks at you'} }
+-- ---------------------------------------------------------------- 1. a pocket in a tram: the track ahead is seen, the hand moves when the car shakes
+-- a square of track: 1 straight, 2 a joint, 3 a curve, 4 a stop. Cover is how much a shake hides; a stop lets the crowd shuffle
+local TRACK = { {'ровно','straight'}, {'стык','joint'}, {'поворот','curve'}, {'стоп','stop'} }
+local COVER = { 0, 14, 40, 22 }
+-- the four moves of the hand and how loud each is: coat, two fingers, the purse out, into your sleeve
+local STEP = { {'Расстегнуть пальто','Undo the coat'}, {'Два пальца в карман','Two fingers in'}, {'Вытянуть кошелёк','Draw the purse'}, {'Спрятать в рукав','Into your sleeve'} }
+local LOUD = { 36, 24, 58, 26 }
 G.purse = { name = {'Чужой карман','Someone else\'s pocket'} }
 function G.purse.new(c, lv)
-  local n = 3 + (lv >= 2 and 1 or 0) + (lv >= 3 and dice(2) - 1 or 0)
-  c.p = {}; for k = 1, n do c.p[k] = dice(3) end; c.p[dice(n)] = 4; if n >= 5 then local k = dice(n); c.p[k] = 4 end
-  c.need, c.got, c.al, c.i, c.left, c.h, c.who = 3 + (lv >= 2 and 1 or 0), 0, 0, dice(n), 12 + (O.has('pick') and 2 or 0), {}, dice(9999)
-  c.h[1] = c.p[c.i]
+  c.lv, c.st, c.al, c.pos, c.ds, c.dz, c.who, c.tr = lv, 0, 0, 1, 2, 0, dice(9999), {}
+  c.stop = 13 - lv -- he gets off there
+  for k = 1, c.stop + 1 do local r = dice(100); c.tr[k] = r <= 44 and 1 or r <= 74 + lv * 2 and 2 or r <= 92 - lv * 3 and 3 or 4 end
+  c.tr[c.stop] = 4
+  local curve = false; for k = 2, c.stop - 1 do if c.tr[k] == 3 then curve = true end end
+  if not curve then c.tr[4 + dice(c.stop - 6)] = 3 end -- one curve at least
 end
-local function glance(c) c.i = c.i % #c.p + 1; c.left = c.left - 1; c.h[#c.h + 1] = c.p[c.i]; if #c.h > 8 then table.remove(c.h, 1) end
-  if c.left <= 0 and c.got < c.need then c.quit = 1; finish(0, L('Пришёл трамвай и увёз кошелёк вместе с хозяином.', 'The tram came and took the purse away together with its owner.')) end end
+local function seen(c) return 9 - c.lv * 2 + (eye(7) and 2 or 0) end
+-- how loud the next move of the hand is here and now
+function G.purse.noise(c)
+  local n = round(LOUD[c.st + 1] * (0.9 + c.lv * 0.15)) - COVER[c.tr[c.pos]] - O.s(3) - (O.has('soft') and 4 or 0)
+  if c.dz > 0 then n = round(n / 2) end
+  return max(2, n)
+end
+local function ride(c, noise)
+  c.al = clamp(c.al + noise - 4, 0, 100); c.dz = max(0, c.dz - 1)
+  if c.al >= 100 then finish(0, L('Его рука накрыла вашу. «Вам помочь?» Вагон стал очень тихим.', 'A hand covered yours. "Can I help you?" The car went very quiet.')); return end
+  -- a worried man pats his pocket
+  if c.al >= 50 and c.st >= 1 and dice(100) <= c.al - 25 then
+    if c.st == 3 then finish(0, L('Он хлопнул по карману, а кошелёк был уже у вас в руке. Кондуктор свистнул.', 'He patted his pocket while the purse was in your hand. The conductor blew a whistle.')); return end
+    c.st, c.al = 0, c.al + 8; c.msg = L('Он хлопнул себя по карману и застегнулся. Всё сначала.', 'He patted his pocket and buttoned up. Start again.')
+  end
+  c.pos = c.pos + 1
+  if c.pos >= c.stop then c.quit = 1; finish(0, L('Его остановка. Он вышел, кошелёк вышел вместе с ним.', 'His stop. He got off, and the purse went with him.')) end
+end
+function G.purse.work(c)
+  c.msg = nil; local n = G.purse.noise(c); c.st = c.st + 1
+  if c.st >= 4 then c.al = c.al + n; finish(c.al < 30 and 3 or c.al < 65 and 2 or 1, L('Кошелёк в рукаве. Вы сошли на следующей и даже сказали «спасибо» вагоновожатому.', 'The purse is in your sleeve. You got off at the next stop and even thanked the driver.')); return end
+  ride(c, n)
+end
+function G.purse.wait(c) c.msg = nil; ride(c, -3) end
+function G.purse.talk(c)
+  if c.ds <= 0 then return end
+  c.ds, c.dz, c.al = c.ds - 1, 2, c.al + 4; c.msg = L('«Не подскажете, который час?» Он полез за часами.', '"Could you tell me the time?" He reached for his watch.')
+end
+local function rails(x, y, t)
+  V.ink(x, y + 22, 56, 2); V.ink(x, y + 40, 56, 2)
+  if t == 2 then V.cut(x + 26, y + 18, 4, 28); V.ink(x + 24, y + 18, 2, 28); V.ink(x + 30, y + 18, 2, 28)
+  elseif t == 3 then V.cut(x, y + 20, 56, 24); for d = 0, 1 do for r = 0, 1 do local b = y + 22 + r * 18 + d; V.line(x, b, x + 20, b - 2); V.line(x + 20, b - 2, x + 38, b - 8); V.line(x + 38, b - 8, x + 56, b - 18) end end
+  elseif t == 4 then V.ink(x + 27, y - 4, 3, 24); V.box(x + 18, y - 12, 21, 14); V.bold(x + 18, y - 13, 'О', 21, 13, true) end
+end
 function G.purse.draw(c, y)
-  local here = c.p[c.i]
-  V.card(8, y, 180, 196); V.Face.who(16, y + 10, 1.55, { name = 'm' .. c.who, cid = 1, fem = false, age = 25 + c.who % 45 }, c.al >= 50 and 2 or nil)
-  -- the pocket with stitches and the purse climbing out of it
-  local px, py, up = 250, y + 92, round(54 * c.got / c.need)
-  for k = 0, 2 do V.box(px + 40 + k, py - up - 16 + k, 100 - k * 2, 80 - k * 2) end
-  V.ink(px + 82, py - up - 4, 16, 10); V.cut(px + 86, py - up - 1, 8, 4)
-  V.cut(px, py, 190, 100); for k = 0, 1 do V.box(px + k, py + k, 188 - k * 2, 100 - k * 2) end
-  for k = 0, 15 do V.ink(px + 8 + k * 11, py + 8, 6, 2) end; for k = 0, 7 do V.ink(px + 8, py + 14 + k * 11, 2, 6); V.ink(px + 178, py + 14 + k * 11, 2, 6) end
-  for k = 0, 8 do V.line(px + 24 + k * 16, py + 92, px + 34 + k * 16, py + 78) end
-  y = y + 208
-  V.bold(16, y, L('Сейчас ', 'Now he ') .. T(LOOK[here]), 448, 23)
-  local t = {}; for k = 1, #c.h do t[k] = T(({ {'газета','paper'}, {'трамвай','tram'}, {'шляпа','hat'}, {'ВЫ','YOU'} })[c.h[k]]) end
-  V.wrap(L('Было: ', 'So far: ') .. table.concat(t, ', ') .. '.', y + 32, 444, 22, 2)
-  if eye(7) then V.text(16, y + 80, L('Глаз подсказывает: дальше ', 'Your eye tells you: next he ') .. T(LOOK[c.p[c.i % #c.p + 1]]) .. '.', 448, 17) end
-  V.bar(y + 106, L('Подозрение', 'Suspicion'), c.al, 100)
-  V.text(16, y + 134, L('До трамвая ходов: ', 'Moves until the tram: ') .. c.left .. L(' · вытянуто ', ' · pulled out ') .. c.got .. '/' .. c.need, 448, 18)
-  y = y + 168
-  V.btn(8, y, 228, 70, L('Тянуть', 'Pull'), act(function()
-    if here == 4 then c.al = c.al + max(18, 62 - O.s(3) * 4 - (O.has('soft') and 10 or 0)) else c.al = c.al + 3 end
-    c.got = c.got + 1
-    if c.al >= 100 then finish(0, L('Его рука накрыла вашу. «Вам помочь?» Вокруг стало очень тихо.', 'A hand covered yours. "Can I help you?" It became very quiet around.')); return end
-    if c.got >= c.need then finish(c.al < 15 and 3 or c.al < 55 and 2 or 1, L('Кошелёк сменил хозяина. Прохожий поблагодарил вас за то, что вы подвинулись.', 'The purse changed its owner. The passer-by thanked you for making room.')); return end
-    glance(c)
-  end))
-  V.btn(244, y, 228, 70, L('Наблюдать', 'Watch'), act(function() c.al = max(0, c.al - 8); glance(c) end))
-  V.btn(8, y + 76, 464, 56, L('Отойти с пустыми руками', 'Walk away empty-handed'), act(function() c.quit = 1; finish(0, L('Вы передумали. Это тоже ремесло.', 'You changed your mind. That is a craft too.')) end))
+  if not c.tr then G.purse.new(c, c.lv or 1) end -- a pocket saved by an older version
+  -- the track ahead, the car on the first square
+  local n = min(seen(c), 8)
+  V.bold(16, y, L('Путь впереди', 'The track ahead'), 200, 19); V.text(190, y + 2, L('ему выходить через ', 'he gets off in ') .. (c.stop - c.pos), 240, 17)
+  y = y + 40
+  for k = 0, n - 1 do local q = c.pos + k; local x = 12 + k * 57
+    if q <= c.stop then rails(x, y, c.tr[q]); V.text(x - 2, y + 54, T(TRACK[c.tr[q]]), 60, 14, true)
+      if q == c.stop then V.ink(x + 4, y + 70, 48, 3) end
+    else V.text(x, y + 22, '?', 56, 20, true) end
+  end
+  V.box(10, y + 6, 58, 48); V.box(11, y + 7, 56, 46)
+  y = y + 80
+  V.card(8, y, 160, 170); V.Face.who(16, y + 8, 1.35, { name = 'm' .. c.who, cid = 1, fem = false, age = 25 + c.who % 45 }, c.al >= 50 and 2 or nil)
+  -- the coat: buttons, then an open flap, fingers, the purse half out
+  local px, py = 196, y + 6
+  V.box(px, py, 268, 158); V.line(px + 134, py, px + 134, py + 158)
+  if c.st == 0 then for k = 0, 2 do V.ink(px + 140, py + 30 + k * 44, 10, 10) end
+  else V.line(px + 134, py, px + 190, py + 60); V.line(px + 190, py + 60, px + 134, py + 158) end
+  V.box(px + 160, py + 92, 80, 46); V.ink(px + 160, py + 92, 80, 3)
+  if c.st >= 2 then for k = 0, 1 do V.ink(px + 186 + k * 14, py + 64, 6, 40) end end
+  if c.st >= 3 then V.ink(px + 176, py + 74, 48, 24); V.cut(px + 196, py + 80, 8, 6) end
+  y = y + 180
+  V.bar(y, L('Подозрение', 'Suspicion'), c.al, 100)
+  local nz = G.purse.noise(c)
+  V.text(16, y + 28, L('Шум руки сейчас: ', 'Noise of the hand now: ') .. nz .. L(' (тряска скрывает ', ' (the shaking hides ') .. COVER[c.tr[c.pos]] .. ')' .. (c.dz > 0 and L(', он смотрит на часы', ', he looks at his watch') or ''), 448, 17)
+  if c.msg then V.wrap(c.msg, y + 52, 444, 22, 2) end
+  y = y + 96
+  V.btn(8, y, 464, 66, T(STEP[c.st + 1]) .. ' · ' .. c.st + 1 .. '/4', act(function() G.purse.work(c) end))
+  V.btn(8, y + 72, 228, 60, L('Ждать', 'Wait'), act(function() G.purse.wait(c) end))
+  V.btn(244, y + 72, 228, 60, L('Отвлечь · ', 'Distract · ') .. c.ds, act(function() G.purse.talk(c) end))
 end
 
 -- ---------------------------------------------------------------- 4. a cart: fill it to the brim and no further

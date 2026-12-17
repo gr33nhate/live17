@@ -63,14 +63,15 @@ function M.think()
   local f = S.f
   local tired = f.ebr < 25
   f.m = tired and ({ 3, 3, 1, 4 })[dice(4)] or ({ 1, 1, 2, 2, 2, 3, 4, f.ehp < f.meh * 0.4 and 3 or 1 })[dice(8)]
-  f.tl = dice(100) <= clamp(44 + O.s(6) * 5 + (O.has('eye') and 12 or 0) - f.n * 2, 40, 96) and f.m or dice(4)
+  f.tl = dice(100) <= clamp(44 + O.s(6) * 5 + (O.has('eye') and 12 or 0) - f.n * 2, 60, 96) and f.m or dice(4)
 end
 -- how well a move meets another: part of the full damage for me and for him
 local MEET = { -- me 1..4 against him 1..4: { mine, his }
-  { { 0.7, 0.7 }, { 0.9, 0.6 }, { 0.2, 0 }, { 0.8, 0.1 } },
-  { { 0.7, 0.9 }, { 1.1, 1.1 }, { 0.5, 0 }, { 0.1, 0.7 } },
-  { { 0, 0.2 }, { 0.2, 0.4 }, { 0, 0 }, { 0, 0 } },
-  { { 0.2, 0.7 }, { 1, 0.1 }, { 0.1, 0 }, { 0, 0 } },
+  -- a circle, so no move wins alone: heavy breaks a guard and outweighs a jab, a dodge punishes heavy, a jab catches a dodger, a guard stops a jab
+  { { 0.7, 0.7 }, { 0.5, 0.9 }, { 0.1, 0 }, { 0.8, 0.1 } },
+  { { 0.9, 0.5 }, { 1.1, 1.1 }, { 0.7, 0 }, { 0.1, 0.8 } },
+  { { 0, 0.1 }, { 0, 0.7 }, { 0, 0 }, { 0, 0 } },
+  { { 0.1, 0.8 }, { 1, 0.1 }, { 0.1, 0 }, { 0, 0 } },
 }
 local COST = { 7, 13, -9, 5 }
 function M.act(m)
@@ -98,13 +99,13 @@ function M.act(m)
     M.think(); return true
   end)
 end
-function M.yield() if not S.f or S.f.over then return false end; return App.tx(function() return M.over(false, false) end) end
+function M.yield() if not S.f or S.f.over then return false end; return App.tx(function() S.f.quit = S.f.rd == 1; return M.over(false, false) end) end
 function M.over(win, ko)
   local f, p = S.f, V.person
   local s
   f.over, f.win = true, win
   V.Politics.addFame(f.c, f.k < 3 and (win and 3 or 1) or 0)
-  Hero.gainCraft(p, 24, win and 3 or 1); O.grow(f.k == 2 and 1 or 3, 8); O.grow(2, 6); O.xp(win and 8 + f.n * 4 or 5)
+  if not f.quit then Hero.gainCraft(p, 24, win and 3 or 1); O.grow(f.k == 2 and 1 or 3, 8); O.grow(2, 6); O.xp(win and 8 + f.n * 4 or 5) end -- giving up in the first round teaches nothing
   local hurt = round((1 - f.hp / f.mh) * 26 * KIND[f.k][5] * (O.has('nine') and 0.7 or 1))
   p.health = max(6, p.health - hurt)
   if win then
@@ -114,7 +115,7 @@ function M.over(win, ko)
     if f.n == 9 and not S.ch[f.k] then S.ch[f.k] = true; if V.Past then V.Past.add((f.k == 3 and L('Первый в подвалах страны: ', 'First in the cellars of the land: ') or L('Чемпион страны: ', 'Champion of the country: ')) .. V.lower(T(KIND[f.k][1])) .. '.', true) end; s = s .. L(' Вы чемпион!', ' You are the champion!') end
   else
     S.l = S.l + 1; if S.r[f.k] > 0 and dice(2) == 1 then S.r[f.k] = S.r[f.k] - 1 end
-    local n = f.k < 3 and round(f.pay * 0.3) or 0; p.cash = p.cash + n
+    local n = f.k < 3 and not f.quit and round(f.pay * 0.3) or 0; p.cash = p.cash + n
     s = (ko and L('Потолок оказался ближе, чем вы думали. ', 'The ceiling was closer than you thought. ') or L('Судья поднял чужую руку. ', 'The referee raised the other hand. ')) .. (n > 0 and L('За смелость ', 'For courage ') .. V.dollars(n) .. '.' or '')
     if ko and dice(100) <= 20 + f.n * 3 + (f.k == 3 and 20 or 0) - (O.has('nine') and 15 or 0) and V.Body then local m = V.Body.hurt(p, ({ 'ribs', 'head', 'arm' })[dice(3)], L('Бой закончился раньше, чем удар.', 'The fight ended before the blow did.')); if m then s = s .. ' ' .. m end end
   end

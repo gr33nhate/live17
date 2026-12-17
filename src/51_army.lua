@@ -106,8 +106,8 @@ local CW, CH, X0, Y0, NX, NY = 64, 44, 16, 96, 7, 8
 G.soldier = { name = {'Поле боя','The battlefield'}, at = { 440, 480 } }
 Rules.add('soldier', G.soldier.name,
   {'Дойти до вражеской траншеи наверху. Лучше живым и не в одиночку.','Reach the enemy trench at the top. Preferably alive and not alone.'},
-  {'За ход вы делаете шаг на соседнюю клетку. Штриховкой показано, куда будет бить пулемёт в этом ходу, кругом отмечено, куда упадёт снаряд. В воронке пули не достают, снаряд достаёт. Лёжа попасть труднее. Нажмите на пулемёт: вблизи полетит граната, издали выстрел, и он на ход замолчит. Нажмите на раненого рядом, чтобы перевязать. Проволоку режут один ход.','In a move you step to a neighbouring square. Hatching shows where the machine gun will fire this move, a circle where a shell will fall. In a crater bullets do not reach you, a shell does. Lying down you are harder to hit. Tap a machine gun: close up you throw a grenade, from afar you shoot and it falls silent for a move. Tap a wounded comrade beside you to bandage them. Wire takes a move to cut.'},
-  {'Три раны: вас выносят с поля. Тяжёлая рана может остаться на всю жизнь. С темнотой атака кончается.','Three wounds and you are carried off the field. A bad wound may last for life. The attack ends at dusk.'})
+  {'Ход: шаг на соседнюю клетку, хоть наискосок. Штриховка: куда пулемёт бьёт в этом ходу. Круг: куда упадёт снаряд. В воронке пули не достают, лёжа (нажать на свою клетку) попасть труднее. Пулемёт бьёт два хода и ход меняет ленту: тогда под ним написано «лента», это время для броска. Нажмите на пулемёт: вблизи граната заставит его замолчать совсем. Нажмите на раненого рядом, чтобы перевязать.','A move is a step to a neighbouring square, diagonals too. Hatching: where a gun fires this move. A circle: where a shell falls. Bullets do not reach into a crater; lying down (tap your own square) is harder to hit. A gun fires for two moves and spends one changing its belt: then it says "belt", time for a dash. Tap a gun: close up a grenade silences it for good. Tap a wounded man beside you to bandage him.'},
+  {'Три раны: вас выносят с поля. С двумя ранами траншея взята, но звезда одна. С темнотой атака кончается; кто не вышел из своего окопа, звезды не получит.','Three wounds and you are carried off the field. With two wounds the trench is taken but earns one star. The attack ends at dusk; staying in your own trench earns no star.'})
 local function ix(x, y) return x + (y - 1) * NX end
 local function nest(c, x, y) for k, g in ipairs(c.ne) do if g[1] == x and y == 1 and g[2] == 1 then return k end end end
 local function mate(c, x, y) for k, f in ipairs(c.fr) do if f[1] == x and f[2] == y then return k end end end
@@ -117,22 +117,24 @@ function G.soldier.aim(c)
     if g[2] == 1 then
       if g[3] > 0 then g[3] = g[3] - 1
       else
-        -- the gunner picks whom to fire at: the hero more often than others
+        -- the gunner picks whom to fire at: the first one hunts the hero, the others fire at whoever is nearer
         local tx, ty = c.x, c.y
-        if dice(5) <= 2 and #c.fr > 0 then local f = c.fr[dice(#c.fr)]; if f[3] == 1 then tx, ty = f[1], f[2] end end
+        if dice(5) <= (k == 1 and 2 or 4) and #c.fr > 0 then local f = c.fr[dice(#c.fr)]; if f[3] == 1 then tx, ty = f[1], f[2] end end
         if dice(2) == 1 then for y = 2, NY do c.aim[ix(tx, y)] = k end; if c.lv > 1 then local s = tx + (dice(2) == 1 and 1 or -1); if s >= 1 and s <= NX then for y = 2, NY do c.aim[ix(s, y)] = k end end end
         else local r = clamp(ty - dice(2) + 1, 2, NY); for x = max(1, tx - 2), min(NX, tx + 2) do c.aim[ix(x, r)] = k end end
+        -- two bursts, then a new belt: one move of silence that can be waited for (and two wounds cap the result at one star)
+        g[4] = (g[4] or 0) + 1; if g[4] >= 2 then g[4], g[3] = 0, 1 end
       end
     end
   end
   for _ = 1, c.lv do if dice(3) > 1 then local x, y = clamp(c.x + dice(5) - 3, 1, NX), clamp(c.y + dice(4) - 3, 2, NY - 1); c.sh[#c.sh + 1] = ix(x, y) end end
 end
 function G.soldier.new(c, lv)
-  c.lv, c.m, c.ne, c.fr, c.gr, c.t, c.hit, c.sv, c.low = lv, {}, {}, {}, 2, 17 - lv, 0, 0, nil
+  c.lv, c.m, c.ne, c.fr, c.gr, c.t, c.hit, c.sv, c.low = lv, {}, {}, {}, 2, 21 - lv, 0, 0, nil
   for y = 1, NY do for x = 1, NX do c.m[ix(x, y)] = y > 1 and y < NY and (dice(100) <= 24 and 1 or dice(100) <= 13 and 2 or 0) or 0 end end
   c.x, c.y = 4, NY
   local free = { 1, 2, 3, 4, 5, 6, 7 }
-  for _ = 1, lv + 1 do local k = dice(#free); c.ne[#c.ne + 1] = { table.remove(free, k), 1, 0 } end
+  for _ = 1, min(lv + 1, 3) do local k = dice(#free); c.ne[#c.ne + 1] = { table.remove(free, k), 1, 0 } end
   for k = 1, 3 do c.fr[k] = { ({ 2, 3, 6 })[k], NY, 1 } end
   G.soldier.aim(c)
 end
@@ -169,9 +171,9 @@ local function tick(c)
   if c.y == 1 then
     local up = 0; for _, f in ipairs(c.fr) do if f[3] == 1 then up = up + 1 end end
     local n = (c.hit == 0 and 2 or c.hit == 1 and 1 or 0) + (up >= 2 and 1 or 0) + (c.sv > 0 and 1 or 0)
-    finish(n >= 3 and 3 or n >= 1 and 2 or 1, L('Траншея взята. В ней нашлись чай, ещё тёплый, и письмо на чужом языке. На ногах товарищей: ', 'The trench is taken. There was tea in it, still warm, and a letter in a foreign language. Comrades on their feet: ') .. up .. L(' из 3.', ' of 3.')); return
+    finish(c.hit >= 2 and 1 or n >= 3 and 3 or n >= 1 and 2 or 1, L('Траншея взята. В ней нашлись чай, ещё тёплый, и письмо на чужом языке. На ногах товарищей: ', 'The trench is taken. There was tea in it, still warm, and a letter in a foreign language. Comrades on their feet: ') .. up .. L(' из 3.', ' of 3.')); return
   end
-  if c.t <= 0 then finish(1, L('Стемнело. Обе стороны вернулись туда, откуда начали, и обе назвали это успехом.', 'It grew dark. Both sides went back to where they had begun, and both called it a success.')); return end
+  if c.t <= 0 then finish(c.y >= NY - 1 and 0 or 1, L('Стемнело. Обе стороны вернулись туда, откуда начали, и обе назвали это успехом.', 'It grew dark. Both sides went back to where they had begun, and both called it a success.')); return end
   G.soldier.aim(c)
 end
 function G.soldier.tap(c, x, y)
@@ -217,7 +219,7 @@ function G.soldier.draw(c, y)
   end end
   for _, s in ipairs(c.sh) do local x, yy = (s - 1) % NX + 1, fl((s - 1) / NX) + 1; local u, v = X0 + (x - 0.5) * CW, Y0 + fl((yy - 0.5) * CH); for r = 17, 18 do local p = {}; for q = 0, 12 do p[#p + 1] = round(u + math.cos(q * 0.5236) * r); p[#p + 1] = round(v + math.sin(q * 0.5236) * r) end; V.g:polyline(p) end; V.ink(u - 2, v - 21, 4, 8); V.ink(u - 2, v + 14, 4, 8); V.ink(u - 22, v - 2, 8, 4); V.ink(u + 14, v - 2, 8, 4) end
   for _, g in ipairs(c.ne) do local u, v = X0 + (g[1] - 0.5) * CW, Y0 + CH / 2
-    if g[2] == 1 then V.ink(u - 20, v - 8, 40, 14); V.cut(u - 12, v - 3, 24, 4); V.ink(u - 3, v + 4, 6, 12); if g[3] > 0 then V.cut(u - 18, v - 6, 36, 3) end else V.line(u - 18, v - 8, u + 18, v + 8); V.line(u + 18, v - 8, u - 18, v + 8) end
+    if g[2] == 1 then V.ink(u - 20, v - 8, 40, 14); V.cut(u - 12, v - 3, 24, 4); V.ink(u - 3, v + 4, 6, 12); if g[3] > 0 then V.cut(u - 18, v - 6, 36, 3); V.cut(u - 26, v + 9, 52, 16); V.text(u - 26, v + 9, L('лента', 'belt'), 52, 14, true) end else V.line(u - 18, v - 8, u + 18, v + 8); V.line(u + 18, v - 8, u - 18, v + 8) end
   end
   for _, f in ipairs(c.fr) do helmet(X0 + (f[1] - 0.5) * CW, Y0 + fl((f[2] - 0.5) * CH), false, f[3] == 0) end
   helmet(X0 + (c.x - 0.5) * CW, Y0 + fl((c.y - 0.5) * CH), true)
@@ -234,7 +236,7 @@ local LAND = { { {'поле','field'}, 0 }, { {'лес','wood'}, 1 }, { {'хол
 G.command = { name = {'Карта штаба','The staff map'}, at = { 440, 64 } }
 Rules.add('command', G.command.name,
   {'Прорвать фронт хотя бы в одном месте или отодвинуть его к концу шестого дня.','Break the front in one place, or push it back by the end of the sixth day.'},
-  {'Враг наверху, вы внизу. Выберите участок и отдавайте приказы: три в день. Число на флажке это батальоны, у врага вместо числа вопрос, пока нет разведки. Разведка покажет и силы, и где враг готовит удар, стрелкой. Обороняться легче: холм и город дают два, лес и река один, окопы ещё один.','The enemy is at the top, you are at the bottom. Choose a sector and give orders, three a day. The number on a flag is battalions; the enemy shows a question mark until you scout. Scouting shows the strength, and with an arrow where the enemy is about to strike. Defence is easier: a hill or a town gives two, a wood or a river one, trenches one more.'},
+  {'Враг наверху, вы внизу. Выберите участок: под картой штаб считает шансы атаки и обороны. Силы врага без разведки известны вилкой, например 2-4; разведка на одну ночь даёт точное число и стрелку там, где враг ударит. Приказов три в день. Артиллерия выбивает батальон и даёт атаке +1. Холм и город дают обороне два, лес и река один, окопы ещё один. Бейте там, где успех выше, держите там, где ударят.','The enemy is at the top, you are at the bottom. Choose a sector: under the map the staff counts the odds of attack and defence. Without scouts the enemy is known as a fork, like 2-4; scouting for one night gives the exact number and an arrow where they will strike. Three orders a day. Artillery knocks out a battalion and adds 1 to an attack. A hill or a town gives defence two, a wood or a river one, trenches one more. Strike where success is high, hold where they will strike.'},
   {'Ночью приказы исполняются. Сравниваются силы и немного удачи. Три шага вперёд на одном участке это прорыв и победа, три шага назад разгром. За каждым батальоном тысяча человек.','At night the orders are carried out. Strengths are compared, with a little luck. Three steps forward in one sector is a breakthrough and victory, three steps back a rout. Behind every battalion stand a thousand people.'})
 function G.command.plan(c)
   -- the enemy strikes where it is stronger, or where you are weak
@@ -242,7 +244,21 @@ function G.command.plan(c)
   for k, s in ipairs(c.s) do s.hit = nil; local n = s.e - s.u - (s.p > 0 and -1 or 0) - LAND[s.t][2] * 0.5 + dice(3); if s.e >= 2 and (not top or n > top) then best, top = k, n end end
   if best and (top >= 1 or dice(3) > 1) then c.s[best].hit = 1 end
   if c.lv == 3 and dice(2) == 1 then local k = dice(5); if c.s[k].e >= 3 then c.s[k].hit = 1 end end
+  -- without scouts the staff knows the enemy only roughly: a fork of three numbers with the truth inside
+  for _, q in ipairs(c.s) do q.lo = max(0, q.e - dice(3) + 1) end
 end
+-- the odds the staff can count: both sides roll 0..2 on top of their strength; an unknown enemy is any number of the fork
+local function odds(c, s, attack)
+  local lead = max(0, round((O.s(4) - 5) / 3)); local land = LAND[s.t][2]
+  local lo, hi = s.e, s.e; if not s.see then lo = s.lo or s.e; hi = lo + 2 end
+  local ok, all = 0, 0
+  for e = lo, hi do for a = 0, 2 do for d = 0, 2 do all = all + 1
+    if attack then if e == 0 or s.u + a + (s.fire and 1 or 0) + lead > e + (s.hit and 0 or land) + d then ok = ok + 1 end
+    elseif s.u > 0 and e + a <= s.u + land + (s.dig and 1 or 0) + d + lead then ok = ok + 1 end
+  end end end
+  return round(ok * 100 / all), lo, hi
+end
+G.command.odds = odds
 function G.command.new(c, lv)
   c.lv, c.s, c.r, c.o, c.d, c.gun, c.lost, c.sel, c.log = lv, {}, 4, 3, 1, 3, 0, 3, {}
   for k = 1, 5 do c.s[k] = { u = 2, e = 2 + (dice(3) == 1 and 1 or 0) - (dice(4) == 1 and 1 or 0), p = 0, t = dice(5) } end
@@ -279,7 +295,7 @@ function G.command.night(c)
       elseif a > d then s.p = s.p - 1; s.u = s.u - 1; c.lost = c.lost + 1; s.dig = nil; log[#log + 1] = name(k) .. L('отошли.', 'fell back.')
       else s.e = max(0, s.e - 1); log[#log + 1] = name(k) .. L('удар отбит.', 'the blow was beaten off.') end
     end
-    s.atk, s.fire = nil, nil
+    s.atk, s.fire, s.see = nil, nil, nil -- what scouts saw is true for one night
   end
   -- the enemy moves its own reserve
   if c.er > 0 and dice(3) > 1 then c.er = c.er - 1; local low = 1; for k, s in ipairs(c.s) do if s.e < c.s[low].e then low = k end end; c.s[low].e = c.s[low].e + 1; if c.s[low].see then c.s[low].see = nil end end
@@ -303,7 +319,7 @@ local function landSafe(t, x, y) local ok = pcall(landPic, t, x, y); if not ok a
 local function flag(x, y, s, dark)
   V.cut(x - 20, y - 13, 40, 26); V.box(x - 20, y - 13, 40, 26); V.box(x - 19, y - 12, 38, 24)
   if dark then V.ink(x - 17, y - 10, 10, 20) else V.line(x - 18, y - 11, x - 8, y + 11); V.line(x - 8, y - 11, x - 18, y + 11); V.line(x - 7, y - 11, x - 7, y + 11) end
-  V.bold(x - 6, y - 11, s, 24, 18, true)
+  if #s > 2 then V.bold(x - 7, y - 9, s, 28, 15, true) else V.bold(x - 6, y - 11, s, 24, 18, true) end
 end
 function G.command.draw(c, y)
   local key = ''; for _, s in ipairs(c.s) do key = key .. s.t .. ':' .. s.p .. ',' end
@@ -321,7 +337,7 @@ function G.command.draw(c, y)
   local o = V.oy; V.oy = 0
   for k, s in ipairs(c.s) do
     local x, z = MX + (k - 1) * SW + SW / 2, MID - s.p * STEP
-    flag(x, clamp(z - 66, 130, 360), (s.see) and tostring(s.e) or '?', false)
+    flag(x, clamp(z - 66, 130, 360), (s.see) and tostring(s.e) or s.lo and (s.lo .. '-' .. s.lo + 2) or '?', false)
     flag(x, clamp(z + 34, 130, 374), tostring(s.u), true)
     if s.dig then for e = 0, 4 do V.box(x - 34 + e * 14, z + 8, 13, 7) end end
     if s.atk then for e = -2, 2 do V.line(x + 32 + e, z + 30, x + 32 + e, z - 14) end; for e = 0, 9 do V.line(x + 32 - e, z - 14 + e, x + 32 + e, z - 14 + e) end end
@@ -334,10 +350,14 @@ function G.command.draw(c, y)
   local yy = 372
   V.bold(16, yy, L('Участок ', 'Sector ') .. c.sel .. ': ' .. T(t[1]) .. (t[2] > 0 and L(', обороне +', ', defence +') .. t[2] or ''), 250, 18)
   V.text(266, yy + 1, s.see and (s.hit and L('враг готовит удар!', 'the enemy will strike!') or L('враг стоит', 'the enemy is still')) or L('что у врага, неизвестно', 'the enemy is unknown'), 200, 16)
-  if #c.log > 0 then V.wrap(table.concat(c.log, ' '), yy + 26, 444, 20, 3) else V.wrap(L('Ваши флажки чёрные, внизу. Выберите участок и отдайте приказ.', 'Your flags are black, at the bottom. Choose a sector and give an order.'), yy + 26, 444, 20, 3) end
+  local pa, lo, hi = odds(c, s, true); local pd = odds(c, s, false)
+  local en = lo == hi and tostring(lo) or lo .. '-' .. hi
+  V.text(16, yy + 26, L('Атака: ', 'Attack: ') .. s.u .. (s.fire and '+1' or '') .. L(' против ', ' against ') .. en .. (s.hit and '' or (LAND[s.t][2] > 0 and ('+' .. LAND[s.t][2]) or '')) .. L(', успех ≈ ', ', success ≈ ') .. pa .. '%', 448, 17)
+  V.text(16, yy + 48, L('Если ударят: ', 'If they strike: ') .. s.u .. (LAND[s.t][2] + (s.dig and 1 or 0) > 0 and ('+' .. LAND[s.t][2] + (s.dig and 1 or 0)) or '') .. L(' против ', ' against ') .. en .. L(', удержим ≈ ', ', we hold ≈ ') .. pd .. '%', 448, 17)
+  V.wrap(#c.log > 0 and table.concat(c.log, ' ') or L('Ваши флажки чёрные, внизу. Выберите участок и отдайте приказ.', 'Your flags are black, at the bottom. Choose a sector and give an order.'), yy + 74, 444, 20, 2)
   local B = { { 'add', L('Подкрепить','Reinforce') }, { 'back', L('В резерв','To reserve') }, { 'see', L('Разведка','Scout') }, { 'gun', L('Артиллерия','Artillery') }, { 'dig', L('Окопаться','Dig in') }, { 'atk', L('Атаковать','Attack') } }
-  for k, b in ipairs(B) do V.btn(8 + (k - 1) % 3 * 156, 466 + fl((k - 1) / 3) * 52, 152, 46, b[2], act(function() G.command.order(c, b[1]) end)) end
-  V.btn(8, 574, 464, 60, L('Ночь: исполнить приказы', 'Night: carry out the orders'), act(function() G.command.night(c) end))
+  for k, b in ipairs(B) do V.btn(8 + (k - 1) % 3 * 156, 492 + fl((k - 1) / 3) * 52, 152, 46, b[2], act(function() G.command.order(c, b[1]) end)) end
+  V.btn(8, 598, 464, 56, L('Ночь: исполнить приказы', 'Night: carry out the orders'), act(function() G.command.night(c) end))
 end
 
 -- ================================================================ the service
@@ -482,7 +502,7 @@ local function drawFront()
   V.text(16, 520, L('Здоровье ', 'Health ') .. p.health .. L(' · выучка ', ' · drill ') .. Hero.craftLevel(p, 24), 448, 18)
   V.btn(8, 552, 464, 70, A.fighting() and L('Вернуться в бой', 'Back to the battle') or L('В бой', 'Into battle'), A.battle)
   if A.fighting() then return end
-  V.btn(8, 632, 464, 54, L('Уйти ночью через лес', 'Slip away through the wood at night'), function() V.confirm(L('Дезертировать?', 'Desert?'), L('Если поймают, будет суд. Если не поймают, помнить будете сами.', 'If you are caught there will be a trial. If not, you will remember it yourself.'), A.desert, L('Уйти', 'Leave')) end)
+  V.btn(8, 632, 464, 54, L('Уйти ночью через лес', 'Slip away through the wood at night'), function() V.confirm(L('Дезертировать?', 'Desert?'), L('Если поймают, будет суд, а в строгой стране в войну за это казнят. Если не поймают, помнить будете сами.', 'If you are caught there will be a trial, and a strict country hangs deserters in war. If not, you will remember it yourself.'), A.desert, L('Уйти', 'Leave')) end)
 end
 Scene.add({ army_call = { big = true, t = {'Часть поднята по тревоге','The unit is called out'}, x = {'Война. Ваша часть уходит сегодня. На плацу непривычно тихо, даже старшина говорит обычным голосом.','It is war. Your unit leaves today. The parade ground is unusually quiet, and even the sergeant major speaks in an ordinary voice.'}, o = {
   { {'Идти вместе со всеми','Go with the others'}, function(p) return A.start(p) end },

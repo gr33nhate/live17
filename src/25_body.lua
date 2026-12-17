@@ -135,7 +135,7 @@ local function accident(p, led)
   local tired = (p.energy or 50) < 30 and 1.6 or 1
   local j = V.Jobs and V.Jobs.current
   if load and load >= 2 and j and lot((load == 3 and 0.1 or 0.035) * tired * (V.Week.tempo == 'hard' and 1.4 or 1) * (V.year < 1950 and 1.2 or 0.8)) then
-    if dice(100) <= 4 then return B.die('work', L('Станок не остановили вовремя. Смену отпустили домой.', 'The machine was not stopped in time. The shift was sent home.')) end
+    if dice(100) <= 1 then return B.die('work', L('Станок не остановили вовремя. Смену отпустили домой.', 'The machine was not stopped in time. The shift was sent home.')) end
     stop = B.hurt(p, ({ 'arm', 'cut', 'burn', 'leg', 'ribs' })[dice(5)], L('Случилось на смене. Цех собрал вам ', 'It happened at work. The shop collected ') .. V.dollars(j.weeklyPay) .. '.')
     p.cash = p.cash + j.weeklyPay
     if V.Maim and dice(100) <= (load == 3 and 7 or 4) then stop = V.Maim.give(p, p.inj and p.inj.k == 'burn' and 'eye' or p.inj and p.inj.k == 'leg' and 'leg' or 'arm', L('Станок остановили на секунду позже, чем надо.', 'The machine was stopped a second too late.')) or stop end
@@ -237,7 +237,7 @@ local function week(p, led)
   if now() >= B.next and W.S(V.hero) then
     local h = B.find(p, 'heart')
     local fresh = {}
-    for _, k in ipairs(ACUTE) do if k == 'b_side' and not B.seen[k] and dice(4) == 1 or k ~= 'b_side' and (not B.seen[k] or now() - B.seen[k] > 900) then fresh[#fresh + 1] = k end end
+    for _, k in ipairs(ACUTE) do if k == 'b_side' and not B.seen[k] and dice(4) == 1 or k ~= 'b_side' and (not B.seen[k] or now() - B.seen[k] > 3650) then fresh[#fresh + 1] = k end end
     local k = h and h.s >= 2 and not held(h) and dice(3) == 1 and 'b_heart' or fresh[1] and fresh[dice(#fresh)]
     if k == 'b_heart' and not h and (Hero.age(p) < 48 or dice(3) > 1) then k = nil end
     if not k then B.next = now() + 60 elseif Scene.push(k, { c = W.S(V.hero) }) then B.seen[k] = now(); B.next = now() + 80 + dice(110) end
@@ -283,7 +283,7 @@ Scene.add({
     o = { { {'Залезть самому', 'Climb up yourself'}, fate(function(p) return max(1, 5 - fl(p.stats[3] / 2)) end, 'fall', {'Крышу вы починили. Спуск вышел короче подъёма.', 'You fixed the roof. The way down was shorter than the way up.'}, function(p) return dice(12) > p.stats[3] + 3 and { hurt = 'leg' } or { mood = 10, energy = -15 } end) },
       { {'Подставить таз', 'Put a basin under it'}, { mood = -3 }, {'К утру таз сыграл две симфонии.', 'By morning the basin had played two symphonies.'} } } },
   b_bone = { t = {'Рыбная кость', 'A fish bone'}, x = {'Обед, щука, и вдруг ни вдохнуть, ни сказать. Соседи по столу продолжают спорить о погоде.', 'Lunch, pike, and suddenly no breath and no words. The others go on arguing about the weather.'},
-    o = { { {'Стучать по столу', 'Bang on the table'}, fate(1, 'bone', {'О погоде спорили ещё минуту. Потом заметили.', 'They argued about the weather for another minute. Then they noticed.'}, { health = -5, stress = 6 }, {'Повар обнял вас сзади так, что кость улетела в графин.', 'The cook hugged you from behind so hard that the bone flew into the jug.'}) },
+    o = { { {'Стучать по столу', 'Bang on the table'}, fate(0, 'bone', {'О погоде спорили ещё минуту. Потом заметили.', 'They argued about the weather for another minute. Then they noticed.'}, { health = -5, stress = 6 }, {'Повар обнял вас сзади так, что кость улетела в графин.', 'The cook hugged you from behind so hard that the bone flew into the jug.'}) },
       { {'Заесть хлебом', 'Swallow some bread'}, fate(5, 'bone', {'Хлеб кости не помог, вам тоже.', 'The bread helped neither the bone nor you.'}, { health = -9, satiety = 5 }, {'Прошло. Щуку вы с тех пор не уважаете.', 'It went down. You have had no respect for pike since.'}) } } },
 })
 

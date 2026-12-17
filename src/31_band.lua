@@ -210,7 +210,7 @@ function M.number(a)
       local h = HALL[g.k]
       local grade = clamp(g.hall / 100, 0, 1) -- 0..1
       local old = B.last[g.c] and now() - B.last[g.c] < 28
-      local got = round(g.n * h[4] / 100 * (g.k == 1 and grade * 1.6 or 1))
+      local got = round(g.n * h[4] / 100 * (g.k == 1 and grade * 1.6 or 0.4 + grade * 0.8)) -- a warm hall buys drinks and comes back: the pay follows the evening
       local mine = round(got / (1 + #B.m * 0.2))
       local up = round(grade * (6 + g.k * 4) * (old and 0.3 or 1) * (1 - (B.pop[g.c] or 0) / 160) - (grade < 0.3 and 4 or 0))
       p.cash = p.cash + mine; p.energy = max(3, p.energy - 26); p.mood = clamp((p.mood or 60) + round(grade * 16 - 4), 0, 100); p.stress = clamp((p.stress or 0) + round(6 - grade * 14), 0, 100)

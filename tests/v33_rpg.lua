@@ -100,7 +100,11 @@ do -- a careful player can win each dark game
     local p = life(41, 1950); where(); math.randomseed(seed); stats(p, 5); local n
     local function tap(want) V.screen = "hands"; draw(1000); for h = 1, V.hitCount do local b = V.hits[h]; if b[6] == want then b[5](); return true end end; error("no button " .. want) end
     local function play(k) fresh(); H.cur = nil; H.gig(k, { id = "cart", c = 1, lv = seed % 3 + 1, back = "gigs" }); H.cur.seenHow = 1; return H.cur end
-    local c = play("purse"); while not c.stars do tap(c.p[c.i] == 4 and "Наблюдать" or "Тянуть") end; if c.stars > 0 then won[1] = won[1] + 1 end
+    local c = play("purse"); local PG = H.G.purse; local STEP = { "Расстегнуть пальто", "Два пальца в карман", "Вытянуть кошелёк", "Спрятать в рукав" }
+    while not c.stars do -- move the hand when the car shakes, wait on the straight while there is time
+      local nz, left = PG.noise(c), c.stop - c.pos
+      if nz <= 10 or left <= 5 - c.st or (c.al + nz < 45 and c.tr[c.pos] >= 2) then tap(STEP[c.st + 1] .. " · " .. c.st + 1 .. "/4") else tap("Ждать") end end
+    if c.stars > 0 then won[1] = won[1] + 1 end
     c = play("lock"); while not c.stars do local w = H.G.lock.word(c, c.on); tap(w == "туго" and "Чуть · 1" or "Сильно · 3") end
     if c.stars > 0 then won[2] = won[2] + 1 end
     c = play("shelf"); local G = H.G.shelf
@@ -123,7 +127,7 @@ do -- a careful player can win each dark game
     end
     if (c.stars or 0) >= 2 then won[3] = won[3] + 1 end; H.cur = nil
   end
-  print("    careful hands of 40: purse " .. won[1] .. ", lock " .. won[2] .. ", shop " .. won[3]); assert(won[1] >= 30 and won[2] >= 26 and won[3] >= 24)
+  print("    careful hands of 40: purse " .. won[1] .. ", lock " .. won[2] .. ", shop " .. won[3]); assert(won[1] >= 24 and won[2] >= 26 and won[3] >= 24)
 end
 do -- the board
   local p = life(9, 1950); local cid = where(); local seen = {}

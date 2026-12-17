@@ -545,7 +545,7 @@ local function draw()
 end
 
 V.Rules.add('run', {'Рейс','A run'},
-  {'Довести машину до города целой и к сроку. Вы ведёте каждую клетку карты.','Bring the vehicle to the town whole and by the hour set. You drive every square of the map.'},
+  {'Довести рейс до места целым и к сроку: грузовик, автобус, поезд или самолёт. Каждая клетка карты — ваш ход.','Bring the run to its place whole and by the hour set: a lorry, a bus, a train or a plane. Every square of the map is your move.'},
   {'На каждой клетке выберите ход. Погода видна вперёд: в ясную полосу нагоняйте, в гололёд и туман сбавляйте, там спешка кончается канавой. «Запас» показывает, успеете ли к сроку обычным ходом. «Остановка» снимает усталость, в городе есть заправка, автобус меняет пассажиров. Сломались: чините сами или платите мастеру.','Choose a speed on every square. The weather is seen ahead: make up time on clear stretches, slow down on ice and in fog, where haste ends in a ditch. "To spare" tells whether a steady pace is enough. "Stop" takes off tiredness, towns sell petrol, a bus changes its riders. If you break down, mend it or pay a mechanic.'},
   {'Плата зависит от срока и от того, в каком виде довезли. Опоздание на два часа съедает почти всё.','The pay depends on the hour and on the state of what you bring. Two hours late eats nearly all of it.'})
 

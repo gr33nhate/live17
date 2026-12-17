@@ -345,6 +345,7 @@ end
 -- x, y is the upper left corner; the picture is 100 by 113 times the scale
 local cache, order = {}, {}
 function Face.draw(x, y, scale, look, age, mood)
+  V.pause(3) -- a face is long work: let the reader breathe before it
   age = age or 30
   local band = age < 15 and 10 or age >= 66 and 66 or age >= 60 and 60 or age >= 58 and 58 or age >= 52 and 52 or age >= 50 and 50 or age >= 40 and 40 or 30
   local key = scale .. ':' .. tostring(look) .. ':' .. band .. ':' .. (mood or 0)
@@ -352,9 +353,11 @@ function Face.draw(x, y, scale, look, age, mood)
   if not l then
     S, list, big = scale, {}, scale >= 0.7 and not Face.coarse
     build(Face.parse(look), band, mood)
+    V.pause(3)
     -- kept as bytes: a tenth of the memory that tables would take
     l = {}
     for k, p in ipairs(list) do
+      if k % 60 == 0 then V.pause(1) end
       local b = { p.w or 0 }
       for i = 1, #p do b[i + 1] = clamp(p[i] + 40, 0, 255) end
       l[k] = string.char(table.unpack(b))

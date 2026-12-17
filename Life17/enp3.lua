@@ -15,20 +15,20 @@ local d=aa.fl or 1
 local c1=O/d
 local gH=l(2,F(aa.wh or 5,K(c1*0.5)))if(aa.nl or 0)>0 then for u=0,d-1 do gJ(fO,fP,df,dg,u*c1+c1*0.32,gH,aa.nl,aa.w or 2)end end
 if(aa.dark or 3)>0 then fA(df,dg,er,es,er,es-O,df,dg-O,aa.dark or 3)end
-bp({P,A,aF,z,A,aF,z,S,aF,z,S,bf,z,A,bf,z,A,aF,z,A,bf,P,A,bf,P,A,aF})bj({P,A,aF,z,A,aF,z,S,aF,z,S,bf,z,A,bf,P,A,bf})end
+bp({P,A,aF,z,A,aF,z,S,aF,z,S,bf,z,A,bf,z,A,aF,z,A,bf,P,A,bf,P,A,aF})
+bj({P,A,aF,z,A,aF,z,S,aF,z,S,bf,z,A,bf,P,A,bf})end
 end,
 [3]=function(bj,bp,l,bb)
-return function(P,S,z,A,n,E,eN,aq)
-local as=0.035
+return function(P,S,z,A,n,E,eN,aq)local as=0.035
 P,S,z,A=P-as,S-as,z+as,A+as
 aq=aq or 3
 if eN=='v'then
 local w=(P+z)/2
-bb({z,A,n},{z,S,n},{w,S,n+E},{w,A,n+E},l(2,aq-1))bp({P,A,n,z,A,n,w,A,n+E,P,A,n,w,A,n+E,w,S,n+E,z,S,n,z,A,n})bj({P,A,n,z,A,n,z,S,n,w,S,n+E,w,A,n+E})
-else
+bb({z,A,n},{z,S,n},{w,S,n+E},{w,A,n+E},l(2,aq-1))
+bp({P,A,n,z,A,n,w,A,n+E,P,A,n,w,A,n+E,w,S,n+E,z,S,n,z,A,n})bj({P,A,n,z,A,n,z,S,n,w,S,n+E,w,A,n+E})else
 local w=(S+A)/2
-bb({P,A,n},{z,A,n},{z,w,n+E},{P,w,n+E},aq+2)bb({z,A,n},{z,S,n},{z,w,n+E},{z,w,n+E},2)bp({z,S,n,z,A,n,z,w,n+E,z,S,n,z,A,n,P,A,n,P,w,n+E,z,w,n+E})bj({P,A,n,z,A,n,z,S,n,z,w,n+E,P,w,n+E})
-end
+bb({P,A,n},{z,A,n},{z,w,n+E},{P,w,n+E},aq+2)bb({z,A,n},{z,S,n},{z,w,n+E},{z,w,n+E},2)
+bp({z,S,n,z,A,n,z,w,n+E,z,S,n,z,A,n,P,A,n,P,w,n+E,z,w,n+E})bj({P,A,n,z,A,n,z,S,n,z,w,n+E,P,w,n+E})end
 end
 end,
 [4]=function(bj,bp,bb)
@@ -39,9 +39,10 @@ local p,B,h,k
 if bw>=bx then p,B,h,k=P+bx/2,S+bx/2,z-bx/2,S+bx/2 else p,B,h,k=P+bw/2,A-bw/2,P+bw/2,S+bw/2 end
 aq=aq or 3
 local bA,bB={p,B,n+E},{h,k,n+E}if bw>=bx then
-bb({P,A,n},{z,A,n},bB,bA,aq+2);bb({z,A,n},{z,S,n},bB,bB,2)bp({P,A,n,z,A,n,z,S,n,h,k,n+E,z,A,n,h,k,n+E,p,B,n+E,P,A,n})bj({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E})else
-bb({P,A,n},{z,A,n},bA,bA,aq+2);bb({z,A,n},{z,S,n},bB,bA,2)
-bp({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E,z,A,n,p,B,n+E,P,A,n})bj({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E})end
+bb({P,A,n},{z,A,n},bB,bA,aq+2);bb({z,A,n},{z,S,n},bB,bB,2)bp({P,A,n,z,A,n,z,S,n,h,k,n+E,z,A,n,h,k,n+E,p,B,n+E,P,A,n})
+bj({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E})else
+bb({P,A,n},{z,A,n},bA,bA,aq+2);bb({z,A,n},{z,S,n},bB,bA,2)bp({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E,z,A,n,p,B,n+E,P,A,n})bj({P,A,n,z,A,n,z,S,n,h,k,n+E,p,B,n+E})
+end
 end
 end,
 [5]=function(eF,bL,K,de,l,bq)
@@ -267,7 +268,8 @@ local d=bv.parse(bv.of(c))a.header(b(false,'Appearance'))local ev=280
 if a.frameOn then
 ev=238
 a.box(160,70,160,164);bv.draw(175,84,1.3,c.look,c.age2 or D.age(c))else
-a.box(144,66,192,206);bv.draw(160,88,1.6,c.look,c.age2 or c.age)end
+a.box(144,66,192,206);bv.draw(160,88,1.6,c.look,c.age2 or c.age)
+end
 a.btn(8,84,128,60,b(false,'Random'),function()c.look=bv.random(c.sex);a.dirty=true end)a.btn(344,84,128,60,c.age2 and b(false,'Now')or b(false,'Grow old'),function()c.age2=not c.age2 and 70 or nil end)for u,k in ipairs(bv.PARTS)do
 local G,e=8+(u-1)%2*236,ev+K((u-1)/2)*72
 local function ex(Q)d[u]=(d[u]-1+Q)%k[2]+1;c.look=table.concat(d,'.');a.dirty=true end

@@ -134,7 +134,7 @@ G.judge = { name = {'Судебное заседание','In court'}, at = { 43
 Rules.add('judge', G.judge.name,
   {'Один из двух свидетелей лжёт. Найдите ложь, и станет ясно, виновен ли человек. Потом выберите наказание.','One of two witnesses is lying. Find the lie and it will be clear whether the person is guilty. Then choose the sentence.'},
   {'Вверху переключатель: свидетель обвинения и свидетель защиты. Выберите фразу, потом улику, которая ей противоречит, и нажмите «Предъявить». Солгал обвинитель: человек невиновен. Солгала защита: виновен. Три ошибки, и решать придётся вслепую.','At the top you switch between the witness for the prosecution and the one for the defence. Choose a statement, then the evidence that contradicts it, and press Present. The prosecution lied: innocent. The defence lied: guilty. After three mistakes you must decide blind.'},
-  {'Закон советует обычное наказание. Смягчающие обстоятельства делают его на ступень легче, отягчающие на ступень строже. Три звезды только за точную меру.','The law suggests the usual sentence. Mitigating circumstances make it a step lighter, aggravating ones a step harsher. Three stars only for the exact measure.'})
+  {'Закон советует обычное наказание. Смягчающие обстоятельства делают его на ступень легче, отягчающие на ступень строже, но не выше тюрьмы, если закон сам не советует высшую меру. Каждая неверно предъявленная улика стоит звезды.','The law suggests the usual sentence. Mitigating circumstances make it a step lighter, aggravating ones a step harsher, but no further than prison unless the law itself suggests the highest measure. Every wrong piece of evidence costs a star.'})
 function G.judge.new(c, lv)
   newCase(c); c.g = dice(100) <= 55 and 1 or 0; c.lies = c.g == 1 and 7 or 6; c.side, c.lv, c.left, c.max = 6, lv, 2, 3; deal(c, lv)
   c.cir = dice(5); c.cir = c.cir <= 2 and -1 or c.cir <= 4 and 1 or 0; c.ct = dice(3)
@@ -147,8 +147,8 @@ function G.judge.rule(c, v) -- 0 not guilty, 1..5 the sentence
   local tr = ' ' .. L('На самом деле ', 'In truth: ') .. (c.g == 1 and L('виновен', 'guilty') or L('невиновен', 'innocent')) .. L(', лгал ', ', the liar was ') .. V.lower(T(CASE[c.n][c.lies][1])) .. '.'
   if c.g == 1 and v == 0 then finish(0, L('Отпустили виновного. Вечером он прислал вам цветы, и это хуже всего.', 'You let the guilty one go. In the evening flowers came from them, which is the worst part.') .. tr)
   elseif c.g == 0 and v > 0 then finish(0, L('Осудили невиновного. Через неделю нашёлся настоящий.', 'You convicted an innocent person. A week later the real culprit was found.') .. tr)
-  elseif v == 0 then finish(3, L('Невиновен. Человек долго искал шапку, хотя она была в руках.', 'Not guilty. They looked for their hat a long time, though it was in their hands.'))
-  else finish(d == 0 and 3 or d == 1 and 2 or 1, d == 0 and L('Виновен, и наказание по мерке. Зал молча встал.', 'Guilty, and the sentence fits. The room rose in silence.') or (v > G.judge.right(c) and L('Виновен, но вы погорячились.', 'Guilty, but you were too harsh.') or L('Виновен, но отделался легко.', 'Guilty, but got off lightly.')) .. ' ' .. L('По мерке: ', 'The fitting sentence: ') .. V.lower(G.judge.right(c) == 5 and G.judge.top() or T(FINE[G.judge.right(c)])) .. '.') end
+  elseif v == 0 then finish(max(1, 3 - (c.miss or 0)), L('Невиновен. Человек долго искал шапку, хотя она была в руках.', 'Not guilty. They looked for their hat a long time, though it was in their hands.'))
+  else finish(max(1, (d == 0 and 3 or d == 1 and 2 or 1) - (c.miss or 0)), d == 0 and L('Виновен, и наказание по мерке. Зал молча встал.', 'Guilty, and the sentence fits. The room rose in silence.') or (v > G.judge.right(c) and L('Виновен, но вы погорячились.', 'Guilty, but you were too harsh.') or L('Виновен, но отделался легко.', 'Guilty, but got off lightly.')) .. ' ' .. L('По мерке: ', 'The fitting sentence: ') .. V.lower(G.judge.right(c) == 5 and G.judge.top() or T(FINE[G.judge.right(c)])) .. '.') end
 end
 function G.judge.draw(c)
   if not c.ev then G.judge.new(c, c.lv or 1) end
@@ -157,7 +157,7 @@ function G.judge.draw(c)
     accused(q, 72, 2)
     V.wrapAt(c.msg or T(q[5]), 122, 102, 346, 21, 4)
     V.wrap((c.won == 6 and L('Лгал свидетель обвинения. ', 'The prosecution\'s witness lied. ') or c.won == 7 and L('Лгал свидетель защиты. ', 'The defence\'s witness lied. ') or L('Лжеца вы не нашли. ', 'You did not find the liar. '))
-      .. L('Закон советует: ', 'The law suggests: ') .. V.lower(T(FINE[1 + q[4]])) .. '. ' .. (c.cir < 0 and T(SOFT[c.ct]) or c.cir > 0 and T(HARD[c.ct]) or L('Особых обстоятельств нет.', 'There are no special circumstances.')), 196, 444, 22, 4)
+      .. L('Закон советует: ', 'The law suggests: ') .. (1 + q[4] == 5 and V.lower(G.judge.top()) or V.lower(T(FINE[1 + q[4]]))) .. '. ' .. (c.cir < 0 and T(SOFT[c.ct]) or c.cir > 0 and T(HARD[c.ct]) or L('Особых обстоятельств нет.', 'There are no special circumstances.')), 196, 444, 22, 4)
     V.btn(8, 296, 464, 52, L('Невиновен', 'Not guilty'), act(function() G.judge.rule(c, 0) end))
     V.text(16, 356, L('Виновен:', 'Guilty:'), 448, 19)
     for k = 1, 5 do V.btn(8, 380 + (k - 1) * 48, 464, 44, k == 5 and G.judge.top() or T(FINE[k]), act(function() G.judge.rule(c, k) end)) end

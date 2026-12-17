@@ -166,7 +166,7 @@ end
 G.lathe = { name = {'Точная деталь','An exact part'} }
 local TOOL = { { {'Шпатель','Scraper'}, {'Резак','Cutter'}, {'Шкурка','Sandpaper'} }, { {'Большие ножницы','Big shears'}, {'Ножницы','Scissors'}, {'Лезвие','A blade'} }, { {'Обдирочный резец','Roughing tool'}, {'Чистовой резец','Finishing tool'}, {'Шлифовка','Grinding'} }, { {'Топор','Axe'}, {'Рубанок','Plane'}, {'Шкурка','Sandpaper'} } }
 local SET = { 1, 2, 3, 4, 3, 3, 3, [19] = 3, [21] = 4 }
-function G.lathe.new(c, lv) c.over, c.size, c.n, c.max, c.a = 26 + dice(22), 40 + dice(50), 0, 9 - lv, level() end
+function G.lathe.new(c, lv) c.over, c.size, c.n, c.max, c.a = 26 + dice(22), 40 + dice(50), 0, 9 - lv, c.gig and lv or level() end
 function G.lathe.draw(c, y)
   local j = Jobs.current; local t = TOOL[SET[j and j.craftId or 3] or 3]
   V.bold(16, y, L('Нужно ', 'Wanted ') .. c.size .. L(' мм, сейчас ', ' mm, now ') .. c.size + c.over, 448, 22)
@@ -234,7 +234,7 @@ function G.order.draw(c, y)
     if #c.put == #c.s then
       local ok = 0; for k = 1, #c.s do if c.s[k] == c.put[k] then ok = ok + 1 end end
       local lost = #c.s - ok
-      finish(lost == 0 and 3 or lost <= 2 and 1 or 0, lost == 0 and L('Слово в слово. Кто-то за третьим столом заплакал от удовольствия.', 'Word for word. Somebody at the third table wept with pleasure.') or M == REEL and L('Свадьба оказалась раньше знакомства. Зал решил, что это искусство.', 'The wedding came before they met. The hall decided it was art.') or L('Моряку принесли кисель. Он съел и попросил объяснений.', 'The sailor was brought jelly. He ate it and asked for an explanation.'))
+      finish(lost == 0 and 3 or lost == 1 and 2 or lost == 2 and 1 or 0, lost == 0 and L('Слово в слово. Кто-то за третьим столом заплакал от удовольствия.', 'Word for word. Somebody at the third table wept with pleasure.') or M == REEL and L('Свадьба оказалась раньше знакомства. Зал решил, что это искусство.', 'The wedding came before they met. The hall decided it was art.') or L('Моряку принесли кисель. Он съел и попросил объяснений.', 'The sailor was brought jelly. He ate it and asked for an explanation.'))
     end
   end)) end
 end
@@ -262,7 +262,7 @@ function G.truth.draw(c, y)
   for k = 1, 4 do
     local s = c.s[k]
     V.card(8, y, 464, 92, act(function()
-      if k == c.who then finish(c.lives == 2 and 3 or 2, L('Всё сошлось. Виноватый вздохнул и спросил, где вы были раньше.', 'It all fits. The guilty one sighed and asked where you had been before.'))
+      if k == c.who then finish(c.lives == 2 and 3 or 1, L('Всё сошлось. Виноватый вздохнул и спросил, где вы были раньше.', 'It all fits. The guilty one sighed and asked where you had been before.'))
       else c.lives = c.lives - 1; if c.lives == 0 then finish(0, L('Невиновный обиделся навсегда, а виноватый принёс вам цветы.', 'The innocent one took offence for ever, and the guilty one brought you flowers.')) else V.err = L('Не сходится. Остался один ответ.', 'It does not fit. One answer is left.') end end
     end))
     V.bold(20, y + 12, T(WHO[k]), 430, 20)
@@ -277,37 +277,52 @@ end
 G.field = { name = {'Одним проходом','In one pass'} }
 function G.field.new(c, lv)
   local w, h = 5, lv == 1 and 4 or 5
+  -- obstacles first, some of them inside the field; then a way through all the rest is searched with steps back
   local best
-  for k = 1, 80 do
-    if k % 10 == 0 then V.pause(3) end
-    local at = dice(w * h); local used, path = { [at] = true }, { at }
-    while true do
-      local o, few = {}, 9
-      for d = 1, 4 do
-        local x, y = (at - 1) % w + DX[d], fl((at - 1) / w) + DY[d]; local j = 1 + x + y * w
-        if x >= 0 and x < w and y >= 0 and y < h and not used[j] then
-          local n = 0; for e = 1, 4 do local a, b = x + DX[e], y + DY[e]; if a >= 0 and a < w and b >= 0 and b < h and not used[1 + a + b * w] then n = n + 1 end end
-          if n < few then few, o = n, { j } elseif n == few then o[#o + 1] = j end
-        end
-      end
-      if #o == 0 then break end
-      at = o[dice(#o)]; used[at] = true; path[#path + 1] = at
+  for k = 1, 60 do
+    V.pause(2)
+    local block, n = {}, (lv == 1 and 2 or 3) + dice(2) - 1
+    for q = 1, n do local x, y
+      if q <= (lv == 1 and 1 or 2) then x, y = dice(w - 2), dice(h - 2) else x, y = dice(w) - 1, dice(h) - 1 end
+      block[1 + x + y * w] = true end
+    -- a way through every square goes black, white, black...: the two colours may differ by one at most
+    local free, odd = 0, 0; for j = 1, w * h do if not block[j] then free = free + 1; if ((j - 1) % w + fl((j - 1) / w)) % 2 == 1 then odd = odd + 1 end end end
+    local diff = free - odd * 2 -- even squares minus odd ones
+    if diff > 1 or diff < -1 then goto again end
+    local start; repeat start = dice(w * h) until not block[start] and (diff == 0 or ((start - 1) % w + fl((start - 1) / w)) % 2 == (diff > 0 and 0 or 1))
+    local path, used, budget = { start }, { [start] = true }, 2500
+    local function deg(j) local m = 0; local x, y = (j - 1) % w, fl((j - 1) / w)
+      for d = 1, 4 do local a, b = x + DX[d], y + DY[d]; local e = 1 + a + b * w; if a >= 0 and a < w and b >= 0 and b < h and not block[e] and not used[e] then m = m + 1 end end; return m end
+    local function walk(at)
+      if #path == free then return true end
+      budget = budget - 1; if budget <= 0 then return false end
+      if budget % 150 == 0 then V.pause(1) end
+      local x, y, o = (at - 1) % w, fl((at - 1) / w), {}
+      for d = 1, 4 do local a, b = x + DX[d], y + DY[d]; local e = 1 + a + b * w
+        if a >= 0 and a < w and b >= 0 and b < h and not block[e] and not used[e] then o[#o + 1] = { e, deg(e) * 10 + dice(9) } end end
+      table.sort(o, function(p, q) return p[2] < q[2] end)
+      for _, e in ipairs(o) do used[e[1]] = true; path[#path + 1] = e[1]
+        if walk(e[1]) then return true end
+        used[e[1]] = nil; path[#path] = nil end
+      return false
     end
-    if #path >= w * h - 5 and #path <= w * h - 1 and (not best or #path < #best) then best = path elseif not best and #path == w * h then c.full = path end
+    if walk(start) then best = path; break end
+    ::again::
   end
-  best = best or c.full or { 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 }; c.full = nil
+  best = best or { 1, 2, 3, 4, 5, 10, 9, 8, 7, 6 }
   c.w, c.h, c.p, c.all, c.back = w, h, { best[1] }, #best, 0
   c.free = {}; for i = 1, w * h do c.free[i] = 0 end; for _, i in ipairs(best) do c.free[i] = 1 end
   c.best = best
 end
 function H.pass(c, i, step, farm)
   local last = c.p[#c.p]
-  if #c.p > 1 and (i == c.p[#c.p - 1] or i == last) then c.p[#c.p] = nil; c.back = c.back + 1; return end
+  if #c.p > 1 and i == c.p[#c.p - 1] then c.p[#c.p] = nil; c.back = c.back + 1; return end
   if step[i] then return end
+  if i == c.best[#c.best] and #c.p < c.all - 1 then V.err = L('Сюда только последним шагом.', 'This square only with the last step.'); return end
   local dx, dy = abs((i - 1) % c.w - (last - 1) % c.w), abs(fl((i - 1) / c.w) - fl((last - 1) / c.w))
   if dx + dy ~= 1 then V.err = L('Только на соседнюю клетку.', 'Only to the next square.'); return end
   c.p[#c.p + 1] = i
-  if #c.p == c.all then finish(c.back <= 1 and 3 or c.back <= 8 and 2 or 1, farm and L('Поле лежит ровно, как причёсанное. Грачи пришли проверить и одобрили.', 'The field lies as if combed. The rooks came to check and approved.') or L('Квартал обойдён, и ни одной собаки дважды.', 'The block is done, and no dog was met twice.')) end
+  if #c.p == c.all then finish(c.back <= 2 and 3 or c.back <= 10 and 2 or 1, farm and L('Поле лежит ровно, как причёсанное. Грачи пришли проверить и одобрили.', 'The field lies as if combed. The rooks came to check and approved.') or L('Квартал обойдён, и ни одной собаки дважды.', 'The block is done, and no dog was met twice.')) end
 end
 
 -- ---------------------------------------------------------------- taking a job and the screen around it
@@ -316,7 +331,7 @@ G.seek = { name = {'Поиск','The search'} }
 function G.seek.new(c, lv) c.w = 5 + (lv > 1 and 1 or 0); c.x, c.y, c.t, c.left, c.n = dice(c.w), dice(c.w), {}, 6 - fl(lv / 3), 0 end
 function H.dig(c, a, b)
   local d = abs(a - c.x) + abs(b - c.y); c.t[a * 10 + b] = d; c.n = c.n + 1; c.left = c.left - 1
-  if d == 0 then finish(c.n <= 3 and 3 or c.left >= 1 and 2 or 1, L('Вот оно. Лежало и молчало, как всегда.', 'Here it is. It lay and kept silent, as always.')) elseif c.left <= 0 then finish(0, L('Вечер. Искать надо было там, где вы обедали.', 'Evening. It was where you had your lunch.')) end
+  if d == 0 then finish(c.n <= 4 and 3 or c.left >= 1 and 2 or 1, L('Вот оно. Лежало и молчало, как всегда.', 'Here it is. It lay and kept silent, as always.')) elseif c.left <= 0 then finish(0, L('Вечер. Искать надо было там, где вы обедали.', 'Evening. It was where you had your lunch.')) end
 end
 
 -- ---------------------------------------------------------------- the desk
@@ -356,7 +371,7 @@ local function draw()
     return
   end
   if not c.seenHow then
-    V.Rules.page(c.k, 78)
+    V.Rules.page(c.k, 78, 540)
     V.btn(8, 548, 464, 70, c.was and L('Продолжить', 'Go on playing') or L('Начать', 'Begin'), act(function() c.seenHow, c.was = 1, 1 end))
     if c.gig and not c.gig.dark and not c.gig.hard and not c.was then V.btn(8, 624, 464, 54, L('Сделать как все, без игры', 'Do it like everybody, no game'), act(function() finish(1, L('Сделали без блеска, но сделали. Спина подтверждает.', 'Done without shine, but done. Your back confirms it.')) end)) end
     return

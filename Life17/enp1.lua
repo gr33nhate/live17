@@ -266,7 +266,7 @@ o={{{false,'The injections · $15'},function(a,c)if a.cash<15 then d.err=b(false
 {{false,'Wash it and forget'},M(9,'rabies',{false,'A month later a glass of water frightened you. It was too late.'},{hurt='cut'},{false,'The dog had simply been eating soap. It happens.'})}}},
 b_roof={t={false,'The roof leaks'},x={false,'It drips right on the pillow. There is a ladder, the rain goes on, the roofer comes on Thursday.'},o={{{false,'Climb up yourself'},M(function(a)return h(1,5-C(a.stats[3]/2))end,'fall',{false,'You fixed the roof. The way down was shorter than the way up.'},function(a)return g(12)>a.stats[3]+3 and{hurt='leg'}or{mood=10,energy=-15}end)},
 {{false,'Put a basin under it'},{mood=-3},{false,'By morning the basin had played two symphonies.'}}}},b_bone={t={false,'A fish bone'},x={false,'Lunch, pike, and suddenly no breath and no words. The others go on arguing about the weather.'},
-o={{{false,'Bang on the table'},M(1,'bone',{false,'They argued about the weather for another minute. Then they noticed.'},{health=-5,stress=6},{false,'The cook hugged you from behind so hard that the bone flew into the jug.'})},
+o={{{false,'Bang on the table'},M(0,'bone',{false,'They argued about the weather for another minute. Then they noticed.'},{health=-5,stress=6},{false,'The cook hugged you from behind so hard that the bone flew into the jug.'})},
 {{false,'Swallow some bread'},M(5,'bone',{false,'The bread helped neither the bone nor you.'},{health=-9,satiety=5},{false,'It went down. You have had no respect for pike since.'})}}},
 })
 end,

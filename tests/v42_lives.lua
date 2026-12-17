@@ -116,7 +116,7 @@ DO.grab = function()
   DO.mayor(); local c = Pol.mayorCid
   if c > 0 and V.elapsed % 91 < 7 then local _, t = Pol.ensureCityGov(c); call(V.Purse.steal, c, math.floor(t * ({ 0.02, 0.1, 0.6 })[R(3)])); count("кража казны"); if V.Mayor.took > 500000 then local hv = V.Purse.havens(c); if hv[1] then go(c); V.hour = 8; call(V.Purse.flee, c, R(3), hv[1]); count("побег") end end end
 end
-DO.family = function() job(1); if cid() then local l = V.Social.townPeople(cid()); local q = l[1 + (V.elapsed // 7) % math.max(1, #l)]; if q then V.Know.addContact(q.name, q.role, cid(), 25).trust = 70; q.trust = 70; if not Fam.p and Fam.canCourt(q) then call(Fam.court, q) end end; if Fam.p then Fam.p.love = math.min(100, Fam.p.love + 3) end end end
+DO.family = function() job(1); if cid() then local l = V.Social.townPeople(cid()); local q = l[1 + (V.elapsed // 7) % math.max(1, #l)]; if q then V.Know.addContact(q.name, q.role, cid(), 25).trust = 70; q.trust = 70; if not Fam.p and Fam.canCourt(q) and (q.f and true or false) ~= (p.sex == 2) then call(Fam.court, q) end end; if Fam.p then Fam.p.love = math.min(100, Fam.p.love + 3); if Fam.p.st == 1 and Fam.p.love >= 60 and Fam.p.cid == cid() and p.housing ~= 'none' and not (Items.lease and Items.lease.kind == 'dorm') then Fam.p.st = 2; count('вместе') end; if Fam.together() and #Fam.kids < 3 then Fam.want = true end end end end
 local function roundtrip() -- what is written must come back the same
   V.screen = "place"; if not call(V.Store.saveSlot, 2, true) then bug("not saved " .. tostring(V.err)); return end
   local a = {}; for _, n in ipairs(App.order) do local m = App.mods[n]; if m.extra then a[n] = V.packT(m.extra()) end end

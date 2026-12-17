@@ -143,7 +143,7 @@ function M.answer(a) -- 1..4 the answers, 5 a knife
   return App.tx(function()
     local tough = MARK[m.k][2]
     m.left = m.left - 1
-    if a == 5 then m.knife = true; m.fear = m.fear + 45; m.rage = m.rage + 8 + tough // 6; m.say = L('Лезвие поймало свет фонаря.', 'The blade caught the light of the lamp.')
+    if a == 5 then m.knife = true; m.fear = m.fear + 45; m.rage = m.rage + 10 + tough * 4 // 5; m.say = tough >= 45 and L('Лезвие поймало свет фонаря. Он посмотрел на нож, как на вызов.', 'The blade caught the light of the lamp. He looked at it as at a challenge.') or L('Лезвие поймало свет фонаря.', 'The blade caught the light of the lamp.') -- a knife frightens the weak and angers the strong
     elseif a == m.cue then
       if dice(100) <= M.mugOdds() then m.fear = m.fear + 30; m.say = ({ L('Он заговорил тише.', 'He began to speak more quietly.'), L('Дороги нет, и он это понял.', 'There is no way out, and he knows it.'), L('Он разжал кулаки.', 'He opened his fists.'), L('В кармане был свисток. Теперь он у вас.', 'It was a whistle. Now you have it.') })[a]
       else m.fear = m.fear + 10; m.rage = m.rage + 10; m.say = L('Верно поняли, но вышло неуверенно.', 'You read him right, but it came out shaky.') end

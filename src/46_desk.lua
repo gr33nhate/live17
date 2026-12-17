@@ -47,7 +47,7 @@ local function sheet(c)
     c.num, c.put = {}, {}
     local pool = {}
     for q = 1, 6 do local n = 1 + dice(c.lv == 1 and 3 or 4); c.num[q] = n; for _ = 1, n do pool[#pool + 1] = q end end
-    while #pool > 24 do local q = pool[#pool]; if c.num[q] > 1 then c.num[q] = c.num[q] - 1 end; pool[#pool] = nil end
+    while #pool > 24 do for i = #pool, 1, -1 do local q = pool[i]; if c.num[q] > 1 then c.num[q] = c.num[q] - 1; table.remove(pool, i); break end end end -- every kind keeps one copy
     if c.lv == 1 then c.put = pool else while #pool > 0 do c.put[#c.put + 1] = table.remove(pool, dice(#pool)) end end
     c.bad = dice(6); c.off = c.num[c.bad] <= 1 and 1 or dice(2) == 1 and 1 or -1
   else c.pic, c.dif, c.bad = dice(2), dice(5), dice(6) end
@@ -224,8 +224,8 @@ end
 -- ---------------------------------------------------------------- 3. in one pass: a field or a block of houses seen from above
 Rules.add('field', G.field.name,
   {'Пройти все свободные клетки, ни на одну не ступив дважды.','Cover every free square without stepping on any of them twice.'},
-  {'Ромбами показано, куда можно шагнуть. В поле высокий хлеб ждёт, за вами остаются борозды. В городе ждут почтовые ящики. Нажатие на предыдущую клетку возвращает на шаг. Деревья, пруд и дома обходят.','Diamonds show where you may step. In a field the tall corn waits and furrows stay behind you. In town the letter boxes wait. Tapping the previous square takes a step back. Trees, ponds and houses are passed by.'},
-  {'Прошли всё: готово. Чем меньше возвращались, тем лучше. Зашли в тупик: вернитесь или оставьте так.','Everything covered: done. The fewer steps back, the better. At a dead end go back, or leave it at that.'})
+  {'Ромбами показано, куда можно шагнуть. Кончить надо на клетке с флажком: на неё ступают последним шагом. Деревья, пруд и дома обходят, они бывают и посреди поля. Нажатие на предыдущую клетку возвращает на шаг.','Diamonds show where you may step. You must finish on the square with the flag: it takes the last step only. Trees, ponds and houses are passed by, and some stand in the middle. Tapping the previous square takes a step back.'},
+  {'Прошли всё и встали на флажок: готово. До двух шагов назад блестяще. Зашли в тупик: вернитесь или оставьте так.','Everything covered, ending on the flag: done. Up to two steps back is brilliant. At a dead end go back, or leave it at that.'})
 local HX, HY = 46, 32
 function G.field.draw(c, y)
   local farm = V.Jobs.current and V.Jobs.current.craftId == 8 or c.gig ~= nil
@@ -241,8 +241,9 @@ function G.field.draw(c, y)
     for _, i in ipairs(all) do
       local u, v = xy(i); local x, g = Iso.P(u + 0.5, v + 0.5, 0); local r = (u * 7 + v * 13 + c.best[1]) % 11
       if i == here then Pen.man(x, g + 8, 56, { coat = 1, hat = farm and 'bowler' or 'cap', legs = 2 })
+      elseif i == c.best[#c.best] then Pen.solid(x - 2, g - 46, 4, 46); Pen.shape({ x + 2, g - 46, x + 30, g - 38, x + 2, g - 30, x + 2, g - 46 }, 3); Pen.solid(x + 2, g - 44, 20, 10) -- the end of the way: a flag
       elseif c.free[i] == 1 and not step[i] then
-        if farm then for a = 2, 0, -1 do for b = 2, 0, -1 do local s, t = Iso.P(u + 0.2 + a * 0.3, v + 0.2 + b * 0.3, 0); Pen.wheat(s, t + 4) end end
+        if farm then for a = 1, 0, -1 do for b = 1, 0, -1 do local s, t = Iso.P(u + 0.3 + a * 0.4, v + 0.3 + b * 0.4, 0); Pen.wheat(s, t + 4) end end -- four sheaves: the squares stay readable
         else Pen.path({ x - 4, g - 23, x + 4, g - 23 }); Pen.shape({ x - 8, g - 14, x - 8, g - 27, x - 4, g - 31, x + 4, g - 31, x + 8, g - 27, x + 8, g - 14 }, 3); Pen.solid(x - 1, g - 14, 3, 14) end
       elseif c.free[i] == 0 then
         if not farm and r % 4 ~= 3 then
@@ -285,7 +286,7 @@ function G.field.draw(c, y)
   for i = 1, c.w * c.h do if c.free[i] == 1 then
     local u, v = xy(i); local x, z = X0 + (u - v) * HX, Y0 + (u + v + 1) * HY
     V.hit(x - fl(HX / 2), z - HY / 2, HX, HY, go(i), 'cell')
-    local a, b = xy(here); if not step[i] and abs(a - u) + abs(b - v) == 1 then for q = 0, 1 do V.g:polyline({ x - 34 + q, z, x, z - 24 + q, x + 34 - q, z, x, z + 24 - q, x - 34 + q, z }) end end
+    local a, b = xy(here); if not step[i] and abs(a - u) + abs(b - v) == 1 then for q = 0, 2 do V.g:polyline({ x - 34 + q, z, x, z - 24 + q, x + 34 - q, z, x, z + 24 - q, x - 34 + q, z }) end; V.g:polyline({ x - 24, z, x, z - 17, x + 24, z, x, z + 17, x - 24, z }) end
   end end
   V.oy = o
   V.btn(8, 560, 464, 60, L('Оставить так', 'Leave it at that'), act(function() finish(c.all - #c.p <= 2 and 1 or 0, L('Осталось клеток: ', 'Squares left: ') .. c.all - #c.p .. '. ' .. L('Завтра скажут, что это задумано.', 'Tomorrow they will say it was meant so.')) end))
@@ -295,9 +296,9 @@ end
 G.load.at = { 440, 67 }
 Rules.add('load', G.load.name, {'Увезти все ящики за указанное число рейсов.','Take all the crates away in the given number of trips.'},
   {'Нажмите на ящик, и он встанет на прицеп. Нажмите на него на прицепе, и он вернётся во двор. Больше предела прицеп не берёт, поэтому подбирайте ящики так, чтобы в каждом рейсе почти не оставалось места.','Tap a crate and it goes onto the trailer. Tap it on the trailer and it comes back to the yard. The trailer takes no more than its limit, so choose the crates to leave hardly any room on each trip.'},
-  {'Уложились в рейсы: блестяще. Понадобился лишний рейс: сойдёт. Что осталось после него, увезут другие.','All gone in time: splendid. One trip more: good enough. What is left after that somebody else will take.'})
+  {'Уложились в рейсы: блестяще. Понадобился лишний рейс: две звезды, а в простой погрузке одна. Что осталось после него, увезут другие.','All gone in time: splendid. One trip more: two stars, one in an easy load. What is left after that somebody else will take.'})
 function G.load.new(c, lv)
-  c.trips, c.trip, c.w, c.on = lv == 1 and 2 or 3, 1, {}, {}
+  c.trips, c.trip, c.w, c.on, c.lv = lv == 1 and 2 or 3, 1, {}, {}, lv
   c.cap = 70 + dice(6) * 5; local slack = ({ 4, 2, 1 })[lv] or 2
   local all = {}
   for _ = 1, c.trips do
@@ -368,7 +369,8 @@ function G.load.draw(c, y)
     if sum == 0 then V.err = L('Воздух шофёр возить отказался.', 'The driver refused to carry air.'); return end
     for k = 1, #c.w do if c.on[k] == 1 then c.on[k] = 2 end end
     c.trip = c.trip + 1
-    if left == 0 then finish(c.trip - 1 <= c.trips and 3 or sum <= c.cap / 2 and 2 or 1, c.trip - 1 <= c.trips and L('Двор пуст, хоть танцуй. Хозяин пересчитал ящики дважды и молча пожал руку.', 'The yard is empty, one could dance in it. The owner counted twice and silently shook your hand.') or L('Увезли всё, но шофёр запомнил лишний рейс.', 'All gone, but the driver will remember the extra trip.'))
+    if left == 0 then finish(c.trip - 1 <= c.trips and 3 or (c.lv or 1) >= 2 and 2 or 1, -- with many crates an exact split is hard by eye
+      c.trip - 1 <= c.trips and L('Двор пуст, хоть танцуй. Хозяин пересчитал ящики дважды и молча пожал руку.', 'The yard is empty, one could dance in it. The owner counted twice and silently shook your hand.') or L('Увезли всё, но шофёр запомнил лишний рейс.', 'All gone, but the driver will remember the extra trip.'))
     elseif c.trip > c.trips + 1 then finish(left <= 2 and 1 or 0, L('Осталось ящиков: ', 'Crates left: ') .. left .. L('. На них уже сидит сторож и ужинает.', '. The watchman is sitting on them, having supper.'))
     elseif c.trip > c.trips then V.err = L('Рейсы кончились. Уговорили шофёра ещё на один.', 'No trips left. You talked the driver into one more.') end
   end))

@@ -18,13 +18,13 @@ local QUIRK = {
 -- the ways: quiet, by talk, by force. Who of the crew does it and which trait of the hero helps
 local WAY = { { {'тихо','quietly'}, 1, 3 }, { {'хитростью','by cunning'}, 2, 5 }, { {'силой','by force'}, 3, 1 } }
 local LIST = {
-  { id = 'train', t = {'Почтовый поезд','The mail train'}, x = {'Раз в месяц он везёт жалованье целой округи. Охрана играет в домино.','Once a month it carries the wages of the whole district. The guards play dominoes.'}, loot = 22000, base = 46, gear = 400,
+  { id = 'train', t = {'Почтовый поезд','The mail train'}, x = {'Раз в месяц он везёт жалованье целой округи. Охрана играет в домино.','Once a month it carries the wages of the whole district. The guards play dominoes.'}, loot = 7000, base = 46, gear = 400,
     a = { {'Станция','The station'}, {'Вагон с сейфом','The safe car'}, {'Мост','The bridge'} } },
-  { id = 'casino', t = {'Казино «Фортуна»','The Fortuna casino'}, x = {'Деньги считают в подвале, под сценой, где поют. Чем громче песня, тем больше выручка.','The money is counted in the basement, under the stage. The louder the song, the bigger the take.'}, loot = 38000, base = 40, gear = 900,
+  { id = 'casino', t = {'Казино «Фортуна»','The Fortuna casino'}, x = {'Деньги считают в подвале, под сценой, где поют. Чем громче песня, тем больше выручка.','The money is counted in the basement, under the stage. The louder the song, the bigger the take.'}, loot = 11000, base = 40, gear = 900,
     a = { {'Зал','The hall'}, {'Подвал','The basement'}, {'Чёрный ход','The back door'} } },
-  { id = 'museum', t = {'Алмаз «Слеза коменданта»','The Commandant\'s Tear'}, x = {'Камень с голубиное яйцо под стеклом, шесть сторожей и один очень внимательный кот.','A diamond the size of a pigeon\'s egg under glass, six watchmen and one very attentive cat.'}, loot = 60000, base = 33, gear = 1500,
+  { id = 'museum', t = {'Алмаз «Слеза коменданта»','The Commandant\'s Tear'}, x = {'Камень с голубиное яйцо под стеклом, шесть сторожей и один очень внимательный кот.','A diamond the size of a pigeon\'s egg under glass, six watchmen and one very attentive cat.'}, loot = 17000, base = 33, gear = 1500,
     a = { {'Крыша','The roof'}, {'Зал алмаза','The diamond room'}, {'Кот','The cat'} } },
-  { id = 'mint', t = {'Монетный двор','The mint'}, x = {'Там делают деньги. Буквально. Ещё никто не уходил оттуда с мешком, и все помнят почему.','They make money there. Literally. Nobody has ever left with a sack, and everybody remembers why.'}, loot = 130000, base = 22, gear = 3500,
+  { id = 'mint', t = {'Монетный двор','The mint'}, x = {'Там делают деньги. Буквально. Ещё никто не уходил оттуда с мешком, и все помнят почему.','They make money there. Literally. Nobody has ever left with a sack, and everybody remembers why.'}, loot = 32000, base = 22, gear = 3500,
     a = { {'Проходная','The gatehouse'}, {'Печатный цех','The press room'}, {'Стена','The wall'} } },
 }
 M.LIST, M.ROLE, M.WAY, M.QUIRK = LIST, ROLE, WAY, QUIRK
@@ -140,7 +140,8 @@ function M.start(k)
   if k >= 3 and size(c) < 3 or k == 2 and size(c) < 2 then V.err = L('В таком маленьком городе этого нет. Нужен город побольше.', 'A town this small has none. You need a bigger one.'); return false end
   return App.tx(function() local s = M.s; s.k, s.cid, s.crew, s.plan, s.sc, s.cut, s.al, s.won, s.seed, s.since = k, c, {}, {}, 0, 40, 0, 0, dice(97), now(); M.cand = nil; V.log(L('Большая работа', 'Big work'), T(d.t)); return true end)
 end
-function M.cut(n) M.s.cut = clamp((M.s.cut or 40) + n, 10, 80) end
+-- a share once promised to somebody hired cannot be taken back
+function M.cut(n) local s = M.s; s.cut = clamp((s.cut or 40) + n, s.low or 10, 80); if n < 0 and s.low and s.cut <= s.low then V.err = L('Меньше нельзя: столько уже обещали команде.', 'No lower: this much was already promised to the crew.') end end
 -- somebody for a role; a small share brings only the desperate
 function M.hire(r)
   local s = M.s; if not here() or s.crew[r] or (s.ask and s.ask[r] and now() - s.ask[r] < 3) or not V.Week.spend(60) then if s.ask and s.ask[r] and not V.err then V.err = L('Новых людей пока нет. Спросите через пару дней.', 'Nobody new yet. Ask in a couple of days.') end; return false end
@@ -149,7 +150,7 @@ function M.hire(r)
     local n, f = V.Foe.somebody(nil, dice(2) == 1); local want = 6 + dice(16); local st = V.Street and V.Street.get().rep or 0
     local skill = clamp(dice(7) + fl((s.cut or 40) / 18) + (st >= 40 and 1 or 0), 1, 10)
     if (s.cut or 40) / 4 + O.s(5) < want then M.say = n .. L(': «За такую долю я лучше буду честно работать». И дверь закрылась.', ': "For a share like that I would rather work honestly." And the door closed.')
-    else s.crew[r] = { n = n, f = f and true or false, s = skill, q = dice(#QUIRK) }; M.say = n .. L(' в деле. ', ' is in. ') .. (skill >= 8 and L('О таких рассказывают шёпотом. ', 'People like that are spoken of in whispers. ') or skill >= 5 and L('Дело знает. ', 'Knows the trade. ') or L('Зато очень хочет. ', 'But is very keen. ')) .. L('Примета: ', 'A habit: ') .. T(QUIRK[s.crew[r].q][1]) .. '.' end
+    else s.low = max(s.low or 10, s.cut or 40); s.crew[r] = { n = n, f = f and true or false, s = skill, q = dice(#QUIRK) }; M.say = n .. L(' в деле. ', ' is in. ') .. (skill >= 8 and L('О таких рассказывают шёпотом. ', 'People like that are spoken of in whispers. ') or skill >= 5 and L('Дело знает. ', 'Knows the trade. ') or L('Зато очень хочет. ', 'But is very keen. ')) .. L('Примета: ', 'A habit: ') .. T(QUIRK[s.crew[r].q][1]) .. '.' end
     return true
   end)
 end

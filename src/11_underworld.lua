@@ -621,7 +621,7 @@ App.reg('underworld', {
   week_end = stepWeek,
   extra = function()
     local late = {}
-    for _, c in ipairs(Under.contracts) do late[c.id] = c.late end
+    for _, c in ipairs(Under.contracts) do if (c.late or 0) ~= 0 then late[c.id] = c.late end end -- no lateness and zero lateness save alike
     return { b = Under.bookie, v = Under.lastVoteWeek, m = Under.lastMissionDay, e = Under.lastEveningDay, s = Under.betSeq, late = late }
   end,
   setExtra = function(x)
