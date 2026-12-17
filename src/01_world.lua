@@ -1986,9 +1986,18 @@ function World.askMore()
     pcall(function() return ctx:after(60, function() if V.mapMore then V.mapGo = true; if ctx.invalidate then ctx:invalidate() end end end) end)
   end
 end
+-- The second frame. With a layer the middle goes into the layer itself and the whole page is drawn anew:
+-- the frame then does not depend on what the screen still holds, and later taps need no second frame at all.
+-- Without a layer the middle is drawn over the first frame, as before.
 function World.drawMore(g)
   V.mapMore = nil
   if not more or V.screen ~= 'map' then return false end
+  if layer then
+    local m = more; more = nil
+    local ok = pcall(function() layer:draw(function(lg) World.replay(lg, m) end) end)
+    if ok then return false end
+    more = m
+  end
   V.g = g; World.replay(g, more); World.names(true)
   return true
 end

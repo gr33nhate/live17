@@ -120,6 +120,11 @@ function Goods.stock(cid, d, mon)
   if g.here then return cid % 10 == g.here and 4 or 0 end
   if makes(t, g) then return 6 + cid % 4 end
   if t.class < g.class then return 0 end
+  -- a village: without a shop only food from the neighbours; a village store has no books, and medicine only where there is a doctor
+  if t.class == 1 then
+    if g.dep == 4 or g.dep == 5 and not Civic.has(t, 3) then return 0 end
+    if not Civic.has(t, 19) and g.dep ~= 1 then return 0 end
+  end
   local z = W.Z(t.cells[1])
   local ch = g.seen - (t.class == 1 and 22 or t.class == 2 and 6 or 0)
   if g.south then ch = ch + (z == 3 and 45 or z == 1 and -22 or 0) end
@@ -346,10 +351,11 @@ local function shop()
   local cid, t, p = W.S(V.hero), W.city(V.hero), V.person
   if not cid or not t then V.screen = 'place'; return end
   local st = Goods.restock(Store.swapActiveTown(cid))
-  V.header(L('Магазины', 'Shops'), L('Багаж ','Bag ') .. Hero.curWeight(p) .. '/' .. Hero.maxWeight(p) .. L(' кг, ',' kg, ') .. Hero.curVolume(p) .. '/' .. Hero.maxVolume(p) .. L(' л · касса $',' L · till $') .. (st.cash or 0))
+  local noShop = t.class == 1 and not Civic.has(t, 19)
+  V.header(noShop and L('У соседей', 'From the neighbours') or L('Магазины', 'Shops'), L('Багаж ','Bag ') .. Hero.curWeight(p) .. '/' .. Hero.maxWeight(p) .. L(' кг, ',' kg, ') .. Hero.curVolume(p) .. '/' .. Hero.maxVolume(p) .. L(' л · касса $',' L · till $') .. (st.cash or 0))
   local by = { {}, {}, {}, {}, {}, {}, {}, {} }
   for _, d in ipairs(CAT) do
-    if V.year >= d[7] and ((st.stock[d[1]] or 0) > 0 or Items.hasItem(d[1])) then local l = by[Goods.dep(d[1])]; l[#l + 1] = d end
+    if V.year >= d[7] and ((st.stock[d[1]] or 0) > 0 and Items.sold(t, d[1]) or Items.hasItem(d[1])) then local l = by[Goods.dep(d[1])]; l[#l + 1] = d end
   end
   local second = Goods.used(cid)
   by[8] = second

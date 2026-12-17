@@ -335,7 +335,8 @@ function Art.draw(cid, d, plan)
   if not c or c.plan ~= plan or c.d ~= d or c.cid ~= cid then
     local t = W.Cities()[cid]
     local out, tall
-    for lod = 0, 3 do Iso.lod = lod; out, tall = build(cid, t, d, plan); if #out <= 800 then break end end
+    Art.cache = nil -- the old plan goes before the new one is built: two plans do not fit on the reader
+    for lod = 0, 3 do Iso.lod = lod; out, tall = build(cid, t, d, plan); if #out <= 800 then break end; out = nil; Iso.out = {}; V.tidy(true) end
     Iso.lod = 0
     c = { plan = plan, d = d, cid = cid, out = out, tall = tall }
     Art.cache = c

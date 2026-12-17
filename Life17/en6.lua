@@ -1135,9 +1135,10 @@ local an={{{false,'A café'},160,26,1,0,{{false,'Pies and tea'},{false,'Workers\
 {{false,'A farm'},350,48,1,0,{{false,'Potatoes and onions'},{false,'Milk and cheese'},{false,'Apples and honey'},{false,'Flowers'}},8},{{false,'A restaurant'},1100,142,3,0,{{false,'Sea menu'},{false,'Old cooking'},{false,'Music and dancing'},{false,'Business lunches'}},20},
 {{false,'A bakery'},140,23,1,0,{{false,'Black bread'},{false,'Buns'},{false,'Cakes to order'},{false,'Meat pie'}},20},{{false,'A coffee house'},240,37,2,0,{{false,'Strong and fast'},{false,'With milk and a paper'},{false,'Coffee and chess'},{false,'Hot chocolate'}},20},
 {{false,'A shop'},320,45,1,0,{{false,'Bread, salt, matches'},{false,'Clothes and shoes'},{false,'Everything for the home'},{false,'Gifts and sweets'}},9},{{false,'A business centre'},1900,225,3,1925,{{false,'Lawyers and notaries'},{false,'Insurance societies'},{false,'Engineers and draughtsmen'},{false,'Small firms, a room each'}},11},
-}local r={l={}}local d={}a.Serv=d
+{{false,'A bar'},220,33,1,0,{{false,'Beer and crayfish'},{false,'An accordion on Fridays'},{false,'Billiards'},{false,'Football on the radio'}},9},}local r={l={}}local d={}a.Serv=d
 d.KIND=an
 function d.list()return r.l end
+function d.has(e,i)for K,A in ipairs(r.l)do if A.c==e and A.k==i then return true end end end
 local function b3(A,j)return(ar(A.c*13+A.k*7,861+a.year*12+a.current(),4)+j*(A.c%2==0 and 1 or 3))%4 end
 local function ei(A)local f=0;for K,x in ipairs(r.l)do if x~=A and x.k==A.k and x.c~=A.c then f=f+1 end end;return f end
 function d.cost(A)return y(an[A.k][2]*0.6*A.v)end

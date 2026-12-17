@@ -47,7 +47,8 @@ for seed = 1, 6 do
       for _, f in ipairs(timers) do f() end; timers = {}
       assert(V.mapGo, "the second frame is not asked for")
       local b, n2 = frame()
-      assert(not cleared, "the second frame clears the first")
+      if NOLAYER then assert(not cleared, "the second frame clears the first") else assert(cleared, "with a layer the second frame is a whole page") end
+      if not NOLAYER then timers = {}; frame(); assert(not V.mapMore, "a later redraw asks for a second frame again") end
       assert(V.screen == "map")
       worst2 = math.max(worst2, b); slow = math.max(slow, n2); seen2 = seen2 + 1
       assert(not V.mapMore and not V.mapGo)

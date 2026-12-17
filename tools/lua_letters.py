@@ -57,8 +57,9 @@ def groups(texts, size):
     return full, ["".join(w) for w in words]
 
 
-def pack_letters(code, token_re, ru_only=False):
-    """The code with packed texts; to_bytes() makes the final file of it."""
+def pack_letters(code, token_re, ru_only=False, keep=None):
+    """The code with packed texts; to_bytes() makes the final file of it.
+    keep: a dict that carries the letter table from the first build to the next ones, so all builds pack the same way."""
     toks = [(m.lastgroup, m.group(0)) for m in token_re.finditer(code)]
     real = [i for i, (k, _) in enumerate(toks) if k not in ("comment", "space")]
     text = [s for _, s in toks]
@@ -92,7 +93,12 @@ def pack_letters(code, token_re, ru_only=False):
             size = len(ch.encode("utf-8"))
             if size > 1:
                 count[ch] += size - 1
-    best = [c for c, _ in count.most_common(len(SLOTS))]
+    if keep is not None and 'best' in keep:
+        best = keep['best']
+    else:
+        best = [c for c, _ in sorted(count.items(), key=lambda kv: (-kv[1], kv[0]))[:len(SLOTS)]]
+        if keep is not None:
+            keep['best'] = best
     # private-use characters stand in for the bytes until the other build steps are done
     table = {c: chr(0xE000 + SLOTS[i]) for i, c in enumerate(best)}
     rich, place = [], {real[n]: n for n in range(len(real))}

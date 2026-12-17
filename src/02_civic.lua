@@ -139,6 +139,12 @@ function Civic.yearBuilt(t, k, u)
 end
 V.yearBuilt = Civic.yearBuilt
 
+-- Does the town have an open place of this kind: services (school, hospital...) and firms (shop 19...) alike
+function Civic.has(t, k)
+  local g = t and (t.services and t.services[k] or t.business and t.business[k])
+  return g ~= nil and (g.open or 0) > 0
+end
+
 function Civic.private(k) return k == 13 or (k >= 19 and k <= 21) end
 
 function Civic.shopProfile(t, u)

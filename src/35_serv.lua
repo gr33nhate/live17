@@ -21,12 +21,15 @@ local KIND = {
   { {'Кофейня','A coffee house'}, 240, 37, 2, 0, { {'Крепкий и быстро','Strong and fast'}, {'С молоком и газетой','With milk and a paper'}, {'Кофе и шахматы','Coffee and chess'}, {'Горячий шоколад','Hot chocolate'} }, 20 },
   { {'Магазин','A shop'}, 320, 45, 1, 0, { {'Хлеб, соль, спички','Bread, salt, matches'}, {'Одежда и обувь','Clothes and shoes'}, {'Всё для дома','Everything for the home'}, {'Подарки и сладости','Gifts and sweets'} }, 9 },
   { {'Бизнес-центр','A business centre'}, 1900, 225, 3, 1925, { {'Адвокаты и нотариусы','Lawyers and notaries'}, {'Страховые общества','Insurance societies'}, {'Инженеры и чертёжники','Engineers and draughtsmen'}, {'Мелкие фирмы, по комнате','Small firms, a room each'} }, 11 },
+  { {'Бар','A bar'}, 220, 33, 1, 0, { {'Пиво и раки','Beer and crayfish'}, {'Гармонь по пятницам','An accordion on Fridays'}, {'Бильярд','Billiards'}, {'Футбол по радио','Football on the radio'} }, 9 },
 }
 local S = { l = {} }
 local M = {}
 V.Serv = M
 M.KIND = KIND
 function M.list() return S.l end
+-- is there a house of this kind in the town: it then shows up where people go out
+function M.has(cid, k) for _, h in ipairs(S.l) do if h.c == cid and h.k == k then return true end end end
 -- 0..3: how well an offer suits the town this month
 local function taste(h, o) return (roll(h.c * 13 + h.k * 7, 861 + V.year * 12 + V.current(), 4) + o * (h.c % 2 == 0 and 1 or 3)) % 4 end
 local function others(h) local n = 0; for _, x in ipairs(S.l) do if x ~= h and x.k == h.k and x.c ~= h.c then n = n + 1 end end; return n end

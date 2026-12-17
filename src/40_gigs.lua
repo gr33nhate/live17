@@ -61,7 +61,7 @@ local function rails(x, y, t)
   V.ink(x, y + 22, 56, 2); V.ink(x, y + 40, 56, 2)
   if t == 2 then V.cut(x + 26, y + 18, 4, 28); V.ink(x + 24, y + 18, 2, 28); V.ink(x + 30, y + 18, 2, 28)
   elseif t == 3 then V.cut(x, y + 20, 56, 24); for d = 0, 1 do for r = 0, 1 do local b = y + 22 + r * 18 + d; V.line(x, b, x + 20, b - 2); V.line(x + 20, b - 2, x + 38, b - 8); V.line(x + 38, b - 8, x + 56, b - 18) end end
-  elseif t == 4 then V.ink(x + 27, y - 4, 3, 24); V.box(x + 18, y - 12, 21, 14); V.bold(x + 18, y - 13, 'О', 21, 13, true) end
+  elseif t == 4 then V.ink(x + 27, y - 4, 3, 24); V.box(x + 18, y - 12, 21, 14); V.bold(x + 18, y - 13, L('О', 'S'), 21, 13, true) end
 end
 function G.purse.draw(c, y)
   if not c.tr then G.purse.new(c, c.lv or 1) end -- a pocket saved by an older version

@@ -244,7 +244,21 @@ local function drawOnce()
   V.frameOn = nil
   return true
 end
+-- A new screen lets the pictures of the old one go: a town plan, a game board or a house kept in memory
+-- after you left them took the room the next screen needed on the reader
+local function leaveScreen(s)
+  if s == V.lastScreen then return end
+  local old = V.lastScreen; V.lastScreen = s
+  if not old then return end
+  if s ~= 'town' and App.mods.townart then App.mods.townart.reset() end
+  if V.Iso then V.Iso.out = {} end
+  if V.Pen then V.Pen.forget() end
+  if s ~= 'home_up' and V.House then V.House.forget() end
+  if s ~= 'plant' and V.Plant then V.Plant.forget() end
+  V.tidy(true)
+end
 local function drawDispatch()
+  leaveScreen(V.screen)
   for _ = 1, 4 do if drawOnce() then return end end
 end
 V.redraw = drawDispatch

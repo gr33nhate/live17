@@ -237,6 +237,9 @@ COLD_MIN = 450        # a stub takes memory too: smaller functions stay
 SHARED = {"App", "L17", "ctx"}
 
 
+LETTERS = {}  # one letter table for every build of this run
+
+
 def bundle_chunks(compact, disable, only=None):
     """The bundle as chunks [module name, code] with the texts of one language or of both."""
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
@@ -263,7 +266,7 @@ def bundle_chunks(compact, disable, only=None):
     if only:
         bundle = one_language(bundle, TOKEN, only)
     if compact:
-        bundle = pack_letters(bundle, TOKEN, only == "ru")
+        bundle = pack_letters(bundle, TOKEN, only == "ru", LETTERS)  # the full bundle is built first and sets the table
     pieces = re.split(r"^--@(\w+)\n", bundle, flags=re.M)
     assert pieces[1::2] == names, "a module was lost on the way"
     return pieces[0], list(zip(names, pieces[2::2]))

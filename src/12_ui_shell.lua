@@ -659,15 +659,17 @@ local function drawWalkMenuScreen()
     local news = V.Events and V.Events.news
     UI.walkMsg = name .. ': «' .. (ev and (V.Events.title(ev) .. L('. Ещё недель ',' for about ') .. ev.left .. L('. ',' weeks. ')) or news and (L('Слыхали? ','Heard? ') .. news .. '. ') or '') .. L('Мэр у нас ','Our mayor is ') .. Civic.mayor(t) .. L(', а ','; ') .. doc .. '».'
   end))
-  row(L('Столовая','Canteen'), L('45 мин, ','45 min, ') .. V.dollars(Civic.at(2)) .. L(' · сытость +42',' · food +42'), act(45, Civic.at(2), 0, function() feel(42, 5, 0); UI.walkMsg = L('Горячий суп и хлеб. Стало теплее.','Hot soup and bread. Warmer now.') end))
-  row(L('Парк или набережная','Park or riverside'), L('1 ч · нервы -10','1 h · stress -10'), act(60, 0, 0, function() feel(-2, 6, -10); UI.walkMsg = L('Час без спешки. Голова ясная.','An hour without hurry. Your head is clear.') end))
-  row(L('Бар','Bar'), L('1 ч 30 мин, ','1 h 30 min, ') .. V.dollars(Civic.at(4)) .. L(' · нервы -18, люди',' · stress -18, people'), act(90, Civic.at(4), 0, function()
+  local village = t.class == 1
+  local bar = not village or V.Serv and V.Serv.has(cid, 13) -- a bar built in a village opens its door here
+  row(village and L('Обед у хозяйки','Dinner at a landlady\'s') or L('Столовая','Canteen'), L('45 мин, ','45 min, ') .. V.dollars(Civic.at(2)) .. L(' · сытость +42',' · food +42'), act(45, Civic.at(2), 0, function() feel(42, 5, 0); UI.walkMsg = L('Горячий суп и хлеб. Стало теплее.','Hot soup and bread. Warmer now.') end))
+  row(village and L('Прогулка за околицей','A walk past the last houses') or L('Парк или набережная','Park or riverside'), L('1 ч · нервы -10','1 h · stress -10'), act(60, 0, 0, function() feel(-2, 6, -10); UI.walkMsg = L('Час без спешки. Голова ясная.','An hour without hurry. Your head is clear.') end))
+  row(not bar and L('Посиделки на лавке','Sitting on the bench') or L('Бар','Bar'), not bar and L('1 ч 30 мин · нервы -12, соседи','1 h 30 min · stress -12, neighbours') or (L('1 ч 30 мин, ','1 h 30 min, ') .. V.dollars(Civic.at(4)) .. L(' · нервы -18, люди',' · stress -18, people')), act(90, not bar and 0 or Civic.at(4), 0, function()
     feel(12, 10, -18)
     local npc = V.Social and V.Social.townPeople(cid)[4]
     if npc then V.Social.bond(npc, 4) end
     UI.walkMsg = npc and (L('За стойкой разговорились: ','You got talking at the bar: ') .. npc.name .. '.') or L('Шумно, тепло, никто никуда не спешит.','Noisy and warm, and nobody is in a hurry.')
   end))
-  row(L('Рестораны и удовольствия','Restaurants and pleasures'), t.class >= 3 and L('от ужина до бала: сколько не жалко','from a dinner to a ball: as much as you dare') or L('что тут есть для души и кошелька','what there is for the soul and the purse'), V.go('luxe'))
+  if not village then row(L('Рестораны и удовольствия','Restaurants and pleasures'), t.class >= 3 and L('от ужина до бала: сколько не жалко','from a dinner to a ball: as much as you dare') or L('что тут есть для души и кошелька','what there is for the soul and the purse'), V.go('luxe')) end
   if not (V.Jobs and V.Jobs.current) then
     row(L('Подёнщина: грузить, носить, копать','Day labour: load, carry, dig'), L('4 ч, бодрость -24 · $3, раз в день','4 h, energy -24 · $3, once a day'), function()
       if p.oddDay == V.elapsed then V.err = L('Сегодня вы уже подработали.','You have already done odd jobs today.'); return end

@@ -131,7 +131,7 @@ _G.ctx = {
       local lcanv = makeCanvas(lops)
       return {
         ops = lops, canv = lcanv,
-        draw = function(_, fn) fn(lcanv) end
+        draw = function(_, fn) lcanv.fresh(); fn(lcanv) end -- the limit is per call; what was drawn before stays
       }
     end
   },

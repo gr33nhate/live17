@@ -79,7 +79,7 @@ for _, h in ipairs(S.list()) do
   for o = 1, 4 do h.o = o; local x, y = S.week(h, true); lo, hi = math.min(lo, x - y), math.max(hi, x - y) end
   assert(hi > lo and hi > 0, "house " .. h.k .. " never pays: " .. hi); io.write("    ", S.KIND[h.k][2], ": ", lo, "..", hi, " a week;")
 end
-print(); fresh(); assert(S.stand(S.list()[1]), V.err); save(); assert(#S.list() == 12); V.open("serv", 1); draw()
+print(); fresh(); assert(S.stand(S.list()[1]), V.err); save(); assert(#S.list() == #S.KIND); V.open("serv", 1); draw()
 print("[3] trades and houses OK")
 
 -- 5. the street: small jobs, burglary to every end, the gang, the king

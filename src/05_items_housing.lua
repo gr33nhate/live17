@@ -25,6 +25,14 @@ local ITEMS = {
   {17, 'Тёплое пальто',      'Warm coat',          1.8, 3.5, 22, 1850, 3},
 }
 
+-- The smallest place that sells a thing: 1 a village, 2 a town, 3 a city. A village without a shop sells only food
+local LEAST = { 1, 2, 1, 2, 1, 2, 2, 3, 2, 3, 1, 2, 2, 3, 1, 3, 1 }
+local function sold(t, id)
+  if not t or id > #LEAST then return true end -- the newer goods are ruled by Goods.stock
+  if t.class == 1 and not V.Civic.has(t, 19) then return id == 1 end
+  return (t.class or 1) >= (LEAST[id] or 1)
+end
+
 -- What a thing is for: shown in the shop and the bag, and used by the rules named here
 local NOTES = {
   [1]  = {'Ужин в дороге или без денег', 'A supper on the road or when broke'},
@@ -48,6 +56,7 @@ local Items = {
   ownedHome = {},  -- cid -> { cond=8, upkeep=12, tenant=false, rentIncome=0 }
   warnExitDest = nil,
 }
+Items.sold = sold
 
 -- What is worn lies on the hero and not in the bag: one thing for every place on the body
 Items.SLOT = { [3] = 'suit', [4] = 'suit', [17] = 'coat', [15] = 'cane', [16] = 'ear' }
@@ -163,7 +172,7 @@ function Items.buy(cid, itemId, toLocker)
   local t = W.Cities()[cid]
   if not p or not d or not t or t.ghost or V.year < d[7] then return false, L('Недоступно','Unavailable') end
   local st = Store.swapActiveTown(cid)
-  if (st.stock[itemId] or 0) <= 0 then return false, L('Товар закончился','Out of stock') end
+  if (st.stock[itemId] or 0) <= 0 or not sold(t, itemId) then return false, L('Здесь такого не продают','Not sold here') end
   local price = Items.localPrice(t, d)
   if p.cash < price then return false, L('Не хватает денег','Not enough money') end
   if d[9] and d[9] <= (p.bagType or 0) then return false, L('Ваша сумка не хуже этой.', 'Your bag is already as good.') end
@@ -461,7 +470,7 @@ local function drawShopScreen()
   V.header(L('Магазины', 'Shops'), L('Багаж ','Bag ') .. Hero.curWeight(p) .. '/' .. Hero.maxWeight(p) .. L(' кг, ',' kg, ') .. Hero.curVolume(p) .. '/' .. Hero.maxVolume(p) .. L(' л  ·  касса лавки $',' L  ·  shop cash $') .. (st.cash or 0))
   local avail = {}
   for _, d in ipairs(ITEMS) do
-    if V.year >= d[7] and ((st.stock[d[1]] or 0) > 0 or Items.hasItem(d[1])) then avail[#avail + 1] = d end
+    if V.year >= d[7] and ((st.stock[d[1]] or 0) > 0 and Items.sold(t, d[1]) or Items.hasItem(d[1])) then avail[#avail + 1] = d end
   end
   if #avail == 0 then V.wrap(L('Полки пусты: товар сюда не довозят.', 'Empty shelves: nothing gets delivered here.'), 120, 444, 26) end
   local a, b = V.pager(630, #avail, 6)

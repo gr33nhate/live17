@@ -67,6 +67,7 @@ boot:drawDispatch
 boot:drawOnce
 boot:finish
 boot:forcedScreen
+boot:leaveScreen
 boot:on_draw
 boot:on_load
 boot:shed
