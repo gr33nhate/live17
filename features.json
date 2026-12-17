@@ -1,5 +1,5 @@
 {
-  "version": "4.0.0",
+  "version": "4.1.0",
   "modules": {
     "core": true,
     "storage": true,
@@ -81,6 +81,10 @@
     "heist": true,
     "riddle": true,
     "era": true,
+    "kin": true,
+    "feast": true,
+    "axe": true,
+    "stake": true,
     "chance": true,
     "ui_shell": true
   },

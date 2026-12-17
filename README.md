@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800 screen). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-4.0.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-4.1.0.xtapp)**
 
 | Map | Town plan | Hero |
 |:---:|:---:|:---:|
@@ -21,10 +21,10 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800 scr
 You live one life in an invented world, starting in any year from 1910 to 2005. A turn is a day or a week. There is no goal you must reach.
 
 - **The world.** The map, countries and towns are made anew for every game. Towns grow rich, grow poor, burn and are rebuilt.
-- **Work.** Dozens of jobs. Truck drivers, train drivers and pilots travel the real map against the clock, doctors and electricians solve problems by hand, judges and lawyers run cases.
+- **Work.** Dozens of jobs. Truck drivers, train drivers and pilots travel the real map against the clock, doctors and electricians solve problems by hand, judges and lawyers catch witnesses on a lie with the evidence. Villages pay less and feed you cheaply, capitals pay more and take more. No post is for life: plants close, machines arrive, the owner's son takes your chair, and those who stopped learning fall behind.
 - **Your own business.** From a $350 stall to a $2.2 million plant. The bank lends money for a big one, and a plant can go public.
 - **The town.** You can try to buy any plot: talk the owner round, overpay or threaten. A house is built room by room, a building floor by floor.
-- **Family.** A wedding, children and an heir you can play on as.
+- **Family.** A wedding and children with figures and a character of their own. A nanny, a private school, a boarding school, a tutor, a cheap or a dear university. Grown children have jobs, savings, families and requests. When a life ends, any child, the spouse or a distant relation goes on.
 - **Power.** Elections, the budget, decrees, bribes and audits. Or gifts to the town in your own name.
 - **The dark side.** Thefts, a gang, illegal workshops, a flight abroad with the treasury.
 - **The law.** Every country has its own code. The term depends on the crime and the sum, up to life in prison and the death penalty. Hire a lawyer, defend yourself, appeal or ask for a pardon.
@@ -45,6 +45,8 @@ You live one life in an invented world, starting in any year from 1910 to 2005. 
 - **The last page and challenges.** An obituary with a score, and ten challenges whose stars stay for ever.
 - **An enemy for life.** Somebody whose way you crossed grows along with you: a detective, a merchant, an official or a gang leader. Fight, make peace or become relatives.
 - **The past comes back.** The boy you saved treats you twenty years later, the partner you cheated judges you, an old theft surfaces before the elections.
+- **Shares in other people's ventures.** Friends bring their ideas: an ostrich farm, a cafe with a piano, a radio works. Read the papers, invest, help with your own hands; twice a year the accounts bring profit, ruin or gold. A way to get rich, if not in the first generation.
+- **The table and the pleasures.** From bread and tea to a cook of your own, priced by the town. For those with money: an expensive restaurant, an opera box, the races, a spa, a ball at home, a fountain with your name, a cruise.
 - **Habits.** Familiar small things settle themselves, in one line of the weekly report.
 - **Death.** Old age, illness, accidents and silly chance.
 
@@ -62,7 +64,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [Life17-4.0.0.xtapp](Life17-4.0.0.xtapp).
+1. Download [Life17-4.1.0.xtapp](Life17-4.1.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

@@ -37,12 +37,12 @@ local TOPICS = {
     {'Умереть можно: от старости, болезни, травмы на работе, аварии, голода и глупости. Точный риск на год показан в «Герой», «Здоровье».','You can die: of age, illness, an injury at work, a crash, hunger or foolishness. The risk for a year is shown in Hero, Health.'},
     {'Раз в год проходите осмотр: тяжёлые болезни сначала молчат. После смерти можно продолжить жизнь за своего ребёнка.','Have a check-up once a year: serious illnesses are silent at first. After death you may go on as your child.'} } },
   { {'Работа и учёба','Work and study'}, {'как растёт жалованье','how pay grows'}, {
-    {'Есть простая работа, где нужны руки, и места с дипломом. Под каждой вакансией написано, чего вам не хватает. В городе, где дела плохи, чаще сокращают.','There is simple work for hands and there are posts for a diploma. Each vacancy says what you lack. A town in decline lays people off more often.'},
-    {'Жалованье растёт с навыком. Через пару месяцев на экране «Работа» появится кнопка «Повышение».','Pay grows with skill. After a couple of months a Promotion button appears on the Jobs screen.'},
+    {'Есть простая работа, где нужны руки, и места с дипломом. Под каждой вакансией написано, чего вам не хватает.','There is simple work for hands and there are posts for a diploma. Each vacancy says what you lack.'},
+    {'В деревне платят меньше и жить дешевле, в столице наоборот. Заводы закрываются, а кто не учится, отстаёт: строка под должностью скажет, как вы на счету.','A village pays less and costs less, a capital the other way round. Plants close, and those who stop learning fall behind: the line under your post tells how you stand.'},
+    {'Жалованье растёт с навыком, через пару месяцев появится «Повышение». Где дела плохи, чаще сокращают.','Pay grows with skill; after a couple of months comes Promotion. A town in decline lays people off more often.'},
     {'Раз в неделю на работе берут трудное дело и делают его руками: операция, диагноз, порошок, деталь, проводка, касса, отчёт. Три звезды дают деньги, навык и славу. О работе потом вспоминают, и не всегда добром.','Once a week you may take a hard task and do it by hand: an operation, a diagnosis, a powder, a part, wiring, the till, a report. Three stars give money, skill and fame. People remember the work later, not always kindly.'},
     {'Водители, машинисты и лётчики ходят в рейсы по карте: выбирайте скорость, следите за усталостью и топливом. Врачи, мастера, репортёры и следователи выезжают в сёла.','Drivers, engine drivers and pilots make runs over the map: choose the speed, watch tiredness and fuel. Doctors, craftsmen, reporters and detectives drive out to villages.'},
-    {'Тяжёлая работа опаснее. Инженера, снабженца и начальника посылают в командировки: там премия и знакомства.','Heavy work is more dangerous. Engineers, buyers and managers are sent on trips: a bonus and new people.'},
-    {'На службе в ратуше можно быть честным или брать. Это выбирают в «Делах», «Служба».','At the Town Hall you may be honest or take money. Choose in Affairs, Service.'} } },
+    {'Тяжёлая работа опаснее. Начальников шлют в командировки. В ратуше можно быть честным или брать: «Дела», «Служба».','Heavy work is more dangerous. Managers are sent on trips. At the Town Hall you may be honest or take money: Affairs, Service.'} } },
   { {'Дом и земля','House and land'}, {'комнаты, участки, снос','rooms, plots, demolition'}, {
     {'Дом покупают готовым или строят на своём участке. Внутри вы сами решаете, где кухня, а где баня, и сдаёте лишние комнаты.','Buy a ready house or build on your own plot. Inside you decide where the kitchen and the bath are, and let spare rooms.'},
     {'План города: «Место», «План». Нажмите на любое здание или участок, и внизу появится всё, что с ним можно сделать.','The town plan: Place, Plan. Tap any building or plot and everything you can do with it appears below.'},
@@ -84,7 +84,8 @@ local TOPICS = {
     {'Великие стройки меняют карту: рельсы, шоссе, плотина, маяк, мачта, аэродром, монумент, заповедник, обсерватория. Их предлагает человек с именем, а строят деньгами и сменами.','Great works change the map: rails, a highway, a dam, a lighthouse, a mast, an airfield, a monument, a reserve, an observatory. A known person proposes them; money and shifts build them.'} } },
   { {'Люди и семья','People and family'}, {'друзья, любовь, дети','friends, love, children'}, {
     {'Доверие растёт от встреч и помощи и тает, если о человеке забыть.','Trust grows with meetings and help and fades if a person is forgotten.'},
-    {'С тем, кто вам близок, можно съехаться и жениться. Детям нужны время и деньги, зато один из них продолжит вашу историю.','You may live with somebody close and marry. Children need time and money, but one of them will carry on your story.'} } },
+    {'С близким можно съехаться и жениться. У детей свои черты: няня, частная школа, пансион, репетитор и университет их поднимают.','You may live with somebody close and marry. Children have figures of their own: a nanny, schools, a tutor and a university raise them.'},
+    {'После смерти продолжает любой ребёнок, супруг или дальняя родня. Друзья с доверием от 36 зовут вложиться в свои затеи.','After death any child, the spouse or a distant relation goes on. Friends with trust from 36 ask you to invest in their ventures.'} } },
   { {'Город и мэр','The town and the mayor'}, {'выборы, казна, взятки','elections, treasury, bribes'}, {
     {'Чтобы стать мэром, нужны аттестат, известность и полгода стажа. Потом у вас бюджет, стройка и одобрение: ниже 22% снимают.','To become mayor you need a certificate, fame and half a year of work. Then you have the budget, building and approval: below 22% you are out.'},
     {'Мэр может снести, перенести и построить почти всё. Люди запоминают, чего лишились.','A mayor can pull down, move and build almost anything. People remember what they lost.'},
@@ -189,9 +190,9 @@ local ACT = {
   { 'page', {'Листать страницы','Turn pages'} },
   { 'day', {'Прожить день','Live a day'}, skip(1) }, { 'week', {'Прожить неделю','Live a week'}, skip(7) }, { 'month', {'Прожить месяц','Live a month'}, skip(30) },
   { 'rest', {'День отдыха без смены','A day off without a shift'}, function() if V.Week.pendingAny() then return skip(1)() end; local led; App.tx(function() V.Week.restDay() end); V.err = L('Выходной: вы выспались.', 'A day off: you slept well.') end },
-  { 'eat', {'Пообедать · $2','Eat lunch · $2'}, function()
+  { 'eat', {'Пообедать','Eat lunch'}, function()
     local p = V.person
-    if W.S(V.hero) and p.cash >= 2 then if p.satiety >= 92 then V.err = L('Вы сыты.', 'You are full.') elseif V.Week.spend(45) then App.tx(function() p.cash = p.cash - 2; p.satiety = min(100, p.satiety + 42) end); V.err = L('Пообедали. Сытость ', 'You ate. Food ') .. p.satiety .. '.' end
+    if W.S(V.hero) and p.cash >= V.Civic.at(2) then if p.satiety >= 92 then V.err = L('Вы сыты.', 'You are full.') elseif V.Week.spend(45) then App.tx(function() p.cash = p.cash - V.Civic.at(2); p.satiety = min(100, p.satiety + 42) end); V.err = L('Пообедали. Сытость ', 'You ate. Food ') .. p.satiety .. '.' end
     elseif (p.rations or 0) > 0 then V.UI.eatRation() else V.err = L('Нет ни столовой, ни пайка.', 'No canteen and no ration here.') end
   end },
   { 'back', {'Назад','Back'}, function() V.back() end },

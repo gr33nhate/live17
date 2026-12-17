@@ -41,17 +41,17 @@ local function remedies(k)
     add(slow)
     if t then
       add(act(L('Парк · 1 ч · нервы -10', 'Park · 1 h · nerves -10'), 60, 0, { n = 10, m = 6, s = -2 }))
-      add(act(L('Бар · 1 ч 30 мин, $4 · нервы -18', 'Bar · 1 h 30 min, $4 · nerves -18'), 90, 4, { n = 18, m = 10, s = 12 }))
-      add(act(L('Баня · 2 ч, $3 · нервы -15, бодрость +5', 'Bath house · 2 h, $3 · nerves -15, energy +5'), 120, 3, { n = 15, m = 8, e = 5, s = -6 }))
-      if t.class >= 2 then add(act(L('Ресторан · 1 ч 30 мин, $9 · нервы -14', 'Restaurant · 1 h 30 min, $9 · nerves -14'), 90, 9, { n = 14, m = 14, s = 65 })) end
+      add(act(L('Бар · 1 ч 30 мин, ', 'Bar · 1 h 30 min, ') .. V.dollars(V.Civic.at(4)) .. L(' · нервы -18', ' · nerves -18'), 90, V.Civic.at(4), { n = 18, m = 10, s = 12 }))
+      add(act(L('Баня · 2 ч, ', 'Bath house · 2 h, ') .. V.dollars(V.Civic.at(3)) .. L(' · нервы -15, бодрость +5', ' · nerves -15, energy +5'), 120, V.Civic.at(3), { n = 15, m = 8, e = 5, s = -6 }))
+      if t.class >= 2 then add(act(L('Ресторан · 1 ч 30 мин, ', 'Restaurant · 1 h 30 min, ') .. V.dollars(V.Civic.at(9)) .. L(' · нервы -14', ' · nerves -14'), 90, V.Civic.at(9), { n = 14, m = 14, s = 65 })) end
       add(go(L('К людям: беседа · нервы -3', 'Talk to people · nerves -3'), 'place', 3))
     else add(act(L('Посидеть у огня · 1 ч · нервы -7', 'Sit by the fire · 1 h · nerves -7'), 60, 0, { n = 7, m = 4 })) end
     add(rest(L('День отдыха · нервы -12', 'A day of rest · nerves -12')))
   elseif k == 3 then
     if (p.rations or 0) > 0 then add({ L('Съесть паёк · есть ', 'Eat a ration · you have ') .. p.rations, function() V.UI.eatRation() end }) end
     if t then
-      add(act(L('Столовая · 45 мин, $2 · сытость +42', 'Canteen · 45 min, $2 · food +42'), 45, 2, { s = 42, m = 5 }))
-      if t.class >= 2 then add(act(L('Ресторан · 1 ч 30 мин, $9 · сытость +65', 'Restaurant · 1 h 30 min, $9 · food +65'), 90, 9, { s = 65, m = 14, n = 14 })) end
+      add(act(L('Столовая · 45 мин, ', 'Canteen · 45 min, ') .. V.dollars(V.Civic.at(2)) .. L(' · сытость +42', ' · food +42'), 45, V.Civic.at(2), { s = 42, m = 5 }))
+      if t.class >= 2 then add(act(L('Ресторан · 1 ч 30 мин, ', 'Restaurant · 1 h 30 min, ') .. V.dollars(V.Civic.at(9)) .. L(' · сытость +65', ' · food +65'), 90, V.Civic.at(9), { s = 65, m = 14, n = 14 })) end
       add(act(L('Напроситься в гости · 2 ч · сытость +25', 'Invite yourself to dinner · 2 h · food +25'), 120, 0, { s = 25, n = -3 }, function() if C.guest and now() - C.guest < 6 then V.person.satiety = max(0, V.person.satiety - 25); V.err = L('Вас уже кормили на этой неделе. Дали сухарь и посмотрели на часы.', 'You were fed this week already. They gave you a rusk and looked at the clock.') else V.err = L('Накормили. И рассказали про все свои болезни.', 'They fed you. And told you of all their ailments.') end; C.guest = now() end))
       add(go(L('Купить еды в дорогу', 'Buy food for the road'), 'shop'))
     end

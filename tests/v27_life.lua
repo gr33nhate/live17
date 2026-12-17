@@ -50,7 +50,7 @@ for _, ru in ipairs(LANGS) do
         Fam.kin = { { n = "Мама", f = true, by = 1880 } }
         Scene.q = {}
         local a = { n = "Анна", f = f, c = W.S(V.hero), k = 1, m = 7, i = 2, key = "1:1", p = "Сквер", s = "завод" }
-        Scene.vil["1:1"] = { s = 1 }
+        Scene.vil["1:1"] = { s = 1 }; V.Stake.s.l = {}
         assert(Scene.push(k, a), k)
         V.screen = "scene"; draw()
         for _, t in ipairs(texts) do worst = math.max(worst, t[1]) end

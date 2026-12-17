@@ -719,9 +719,9 @@ local function drawBioEndScreen()
   V.line(14, y, 466, y); y = y + 10
   for _, s in ipairs(EduLaw.lifeSummary()) do y = V.wrap(s, y, 444, 26) + 8 end
   local lines = Hero.bioLines(p)
-  local heirs = V.Family and #V.Family.heirs() or 0
+  local heirs = V.Family and #V.Family.next() or 0
   for i = 1, #lines do if y < (heirs > 0 and 420 or 500) then y = V.wrap(lines[i], y, 444, 22, 2) + 6 end end
-  if heirs > 0 then V.btn(8, 496, 464, 64, L('Продолжить за своего ребёнка','Go on as your child'), V.go('heir')) end
+  if heirs > 0 then V.btn(8, 496, 464, 64, L('Продолжить: кто дальше?','Go on: who is next?'), V.go('heir')) end
   V.btn(8, 568, 464, 64, L('Начать новую жизнь','Start a new life'), function() V.inGame = false; V.Guide.newGame() end)
   V.btn(8, 640, 228, 58, L('Вечерняя газета','The evening paper'), V.go('obit'))
   V.btn(244, 640, 228, 58, L('Зал биографий','Hall of biographies'), function() V.inGame = false; V.open('roster', 3) end)

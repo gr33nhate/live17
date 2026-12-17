@@ -657,21 +657,15 @@ local function drawWalkMenuScreen()
     local news = V.Events and V.Events.news
     UI.walkMsg = name .. ': «' .. (ev and (V.Events.title(ev) .. L('. Ещё недель ',' for about ') .. ev.left .. L('. ',' weeks. ')) or news and (L('Слыхали? ','Heard? ') .. news .. '. ') or '') .. L('Мэр у нас ','Our mayor is ') .. Civic.mayor(t) .. L(', а ','; ') .. doc .. '».'
   end))
-  row(L('Столовая','Canteen'), L('45 мин, $2 · сытость +42','45 min, $2 · food +42'), act(45, 2, 0, function() feel(42, 5, 0); UI.walkMsg = L('Горячий суп и хлеб. Стало теплее.','Hot soup and bread. Warmer now.') end))
+  row(L('Столовая','Canteen'), L('45 мин, ','45 min, ') .. V.dollars(Civic.at(2)) .. L(' · сытость +42',' · food +42'), act(45, Civic.at(2), 0, function() feel(42, 5, 0); UI.walkMsg = L('Горячий суп и хлеб. Стало теплее.','Hot soup and bread. Warmer now.') end))
   row(L('Парк или набережная','Park or riverside'), L('1 ч · нервы -10','1 h · stress -10'), act(60, 0, 0, function() feel(-2, 6, -10); UI.walkMsg = L('Час без спешки. Голова ясная.','An hour without hurry. Your head is clear.') end))
-  row(L('Бар','Bar'), L('1 ч 30 мин, $4 · нервы -18, люди','1 h 30 min, $4 · stress -18, people'), act(90, 4, 0, function()
+  row(L('Бар','Bar'), L('1 ч 30 мин, ','1 h 30 min, ') .. V.dollars(Civic.at(4)) .. L(' · нервы -18, люди',' · stress -18, people'), act(90, Civic.at(4), 0, function()
     feel(12, 10, -18)
     local npc = V.Social and V.Social.townPeople(cid)[4]
     if npc then V.Social.bond(npc, 4) end
     UI.walkMsg = npc and (L('За стойкой разговорились: ','You got talking at the bar: ') .. npc.name .. '.') or L('Шумно, тепло, никто никуда не спешит.','Noisy and warm, and nobody is in a hurry.')
   end))
-  if t.class >= 2 then
-    row(L('Ресторан','Restaurant'), L('1 ч 30 мин, $9 · сытость +65, известность','1 h 30 min, $9 · food +65, fame'), act(90, 9, 0, function()
-      feel(65, 16, -14)
-      if V.Politics and p.dineDay ~= V.elapsed then V.Politics.addFame(cid, 2); p.dineDay = V.elapsed end
-      UI.walkMsg = L('Белая скатерть, тихая музыка. Вас запомнили.','White tablecloth, quiet music. People noticed you.')
-    end))
-  end
+  row(L('Рестораны и удовольствия','Restaurants and pleasures'), t.class >= 3 and L('от ужина до бала: сколько не жалко','from a dinner to a ball: as much as you dare') or L('что тут есть для души и кошелька','what there is for the soul and the purse'), V.go('luxe'))
   if not (V.Jobs and V.Jobs.current) then
     row(L('Подёнщина: грузить, носить, копать','Day labour: load, carry, dig'), L('4 ч, бодрость -24 · $3, раз в день','4 h, energy -24 · $3, once a day'), function()
       if p.oddDay == V.elapsed then V.err = L('Сегодня вы уже подработали.','You have already done odd jobs today.'); return end

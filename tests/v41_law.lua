@@ -134,7 +134,7 @@ do
   Law.prisonDays = 0; Pr.kind = nil; V.noEvents = true; go(c); p.cash = 1e7; Biz.firms = {}; assert(Biz.openNew(c, 5, 900, nil, false, 1)); local f = Biz.firms[1]
   f.workers, f.cash, f.stock, f.rent, f.reserve = 5, 1000, 50, 160, 120; local x = App.mods.business.extra(); x.z = nil; App.mods.business.setExtra(x)
   assert(f.workers == 200 and f.cash == 40000 and f.stock == 2000 and f.rent == 6400, "an old plant stayed a toy"); save(); assert(V.Biz.firms[1].workers == 200)
-  local H = V.Hands; for n = 1, #H.CASES do for _, s in ipairs(H.CASES[n][6]) do assert(#s == 3) end end; assert(#H.CASES == 10)
+  local H = V.Hands; for n = 1, #H.CASES do local q = H.CASES[n]; assert(#q[6] == 5 and #q[6][2] == 4 and #q[7][2] == 4 and #q[8] == 4, n) end; assert(#H.CASES == 6)
 end
 print("[5] the court day and old saves OK")
 

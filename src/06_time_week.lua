@@ -84,7 +84,10 @@ function Week.spend(mins)
 end
 
 -- What a day of food costs the body: daily burn by workload against the chosen plan
-local FOOD_GAIN = { [2] = 31, [4] = 42, [7] = 56 }
+local FOOD_GAIN = { [1] = 26, [2] = 31, [4] = 42, [7] = 56, [15] = 60, [40] = 64 }
+Week.PLANS = { 1, 2, 4, 7, 15, 40 }
+-- a day at this table in this town, with the dear harvest on top
+function Week.foodCost(plan) return plan * V.Civic.here() + (V.Events and V.Events.foodExtra() or 0) end
 function Week.dailyBurn(led)
   local load = led and led.loadToday or 1
   return (load == 3 and 34 or load == 2 and 31 or 28) + (load > 0 and Week.tempo == 'hard' and led and led.loadToday and 2 or 0)
@@ -101,13 +104,18 @@ local function dinner(p, led)
     local plan = Week.foodPlan
     -- Short of money: eat plainly so that it lasts until Monday's pay
     local toPay = (8 - V.weekday()) % 7 + 1
-    if plan > 2 and p.cash < plan * toPay then plan = p.cash >= 4 * toPay and 4 or 2 end
-    local dear = V.Events and V.Events.foodExtra() or 0
-    local cost = min(p.cash, plan + dear)
+    if plan > 2 then
+      local i = 6; while Week.PLANS[i] > 2 and (Week.PLANS[i] > plan or p.cash < Week.foodCost(Week.PLANS[i]) * toPay) do i = i - 1 end
+      plan = Week.PLANS[i]
+    end
+    led.plan = plan
+    -- cents are carried over to the next day
+    local due = Week.foodCost(plan) + (p.fc or 0)
+    local cost = min(p.cash, fl(due)); p.fc = min(1, due - fl(due))
     p.cash = p.cash - cost
     led.foodSpent = led.foodSpent + cost
     gain = FOOD_GAIN[plan] or 31
-    if plan >= 7 then p.mood = clamp((p.mood or 60) + 4, 0, 100); p.stress = max(0, (p.stress or 0) - 2) end
+    if plan >= 7 then local k = V.Feast and V.Feast.joy(plan) or 4; p.mood = clamp((p.mood or 60) + k, 0, 100); p.stress = max(0, (p.stress or 0) - fl(k / 2)) end
   elseif (p.rations or 0) > 0 then
     p.rations = p.rations - 1; gain = 40
   elseif Jobs_ and W.S(V.hero) and (Jobs_.owed or 0) + 2 <= Jobs_.weeklyPay * (Jobs_.shiftsDone or 0) / 5 then
@@ -437,11 +445,11 @@ function Week.diagnose(p, r)
       title = L('НЕДОЕДАНИЕ РЕЖЕТ СИЛЫ И ЗДОРОВЬЕ!', 'HUNGER IS DRAINING YOUR STRENGTH!'),
       body = L('Сытость ' .. p.satiety .. ' из 100. Голодный плохо спит и теряет здоровье.',
                'Satiety dropped to ' .. p.satiety .. '/100! Hunger cuts sleep recovery by 35% and hurts health. Eat at a cafe or raise your food budget!'),
-      btn = (cid and p.cash >= 2) and L('Пообедать в столовой · $2, 45 мин', 'Eat at the canteen · $2, 45 min')
+      btn = (cid and p.cash >= V.Civic.at(2)) and L('Пообедать в столовой · 45 мин, ', 'Eat at the canteen · 45 min, ') .. V.dollars(V.Civic.at(2))
         or L('Изменить план еды', 'Change the food plan'),
       act = function()
-        if cid and p.cash >= 2 then
-          if Week.spend(45) then App.tx(function() p.cash = p.cash - 2; p.satiety = clamp(p.satiety + 42, 0, 100); p.mood = clamp((p.mood or 60) + 5, 0, 100) end) end
+        if cid and p.cash >= V.Civic.at(2) then
+          if Week.spend(45) then App.tx(function() p.cash = p.cash - V.Civic.at(2); p.satiety = clamp(p.satiety + 42, 0, 100); p.mood = clamp((p.mood or 60) + 5, 0, 100) end) end
         else
           Week.foodPlan = max(4, Week.foodPlan); V.screen = 'week_plan'
         end
@@ -454,7 +462,7 @@ function Week.diagnose(p, r)
     return {
       title = L('ВЫСОКОЕ НАПРЯЖЕНИЕ / ВЫГОРАНИЕ (' .. (p.stress or 0) .. '/100)', 'HIGH STRESS / BURNOUT (' .. (p.stress or 0) .. '/100)'),
       body = L('Нервы на пределе: после 70 навыки растут вдвое медленнее. Помогут парк, бар или выходные.',
-               'High stress halves skill growth at 70+! Unwind at the town park ($0), bar ($4), or restaurant.'),
+               'High stress halves skill growth at 70+! Unwind at the town park, a bar or a restaurant.'),
       btn = L('Как успокоить нервы', 'How to calm down'),
       act = V.go('nerves'),
     }
@@ -484,8 +492,7 @@ local function drawWeekPlan()
   local j = V.Jobs and V.Jobs.current
   local wkEarn = (j and j.weeklyPay or 0) + (V.Politics and V.Politics.mayorSalary and V.Politics.mayorSalary() or 0)
   local wkRent = (V.Items and V.Items.lease and V.Items.lease.weekly) or 0
-  local extra = V.Events and V.Events.foodExtra() or 0
-  local wkFood = (Week.foodPlan + extra) * 7
+  local wkFood = round(Week.foodCost(Week.foodPlan) * 7)
   local debt = 0
   for _, l in ipairs(V.EduLaw and V.EduLaw.loans or {}) do if l.principal > 0 then debt = debt + l.weeklyPay end end
   local net = wkEarn - wkRent - wkFood - debt
@@ -502,7 +509,8 @@ local function drawWeekPlan()
   end
   row(146, L('Как работать','Work pace'), { { 'mentor', L('Учиться','Learn') }, { 'normal', L('Обычно','Normal') }, { 'hard', L('Сверхурочно','Overtime') } }, Week.tempo, function(v) Week.tempo = v; V.dirty = true end)
   V.text(16, 236, Week.tempo == 'mentor' and L('навык растёт быстрее, жалованье -10%','skill grows faster, pay -10%') or Week.tempo == 'hard' and L('жалованье +15%, устаёте сильнее','pay +15%, much more tiring') or L('обычное жалованье и усталость','usual pay and fatigue'), 448, 17)
-  row(268, L('Как питаться (в день)','Food (per day)'), { { 2, L('Скудно $','Frugal $') .. (2 + extra) }, { 4, L('Сытно $','Normal $') .. (4 + extra) }, { 7, L('Обильно $','Hearty $') .. (7 + extra) } }, Week.foodPlan, function(v) Week.foodPlan = v; V.dirty = true end)
+  V.bold(16, 268, L('Стол', 'The table'), 448, 18)
+  V.btn(8, 294, 464, 60, V.Feast.name(Week.foodPlan) .. ' · ' .. V.dollars(wkFood) .. L(' в неделю  ›', ' a week  ›'), V.go('table'))
 
   local bal, shName, gain, cost = Week.balance(p)
   V.line(14, 368, 466, 368)

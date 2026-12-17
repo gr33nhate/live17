@@ -978,7 +978,7 @@ end
 -- MAP RENDERER. The reader carries out about 1024 drawing commands per redraw and silently drops the rest,
 -- so everything is built from long polylines (one command each) and the total is kept below MAP_BUDGET.
 -- ============================================================================
-local MAP_BUDGET, MAX_PTS = 735, 56
+local MAP_BUDGET, MAX_PTS = 520, 56
 local thin = false -- too little of the budget is left for full forests
 local spent = 0
 
@@ -1684,11 +1684,17 @@ local function drawLocal()
   thin = room < 10
   local jump = 1
   for _, q in ipairs({ 17, 19, 23 }) do if cacheN % q ~= 0 then jump = q; break end end
-  for n = 1, cacheN do
-    if spent >= (V.follow and 540 or MAP_BUDGET) then break end
+  -- the chosen hex is drawn first and in full; when the budget grows short, the rest get one quiet sign each instead of nothing
+  local top = V.follow and 540 or MAP_BUDGET
+  local first
+  for k = 1, cacheN do if (cache[k] >> 19) & 0xFFF == V.sel then first = k; break end end
+  for n = 0, cacheN do
+    if spent >= top then break end
     if n % 4 == 0 then V.pause(2) end
-    local k = (n * jump) % cacheN + 1
+    local k = n == 0 and first or (n * jump) % cacheN + 1
+    if not k or n > 0 and k == first then goto next end
     local pt = cache[k]
+    local lite = V.mapLite or n > 0 and top - spent < (cacheN - n + 1) * 3
     local x, y, i = pt & 0x1FF, (pt >> 9) & 0x3FF, (pt >> 19) & 0xFFF
     local town = V.on[1] and S(i)
     if x >= 34 and x <= 445 then
@@ -1698,14 +1704,17 @@ local function drawLocal()
         badge(bx, by, res)
         if deposits and deposits[i] then at(bx + 10, by, { -3,0, 3,0, 0,0, 0,-3, 0,3 }) end
         if dry and dry[i] then at(bx, by, { -9,8, 9,-8 }) end
-      elseif V.on[5] and not town and i ~= V.hero and V.mapLite then
+      elseif V.on[5] and not town and i ~= V.hero and lite then
         -- one quiet sign for a hex instead of a drawing
         local ox = busy[i] and 20 or 0
         if W(i) == 0 then if i % 3 == 0 then at(x, y, { -8,1, -4,-1, 0,1, 4,-1, 8,1 }) end
         elseif W(i) then at(x, y, { -14,0, 14,0 })
         elseif T(i) == 3 then at(x - ox, y - ox / 2, { -12,9, -1,-10, 11,9, 4,-2, 1,4, -1,-10 })
         elseif B(i) == 1 then trees({ { x - ox - 6, y + 8, 13 }, { x - ox + 7, y + 9, 12 } })
-        elseif T(i) == 2 then at(x - ox, y + 4, { -12,3, -6,-3, 1,-4, 7,-1, 12,3 }) end
+        elseif T(i) == 2 then at(x - ox, y + 4, { -12,3, -6,-3, 1,-4, 7,-1, 12,3 })
+        elseif B(i) == 5 then at(x - ox, y + 4, { -11,5, -7,-3, -1,-6, 5,-2, 9,5, -11,5 })
+        elseif B(i) == 4 then at(x - ox, y + 2, { -12,3, -4,-1, 4,2, 12,-1 })
+        elseif B(i) == 3 then trees({ { x - ox, y + 8, 12, true } }) end
       elseif V.on[5] and not town and i ~= V.hero and not (V.Great and V.Great.busy(i)) then
         drawNature(i, x, y, busy[i])
       end
@@ -1725,7 +1734,9 @@ local function drawLocal()
         else at(x + 20, y - 20, { -3,-3, 3,-3, 3,3, -3,3, -3,-3, -6,-6, -3,-3, 3,-3, 6,-6, 3,-3, 3,3, 6,6, 3,3, -3,3, -6,6 }) end
       end
     end
+    ::next::
   end
+  V.pause(2)
   if hx and hx > 16 and hx < 463 then drawHeroPin(hx, hy, hs) end
 end
 

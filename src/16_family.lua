@@ -97,6 +97,7 @@ local function freeName(fem, from)
   return nameOf(fem, from)
 end
 
+Fam.freeName = freeName
 local function weddingOptions()
   return {
     { {'Гулять всей улицей · $40', 'A feast for the whole street · $40'}, function(p, a)
@@ -231,6 +232,7 @@ function Fam.weekIncome()
   local baby = false
   for _, k in ipairs(small()) do if Fam.kidAge(k) < 3 then baby = true end end
   local wage = Civic.meanWeeklyWage(W.Cities()[q.cid]) or 20
+  if V.Kin.s.nan then baby = false end
   return baby and 0 or max(1, round(wage * 0.2))
 end
 
@@ -323,80 +325,6 @@ function Fam.heirs()
   for i, k in ipairs(Fam.kids) do if Fam.kidAge(k) >= 1 then out[#out + 1] = i end end
   table.sort(out, function(a, b) return Fam.kids[a].b < Fam.kids[b].b end)
   return out
-end
-
-function Fam.continueAs(i)
-  local old, k = V.person, Fam.kids[i]
-  if not old or old.alive or not k then return false end
-  return App.tx(function()
-    local skip = max(0, 16 * 365 + 4 - (now() - k.b))
-    local years = fl(skip / 365)
-    if skip > 0 then
-      local y0 = V.year
-      local d, m, y = V.future(skip)
-      V.day = d; V.date(m); V.year = y; V.elapsed = now() + skip
-      for yy = y0 + 1, y do App.emit('year_end', yy) end
-    end
-    local age = Fam.kidAge(k)
-    local s = {}
-    for j = 1, 6 do s[j] = clamp(fl(((old.stats or {})[j] or 5) / 2 + 2.5) + dice(3) - 2, 2, 9) end
-    local crafts = {}
-    if k.craft then crafts[k.craft] = k.lv or 14 end
-    local p = {
-      name = k.n .. ' ' .. surname(old.name, k.f), sex = k.f and 2 or 1, age = age, m = k.m or 7, day = k.d or 1, birthY = k.by,
-      stats = s, home = old.homeCid and old.homeCid > 0 and old.homeCid or old.home, startCid = W.S(V.hero) or old.home, familyTier = old.cash >= 400 and 3 or old.cash >= 80 and 2 or 1,
-      edu = k.edu or 1, cash = max(6, fl(old.cash * 0.8)), chronic = 0, housing = 'none', homeCid = 0, health = 94, energy = 85, satiety = 75,
-      mood = 50, stress = 20, happy = 60, illness = 0, sleepDebt = 0, rations = 2, meds = 0, bagType = max(1, old.bagType or 1), tent = old.tent,
-      skills = { work = 10, nav = 10, drive = 0, count = s[4] * 4 }, crafts = crafts, travel = 0, alive = true,
-      weeksExp = 0, hasRec = k.bond >= 60, rentDebt = 0, traits = {}, noKin = true, look = V.Face.kid(k),
-    }
-    -- The estate stays: houses, firms, things. Debts, the job, court cases and office die with the parent
-    local homes, flats, bag, dead = Items.ownedHome, Items.flats, Items.bag, V.Under and V.Under.deadNpcs
-    for _, n in ipairs({ 'edu_law', 'politics', 'underworld', 'jobs_career', 'items_housing', 'time_week' }) do
-      local m = App.mods[n]
-      if m then
-        if m.reset then m.reset() elseif m.unpack then m.unpack(nil) end
-        if m.setExtra then m.setExtra({}) end
-        V.Scene.shut(); App.coldDrop()
-      end
-    end
-    Items.ownedHome, Items.flats, Items.bag = homes, flats, bag
-    if dead then V.Under.deadNpcs = dead end
-    for _, c in ipairs(Know.contacts) do c.trust = max(12, fl((c.trust or 14) * 0.5)) end
-    local kin, q = {}, Fam.p
-    if q and V.year - q.by < 80 then kin[1] = { n = q.n, f = q.f, by = q.by }; p.noKin = false; p.home = q.cid end
-    for j, o in ipairs(Fam.kids) do
-      if j ~= i then local c = Know.addContact(o.n .. ' ' .. surname(old.name, o.f), o.f and L('сестра','sister') or L('брат','brother'), p.home, 0); c.trust = clamp(40 + fl(o.bond / 3), 40, 80) end
-    end
-    local gen = Fam.gen + 1
-    Fam.p, Fam.kids, Fam.kin, Fam.due, Fam.want, Fam.gap, Fam.gen = nil, {}, kin, nil, false, now() + 30, gen
-    Scene.q = {}
-    V.person = p
-    -- life goes on where the family lived
-    local at = p.home
-    if W.Cities()[at] and not W.Cities()[at].ghost then V.hero = W.cityHex(at) end
-    p.start = V.hero; p.startCid = W.S(V.hero) or at
-    V.sel, V.center = V.hero, V.hero
-    V.hour, V.minute, V.layerKey = 8, 0, nil
-    W.updateRoutes()
-    Items.syncHousing()
-    if V.Past then
-      V.Past.before = { { k.by, L('Родитель: ', 'Parent: ') .. old.name .. L('. Детство прошло в этом же доме.', '. Childhood was spent in this very house.') }, { V.year, L('Наследство: ', 'Inheritance: ') .. V.dollars(p.cash) .. L(', жильё и дела семьи.', ', the homes and businesses of the family.') } }
-      V.Past.life, V.Past.seen, V.Past.freed = {}, {}, nil
-      V.Past.add(L('Начало самостоятельной жизни после родителя: ', 'Independent life begins after a parent: ') .. old.name .. '.', true)
-    end
-    if V.Politics and V.Politics.addFame then V.Politics.addFame(p.startCid, 6) end
-    V.log(L('Новое поколение','A new generation'), p.name .. L(', ', ', ') .. age .. L(' л. Жизнь продолжается.', ' y. Life goes on.') .. (years > 0 and L(' Прошло лет: ', ' Years passed: ') .. years .. '.' or ''))
-    if V.Dream then V.Dream.heir() end
-    if V.Mogul then V.Mogul.heir() end
-    if V.Pal then V.Pal.heir(old.name) end
-    if V.Clan then V.Clan.heir(old) end
-    for _, k in ipairs({ 'Temper', 'Secret', 'Fork', 'Opus', 'Dare', 'Heist' }) do if V[k] then V[k].heir(old) end end
-    if V.Story then V.Story.goal, V.Story.goalDone = 0, false; if not V.noStory then V.Story.start('legacy', p.startCid) end end
-    V.nav, V.err = {}, nil
-    V.screen = V.Story and V.Story.pending and 'story' or 'place'
-    return true
-  end)
 end
 
 -- ============================================================================
@@ -492,68 +420,6 @@ local function drawFamily()
   V.bottom(V.go('deals'))
 end
 
-local EDU = { {'учится дома','taught at home'}, {'ходит в школу','goes to school'}, {'училище','college'}, {'университет','university'} }
-local function drawKid()
-  local p, k = V.person, Fam.kids[Fam.sel]
-  if not k then V.screen = 'family'; return end
-  local a = Fam.kidAge(k)
-  V.header(k.n .. ', ' .. a, (k.f and L('родилась ','born ') or L('родился ','born ')) .. string.format('%02d.%02d.%d', k.d or 1, k.m or 1, k.by))
-  V.card(8, 68, 116, 128); V.Face.draw(12, 74, 1.08, V.Face.kid(k), a, k.bond >= 60 and 1 or k.bond < 25 and 2 or nil)
-  V.text(136, 74, L('Близость ','Closeness ') .. k.bond .. '/100', 330, 18); V.box(136, 100, 330, 12); V.ink(138, 102, fl(326 * clamp(k.bond, 0, 100) / 100), 8)
-  local y = V.wrapAt((a < 7 and L('Пока всё учение: ложка, лестница, слова.','For now the lessons are a spoon, stairs and words.') or L('Учёба: ','Education: ') .. T(EDU[k.edu or 1]) .. '.')
-    .. (k.craft and ' ' .. L('Тянет к делу: ','Drawn to a trade: ') .. Hero.craftName(k.craft) .. '.' or '')
-    .. L(' Если ваша жизнь закончится, можно продолжить игру за этого человека.',' If your life ends, you can go on playing as this person.'), 136, 124, 330, 24) + 16
-  y = max(y, 212)
-  if k.away then
-    V.btn(8, y, 464, 62, L('Написать письмо · 30 мин','Write a letter · 30 min'), function()
-      if (k.day or -9) > now() - 7 then V.err = L('Письмо уже в пути.','A letter is already on its way.'); return end
-      if not V.Week.spend(30) then return end
-      App.tx(function() k.day = now(); k.bond = clamp(k.bond + 4, 0, 100) end)
-      V.err = L('Близость +4.','Closeness +4.')
-    end)
-  else
-    local function with(mins, en, fn)
-      return function()
-        if not home() then V.err = L('Дети дома, а вы в дороге.','The children are at home and you are away.'); return end
-        if k.day == now() then V.err = L('На сегодня хватит: спать пора.','Enough for today: bedtime.'); return end
-        if p.energy < en + 5 then V.err = L('Не хватает бодрости.','Not enough energy.'); return end
-        if not V.Week.spend(mins) then return end
-        App.tx(function() k.day = now(); p.energy = p.energy - en; fn() end)
-      end
-    end
-    V.btn(8, y, 464, 62, a < 10 and L('Играть · 1 ч','Play · 1 h') or L('Погулять и поговорить · 1 ч','Walk and talk · 1 h'), with(60, 4, function() k.bond = clamp(k.bond + 4, 0, 100); p.stress = max(0, (p.stress or 0) - 8); p.mood = clamp((p.mood or 60) + 6, 0, 100); V.err = L('Близость +4, нервы -8.','Closeness +4, stress -8.') end))
-    if a >= 8 then
-      V.btn(8, y + 70, 464, 62, L('Учить своему ремеслу · 2 ч','Teach your craft · 2 h'), with(120, 10, function()
-        local top, lv = 8, 0
-        for c, v in pairs(p.crafts or {}) do if v > lv then top, lv = c, v end end
-        if k.craft ~= top then k.craft, k.lv = top, 0 end
-        k.lv = min(max(5, fl(lv * 0.7)), (k.lv or 0) + 1); k.bond = clamp(k.bond + 2, 0, 100)
-        V.err = Hero.craftName(top) .. ': ' .. k.lv .. '/100'
-      end))
-    end
-  end
-  V.bottom(V.go('family'))
-end
-
-local function drawHeir()
-  local p = V.person
-  if not p or p.alive then V.screen = 'place'; return end
-  V.header(L('Кто продолжит', 'Who goes on'))
-  local y = V.wrap(L('Дом, дело и вещи останутся семье, деньги за вычетом похорон тоже. Долги, должность и место на работе уйдут вместе с прошлой жизнью. Если ребёнок мал, пройдут годы, пока ему не исполнится 16.',
-    'The house, the firm and the things stay in the family, and so does the money after the funeral. Debts, office and the job go with the past life. If the child is small, years will pass until the age of 16.'), 92, 444, 26) + 14
-  for n, i in ipairs(Fam.heirs()) do
-    if n <= 5 then
-      local k = Fam.kids[i]
-      V.card(8, y, 464, 70, function() Fam.continueAs(i) end)
-      V.bold(20, y + 9, k.n .. ', ' .. Fam.kidAge(k), 400, 22)
-      V.text(20, y + 40, T(EDU[k.edu or 1]) .. (k.craft and ' · ' .. Hero.craftName(k.craft) or '') .. L(' · близость ',' · closeness ') .. k.bond, 410, 17)
-      V.bold(446, y + 18, '›', 22, 28)
-      y = y + 78
-    end
-  end
-  V.btn(8, 706, 464, 58, L('Назад','Back'), V.go('bio_end'))
-end
-
 local function reset()
   Fam.p, Fam.kids, Fam.kin, Fam.want, Fam.due, Fam.gap, Fam.gen, Fam.sel, Fam.last, Fam.adoptDay, Fam.mon = nil, {}, {}, false, nil, 20, 1, 1, nil, nil, nil
 end
@@ -587,5 +453,5 @@ App.reg('family', {
     local q, n = Fam.p, #small()
     cards[#cards + 1] = { L('Семья: ','Family: ') .. (q and q.n .. (n > 0 and L(', детей дома: ',', children at home: ') .. n or '') or n > 0 and L('детей дома: ','children at home: ') .. n or #Fam.kin > 0 and L('родители','parents') or L('пока никого','nobody yet')), V.go('family') }
   end,
-  screens = { family = drawFamily, kid = drawKid, heir = drawHeir },
+  screens = { family = drawFamily },
 })

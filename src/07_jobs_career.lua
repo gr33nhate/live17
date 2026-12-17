@@ -224,12 +224,12 @@ function Jobs.listVacancies(cid, categoryFilter, rawAll)
   if not baseW then return {} end
   local p = V.person
   local ec = Civic.econState and Civic.econState(t) or { id = 'stable', mult = 1.0, ratio = 0.85 }
-  local shortage = ((t.d and t.d.jobs > t.d.work) and 1.08 or 1.0) * (ec.mult or 1.0)
+  local shortage = ((t.d and t.d.jobs > t.d.work) and 1.08 or 1.0) * (ec.mult or 1.0) * Civic.payLevel(t)
   local weekBucket = fl((V.elapsed or 0) / 7)
   local cand = {}
   -- Any job must feed its worker: cheap food, a dorm bed and fares plus 10%
   local dorm = V.Items and max(3, round((V.Items.weeklyRoomRent(t) or 6) * 0.65)) or 5
-  local floorPay = math.ceil((14 + dorm + (#t.cells > 2 and 5 or 0)) * 1.1)
+  local floorPay = math.ceil((18 * Civic.living(t) + dorm + (#t.cells > 2 and 5 or 0)) * 1.1)
 
   local function offer(roleId, empName, craftOverride, customTitle, cat)
     if categoryFilter and categoryFilter ~= cat then return end
@@ -805,12 +805,13 @@ local function drawJobsScreen()
     local crLvl = Hero.craftLevel(p, j.craftId or 3)
     local crBonus = Hero.craftWageBonusPct(p, j.craftId or 3)
     local promo = Jobs.findPromotion()
-    V.card(8, 204, 464, 88)
+    V.card(8, 204, 464, 108)
+    V.text(16, 284, V.Axe.line(), 440, 15)
     V.bold(16, 208, (j.posTitle or p.jobTitle or L('Работа','Job')) .. ' · ' .. Jobs.tierLabel(j.tier or 1), 320, 16)
     V.text(16, 232, j.employer .. ' · $' .. j.weeklyPay .. ' (+' .. crBonus .. '%)', 320, 16)
     local run, hand = V.Runs and V.Runs.mode(), V.Hands and V.Hands.kind(j) and V.Hands.take
-    if run then V.btn(8, 296, hand and 228 or 464, 46, V.Runs.cur and L('Ваш рейс', 'Your run') or run == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), V.go('run')) end
-    if hand then V.btn(run and 244 or 8, 296, run and 228 or 464, 46, V.Hands.ready() and L('Трудное дело', 'A hard task') or L('Трудное дело: позже', 'A hard task: later'), hand) end
+    if run then V.btn(8, 316, hand and 228 or 464, 46, V.Runs.cur and L('Ваш рейс', 'Your run') or run == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), V.go('run')) end
+    if hand then V.btn(run and 244 or 8, 316, run and 228 or 464, 46, V.Hands.ready() and L('Трудное дело', 'A hard task') or L('Трудное дело: позже', 'A hard task: later'), hand) end
     V.text(16, 256, Hero.craftName(j.craftId) .. ': ' .. crLvl .. '/100 · ' .. L('Смен ','Shifts ') .. j.shiftsDone .. '/5', 320, 15)
     if promo then
       V.btn(334, 206, 130, 40, L('Повышение','Promotion'), function()
@@ -827,7 +828,7 @@ local function drawJobsScreen()
   end
 
   local vacs = Jobs.listVacancies(cid, cat)
-  local startY = Jobs.current and 350 or 204
+  local startY = Jobs.current and 368 or 204
   local perPage = fl((712 - startY) / 80)
   local first, last = V.pager(716, #vacs, perPage)
   local pages = V.pageMax

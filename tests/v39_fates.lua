@@ -69,16 +69,25 @@ function B.motor(c, good)
     return M.start(c) end
   c.pr, c.pk = rnd(2), rnd(5); M.swap(c)
 end
--- the judge: presses three witnesses, reads the paper, weighs what is left
+-- the judge and the barrister: a careful player compares every statement with every piece of evidence, a careless one guesses
+local function solve(c, sides)
+  local Cs = H.CASES[c.n]
+  for _, side in ipairs(sides) do for k = 1, 4 do for e = 1, #c.ev do
+    local q = c.ev[e]
+    if c.lies == side and k == Cs[side][3] and q[1] == c.n and q[2] == Cs[side][4] then return side, k, e end end end end
+end
 function B.judge(c, good)
   local J = H.G.judge
-  if not good then return J.rule(c, rnd(5) - 1) end
-  local asked = {}
-  for k = 1, 2 do J.ask(c, k); J.ask(c, k) end; J.ask(c, 3); J.ask(c, 4)
-  local n = 0; for k = 1, 4 do local says = c.lie[k] == 1 and 1 - c.g or c.g; if c.s[k] >= 2 and c.lie[k] == 1 then elseif c.s[k] >= 2 then n = n + (says == 1 and 2 or -2) else n = n + (says == 1 and 1 or -1) end end
-  draw(); J.rule(c, n > 0 and J.right(c) or n < 0 and 0 or 9)
+  if c.vote then return J.rule(c, good and (c.won == 7 and J.right(c) or c.won == 6 and 0 or rnd(2) - 1) or rnd(6) - 1) end
+  local side, k, e = solve(c, { 6, 7 })
+  if not good or rnd(5) == 1 then side, k, e = 5 + rnd(2), rnd(4), rnd(#c.ev) end
+  c.side, c.at, c.e = side, k, e; draw(); J.show(c)
 end
-function B.plead(c, good) if good then local t = H.CLAIM and H.CLAIM[c.c[c.i]][1] or 1; if rnd(6) == 1 then t = rnd(4) end; H.G.plead.reply(c, t) else if rnd(4) == 1 then H.G.plead.confer(c) end; H.G.plead.reply(c, rnd(4)) end end
+function B.plead(c, good)
+  local side, k, e = solve(c, { 6 })
+  if not good or rnd(5) == 1 then k, e = rnd(4), rnd(#c.ev) end
+  c.at, c.e = k, e; draw(); H.G.plead.show(c)
+end
 -- the soldier: goes up from hole to hole, never into the fire; or just straight on
 local function at(x, y) return x + (y - 1) * 7 end
 function B.soldier(c, good)

@@ -446,11 +446,23 @@ function Civic.econState(t)
   end
 end
 
+-- What life costs here against a middling town: a village feeds one cheaply, a capital takes its share of every plate
+local LIVE, PAY, ROOM = { 0.72, 0.9, 1.1, 1.35, 1.7 }, { 0.92, 0.96, 1.1, 1.24, 1.4 }, { 0.75, 0.9, 1.15, 1.4, 1.75 }
+local MOOD = { boom = 1.1, stable = 1, stagnant = 0.95, decline = 0.88 }
+function Civic.living(t)
+  if not t or t.ghost or not t.d then return 1 end
+  return (LIVE[t.class or 1] or 1.7) * (MOOD[Civic.econState(t).id] or 1) * (0.95 + ((t.id or 1) * 29 + (V.seed or 1)) % 11 / 100)
+end
+function Civic.payLevel(t) return PAY[t and t.class or 1] or 1.4 end
+function Civic.here() return Civic.living(W.city(V.hero)) end
+-- a price of a small thing in the town where the hero stands
+function Civic.at(n) return max(1, round(n * Civic.here())) end
+
 function Civic.monthlyRoomRent(t)
   local w = Civic.meanWeeklyWage(t)
   if not w then return nil end
   local monthlyMean = w * 52 / 12
-  return max(18, round(monthlyMean * App.cfg.rentShareOfWage))
+  return max(14, round(monthlyMean * App.cfg.rentShareOfWage * (ROOM[t.class or 1] or 1.75)))
 end
 
 function Civic.economy()

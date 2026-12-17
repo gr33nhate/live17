@@ -16,6 +16,7 @@ OPEN, CLOSE = {"(", "{", "["}, {")", "}", "]"}
 MARK = "\x7f"
 # the second half are first bytes of UTF-8 letters that the game never shows; as private-use characters until to_bytes()
 WIDE = [*range(0xC3, 0xD0), *range(0xD2, 0xE0), 0xE0, 0xE1, *range(0xE3, 0xF5)]
+WIDE_SET = set(WIDE)  # a text with a letter that starts with one of these bytes would be misread
 CODES = "ABCDEFGHIJKLMNOPQRSTUVWXYZ~^@&*+=[]defhijopqrstuwyz" + "".join(chr(0xE000 + b) for b in WIDE)
 
 
@@ -98,7 +99,7 @@ def pack_letters(code, token_re, ru_only=False):
     for i in sorted(pick):
         n, body = place[i], text[i][1:-1]
         whole = text[real[n - 1]] in ("(", "{") and text[real[n + 1]] in (",", ")", "}")
-        if whole and len(body) > 5 and "\\" not in body and not any(c in CODES for c in body):
+        if whole and len(body) > 5 and "\\" not in body and not any(c in CODES or c.encode("utf-8")[0] in WIDE_SET for c in body):
             rich.append(i)
     size = {c: len(c.encode("utf-8")) for c in count}
     size.update({c: 1 for c in table})
