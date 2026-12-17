@@ -35,6 +35,7 @@ function S.razeMat(cid, mw) return round(mw * S.wage(cid) * 0.1) end
 -- machines and the project; wages of the builders are the smaller part
 function S.big(job) -- a hall for a plant is built by a trust, not by ten men
   if job.pay == 'city' then return nil end
+  if V.Block.large(job) then return 4 end -- a house of several floors as well
   local f = job.fid and S.firm(job.fid) or not job.fid and job.a == 'build' and (job.key == 'shop' or job.key == 'store') and Town.firmNear(job.cid, job.i)
   return f and V.Biz.size(f) or 1
 end
@@ -63,11 +64,15 @@ function S.plan(cid, i, a, key, pay)
     end
     job.mw = job.mw + mw
   end
+  if a == 'floor' then -- one more floor on a building that goes on working
+    local b = o.o
+    if b.add then job.mw = max(1, ceil(b.add.mw or 1)) else local c = V.Block.floorCost(cid, b.g, b); job.mw, job.mat, job.c = max(4, round(c * 0.52 / wg)), round(c * 0.35), c end
+  end
   if a == 'go' then job.mw = max(1, ceil(o.o.mw or 1)); job.mat = 0 end
   return job
 end
 -- Families of a pulled-down house are paid off by the town
-function S.comp(cid, i) return round((Town.landPrice(cid, i) or 60) * 0.6) end
+function S.comp(cid, i) return round(min(Town.landPrice(cid, i) or 60, (Items.homePrice(W.Cities()[cid]) or 400) * 2) * 0.6) end
 
 local CREW = {
   { { 'Артель «Рассвет»', 'The Dawn crew' }, { 'Братья Кузины', 'Kuzin brothers' }, { 'Артель «Авось»', 'Good Luck & Co' }, { 'Бригада дяди Паши', 'Uncle Pasha\'s crew' }, { 'Двое с ломом и ещё один', 'Two with a crowbar and one more' } },
@@ -84,6 +89,7 @@ function S.offers(job)
     local function r(q, n) return roll(s + k * 7, b * 5 + 861 + q, n) end
     local n = k == 1 and 1 + r(1, 3) or k == 2 and 4 + r(1, 3) or 9 + r(1, 5)
     n = min(n, max(k + 1, ceil(mw / (k == 3 and 1.2 or 2))))
+    if job.a == 'floor' then n = min(n, max(k, ceil(mw / (k == 3 and 5 or 7)))) end -- a roof has no room for a crowd
     local weeks = max(1, ceil(mw / n))
     local margin = k == 1 and 7 + r(2, 8) or k == 2 and 20 + r(2, 10) or 38 + r(2, 17)
     local price = round(n * weeks * wg * (k == 1 and 0.9 or k == 3 and 1.15 or 1) * (1 + margin / 100) + mat)
@@ -237,8 +243,9 @@ function S.start(job, off)
     if not j then return false, L('Свободной земли в городе не осталось.', 'There is no free land left in the town.') end
     r = { k = 'm', s = job.key, mv = i, rw = job.rmw }
     i = j
+  elseif job.a == 'floor' then r = c and (c.add or { k = 'floor', c = job.c })
   else r = c end
-  if not r then return false end
+  if not r or job.a == 'floor' and off.crew then return false end
   local py = city and 'c' or nil
   local box = { py = r.py or py, f = r.f or f and f.id }
   local cost = off.crew and job.mat or off.first
@@ -268,7 +275,7 @@ function S.start(job, off)
         elseif q.k == 'shop' then local e = S.firm(q.f); if e then V.Plant.rooms(e); e.ext = max(0, (e.ext or 1) - 1); V.Plant.shrink(e); r.b = nil end end
       end
     end
-    own(cid)[i] = r
+    if job.a == 'floor' then c.add = r else own(cid)[i] = r end
     if anger > 0 then V.Politics.changeApproval(cid, -anger) end
     if city and o.t == 'obj' and Civic.private(o.k) then V.Mayor.susp = min(100, V.Mayor.susp + 14) end
     Town.touch(); Civic.refresh()
@@ -400,6 +407,7 @@ local function title(job)
   local o = Town.plan(job.cid)[job.i]
   if job.a == 'build' then return L('Построить: ', 'Build: ') .. (job.pay == 'city' and T(Town.MKEY[job.key][2]) or ({ shop = L('цех','workshop'), store = L('склад','warehouse'), home = L('дом','house'), rent = L('доходный дом','tenement') })[job.key] or V.Block.label(job.key)) end
   if job.a == 'move' then return L('Перенести: ', 'Move: ') .. Town.nameOf(job.cid, job.i) end
+  if job.a == 'floor' then return L('Надстроить этаж', 'Add a floor') end
   if job.a == 'go' then return L('Достроить начатое', 'Finish what was begun') end
   if o.t == 'own' and o.o.k == 'lot' and o.o.b and o.o.b ~= 'wood' then return (o.o.b == 'house' and L('Снести: ', 'Pull down: ') or L('Расчистить: ', 'Clear: ')) .. V.lower(T(Town.LAND[o.o.b])) end
   return (o.t == 'own' and o.o.b == 'wood' or o.t == 'wood') and L('Вырубить рощу', 'Fell the grove') or L('Снести: ', 'Pull down: ') .. Town.nameOf(job.cid, job.i)
@@ -419,7 +427,7 @@ local function drawTender()
       return
     end
     local ok, m = S.start(job, off)
-    if ok then S.job = nil; V.screen = 'town'; Town.cid = cid; Town.mode = nil else V.err = m or L('Сейчас нельзя.', 'Not now.') end
+    if ok then S.job = nil; V.screen = job.a == 'floor' and 'block' or 'town'; Town.cid = cid; Town.mode = nil else V.err = m or L('Сейчас нельзя.', 'Not now.') end
   end
   local y = 74
   local risk = (job.a == 'raze' or job.a == 'build' and Town.plan(cid)[job.i].t == 'house') and city and S.anger(cid, job.i) or 0
@@ -437,7 +445,9 @@ local function drawTender()
     end)
     y = y + 136
   end
-  if not city then
+  if job.a == 'floor' then
+    V.wrap(L('Здание всё это время работает, но наверху шумно: доход ниже на пятую часть, часть жильцов съедет. Потом вернутся.', 'The building goes on working, but it is noisy above: income is a fifth lower and some tenants leave. They will be back.'), y + 6, 444, 23, 4)
+  elseif not city then
     local f, free = S.hands(cid)
     V.bold(16, y + 4, L('Своими рабочими', 'With your own workers'), 448, 19)
     if f then
@@ -457,7 +467,7 @@ local function drawTender()
       or job.key == 'social' and (function() local a, b = S.social(cid, job.i); return L('Когда дома достроят, бедные добавят +', 'When it is finished, the poor add +') .. a .. L('%, состоятельные соседи отнимут -', '%, the well-off neighbours take -') .. b .. '%.' end)()
       or L('Новых подрядчиков можно ждать каждые две недели. Если в казне не будет денег, работа встанет.', 'New bidders come every two weeks. If the treasury is empty, the work stops.')), y + 6, 444, 22, 5)
   end
-  V.bottom(V.go(job.a == 'sec' and 'plant' or 'town'))
+  V.bottom(V.go(job.a == 'sec' and 'plant' or job.a == 'floor' and 'block' or 'town'))
 end
 
 -- What the mayor may decide about a building

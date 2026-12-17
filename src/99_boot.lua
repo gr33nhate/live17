@@ -29,7 +29,9 @@ function V.autosave(changed)
   V.saveTaps = (V.saveTaps or 0) + 1
   if changed or V.elapsed ~= V.savedDay or V.saveTaps >= 6 then
     V.savedDay, V.saveTaps = V.elapsed, 0
-    pcall(V.Store.saveSlot, 0, false)
+    V.tidy(true)
+    local ok, done = pcall(V.Store.saveSlot, 0, false)
+    if not ok or not done then V.clean(); pcall(V.Store.saveSlot, 0, false) end -- a life must not be lost for want of memory
   end
 end
 
@@ -51,12 +53,26 @@ function V.schedule(j)
   end
 end
 
--- Garbage is cleared between actions once it makes a third of the memory: left alone, Lua waits until it doubles
-function V.tidy()
+-- Garbage is cleared between actions long before the memory is full. Lua does it by itself at the last moment, but not while
+-- it joins long texts or while the firmware asks for memory: there the game simply stopped with "not enough memory"
+function V.tidy(now)
   local m = V.mem()
-  if not m or m < (V.gcBase or 0) * 1.35 then return end
+  if not m or m < (V.gcBase or 0) * (now and 1.04 or 1.15) then return end
   if pcall(function() ctx.gc:collect() end) then V.gcBase = V.mem() or m else V.gcBase = 1e9 end
 end
+
+-- The memory is full: everything that can be worked out again is let go
+function V.clean()
+  if App.mods.townart then App.mods.townart.reset() end
+  if V.House then V.House.forget() end
+  if V.Plant then V.Plant.forget() end
+  if V.Pen then V.Pen.forget() end
+  if V.Scene then V.Scene.shut() end
+  App.coldShut(); App.coldDrop()
+  V.bigNow, V.gcBase = nil, 0
+  V.tidy()
+end
+function V.full(e) return tostring(e):find('memory', 1, true) ~= nil end
 
 -- Leaving the app: the life is saved, the message stays for firmware that has no such call or does not obey it
 function V.quit()
@@ -81,7 +97,7 @@ function V.step(manual)
   local mem = V.mem()
   if mem then j.peak = max(mem, j.peak or 0); V.tidy() end
   if not ok or coroutine.status(j.co) == 'dead' then
-    V.stop()
+    V.stop(); App.coldShut()
     if not ok then
       V.failure = tostring(result); V.resetHits()
     elseif not j.loading then
@@ -153,7 +169,7 @@ function V.busy(gg)
 end
 
 function V.home()
-  V.stop(); V.failure = nil; V.layerKey = nil; V.resetHits()
+  V.stop(); V.failure = nil; V.layerKey = nil; V.resetHits(); App.coldHold(0)
   V.inGame, V.cancel, V.dlg, V.nav, V.err = false, nil, nil, {}, nil
   if V.Store then V.Store.index = nil; V.Store.loadIndex() end
   V.screen = 'start'
@@ -161,11 +177,11 @@ function V.home()
 end
 
 -- Screens that own the whole display; everything else in a running life gets the common frame
-local OWN = { start = 1, import11 = 1, new = 1, code = 1, creator = 1, pick = 1, letter = 1, origin = 1, bio_end = 1, heir = 1,
+local OWN = { start = 1, import11 = 1, new = 1, code = 1, creator = 1, pick = 1, letter = 1, origin = 1, bio_end = 1, obit = 1, heir = 1,
   map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1 }
 -- Must be answered with their own buttons: Back does nothing, the dock is hidden
 local MODAL = { shift_event = 1, week_report = 1, friend_req = 1, job_leave = 1, biz_event = 1,
-  confirm = 1, bio_end = 1, prison = 1, escape = 1, mug = 1, burgle = 1, way = 1, front = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
+  confirm = 1, bio_end = 1, obit = 1, prison = 1, escape = 1, mug = 1, burgle = 1, way = 1, front = 1, story = 1, world_event = 1, scene = 1, heir = 1 }
 local ROOT = { map = 1, world = 1, place = 1, hero = 1, deals = 1, journal = 1, start = 1 }
 local TABBED = { press = 1, jobs = 1, transit = 1, care = 1, business = 1, underworld = 1, roster = 1, spots = 1, town_sum = 1, wards = 1, housing = 1, life = 1, mayor_office = 1 }
 
@@ -186,7 +202,7 @@ App.screens.confirm = function()
 end
 
 -- Places a prisoner or a finished life may still open
-local FREE = { prison = 1, plea = 1, escape = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
+local FREE = { obit = 1, prison = 1, plea = 1, escape = 1, bio_end = 1, menu = 1, slots = 1, roster = 1, bio = 1, start = 1, new = 1, code = 1, creator = 1, pick = 1, face = 1, keys = 1, letter = 1, origin = 1, import11 = 1,
   diagnostics = 1, confirm = 1, week_report = 1, friend_req = 1, biz_event = 1, story = 1, world_event = 1, scene = 1, heir = 1, help = 1 }
 local function forcedScreen(s)
   if V.inGame and V.person and V.person.alive and V.Way and V.Way.film then local f = V.Way.force(s); if f then return f end end
@@ -384,7 +400,9 @@ function on_draw(c, gg)
   if V.task or V.failure then V.busy(gg); return end
   V.g = gg
   local ok, e = pcall(drawDispatch)
+  if not ok and V.full(e) then V.clean(); ok, e = pcall(drawDispatch) end
   V.oy, V.frameOn = 0, nil
+  App.coldShut()
   V.mem()
   if not ok then
     -- Never leave the player on a dead screen: say what happened and offer the way out
@@ -403,19 +421,38 @@ local function warm()
   local j = V.task
   if not j then return end
   local f = forcedScreen(V.screen); if f then V.screen = f end -- a journey or a cell takes the screen
-  if not HEAVY[V.screen] then return end
+  local known = App.seenScreens or {}; App.seenScreens = known
+  if not HEAVY[V.screen] and (not App.shelf or known[V.screen]) then return end -- a screen new to the memory is read from the card here
+  known[V.screen] = true
   local s, g = V.screen, V.g
   j.hush, V.dry, V.g = true, true, NOTHING
-  pcall(drawDispatch)
+  local ok, e = pcall(drawDispatch)
+  if not ok and V.full(e) then V.clean(); V.screen = s; pcall(drawDispatch) end
   V.g, V.dry, j.hush = g, nil, nil
   V.oy, V.frameOn = 0, nil
   V.screen = s
 end
 
+-- One big picture at a time: the last one is let go before the next is built
+local BIG = { map = 1, world = 1, town = 1, home_up = 1, plant = 1, burgle = 1, hands = 1, fight = 1, front = 1, run = 1, way = 1, escape = 1 }
+local function shed()
+  local s = V.screen
+  if not BIG[s] or V.bigNow == s then return end
+  V.bigNow = s
+  if s ~= 'town' and App.mods.townart then App.mods.townart.reset() end
+  if s ~= 'home_up' and V.House then V.House.forget() end
+  if s ~= 'plant' and V.Plant then V.Plant.forget() end
+  if V.Pen then V.Pen.forget() end
+  App.coldDrop(40)
+  V.gcBase = 0 -- the next step clears it away
+end
+
 local function finish(r)
   if V.swapTo then local to = V.swapTo; V.swapTo = nil; V.task = nil; _G.L17swap(to); return r end
   if r and V.World and V.playing() then
+    shed()
     local j = V.task; if j then j.hush = true end
+    V.rest()
     V.World.prepare()
     if j then j.hush = nil end
     if V.inGame then warm() end

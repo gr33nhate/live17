@@ -296,10 +296,10 @@ local function week(p)
   end
   if B.n > 0 and now() >= B.next and not V.noEvents and not Scene.q[1] and not (V.jailed and V.jailed()) and W.S(V.hero) then
     local l = {}
-    for k, d in pairs(Scene.defs) do if k:sub(1, 3) == 'bd_' and (not d.group or #B.m > 0) and (not d.big or f >= 8) and (not d.year or V.year >= d.year) and k ~= B.sc then l[#l + 1] = k end end
+    for _, k in ipairs(Scene.names()) do local d = k:sub(1, 3) == 'bd_' and Scene.mark(k); if d and (not d.group or #B.m > 0) and (not d.big or f >= 8) and (not d.year or V.year >= d.year) and k ~= B.sc then l[#l + 1] = k end end
     table.sort(l)
     local k = l[dice(#l)]; local m = who()
-    if k and Scene.push(k, Scene.defs[k].group and { n = m.n, f = m.f, c = m.c } or {}) then B.sc = k end
+    if k and Scene.push(k, Scene.mark(k).group and { n = m.n, f = m.f, c = m.c } or {}) then B.sc = k end
     B.next = now() + 21 + dice(21)
   end
 end

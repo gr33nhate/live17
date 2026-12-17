@@ -723,7 +723,8 @@ local function drawBioEndScreen()
   for i = 1, #lines do if y < (heirs > 0 and 420 or 500) then y = V.wrap(lines[i], y, 444, 22, 2) + 6 end end
   if heirs > 0 then V.btn(8, 496, 464, 64, L('Продолжить за своего ребёнка','Go on as your child'), V.go('heir')) end
   V.btn(8, 568, 464, 64, L('Начать новую жизнь','Start a new life'), function() V.inGame = false; V.Guide.newGame() end)
-  V.btn(8, 640, 464, 58, L('Зал биографий','Hall of biographies'), function() V.inGame = false; V.open('roster', 3) end)
+  V.btn(8, 640, 228, 58, L('Вечерняя газета','The evening paper'), V.go('obit'))
+  V.btn(244, 640, 228, 58, L('Зал биографий','Hall of biographies'), function() V.inGame = false; V.open('roster', 3) end)
   V.btn(8, 706, 464, 58, L('На главный экран','Main screen'), function() V.inGame = false; V.screen = 'start' end)
 end
 

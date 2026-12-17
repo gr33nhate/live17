@@ -20,21 +20,55 @@ local function finish()
   game.on_load(ctx)
 end
 
-local plan
-local function step()
-  if bad or game.on_draw or not ctx then return end
-  part = part + 1
-  local name = lang .. part
+-- The firmware closes an app that is silent for too long: ask for more time where it can be asked for
+local function alive() local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b, 4000) end end
+
+-- A part comes as a function. Its names and line numbers are a tenth of all the memory and nobody reads them on the
+-- reader, so the code is written out without them and read back. Where that is not possible the part stays as it is
+local lean = true
+local function thin(fn)
+  if not lean or not string.dump or not load then return fn end
+  local ok, code = pcall(string.dump, fn, true)
+  local f
+  if ok and type(code) == 'string' then ok, f = pcall(load, code, '=game', 'b') end
+  if ok and type(f) == 'function' then return f end
+  lean = false
+  return fn
+end
+
+local plan, body
+local function fetch(name)
   if package and package.loaded then package.loaded[name] = nil end
   local ok, e = pcall(_G.require, name)
   if package and package.loaded then package.loaded[name] = nil end
-  if ok and not _G.L17 then ok, e = false, lang == 'en' and 'Close the game and open it again.' or 'Закройте игру и откройте снова.' end
+  return ok, e
+end
+-- pages of the story lie in parts of their own (see App.page in 15_scenes.lua); the game asks for them by number
+local function shelf(n) alive(); return fetch(lang .. 'p' .. n) end
+local function step()
+  if bad or game.on_draw or not ctx then return end
+  alive()
+  local ok, e
+  if not body then -- first the part is read and made lean, at the next step it runs
+    part = part + 1
+    ok, e = fetch(lang .. part)
+    if ok and type(e) ~= 'function' then ok, e = false, lang == 'en' and 'Close the game and open it again.' or 'Закройте игру и откройте снова.' end
+    if not ok then bad = tostring(e); redraw(); return end
+    body = thin(e)
+    plan()
+    return
+  end
+  local fn = body; body = nil
+  ok, e = pcall(fn)
   if not ok then bad = tostring(e); redraw(); return end
+  if part == 1 and _G.L17 then _G.L17.shelf = shelf end
   if part == COUNT[lang] then
+    if _G.L17 then _G.L17.lean = lean end
     ok, e = pcall(finish)
     if not ok then bad = tostring(e); game = {}; redraw() end
     return
   end
+  fn, e = nil, nil
   if part % 3 == 0 then pcall(function() ctx.gc:collect() end) end
   if part - shown >= 4 then shown = part; redraw() end
   plan()
@@ -56,7 +90,7 @@ plan = function()
 end
 
 local function start(code)
-  game, lang, part, bad, waiting, ticking, shown = {}, code, 0, nil, false, false, 0
+  game, lang, part, bad, waiting, ticking, shown, body = {}, code, 0, nil, false, false, 0, nil
   _G.L17 = nil
   if _G.__TEST then while not game.on_draw and not bad do step() end; if bad then error(bad, 0) end; return end
   redraw(); plan()

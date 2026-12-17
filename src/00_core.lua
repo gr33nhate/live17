@@ -88,7 +88,33 @@ function App.emit(hook, ...)
 end
 
 -- A new life must not inherit anything from the previous one: every module returns to defaults.
+-- ---------------------------------------------------------------- code that lies on the card (tools/cold_code.py)
+-- Big functions of rare screens are stubs here; the first call reads the real one from its shelf. App.F holds those in use
+App.F = {}
+local open, held, many = {}, 0, 0
+function App.cold(id, ups)
+  local n = fl(id / 1000)
+  local s = open[n]
+  if not s then
+    local ok
+    App.V.tidy(true) -- a file is read into one piece of memory: there must be room for it
+    ok, s = App.shelf(n)
+    App.reads = (App.reads or 0) + 1
+    if not ok and App.V.full(s) then App.V.clean(); ok, s = App.shelf(n) end -- pictures go first: what was begun must be finished
+    if not ok or type(s) ~= 'table' then error(tostring(s), 0) end
+    open[n] = s
+  end
+  local f = s[id % 1000](ups())
+  if held == 0 then App.F[id] = f; many = many + 1 end
+  return f
+end
+function App.coldShut() if next(open) then open = {} end end -- the shelf goes back as soon as the screen is there
+function App.coldDrop(few) if many > (few or 0) then App.F, many = {}, 0; App.seenScreens = nil end end
+-- While a life is replaced, the state of the modules changes under the functions: none of them is kept
+function App.coldHold(d) held = d == 0 and 0 or max(0, held + d); App.coldDrop() end
+
 function App.resetState()
+  App.coldHold(1)
   V.elapsed = 0 -- "not before day N" defaults must not count from the previous life
   for i = 1, #App.order do
     local name = App.order[i]
@@ -97,9 +123,11 @@ function App.resetState()
     elseif m.unpack and name ~= 'hero_health' and name ~= 'world' then m.unpack(nil) end
     if m.setExtra and name ~= 'hero_health' then m.setExtra({}) end
   end
+  if V.Scene then V.Scene.shut() end
   V.hr = 19
   V.report, V.event, V.dlg, V.cancel, V.err = nil, nil, nil, nil, nil
   V.nav = {}
+  App.coldHold(-1)
 end
 
 function App.markDirty()
@@ -921,27 +949,35 @@ end
 -- Compact recursive serializer for module "extra" state: numbers, strings, booleans and nested tables.
 -- A module adds extra() -> table and setExtra(table); Store keeps it next to the old pack() formats,
 -- so new fields never break old saves. Functions are skipped.
-local function packV(v, depth)
+-- Everything goes into one list of pieces and is joined once: joined table by table it took twenty times its own size
+local function packV(v, depth, out)
   local ty = type(v)
   if ty == 'number' then
     if v ~= v or v == math.huge or v == -math.huge then return 'n0' end
     return 'n' .. (v == fl(v) and string.format('%.0f', v) or (string.format('%.4f', v):gsub('%.0000$', '')))
   elseif ty == 'boolean' then return v and 'b1' or 'b0'
   elseif ty == 'string' then
+    if not v:find('[%%|;:,~={}\n]') then return 's' .. v end
     return 's' .. (V.esc(v):gsub('[{}\n]', function(c) return string.format('%%%02X', string.byte(c)) end))
   elseif ty == 'table' and depth < 6 then
-    local out = {}
+    local keys, by = {}, {}
     for k, x in pairs(v) do
-      local kt, ks = type(k), nil
-      if kt == 'number' or kt == 'string' then ks = packV(k, depth + 1) end
-      local xs = ks and packV(x, depth + 1)
-      if xs then out[#out + 1] = ks .. '=' .. xs end
+      local kt, xt = type(k), type(x)
+      if (kt == 'number' or kt == 'string') and (xt == 'number' or xt == 'boolean' or xt == 'string' or xt == 'table' and depth < 5) then
+        local ks = packV(k, depth + 1); keys[#keys + 1] = ks; by[ks] = x
+      end
     end
-    table.sort(out) -- stable order: equal state always gives an equal string
-    return '{' .. table.concat(out, ',') .. '}'
+    table.sort(keys) -- stable order: equal state always gives an equal string
+    out[#out + 1] = '{'
+    for i, ks in ipairs(keys) do
+      out[#out + 1] = i > 1 and ',' or ''; out[#out + 1] = ks; out[#out + 1] = '='
+      local s = packV(by[ks], depth + 1, out)
+      if s then out[#out + 1] = s end
+    end
+    out[#out + 1] = '}'
   end
 end
-function V.packT(t) return packV(t or {}, 0) end
+function V.packT(t) local out = {}; packV(t or {}, 0, out); return table.concat(out) end
 
 function V.unpackT(s)
   if type(s) ~= 'string' or s:sub(1, 1) ~= '{' then return {} end

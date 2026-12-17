@@ -1,5 +1,5 @@
 {
-  "version": "3.5.0",
+  "version": "4.0.0",
   "modules": {
     "core": true,
     "storage": true,
@@ -68,6 +68,19 @@
     "foe": true,
     "echo": true,
     "habit": true,
+    "dream": true,
+    "rival": true,
+    "mogul": true,
+    "friend": true,
+    "temper": true,
+    "clan": true,
+    "secret": true,
+    "fork": true,
+    "opus": true,
+    "obit": true,
+    "heist": true,
+    "riddle": true,
+    "era": true,
     "chance": true,
     "ui_shell": true
   },

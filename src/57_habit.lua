@@ -15,7 +15,7 @@ local ROUTINE = { newyear = 3, thaw = 3, labour = 3, fires = 3, fair = 3, memory
   quarrel = 3, peace = 3, leak = 2, mice = 2, orchard = 3, lodger = 2, guests = 3, k_letter = 3, partner_day = 3, hand_call = 3, hand_thanks = 3, trip_offer = 2, trip_end = 2,
   wall = 2, care_2 = 3, care_3 = 3, care_4 = 3, d_press = 3, d_plan = 3, d_hail = 3, d_cow = 3, d_case = 3, d_mother = 3, g_permit = 3 }
 for k = 2, 13 do ROUTINE['fc_' .. k] = 2 end -- chance meetings with the same text; the first one brings new facts
-for k in pairs(Scene.defs) do if k:match('^q_') or k:match('^d_') then ROUTINE[k] = ROUTINE[k] or 2 end end -- small things in the street and at work
+for _, k in ipairs(Scene.names()) do if k:match('^q_') or k:match('^d_') then ROUTINE[k] = ROUTINE[k] or 2 end end -- small things in the street and at work
 H.ROUTINE = ROUTINE
 local WORLD = { strike = 1, epidemic = 1, harvest = 1, building = 1, fair = 1, flood = 1, crisis = 1, boom = 1 }
 local function key(e) return e.k == 'trip_offer' and 'trip_offer:' .. e.a.k or e.k == 'trip_end' and 'trip_end:' .. (e.a.g or 1) or e.k end

@@ -125,7 +125,7 @@ do
     assert(V.screen == "tender", key .. ": " .. V.screen .. " " .. tostring(V.err)); draw()
     for h = 1, V.hitCount do if V.screen == "tender" and V.hits[h][2] > 80 and V.hits[h][2] < 690 then V.hits[h][5](); if V.screen == "confirm" then V.dialogAnswer(true) end end end
     assert(V.screen == "town", key .. " not ordered: " .. V.screen .. " " .. tostring(V.err)); assert(Town.own[cid][i].w, key .. " is not being built")
-    for _ = 1, 60 do p.alive = true; p.cash = 500000; V.elapsed = V.elapsed + 7; App.emit("week_end", p, V.Week.newLedger(p)); if not Town.own[cid][i].w then break end end
+    for _ = 1, 250 do p.alive = true; p.cash = 500000; V.elapsed = V.elapsed + 7; App.emit("week_end", p, V.Week.newLedger(p)); if not Town.own[cid][i].w then break end end
     assert(not Town.own[cid][i].w, key .. " never ends"); Town.show(cid, i); draw(1200); Block.open(cid, i); draw(); assert(V.screen == "block", key .. " has no floors")
   end
   save(); print("[5] floors OK, eight buildings built")

@@ -39,15 +39,48 @@ function Scene.say(v, a)
   local t = W.Cities()[a.c or W.S(V.hero) or 0]
   local gen, acc = Scene.cases(tostring(a.n or ''), a.f)
   local function raw(x) x = tostring(x or ''):gsub('%%', '%%%%'); return x end -- "+12%" in a sum is text, not a pattern
-  local s = T(v):gsub('{n}', raw(a.n)):gsub('{g}', raw(gen)):gsub('{v}', raw(acc)):gsub('{c}', t and raw(W.title(t)) or '?'):gsub('{m}', raw(a.m)):gsub('{%$(%d+)}', function(n) return V.dollars(V.Politics.big(a.c or W.S(V.hero) or 1, tonumber(n))) end) -- {$60}: a sum on the scale of the town
+  local s = T(v):gsub('{n}', raw(a.n)):gsub('{g}', raw(gen)):gsub('{v}', raw(acc)):gsub('{c}', t and raw(W.title(t)) or '?'):gsub('{m}', raw(a.m)):gsub('{s}', raw(a.s2)):gsub('{%$(%d+)}', function(n) return V.dollars(V.Politics.big(a.c or W.S(V.hero) or 1, tonumber(n))) end) -- {$60}: a sum on the scale of the town
   for _, k in ipairs({ 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' }) do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. V.lower(k) end) end
   s = s:gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   return (s:gsub('<([^<>|]*)|([^<>|]*)>', V.person and V.person.sex == 2 and '%2' or '%1'))
 end
 
-function Scene.add(defs) for k, d in pairs(defs) do Scene.defs[k] = d end end
+-- Pages take a fifth of the memory and are read one at a time. In the build for the reader they lie on shelves, in code files of
+-- their own (see shelves() in build.py): Scene.later says where a page is, and it is taken from there when somebody asks for it
+local where, hold, marks, book, bookId, into = {}, {}, {}, nil, nil, nil
+function Scene.add(defs) local to = into or Scene.defs; for k, d in pairs(defs) do to[k] = d end end
+function Scene.later(keys, id, ups) hold[id] = ups; for k, m in keys:gmatch('([^%s:]+)(%S*)') do where[k] = id; if m ~= '' then marks[k] = m end end end
+-- The plain marks of a page (must, jail, year...) without opening its shelf: who only chooses a page needs no more
+function Scene.mark(k)
+  local m = where[k] and (marks[k] or '')
+  if not m or m == ':?' then return Scene.defs[k] end
+  local t = {}
+  for n, v in m:gmatch(':(%w+)=?([%d%-]*)') do t[n] = v == '' or tonumber(v) end
+  return t
+end
+-- The open shelf knows the state of its modules as it was: after a new life or a loaded one it is taken anew
+function Scene.shut() book, bookId = nil, nil end
+setmetatable(Scene.defs, { __index = function(_, k)
+  local id = where[k]
+  if not id or not App.shelf then return end
+  if bookId ~= id then
+    book, bookId = nil, nil
+    if V.tidy then V.tidy(true) end
+    local ok, shelf = App.shelf(fl(id / 100))
+    App.reads = (App.reads or 0) + 1
+    if not ok or type(shelf) ~= 'table' then V.lost = tostring(shelf); return end
+    local old = into
+    into = {}
+    local fine, e = pcall(shelf[id % 100], hold[id]())
+    if fine then book, bookId = into, id else V.lost = tostring(e) end
+    into = old
+    if not fine then return end
+  end
+  return book[k]
+end })
+function Scene.names() local l = {}; for k in pairs(Scene.defs) do l[#l + 1] = k end; for k in pairs(where) do l[#l + 1] = k end; table.sort(l); return l end
 function Scene.push(k, a)
-  local d = Scene.defs[k]
+  local d = Scene.mark(k)
   if not d or (V.noEvents and not d.must) then return false end -- births and losses happen even with events switched off
   if V.jailed and V.jailed() and not d.jail and not d.must then return false end -- fairs do not come to a cell
   for _, e in ipairs(Scene.q) do if e.k == k then return false end end
@@ -401,7 +434,7 @@ App.reg('scenes', {
   setExtra = function(x)
     reset()
     Scene.q, Scene.vil, Scene.vnext, Scene.workDay, Scene.rng = x.q or {}, x.v or {}, x.n or (V.elapsed or 0) + 7, x.w or -1, x.r or Scene.rng
-    for i = #Scene.q, 1, -1 do local e = Scene.q[i]; if type(e) ~= 'table' or not Scene.defs[e.k or ''] then table.remove(Scene.q, i) elseif not e.a then e.a = {} end end
+    for i = #Scene.q, 1, -1 do local e = Scene.q[i]; if type(e) ~= 'table' or not Scene.mark(e.k or '') then table.remove(Scene.q, i) elseif not e.a then e.a = {} end end
   end,
   screens = { scene = drawScene, season_work = drawWork },
 })

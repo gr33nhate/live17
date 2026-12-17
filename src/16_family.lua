@@ -357,6 +357,7 @@ function Fam.continueAs(i)
       if m then
         if m.reset then m.reset() elseif m.unpack then m.unpack(nil) end
         if m.setExtra then m.setExtra({}) end
+        V.Scene.shut(); App.coldDrop()
       end
     end
     Items.ownedHome, Items.flats, Items.bag = homes, flats, bag
@@ -386,6 +387,11 @@ function Fam.continueAs(i)
     end
     if V.Politics and V.Politics.addFame then V.Politics.addFame(p.startCid, 6) end
     V.log(L('Новое поколение','A new generation'), p.name .. L(', ', ', ') .. age .. L(' л. Жизнь продолжается.', ' y. Life goes on.') .. (years > 0 and L(' Прошло лет: ', ' Years passed: ') .. years .. '.' or ''))
+    if V.Dream then V.Dream.heir() end
+    if V.Mogul then V.Mogul.heir() end
+    if V.Pal then V.Pal.heir(old.name) end
+    if V.Clan then V.Clan.heir(old) end
+    for _, k in ipairs({ 'Temper', 'Secret', 'Fork', 'Opus', 'Dare', 'Heist' }) do if V[k] then V[k].heir(old) end end
     if V.Story then V.Story.goal, V.Story.goalDone = 0, false; if not V.noStory then V.Story.start('legacy', p.startCid) end end
     V.nav, V.err = {}, nil
     V.screen = V.Story and V.Story.pending and 'story' or 'place'

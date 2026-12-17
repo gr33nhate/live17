@@ -412,4 +412,5 @@ function House.screen(h, cid)
 end
 House.pen = { frame = frame, solid = solid, shade = shade, rows = rows, ball = ball, ring = ring, person = person, window = window, plus = plus, DRAW = DRAW }
 House.layout, House.build, House.BASE = layout, build, BASE
+function House.forget() cache = nil end
 App.reg('house', { reset = function() cache = nil; House.h = nil end })

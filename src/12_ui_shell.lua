@@ -1146,14 +1146,15 @@ local function drawDiagnostics()
     { L('Версия','Version'), App.ver },
     { L('Память','Memory'), mem and (fl(mem) .. ' KB') or '—' },
     { L('Память, пик','Memory peak'), V.highGC and (fl(V.highGC) .. ' KB') or '—' },
+    { L('Код сжат','Code packed'), App.lean == nil and '—' or App.lean and L('да','yes') or L('нет','no') },
     { L('Чтений и записей','Reads and writes'), Store.ioReads .. ' / ' .. Store.ioWrites },
     { L('Размер сохранения','Save size'), Store.lastSaveBytes .. ' B' },
     { L('Мир','World'), '#' .. V.seed .. ', ' .. (V.totalHex or 0) },
   }
   for i, r in ipairs(rows) do
-    local y = 80 + (i - 1) * 52
+    local y = 78 + (i - 1) * 47
     V.text(16, y, r[1], 260, 20); V.bold(280, y, r[2], 184, 20)
-    V.line(14, y + 40, 466, y + 40)
+    V.line(14, y + 36, 466, y + 36)
   end
   V.btn(8, 470, 464, 62, L('Освободить память','Free memory'), function()
     if ctx and ctx.gc then pcall(function() ctx.gc:collect() end) end

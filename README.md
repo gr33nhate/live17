@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800 screen). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-3.5.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-4.0.0.xtapp)**
 
 | Map | Town plan | Hero |
 |:---:|:---:|:---:|
@@ -30,6 +30,19 @@ You live one life in an invented world, starting in any year from 1910 to 2005. 
 - **The law.** Every country has its own code. The term depends on the crime and the sum, up to life in prison and the death penalty. Hire a lawyer, defend yourself, appeal or ask for a pardon.
 - **The army.** Service from private to general. If war comes, a private runs across the field and a general moves battalions on the map. Or life may stay peaceful.
 - **Growth.** Six traits, 18 skills, training, boxing, wrestling and cellar fights.
+- **A big dream.** One of six for the whole life: a theatre of your own, a lost brother, your name on the map. Four chapters and three different endings.
+- **A rival across the street.** Every honest business has one: price wars, rumours, a secret deal over tea. Buy the rival out, or lose the street.
+- **Buildings of your own.** Offices, a hotel and shops by floors, each with its own guests, prices and occupancy. They cost a worker's whole life and stand empty without a manager.
+- **Big stakes.** A bank of your own with a queue round the corner, a railway that stays on the map, and a newspaper that mayors fear.
+- **A friend for life.** Brings a pie to prison, borrows money, grows old along with you.
+- **The world remembers.** Those who lived before you leave streets, debts, ghosts and songs behind, and a family becomes a house with its honour, a last wish and one thing from the drawer.
+- **Character.** Sixteen traits grow out of what was really lived: poverty, roads, prison, kindness.
+- **A secret, a fork and a letter.** Something about you that you do not know, choices that come back years later, and a letter to yourself to be opened in twenty years.
+- **A life's work.** A novel, a clock, a cure, a bridge, an opera or an apple tree, made with your own hands in five steps.
+- **The heist of the century.** A crew, scouting, a plan and one night in three acts.
+- **Town mysteries.** Five people, five traces, one mistaken witness.
+- **Nine eras.** Each changes what is dear, what pays and who gets caught.
+- **The last page and challenges.** An obituary with a score, and ten challenges whose stars stay for ever.
 - **An enemy for life.** Somebody whose way you crossed grows along with you: a detective, a merchant, an official or a gang leader. Fight, make peace or become relatives.
 - **The past comes back.** The boy you saved treats you twenty years later, the partner you cheated judges you, an old theft surfaces before the elections.
 - **Habits.** Familiar small things settle themselves, in one line of the weekly report.
@@ -49,7 +62,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [Life17-3.5.0.xtapp](Life17-3.5.0.xtapp).
+1. Download [Life17-4.0.0.xtapp](Life17-4.0.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

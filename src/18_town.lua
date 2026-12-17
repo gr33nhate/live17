@@ -185,7 +185,7 @@ function Town.settle(cid)
       alive[f.id] = true
       local at, shops = nil, 0
       for i, o in pairs(own) do if o.f == f.id then if o.k == 'firm' then at = i elseif o.k == 'shop' and not o.w then shops = shops + 1 end end end
-      local q = not at and V.Block.want; if q and q[1] == cid and own[q[2]] and own[q[2]].k == 'lot' and not own[q[2]].b then at = q[2]; own[at] = { k = 'firm', f = f.id }; V.Block.want = nil; changed = true end
+      local q = not at and V.Block.want; if q and q[1] == cid and own[q[2]] and own[q[2]].k == 'lot' and not own[q[2]].b then at = q[2]; own[at] = { k = 'firm', f = f.id, c = own[at].c }; V.Block.want = nil; changed = true end
       if not at then at = take(any(), { k = 'firm', f = f.id }) end
       -- older saves: every workshop already open gets its building
       if at and not V.Biz.retail(f) and not f.illegal then
@@ -280,12 +280,12 @@ function Town.far(cid, i)
   local a, b = i - 1, c.hall - 1
   return max(math.abs(a % COLS - b % COLS), math.abs(fl(a / COLS) - fl(b / COLS)))
 end
--- Bare land: next to the Town Hall it costs sixteen times more than at the edge, and a big town is dearer than a small one
-local NEAR, SIZE = { 16, 8, 4, 2, 1.5 }, { 0.7, 1, 1.7, 3, 4.5, 7 }
+-- Bare land: next to the Town Hall it costs sixty times more than at the edge, and a big town is dearer than a small one
+local NEAR, SIZE = { 60, 28, 12, 4, 1.8 }, { 0.7, 1, 1.7, 3, 4.5, 7 }
 function Town.near(cid, i) local n = Town.far(cid, i); return n and NEAR[clamp(n, 1, 5)] or 1 end
 function Town.land(cid, i) return worth(cid) * 0.045 * V.Ward.land(cid, i) * Town.near(cid, i) * (SIZE[W.Cities()[cid].class or 1] or 1) end
 -- What a good address adds to rent and trade
-function Town.address(cid, i) return 1 + (({ [16] = 0.6, [8] = 0.4, [4] = 0.2, [2] = 0.1 })[Town.near(cid, i)] or 0) end
+function Town.address(cid, i) return 1 + (({ [60] = 0.6, [28] = 0.4, [12] = 0.2, [4] = 0.1 })[Town.near(cid, i)] or 0) end
 function Town.landPrice(cid, i)
   local o = Town.plan(cid)[i]
   local s = ({ free = 1, field = 1.3, wood = 1.1, ruin = 0.8, house = 1 })[o.t]
@@ -326,7 +326,7 @@ end
 function Town.buildCost(cid, what, f)
   if what == 'shop' then return V.Biz.upgradeCost(f) elseif what == 'store' then return 220 * (f and V.Biz.size(f) or 1)
   elseif what:sub(1, 2) == 'g:' then return V.Block.price(cid, what)
-  elseif what == 'home' then return round(worth(cid) * 0.75) else return round(worth(cid) * 0.95) end
+  elseif what == 'home' then return round(worth(cid) * 0.75) else return V.Block.price(cid, 'rent') end
 end
 function Town.shopsPlanned(f)
   local n = 0
@@ -349,15 +349,20 @@ function Town.build(cid, i, what, off)
 end
 function Town.sellLot(cid, i)
   local o = rec(cid)[i]
-  if not o or o.w or (o.k ~= 'lot' and o.k ~= 'rent' and o.k ~= 'block') then return false end
+  if not o or o.w or o.add or (o.k ~= 'lot' and o.k ~= 'rent' and o.k ~= 'block') then return false end
   return App.tx(function()
-    local got = fl((o.c or 20) * 0.75)
+    local got = V.Block.value(cid, i)
     V.person.cash = V.person.cash + got
     rec(cid)[i] = (o.k == 'rent' or o.k == 'block') and nil or (not o.b and { k = 'clear' } or nil)
     touch()
     V.err = L('Продано за ', 'Sold for ') .. V.dollars(got) .. '.'
     return true
   end)
+end
+function Town.askSell(cid, i)
+  local o = rec(cid)[i]; local n = V.Block.value(cid, i)
+  V.confirm(o.k == 'lot' and L('Продать участок?', 'Sell the plot?') or L('Продать здание?', 'Sell the building?'), L('Вы получите ', 'You will get ') .. V.dollars(n) .. (o.g and L('. Вложено ', '. Put in ') .. V.dollars(o.c or 0) .. L(', занято ', ', let ') .. (o.oc or 70) .. L('%, состояние ', '%, condition ') .. (o.q or 8) .. '/10' or '') .. '.',
+    function() V.screen = 'town'; local ok = Town.sellLot(cid, i); if not ok then V.err = V.err or L('Сейчас нельзя.', 'Not now.') end end, L('Продать','Sell'))
 end
 function Town.canCity(cid, i)
   local o = Town.plan(cid)[i]
@@ -396,7 +401,7 @@ end
 function Town.ownName(o)
   if o.k == 'm' then return o.mn and V.Alive.monument(o.mn) or T(MKEY[o.s][2]) end
   if o.k == 'block' or o.k:sub(1, 2) == 'g:' then return V.Block.name(o) end
-  local N = { firm = {'Ваше дело','Your business'}, shop = {'Ваш цех','Your workshop'}, store = {'Склад завода','Plant warehouse'}, home = {'Ваш дом','Your house'}, rent = {'Доходный дом','Tenement'}, lot = {'Ваш участок','Your plot'}, clear = {'Пустырь','Waste ground'}, raze = {'Снос','Demolition'} }
+  local N = { floor = {'Надстройка этажа','A new floor'}, firm = {'Ваше дело','Your business'}, shop = {'Ваш цех','Your workshop'}, store = {'Склад завода','Plant warehouse'}, home = {'Ваш дом','Your house'}, rent = {'Доходный дом','Tenement'}, lot = {'Ваш участок','Your plot'}, clear = {'Пустырь','Waste ground'}, raze = {'Снос','Demolition'} }
   return T(N[o.k] or N.clear)
 end
 
@@ -419,7 +424,7 @@ local function week(p, led)
                 f.lastEvent = L('Открыт ', 'Opened ') .. name .. '.'
               end
             end
-          elseif o.k:sub(1, 2) == 'g:' then V.Block.made(o)
+          elseif o.k:sub(1, 2) == 'g:' or o.k == 'rent' then V.Block.made(o)
           elseif o.k == 'home' then
             local rent = round((Civic.monthlyRoomRent(t) or 40) * Town.address(cid, i))
             Items.addProp(cid, { cond = 10, upkeep = max(4, round(rent * 0.18)), tenant = false, rentRate = rent, tp = 4, f = 1 })
@@ -434,10 +439,7 @@ local function week(p, led)
           if not o.ci or cid == W.S(V.hero) then V.log(L('Стройка','Building'), L('Готово: ', 'Finished: ') .. name .. '.') end
           if led and not o.ci and not led.stopReason then led.stopReason = L('Стройка закончена: ', 'Building finished: ') .. name .. '.' end
         end
-      elseif o.k == 'rent' and not o.g and t and not t.ghost then
-        local n = round((Items.weeklyRoomRent(t) or 6) * 1.5 * Town.address(cid, i))
-        p.cash = p.cash + n
-        if led then led.earned = (led.earned or 0) + n end
+      elseif o.k == 'rent' and not o.g and t and not t.ghost then V.Block.grid(cid, i)
       end
     end
   end
@@ -558,12 +560,12 @@ local function describe(cid, i, here)
       if here then add(L('Управлять','Manage'), function() V.estate = mine; V.screen = 'estate' end); add(L('Комнаты','Rooms'), function() V.estate = mine; V.screen = 'home_up' end); add(L('Этажи','Floors'), function() V.Block.open(cid, i) end); add(L('Снести','Pull down') .. about('raze'), tender('raze')) end
       return V.Market.homeName(mine), L('Состояние ', 'Condition ') .. mine.cond .. '/10. ' .. (mine.tenant and L('Сдано жильцам.', 'Let to tenants.') or ''), acts
     elseif q.k == 'rent' or q.k == 'block' then
-      if here then add(L('Этажи и помещения','Floors and rooms'), function() V.Block.open(cid, i) end); add(L('Продать','Sell'), function() V.confirm(L('Продать здание?', 'Sell the building?'), L('Вы получите ', 'You will get ') .. V.dollars(fl((q.c or 20) * 0.75)) .. '.', try(function() return Town.sellLot(cid, i) end), L('Продать','Sell')) end); add(L('Снести','Pull down') .. about('raze'), tender('raze')) end
-      return name, L('Жильцы платят ', 'Tenants pay ') .. V.dollars(q.g and V.Block.income(cid, q) or round((Items.weeklyRoomRent(t) or 6) * 1.5)) .. L(' в неделю.', ' a week.'), acts
+      if here then add(L('Этажи и помещения','Floors and rooms'), function() V.Block.open(cid, i) end); if not q.add then add(L('Продать','Sell'), function() Town.askSell(cid, i) end) end; add(L('Снести','Pull down') .. about('raze'), tender('raze')) end
+      return name, L('Жильцы платят ', 'Tenants pay ') .. V.dollars((function() V.Block.grid(cid, i); return V.Block.income(cid, q) end)()) .. L(' в неделю, занято ', ' a week, let: ') .. (q.oc or 70) .. '%.' .. (q.add and L(' Наверху строят этаж.', ' A floor is being built above.') or ''), acts
     elseif q.k == 'lot' then
       if here then
         if q.b then add((q.b == 'house' and L('Снести дом','Pull down') or q.b == 'bld' and L('Снести','Pull down') or q.b == 'wood' and L('Вырубить','Fell it') or L('Расчистить','Clear')) .. about('raze'), tender('raze'))
-          if q.b == 'house' or q.b == 'bld' then add(L('Переделать под своё · ','Convert it · ') .. V.dollars(V.Block.takeCost(cid)), function() V.Block.take(cid, i) end) end
+          if q.b == 'house' or q.b == 'bld' then add(L('Переделать под своё · ','Convert it · ') .. V.dollars(V.Block.takeCost(cid, q.b)), function() V.Block.take(cid, i) end) end
         else
           local f = firmNear(cid, i)
           local function b(label, what) add(label .. about('build', what), function() local ok, m = Town.canBuild(cid, i, what); if ok then tender('build', what)() else V.err = m end end) end
@@ -571,7 +573,7 @@ local function describe(cid, i, here)
           if f and not Town.store(f) then b(L('Склад','Warehouse'), 'store') end
           add(L('Построить...','Build...'), function() V.Block.raise(cid, i) end)
         end
-        if #acts < 4 then add(L('Продать','Sell'), function() V.confirm(L('Продать участок?', 'Sell the plot?'), L('Вы получите ', 'You will get ') .. V.dollars(fl((q.c or 20) * 0.75)) .. '.', try(function() return Town.sellLot(cid, i) end), L('Продать','Sell')) end) end
+        if #acts < 4 then add(L('Продать','Sell'), function() Town.askSell(cid, i) end) end
       end
       return name, q.b and (L('На нём стоит: ', 'On it: ') .. V.lower(q.bk and Civic.placeName(q.bk) ~= '' and Civic.placeName(q.bk) or T(CAP[q.bk] or LAND[q.b])) .. L('. Перед стройкой участок надо расчистить.', '. It must be cleared before building.')) or L('Участок чист, можно строить. Склад вдвое удешевит доставку сырья на завод.', 'The plot is clear and ready. A warehouse halves the cost of deliveries to the plant.'), acts
     end

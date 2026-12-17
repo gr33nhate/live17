@@ -100,8 +100,8 @@ function P.shut(cid, i)
     if (f.acqK or 0) > 0 then Works.drop(cid, { t = 'obj', k = f.acqK, u = f.acqU }) end
     local shop = Biz.retail(f)
     Biz.closeAndSellFirm(n)
-    Town.own[cid][i] = { k = 'lot', b = 'bld', bk = shop and 19 or 13, c = Town.landPrice(cid, i) or 20 }
-    for j, e in pairs(Town.own[cid]) do if e.f == f.id and e.k ~= 'lot' then Town.own[cid][j] = { k = 'lot', b = 'bld', bk = 13, c = 20 } end end
+    Town.own[cid][i] = { k = 'lot', b = 'bld', bk = shop and 19 or 13, c = max((Town.own[cid][i] or {}).c or 0, round(Town.land(cid, i) + (V.Items.homePrice(W.Cities()[cid]) or 400) * 0.3)) }
+    for j, e in pairs(Town.own[cid]) do if e.f == f.id and e.k ~= 'lot' then Town.own[cid][j] = { k = 'lot', b = 'bld', bk = 13, c = max(e.c or 0, 20) } end end
     Town.touch()
     return true
   end)

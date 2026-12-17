@@ -582,6 +582,7 @@ local function pick()
   V.bottom(back)
 end
 
+function P.forget() cache = nil end
 App.reg('plant', {
   reset = function() cache = nil; P.h = nil end,
   week_end = week,

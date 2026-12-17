@@ -527,6 +527,10 @@ function Store.readCityNotes(cid, sid)
   return readSide(fname)
 end
 
+-- Small files that outlive any one life: who lived here before, which challenges were met
+function Store.keep(name, t) return rawWrite(name .. '.txt', packChecked(V.packT(t))) end
+function Store.kept(name) local b = unpackChecked(rawRead(name .. '.txt')); return b and V.unpackT(b) or {} end
+
 -- Hall-of-fame completed biography (`bio_<id>.txt`)
 function Store.saveCompletedBio(heroName, yearsStr, epitaph, fullText)
   local idx = Store.loadIndex()
@@ -654,6 +658,7 @@ function Store.loadSlot(sid)
     end
   end
 
+  App.coldHold(1)
   App.resetState()
   V.gid, V.gv = v[28] or 0, v[29] or 1
   Store.slot = sid
@@ -693,6 +698,8 @@ function Store.loadSlot(sid)
     if m and m.unpack then m.unpack(modData[App.order[i]]) end
     if m and m.setExtra then m.setExtra(V.unpackT(extData[App.order[i]])) end
   end
+  if V.Scene then V.Scene.shut() end
+  App.coldHold(-1)
   V.quiet = nil
   V.hr = v[23] or 19
   V.logbook = keepLog

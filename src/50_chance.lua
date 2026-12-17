@@ -99,7 +99,7 @@ TR[16], TR[23], TR[24], TR[25], TR[26] = { 'q_stamp' }, { 'q_paint' }, { 'q_guar
 TR[14] = { 'd_case', 'q_defend' }
 -- some stories want frost, heat or a certain age
 function Days.fits(k)
-  local d, h = Scene.defs[k], V.heat(V.hero)
+  local d, h = Scene.mark(k), V.heat(V.hero)
   return not (d.cold and h > -1 or d.hot and h < 22 or d.when and V.year < d.when or k == 'q_parade' and not (V.Army and V.Army.inArmy()))
 end
 

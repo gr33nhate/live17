@@ -20,6 +20,9 @@ local SECTORS = {19, 20, 21, 13}
 
 -- Dense service/business record metatable (11 compact integer slots instead of hash nodes!)
 local SVC_KEYS = {count=1, open=2, health=3, unit=4, cost=5, repair=6, kw=7, m3=8, kg=9, slots=10, filled=11}
+-- constants used for every town: written in place they were built anew thousands of times a year
+local K_OPEN, K_MULT = { 2, 0, 0.3, 0.6, 1, 0, 0, 0, 0, 3, 0.5, 0 }, { 5, 1, 2, 2, 1, 1, 1, 1, 1, 3, 2, 1 }
+local K_FAV, K_KEEP = { 3, 16, 15, 4, 18 }, { 3000, 12000, 26000, 41000 }
 local SVC_MT = {
   __index = function(t, k) local i = SVC_KEYS[k]; if i then return rawget(t, i) end end,
   __newindex = function(t, k, v) rawset(t, SVC_KEYS[k] or k, v) end,
@@ -117,11 +120,11 @@ function Civic.amount(t, k)
   if k == 9 then return t.class == 1 and (roll(t.cells[1], 225, 4) == 1 and 1 or 0) or min(4, t.class - 1) end
   if t.class == 1 then
     if k == 2 or k == 12 then return 0 end
-    return (roll(t.cells[1], 220 + k, 1000) <= w * ({2,0,0.3,0.6,1,0,0,0,0,3,0.5,0})[k] and base > 700) and 1 or 0
+    return (roll(t.cells[1], 220 + k, 1000) <= w * K_OPEN[k] and base > 700) and 1 or 0
   end
   if k == 5 then return max(1, fl(t.class * w / 215)) end
   if k == 2 and (t.class < 3 or (t.class == 3 and w < 85)) then return 0 end
-  local mult = ({5,1,2,2,1,1,1,1,1,3,2,1})[k] or 1
+  local mult = K_MULT[k] or 1
   return min(96, fl((t.class - 1)^2 * w * mult / 155 + roll(t.cells[1], 233 + k, 100) / 100))
 end
 
@@ -260,7 +263,7 @@ function Civic.resolve(t)
     if cnt > 0 then
       local ld = PRICES[k] * (60 + Civic.pickLocal(t, 350 + k, 80))
       raw = raw + ld * cnt
-      local fav = ({[1]=3,[2]=16,[3]=15,[4]=4,[5]=18})[t.style]
+      local fav = K_FAV[t.style]
       local bias = (fav == k and 49 or 0) + Civic.pickLocal(t, 520 + k, 37) - 19
       loads[k], biases[k] = ld, bias
       svc[k] = setmetatable({cnt, cnt, 77 + Civic.pickLocal(t, 83 + k, 22), 0, 0, 0, 0, 0, 0, 0, 0}, SVC_MT)
@@ -489,7 +492,7 @@ function Civic.economy()
   for id, a in ipairs(roads) do
     local c = W.country(a[1]); local q = V.quality(id)
     local x, y = W.xy(a[1]); local u, v = W.xy(a[2])
-    a.annual = q >= 5 and 0 or (1 + abs(x - u) + abs(y - v)) * ({3000, 12000, 26000, 41000})[a[3] or 2]
+    a.annual = q >= 5 and 0 or (1 + abs(x - u) + abs(y - v)) * K_KEEP[a[3] or 2]
     c.roadNeed = (c.roadNeed or 0) + a.annual
   end
   for _, a in ipairs(roads) do

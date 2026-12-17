@@ -237,8 +237,9 @@ end
 
 -- Dial's bucketed Dijkstra storing packed `Path[i] = steps | (cost << 8) | (parent << 19)`
 function World.distances(startHex, allowBoat)
-  Path = {}
-  if not G1 or not startHex then return Path end
+  if not G1 or not startHex then Path = {}; return Path end
+  for i = 1, V.totalHex do Path[i] = false end -- the same table every time: a new one is a hundred kilobytes
+  for i = #Path, V.totalHex + 1, -1 do Path[i] = nil end
   Path[startHex] = 0
   local q = { { startHex } }
   local n, w = 1, 0
@@ -1775,10 +1776,13 @@ local function drawOverview()
   end
   local st = V.totalHex > 1200 and 2 or 3
   rounded(rc, function(a, b, c, d) seg(coast, a, b, c, d); seg(coast, a, b + 1, c, d + 1) end, 1, st)
-  rounded(rr, function(a, b, c, d) seg(river, a, b, c, d) end, 1, st)
+  rc = nil; drawPen(coast); coast = nil; drawPen(road); road = nil -- every pen is let go as soon as it has drawn
   local dash = 0
   rounded(rb, function(a, b, c, d) dash = dash + 1; if dash % 3 > 0 then seg(border, a, b, c, d); seg(border, a + 1, b, c + 1, d) end end, 0, 2)
-  drawPen(coast); drawPen(road); drawPen(border); drawPen(river); drawPen(lake); drawPen(rails)
+  rb = nil; drawPen(border); border = nil
+  rounded(rr, function(a, b, c, d) seg(river, a, b, c, d) end, 1, st)
+  rr = nil; drawPen(river); river = nil
+  drawPen(lake); drawPen(rails); lake, rails = nil, nil
   local traced = next(trace) ~= nil
   for k = 1, cacheN do
     local pt = cache[k]
@@ -1866,43 +1870,67 @@ function World.prepare()
 
   if ctx and ctx.layers and layer ~= false then
     local old = V.g
-    local ok = pcall(function()
+    local ok, err = pcall(function()
       if not layer then layer = ctx.layers:create(480, 576) end
       -- The strokes are worked out first: breaks are possible here, but not inside layer:draw, where the firmware waits.
-      -- Then they go onto the layer all at once
-      local n, ops = 0, {}
+      -- Then they go onto the layer all at once. A point is kept as one number (x, y and a mark: 0 = the line goes on,
+      -- 1 = a new line, 2 = a box, 3 = a filled box, 4 = a text), in pages of 512: as tables they took up to a megabyte
+      local pages, page, n = {}, nil, 0
+      local function add(v)
+        if not page or n == 512 then page = {}; pages[#pages + 1] = page; n = 0 end
+        n = n + 1; page[n] = v
+      end
+      local function at(x, y, mark)
+        x, y = (x + 512.5) // 1 | 0, (y + 512.5) // 1 | 0
+        add((x < 0 and 0 or x > 2047 and 2047 or x) | (y < 0 and 0 or y > 2047 and 2047 or y) << 11 | mark << 22)
+      end
       V.g = {
-        polyline = function(_, p) n = n + 1; ops[n] = p end,
-        rect = function(_, x, y, w, h, f) ops[n + 1], ops[n + 2], ops[n + 3], ops[n + 4], ops[n + 5] = x, y, w, h, f or 0; n = n + 5 end,
-        line = function(_, a, b, c, d) n = n + 1; ops[n] = { a, b, c, d } end,
-        text = function(_, x, y, s, f) ops[n + 1], ops[n + 2], ops[n + 3], ops[n + 4] = s, x, y, f or 0; n = n + 4 end,
+        polyline = function(_, p) for k = 1, #p - 1, 2 do at(p[k], p[k + 1], k == 1 and 1 or 0) end; V.pause(#p > 60 and 2 or 0) end,
+        rect = function(_, x, y, w, h, f) at(x, y, (f or 0) ~= 0 and 3 or 2); at(w, h, 0); if (f or 0) ~= 0 then add(f) end end,
+        line = function(_, a, b, c, d) at(a, b, 1); at(c, d, 0) end,
+        text = function(_, x, y, t, f) at(x, y, 4); add(t); add(f or 0) end,
       }
       spent = 0
       if big then drawOverview() else drawLocal() end
       V.g = old
       layer:draw(function(lg)
         lg:clear(0)
-        local k = 1
-        while k <= n do
-          local o = ops[k]
-          local t = type(o)
-          if t == 'table' then
-            if #o == 4 or not lg.polyline then for q = 1, #o - 3, 2 do lg:line(o[q], o[q + 1], o[q + 2], o[q + 3]) end else lg:polyline(o) end
-            k = k + 1
-          elseif t == 'string' then
-            local f = ops[k + 3]
-            if f == 0 then lg:text(ops[k + 1], ops[k + 2], o) else lg:text(ops[k + 1], ops[k + 2], o, f) end
-            k = k + 4
-          else
-            local f = ops[k + 4]
-            if f == 0 then lg:rect(o, ops[k + 1], ops[k + 2], ops[k + 3]) else lg:rect(o, ops[k + 1], ops[k + 2], ops[k + 3], f) end
-            k = k + 5
+        -- no calls per point here: nothing may take long inside layer:draw
+        local line, m, args, need = nil, 0, nil, 0
+        local function done()
+          if m == 4 or not lg.polyline then for q = 1, m - 3, 2 do lg:line(line[q], line[q + 1], line[q + 2], line[q + 3]) end else lg:polyline(line) end
+          line = nil
+        end
+        for a = 1, #pages do
+          local page = pages[a]
+          for k = 1, #page do
+            local v = page[k]
+            if need > 0 then -- the rest of a box or a text
+              args[#args + 1] = v; need = need - 1
+              if need == 0 then
+                local mark, x, y = args[1], args[2], args[3]
+                if mark == 4 then if args[5] == 0 then lg:text(x, y, args[4]) else lg:text(x, y, args[4], args[5]) end
+                else
+                  local w, h = (args[4] & 2047) - 512, (args[4] >> 11 & 2047) - 512
+                  if mark == 3 then lg:rect(x, y, w, h, args[5]) else lg:rect(x, y, w, h) end
+                end
+              end
+            elseif v < 4194304 then line[m + 1] = (v & 2047) - 512; line[m + 2] = (v >> 11) - 512; m = m + 2
+            else
+              if line then done() end
+              local mark, x, y = v >> 22, (v & 2047) - 512, (v >> 11 & 2047) - 512
+              if mark == 1 then line = { x, y }; m = 2 else args = { mark, x, y }; need = mark == 2 and 1 or 2 end
+            end
           end
         end
+        if line then done() end
       end)
     end)
     V.g = old
-    if ok then V.layerKey = keyNow else layer = false end
+    if ok then V.layerKey, V.mapAgain = keyNow, nil
+    elseif V.full and V.full(err) and not V.mapAgain then V.mapAgain = true; V.clean(); return World.prepare()
+    elseif V.full and V.full(err) and layer then V.mapAgain = nil; V.err = L('Карте не хватило памяти. Нажмите ещё раз.', 'Not enough memory for the map. Tap again.')
+    elseif not layer then layer = false end -- no layers here at all: the map is drawn straight onto the screen
   end
 end
 

@@ -1,7 +1,6 @@
 // Life17 in the browser: the same Lua host as the desktop emulator (tools/lua_host.lua), run by Lua 5.4 in WebAssembly.
 'use strict';
 const WASM = 'https://cdn.jsdelivr.net/npm/wasmoon@1.16.0/dist/glue.wasm';
-const PARTS = 15; // ru1..ru15 and en1..en15, see PARTS in build.py
 const PAPER = '#f6f5f0', INK = '#141518', SAVE = 'life17:';
 
 const TEXT = {
@@ -121,8 +120,10 @@ const storage = {
 };
 
 async function boot() {
-  const names = ['tools/lua_host.lua', 'tools/font_widths.lua', 'Life17/index.lua'];
-  for (const lang of ['ru', 'en']) for (let i = 1; i <= PARTS; i++) names.push(`Life17/${lang}${i}.lua`);
+  // the list of the code files is written by tools/build_web.py: their number changes from version to version
+  const list = await fetch('parts.json', { cache: 'no-cache' });
+  if (!list.ok) throw new Error(`parts.json: ${list.status}`);
+  const names = ['tools/lua_host.lua', 'tools/font_widths.lua', ...await list.json()];
   const files = await Promise.all(names.map(async n => {
     for (let left = 3; ; left--) {
       try {

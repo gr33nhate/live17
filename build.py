@@ -17,7 +17,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from lua_shrink import shrink_locals  # noqa: E402
-from lua_letters import pack_letters, to_bytes  # noqa: E402
+from cold_code import candidates
+from lua_letters import CLOSE, OPEN, pack_letters, to_bytes  # noqa: E402
 from lua_lang import one_language  # noqa: E402
 from lua55 import const_loop_errors  # noqa: E402
 SRC_DIR = ROOT / "src"
@@ -92,6 +93,19 @@ MODULE_ORDER = [
     ("foe",           "55_foe.lua",           True),   # an enemy for life who grows along with the hero
     ("echo",          "56_echo.lua",          True),   # deeds that come back years later
     ("habit",         "57_habit.lua",         True),   # familiar pages settle themselves
+    ("dream",         "58_dream.lua",         True),   # one big dream in four chapters
+    ("rival",         "59_rival.lua",         True),   # rivals of every lawful business, the fight for the market
+    ("mogul",         "60_mogul.lua",         True),   # big stakes: a bank, a railway, a newspaper for the whole country
+    ("friend",        "61_friend.lua",        True),   # a friend for life
+    ("temper", "62_temper.lua", True),
+    ("clan", "63_clan.lua", True),
+    ("secret", "64_secret.lua", True),
+    ("fork", "65_fork.lua", True),
+    ("opus", "66_opus.lua", True),
+    ("obit", "67_obit.lua", True),
+    ("heist", "68_heist.lua", True),
+    ("riddle", "69_riddle.lua", True),
+    ("era", "70_era.lua", True),
     ("ui_shell",      "12_ui_shell.lua",      True),
     ("guide",         "12b_guide.lua",        True),   # how to play, ready heroes, side buttons
     ("boot",          "99_boot.lua",          False),  # global XTOS callbacks
@@ -211,7 +225,10 @@ def device_problems(bundle: str) -> list:
 IN_RAM = 0x80000      # a code section up to this size is read into RAM whole; above it the firmware streams it from the card
 FILE_MAX = 0x100000   # the firmware refuses to install a package with a larger code file
 PART_MAX = 118 * 1024  # a part is read and compiled in one go: small ones keep the peak of memory and the pause low
-PARTS = 15            # for each language; a package holds 32 code files at most
+PARTS = 7             # for each language; a package holds 32 code files at most
+SHELVES = 2           # files with the pages of the story, read one at a time when a page is shown
+COLD = 6              # files with the functions of rare screens, see tools/cold_code.py
+COLD_MIN = 450        # a stub takes memory too: smaller functions stay
 SHARED = {"App", "L17", "ctx"}
 
 
@@ -290,12 +307,158 @@ def split_even(sizes, parts):
     return cuts
 
 
+PAGE_CALLS = {"turn", "page"}  # calls in a module that make one page each, the first argument is its key
+MARKS = {"must", "jail", "quiet", "group", "big", "year", "cold", "hot", "when", "thing"}  # what Scene.mark tells without opening a page
+OPENERS = {"function": 1, "do": 1, "then": 1, "repeat": 1, "end": -1, "until": -1, "elseif": -1}
+
+
+def page_blocks(code):
+    """Top-level statements of a module that only describe pages: [from, to, keys, names of the module they use]."""
+    toks = [m for m in TOKEN.finditer(code) if m.lastgroup not in ("comment", "space")]
+    word = [m.group(0) if m.lastgroup != "string" else "''" for m in toks]
+    names, found, depth, round_, n = set(), [], 0, 0, 0
+    while n < len(toks):
+        w = word[n]
+        if depth == 1 and round_ == 0:
+            if w == "local":
+                k = n + 1
+                if word[k] == "function":
+                    names.add(word[k + 1])
+                else:
+                    while True:
+                        names.add(word[k])
+                        k += 1
+                        if word[k] == "<":
+                            k += 3
+                        if word[k] != ",":
+                            break
+                        k += 1
+            start = None
+            if word[n:n + 4] == ["Scene", ".", "add", "("] and word[n + 4] == "{":
+                start = n + 3
+            elif w in PAGE_CALLS and word[n + 1] == "(" and toks[n + 2].lastgroup == "string" and word[n - 1] != "function":
+                start = n + 1
+            if start:
+                level, k = 0, start
+                while True:
+                    level += (word[k] in OPEN) - (word[k] in CLOSE)
+                    if level == 0:
+                        break
+                    k += 1
+                if word[start + 1] == "{":
+                    keys, level = [], 0
+                    for q in range(start, k):
+                        level += (word[q] in OPEN) - (word[q] in CLOSE)
+                        if level == 3 and keys and word[q] in MARKS and word[q + 1] == "=" and word[q - 1] in ("{", ",", ";"):
+                            plain = word[q + 2] == "true" or word[q + 2].isdigit()
+                            keys[-1] += ":?" if not plain or word[q + 3] not in (",", ";", "}") else f":{word[q]}" + ("" if word[q + 2] == "true" else "=" + word[q + 2])
+                        if level == 2 and word[q] in ("{", ",", ";") and word[q + 1:q + 2] != ["}"]:
+                            if word[q + 1] == "[" or word[q + 2] != "=":
+                                keys = None
+                                break
+                            keys.append(word[q + 1])
+                else:
+                    keys = [toks[start + 1].group(0)[1:-1] + ":?"]
+                used, own, stack = set(), True, []
+                for q in range(n, k):
+                    t = word[q]
+                    if t in OPEN or t == "function":
+                        stack.append(t)
+                    elif t in CLOSE:
+                        while stack and stack[-1] not in OPEN:
+                            stack.pop()
+                        stack.pop()
+                    if toks[q].lastgroup == "name" and t in names and word[q - 1] not in (".", ":"):
+                        field = word[q + 1] == "=" and word[q - 1] in ("{", ",", ";") and stack and stack[-1] == "{"
+                        if not field:
+                            used.add(t)
+                            # a page that writes to a local of its module has to stay there
+                            if word[q + 1] == "=" or (word[q + 1] == "," and word[q - 1] not in ("(", ",", "{", "=", "return", "in", "local") and "{" not in stack[-1:] and "(" not in stack[-1:]):
+                                own = False
+                if keys and own:
+                    found.append((toks[n].start(), toks[k].end(), keys, sorted(used)))
+                n = k + 1
+                continue
+        if toks[n].lastgroup == "name":
+            depth += OPENERS.get(w, 0)
+        round_ += (w in OPEN) - (w in CLOSE)
+        n += 1
+    return found
+
+
+def shelves(mods):
+    """Takes the pages out of the modules: the modules without them and the text of every shelf."""
+    blocks = []  # [module number, from, to, keys, names]
+    for i, (name, code) in enumerate(mods):
+        run = []
+        for a, b, keys, used in page_blocks(code) if name not in ("core", "boot") else []:
+            if run and run[-1][2] >= a - 1 and run[-1][2] - run[-1][1] < 9000 and not code[run[-1][2]:a].strip(" \n;"):
+                last = run[-1]
+                run[-1] = [i, last[1], b, last[3] + keys, sorted(set(last[4]) | set(used))]
+            else:
+                run.append([i, a, b, keys, used])
+        blocks += run
+    sizes = [len(to_bytes(mods[i][1][a:b])) for i, a, b, _, _ in blocks]
+    texts, cuts = [], {}
+    for s, row in enumerate(split_even(sizes, SHELVES), 1):
+        out = []
+        for q, n in enumerate(row, 1):
+            i, a, b, keys, used = blocks[n]
+            out.append(f"[{q}]=function({','.join(used)})\n{mods[i][1][a:b]}\nend")
+            cuts.setdefault(i, []).append((a, b, f"Scene.later('{' '.join(keys)}',{s * 100 + q},function()return {','.join(used)} end)"))
+        texts.append("return{" + ",\n".join(out) + "}")
+    new = []
+    for i, (name, code) in enumerate(mods):
+        for a, b, text in reversed(cuts.get(i, [])):
+            code = code[:a] + text + code[b:]
+        new.append((name, code))
+    return new, texts, sum(len(b[3]) for b in blocks)
+
+
+def cold_files(mods, first):
+    """Moves the functions nobody calls in an ordinary week to files of their own."""
+    hot = set((ROOT / "tools" / "hot.txt").read_text(encoding="utf-8").split())
+    items = []
+    for i, (name, code) in enumerate(mods):
+        if name in ("core", "boot", "storage", "scenes"):
+            continue
+        for f in candidates(code, TOKEN):
+            if f["ok"] and f["to"] - f["from"] >= COLD_MIN and f"{name}:{f['name']}" not in hot:
+                items.append((i, f))
+    texts, cuts = [], {}
+    for s, row in enumerate(split_even([f["to"] - f["from"] for _, f in items], COLD), first):
+        out = []
+        for q, n in enumerate(row, 1):
+            i, f = items[n]
+            code = mods[i][1]
+            ups = ",".join(f["used"])
+            out.append(f"[{q}]=function({ups})\nreturn function{code[f['args']:f['to']]}\nend")
+            cuts.setdefault(i, []).append((f["args"], f["to"], f"(...)return(App.F[{s * 1000 + q}]or App.cold({s * 1000 + q},function()return {ups} end))(...)end"))
+        texts.append("return{" + ",\n".join(out) + "}")
+    new = []
+    for i, (name, code) in enumerate(mods):
+        for a, b, text in sorted(cuts.get(i, []), reverse=True):
+            code = code[:a] + text + code[b:]
+        new.append((name, code))
+    return new, texts, len(items)
+
+
 def write_parts(compact, disable, lang, out_dir, known):
     head, mods = bundle_chunks(compact, disable, lang)
+    mods, pages, count = shelves(mods)
+    mods, cold, moved = cold_files(mods, len(pages) + 1)
+    pages += cold
+    for n, text in enumerate(pages, 1):
+        path = out_dir / f"{lang}p{n}.lua"
+        write_lua(path, finished(text, compact, path.name))
+        stray = globals_of(path) - known - SHARED
+        if stray:
+            sys.exit(f"[ERROR] {path.name} uses locals of its module: {', '.join(sorted(stray))}")
+    print(f"{lang}: {count} pages and {moved} functions on {len(pages)} shelves, the largest {max((out_dir / f'{lang}p{n}.lua').stat().st_size for n in range(1, len(pages) + 1)) / 1024:.0f} KB")
     runs = split_even([len(to_bytes(c)) for _, c in mods], PARTS)
     total = 0
     for n, run in enumerate(runs, 1):
-        code = (head + "L17=App\n" if n == 1 else "local App=L17\n") + "".join(mods[i][1] for i in run)
+        code = "return function()\n" + (head + "L17=App\n" if n == 1 else "local App=L17\n") + "".join(mods[i][1] for i in run) + "\nend"
         data = finished(code, compact, f"{lang}{n}")
         path = out_dir / f"{lang}{n}.lua"
         write_lua(path, data)

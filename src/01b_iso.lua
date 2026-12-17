@@ -419,6 +419,7 @@ function Iso.tidy(reach)
     end
     if len >= 3 then n = n + 1; src[n] = p end
   end
+  Iso.out = {}; mask = {} -- every stroke is let go as soon as it is chained: two copies of a town do not fit
   local grid, done = {}, {}
   local function put(x, y, v) local key = (y // CELL) * 64 + x // CELL; local c = grid[key]; if not c then c = {}; grid[key] = c end; c[#c + 1] = v end
   for k = 1, n do local p = src[k]; put(p[1], p[2], k); put(p[#p - 1], p[#p], -k) end
@@ -461,7 +462,7 @@ function Iso.tidy(reach)
     end
     return best
   end
-  local keep = {}
+  local keep, tight = {}, 0
   local cur
   local walked = 0
   local function add(x, y)
@@ -475,7 +476,7 @@ function Iso.tidy(reach)
       while v do
         local k = v < 0 and -v or v
         local p = src[k]
-        done[k] = true
+        done[k] = true; src[k] = false
         if v > 0 then
           if #cur + #p <= 112 then -- straight on: the points are simply taken over
             local n, from = #cur, 1
@@ -486,9 +487,9 @@ function Iso.tidy(reach)
         walked = walked + 1; if walked % 25 == 0 then V.pause(8) end
         v = nearest(cur[#cur - 1], cur[#cur])
       end
+      while tight < #keep do tight = tight + 1; keep[tight] = { table.unpack(keep[tight]) } end -- tables of the exact size: half the memory
     end
   end
-  for k, p in ipairs(keep) do keep[k] = { table.unpack(p) } end -- tables of the exact size: half the memory
   Iso.out = keep
   mask, black = {}, {}
   return keep
