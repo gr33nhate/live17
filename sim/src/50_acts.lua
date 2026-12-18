@@ -304,7 +304,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     if S.st.civ and S.st.civ.of then return L('Мэр служит только городу: другую должность не взять, своё дело — можно.', 'A mayor serves only the town: no other post, though a business of his own is allowed.') end
     if h.job and h.job.town == t.id and h.job.plot == x.plot and h.job.tier == x.tier then return L('Вы здесь и работаете.', 'This is the post you hold.') end
     if h.tried[x.plot * 10 + x.tier] then return L('Вам уже отказали. Приходите через неделю.', 'You have been refused already. Come back in a week.') end
-    return Hero.unfit(x.tier)
+    return Hero.unfit(x.tier, t, x.plot)
   end,
   run = function(h, t, i, x)
     local w, _, j = Town.labour(t)
@@ -327,7 +327,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     if not nxt then return L('Выше здесь расти некуда.', 'There is nowhere higher to rise here.') end
     if S.st.day - job.asked < 28 and job.asked > 0 then return L('Вы недавно просили. Подождите месяц.', 'You asked not long ago. Wait a month.') end
-    return Hero.unfit(nxt)
+    return Hero.unfit(nxt, t, job.plot)
   end,
   run = function(h, t)
     local job = h.job

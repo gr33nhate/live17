@@ -216,7 +216,7 @@ function Maim.give(k, war, why)
   local part = KIND[k] and KIND[k][1] or k == 'eye' and 'eyes'
   if part then tell({ '{1}: {2}. {3}Это навсегда.', '{1}: {2}. {3}This is for life.' }, BP.name(part), BP.word(h, part), why and (T(why) .. ' ') or '')
   else tell({ '{1}: это навсегда.', '{1}: this is for life.' }, S.Story and S.Story.TRAITS[k] and S.Story.TRAITS[k][1] or { k, k }) end
-  if h.job and Hero.unfit(h.job.tier) then Hero.lose({ 'С работой пришлось проститься.', 'The job had to go.' }) end
+  if h.job and Hero.unfit(h.job.tier, S.st.towns[h.job.town], h.job.plot) then Hero.lose({ 'С работой пришлось проститься.', 'The job had to go.' }) end
   if war and not front() then push('maimed', { tr = k }) end
   return k
 end
@@ -226,7 +226,7 @@ local function hurt(kind, n)
   Hero.fx({ health = -min(n, max(0, hero().health - 6)) }, 'war')
 end
 local oldUnfit = Hero.unfit
-function Hero.unfit(tier) return Maim.unfit(tier) or oldUnfit(tier) end
+function Hero.unfit(tier, t, plot) return Maim.unfit(tier) or oldUnfit(tier, t, plot) end
 Hero.CAUSE.war = {'война','war'}
 -- the hospital: an artificial arm or leg (the country pays for a veteran), an operation for a clouded eye
 local function aid(t, k)
@@ -388,7 +388,7 @@ local function home()
   else
     leave()
     if f.pro then note = L('Вас проводили со службы с почётом и пенсией.', 'You were seen off from the service with honours and a pension.') end
-    if j and j.town == h.town and Town.isOpen(t, j.plot) and not Hero.unfit(j.tier) then
+    if j and j.town == h.town and Town.isOpen(t, j.plot) and not Hero.unfit(j.tier, t, j.plot) then
       j.miss = 0; h.job = j
       note = L('Место на работе сохранили.', 'Your post was kept for you.')
     end

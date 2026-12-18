@@ -388,8 +388,15 @@ shift.run = function(h, t, i, x)
 end
 -- years of work for the high posts: half of the years after 22 count too
 local oldUnfit = Hero.unfit
-function Hero.unfit(tier)
-  local no = oldUnfit(tier)
+function Hero.unfit(tier, t, plot)
+  local no = oldUnfit(tier, t, plot)
+  -- a post that drives (a lorry, a bus, the footplate of a train) asks for a body that can (41_body)
+  local r = t and plot and roleAt(t, plot)
+  local x = r and r[5]
+  if not no and tier == 2 and (x == 'lorry' or x == 'bus' or x == 'train') then
+    no = S.BodyParts.able(S.st.hero, x == 'train' and 'see' or 'drive')
+    if no then return no end
+  end
   if no or tier < 3 then return no end
   local need = tier == 4 and 208 or 40
   local served = S.st.hero.shifts // 6 + max(0, Hero.age() - 22) * 26

@@ -1,5 +1,5 @@
 do
-Sim={ver='0.20.0',ru=true}local S=Sim
+Sim={ver='0.20.1',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -1047,21 +1047,20 @@ end
 table.sort(list,function(a,c)if a.n~=c.n then return a.n>c.n end return a.id<c.id end)
 for n=#list,most+1,-1 do list[n]=nil end
 for _,e in ipairs(list)do
-for _,v in ipairs(e.vac)do if not Hero.unfit(v.tier)and(not e.best or v.tier>e.best.tier)then e.best=v end end
+for _,v in ipairs(e.vac)do if not Hero.unfit(v.tier,st.towns[e.id],v.plot)and(not e.best or v.tier>e.best.tier)then e.best=v end end
 e.best,e.vac=e.best or e.vac[1],nil
 end
 return list
 end
-function Hero.vacancies(t)local st,out=S.st,{}
-local c=Town.scan(t)if c.vacWeek==st.day//7 then return c.vac end
+function Hero.vacancies(t)
+local st,out=S.st,{}local c=Town.scan(t)if c.vacWeek==st.day//7 then return c.vac end
 c.vac,c.vacWeek=out,st.day//7
 local w,_,j=Town.labour(t)local week=st.day//7
 for i=1,#t.plots do
 if Town.isOpen(t,i)then
 local k=Town.at(t,i)if k.jobs>0 then
 for c in k.tiers:gmatch('%d')do
-local tier=tonumber(c)
-local chance=tier==4 and 2+posts(k,tier)//2 or 4+posts(k,tier)*(j>w and 6 or 2)if chance>90 then chance=90 end
+local tier=tonumber(c)local chance=tier==4 and 2+posts(k,tier)//2 or 4+posts(k,tier)*(j>w and 6 or 2)if chance>90 then chance=90 end
 if S.hash(st.seed,week,t.id*1000+i,tier)%100<chance then out[#out+1]={plot=i,tier=tier}end
 end
 end
@@ -1069,12 +1068,11 @@ end
 end
 return out
 end
-function Hero.unfit(tier)local h,q=S.st.hero,K.tier[tier]
-if h.edu<q.edu then return S.F(L(-151),S.T(K.edu[q.edu+1]))end
+function Hero.unfit(tier)
+local h,q=S.st.hero,K.tier[tier]if h.edu<q.edu then return S.F(L(-151),S.T(K.edu[q.edu+1]))end
 if h.skill<q.skill then return S.F(L(-152),q.skill,h.skill)end
 end
-function Hero.hire(t,i,tier)
-local h=S.st.hero
+function Hero.hire(t,i,tier)local h=S.st.hero
 h.job={town=t.id,plot=i,tier=tier,since=S.st.day,due=0,miss=0,asked=0}end
 function Hero.wage(t,plot,due)S.pay({t.id,select(1,Town.at(t,plot)).pub and'gov'or'biz'},'hero',due,'wages')local TL=S.Towns
 if not(TL and TL.ntax)then return due,0 end
@@ -1681,7 +1679,7 @@ if not open then return L(-407)end
 if S.st.civ and S.st.civ.of then return L(-408)end
 if h.job and h.job.town==t.id and h.job.plot==x.plot and h.job.tier==x.tier then return L(-409)end
 if h.tried[x.plot*10+x.tier]then return L(-410)end
-return Hero.unfit(x.tier)end,run=function(h,t,i,x)local w,_,j=Town.labour(t)local chance=S.Self.regard(t)*6+(j>w and 90 or 55)-(x.tier-1)*15+h.skill//3-(h.clean<30 and 30 or 0)+((h.dress or 0)>50 and 15 or 0)+Hero.q(5)*4+Hero.q(6)*2-Hero.marked()+(h.hasRec and 10 or 0)
+return Hero.unfit(x.tier,t,x.plot)end,run=function(h,t,i,x)local w,_,j=Town.labour(t)local chance=S.Self.regard(t)*6+(j>w and 90 or 55)-(x.tier-1)*15+h.skill//3-(h.clean<30 and 30 or 0)+((h.dress or 0)>50 and 15 or 0)+Hero.q(5)*4+Hero.q(6)*2-Hero.marked()+(h.hasRec and 10 or 0)
 if S.rnd(100)>chance then
 h.tried[x.plot*10+x.tier]=true
 return L(-411)end
@@ -1692,7 +1690,7 @@ local k=Town.at(t,job.plot)local nxt
 for c in k.tiers:gmatch('%d')do if tonumber(c)>job.tier and not nxt then nxt=tonumber(c)end end
 if not nxt then return L(-415)end
 if S.st.day-job.asked<28 and job.asked>0 then return L(-416)end
-return Hero.unfit(nxt)end,run=function(h,t)local job=h.job
+return Hero.unfit(nxt,t,job.plot)end,run=function(h,t)local job=h.job
 local k=Town.at(t,job.plot)local nxt
 for c in k.tiers:gmatch('%d')do if tonumber(c)>job.tier and not nxt then nxt=tonumber(c)end end
 job.asked=S.st.day
@@ -1889,7 +1887,7 @@ test=function(h,t,i,p)local no=here(h,t,i,p)if no then return no end
 if p.work==0 or not Town.isOpen(t,p.work)then return L(-534)end
 if p.rel<30 then return L(-531)end
 end,run=function(h,t,i,p)local k=Town.at(t,p.work)for _,v in ipairs(Hero.vacancies(t))do
-if v.plot==p.work and not Hero.unfit(v.tier)then
+if v.plot==p.work and not Hero.unfit(v.tier,t,v.plot)then
 h.tried[v.plot*10+v.tier]=nil
 return S.F(L(-535),S.T(k.name),S.T(K.tier[v.tier].name))
 end
@@ -8568,7 +8566,11 @@ end
 return s
 end
 local oldUnfit=Hero.unfit
-function Hero.unfit(tier)local no=oldUnfit(tier)if no or tier<3 then return no end
+function Hero.unfit(tier,t,plot)local no=oldUnfit(tier,t,plot)local r=t and plot and roleAt(t,plot)local x=r and r[5]if not no and tier==2 and(x=='lorry'or x=='bus'or x=='train')then
+no=S.BodyParts.able(S.st.hero,x=='train'and'see'or'drive')
+if no then return no end
+end
+if no or tier<3 then return no end
 local need=tier==4 and 208 or 40
 local served=S.st.hero.shifts//6+max(0,Hero.age()-22)*26
 if served<need then return F(L(-4513),need-served)end
@@ -11680,19 +11682,18 @@ elseif KIND[k]then done=BP.set(h,KIND[k][1],KIND[k][2])elseif not t[k]then t[k]=
 if not done then return end
 Hero.fx({health=-min(15,max(0,h.health-8)),mood=-25},war and'war'or'ill')if war then m.pen=max(m.pen or 0,Town.wage(Hero.town(),420)*35//100)end
 local part=KIND[k]and KIND[k][1]or k=='eye'and'eyes'if part then tell({'1ln','1ln'},BP.name(part),BP.word(h,part),why and(T(why)..' ')or'')else tell({'1lo','1lo'},S.Story and S.Story.TRAITS[k]and S.Story.TRAITS[k][1]or{k,k})end
-if h.job and Hero.unfit(h.job.tier)then Hero.lose({'1lp','1lp'})end
+if h.job and Hero.unfit(h.job.tier,S.st.towns[h.job.town],h.job.plot)then Hero.lose({'1lp','1lp'})end
 if war and not front()then push('maimed',{tr=k})end
 return k
 end
 local function hurt(kind,n)if S.Body and S.Body.hurt then return S.Body.hurt(kind)end
-Hero.fx({health=-min(n,max(0,hero().health-6))},'war')
-end
+Hero.fx({health=-min(n,max(0,hero().health-6))},'war')end
 local oldUnfit=Hero.unfit
-function Hero.unfit(tier)return Maim.unfit(tier)or oldUnfit(tier)end
+function Hero.unfit(tier,t,plot)return Maim.unfit(tier)or oldUnfit(tier,t,plot)end
 Hero.CAUSE.war={'1lq','1lq'}local function aid(t,k)local h,m=hero(),my()local price=Town.wage(t,420)*(k=='blind'and 16 or 8)//5
 local free=k~='blind'and m.vet
-local label=(k=='arm'and L(-7157)or k=='leg'and L(-7158)or L(-7159))..(free and L(-7160)or S.money(price))local no=cant(k=='blind'and 300 or 180)or not free and h.cash<price and F(L(-1253),S.money(price))
-return{'b',label,function()use(k=='blind'and 300 or 180)if free then local a=gov();price=min(price,max(0,S.st.towns[a[1]].gov));if a[1]~=t.id then S.pay(a,{t.id,'gov'},price,'care')end
+local label=(k=='arm'and L(-7157)or k=='leg'and L(-7158)or L(-7159))..(free and L(-7160)or S.money(price))
+local no=cant(k=='blind'and 300 or 180)or not free and h.cash<price and F(L(-1253),S.money(price))return{'b',label,function()use(k=='blind'and 300 or 180)if free then local a=gov();price=min(price,max(0,S.st.towns[a[1]].gov));if a[1]~=t.id then S.pay(a,{t.id,'gov'},price,'care')end
 else S.pay('hero',{t.id,'gov'},price,'care')end
 if k=='blind'then
 if pct(S.year()>=1970 and 93 or 75)then
@@ -11786,19 +11787,18 @@ f.war,f.over,f.med=nil,nil,nil
 note=L(-7184)
 else
 leave()if f.pro then note=L(-7185)end
-if j and j.town==h.town and Town.isOpen(t,j.plot)and not Hero.unfit(j.tier)then
+if j and j.town==h.town and Town.isOpen(t,j.plot)and not Hero.unfit(j.tier,t,j.plot)then
 j.miss=0;h.job=j
-note=L(-7186)
-end
+note=L(-7186)end
 end
 if m.w then m.w.called=true end
 if m.pen and not m.seen1 then
 for _,k in ipairs{'blind','leg','arm','eye'}do if has(k)then m.seen1=true;push('maimed',{tr=k});break end end
 end
-S.save()U.home('hero')if note then S.note(note)end
+S.save()U.home('hero')
+if note then S.note(note)end
 end
-local function desert()local h,m=hero(),my()
-local war=m.f.war
+local function desert()local h,m=hero(),my()local war=m.f.war
 leave()m.mil=nil
 tell({'1mJ','1mJ'})U.home('hero')if not war then
 fame(h.town,-4)return S.note(L(-7081))

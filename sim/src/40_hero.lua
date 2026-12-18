@@ -130,7 +130,7 @@ function Hero.leads(t, most)
   table.sort(list, function(a, c) if a.n ~= c.n then return a.n > c.n end return a.id < c.id end)
   for n = #list, most + 1, -1 do list[n] = nil end
   for _, e in ipairs(list) do
-    for _, v in ipairs(e.vac) do if not Hero.unfit(v.tier) and (not e.best or v.tier > e.best.tier) then e.best = v end end
+    for _, v in ipairs(e.vac) do if not Hero.unfit(v.tier, st.towns[e.id], v.plot) and (not e.best or v.tier > e.best.tier) then e.best = v end end
     e.best, e.vac = e.best or e.vac[1], nil
   end
   return list
