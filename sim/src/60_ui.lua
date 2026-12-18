@@ -97,6 +97,31 @@ function U.pad(b, limit, get, set)
     key(3, 2, 178, L('Десятая часть', 'One tenth'), function() set(limit // 10) end); key(3, 3, 178, L('Сначала', 'Clear'), function() set(0) end)
   end }
 end
+-- One row of tabs for every page that has them: names, the open one, pick(k) to open another
+function U.tabs(names, cur, pick)
+  return { 'img', 48, function(g, x, y, w)
+    local bw = (w - (#names - 1) * 4) // #names
+    for k, s in ipairs(names) do U.btn(x + (k - 1) * (bw + 4), y, bw, 40, s, function() U.page = 1; pick(k) end, false, cur == k) end
+  end }
+end
+-- One page for every "how much?": a title, a line, the keypad up to a limit (in cents) and the button; fn gets the
+-- sum in cents and may answer a line for the note. Every money button with a choice of sum opens it.
+local sumv = 0
+function U.sum(title, text, limit, label, fn) sumv = 0; U.go('sum', { title, text, limit, label, fn }) end
+U.screens.sum = function(a)
+  if not a then return { { 'h', '' } } end
+  local b = { { 'h', a[1] } }
+  if a[2] then b[2] = { 's', a[2] } end
+  U.pad(b, a[3] // 100, function() return sumv end, function(v) sumv = v end)
+  b[#b + 1] = { 'b', a[4] .. ' ' .. S.money(sumv * 100), function()
+    local n = sumv * 100
+    U.back(); sumv = 0
+    local r = a[5](n)
+    if type(r) == 'string' then S.note(r) end
+    S.save()
+  end, nil, sumv < 1 and L('Наберите сумму.', 'Enter the sum.') or nil }
+  return b
+end
 -- One page for every "sure?": a title, a line, the yes button; the answer's text (if any) becomes the note
 function U.ask(title, text, label, fn, arg) U.go('ask', { title, text, label, fn, arg }) end
 function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end

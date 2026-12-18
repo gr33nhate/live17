@@ -743,7 +743,7 @@ local function useWorld(e)
 end
 scr.roster = function()
   local list = rtab == 1 and K().worlds or hall()
-  local b = { { 'h', L('Картотека', 'Library') }, { 'g', { L('Миры', 'Worlds'), library(1), rtab == 1 }, { L('Биографии', 'Lives'), library(2), rtab == 2 } } }
+  local b = { { 'h', L('Картотека', 'Library') }, U.tabs({ L('Миры', 'Worlds'), L('Биографии', 'Lives') }, rtab, function(k) library(k)() end) }
   if not list[1] then
     b[3] = { 't', rtab == 1 and L('Здесь появятся миры, в которых вы уже жили.', 'Worlds you have lived in appear here.') or L('Здесь останутся прожитые жизни.', 'Finished lives stay here.') }
   end

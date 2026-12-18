@@ -809,14 +809,21 @@ function B.near(tag)
 end
 do
   local cat = scr.cat
-  scr.cat = function(c) if c == 'study' then return scr.study() end return cat(c) end
+  -- study and health have pages of their own; the list of acts would only repeat them
+  scr.cat = function(c) if c == 'study' then return scr.study() elseif c == 'care' then return scr.body() end return cat(c) end
 end
 
 -- ================================================================ screens of the body
+-- the three pages of health are tabs of one: what hurts, where to be treated, how to put oneself right
+local HT = { 'body', 'clinic', 'care' }
+local function htabs(cur)
+  return U.tabs({ L('Болезни', 'Ailments'), L('Лечиться', 'Doctors'), L('В порядок', 'Put right') }, cur == 'body' and 1 or cur == 'clinic' and 2 or 3,
+    function(i) U.stack[#U.stack] = { HT[i] } end)
+end
 scr.clinic = function()
   local h, t = hero(), Hero.town()
   local ill = h.ill
-  local b = { { 'h', L('Где лечиться', 'Getting treated') }, { 'bar', L('Здоровье', 'Health'), h.health },
+  local b = { { 'h', L('Здоровье', 'Health') }, htabs('clinic'), { 'bar', L('Здоровье', 'Health'), h.health },
     { 't', (ill and (ill.sev == 2 and L('Тяжёлая болезнь', 'Severe illness') or L('Лёгкое недомогание', 'Mild illness') .. F(L(' · на поправку ещё {1} дн.', ' · recovering, {1} d'), math.max(1, ill.len - ill.days))) or L('Вы не больны', 'You are not ill')) },
     { 's', Town.name(t) .. ': ' .. (shut() or L('Приём открыт (врач дежурит)', 'Admissions open (doctor on duty)')) } }
   local function home() S.save(); U.home('hero') end
@@ -840,7 +847,7 @@ end
 scr.body = function()
   local h = hero()
   local word, why = risk()
-  local b = { { 'h', L('Здоровье', 'Health') }, { 's', F(L('{1} лет · предел здоровья {2}', 'Age {1} · the most health {2}'), Hero.age(), Hero.top()) }, { 'bar', L('Здоровье', 'Health'), h.health },
+  local b = { { 'h', L('Здоровье', 'Health') }, htabs('body'), { 's', F(L('{1} лет · предел здоровья {2}', 'Age {1} · the most health {2}'), Hero.age(), Hero.top()) }, { 'bar', L('Здоровье', 'Health'), h.health },
     { 't', L('Риск умереть за год: ', 'Risk to die within a year: ') .. word .. '.' }, { 's', L('Из чего складывается: ', 'It is made of: ') .. why .. '.' }, { 'gap', 6 } }
   local n = #b
   local function add(x) b[#b + 1] = x end
@@ -876,22 +883,18 @@ scr.body = function()
   add({ 'gap', 6 })
   if h.exam then add({ 's', F(L('Последний осмотр дней назад: {1}', 'Last check-up, days ago: {1}'), S.st.day - h.exam) }) end
   add(btn('exam'))
-  add(link(L('Больницы', 'Hospitals'), 'clinic'))
-  add(link(L('Как себя привести в порядок', 'How to put yourself right'), 'care', h.health <= 50 and 1 or h.food <= 30 and 3 or h.energy <= 30 and 2 or 4))
   return b
 end
 -- one page, four tabs: the gauge, why it is so and what helps right here
 scr.care = function(k)
-  k = k or 4
   local h, t = hero(), Hero.town()
+  k = k or (h.health <= 50 and 1 or h.food <= 30 and 3 or h.energy <= 30 and 2 or 4)
   local C = DATA:get('care')
   local v = ({ h.health, h.energy, h.food, h.mood })[k]
-  local g = { 'g' }
-  for i = 1, 4 do g[i + 1] = { T(C[i][1]), function() U.stack[#U.stack][2] = i; U.page = 1 end, i == k } end
-  local b = { { 'h', L('Как себя привести в порядок', 'How to put yourself right') }, g, { 'bar', k == 4 and L('Настроение', 'Spirits') or T(C[k][1]), v }, { 's', T(C[k][2]) }, { 't', L('Что поможет сейчас:', 'What helps now:') } }
+  local g = U.tabs({ T(C[1][1]), T(C[2][1]), T(C[3][1]), T(C[4][1]) }, k, function(i) U.stack[#U.stack][2] = i end)
+  local b = { { 'h', L('Здоровье', 'Health') }, htabs('care'), g, { 'bar', k == 4 and L('Настроение', 'Spirits') or T(C[k][1]), v }, { 's', T(C[k][2]) }, { 't', L('Что поможет сейчас:', 'What helps now:') } }
   local function add(id) local a = A.by[id]; if a and (not a.tag or Town.has(t, a.tag)) then b[#b + 1] = btn(id) end end
   local ids = ({ 'medicine stroll bedday', 'nap coffee bedday', 'snack meal dine guest buy_food', 'walk drink wash dine stroll bedday' })[k]
-  if k == 1 then b[#b + 1] = link(L('Что болит и как лечить', 'What hurts and how to treat it'), 'body'); b[#b + 1] = link(L('К врачу', 'See a doctor'), 'clinic') end
   for id in ids:gmatch('%S+') do add(id) end
   if k == 2 then b[#b + 1] = link(L('Лечь спать прямо сейчас', 'Go to bed right now'), 'home') end
   if k == 4 then b[#b + 1] = link(L('К людям: беседа', 'Talk to people'), 'people') end

@@ -887,55 +887,24 @@ local function mateButtons(b, h, f, q)
   b[#b + 1] = { 'b', L('Расстаться', 'Part'), function() U.ask(L('Расстаться?', 'Part?'), L('Вернуть это будет нельзя. Дети останутся с вами.', 'This cannot be undone. The children stay with you.'), L('Расстаться', 'Part'), function() leave({ '{1} {2}: расстались.', '{1} {2}: you parted.' }) end) end }
 end
 
+-- one page of the family: the tree on top (scr.tree draws it), then what is done with them
 scr.family = function()
   local st, h, f = S.st, hero(), F()
   local q = mate()
-  local b = { { 'h', L('Семья', 'Family') .. (f.gen > 1 and ' · ' .. L('поколение ', 'generation ') .. f.gen or '') } }
+  local b = scr.tree()
+  b[1] = { 'h', L('Семья', 'Family') .. (f.gen > 1 and ' · ' .. L('поколение ', 'generation ') .. f.gen or '') }
   if q then
-    b[#b + 1] = { 'img', 100, function(g, x, y)
-      U.round(x, y, 88, 94)
-      S.Face.who(g, x + 3, y + 5, 0.8, q, q.love >= 70 and 1 or q.love < 30 and 2 or nil)
-      U.bold(x + 100, y + 4, P.name(q) .. ', ' .. q.age, 22)
-      U.text(x + 100, y + 34, T(ST[q.mate]), 17)
-      U.text(x + 100, y + 60, L('Близость ', 'Closeness ') .. q.love, 17)
-      bar(g, x + 236, y + 64, 212, q.love)
-    end }
+    b[#b + 1] = { 'bar', P.name(q) .. L(': близость', ': closeness'), q.love }
     mateButtons(b, h, f, q)
   else
-    b[#b + 1] = { 't', L('Пары пока нет. Когда близость достигнет 45, на странице человека появится «Позвать на свидание».', 'You have no partner yet. At closeness 45 "Ask out" appears on a person\'s page.') }
+    b[#b + 1] = { 't', L('Пары пока нет. Когда близость достигнет 45, на странице человека появится «Позвать на свидание».', 'No partner yet. Once closeness reaches 45, a person\'s page shows "Ask out".') }
     b[#b + 1] = { 'b', L('Люди', 'People'), function() U.go('people') end }
   end
-  b[#b + 1] = { 'img', 10, function(g, x, y) g:line(x, y + 4, x + 448, y + 4) end }
-  for i, k in ipairs(f.kids) do
-    b[#b + 1] = { 'img', 56, function(g, x, y)
-      local a = kidAge(k)
-      U.round(x, y, 448, 50)
-      U.hit(x, y, 448, 50, function() U.go('kid', i) end)
-      S.Face.draw(g, x + 4, y + 2, 0.41, lookOf(k), a)
-      U.bold(x + 54, y + 13, kidName(k) .. ', ' .. a, 20)
-      U.text(x + 200, y + 15, k.away and L('живёт отдельно', 'lives apart') or k.sch == 3 and L('пансион', 'a boarding school') or L('дома', 'at home'), 16)
-      bar(g, x + 326, y + 19, 90, k.bond)
-      U.chevron(x + 434, y + 25)
-    end }
+  -- children past the fifth do not fit in the tree
+  for i = 6, #f.kids do
+    local k = f.kids[i]
+    b[#b + 1] = { 'b', kidName(k) .. ', ' .. kidAge(k), function() U.go('kid', i) end, k.away and L('живёт отдельно', 'lives apart') or L('дома', 'at home') }
   end
-  local par = {}
-  for n = 1, 2 do par[#par + 1] = kin(n) end
-  if #par > 0 and #f.kids <= 3 then
-    b[#b + 1] = { 'img', 56, function(g, x, y)
-      for n, p in ipairs(par) do
-        local px = x + (n - 1) * 228
-        U.round(px, y, 220, 50)
-        U.hit(px, y, 220, 50, function() U.go('person', p) end)
-        S.Face.who(g, px + 4, y + 2, 0.41, p)
-        U.bold(px + 54, y + 5, P.name(p), 17)
-        U.text(px + 54, y + 27, (p.kin == 1 and L('мать', 'mother') or L('отец', 'father')) .. ', ' .. p.age, 16)
-      end
-    end }
-  elseif #par > 0 then
-    local names = {}
-    for _, p in ipairs(par) do names[#names + 1] = P.name(p) .. ' (' .. p.age .. ')' end
-    b[#b + 1] = { 't', L('Родители: ', 'Parents: ') .. table.concat(names, ', ') .. '.' }
-  elseif #f.kids == 0 then b[#b + 1] = { 's', L('Родителей уже нет.', 'Your parents are gone.') } end
   local units, cents, pay, kp = costs(h, f, q)
   if units + cents + pay + kp > 0 then
     b[#b + 1] = { 's', S.F(L('На семью уходит {1} в неделю и еды на {2} дн. из запаса.', 'The family costs {1} a week and {2} days of food from the larder.'), S.money(cents), (units + 1) // 2) }
@@ -956,7 +925,6 @@ scr.family = function()
       push('adopt', { nm = freeName(fem, S.rnd(12)), f = fem, m = 3 + S.rnd(6) })
     end, S.money(25 * RATE), f.adopt and st.day - f.adopt < 30 and L('В приют зовут не чаще раза в месяц.', 'The orphanage sees you once a month.') or nil }
   end
-  b[#b + 1] = { 'b', L('Семейное древо', 'The family tree'), function() U.go('tree') end }
   return b
 end
 U.dealsMore[#U.dealsMore + 1] = { {'Семья', 'Family'}, 'family' }
@@ -1101,9 +1069,9 @@ scr.tree = function()
       end
       -- you and the one beside you, joined by a double line
       g:line(mid, y, 118, y); g:line(118, y, 118, y + 4); y = y + 4
-      cell(g, 8, y, 220, 48, Hero.name(h), years(Hero.age()) .. L(' · вы', ' · you'), function() U.back() end)
+      cell(g, 8, y, 220, 48, Hero.name(h), years(Hero.age()) .. L(' · вы', ' · you'))
       if q then
-        cell(g, 252, y, 220, 48, P.name(q), years(q.age) .. ' · ' .. (q.mate < 3 and T(ST[q.mate]) or q.f and L('жена', 'wife') or L('муж', 'husband')), function() U.back() end)
+        cell(g, 252, y, 220, 48, P.name(q), years(q.age) .. ' · ' .. (q.mate < 3 and T(ST[q.mate]) or q.f and L('жена', 'wife') or L('муж', 'husband')), function() U.go('person', q) end)
         g:line(228, y + 21, 252, y + 21); g:line(228, y + 27, 252, y + 27)
       else U.text(256, y + 14, L('пары нет', 'no partner'), 17) end
       y = y + 48
@@ -1121,7 +1089,7 @@ scr.tree = function()
         if n <= 3 then U.text(x + 5, y + 52, kidAge(k) < 7 and L('дома', 'at home') or learning(k), 14) end
       end
     end } }
-  if #kids > 5 then b[#b + 1] = { 's', L('Ещё детей: ', 'More children: ') .. (#kids - 5) .. L(', все в «Семье».', ', all under Family.') } end
+  if #kids > 5 then b[#b + 1] = { 's', L('Ещё детей: ', 'More children: ') .. (#kids - 5) .. L(', они ниже.', ', listed below.') } end
   if n == 0 then
     b[#b + 1] = { 't', q and L('Детей пока нет. В «Семье» есть кнопка «Хотим ребёнка». Или приют, если город большой.', 'No children yet. Family has a Want a child button. Or the orphanage, in a big town.')
       or L('Древо растёт от свадьбы: с тем, кто вам близок, можно съехаться и пожениться.', 'The tree grows from a wedding: you may move in and marry somebody close.') }

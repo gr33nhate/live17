@@ -118,6 +118,24 @@ function Hero.post(h)
 end
 -- the hero is at work: a post, or the mayor's office, which is a full post of its own (only a business goes with it)
 function Hero.works(h) return h.job ~= nil or (S.st.civ and S.st.civ.of) ~= nil end
+-- Where work is to be had beyond this town: every town within reach with open posts, the busiest first, and the best
+-- post there that the hero is fit for. The work page and the newspaper read the same list.
+function Hero.leads(t, most)
+  local st, reach, list = S.st, W.reach(t.id), {}
+  for id, q in ipairs(st.towns) do
+    if id ~= t.id and reach[id] then
+      local vac = Hero.vacancies(q)
+      if #vac > 0 then list[#list + 1] = { id = id, n = #vac, mins = reach[id], vac = vac } end
+    end
+  end
+  table.sort(list, function(a, c) if a.n ~= c.n then return a.n > c.n end return a.id < c.id end)
+  for n = #list, most + 1, -1 do list[n] = nil end
+  for _, e in ipairs(list) do
+    for _, v in ipairs(e.vac) do if not Hero.unfit(v.tier) and (not e.best or v.tier > e.best.tier) then e.best = v end end
+    e.best, e.vac = e.best or e.vac[1], nil
+  end
+  return list
+end
 -- The posts open in a town this week. They come from the buildings that stand: a post falls vacant now and then,
 -- and oftener where the building is big and where hands are short
 function Hero.vacancies(t)

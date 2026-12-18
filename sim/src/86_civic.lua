@@ -661,12 +661,7 @@ C.salary = salary
 local tab, tabKey, TABS = 1, 'office', { office = 1, great = 1 }
 local function useTab(key) tabKey, tab = key, TABS[key] or 1 end
 function C.tab(n, key) TABS[key or 'great'] = n end -- to open a page of tabs on the one asked for
-local function tabs(names)
-  return { 'img', 48, function(g, x, y, w)
-    local bw = (w - (#names - 1) * 4) // #names
-    for k, s in ipairs(names) do U.btn(x + (k - 1) * (bw + 4), y, bw, 40, s, function() tab = k; TABS[tabKey] = k; U.page = 1 end, false, tab == k) end
-  end }
-end
+local function tabs(names) return U.tabs(names, tab, function(k) tab = k; TABS[tabKey] = k end) end
 local function scaleRows(b, t)
   local d = scales(t)
   b[#b + 1] = { 'bar', L('Медицина', 'Health care'), d.care * 10, d.care }

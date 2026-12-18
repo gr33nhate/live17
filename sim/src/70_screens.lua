@@ -27,6 +27,18 @@ local function button(a, i, x, label, sub, after)
   local go = a.sure and function() U.ask(S.T(a.name) .. '?', sub or terms(a, i, x) or '', L('Да', 'Yes'), run) end or run
   return { 'b', label or S.T(a.name), go, sub or terms(a, i, x), no }
 end
+-- putting money in the bank or taking it out: the sum is chosen on the one keypad page (U.sum)
+function U.moneyRow(a, i)
+  if type(a) == 'string' then a = A.by[a] end
+  local h = S.st.hero
+  local have = a.id == 'put' and h.cash or h.bank
+  return { 'b', S.T(a.name), function()
+    U.sum(S.T(a.name), (a.id == 'put' and L('На руках ', 'In hand ') or L('На счёте ', 'On deposit ')) .. S.money(have), have, S.T(a.name), function(n)
+      local ok, no = A.run(a, i, n)
+      return not ok and no or nil
+    end)
+  end, S.money(have), have <= 0 and (a.id == 'put' and L('Денег на руках нет.', 'You have no cash.') or L('На счёте пусто.', 'The account is empty.')) or A.can(a, i, 1) }
+end
 -- the same purchase on credit, right under it (84_money): a home on a mortgage, anything else on a business loan
 local function onCredit(b, kind, cost, id, x, key)
   if not S.Money then return end
@@ -81,10 +93,7 @@ scr.cat = function(cat)
       elseif a.id == 'put' or a.id == 'take' then
         if Town.has(t, a.tag) then
           local h = S.st.hero
-          local have = a.id == 'put' and h.cash or h.bank
-          for _, sum in ipairs{ 100, 500, 2000, have } do
-            if sum > 0 and sum <= have and (sum ~= have or (sum ~= 100 and sum ~= 500 and sum ~= 2000)) then b[#b + 1] = button(a, nil, sum, S.T(a.name) .. ': ' .. S.money(sum)) end
-          end
+          b[#b + 1] = U.moneyRow(a, nil)
         else none[#none + 1] = a end
       elseif a.id == 'letter' then
         if not Town.has(t, a.tag) then none[#none + 1] = a end
@@ -209,14 +218,8 @@ scr.spots = function()
   row(Hero.town(), L('Вы здесь: ', 'You are here: ') .. Town.name(Hero.town()))
   if h.home then local t = st.towns[h.home.town]; row(t, L('Дом: ', 'Home: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.home.plot)).name)) end
   if h.job then local t = st.towns[h.job.town]; row(t, L('Работа: ', 'Work: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.job.plot)).name)) end
-  for _, t in ipairs(st.towns) do
-    for i = 1, #t.plots do
-      local k, p = Town.at(t, i)
-      if k and Town.ownerOf(p) == 2 and not (h.home and h.home.town == t.id and h.home.plot == i) then
-        row(t, L('Ваше: ', 'Yours: ') .. Town.name(t) .. ', ' .. S.T(k.name) .. L(', состояние ', ', condition ') .. Town.condOf(p) .. '/10')
-      end
-    end
-  end
+  -- what the hero owns is one list (75_house, 'estates'); each row there has its own way to the map
+  if scr.estates then b[#b + 1] = { 'b', L('Моя собственность', 'What I own'), function() U.go('estates') end } end
   return b
 end
 scr.map = function()
@@ -503,10 +506,7 @@ scr.spot = function(i)
     for _, a in ipairs(A.list) do
       if a.tag and A.place(a, i) == i and A.shown(a) then
         if a.id == 'put' or a.id == 'take' then
-          local have = a.id == 'put' and h.cash or h.bank
-          for _, sum in ipairs{ 100, 500, 2000, have } do
-            if sum > 0 and sum <= have and (sum ~= have or (sum ~= 100 and sum ~= 500 and sum ~= 2000)) then b[#b + 1] = button(a, i, sum, S.T(a.name) .. ': ' .. S.money(sum)) end
-          end
+          b[#b + 1] = U.moneyRow(a, i)
         elseif a.id == 'letter' then b[#b + 1] = { 'b', S.T(a.name), function() U.go('people') end }
         elseif a.id == 'build_home' then b[#b + 1] = { 'b', S.T(a.name), function() U.go('home') end }
         else b[#b + 1] = button(a, i) end
@@ -606,10 +606,9 @@ scr.hero = function()
     b[#b + 1] = { 'gap', 8 }
     b[#b + 1] = { 'b', L('Внешность', 'Looks'), function() U.go('face') end }
     return b
-  elseif heroTab == 3 and scr.tree then
-    local f = scr.tree()
+  elseif heroTab == 3 and scr.family then
+    local f = scr.family()
     for k = 2, #f do b[#b + 1] = f[k] end
-    b[#b + 1] = { 'b', L('Семья: все дела', 'The family: everything'), function() U.go('family') end }
     return b
   elseif heroTab == 4 then
     local f = scr.fate()

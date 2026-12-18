@@ -702,11 +702,17 @@ function Th.vehicle()
     end,
     __newindex = function(_, k, x) if VIEW[k] then v[VIEW[k]] = x end end })
 end
+-- one's own vehicle leaves by the road page (91_road), the same as from the trip page
 local function rideBtn(b, road, to, label, at)
   local m = Th.ride(road)
   if not m then return end
-  local a, x = A.by.go, { to = to, mode = m }
   local mins, fare = W.leg(road, m)
+  if S.Road and CARS:get(carNow().m).k ~= 'boat' then
+    table.insert(b, at or #b + 1, { 'b', label .. S.T(m.name), function() S.Road.start('ride', to) end, S.span(mins) })
+    return
+  end
+  -- a boat goes by water in one leg
+  local a, x = A.by.go, { to = to, mode = m }
   table.insert(b, at or #b + 1, { 'b', label .. S.T(m.name), function()
     local ok = A.run(a, nil, x)
     if S.st.hero.dead then S.forget(); U.home('dead') elseif ok then
@@ -716,6 +722,8 @@ local function rideBtn(b, road, to, label, at)
     end
   end, S.span(mins) .. (fare > 0 and ' · ' .. S.money(fare) or ''), A.can(a, nil, x) })
 end
+-- the garage's price for the road page's repair in a town
+function Th.fixCost() local v = carNow(); return v and fixCost(v) end
 -- sturdy boots make walking easier; the vehicle goes where the hero goes and may break on the way
 local go0 = A.by.go.run
 A.by.go.run = function(h, t, i, x)

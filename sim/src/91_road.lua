@@ -370,8 +370,12 @@ function R.service()
   elseif v.cond >= 9 then return say(L('Всё в порядке.', 'Everything is in order.'))
   elseif h.things and (h.things[9] or 0) > 0 then h.things[9] = h.things[9] > 1 and h.things[9] - 1 or nil; v.cond = min(10, v.cond + 4)
   elseif not town then return say(L('В дороге чинят своими запчастями, а их нет.', 'On the road you mend with your own parts, and you have none.'))
-  elseif h.cash < 14 * RATE then return say(sums(L('Нужны запчасти или $14','Need parts or $14')))
-  else S.pay('hero', { t.id, 'biz' }, 14 * RATE, 'repair'); v.cond = min(10, v.cond + 4) end
+  else
+    -- the garage's price, the same as on the vehicle's own page (81_things)
+    local n = S.Things and S.Things.fixCost and S.Things.fixCost() or 14 * RATE
+    if h.cash < n then return say(L('Нужны запчасти или ', 'Need parts or ') .. S.money(n)) end
+    S.pay('hero', { t.id, 'biz' }, n, 'repair'); v.cond = min(10, v.cond + 4)
+  end
   S.note(L('Готово, можно ехать.', 'Done, you can go.'))
 end
 -- on at the same pace until something needs a decision
@@ -752,7 +756,7 @@ scr.trip = function(to)
   b[#b + 1] = { 'b', L('Идти пешком', 'Go on foot'), function() R.start('foot', to) end, S.span(km * 15), not path and L('Туда нет дороги.', 'There is no road there.') or nil }
   local v = ride()
   if v then b[#b + 1] = { 'b', L('Ехать: ','Go by: ') .. vname(v), function() R.start('ride', to) end, nil, not path and L('Туда нет дороги.', 'There is no road there.') or nil } end
-  b[#b + 1] = { 'g', { L('Касса','Tickets'), function() tab = 1 end, tab == 1 }, { L('Транспорт','Vehicles'), function() tab = 2 end, tab == 2 }, { L('Автостоп','Hitchhike'), function() tab = 3 end, tab == 3 } }
+  b[#b + 1] = U.tabs({ L('Касса','Tickets'), L('Транспорт','Vehicles'), L('Автостоп','Hitchhike') }, tab, function(k) tab = k end)
   if tab == 1 then
     local any
     for k = 1, 4 do
@@ -775,7 +779,7 @@ scr.trip = function(to)
       local car = v.kind == 'car'
       b[#b + 1] = { 't', vname(v) .. ': ' .. L('состояние ','condition ') .. v.cond .. '/10' .. (car and L(' · топливо ',' · fuel ') .. (v.fuel or 0) .. '/' .. (v.tank or 20) or '') }
       if car and (v.fuel or 0) < (v.tank or 20) then b[#b + 1] = { 'b', sums(L('Бензин $5','Fuel $5')), R.service }
-      elseif v.cond < 9 then b[#b + 1] = { 'b', sums(L('Сервис $14','Garage $14')), R.service } end
+      elseif v.cond < 9 then b[#b + 1] = { 'b', L('Сервис ', 'Garage ') .. S.money(S.Things and S.Things.fixCost and S.Things.fixCost() or 14 * RATE), R.service } end
     else b[#b + 1] = { 't', L('Здесь вашего транспорта нет. Машина ждёт там, где вы её оставили.', 'None of your vehicles is here. They wait where you left them.') } end
     if scr.cars then b[#b + 1] = { 'b', L('Рынок: машины, повозки, лодки','Market: cars, carts, boats'), function() U.go('cars') end } end
   else

@@ -815,9 +815,7 @@ scr.band = function()
     { 's', T(D:get('style')[b.st][1]) .. L(' · мастерство ', ' · mastery ') .. b.sk .. (#b.m > 0 and L(' · сыгранность ', ' · harmony ') .. b.tie or '') },
     { 'bar', L('Известность', 'Fame'), b.f },
     { 's', (b.roy or 0) > 0 and L('Пластинки приносят ', 'Records bring ') .. S.money(b.roy) .. L(' в неделю', ' a week') or L('Гастроли: пять разных городов за 70 дней', 'A tour: five different towns in 70 days') } }
-  local tabs = { 'g' }
-  for k, name in ipairs{ L('Концерт','Concert'), L('Дорога','The road'), L('Песни','Songs'), L('Группа','Group') } do tabs[k + 1] = { name, function() tab, ask = k, nil; U.page = 1 end, tab == k } end
-  out[#out + 1] = tabs
+  out[#out + 1] = U.tabs({ L('Концерт','Concert'), L('Дорога','The road'), L('Песни','Songs'), L('Группа','Group') }, tab, function(k) tab, ask = k, nil end)
   local function add(x) out[#out + 1] = x end
   if tab == 1 then
     add({ 'img', 176, stage })

@@ -911,37 +911,22 @@ local function button(id, i, x, label, sub)
   local a = A.by[id]
   return { 'b', label or T(a.name), function() A.run(a, i, x); dead() end, sub, (A.can(a, i, x)) }
 end
-local function tabs(g, x, y, w)
-  local cw = (w - 18) // 4
-  for i = 1, 4 do
-    U.btn(x + (i - 1) * (cw + 6), y, cw, 42, i == 1 and L('Ремёсла', 'Trades') or i == 2 and L('Конторы', 'Offices') or i == 3 and L('Ратуша', 'Town Hall') or L('Газета', 'Region'), function() tab = i; U.page = 1 end, nil, tab == i)
-  end
-end
+local function tabs() return U.tabs({ L('Ремёсла', 'Trades'), L('Конторы', 'Offices'), L('Ратуша', 'Town Hall'), L('Газета', 'Region') }, tab, function(i) tab = i end) end
 -- from the papers: the towns that are hiring, the best post there for this hero, a way to set out
 local function leads(b, t, most)
   local st = S.st
-  local reach, list = W.reach(t.id), {}
-  for id, q in ipairs(st.towns) do
-    if id ~= t.id and reach[id] then
-      local n = #Hero.vacancies(q)
-      if n > 0 then list[#list + 1] = { id, n } end
-    end
-  end
-  table.sort(list, function(a, c) if a[2] ~= c[2] then return a[2] > c[2] end return a[1] < c[1] end)
-  for n = 1, min(most, #list) do
-    local e = list[n]
-    local q = st.towns[e[1]]
-    local best
-    for _, v in ipairs(Hero.vacancies(q)) do if not best or not Hero.unfit(v.tier) and (v.tier > best.tier or Hero.unfit(best.tier)) then best = v end end
-    b[#b + 1] = { 's', Town.name(q) .. L(' · дорога ', ' · the way ') .. S.span(reach[e[1]]) .. ' · ' .. T(Town.at(q, best.plot).name) .. L(' · вакансий: ', ' · openings: ') .. e[2] }
-    b[#b + 1] = { 'b', M.title(q, best.plot, best.tier), function() U.go('trip', e[1]) end, money(Hero.pay(q, best.tier)) .. L(' в нед.', ' a week') }
+  local list = Hero.leads(t, most)
+  for _, e in ipairs(list) do
+    local q, best = st.towns[e.id], e.best
+    b[#b + 1] = { 's', Town.name(q) .. L(' · дорога ', ' · the way ') .. S.span(e.mins) .. ' · ' .. T(Town.at(q, best.plot).name) .. L(' · вакансий: ', ' · openings: ') .. e.n }
+    b[#b + 1] = { 'b', M.title(q, best.plot, best.tier), function() U.go('trip', e.id) end, money(Hero.pay(q, best.tier)) .. L(' в нед.', ' a week') }
   end
   if #list == 0 then b[#b + 1] = { 't', L('В ближайших городах сейчас тихо — новых крупных наборов в прессе не отмечено.', 'No major hiring waves reported in nearby cities right now.') } end
   return b
 end
 scr.work = function()
   local st, h, t, w = S.st, S.st.hero, Hero.town(), wk()
-  local b = { { 'h', L('Работа', 'Work') }, { 'img', 50, tabs } }
+  local b = { { 'h', L('Работа', 'Work') }, tabs() }
   if tab == 4 then
     b[3] = { 't', L('Из свежих газет: где сейчас ищут людей', 'From the papers: who is hiring now') }
     if h.paper ~= st.day // 7 then
@@ -1108,7 +1093,7 @@ scr.week_report = function()
     if n1 and n1[1] >= r.day then b[#b + 1] = { 's', L('Из дневника: ', 'From the diary: ') .. S.newsText(n1) } end
     if h.ill then
       b[#b + 1] = { 't', L('Болезнь отнимает здоровье и силы. Сама она проходит плохо: нужен врач или лекарство.', 'Illness drains health and strength. It passes badly by itself: see a doctor or take medicine.') }
-      b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), function() U.go('cat', 'care') end }
+      b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), function() U.go('clinic') end }
     elseif not Hero.works(h) then b[#b + 1] = { 'b', L('Работа', 'Work'), function() U.go('work') end }
     elseif h.food < 35 then b[#b + 1] = { 'b', L('Еда', 'Food'), function() U.go('cat', 'food') end } end
     if w.rem > 0 then b[#b + 1] = { 'b', L('Жить дальше, осталось дней: ', 'Carry on, days left: ') .. w.rem, function() D.live(w.rem) end } end

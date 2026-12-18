@@ -171,8 +171,8 @@ scr.bank = function()
   local here = Town.has(t, 'bank')
   local b = { { 'h', L('Банк', 'The bank') }, { 'r', L('На счёте', 'On deposit'), money(h.bank) .. L(' · 2% в год', ' · 2% a year') } }
   if here then
-    if h.cash > 0 then b[#b + 1] = ab('put', h.cash, L('Положить всё: ', 'Put in everything: ') .. money(h.cash)) end
-    if h.bank > 0 then b[#b + 1] = ab('take', h.bank, L('Снять всё: ', 'Take out everything: ') .. money(h.bank)) end
+    b[#b + 1] = U.moneyRow('put')
+    b[#b + 1] = U.moneyRow('take')
   else b[#b + 1] = { 's', L('Банк есть только в городе.', 'Banks are only in towns.') } end
   if h.debt then
     b[#b + 1] = { 'r', L('Семейный долг', 'Family debt'), money(h.debt) }
@@ -181,29 +181,27 @@ scr.bank = function()
   for n, l in ipairs(m.ln) do
     b[#b + 1] = { 'r', T(KIND[l.k]), money(l.p) }
     b[#b + 1] = { 's', pct(l.r) .. L(' в год · ', ' a year · ') .. money(l.w) .. L('/нед · ', '/wk · ') .. T(TX:get('stage')[min(4, l.s) + 1]) }
-    local part = min(l.p, max(25 * RATE, l.w * 4))
-    b[#b + 1] = { 'g', { L('Внести ', 'Pay ') .. money(part), function() repay(n, part) end }, { L('Закрыть весь', 'Pay off'), function() repay(n, l.p) end } }
+    b[#b + 1] = { 'b', L('Внести в погашение', 'Pay towards it'), function()
+      U.sum(T(KIND[l.k]), L('Осталось ', 'Left ') .. money(l.p) .. L(' · на руках ', ' · in hand ') .. money(h.cash), min(l.p, h.cash), L('Внести', 'Pay'), function(v) repay(n, v) end)
+    end, nil, h.cash <= 0 and L('Денег на руках нет.', 'You have no cash.') or nil }
   end
   if #m.ln == 0 and not h.debt then b[#b + 1] = { 's', L('Кредитов у вас нет.', 'You have no loans.') } end
   if not here then return b end
   local lim = M.limit()
   b[#b + 1] = { 't', lim > 0 and F(L('Банк готов дать до {1} под 10,4% в год.', 'The bank offers up to {1} at 10.4% a year.'), money(lim))
     or L('Без работы, дела или дома банк даёт только учебный заём.', 'Without a job, business or house only a student loan is possible.') }
-  local g = { 'g' }
-  for k = 1, 3 do
-    local amt = lim > 4000 * RATE and lim * k // 3000 * 1000 or lim >= 100 * RATE and ({ 100, 400, 1000 })[k] * RATE or k == 1 and lim or 0
-    if amt > 0 and amt <= lim and not loanOf('g') then
-      local wk = (amt * (amt > 4000 * RATE and 10 or 25) + 999) // 1000
-      g[#g + 1] = { money(amt), function()
-        ask(F(L('Взять кредит {1}?', 'Take a loan of {1}?'), money(amt)), F(L('Платёж {1} в неделю, 10,4% годовых. После трёх просрочек банк удерживает четверть жалованья.', 'Payment {1} a week, 10.4% a year. After three missed payments the bank takes a quarter of your wages.'), money(wk)),
-          L('Взять', 'Take it'), function() borrow('g', amt, 104, wk) end)
-      end }
-    end
+  -- any sum up to the limit, on the keypad; the weekly payment is a fortieth of it (a hundredth of a large one)
+  if loanOf('g') then b[#b + 1] = { 's', L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.') }
+  elseif lim > 0 then
+    b[#b + 1] = { 'b', L('Взять кредит', 'Take a loan'), function()
+      U.sum(L('Кредит', 'A loan'), L('10,4% годовых. Платёж в неделю: сороковая часть суммы, у большого кредита сотая. После трёх просрочек банк удерживает четверть получки.', '10.4% a year. A fortieth of the sum a week, a hundredth for a large one. After three missed payments the bank keeps a quarter of the wage.'), lim, L('Взять', 'Take'), function(amt)
+        borrow('g', amt, 104, (amt * (amt > 4000 * RATE and 10 or 25) + 999) // 1000)
+      end)
+    end, L('до ', 'up to ') .. money(lim) }
   end
-  if #g > 1 then b[#b + 1] = g elseif loanOf('g') then b[#b + 1] = { 's', L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.') } end
   local pal = h.job
   for _, p in ipairs(h.pp) do if p.rel >= 60 then pal = true end end
-  b[#b + 1] = { 'b', sums(L('Учебный заём $120 · 7,5% · $8 в неделю', 'Student loan $120 · 7.5% · $8 a week')), function() borrow('s', 120 * RATE, 75, 8 * RATE) end, nil,
+  b[#b + 1] = { 'b', sums(L('Учебный заём $120 · 7,5% · $8 в неделю', 'Student loan $120 · 7.5% · $8 a week')), function() ask(L('Взять учебный заём?', 'Take the student loan?'), sums(L('$120 · 7,5% · $8 в неделю', '$120 · 7.5% · $8 a week')), L('Взять', 'Take'), function() borrow('s', 120 * RATE, 75, 8 * RATE) end) end, nil,
     loanOf('s') and L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.')
     or not pal and L('Для студенческого займа нужен поручитель (знакомый с доверием 60+) или доход', 'Student loan requires guarantor (trust 60+) or income') or nil }
   return b
@@ -395,8 +393,7 @@ scr.stock = function()
   local sum = 0
   for i, o in pairs(m.own) do sum = sum + worthOf(a[i], o.n) end
   local b = { { 'h', L('Биржа', 'The exchange') }, { 's', L('акции, займы, валюта', 'shares, loans, currencies') },
-    { 't', L('Ваши бумаги стоят ', 'Your papers are worth ') .. money(sum) }, { 'g' } }
-  for k, name in ipairs{ L('Торги', 'Market'), L('Мои', 'Mine'), L('Свой выпуск', 'My issue') } do b[4][k + 1] = { name, function() tab = k; U.page = 1 end, tab == k } end
+    { 't', L('Ваши бумаги стоят ', 'Your papers are worth ') .. money(sum) }, U.tabs({ L('Торги', 'Market'), L('Мои', 'Mine'), L('Свой выпуск', 'My issue') }, tab, function(k) tab = k end) }
   if tab == 3 then
     local any
     for i = 1, #t.plots do
@@ -484,12 +481,9 @@ scr.paper = function(i)
     end
   end
   if f and not q.dead then
-    local g = { 'g' }
-    for _, v in ipairs{ 25, 100, 500 } do g[#g + 1] = { L('На ', 'For ') .. money(v * RATE), function() M.buy(i, v * RATE) end } end
-    b[#b + 1] = g
-    b[#b + 1] = { 'b', L('Купить на всё: ', 'Buy for all: ') .. money(h.cash), function()
-      ask(L('Вложить всё?', 'Put in everything?'), L('Есть и платить за жильё будет нечем, пока не продадите.', 'There will be nothing for food and rent until you sell.'), L('Купить', 'Buy'), function() M.buy(i, h.cash) end)
-    end }
+    b[#b + 1] = { 'b', L('Купить', 'Buy'), function()
+      U.sum(L('Купить бумаги', 'Buy shares'), L('Оставьте денег на еду и жильё: продать можно не сразу.', 'Keep money for food and rent: selling may take time.'), h.cash, L('Купить на', 'Buy for'), function(v) M.buy(i, v) end)
+    end, nil, h.cash <= 0 and L('Денег на руках нет.', 'You have no cash.') or nil }
   end
   if o then b[#b + 1] = { 'g', { L('Продать половину', 'Sell half'), function() M.sell(i, true) end }, { L('Продать всё', 'Sell all'), function() M.sell(i) end } } end
   return b

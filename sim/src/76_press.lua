@@ -728,19 +728,16 @@ local function compose(n, t)
 end
 -- Posts are looked up only for a paper that has been bought: the towns one road away
 local function addJobs(a, t)
-  local st, cnt = S.st, 0
+  local st = S.st
   local bad
+  -- the same leads as the work page's (Hero.leads); the ninth field is the way in minutes (old issues keep km in the eighth)
+  for _, e in ipairs(Hero.leads(t, 5)) do
+    local q, best = st.towns[e.id], e.best
+    a[#a + 1] = { 2, 'J', e.id, Town.kindOf(q.plots[best.plot]), best.tier, Hero.pay(q, best.tier), e.n, 0, e.mins }
+  end
   for _, r in ipairs(W.roadsOf(t.id)) do
     local id = r[1] == t.id and r[2] or r[1]
     local q = st.towns[id]
-    local vac = Hero.vacancies(q)
-    if #vac > 0 and cnt < 5 then
-      local best
-      for _, v in ipairs(vac) do if not Hero.unfit(v.tier) and (not best or v.tier > best.tier) then best = v end end
-      best = best or vac[1]
-      a[#a + 1] = { 2, 'J', id, Town.kindOf(q.plots[best.plot]), best.tier, Hero.pay(q, best.tier), #vac, r[3] }
-      cnt = cnt + 1
-    end
     local w, _, j = Town.labour(q)
     if not bad and w - j > w // 10 then bad = id end
   end
@@ -816,7 +813,8 @@ local function article(e)
   elseif kind == 'J' then
     local k = K.list[e[4]]
     return nm(e[3]) .. ' · ' .. S.money(e[6]) .. L(' в нед.', ' a week'),
-      S.F(L('{1}, {2}. Всего мест: {3}, до города около {4} км.', '{1}, {2}. Openings: {3}, about {4} km away.'), k and S.T(k.name) or '?', S.T(K.tier[e[5]].name), e[7], e[8]), e[3]
+      (e[9] and S.F(L('{1}, {2}. Всего мест: {3}, дорога {4}.', '{1}, {2}. Openings: {3}, {4} away.'), k and S.T(k.name) or '?', S.T(K.tier[e[5]].name), e[7], S.span(e[9]))
+        or S.F(L('{1}, {2}. Всего мест: {3}, до города около {4} км.', '{1}, {2}. Openings: {3}, about {4} km away.'), k and S.T(k.name) or '?', S.T(K.tier[e[5]].name), e[7], e[8])), e[3]
   elseif kind == 'D' then
     return nm(e[3]) .. L(' теряет работу', ' is losing jobs'), L('Цеха стоят, жалованье урезали. За работой туда лучше не ехать.', 'Workshops are idle and pay is down. Do not go there for work.')
   elseif kind == 'U' then
@@ -1054,20 +1052,7 @@ end
 -- ============================================================================
 -- SCREENS
 -- ============================================================================
-local function tabRow(names, cur, pick)
-  return { 'img', 44, function(g, x, y, w)
-    local n = #names
-    local bw = (w - (n - 1) * 6) // n
-    for d = 1, n do
-      local bx, s = x + (d - 1) * (bw + 6), names[d]
-      local size = U.width(s, 20) <= bw - 8 and 20 or U.width(s, 16) <= bw - 6 and 16 or 13
-      g:rect(bx, y, bw, 34)
-      U.mid(bx, bw, y + (size == 20 and 6 or size == 16 and 9 or 11), s, size, d == cur)
-      if d == cur then U.fill(bx, y + 31, bw, 4) end
-      U.hit(bx, y, bw, 34, function() U.page = 1; pick(d) end)
-    end
-  end }
-end
+local tabRow = U.tabs -- the one row of tabs (60_ui)
 -- a heading in bold of the size of the text
 local function head(s)
   local lines = U.wrap(s, 20, 446)

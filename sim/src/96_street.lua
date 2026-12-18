@@ -367,11 +367,7 @@ S.on('week', function()
 end)
 
 -- ---------------------------------------------------------------- the screens
-local function tabs(n, ...)
-  local g = { 'g' }
-  for i, x in ipairs({ ... }) do g[i + 1] = { x, cb(1, n * 10 + i), tab[n] == i } end
-  return g
-end
+local function tabs(n, ...) return U.tabs({ ... }, tab[n], function(i) cb(1, n * 10 + i)() end) end
 -- a person of the gang or of the pub: a face, the name, a line and a button
 local function row(b, m, line, label, k, a)
   local fn = cb(k, a)

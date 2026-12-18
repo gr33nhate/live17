@@ -1263,10 +1263,14 @@ scr.estates = function(a)
       b[#b + 1] = { 'b', L('Пустой участок', 'An empty plot'), function() if here then U.go('spot', i) else S.note(L('Участок в другом городе.', 'The plot is in another town.')) end end }
     else
       local open = Town.condOf(p) > 0 and PLAN[k.id]
-      b[#b + 1] = { 'b', S.T(k.name), function()
+      b[#b + 1] = { 'g', { S.T(k.name), function()
         if open then if here then ensure(t, i) end; U.go('house', { t = t.id, i = i, own = true })
         elseif here then U.go('spot', i) else S.note(L('Здание в другом городе.', 'The building is in another town.')) end
-      end }
+      end }, { L('На карте', 'On the map'), function()
+        local M = S.Map
+        if M then M.sel = t.cells[1]; M.center = M.sel; M.big = false end
+        U.home('map')
+      end } }
       b[#b + 1] = { 's', k.cap > 0 and Town.condOf(p) > 0 and status(t, i, view(t, i)) .. '.' or Town.condOf(p) == 0 and L('Руины.', 'A ruin.')
         or S.F(L('Состояние {1}/10.', 'Condition {1}/10.'), Town.condOf(p)) }
     end
