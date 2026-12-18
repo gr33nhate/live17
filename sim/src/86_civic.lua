@@ -252,6 +252,9 @@ local function scales(t)
     clean = 6 + min(1, has('bath')) + min(1, has('park')) - min(3, c.prod * 5 // max(c.jobs, 1)) - (pop > 3000 and 1 or 0) + r(2) - 1,
     safe = 3 + min(4, has('police') * 8 * 500 // pop) + min(1, has('fire')) + (pop < 300 and 2 or 0) - un // 2 + r(3),
     road = 3 + (Town.rail(t) and 2 or 0) + min(1, has('depot')) + #t.cells // 2 + r(4) }
+  -- police and doctors paid late when the town's trade is down (88_towns)
+  local lean = S.Towns and S.Towns.lean(t) or 0
+  d.safe, d.care = d.safe - lean, d.care - lean // 2
   local cv = S.st.civ
   if cv then
     local of = cv.of

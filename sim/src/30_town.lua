@@ -353,6 +353,7 @@ end
 -- Answers whether anything changed.
 function Town.week(t, gen)
   local changed = false
+  local lived = Town.scan(t).res > 0
   -- building sites and closed doors
   for i = 1, #t.plots do
     local p = t.plots[i]
@@ -371,7 +372,7 @@ function Town.week(t, gen)
       if cond > 0 and n >= 12 then
         t.plots[i] = plot(p & 63, SHUT, 0, own, cond - 1); Town.touch(t)
       elseif cond == 0 and n >= 250 then
-        if own ~= 2 then t.plots[i] = 0; Town.touch(t) end
+        if own ~= 2 and lived then t.plots[i] = 0; Town.touch(t) end -- nobody clears ruins in a town nobody lives in
       else t.plots[i] = p + 256 end
     end
   end
@@ -397,6 +398,7 @@ function Town.week(t, gen)
     end
     local come = need < room and need or room
     if come < 0 then come = 0 end
+    come = come * (Town.pull and Town.pull(t) or 100) // 100
     if not gen and come > c.res // 40 + 3 then come = c.res // 40 + 3 end
     if come > 0 and Town.settle(t, come) > 0 then changed = true end
   end

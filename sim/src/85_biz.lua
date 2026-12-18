@@ -809,7 +809,8 @@ local function why(t, k)
   local n = k.need
   return Town.pop(t) < k.pop and L('Здесь слишком мало людей. Нужен город побольше.', 'Too few people here. A bigger town is needed.')
     or (n == 'rail' and not Town.rail(t) or n == 'water' and W.around(t, 'w') == 0 or n == 'forest' and W.around(t, 'f') == 0 or n == 'hills' and W.around(t, 'h') == 0)
-      and L('Здесь для этого нет подходящей земли.', 'The land here is not right for it.') or nil
+      and L('Здесь для этого нет подходящей земли.', 'The land here is not right for it.')
+    or S.Towns and S.Towns.dry(t, k.id) and L('Здесь всё выработано: брать больше нечего.', 'Everything here is worked out: there is nothing left to take.') or nil
 end
 -- what: 'lv' a workshop more, 'g' better equipment, a number: a room from the list
 local function grow(key, what)
