@@ -120,7 +120,7 @@ scr.home = function()
       or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
   -- straight to one's own: the house one lives in, and everything one owns
-  if home and home.own and scr.estate then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() U.go('estate', { t = home.town, i = home.plot }) end } end
+  if home and home.own then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() if S.House and S.st.hero.town == home.town then S.House.ensure(st.towns[home.town], home.plot) end; U.go('house', { t = home.town, i = home.plot, own = true }) end } end
   if scr.estates then b[#b + 1] = { 'b', L('Вся моя собственность', 'Everything I own'), function() U.go('estates') end } end
   b[#b + 1] = { 's', L('Ночь заканчивает день. Перед сном вы ужинаете из запаса, если он есть.', 'The night ends the day. You sup from your store before bed, if there is any.') }
   if home and home.town == t.id then b[#b + 1] = button('sleep_home') end
@@ -355,6 +355,7 @@ end
 local function plotLine(t, i)
   local h = S.st.hero
   local k, p = Town.at(t, i)
+  if not k and p ~= 0 then return L('Ваш участок', 'Your plot'), L('Пустая земля, ваша. На ней можно строить, землю платить не надо.', 'Empty land of yours. Build on it with no land to pay for.') end
   if not k then return L('Пустой участок', 'An empty plot'), S.F(L('Земля свободна. Участок стоит {1}.', 'The land is free. The plot costs {1}.'), S.money(Town.land(t))) end
   local stage, cond = Town.stageOf(p), Town.condOf(p)
   if cond == 0 then return L('Руины: ', 'Ruins: ') .. S.lower(S.T(k.name)), L('Стены без крыши. Их можно только снести и построить на этом месте новое.', 'Walls without a roof. They can only be pulled down to build anew.') end
@@ -452,8 +453,17 @@ local function deeds(b, t, i)
     do
       local kk = K.list[K.by.hut]
       b[#b + 1] = { 'b', L('Построить здесь дом', 'Build a house here'), function() U.go('project', { t = t.id, at = i, home = true, who = 'hero' }) end,
-        L('от ', 'from ') .. S.money(Town.cost(t, kk) * 45 // 100 + Town.land(t) + (k and S.Hall.razeCost(t, k) or 0)), h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or nil }
+        L('от ', 'from ') .. S.money(Town.cost(t, kk) * 45 // 100 + (Town.ownerOf(p) == 2 and 0 or Town.land(t)) + (k and S.Hall.razeCost(t, k) or 0)), h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or nil }
       if k then b[#b + 1] = { 's', S.F(L('В цену входит снос того, что здесь стоит: {1}.', 'The price includes pulling down what stands here: {1}.'), S.money(S.Hall.razeCost(t, k))) } end
+    end
+    -- one's own empty land: a business can go up on it too, or the land goes back to the town for four fifths
+    if not k and Town.ownerOf(p) == 2 then
+      local sum = Town.land(t) * 4 // 5
+      b[#b + 1] = { 'b', L('Открыть здесь дело', 'Open a business here'), function() U.go('biz_open', { at = i }) end }
+      b[#b + 1] = { 'b', L('Продать землю городу', 'Sell the land to the town'), function()
+        if t.gov < sum then S.note(L('В казне города нет денег на выкуп.', 'The town has no money to buy it.')); return end
+        S.pay({ t.id, 'gov' }, 'hero', sum, 'sale'); t.plots[i] = 0; Town.touch(t); S.note(S.F(L('Земля продана: {1}.', 'The land is sold: {1}.'), S.money(sum))); U.back()
+      end, S.money(sum), h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or nil }
     end
     return
   end
@@ -461,7 +471,6 @@ local function deeds(b, t, i)
   local live = h.home and h.home.town == t.id and h.home.plot == i
   if own == 2 then
     b[#b + 1] = { 'r', L('Доход', 'Income'), live and L('вы живёте здесь сами', 'you live here yourself') or S.money(Town.yield(t, i)) .. L(' в нед.', ' a week') }
-    if Town.condOf(p) < 10 then b[#b + 1] = { 'b', L('Ремонт', 'Repair'), function() U.go('repair', { t = t.id, i = i }) end } end
     if not live then b[#b + 1] = button('sell', nil, i, nil, S.money(Town.price(t, i) * 4 // 5)) end
     if k.cap > 0 and not live and Town.isOpen(t, i) then b[#b + 1] = button('move_in', nil, i) end
   elseif own == 0 and Town.stageOf(p) ~= 1 then

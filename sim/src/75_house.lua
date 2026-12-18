@@ -35,13 +35,18 @@ local ROOMS = {
 local ROOM = {}
 for _, d in ipairs(ROOMS) do ROOM[d[1]] = d end
 -- letter, name, price in old dollars, what it gives, from what year, the short name
+-- What a whole house can be bettered with. Light, water and the garden are not bought: the mains reach every house
+-- in their year (light 1912, water 1925), and a wooden house stands in its garden. Furniture comes with each room:
+-- its quality is chosen room by room (QUAL below). Old saves keep their letters: s is the boiler, f the facade
 local UP = {
-  { 's', {'Отопление','Heating'}, 24, {'зимой здоровье крепче: +1 в неделю','better health in winter: +1 a week'}, nil, {'Тепло','Heat'} },
-  { 'g', {'Огород и сад','Garden and orchard'}, 16, {'с мая по октябрь 2 пайка в неделю в кладовую','May to October: 2 rations a week to the store'}, nil, {'Сад','Garden'} },
-  { 'f', {'Мебель для жильцов','Furniture for tenants'}, 22, {'плата жильцов +20%','tenants pay 20% more'}, nil, {'Мебель','Furniture'} },
-  { 'p', {'Электричество','Electricity'}, 40, {'свет по вечерам: настроение +2 в день','light in the evenings: mood +2 a day'}, 1900, {'Свет','Light'} },
-  { 'w', {'Водопровод и ванная','Running water and bathroom'}, 46, {'здоровье +2 в неделю, всегда чисто','health +2 a week, always clean'}, 1885, {'Вода','Water'} },
+  { 's', {'Модернизация котельной','A new boiler'}, 24, {'зимой здоровье крепче: +1 в неделю','better health in winter: +1 a week'}, nil, {'Котёл','Boiler'} },
+  { 'o', {'Дорогие окна','Fine windows'}, 30, {'тихо и тепло: настроение +1 в день','quiet and warm: mood +1 a day'}, nil, {'Окна','Windows'} },
+  { 'f', {'Внешняя отделка','Facing of the front'}, 22, {'плата жильцов +20%, дом дороже','tenants pay 20% more, the house is worth more'}, nil, {'Фасад','Front'} },
+  { 'y', {'Фильтр для воды','A water filter'}, 18, {'здоровье +1 в неделю','health +1 a week'}, 1925, {'Фильтр','Filter'} },
 }
+-- the quality of a room: plain comes with it; good costs 60% of the room again, fine 150% more (not in a wooden house)
+local QUAL = { {'простая','plain'}, {'хорошая','good'}, {'элитная','fine'} }
+local QCOST = { 0, 60, 210 }
 local UPBY = {}
 for _, u in ipairs(UP) do UPBY[u[1]] = u end
 local MAX_ROOMS, MAX_ROW, MAX_FLOORS = 12, 5, 5 -- no building is wider than five cells or taller than five floors
@@ -111,7 +116,15 @@ local function count(r, code)
   return n
 end
 local function lets(r) return count(r, '[rdsp]') end
-local function has(rec, code) return rec.up:find(code, 1, true) ~= nil end
+local function has(rec, code)
+  if code == 'p' then return S.year() >= 1912 end
+  if code == 'w' then return S.year() >= 1925 end
+  if code == 'g' then local k = K.list[rec.k or 0]; return k ~= nil and k.garden == true end
+  return rec.up:find(code, 1, true) ~= nil
+end
+local function qOf(rec, f, c) return tonumber((rec.ql and rec.ql[f] or ''):sub(c, c)) or 1 end
+-- how much finer than plain the rooms are, all together
+local function fineness(rec) local n = 0; for f = 1, #rec.r do for c = 1, #rec.r[f] do n = n + qOf(rec, f, c) - 1 end end; return n end
 local function priceOf(code) local d = ROOM[code]; return d and d[3] * RATE or 0 end
 -- ------------------------------------------------------------------------------- what a building is worth
 -- A building is its cells: each costs the walls and the floor, the ground floor more for the foundation, a stone
@@ -136,7 +149,7 @@ local function cells(rows, k, cls)
   end
   return v
 end
-local function comforts(up) local v = 0; for c in (up or ''):gmatch('.') do v = v + UPBY[c][3] * RATE end; return v end
+local function comforts(up) local v = 0; for c in (up or ''):gmatch('.') do v = v + (UPBY[c] and UPBY[c][3] or 0) * RATE end; return v end
 -- a kind's price never changes: counted once
 local WORTH = {}
 function K.worth(k)
@@ -166,7 +179,7 @@ local function plan(t, i)
   local own = S.st.plans and S.st.plans[keyOf(t, i)]
   if own and own.k == rec.k then rec.r = {}; for f = 1, #own.r do rec.r[f] = own.r[f] end end
   local year = S.year()
-  for c in (pl.up or ''):gmatch('.') do if not UPBY[c][5] or year >= UPBY[c][5] then rec.up = rec.up .. c end end
+  for c in (pl.up or ''):gmatch('.') do if UPBY[c] and (not UPBY[c][5] or year >= UPBY[c][5]) then rec.up = rec.up .. c end end
   return rec
 end
 local function get(t, i)
@@ -198,6 +211,7 @@ local function ensure(t, i)
   rec.own = Town.ownerOf(t.plots[i]) == 2 or nil
   return rec
 end
+H.ensure = ensure
 local function setNum(t, i, n)
   local p = t.plots[i]
   local old = Town.numOf(p)
@@ -359,23 +373,6 @@ local function setRoom(t, i, f, c, code)
   sync(t, i, rec)
   return true
 end
--- every room that brings nothing becomes a room to let
-local function allLet(t, i)
-  local rec = view(t, i)
-  local n = ownRooms(rec)
-  return n, n * priceOf('r'), function()
-    if not ready(t, i, n * priceOf('r')) then return false end
-    rec = ensure(t, i)
-    S.pay('hero', { t.id, 'biz' }, n * priceOf('r'), 'build')
-    local back = 0
-    for f = 1, #rec.r do
-      for c in rec.r[f]:gmatch('[^rdsp]') do back = back + priceOf(c) end
-      rec.r[f] = rec.r[f]:gsub('[^rdsp]', 'r')
-    end
-    rec.inv = max(0, rec.inv + n * priceOf('r') - back)
-    return true
-  end
-end
 -- one more room: at the end of a floor, or the first one of a new floor
 -- a home on land of its own grows up to twelve rooms; a business of the hero's as far as five by five
 local function canAdd(rec, k, f, biz)
@@ -400,10 +397,27 @@ end
 -- what heats a home: a stove in a village or an old house, radiators in a modern town
 local function modernTown(t) return Town.pop(t) >= 600 end
 local function upName(u, t)
-  if u[1] == 's' then return modernTown(t) and S.year() >= 1950 and L('Батареи отопления', 'Radiators') or L('Новая печь', 'A new stove') end
-  if u[1] == 'g' and modernTown(t) and S.year() >= 1950 then return L('Сад и теплица', 'Garden and greenhouse') end
-  if u[1] == 'p' and S.year() >= 1945 then return L('Новая проводка', 'New wiring') end
+  if u[1] == 's' then return not modernTown(t) and L('Новая печь', 'A new stove') or S.year() >= 1950 and L('Батареи отопления', 'Radiators') or S.T(u[2]) end
   return S.T(u[2])
+end
+-- a room made finer: the difference is paid and stays in the worth of the house
+local function setQ(t, i, f, c, q)
+  local rec = ensure(t, i)
+  local k = Town.at(t, i)
+  local d = ROOM[rec.r[f]:sub(c, c)]
+  local now = qOf(rec, f, c)
+  if not d or q <= now then return false end
+  if q == 3 and (k.id == 'hut' or H.wallOf(t, i) == 1) then S.note(L('В деревянном доме элитных комнат не делают.', 'No fine rooms in a wooden house.')); return false end
+  local sum = d[3] * RATE * (QCOST[q] - QCOST[now]) // 100
+  if not ready(t, i, sum) then return false end
+  S.pay('hero', { t.id, 'biz' }, sum, 'build')
+  rec.ql = rec.ql or {}
+  local row = rec.ql[f] or ''
+  while #row < #rec.r[f] do row = row .. '1' end
+  rec.ql[f] = row:sub(1, c - 1) .. q .. row:sub(c + 1)
+  rec.inv = rec.inv + sum
+  Hero.fx({ mood = 3 })
+  return true
 end
 local function comfort(t, i, code)
   local u = UPBY[code]
@@ -632,7 +646,7 @@ S.on('week', function()
     local m = S.month()
     local shelves = count(rec.r, 'o')
     if shelves > 0 and h.skill < 70 then h.skill = min(70, h.skill + min(2, shelves)) end
-    local heal = (count(rec.r, 'g') > 0 and 1 or 0) + (has(rec, 's') and (m >= 11 or m <= 3) and 1 or 0) + (has(rec, 'w') and 2 or 0)
+    local heal = (count(rec.r, 'g') > 0 and 1 or 0) + (has(rec, 's') and (m >= 11 or m <= 3) and 1 or 0) + (has(rec, 'w') and 2 or 0) + (has(rec, 'y') and 1 or 0)
     if heal > 0 then Hero.fx({ health = heal }) end
     if has(rec, 'g') and m >= 5 and m <= 10 and h.stock < 12 then h.stock = h.stock + 2 end
   end
@@ -660,7 +674,7 @@ S.on('night', function(where)
   if not rec or t.id ~= h.town then return end
   local r = rec.r
   if count(r, 'b') == 0 and h.energy > 85 then h.energy = 85 end
-  local mood = (count(r, 'l') > 0 and 2 or 0) + (has(rec, 'p') and 2 or 0) + (count(r, 'g') > 0 and 1 or 0) + (count(r, 'a') > 0 and 3 or 0) - (count(r, 'p') > 0 and 2 or 0)
+  local mood = (count(r, 'l') > 0 and 2 or 0) + (has(rec, 'p') and 2 or 0) + (has(rec, 'o') and 1 or 0) + math.min(3, fineness(rec) // 2) + (count(r, 'g') > 0 and 1 or 0) + (count(r, 'a') > 0 and 3 or 0) - (count(r, 'p') > 0 and 2 or 0)
   if mood ~= 0 then Hero.fx({ mood = mood }) end
   if count(r, 'k') > 0 then Hero.fx({ food = 5 }) end
   if count(r, 'a') > 0 or has(rec, 'w') then h.clean = 100 end
@@ -1206,107 +1220,61 @@ local function wouldPay(t, i, rec, mode)
   return y * (70 + cond * 3) // 100
 end
 
-scr.estate = function(a)
-  local st, h = S.st, S.st.hero
-  local t, i = st.towns[a.t], a.i
-  local k, p = Town.at(t, i)
-  if not k or k.cap == 0 or Town.ownerOf(p) ~= 2 then
-    return { { 'h', L('Дом', 'The house') }, { 't', L('Этот дом больше не ваш.', 'This house is no longer yours.') }, { 'b', L('Назад', 'Back'), function() U.back() end } }
-  end
-  local rec = view(t, i)
-  local here, live, cond = h.town == t.id, lives(t, i), Town.condOf(p)
-  local away = not here and L('Вы не в этом городе.', 'You are not in this town.') or nil
-  local b = { { 'h', S.T(k.name) } }
-  b[#b + 1] = { 'img', 92, function(g, x, y)
-    U.round(x - 8, y, 464, 86)
-    facade(g, x, y + 78, rec.r)
-    U.text(x + 100, y + 6, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. '/10 · ' .. condWord(cond), 16)
-    U.text(x + 100, y + 30, L('Продать можно за ', 'Would sell for ') .. S.money(Town.price(t, i) * 4 // 5), 17)
-    local s = status(t, i, rec)
-    U.bold(x + 100, y + 56, s, U.width(s, 18) > 340 and 15 or 18)
-  end }
-  if k.cap <= 8 then
-    b[#b + 1] = { 't', L('Как используется', 'How it is used') }
-    local by = wouldPay(t, i, rec, 2)
-    b[#b + 1] = { 'g', { L('Живу здесь сам', 'I live here'), function() useLive(t, i) end, live },
-      { L('Сдаю семье', 'Let to a family'), function() useLet(t, i, 1) end, not live and rec.m == 1 },
-      { L('Сдаю по комнатам', 'Let room by room'), function()
-        if away then S.note(away); return end
-        if by > 0 then useLet(t, i, 2) else U.go('estate_sure', { t = a.t, i = i, what = 'all' }) end
-      end, not live and rec.m ~= 1 and lets(rec.r) > 0 } }
-    b[#b + 1] = { 's', L('Семье: ', 'To a family: ') .. S.money(wouldPay(t, i, rec, 1)) .. L(' в неделю, износ спокойный.', ' a week, calm wear.') }
-    b[#b + 1] = { 's', by > 0 and L('По комнатам: ', 'Room by room: ') .. S.money(by) .. L(' в неделю, комнат под сдачу: ', ' a week, rooms let: ') .. lets(rec.r) .. L('; износ быстрее.', '; faster wear.')
-      or L('По комнатам: сначала отведите под это комнаты.', 'Room by room: first set rooms aside for it.') }
-  else
-    b[#b + 1] = { 's', S.F(L('Жильцов в большой дом селит сам город: сейчас {1} из {2}.', 'The town itself fills a big house: {1} of {2} live here now.'), Town.numOf(p), k.cap) }
-  end
-  b[#b + 1] = { 'b', L('Комнаты', 'Rooms') .. ': ' .. total(rec.r), function() U.go('house', { t = a.t, i = i }) end }
-  if cond < 10 then
-    b[#b + 1] = { 'b', L('Ремонт', 'Repair'), function() U.go('repair', { t = a.t, i = i }) end, nil, away }
-  else b[#b + 1] = { 's', L('Всё в отличном состоянии.', 'It is in top condition.') } end
-  if not has(rec, 'f') then
-    b[#b + 1] = { 'b', sums(L('Мебель для жильцов · $22 (плата +20%)', 'Furniture for tenants · $22 (+20% rent)')), function() comfort(t, i, 'f') end, nil, away }
-  else b[#b + 1] = { 's', L('Мебель для жильцов есть: плата +20%.', 'Furnished for tenants: +20% rent.') } end
-  b[#b + 1] = { 'b', L('Продать за ', 'Sell for ') .. S.money(Town.price(t, i) * 4 // 5), function() U.go('estate_sure', { t = a.t, i = i, what = 'sell' }) end, nil, away }
-  b[#b + 1] = { 's', sums(L('За каждое жильё сверх первого берут $4 налога в месяц. Плата растёт с состоянием, комнатами и удобствами.', 'Each home beyond the first is taxed $4 a month. Rent grows with condition, rooms and comforts.')) }
-  return b
-end
-scr.estate_sure = function(a)
-  local st, h = S.st, S.st.hero
-  local t, i = st.towns[a.t], a.i
-  local k, p = Town.at(t, i)
-  local no = { 'b', L('Нет', 'No'), function() U.back() end }
-  if not k or Town.ownerOf(p) ~= 2 then return { { 'h', L('Этот дом больше не ваш.', 'This house is no longer yours.') }, no } end
-  if a.what == 'all' then
-    local n, sum, go = allLet(t, i)
-    return { { 'h', L('Переделать все комнаты под сдачу?', 'Turn every room into one to let?') },
-      { 't', L('Комнат: ', 'Rooms: ') .. n .. L(', цена ', ', price ') .. S.money(sum) .. L('. По одной их можно менять в «Комнатах».', '. One by one they can be changed in Rooms.') },
-      { 'b', L('Переделать', 'Do it'), function() if go() then useLet(t, i, 2) end; U.back() end }, no }
-  end
-  local live = lives(t, i)
-  local act = A.by[live and 'sell_home' or 'sell']
-  local x = not live and i or nil
-  return { { 'h', L('Продать?', 'Sell it?') },
-    { 't', S.T(k.name) .. L('. Вы получите ', '. You will get ') .. S.money(Town.price(t, i) * 4 // 5) .. L('. Вернуть сделку нельзя.', '. The deal cannot be undone.') },
-    { 'b', L('Продать', 'Sell'), function() if A.run(act, nil, x) then U.back(); U.back() end end, nil, h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or A.can(act, nil, x) }, no }
-end
--- every home the hero owns
-local function owned()
-  local st, out, seen = S.st, {}, {}
-  for _, key in ipairs(mine()) do
-    local t, i = st.towns[key // 1000], key % 1000
-    if t and t.plots[i] and Town.ownerOf(t.plots[i]) == 2 and st.houses[key].k == t.plots[i] & 63 and K.list[t.plots[i] & 63].cap > 0 then out[#out + 1] = { t, i }; seen[key] = true end
-  end
-  local home = st.hero.home
-  if home and home.own and not seen[home.town * 1000 + home.plot] then out[#out + 1] = { st.towns[home.town], home.plot } end
-  return out
-end
-scr.estates = function()
-  local b = { { 'h', L('Мои дома', 'My houses') } }
-  local list = owned()
-  for _, e in ipairs(list) do
-    local t, i = e[1], e[2]
-    local k = Town.at(t, i)
-    if k then
-      b[#b + 1] = { 'b', S.T(k.name) .. ', ' .. Town.name(t), function() if S.st.hero.town == t.id then ensure(t, i) end; U.go('estate', { t = t.id, i = i }) end }
-      b[#b + 1] = { 's', status(t, i, view(t, i)) .. '.' }
+-- Everything the hero owns, town by town: houses, other buildings, empty land, a flat. With more than one town the
+-- towns come first, each opening its own list
+local function holdings()
+  local st, by, towns = S.st, {}, {}
+  for _, t in ipairs(st.towns) do
+    for i = 1, #t.plots do
+      if Town.ownerOf(t.plots[i]) == 2 then
+        if not by[t.id] then by[t.id] = {}; towns[#towns + 1] = t end
+        local l = by[t.id]; l[#l + 1] = i
+      end
     end
   end
-  if #list == 0 then b[#b + 1] = { 't', L('Своих домов у вас нет. Дом можно купить или построить: «Дом и ночлег».', 'You own no houses. A house can be bought or built: see Home and bed.') } end
+  local home = st.hero.home
+  if home and home.flat and not by[home.town] then by[home.town] = {}; towns[#towns + 1] = st.towns[home.town] end
+  return by, towns
+end
+H.holdings = holdings
+scr.estates = function(a)
+  local st, h = S.st, S.st.hero
+  local by, towns = holdings()
+  local b = { { 'h', L('Моя собственность', 'What I own') } }
+  if #towns == 0 then b[#b + 1] = { 't', L('У вас ничего нет. Дом или участок покупают и строят в разделе «Дом и ночлег».', 'You own nothing. Houses and land are bought and built under "Home and bed".') }; return b end
+  if not a and #towns > 1 then
+    for _, t in ipairs(towns) do b[#b + 1] = { 'b', Town.name(t), function() U.go('estates', t.id) end, S.F(L('{1} шт.', '{1}'), #by[t.id] + (h.home and h.home.flat and h.home.town == t.id and 1 or 0)) } end
+    return b
+  end
+  local t = st.towns[a or towns[1].id]
+  b[#b + 1] = { 's', Town.name(t) }
+  local home = h.home
+  if home and home.flat and home.town == t.id then
+    b[#b + 1] = { 'b', S.F(L('Квартира, комнат: {1}', 'A flat of {1} rooms'), home.flat), function() U.go('home') end }
+  end
+  for _, i in ipairs(by[t.id] or {}) do
+    local k, p = Town.at(t, i)
+    local here = h.town == t.id
+    if not k then
+      b[#b + 1] = { 'b', L('Пустой участок', 'An empty plot'), function() if here then U.go('spot', i) else S.note(L('Участок в другом городе.', 'The plot is in another town.')) end end }
+    else
+      local open = Town.condOf(p) > 0 and PLAN[k.id]
+      b[#b + 1] = { 'b', S.T(k.name), function()
+        if open then if here then ensure(t, i) end; U.go('house', { t = t.id, i = i, own = true })
+        elseif here then U.go('spot', i) else S.note(L('Здание в другом городе.', 'The building is in another town.')) end
+      end }
+      b[#b + 1] = { 's', k.cap > 0 and Town.condOf(p) > 0 and status(t, i, view(t, i)) .. '.' or Town.condOf(p) == 0 and L('Руины.', 'A ruin.')
+        or S.F(L('Состояние {1}/10.', 'Condition {1}/10.'), Town.condOf(p)) }
+    end
+  end
   return b
 end
-U.dealsMore[#U.dealsMore + 1] = { {'Мои дома','My houses'}, 'estates', function()
-  local st = S.st
-  local home = st.hero.home
-  if home and home.own then return true end
-  if st.houses then for _, rec in pairs(st.houses) do if rec.own and K.list[rec.k] and K.list[rec.k].cap > 0 then return true end end end
-  return false
-end }
+U.dealsMore[#U.dealsMore + 1] = { {'Собственность','What I own'}, 'estates', function() local _, towns = holdings(); return #towns > 0 end }
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k, p = Town.at(t, i)
   if not k or k.cap == 0 or Town.condOf(p) == 0 or Town.stageOf(p) == 1 then return end
   if Town.ownerOf(p) == 2 then
-    b[#b + 1] = { 'b', L('Дом: комнаты и жильцы', 'The house: rooms and tenants'), function() ensure(t, i); U.go('estate', { t = t.id, i = i }) end }
+    b[#b + 1] = { 'b', L('Дом: комнаты и жильцы', 'The house: rooms and tenants'), function() ensure(t, i); U.go('house', { t = t.id, i = i, own = true }) end }
   else
     b[#b + 1] = { 'b', L('Заглянуть в дом', 'Look inside'), function() U.go('house', { t = t.id, i = i }) end }
   end
@@ -1339,7 +1307,7 @@ local function page(g, a)
   local biz = k.cap == 0 and S.Biz and S.Biz.of(t, i)
   local can = own and h.town == t.id and (k.cap > 0 or biz)
   local key = keyOf(t, i)
-  if ui.key ~= key then ui = { key = key, f = 1, c = 1 } end
+  if ui.key ~= key then ui = { key = key, f = 1, c = 1, up = a.own and own and 'own' or nil } end
   ui.f = clamp(ui.f, 1, #r); ui.c = clamp(ui.c, 1, #r[ui.f])
   local grow = yardOf(k) or biz
   local cond = Town.condOf(p)
@@ -1416,16 +1384,17 @@ local function page(g, a)
     return
   end
   -- comforts for the whole house
-  local n = 0
-  for _, u in ipairs(UP) do
-    if grow or u[1] ~= 'g' or has(rec, 'g') then
-      local x = 8 + n * 93
-      local got = has(rec, u[1])
-      cell(g, x, 454, 90, 40, S.T(u[6]), not got and S.money(u[3] * RATE) or nil, function() ui.up, ui.add = u[1], nil end, ui.up == u[1])
-      if got then U.fill(x + 6, 481, 30, 4); U.text(x + 42, 474, L('есть', 'in'), 14) end
-      n = n + 1
-    end
+  local list = {}
+  for _, u in ipairs(UP) do list[#list + 1] = u end
+  local step = own and 464 // (#list + 1) or 93
+  for n, u in ipairs(list) do
+    local x = 8 + (n - 1) * step
+    local got = has(rec, u[1])
+    cell(g, x, 454, step - 3, 40, S.T(u[6]), not got and S.money(u[3] * RATE) or nil, function() ui.up, ui.add, ui.sell = u[1], nil, nil end, ui.up == u[1])
+    if got then U.fill(x + 6, 481, 30, 4); U.text(x + 42, 474, L('есть', 'in'), 14) end
   end
+  -- the owner's cell: how the house is used, what it brings, repair and sale (one page for one house)
+  if own then cell(g, 8 + #list * step, 454, step - 3, 40, L('Хозяйство', 'Affairs'), nil, function() ui.up, ui.add, ui.sell = 'own', nil, nil end, ui.up == 'own') end
   local y = 502
   local f = ui.add
   if f and can and canAdd(rec, k, f) then
@@ -1434,6 +1403,28 @@ local function page(g, a)
     U.btn(8, y + 76, 464, 54, L('Построить комнату · ', 'Build the room · ') .. S.money(addCost(t, k, f)), function()
       if addRoom(t, i, f) then ui.f, ui.c, ui.add = f, #view(t, i).r[f], nil end
     end, true)
+  elseif ui.up == 'own' and own then
+    local live, away = lives(t, i), not can and L('Вы не в этом городе.', 'You are not in this town.') or nil
+    U.bold(16, y, status(t, i, rec), 18)
+    if k.cap <= 8 then
+      local by = wouldPay(t, i, rec, 2)
+      local function use(fn) return function() if away then S.note(away) else fn() end end end
+      cell(g, 8, y + 26, 152, 44, L('Живу сам', 'I live here'), nil, use(function() useLive(t, i) end), live)
+      cell(g, 164, y + 26, 152, 44, L('Сдаю семье', 'To a family'), S.money(wouldPay(t, i, rec, 1)) .. L('/нед', '/wk'), use(function() useLet(t, i, 1) end), not live and rec.m == 1)
+      cell(g, 320, y + 26, 152, 44, L('По комнатам', 'Room by room'), by > 0 and S.money(by) .. L('/нед', '/wk') or L('нет комнат', 'no rooms'), use(function()
+        if by > 0 then useLet(t, i, 2) else S.note(L('Сначала отведите комнаты под сдачу: нажмите на комнату на рисунке.', 'First set rooms aside to let: tap a room in the picture.')) end
+      end), not live and rec.m ~= 1 and lets(rec.r) > 0)
+    else lines(S.F(L('Жильцов в большой дом селит город: сейчас {1} из {2}.', 'The town fills a big house: {1} of {2} now.'), Town.numOf(p), k.cap), y + 30, 2) end
+    local sum = Town.price(t, i) * 4 // 5
+    if S.Hall.razing(t, i) then lines(S.F(L('Дом сносят: осталось около {1} нед.', 'The house is being pulled down: about {1} weeks left.'), t.rz[i][1]), y + 80, 2); return end
+    U.btn(8, y + 76, 112, 54, L('Ремонт', 'Repair'), function() if cond < 10 then U.go('repair', { t = a.t, i = i }) else S.note(L('Чинить нечего.', 'Nothing to mend.')) end end)
+    U.btn(124, y + 76, 112, 54, L('Снести', 'Pull down'), function() U.go('hall_raze', { t = a.t, i = i }) end)
+    U.btn(240, y + 76, 232, 54, (ui.sell and L('Точно продать? ', 'Sell, sure? ') or L('Продать · ', 'Sell · ')) .. S.money(sum), function()
+      if away then S.note(away); return end
+      if not ui.sell then ui.sell = true; return end
+      local act = A.by[live and 'sell_home' or 'sell']
+      if A.run(act, nil, not live and i or nil) then ui = {}; U.back() end
+    end, ui.sell)
   elseif ui.up then
     local u = UPBY[ui.up]
     U.bold(16, y, upName(u, t), 20)
@@ -1443,8 +1434,17 @@ local function page(g, a)
   else
     local kind = r[ui.f]:sub(ui.c, ui.c)
     local d = ROOM[kind]
-    U.bold(16, y, roomName(kind) .. (#r > 1 and L(' · этаж ', ' · floor ') .. ui.f or ''), 20)
-    lines(d and S.cap(S.T(d[4])) .. '.' or L('Голые стены и ведро с краской. Решите, что здесь будет.', 'Bare walls and a bucket of paint. Decide what it will be.'), y + 27, 2)
+    local q = qOf(rec, ui.f, ui.c)
+    U.bold(16, y, roomName(kind) .. (d and ', ' .. S.T(QUAL[q]) or '') .. (#r > 1 and L(' · этаж ', ' · floor ') .. ui.f or ''), 20)
+    if d and can then
+      -- the quality of the room, from plain to fine
+      for n = 1, 3 do
+        cell(g, 8 + (n - 1) * 156, y + 24, 152, 36, S.cap(S.T(QUAL[n])), n > q and S.money(d[3] * RATE * (QCOST[n] - QCOST[q]) // 100) or nil,
+          function() setQ(t, i, ui.f, ui.c, n) end, n == q)
+      end
+      lines(S.cap(S.T(d[4])) .. '.', y + 62, 1)
+      y = y + 10
+    else lines(d and S.cap(S.T(d[4])) .. '.' or L('Голые стены и ведро с краской. Решите, что здесь будет.', 'Bare walls and a bucket of paint. Decide what it will be.'), y + 27, 2) end
     if can then
       local bench = kind == 'w' and lives(t, i)
       U.btn(8, y + 76, bench and 228 or 464, 54, d and L('Сменить назначение', 'Change purpose') or L('Что здесь будет?', 'What will it be?'), function() ui.pick = true end, true)

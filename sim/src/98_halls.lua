@@ -132,29 +132,55 @@ S.on('week', function()
   end
 end)
 
--- pulling down: the owner pays for his own, the treasury for the town's; people miss what they need
-local function raze(t, i, k)
+-- pulling down is a job for a crew like any other: the price and the weeks are the crew's, the building is shut
+-- at once and the plot is clear when they are done. t.rz[i] = { weeks left, crew, late flag }
+local function razeWeeks(k, c) return max(1, K.weeks(k) // 3) * KIND:get(c.k)[5] // 100 + 1 end
+local function raze(t, i, k, n)
   local p = t.plots[i]
   local who = Town.condOf(p) == 0 and Town.ownerOf(p) ~= 2 and mayorHere(t) and 'gov' or payer(t, k, p)
-  local of = mayorHere(t)
-  local cost = razeCost(t, k)
   if not who then return end
-  if purse(t, who) < cost then S.note(who == 'hero' and L('Не хватает денег на снос.', 'You lack the money to pull it down.') or L('В казне не хватает денег на снос.', 'The treasury lacks the money to pull it down.')); return end
-  if Town.condOf(p) > 0 then Town.close(t, i, 'razed') end
-  S.pay(acc(t, who), 'world', cost, 'build')
-  local mine = Town.ownerOf(p) == 2
-  t.plots[i] = 0
+  local c = crews(t)[n] or crews(t)[3]
+  local cost = Hall.price(c, razeCost(t, k), who == 'hero')
+  if purse(t, who) < cost then S.note(who == 'hero' and L('Не хватает денег на снос.', 'You lack the money to pull it down.') or L('В казне не хватает денег на снос.', 'The treasury lacks the money.')); return end
+  if Town.condOf(p) > 0 and Town.stageOf(p) ~= 2 then Town.close(t, i, 'razed') end
+  S.pay(acc(t, who), { t.id, 'folk' }, cost, 'build')
   if t.rp then t.rp[i] = nil end
   local h = S.st.hero
-  if mine and h.home and h.home.town == t.id and h.home.plot == i then h.home = nil end
-  Town.touch(t)
+  if h.home and h.home.town == t.id and h.home.plot == i then h.home = nil end
+  local late = Hall.late(c)
+  t.rz = t.rz or {}
+  t.rz[i] = { razeWeeks(k, c) + (late and 1 + S.rnd(2) or 0), n, late, Town.ownerOf(p) == 2 or nil }
+  local of = mayorHere(t)
   local dear = k.cat == 'care' or k.id == 'church' or k.id == 'park'
-  if of and not mine then of.appr = clamp(of.appr - (dear and 6 or 1), 0, 100) end
-  if not mine then S.news({ '{1}: по решению мэра снесли здание — {2}.', '{1}: by the mayor\'s decision a building was pulled down — {2}.' }, t.id, Town.pair(t), k.name) end
-  S.note(mine and L('Здание снесено. Участок свободен.', 'The building is down. The plot is free.')
-    or S.F(L('Здание снесено. Участок свободен. Одобрение {1}%.', 'The building is down. The plot is free. Approval {1}%.'), of and of.appr or 0))
+  if of and Town.ownerOf(p) ~= 2 then
+    of.appr = clamp(of.appr - (dear and 6 or 1), 0, 100)
+    S.news({ '{1}: по решению мэра сносят здание — {2}.', '{1}: by the mayor\'s decision a building is being pulled down — {2}.' }, t.id, Town.pair(t), k.name)
+  end
+  S.note(S.F(L('Бригада взялась за снос ({1}): около {2} нед. Здание закрыто.', 'The crew has taken the job ({1}): about {2} weeks. The building is shut.'), S.People.name(c), razeWeeks(k, c)))
   while U.stack[#U.stack] and (U.stack[#U.stack][1] == 'house' or U.stack[#U.stack][1] == 'repair') do U.back() end
 end
+function Hall.razing(t, i) return t.rz and t.rz[i] end
+S.on('week', function()
+  local st = S.st
+  if not st or not st.towns then return end
+  for _, t in ipairs(st.towns) do
+    if t.rz then
+      for i, r in pairs(t.rz) do
+        r[1] = r[1] - 1
+        if r[1] <= 0 then
+          t.rz[i] = nil
+          local k = Town.at(t, i)
+          -- the hero's land stays his: an empty plot with only the owner's mark (the town builds on plots that are 0)
+          t.plots[i] = r[4] and 2 << 16 or 0
+          Town.touch(t)
+          Hall.done(crews(t)[r[2]] or crews(t)[3], r[3])
+          if k then S.news({ 'Снос закончен: {1}. Участок свободен.', 'The pulling down is done: {1}. The plot is clear.' }, t.id, k.name) end
+        end
+      end
+      if not next(t.rz) then t.rz = nil end
+    end
+  end
+end)
 
 -- under the picture of a building that is not a home (75_house page): its upkeep and the way to repair
 function Hall.panel(t, i, k, p, y)
@@ -170,6 +196,8 @@ function Hall.panel(t, i, k, p, y)
   else s = L('Частное здание: чинит хозяин.', 'A private building: its owner mends it.') end
   -- what it is worth here: cells and rooms, less the wear, with the land (75_house Town.price)
   local w = S.House.wallOf(t, i)
+  local rz = Hall.razing(t, i)
+  if rz then for q, ln in ipairs(U.wrap(S.F(L('Здание сносят: осталось около {1} нед.', 'Being pulled down: about {1} weeks left.'), rz[1]), 16, 448)) do U.text(16, y + (q - 1) * 20, ln, 16) end; return end
   s = S.F(L('Стоит {1} с землёй. ', 'Worth {1} with the land. '), S.money(Town.price(t, i))) .. (w and S.F(L('Стены: {1}. ', 'Walls: {1}. '), S.lower(T(S.House.walls():get(w)[1]))) or '') .. s
   for q, ln in ipairs(U.wrap(s, 16, 448)) do if q <= 2 then U.text(16, y + (q - 1) * 20, ln, 16) end end
   local r = t.rp and t.rp[i]
@@ -226,7 +254,7 @@ U.screens.repair = function(a)
   if not (a and a.t and st.towns[a.t]) then return gone() end
   local t, i = st.towns[a.t], a.i
   local k, p = Town.at(t, i)
-  if not k or Town.condOf(p) == 0 then return gone() end
+  if not k or Town.condOf(p) == 0 or Hall.razing(t, i) then return gone() end
   local cond, who = Town.condOf(p), payer(t, k, p)
   local key = t.id * 1000 + i
   if pick.key ~= key then pick = { key = key, v = 10, f = 3 } end
@@ -256,19 +284,27 @@ U.screens.repair = function(a)
   Hall.crewRows(b, t, Town.fix(t, i) * max(1, steps), pick.f, function(n) pick.f = n end, who)
   return b
 end
+local rzPick = {}
 U.screens.hall_raze = function(a)
   if not (a and a.t and S.st.towns[a.t]) then return gone() end
   local t = S.st.towns[a.t]
   local k, p = Town.at(t, a.i)
   if not k then return gone() end
+  if Hall.razing(t, a.i) then return { { 'h', T(k.name) }, { 't', S.F(L('Уже сносят: осталось около {1} нед.', 'Already being pulled down: about {1} weeks left.'), t.rz[a.i][1]) } } end
   local mine = Town.ownerOf(p) == 2
+  local who = mine and 'hero' or 'gov'
   local dear = not mine and Town.condOf(p) > 0 and (k.cat == 'care' or k.id == 'church' or k.id == 'park')
-  return { { 'h', S.F(L('Снести: {1}?', 'Pull down: {1}?'), T(k.name)) },
-    { 't', (mine and L('Здание разберут, участок останется вашим: на нём можно будет построить другое.', 'The building will be taken down; the plot stays yours to build on.')
-      or L('Здание разберут, участок станет пустым: на нём можно будет построить другое. Кто здесь работал, останется без места.', 'The building will be taken down and the plot left empty: something else can be built there. Those who worked here lose their place.'))
+  if rzPick.key ~= t.id * 1000 + a.i then rzPick = { key = t.id * 1000 + a.i, n = 3 } end
+  local c = crews(t)[rzPick.n]
+  local b = { { 'h', S.F(L('Снести: {1}', 'Pull down: {1}'), T(k.name)) },
+    { 's', (mine and L('Участок останется вашим: на нём можно построить другое или продать землю. Если вы здесь живёте, придётся съехать.', 'The plot stays yours: build again or sell the land. If you live here, you must move out.')
+      or L('Участок станет пустым. Кто здесь работал, останется без места.', 'The plot will be empty. Those who worked here lose their places.'))
       .. (dear and L(' Люди будут недовольны: это здание им нужно.', ' People will be unhappy: they need this building.') or '') },
-    { 'b', S.F(L('Да, снести · {1}', 'Yes, pull it down · {1}'), S.money(razeCost(t, k))), function() U.back(); raze(t, a.i, k) end },
-    { 'b', L('Нет', 'No'), function() U.back() end } }
+    { 'h', L('Кто будет сносить', 'Who will do it') } }
+  Hall.crewRows(b, t, razeCost(t, k), rzPick.n, function(n) rzPick.n = n end, who)
+  b[#b + 1] = { 'r', L('Срок', 'Time'), S.F(L('около {1} нед.', 'about {1} weeks'), razeWeeks(k, c)) }
+  b[#b + 1] = { 'b', S.F(L('Снести · {1}', 'Pull it down · {1}'), S.money(Hall.price(c, razeCost(t, k), who == 'hero'))), function() U.back(); raze(t, a.i, k, rzPick.n) end }
+  return b
 end
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k, p = Town.at(t, i)
@@ -295,7 +331,8 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
     b[#b + 1] = { 'b', k.open and L('Как устроено', 'How it is laid out') or L('Здание изнутри', 'The building inside'), function() U.go('house', { t = t.id, i = i }) end }
   end
   -- the same orders on the plot as under the picture
-  if payer(t, k, p) then
+  if Hall.razing(t, i) then b[#b + 1] = { 's', S.F(L('Здание сносят: осталось около {1} нед.', 'Being pulled down: about {1} weeks left.'), t.rz[i][1]) }
+  elseif payer(t, k, p) then
     local row = { 'g', { L('Ремонт', 'Repair'), function() U.go('repair', { t = t.id, i = i }) end } }
     if Hall.canRaze(t, k, p, i) then row[3] = { L('Снести', 'Pull down'), function() U.go('hall_raze', { t = t.id, i = i }) end } end
     b[#b + 1] = row

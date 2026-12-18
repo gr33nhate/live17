@@ -807,7 +807,7 @@ end
 B.build = build -- the emulator's test buttons open a business with it
 -- a building put up by the plan and crew of 99_build: the business record of the new plot
 function B.start(t, i) rec(t.id * 1000 + i) end
-local function plan(t, kind) return function() U.go('project', { t = t.id, kinds = { K.list[kind].id }, who = 'hero', biz = true }) end end
+local function plan(t, kind, at) return function() U.go('project', { t = t.id, at = at, kinds = { K.list[kind].id }, who = 'hero', biz = true }) end end
 local function why(t, k)
   local n = k.need
   return Town.pop(t) < k.pop and L('Здесь слишком мало людей. Нужен город побольше.', 'Too few people here. A bigger town is needed.')
@@ -1068,7 +1068,7 @@ scr.biz_gear = function(key)
   return b
 end
 local function cycle() B.br = B.br % 5 + 1 end
-scr.biz_open = function()
+scr.biz_open = function(a)
   local t = Hero.town()
   B.br = B.br or branchFor(t)
   local br = D:get(49)[B.br]
@@ -1079,7 +1079,7 @@ scr.biz_open = function()
     if k.cap == 0 and not k.pub and (k.cat ~= 'civic' or k.id == 'paper') and k.id ~= 'church' and (k.from or 0) <= S.year() then
       local cost = Town.cost(t, k) + Town.land(t)
       -- the plan, the crew and the money are chosen on the building pages (99_build), a loan there too
-      b[#b + 1] = { 'b', T(k.name), plan(t, kind), money(cost), why(t, k) }
+      b[#b + 1] = { 'b', T(k.name), plan(t, kind, a and a.at), money(a and a.at and Town.cost(t, k) or cost), why(t, k) }
     end
   end
   return b
