@@ -1,0 +1,3464 @@
+OK17
+Jan
+Feb
+Mar
+Apr
+May
+Jun
+Jul
+Aug
+Sep
+Oct
+Nov
+Dec
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+Wooden house
+House
+Row house
+Apartment house
+Panel block
+Farm
+Fishery
+Sawmill
+Mine
+Workshop
+Factory
+Works
+Market
+Shop
+Department store
+Tavern
+Cafe
+Restaurant
+Inn
+Bank
+Bathhouse
+Church
+Club
+Cinema
+Theatre
+Library
+Stadium
+Park
+School
+College
+University
+Clinic
+Hospital
+Pharmacy
+Town hall
+Post office
+Police station
+Fire station
+Court
+Newspaper
+Railway station
+Bus station
+Landing stage
+labourer
+skilled hand
+specialist
+chief
+no schooling
+school
+college
+university
+House with a garden
+House with a shed
+Small house
+House with a porch
+Brick house
+House with an attic
+Two-family house
+Two-storey house
+Barrack
+Two-storey brick house
+House over a shop
+Brick apartment house
+Courtyard house
+Old tenement
+Tower block
+Long block
+Arfeld
+Klenova
+Mshary
+Crowford
+Zalesye
+Quiet Haven
+Kamenka
+Foxnose
+Whitehill
+Sosnovka
+Olkhovets
+Copperwell
+Windmills
+Oldyards
+Rakitnoe
+Gremyachy
+Farcorner
+Yasnopole
+Reeds
+Burntbridge
+Clearwater
+Polyn
+Cranes
+Redbank
+on foot
+by a passing cart
+by bus
+by train
+North March
+Primorye
+Upper Lands
+Old Ridge
+South Shore
+capital
+village
+small town
+town
+Your house is finished. You can move in.
+{1}: a new building has opened: {2}.
+{1}: a building has closed: {2}. Too few people.
+{1}: building has begun: {2}. There will be work.
+{1}: closed down: {2}. People are out of work.
+hunger
+cold: nights in the street
+illness
+old age
+an accident at work
+despair
+exhaustion
+Strength
+heavy work, the road
+Stamina
+things tire you less
+Dexterity
+the craft grows faster
+Wits
+study goes quicker
+Charm
+people, hiring, friendships
+Luck
+illness, chance, meetings
+You
+Schooling needed: {1}.
+Skill {1} needed, you have {2}.
+Your workplace has closed. You are out of work.
+Pay day: {1}.
+You have been dismissed for missing work.
+Your buildings have brought in {1} this week.
+You are paying for a room in another town: {1}, {2}. You can give it up under "Home and bed".
+You have been evicted for not paying the rent.
+No money for the rent. One more week of debt and you will be put out.
+No money for firewood. The house is cold.
+No money for soap and lamp oil.
+You are starving. Your health is failing.
+Almost no food. Buy food or eat at a tavern.
+A winter night in the street. You will not last long like this.
+A night in the open.
+You are well again.
+The illness has turned grave. You need a hospital.
+You have fallen ill. Stay in bed or see a doctor.
+New year: {1}. You are {2}.
+Food
+Leisure
+Health
+Study
+Errands
+The life is over.
+There is no such place in this town.
+You have no home here.
+You have no job here.
+Closed on Sunday.
+Closed for today (open till {1}).
+Too late for that today.
+Not enough money: {1} needed.
+No strength left.
+Done already today.
+You have met {1}.
+Buy food for a week
+The larder is full as it is.
+There is food for several days now.
+Have a meal
+A hot meal.
+Dine at the restaurant
+A fine dinner.
+Have a coffee
+The coffee has woken you up.
+Eat from your larder
+The larder is empty.
+You are not hungry.
+You have eaten.
+Sit in the tavern
+An evening in the tavern.
+Go to the pictures
+A good picture.
+See a play
+A play to remember.
+Go dancing
+Dancing till you drop.
+Read in the library
+A quiet hour over a book.
+Train at the stadium
+A training session.
+Walk in the park
+A walk in the park.
+Go to church
+It is quiet in the church.
+Take a stroll
+A stroll and some air.
+Wash at the bathhouse
+Clean and light.
+See the doctor
+The doctor shakes his head: only a hospital will do.
+You are in good health.
+The doctor has helped: the illness is gone.
+The doctor prescribed a cure. You feel better.
+Five days in hospital
+They will not take you in: you are not that bad.
+Five days in hospital. You are on your feet.
+Buy medicine
+You are not ill.
+The chemist says: this needs a hospital.
+The medicine will speed your recovery.
+A lesson at evening school
+A class at the college
+A lecture at the university
+You have finished this already.
+First you need: {1}.
+You have completed: {1}.
+Your studies are over: {1}!
+Class {1} of {2}.
+Put money in the bank
+You have not got that much.
+There is {1} in the bank now.
+Take money from the bank
+There is not that much in the account.
+{1} is left in the bank.
+Buy a paper with the notices
+The paper lists posts in all the towns around. See "Work".
+Buy a decent suit
+Your suit is still good.
+A good suit helps when you ask for a post.
+Write a letter
+There is nobody to write to.
+This person is here in town.
+There is no post office where this person lives.
+You have written already today.
+The letter has gone to {1}.
+Work a shift
+The shift starts before nine. You are too late today.
+Sunday is a day off.
+You are ill. A sick day is not counted against you.
+You will not be let in looking like this. Wash first.
+An accident at work. You are hurt.
+An accident at work! You are hurt.
+The shift is done. Due on pay day: {1}.
+Half a day of odd work
+There is no odd work here in winter.
+They have hands enough today.
+Earned {1}.
+Ask for the post
+The post is gone.
+This is the post you hold.
+You have been refused already. Come back in a week.
+Refused: they took someone else.
+You have left your old post.
+You are taken on: {1}, {2}. Pay {3} a week. Shifts start between 6 and 9, six days.
+Ask for promotion
+There is nowhere higher to rise here.
+You asked not long ago. Wait a month.
+Not yet: "Work on a while."
+Promoted! You are now a {1}, pay {2} a week.
+Leave the job
+You have left your job.
+Rent a room
+There is no such house.
+There is no room in this house.
+This is where you live.
+The first week costs {1}.
+You own a home. Sell it first.
+You have rented: {1}. {2} is due every Monday.
+Buy a house
+Such houses are not sold whole.
+People live in the house.
+The house is yours already.
+The house costs {1}.
+This house is yours now: {1}. No more rent to pay.
+Sell the house
+The house is not yours.
+The house is sold for {1}.
+Move out
+You have no home.
+A house of your own can only be sold.
+You have moved out.
+Build a house of your own
+Such a house cannot be built by one man.
+You have a house of your own already.
+This plot is taken.
+There is no free land in the town.
+The plot and the building cost {1}.
+The plot is yours. The house will be ready in {1} weeks.
+Buy the building
+There is nothing to buy here.
+It is yours already.
+This belongs to the town: it is not for sale.
+These are ruins: they can only be pulled down.
+It is still being built.
+The price is {1}.
+Bought: {1}. The income comes on Mondays; the upkeep is yours.
+Sell the building
+It is not yours.
+You live here: sell it under Home and bed.
+Sold for {1}.
+Repairs
+You can only mend what is yours.
+Ruins cannot be mended, only pulled down.
+Nothing to mend.
+The repairs cost {1}.
+Condition {1} of 10. The building is open again.
+Condition {1} of 10.
+Move into your own house
+You have no house of your own here.
+The house is still being built.
+You are home. A house of your own!
+Go to bed at home
+Morning.
+A night at the inn
+Morning at the inn.
+Sleep in the street
+Morning. The night in the street has left its mark.
+Travel
+There is no road there.
+There is no such way of getting there.
+Too late today. Set out in the morning.
+No strength for such a journey.
+You have arrived: {1}. The journey took {2}.
+Ivan
+Pyotr
+Fyodor
+Stepan
+Grigory
+Zakhar
+Nikolai
+Matvei
+Osip
+Savva
+Timofei
+Yakov
+Anna
+Maria
+Vera
+Olga
+Darya
+Zoya
+Nina
+Tatyana
+Glafira
+Ksenia
+Raisa
+Sofya
+Koval
+Melnik
+Bondar
+Gonchar
+Lesnik
+Rybak
+Shevchuk
+Soroka
+Zayats
+Drozd
+Kravets
+Stolyar
+Zhuk
+Chaika
+Skripnik
+Pasechnik
+Your mother. 
+Your father. 
+Aged {1}. {2}.
+Works at: {1}.
+Out of work.
+Lives in: {1}.
+Has no home.
+You owe: {1}.
+Your parents' house is yours now.
+Your parents are gone. The rent is yours to pay now.
+{1} {2} is out of work now: the building has closed.
+Someone you knew has died: {1} {2}.
+Someone you know has gone to look for work: {1}. It is {2} {3}.
+This person is in another town.
+Call in for a talk
+You have met already today.
+A talk with {1}.
+Ask to the tavern
+A good evening with {1}.
+Ask to stay the night
+This person has no home either.
+You do not know each other that well.
+{1} put you up for the night.
+Ask about work
+This person is out of work too.
+"We are looking for someone: {1}, {2}. Say I sent you."
+"We have no openings now." ({1})
+Borrow $2
+Pay back the old debt first.
+Money is lent to close friends.
+This person has nothing to live on.
+{1} lends you $2.
+Pay the debt back
+You owe nothing.
+Not enough money.
+The debt is paid.
+You have fallen ill.
+You are out of work.
+You have lost your home.
+You have nothing to eat.
+Your health is failing.
+Days passed: {1}. Money: {2}.
+Face
+Hair
+Hair colour
+Eyes
+Brows
+Nose
+Mouth
+Beard
+Clothes
+Thing
+Proportions
+Mark
+Map
+Place
+Hero
+Affairs
+Journal
+Back
+Mood
+Fed
+Str
+Hl
+No work
+Day
+Week
+Earlier
+More
+To the top
+at 
+Simulator
+A world where everything is real: homes people live in, buildings people work in and roads between the towns. You can only do what the town has a building for.
+Go on with the life
+The save cannot be read.
+A new life
+Random fate
+Making the world
+Building the towns. Left: {1}.
+What this town has not got:
+the nearest is {1}, {2} away
+nowhere in these parts
+The map
+Work
+{1}, {2}. Pay {3} a week, paid on Saturday. Due: {4}. Days missed this week: {5} (three and you are out).
+Skill
+ of 100
+No job. Schooling: {1}. Skill: {2} of 100.
+Posts open in the town:
+No posts are open in the town this week.
+ a week
+Odd work for half a day, {1}:
+They have hands enough everywhere today. Look in tomorrow.
+They say hands are wanted nearby: {1}.
+From the paper: posts elsewhere:
+{1}: {2} posts.
+Yes
+No
+Home and bed
+You live with your parents and pay no rent.
+The house is yours.
+{1} is due every Monday.
+You have no home.
+The night ends the day. You sup from your store before bed, if there is any.
+Stay the night with {1}
+Rooms to let:
+Nobody in the town has a room to let this week. Ask again in a week.
+Give up the room in {1}
+A house of your own:
+Build: 
+People
+You know nobody yet. People are met at work, in the tavern, at dances, in church.
+The number on the right is how close you are, 0 to 100.
+Closeness
+Sea
+Lake
+Meadows
+Fields
+Forest
+Hills
+Wooded hills
+Mountains
+Settlements
+Roads
+Railways
+Hills and forest
+What the map shows
+My places
+You are here: 
+Home: 
+Work: 
+Yours: 
+, condition 
+Only the town you are in can be seen closer. You have to get to this one first.
+Only towns can be seen closer: tap one of them first.
+{1}, {2} people
+You are here
+Into town
+The way: {1}
+No road
+On the railway
+Set out
+Nobody lives here.
+Tap a town to learn the way.
+The way to {1}
+You are here already.
+{1}, {2} people. {3} km by road, {4} at the quickest.
+The way lies through: {1}.
+First to {1}, {2} km:
+You can always walk or take a cart. A bus runs between bus stations, a train between railway stations.
+ruins
+wrecked
+very poor
+run down
+fair
+good
+as new
+Centre
+Suburb
+Quarter
+Outskirts
+Condition {1}/10, {2}.
+An empty plot
+The land is free. The plot costs {1}.
+Ruins: 
+Walls without a roof. They can only be pulled down to build anew.
+Being built, weeks left: {1}.
+Abandoned, the doors are boarded up. 
+{1} of {2} live here. 
+{1} of {2} work here. 
+ It is yours.
+ It belongs to the town.
+ You live here.
+ Your work.
+As a list
+Home
+Go in
+More
+Work here
+Homes
+Build here
+, the capital
+. {1} people.
+Tap a building or a plot.
+Drawing the town…
+Build here: 
+Income
+you live here yourself
+ a step
+Price
+Rent a room here
+Buy and move in
+Ask for the post: 
+There is nothing for you to do here now.
+Show on the town plan
+Works
+Trade
+Leisure
+School and health
+The town
+Abandoned and ruins
+Empty plots
+People
+{1}, free room in homes {2}
+{1} posts, {2} hands
+Out of work
+Country
+Treasury
+What the town has. Tap to see every building:
+The railway runs through the town.
+yours
+the town's
+no work
+Now
+Skills
+Family
+Fate
+Schooling
+Looks
+The family: everything
+A life without a story.
+none
+Home: 
+, with your parents
+, your own
+Strength
+Fed
+Spirits
+Clean
+Money
+, in the bank 
+Food in store
+for {1} days
+You are gravely ill. You need a hospital.
+You are ill. Rest at home or see a doctor.
+You are dirty: nobody is eager to hire you like this.
+A bed for the night
+Nothing has happened yet.
+Menu
+Save
+Saved.
+Could not save.
+Begin another life
+Version
+Memory
+ KB
+Texts
+Age
+The life is over
+You lived {1} years. Cause of death: {2}. Place: {3}.
+Shifts worked
+Money left
+Male
+Female
+Name
+Random
+Sex
+-1 y
++1 y
+No free points: lower something first.
+Nobody is born above 7: life gives the rest.
+Free points: 
+from 1 to 7, 24 points for the six
+Next: the world
+Free points are left. Press again if you mean it.
+Character name
+Space
+Clear
+Del
+Cancel
+Done
+Appearance
+Grow old
+Horses, steam and kerosene. A letter takes a week.
+Motor cars, radio, the first aeroplanes.
+Highways, fridges, a television next door.
+A television for all, a computer at the institute.
+The world
+{1} towns and villages, {2} × {3} km
+Takes about a minute to create
+First year
+Countries
+every country has its own masters and its own law
+World code
+random
+the same code always gives the same world
+Next: fate
+Write the code down or give it to a friend: the map will be the same. An empty line means a random world.
+Clear
+Nothing has happened
+Go on
+your sister
+a formal suit
+a walking cane
+a hearing aid
+a warm coat
+The court: {1}. A fine of {2}.
+An ordinary life
+Home town, a little money, no secrets
+A forgotten village
+No clinic, no work, $6 in your pocket
+A town in ruins
+One house survived the disaster: yours
+Rich town, a lame leg
+You have money, but every step is harder
+Rich town, a burned face
+People stare and offices do not call back
+Weak lungs
+The doctor tells you to leave the factory smoke
+Deafness
+A craftsman's hands and silence around
+watchmaker, knows signs
+A family debt
+Your father left a name and a $180 debt
+After prison
+Freedom, $11 and a record everyone sees
+former cellmate
+The inheritance
+A strange town and a house about to collapse
+A refugee
+A foreign country, no family, no friends
+An orphan seeks a sister
+You were parted in an orphanage long ago
+A soldier after the war
+A kitbag, shell shock and a letter not yours
+A sailor ashore
+The ship was scrapped and land feels strange
+from your ship
+The disinherited
+A rich family, a shut door, one good suit
+A penniless artist
+One good painting, and a creditor has it
+An exile
+Deported for an article. Report on Fridays
+Mortgaged land
+A house, a field, a cow and $140 owed
+Limp
+Steps cost half as much again, carry 4 kg less. A cane, transport and desk work help.
+Facial burns
+Offices and shops hesitate until you have half a year of work. A suit, skill and friends help.
+Health capped at 90, more illness. A clean town, a warm coat and a roof help.
+Talks bring people closer more slowly. A hearing aid helps (from 1930).
+Shell shock
+Stress grows a little every day. People, rest and a story lived to its end help.
+Criminal record
+Hiring is harder until you have 26 weeks of work.
+Foreigner
+Trust grows more slowly for the first 26 weeks of work.
+An old promissory note
+In your father's drawer you found a note: a man called Savva from {c} borrowed money twenty years ago and never returned it. The paper is yellow, but the signature is clear.
+Visit him one day
+Travel to {c}
+Savva is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.
+Take $30, all he has
+Forgive the debt
+baker
+Ask to be taught a trade
+Live your own life for two more months
+A letter from {c}. Savva writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+Keep the letter
+The road out
+Your grandmother says people leave this place only once. There is no doctor and no shop here, and {c} is a day away. You need at least $25 for the road and the first week.
+Save $25: farm work or odd jobs
+You have the money. In the evening a neighbour came: the village wants to dig a well, and $20 and hands are missing. "If you go, we will understand," he said.
+Give $20 for the well
+Well
+Keep the money and go
+Reach {c}
+{c}. Noise, shop signs, nobody says hello. No one knows whose child you are. You can become anyone, but first you need a corner under a roof.
+Rent a place and work four weeks
+A letter from the village. Grandmother asks you not for money but for a visit. Below, in another hand: "The young ones ask how you did it."
+Invite the young ones
+followed you
+Send $15 home
+Raise the town
+Half the streets are rubble. The wells are filled in, the doctor has gone, and at night one lamp burns: yours. People sleep in cellars and look at your house. If it stands, others can.
+Clear rubble with everyone
+Work here for 3 weeks or repair your house to 4/10
+People gathered in the square. There is money for one thing only, and they argue until they shout. Then everyone falls silent and turns to you.
+Wells and rubbish ($15 of yours)
+A clinic in the school ($15 of yours)
+A night watch ($5 of yours)
+Live here for half a year
+A shop opened on the corner. Not an aid store, but a real shop with prices and a grumpy owner. They call you to the town hall: "Someone has to lead. We will sign for you."
+Agree and prepare for the election
+Refuse: your own house is enough
+Your own way
+You are used to it: people see the ailment first and you second. A small notice in the paper: in {c} craftsmen and clerks with injuries run a workshop together. They need hands and heads.
+Remember the address
+The workshop is noisy. Nobody pities you or looks away. Vera, the elder, shows the shelves: "What do you want? A craft, a thing that makes the day easier, or people you can come to?"
+A craft: learn from the masters
+A thing ($10 for materials)
+Workshop
+People
+elder
+Work 12 weeks at any job
+A boy of about sixteen stopped you in the street. He has the same trouble and looks at you as if you knew the answer. "They hired you. How?"
+Tell him honestly and help
+your pupil
+Give him the address
+Father's debt
+Your father left you a name, a hat with a hole and a $180 debt. Lazar the creditor is not cruel, he simply counts. "Five dollars a week," he said, "and we might even become friends."
+Bring the debt down to $90 (the Fate page)
+Lazar came himself. "Half. I respect that. There is a way to close the rest in one evening: carry a suitcase and do not ask what is in it."
+Carry the suitcase (risk of court)
+Carrying stolen goods
+A patrol stopped you at the station. A trial is set.
+The debt is closed. You never learned what was inside.
+Refuse and keep paying
+Pay the debt off
+Lazar returned the paper. On the back, in your father's hand: "Not for cards. For medicine for the little one. They will understand." The little one was you.
+Keep the paper
+former creditor
+A comrade's letter
+There is a letter in the lining of your kitbag. Andrew gave it to you on the last night: "If anything happens, take it yourself. Do not trust the post." The envelope says {c}, with no street or house.
+Deliver it
+Read it first
+The postman knew the address. A woman with flour on her hands opened the door and understood everything from your coat. A boy with Andrew's eyes hides behind her. There had been no letters for two years.
+Give the letter and tell the truth
+bakes bread
+Say he died a hero
+Leave the letter and $15
+Return to peaceful life: work 8 weeks
+For the first time the silence did not wake you. In the morning there is a parcel: a loaf and a lined page. The boy writes that he will build bridges one day and asks whether you and his father were ever on a bridge.
+Write all you remember
+Send a drawing set · $8
+The shore
+The ground does not sway, and that makes you sick. "That is it, we have arrived," says the boatswain. "Now learn to live where the house stands still." The office gave you your pay and the address of a doss-house.
+Rent a place and work 4 weeks
+The boatswain brought news that smells of tar: your "Seagull" is in {c}. They did not scrap her! She is laid up, and they want people who know the engine.
+Go and see
+Let it lie
+The "Seagull" is rusty, strange and dear. The owner offers: send her to sea again or moor her at the quay for good and open a canteen. "You decide. You can hear her."
+To sea: take a share and let go
+To the quay: the Seagull canteen
+cook at the Seagull
+The shut door
+Your father said it in front of guests, without raising his voice. Now you have a suit, good manners and no key. The old butler put bread in your pocket: "You will surprise them yet."
+Earn your own way: work 10 weeks
+The butler waits at your gate. Your father is ill and lets nobody in. "He will not ask. But he has turned his chair to face the gates."
+Come
+Stay away
+Live two more months
+The notary took off his hat and wiped his glasses. The will was rewritten a day before the end. The house goes to the town as a hospital, and for you there is an envelope: "I saw you at the mill gate. You held your back straight. Forgive me. I did not know how else."
+Take the $150 and remember
+Give the money to the hospital
+The painting
+You have painted a hundred canvases and one picture. A creditor took it for a $12 debt. Now they say it hangs in a drawing room in {c}, and guests fall silent before it.
+See it once more
+The lady of the house did not know the author. She offers three things: a portrait commission, a post as a drawing teacher, or the picture itself, but for $30.
+Paint the portrait
+Teach children to draw
+Buy the picture back · $30
+Live half a year without giving up the brush
+The second picture came by itself, towards dawn. You stepped back to the door, looked and realised that you no longer ask whether it is good. A museum in the capital sent a man with a tape measure.
+Sell it to the museum
+Hang it in the local hospital
+Fridays abroad
+One article earned you a suitcase and a foreign border. On Fridays you sign the book at the officer's desk. He yawns but keeps the book open.
+Sign
+Sign and misspell his name
+Work 12 weeks
+The officer put down his pen. "They ask us to print that you repent. Then you may go home. And our paper asks you to write why not. Then you stay for good."
+Write the truth
+Sign the repentance
+Keep silent
+Live here for half a year more
+On Friday you came out of habit. The book is shut and there is tea on top of it. "Sit down," says the officer. "No more signing. But do come. It is dull here without you."
+Stay: this is home now
+plays chess
+Ask for a visa home
+The land
+The bank sent a paper with a seal: $140, or the field goes to auction. The cow looks as if she has read it. Grandfather used to say: "You do not sell land. You stand on it."
+Bring the debt down to $70 (the Fate page)
+A man in clean boots came. A road will run through the field, and he will pay at once. The neighbours stand silently at the fence: if you give in, everyone will.
+Sell a strip for $60
+Bargain together with the neighbours
+Refuse
+You burned the sealed paper in the stove. In spring the same even row came up as in Grandfather's time. A neighbour's boy stands at the edge: "Will you teach me?"
+Teach him
+Start a cooperative
+The name on the door
+The desk drawer is as it was: glasses, a comb, a squared notebook. Your name and year of birth are on the first page, and the rest is blank. It seems the notebook was waiting for you to go on.
+Write down the first day
+Put the notebook back
+Stand on your own feet: work 10 weeks
+An old man stopped you in the street. "The same face. The same walk. I still owe your parent, I always meant to pay." He digs in his pocket and looks at you with hope.
+Take the money
+Ask for a story instead
+Live your own life for half a year
+The plate on the door has faded. The engraver asks which name to cut into the new one: the old, yours or both. There is room for two.
+Both names
+Only mine
+Keep the old one
+A second time
+The gate closed behind you. You have $11 and a paper. The guard said: "The first month decides everything." Gregory, your cellmate, is already waiting across the road.
+Nod to him and look for work
+Work 4 weeks
+Gregory came at night with a parcel. "Keep it for a week, you get $30. You know I have no one else." He does not look you in the eye.
+Take the parcel and $30
+Keeping stolen goods
+Two days later the police searched your place. A trial is set.
+Offer him a job with you
+works honestly
+Reach 26 weeks of honest work
+The office gave you a new paper with your name, trade and service. The line about prison is gone. The clerk did not even look up: for him it is an ordinary Tuesday.
+Fold the paper and walk out
+A distant aunt's house
+You never met this aunt. She left you a house: the roof sags, a birch grows in the hall, and the neighbours bet on which winter will finish it.
+Repair the house to 4/10 (Place → Housing)
+Under a floorboard you found a tin of letters. All her life your aunt wrote to someone who signed with one letter. A dealer offers $35. The envelopes have a return address.
+Sell the letters
+Write to the address
+Bring the house to 8/10
+The house stands straight and the windows are lit. An old man in a travelling coat waits on the porch, hat in hand. He says he is forty years late and asks to sit in the hall for five minutes.
+Put the kettle on
+your aunt's friend
+A foreign tongue
+You crossed the border with a single bundle. Here people greet and stay silent differently. The hostel keeper wrote your name with a mistake and you lacked the words to correct it.
+Rent a place and find a job
+At the market you heard your own language. A woman with a child is counting coins and cannot finish: her hands shake. A month ago you were her.
+Give $10 and show her the hostel
+from home
+Show her the way
+Walk past
+Work 26 weeks
+The clerk read your name aloud without a mistake and handed you a passport. Outside a neighbour asked the time and did not notice your accent. You answered, and only then realised you had not had to think.
+Stay
+The sister
+They led you down different corridors when you were seven. All that is left of her is half a postcard with a windmill. The orphanage archive is in {c}.
+Reach the archive: {c}
+The archivist shakes his head: he is not allowed to. There is cold tea on his desk and a pile of files up to the ceiling.
+Give him $10
+Sort his files for a day
+Tell him about the postcard
+He was silent for a long time. Then he opened the cabinet.
+You have the address: {c}
+A woman with your eyebrows opened the door. You silently showed the postcard. She went inside, rattled drawers for a long time and brought out the other half of the windmill.
+Stay near her
+Your sister has a room for you: housing in this town is free now.
+Write to each other
+{1}: the story is over.
+The story is over.
+Waits for your decision
+The beginning: {1}. {2}.
+Nothing to pay with.
+The family debt is paid off.
+How does this life begin? Tap a line.
+Start this life
+The story
+chapter 
+ of 
+Live without a story
+Put the story aside
+Story and goal
+Now: 
+Return to the story
+Open the chapter
+Show on the map
+Put it aside
+Family debt
+Pay {1} off the debt
+No money.
+A thing
+Bedroom
+one is enough: without a bedroom you rise less rested
+Kitchen
+one is enough: food +5 a day
+Living room
+one is enough: mood +2 a day
+skill +1 a week for each, up to two
+evening earnings from your craft
+Nursery
+closeness with the children +1 a week
+Gym
+health +1 a week, mood +1 a day
+Office
+your businesses in this town bring in a twentieth more
+Room to let
+a lodger pays every week, quiet and calm
+Bunk beds
+four bunks: one and a half times the income, faster wear
+Shop
+let as a shop, ground floor only; a big town pays more
+Production
+let for production, ground floor only; noise: mood -2
+mood +3 every evening, always clean; ground floor only
+Garage
+vehicles do not rust, repairs are half price; ground floor only
+Heating
+better health in winter: +1 a week
+Heat
+Garden and orchard
+May to October: 2 rations a week to the store
+Garden
+Furniture for tenants
+tenants pay 20% more
+Furniture
+Electricity
+light in the evenings: mood +2 a day
+Light
+Running water and bathroom
+health +2 a week, always clean
+Water
+You are not in this town.
+Repair first: the house is below 4.
+You are short of 
+Not in a flat: it takes a house of your own.
+Not invented yet. Wait until 
+.
+Only on the ground floor.
+This is the last room you live in yourself.
+A new room upstairs, rooms now: 
+The extension is ready, rooms now: 
+Radiators
+A new stove
+Garden and greenhouse
+New wiring
+: done.
+Enough at the bench for today.
+Not enough energy.
+No orders today: the neighbours have empty pockets.
+An evening at the bench: +
+, skill +1
+Nobody can live in the house now.
+Every room is let, there is nowhere to sleep. Keep at least one.
+Repair first: at least 3/10.
+Let. Now you need a bed yourself: see Home and bed.
+Looking for a family of tenants.
+Looking for lodgers for the rooms.
+You need {1}.
+Dripping
+The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.
+Hire a roofer · $14
+He found a nest in the roof and carefully worked around it.
+Climb up yourself
+Dry! Almost.
+You came down faster than you went up.
+Put another basin
+At night the house plays the basins. The tune is dull.
+Mice
+Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.
+Get a cat
+The cat looked at the mice, at you, and went to sleep. But the mice left.
+Block the holes
+Nineteen holes. You left the twentieth out of respect.
+Behind the wallpaper
+The wallpaper came loose. Under it are newspapers half a century old, a child's drawing and a boarded-up niche.
+Open the niche
+There was a jar of coins.
+There was a tin soldier. He had waited long enough.
+There was a pipe. Now it is in the room.
+Keep the drawing and paper over
+You framed the drawing. It shows this very house, with a flag.
+The lodger
+Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?
+Yes
+Passers-by now stop under your windows. Some with a slipper in hand.
+Yes, for $6
+He paid at once and played something ironic.
+No
+The piano was taken away. In the evenings he drums his fingers on the table.
+Harvest
+The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.
+Give to the neighbours
+For a month you were treated to your own apples in various pies.
+Take to the market
+Everything was sold. Even the wormy ones, "for honesty".
+Make jam
+Twenty jars. There were nineteen lids.
+Visitors asking
+Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.
+Give the society $25
+The shelter got new blankets. And your surname, misspelled.
+Give the inventor $30
+The potato peeler sells! Here is your share.
+The machine took off. It was a potato peeler.
+See nobody
+They argued outside for a long time about whose fault it was.
+{1}: the tenants have left your house. It needs repair.
+{1}: tenants have moved into your house.
+{1}: the lodgers are wearing your house out. Condition {2} of 10.
+The lodgers of your house have paid {1}.
+as good as new
+sound
+shabby
+falling apart
+Empty room
+Still being built
+Boarded up: needs repair
+You live here; the lodgers pay 
+You live here
+No tenants: needs repair
+Income 
+ a week
+No tenants yet: looking
+Empty
+The house
+This house is no longer yours.
+ · condition 
+Would sell for 
+How it is used
+I live here
+Let to a family
+Let room by room
+To a family: 
+ a week, calm wear.
+Room by room: 
+ a week, rooms let: 
+; faster wear.
+Room by room: first set rooms aside for it.
+The town itself fills a big house: {1} of {2} live here now.
+Rooms
+Repair
+It is in top condition.
+Furniture for tenants · $22 (+20% rent)
+Furnished for tenants: +20% rent.
+Sell for 
+Each home beyond the first is taxed $4 a month. Rent grows with condition, rooms and comforts.
+Turn every room into one to let?
+Rooms: 
+, price 
+. One by one they can be changed in Rooms.
+Do it
+Sell it?
+. You will get 
+. The deal cannot be undone.
+Sell
+My houses
+You own no houses. A house can be bought or built: see Home and bed.
+The house: rooms and tenants
+Look inside
+The house is gone.
+/10 · rooms 
+ of 12
+in
+A new floor
+An extension at the side
+A room on floor 
+The house grows by a room, up to 12. You decide later what it will be.
+Build the room · 
+. Available from 
+
+Already there.
+Install · 
+ · floor 
+Bare walls and a bucket of paint. Decide what it will be.
+Change purpose
+What will it be?
+An evening · 3 h
+The house is not yours: you can only look.
+You are not in this town: you can only look.
+The house brings in 
+ a week.
+The + sign on the picture adds a room.
+This house cannot grow: there are neighbours.
+Drawing the house…
+Town
+Event
+Incident
+Small ad
+Life
+health
+energy
+food
+mood
+food in store
+medicine
+skill
+trust
+good name
+Pomorye
+Zarechye
+The Highlands
+Polesye
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+Morning Herald
+Voice of the Land
+Free Word
+New Times
+Road Gazette
+Honest Neighbour
+Epidemic
+Whole houses are ill in {c}. The hospital is full and shops are locked. They say it will last a month.
+Much higher risk of illness. Food, cleanliness and care help.
+Take care: buy medicine ($6)
+Help at the hospital (25 energy)
+The whole ward thanked you.
+The whole ward thanked you. A day later you were in bed yourself.
+Carry on as usual
+Crop failure
+The harvest has failed. Bread gets dearer every market day and villages slaughter their cattle.
+Shop food costs half as much again, a meal out costs a quarter more.
+Stock up: 3 rations for $6
+Bear with it
+Strike
+The workers of {c} are in the square demanding a raise. Your colleagues stand at the gate and watch which way you go.
+Both neighbours and the boss will remember your choice. Nobody is taken on these days.
+Join the strike (a week unpaid)
+Work for two (+$8)
+Call in sick
+Big construction
+Building has begun in {c}: rails, bricks, and a recruiter who signs up everyone.
+Pay is better, and the site always has a day of work.
+Work there for a day (+$9, 25 energy)
+Good to know
+The fair
+The fair has come to {c}: a carousel, the smell of honey, traders shouting over each other.
+For a week goods are cheaper and your business sells more.
+Enjoy yourself ($4)
+Mind a stall (+$7, 18 energy)
+Flood
+The water rose overnight. Benches and fences float through the lower quarters of {c}.
+The water is dirty, so illness will spread.
+Carry sandbags (22 energy)
+Save your own things
+Economic crisis
+The banks closed for a day, then for a week. The papers sound cheerful, but there are queues at the labour offices.
+Fewer jobs and lower pay across the country for about five months.
+I see
+Good times
+The factories have orders for a year ahead. Even the grumblers admit that life is easier.
+Better pay across the country, and business is looking up.
+War
+In the morning the loudspeakers in the square of {c} spoke in an even voice instead of playing music. The border was crossed at dawn. Queues for salt formed before he finished.
+Food is dearer and work scarcer. People are called up. Who wins will be clear in many months.
+Wait for the papers
+Volunteer
+Send parcels to the front ($5)
+The site has nothing to pay with today.
+Not enough energy.
+The boss gave in: +$3 a week.
+The boss did not give in.
+They said: "Thank you, but no."
+The queue at the recruiting office lasted till evening. They took your name and sent you home: "We shall call you."
+A strike: the offices are empty. Come back when it is over.
+{1}: it is over.
+In France the first photograph was made. The exposure took hours.
+Morse sent the first telegram between two cities.
+Doctors put a patient to sleep with ether before surgery.
+London opened a railway under the ground.
+Mendeleev laid out the elements in a table and left gaps. They will be filled.
+Bell patented the telephone.
+Edison showed a lamp that burns all night.
+Pasteur gave the first rabies vaccine to a person.
+Benz patented a carriage without a horse.
+Roentgen saw bones through skin. The Lumiere brothers showed moving pictures.
+The first Nobel Prizes were awarded.
+The Wright brothers flew for twelve seconds.
+Amundsen reached the South Pole.
+The Titanic never reached New York.
+Insulin saved the first patient with diabetes.
+Lindbergh crossed the ocean alone. Films began to talk.
+Fleming forgot to wash the dishes and found penicillin.
+Pluto was found. A schoolgirl suggested the name.
+The Golden Gate Bridge opened. A net saved many of its builders.
+The ballpoint pen was patented in Hungary.
+The transistor was invented. It is smaller than a match.
+People climbed Everest and learned how the molecule of life is coiled.
+The first satellite beeps overhead. The radio picks it up.
+Gagarin went round the Earth in 108 minutes.
+The first heart transplant was done in Cape Town.
+A man stepped on the Moon. The prints will last for millions of years.
+The first e-mail was sent. Nobody remembers what it said.
+The first mobile phone call was made. It was to a rival.
+Smallpox is gone from the Earth, the doctors of the world declared.
+Halley's comet came back as promised.
+The wall in Berlin fell in one night.
+The Hubble telescope went up. It is short-sighted and will get glasses.
+The first website opened. It explains what a website is.
+A computer beat the world chess champion.
+An encyclopedia that everybody writes has started.
+Two Mars rovers were built for ninety days. One will work for fourteen years.
+A particle sought for almost half a century was found.
+Gravitational waves were first heard: two black holes met a billion years ago.
+The first picture of a black hole was shown. It looks like a bagel.
+An octopus has three hearts and blue blood.
+Honey does not spoil: edible honey was found in ancient tombs.
+To a botanist a banana is a berry and a strawberry is not.
+A day on Venus is longer than its year.
+Lightning is several times hotter than the surface of the Sun.
+The Eiffel Tower is taller in summer: iron expands.
+The heart of a shrimp is in its head.
+Wombats leave droppings shaped like cubes.
+A giraffe has as many neck bones as a human: seven.
+Crows recognise human faces and hold grudges for years.
+Sea otters hold paws in their sleep so as not to drift apart.
+There are more trees on Earth than stars in our Galaxy.
+The shortest war in history lasted under an hour: Zanzibar, 1896.
+Oxford University is older than the Aztec Empire.
+Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid.
+The friction match came after the lighter: 1826 against 1823.
+The tin can is about half a century older than the tin opener.
+The first traffic light stood in London in 1868. It ran on gas and exploded.
+The fingerprints of a koala are hard to tell from human ones.
+A bumblebee beats its wings about two hundred times a second.
+One cloud of middling size weighs hundreds of tons.
+Hot water sometimes freezes faster than cold. Why is still argued.
+Giant pandas eat for about twelve hours a day.
+Butterflies taste with their feet.
+A person is a little taller in the morning than in the evening.
+There are more possible games of chess than atoms in the visible Universe.
+Australia once ran a military operation against emus. The emus held out.
+The Tower of Pisa began to lean while it was being built.
+Cats sleep for two thirds of their lives.
+A snail has thousands of teeth, all on its tongue.
+There is gold in sea water, but getting it costs more than it is worth.
+Paper can be folded in half, but the record is only twelve times.
+Whales sing, and their songs change with time like fashion.
+A tardigrade can survive boiling water and open space.
+Antarctica has a red waterfall: the water is full of iron.
+A sloth can hold its breath longer than a dolphin.
+The word "salary" is related to salt.
+Saturn is lighter than water: in a huge bath it would float.
+Ants live on every continent but Antarctica.
+Birch bark burns even when it is wet.
+Pink flamingos are born grey.
+The first novel in the world was written by a woman in Japan a thousand years ago.
+The Moon moves away from the Earth by almost four centimetres a year.
+Smells bring back memories more strongly than pictures do.
+{l} and {k} argue over the border
+A commission has been pacing out a stream for {n} days. Each side has its own stream and its own paces.
+Trade treaty signed
+{l} and {k} cut duties on grain and nails. The ministers shook hands and swapped briefcases by mistake.
+Bridge at {a} opened
+It took {n} years to build. The ribbon was cut twice: the first scissors were blunt.
+Floods in the south
+{k}: the water is gone, but {n} villages have lost their mills. Clothes and dishes are being collected.
+Expedition returns
+Scholars from {a} sought an ancient temple and found {n} wells and a hermit.
+Flight over the mountains
+A pilot took off at {a} and landed at {b}. She says that from above it all fits in a palm.
+Radio reaches the outskirts
+{l}: the weather is now known at once and not a week later. The old trust neither.
+A television in every club
+{l}: for the first show in {a} people brought chairs, pillows and grandmothers.
+A satellite overhead
+A bright dot was seen over {a} and {b}. The astronomer asks people to stop calling at night.
+Machines count faster than people
+An office in {a} installed a computer. The accountant beat it, but only until lunch.
+The world in one network
+{l} connects schools to the internet. The first message from pupils asked to cancel lessons.
+A harvest without records
+{k} brings in the grain. They call it "all right", which is high praise from a farmer.
+Old ship found
+A boat {n} centuries old was raised near the shore. A lock without a key lay in it.
+Refugees pass through {a}
+{k}: trouble in the north. Locals opened the school as a shelter and take turns cooking soup.
+A medicine is proven
+Doctors in {a} cure coughs twice as fast. Chemists ask people not to buy it all at once.
+Warehouse fire
+{b}: {n} wool barns burned down. Everyone got out, the watchman carried the cat and the cash box.
+Eclipse
+{l}: dark for {n} minutes. The roosters of {a} crowed twice and took offence.
+New railway
+Engineers are laying a line towards {b}. They promise {n} years, the workers laugh.
+Minister resigns
+{l}: health was given as the reason. The whole square saw how rosy the minister looked.
+Parliament argued till dawn
+They debated a window tax, passed {n} amendments and lost the bill itself.
+Mayor of {a} promises a fountain
+{m} has promised it for {n} years. The pipes have arrived, the water has not.
+Town hall audited
+{a}: money and {n} chairs are missing from the treasury. {m} says the chairs will turn up.
+Money for schools
+{l}: three times more for textbooks. Teachers ask for firewood as well.
+Row over bread prices
+Some want a fixed price, some a free one. The bakers of {a} want some sleep.
+Elections without surprises
+{b}: the one who mended the road won. The rival had promised to mend it for longer.
+Women on the council
+{a}: {n} women councillors for the first time. They found the missing bathhouse budget at once.
+New police uniform
+{l}: twice as many buttons. Crooks in {b} are pleased: they hear them coming.
+Officials to be cut
+A committee of {n} departments was set up for it. The departments already want assistants.
+The quiet law
+{a}: no singing after ten at night. The choir rehearses in a whisper.
+Ambassadors exchanged
+{l} and {k} are talking again. The ambassadors have played {n} games of draughts, all square.
+Bathhouse riot
+{b}: the price doubled. People came to wash in the town hall and the price came back down.
+Nameless monument
+{a} put up a bronze horseman. A commission will decide who he is in {n} months.
+Goat elected elder
+A village near {a}: the goat beat both rivals. No complaints so far.
+Tower clock runs backwards
+{a} is {n} hours younger. The clockmaker wants to be paid for each of them.
+Fish with a ring
+An angler found a wedding ring in a pike. His wife knew it as her own. A talk awaits him.
+Ghost was the watchman
+{b}: a white figure scared people for {n} weeks. The watchman was cold and wore a sheet.
+Pumpkin bigger than a cart
+It was bound for the fair in {a} but never arrived: hedgehogs moved in.
+House moved overnight
+{b}: the owner fell asleep in one street and woke in another. Neighbours smile and say nothing.
+Parrot testifies
+The court of {a} heard the bird. It named the thief, the judge and {n} rude words.
+The longest wedding
+It lasted {n} days. The groom from {b} remembers only the first.
+Lights over the field
+A shepherd saw {n} lights standing still. The grass is flat there and the sheep are thoughtful.
+Letter took forty years
+{a}: the postman delivered a love letter. The addressee asks to send the answer: "Yes".
+Porch stolen
+{b}: the owner stepped out for the paper and fell. Wanted: a porch with three steps.
+Cat on the payroll
+A mill in {a} hired a cat. {n} dozen mice in a month and never late.
+Who is the oldest?
+Two old men of {b} add a year each week. Both are now over a hundred and twenty.
+A rain of frogs
+It lasted {n} minutes. The professor blamed the wind, the chemist filled a jar.
+Ate a boot on a bet
+A man from {a} did it in {n} hours. He gives the other boot away.
+The talking well
+The well answered questions for {n} days, until a boy with a bucket was taken out of it.
+Thief returns purse
+The note said: "I felt ashamed, there are only debts in it." The owner is touched.
+Fridge on the balcony
+{b}: the pigeons learned to open it. {n} cutlets are missing.
+Horoscope: a month of change
+The stars say: do not argue with the boss, do not borrow, finish your soup.
+Horoscope: expect guests
+A journey is possible, so is money. If neither comes, go to bed early.
+Hands wanted to unload flour. Paid at once.
+Help: 2 h, 14 energy, $5
+Lost: a ginger dog. Answers to sausage. Reward.
+Search: 3 h, 10 energy
+The dog found you. The owner wept and pressed money on you.
+No dog, but you walked the whole town.
+A retired teacher seeks someone to tell about mechanics. Free, with tea.
+Listen: 2 h, 6 energy
+Hot food for firewood. Old lady, ground floor.
+Chop: 2 h, 12 energy
+Amateur theatre needs a tree. No lines.
+Play the tree: 3 h, 8 energy
+The editors need a list of tenants copied. Handwriting matters.
+Copy: 3 h, 8 energy, $4
+Miracle water against all ills. Hardly cloudy.
+Buy for $2
+Tastes like tea with a nail, but you feel better.
+Plain water. The seller is gone.
+Draughts partner wanted. The last one gave up.
+Play: 2 h, 3 energy
+Done.
+Buy the new issue of the paper
+Buy the paper at the post office
+No papers reach this place.
+The new issue has not come yet.
+You have this issue already.
+The new issue is yours. Read it under Affairs, "Newspaper".
+ Weeks to go: {1}.
+Expected: 
+Our man on the spot is sure it starts within weeks. 
+From the wide world
+{1}, {2}. Openings: {3}, about {4} km away.
+ is losing jobs
+Workshops are idle and pay is down. Do not go there for work.
+The university is waiting
+The nearest university: {1}, {2} away.
+Mayor: 
+: about 
+ in 10 are satisfied. 
+Hard to unseat.
+An election could go either way.
+People are waiting for a challenger.
+The person everyone talks about
+ is on everyone's lips. 
+: will this be the next candidate for mayor?
+Did you know?
+The largest place on the map: {1}, {2} people.
+{1}: only {2} people live here, and everyone knows whose dog that is.
+This whole land holds {1} people. You are one of them.
+Old people say the surest omens are printed in the papers, but a day later.
+A coin shone on the pavement. Nobody turned round.
+A pocket tore and the change stayed somewhere in the street.
+A neighbour brought a plate of pies: she had baked too many.
+Cats howled all night. In the morning everyone had the same face.
+An old man on a bench told of his days as a ship's boy. Hard to leave.
+Mistaken for someone else and hugged hard. Awkward and nice.
+Scolded in a queue for nothing. The right reply took all day to find.
+An hour's work turned up: moving someone's wardrobe.
+A stray dog walked you to the door and left, as if on duty.
+Tasted the cheese at the market, then more cheese. Forgot to buy.
+A street musician played that very song. He earned a coin.
+A bad cutlet. The diary would not survive the details.
+A fortune teller promised a journey and money. She took the money at once.
+A wallet was lifted in the crowd. Luckily half empty.
+Got lost in the lanes and found a tiny garden with a fountain.
+They gave out a trial magazine and soup. The magazine was so-so.
+{c}: a cow took the road. Traffic stopped till evening.
+Asked to dig potatoes. Paid in potatoes.
+So many stars over the roofs that bedtime was forgotten.
+{w}: sudden praise from the boss in front of everyone. Ears burned till lunch.
+{w}: someone ate your lunch and left a note saying "thanks".
+{w}: you helped a newcomer, who repaid you with a pie.
+{w}: a broken tool was paid for from the common box.
+{w}: laughed all day at one joke. By morning it was no longer funny.
+A night watchman let you in to warm up and poured some tea.
+A passer-by quietly left a parcel of bread.
+A downpour before dawn. Nothing is dry.
+A tin under the floorboard held coins and somebody's tooth.
+The roof leaked straight into a pot. It was oddly calming.
+Furniture moved: the bed is by the window now. Sleep is better.
+{f} drops in for no reason. You sat till dark.
+You and {f} argued over nothing. By evening both were right.
+{f} brings a jar of jam: "Nowhere to put it."
+{f} hears you are ill and leaves medicine at the door.
+The first customer bought without looking and left whistling.
+Someone added a letter to your sign. The meaning changed a lot.
+Petitioners filled the porch from dawn. One came just to say hello.
+The baker looked at the empty purse and wrapped up yesterday's bread.
+A distant relative appeared. Very distant and deep in debt.
+The tailor knew your face and opened the door. A pleasant trifle.
+Frost drew a whole forest on the glass. A pity to light the stove.
+Slipped by the well. Passers-by gave it eight out of ten.
+The ice broke and the whole town stood silent on the bank.
+Swam till dark. A goat took the clothes and later returned them.
+Gathered mushrooms. All edible, as tested.
+A fellow traveller shared bread and silence. The best talk of the year.
+A foot rubbed raw. The rest was walked like a duck.
+An oak by the road was carved with names. Yours is there now.
+A cellmate made chessmen of bread. The queen was lost to the mice.
+A plane crossed the sky at exercise time. It was discussed until lights out.
+A button turned up in the porridge. The whole block looked for its owner.
+The water was cut off. Everyone washed with rain, in turn, at the window.
+A cellmate snored so loudly he was given a far corner as a present.
+The notches of a former tenant were on the wall. He lost count at forty.
+The cook oversalted the soup and apologised. Nobody here remembers such a thing.
+A sparrow flew into the workshop and did half a shift.
+The hot water was cut off in the house. The kettle worked overtime.
+The lift stuck between the third and fourth floors. All five got acquainted.
+The fridge hummed something like an anthem all night.
+The neighbours upstairs bought a piano. Scales began at seven.
+The radiators were so hot that the window stayed open in the frost.
+The bus left right under your nose. The next one came empty and warm.
+The film tore at the cinema. The audience made up the ending aloud.
+The traffic light blinked yellow all day. Drivers greeted each other for once.
+The whole block watched the match on one TV. They shouted in unison.
+The repairman came for the TV and stayed for two films.
+The office computer froze. For half an hour everyone talked.
+An e-mail came from a prince asking for a transfer. It went unanswered.
+The stove smoked until a pigeon was chased out of the chimney.
+The milkman's horse knew every address. The milkman slept.
+An unsigned letter came: "Hold on."
+They sang behind the wall all night. The guards joined in.
+A friend
+You have fallen ill: it is going round the town. Stay in bed or see a doctor.
+No papers yet. A new issue comes out every month: Affairs, "Newspaper".
+Newspaper
+Chronicle
+Papers
+Events
+Weeks to go: {1}.
+It does not touch you: you are in another town.
+A day at the site. Paid at once.
+Route
+All is quiet now.
+Comes out once a month
+On the front page: 
+Inside: world news, jobs nearby, politics and oddities. The small ad on the last page sometimes pays.
+Buy this issue for $1
+No papers are sold here: the place has neither a newspaper office nor a post office.
+Reread the last issue
+World
+Jobs
+Politics
+Oddities
+You have already answered.
+This ad is out of date.
+Nobody is hiring now.
+New issue
+Read the newspaper
+"{h}? We have heard. In {c} a new face is noticed sooner than a new puddle."
+"On business or just so? If just so, sit down. Standing we only quarrel."
+Nods, but the handshake takes a while: the hand is wiped first.
+"Not from here, the shoes tell. Ours would be soaked by now."
+"Ah, {h}! We were just talking of you. Do not worry, good things."
+"{h}, come in! The kettle has just changed its mind about cooling."
+Waves from afar and nearly knocks off a hat.
+"Sit down, {h}. We can be silent too. Silence with you is never dull."
+"You again! I mean, I am glad. It just slipped out."
+"Good day. Unless somebody proves otherwise."
+"You are just in time. A minute ago I was busy, and in a minute I will be."
+"Have a seat. This chair hardly rocks."
+"Hello, hello. How is life? Briefly, it is my lunch."
+"Shut the door, the warmth will escape! Firewood knows its worth these days."
+"Hot. The shade on the square has been taken since six."
+"You are early. The town still pretends to sleep."
+"Good evening. It was a long day, let us not stretch it with business."
+"You are pale. Go to bed, and I will wipe the chair later, no offence."
+"You look worn out. When did you sleep? Yesterday does not count."
+"The mayor in person. Shall I stand up or will this do?"
+"Oh, the boss! Your people say you count everything. Have you counted us?"
+"No luck with work? It will come. Every town has a hole a person fits."
+"The shift is over and we are still here. This must be friendship."
+"How are the little ones? Mine ate soap at that age. They grew up clean."
+"It has been snowing for three days. Soon it will start going back."
+"Spring. Two shovels and a galosh came out from under the snow."
+"{r}: it sounds simple until you try. The first year I spoiled more than I made."
+"A good tool is half the master. People look for the other half all their lives."
+"The boss said: do it as for yourself. I did. Now he wants it as for people."
+"The main thing is not to hurry. Only lunch hurries here."
+"Work is not a wolf, true. A wolf rests sometimes."
+"They say the plant ("{p}") is hiring. Go in the morning: by night the manager is kind but forgets why."
+"A recommendation weighs more than two diplomas. I put them on the scales."
+"Without a job mornings are the worst: everybody goes somewhere and you are merely dressed."
+"Do not drive the crew. A tired man does the job twice: badly and again."
+"The foreman walks about with an abacus again. Something will be cut by Friday."
+"The other shift argued who was less tired. The winner fell asleep standing."
+"In a slump you hold on to a job like a handrail. All are shaken, those on one leg fall."
+"There are so many orders that refusing is a pleasure. A pity it never lasts."
+"Learn while you are paid. Later learning costs more, and those who can are paid anyway."
+"I would go to {w}, they pay more. But they ask more as well."
+"Thirty years in the trade. The hands remember all, the head only the main thing: where the glasses are."
+Shows a callus and tells its biography.
+"I do it. It works. What is there to tell."
+"Mayor {m} promises to pave the streets. They are waiting politely, without hope."
+"{c} is small: sneeze at the market and they bless you at the station."
+"In a big city everybody hurries. I once walked slowly and was taken for a monument."
+"The plant hoots at six. The roosters took offence and moved to seven."
+"We have everything: a school, a bathhouse and an argument which matters more."
+"The shop on the square gives short weight fairly: the same to everybody."
+"There used to be a bog here. Now it is Bog Street. Progress is plain."
+"The town hall has a new door. The old one creaked and you could hear who left unhappy."
+"To understand {c}, stand in the morning bread queue. But do not argue."
+"{w}? We have been there. Good food, bad pavement, and people the other way round."
+"The shops get new goods every month. The good things go by the tenth, the rest lie with dignity."
+"Everything is getting dearer. Even free advice has grown longer."
+"The town is growing. Yesterday I got lost on my way home and felt proud."
+"No offence to the mayor, but the lamp by my house shines for its own people only."
+"It is good here in summer. In winter too, but that takes skill."
+"In autumn we have two roads: the washed-out one and the detour."
+"Not a bad town. Quiet." That was a long speech.
+Draws a town plan on a napkin, and half the houses are "where my aunt lived".
+"They say {o} is saving for something big. A house or an escape."
+"{o} mentioned you yesterday. With respect. I was surprised and remembered it."
+"Mayor {m} has a new hat. It is awkward to ask who paid, so everybody asks."
+"The chemist and the baker are not speaking. Since then the syrups are bitter and the buns dry."
+"{o} gets letters from {w}. Thick ones. Love or bills, the weight is the same."
+"The watchman saw a ghost. It asked for a light. Now they argue whose ghost it is."
+"The music teacher sold her piano. The neighbours would have chipped in earlier had they known."
+"I do not like gossip. So listen once and carefully."
+"The postman knows everything and is silent. I know less, but I share."
+"They say you have money. I said it was a lie. You are welcome."
+"They say you have been inside. I said: whoever sat has sat enough and walks."
+"Elections soon. You can tell candidates by clean shoes and a sudden love of children."
+"{o} sold a cow and the cow came back. Now it is for the lawyers."
+"Two buckets of paint are missing at the plant. But the director has a green fence now."
+"I understand. I wish I had your troubles. No, wait, at least I know my own."
+Listens without a word and at the end silently moves the sugar towards you.
+"It is nothing. The year before last was worse, and we had dinner even then."
+"Hold on. Nothing worse than Monday has been invented, and look how many we have survived."
+"Do you know what helps? Sleep, and prove nothing to anybody for three days."
+"Money will come. It likes those who do not cry over it in public."
+"Now you are one of us. Visitors praise the place, locals complain."
+You complained for twenty minutes. Then you were complained to for twenty. A draw.
+"It will get easier. Not at once, but by the way, when you forget to check."
+"You need treatment, not talk. Talk when you are well."
+"Oh, come on", and straightens the collar.
+"Really? Say it again in front of my boss."
+"Thank you. Nobody has said such a thing since I had a tooth out without a sound."
+Blushes, drops a spoon, picks it up and drops it again.
+"Do you say it to everybody or am I the first today?" But the pleasure shows.
+"Hands like hands." But now shows them from both sides.
+"At last a person with eyes!"
+"I will remember. I have about six such words, enough for the winter."
+"Let us not talk of work. I have just washed it off."
+Yawns so well that you both yawn.
+"A town is a town. You might as well ask about the weather."
+"What is there to discuss? There is a window, look."
+"I do not talk behind backs. Nor should you: the back is broad."
+Gives you such a look that you remember urgent business.
+"Oh, please. I came to have fun, not to a wake for your mood."
+"Everybody lives like that." The talk closed like a shop for lunch.
+"What do you want?" The praise only made it worse.
+Narrows eyes: "You told the horse the same yesterday."
+"It is too early for you to know. And too late: I must go."
+"I was born, I work. The details are for friends."
+You told about a man who repaired a clock and had some time left over.
+You told how a horse sued the coachman and won the oats.
+You played the mayor opening a bridge with nail scissors.
+You told of a fisherman whose fish grew faster than the neighbours could lie.
+You told how a doctor prescribed rest, but rest was taken.
+You told of a baker who saved on the holes in bagels.
+You told how two deaf men agreed on a price and both were pleased.
+You told of a watchman so quiet that he was carried out together with his chair.
+You told how a recruit saluted a samovar. The samovar outranked him.
+You told of an accountant who counted sheep and found a shortage by morning.
+You told of a tailor who made a suit to grow into, and the client grew the other way.
+You told how a train was a day late and arrived exactly on time.
+Laughs to tears and asks you to repeat it for the neighbour.
+Laughs so hard that a lid falls in the kitchen.
+"I will write it down! Where is the pencil? There, forgot it. Once more."
+Grunts. From such a person it is an ovation.
+Laughs a minute later, but with the whole body.
+Silence. You can hear the neighbours' soup boiling.
+"And then?" There was no then. That was the end.
+"I know it. My grandfather told it. He could not either."
+Smiles politely with half the face.
+"That is how my uncle died." Awkward.
+"I was born here, behind the bathhouse. Never been farther than two days away, but I have a wide view: I live on a hill."
+"I come from {w}. Came for a week, some ten years ago."
+"There were seven of us. Mother called the names in turn until she hit mine."
+"Father wanted me to be a musician. The neighbours had other plans."
+"I kept pigeons when young. All flew away but one. A homebody like me, it seems."
+"I collect buttons. Do not laugh: I have an admiral's."
+"On Sundays I go to the river. The fish know me and do not worry."
+"I sing in the choir. In the back row, at the request of the front."
+"Once I could have gone overseas. The ticket in my pocket, the case in my hand. And it rained. I still do not know if I was a coward or wise."
+"I had a friend who borrowed money and vanished. I do not mind the money. I mind that he thinks I do."
+"One year we ate nothing but turnips. I respect turnips since then, from a distance."
+"I have been in a fire, in a flood and once spoke at a meeting. The meeting was worse."
+"There is someone I still write letters to. I do not send them. My handwriting has improved."
+"My brother has not spoken to me for nine years. Over a ladder. The ladder rotted long ago."
+"I fear one thing: that it has all happened already and I slept through it."
+"The doctor told me to take care. I do: I do not go to him any more."
+"I want a garden. A small one, where apples fall and nobody counts them."
+"I am saving for a house by the water. I have enough for the porch. I will sit on the porch for now."
+"If anything happens to me, will you take the cat? He has already asked about you."
+"I tell you as a friend: I am happy. But quietly, or they will jinx it."
+"Honestly: money or peace?"
+Money. Then I will buy peace
+"Peace is not sold. But it is let by the day."
+Peace
+"So I thought. Then the roof leaked."
+And you?
+"Me? Nobody usually asks." And talks till evening.
+"{o} wants me as a partner: breeding ducks. Shall I agree?"
+Agree, ducks never let you down
+A week later two ducks live in the hall. You are given an egg.
+Count the feed first
+Counts. Turns pale. Thanks you.
+Never take partners
+"You live sadly. But perhaps well fed."
+"Lend me an umbrella? I will return it when the rain is over. Or the umbrella."
+Take it
+The umbrella came back three days later, drier than before.
+Let me walk you home
+You both got soaked but finished the talk.
+I need it myself
+"Fair." Walks off into the rain beautifully and with reproach.
+"What do you think, is {m} an honest mayor?"
+As honest as the budget allows
+Laughs and looks around.
+Steals like everybody
+"Hush! Our walls are thin and the ears are thick."
+I do not discuss politics
+"Wise. Dull, but wise."
+"I have a spare theatre ticket. A sad play, but a good buffet."
+I am coming!
+You both wept: you over the play, your friend over the prices.
+I would go to the buffet and straight home
+So you did. The barmaid knows the ending.
+I do not like theatre
+"And it seems to feel the same."
+"My son wants to leave school for the factory. What shall I tell him?"
+Let him finish, the factory will wait
+A month later the son solves problems aloud and the whole house knows fractions.
+Let him try, hands are wiser
+Your friend ponders: "My father said so too. He was wrong, though."
+None of my business
+"True. I was not asking about business."
+"I have written a poem. Four lines. Shall I read it?"
+Do read it!
+There was only one rhyme, but a sincere one.
+Let me read it myself
+The handwriting saved the poem: unreadable but pretty.
+Anything but poems
+The sheet is folded in four and vanishes for ever.
+"I have lost my purse. Have you seen it? Brown, with a hole."
+Help to look
+The purse was in the bread bin. Why is not discussed.
+Give $2 for bread
+Takes it, blushes and writes the debt on the wall.
+No, I have not
+"With a hole, I say. Perhaps it left by itself."
+"Tell me, why do you do it all? Get up, run, count."
+I want something to remain
+A long silence. "A good answer. I will steal it."
+A habit
+"There! The heart does the same."
+I wonder myself
+You go on wondering together. Not easier, but merrier.
+"Will you help me carry a wardrobe? It is small. On the second floor it will be big."
+Let us carry it
+The wardrobe arrived. The stairs suffered morally.
+Let us hire a porter for $3
+The porter lifted it with one hand and looked at you both.
+My back aches
+"So does the wardrobe's." Carries it alone.
+"Is it true you are after a rich match? The town is arguing."
+I am looking for a wise heart
+By tomorrow the street knows. Three hearts are already offended.
+I am fine as I am
+"They all say so. And then buy a second cup."
+Is that an offer?
+Coughs, laughs, coughs again.
+"You are a boss. What is the price of a conscience now?"
+Not for sale
+"We will remember." And indeed remembers.
+Low demand, I keep it for myself
+Laughs, and half the street repeats it.
+You mean wages? Let us talk
+It was a useful talk. You learned where it hurts.
+"If you became mayor, what would you start with?"
+With street lamps
+"It is dark here, right. You have my vote."
+With myself: a pay rise
+"At last an honest one!"
+God forbid
+"Those are the ones we need. A pity they never agree."
+"Doctors say quit smoking, the wife says quit doctors. Whom shall I obey?"
+The doctors
+"I was afraid you would say that." Puts out the cigarette.
+The wife: she is closer
+"And louder", your friend agrees.
+Both, in turn
+Health on even days, family on odd ones. A system.
+"A game of draughts? For interest. The interest is half a dollar."
+Play to win
+The game took an hour. Both sides declared victory.
+Let them win
+The victory is so sweet that you are given tea.
+I do not gamble
+"Draughts? Gambling?" Even the draughts take offence.
+"They say the winter will be cold. Have you stocked firewood?"
+I have, I can share
+By evening you have less wood and more friends.
+I hope I will not freeze
+"Hope burns worse than birch." Gives you two logs.
+I will go where it is warm
+"Send us a lemon."
+"I have decided to quit. Tomorrow. Or to take up running. Which is scarier?"
+Do not quit without savings
+Counts the savings. The savings look back. Running it is.
+Quit, you live once
+A week later at the same place, but with a proud look.
+Shall we run together?
+You ran as far as the bakery. And walked back.
+"Guess how old I am."
+Take off ten years
+"You are a terrible liar. Come more often."
+Say it as it is
+"Right." The room gets a degree colder.
+I am no judge
+"A wise answer. So you are married."
+"What would you save from a burning house?"
+People, then papers
+"Right. I would save the jam and regret it all my life."
+The fire
+Thinks all evening. Says goodbye thoughtfully.
+"And here is an honest man."
+"I dreamt of you. You were selling me my own cat."
+And for how much?
+"Dear. I bargained till morning and got no sleep."
+I am sorry
+"Never mind. The cat was pleased."
+Dreams mean money
+"Whose?"
+"I hear it is hard for you. Take a couple of dollars, pay back some day."
+Take it with thanks
+"Just do not tell my mother."
+Refuse
+"Proud. Then at least eat." And puts down a plate.
+I will work it off
+You chopped the wood. The dollars are honest.
+"Children ask where money comes from. What do you tell yours?"
+From work
+"So do I. They do not believe it: daddy works, but there is no money."
+From patience
+"I will write it down. I have patience but no interest on it."
+From Father Christmas
+"And who are the taxes from?"
+"Family medical emergency — I urgently need {a} for two weeks. Times are tight, can you lend it?"
+Lend {a} (+14 trust, delay risk)
+Give {b} as a gift (+4 trust)
+Lent {3} for a doctor: {1} {2}.
+"{h}, I am bad at asking, so quickly: I need {a}. My daughter has coughed for three weeks and the doctor without money only sympathises. I will repay in two weeks."
+Comes at night, crumpling a hat. "Teeth. All at once. {a} and I am human again. I will pay back in two weeks, not in teeth."
+"The cow is ill, and she is our breadwinner. The vet wants {a}, I will settle in two weeks."
+"Landlord threatens eviction — need a {a} guarantee deposit for two weeks!"
+Post {a} deposit (mood -5, +15 trust)
+Chip in {b} only (-2 trust)
+You backed {1} {2} with {3} for a room.
+"The landlord put my case on the stairs. The case does not complain, but I would rather not. I need a {a} deposit for two weeks."
+"The pawnshop holds my tools, and without them I am just a man in an apron. {a} and I redeem them. Will you vouch?"
+"Workshop beam cracked! Need heavy hauling all weekend plus {a} in hardware — exhausting work..."
+Haul yourself ({a}, -34 strength, mood -9)
+Pay movers ({b}, save your strength)
+A day of heavy repair for {1} {2}. Spent: {3}.
+"The roof slid off last night. Literally: it is in the garden. One day off, four hands and {a} for nails."
+"The stove fell apart, the children sleep in coats. There is brick and clay, I need hands and {a} for the pipe."
+"Moving elderly parents across town — need {a} for transport and heavy lifting on stairs."
+Pay and lift ({a}, -28 strength, mood -7)
+Help for an hour (-16 strength, mood -3, -3 trust)
+You helped {1} {2} move house.
+"My mother-in-law is moving. Three carts, and every pot is a memory. I need hands and {a} for a cart."
+"I bought a piano. Cheap, because of the fourth floor. {a} for straps and the porters, and will you help carry it?"
+"Boss will fire me if I miss tomorrow — can you cover for me at the cost of your own shift pay (-{a})?"
+Cover the shift ({a}, mood -7, +15 trust)
+Plead with the foreman (mood -4, -4 trust)
+You covered a shift for {1} {2} and lost your own pay.
+"My son has an exam tomorrow and I have a shift. Will you stand in? It costs you {a}, me a son."
+"I am to be a witness at a wedding, and the foreman says: marry on Sunday. Stand in for me? It is {a} of yours."
+"You have a solid reputation! Will you stake your good name to vouch for my nephew?"
+Spend your recommendation (mood -6, +14 trust)
+Give {b} toward the fine honestly (+5 trust)
+You risked your good name for {1} {2}.
+warm & open
+seasoned veteran
+loves a good chat
+quiet & reserved
+life of the cafe
+knows everyone around
+"Remember it with your hands, not your head."
+"Again. And again. Now it is almost not a shame."
+"Who taught you that? Oh, I did, yesterday."
+"Spoiled it? Good. It is educational damage."
+You ate the soup in silence and argued about the compote.
+You shared lunch and talked about how the town lives.
+The cutlets were of different sizes. You got the bigger one.
+"You pay? Then a pie as well."
+"Oh... thank you." The present goes into a cupboard where others like it live.
+"Thank you, you should not have." The eyes say: you should, but perhaps something else.
+"For me? How did you know!" The present goes to the best place, facing the guests.
+Bunch of flowers
+Box of sweets
+Pot of honey
+Bottle of wine
+Novel in three volumes
+Porcelain cup
+Carved box
+Silk scarf
+About work
+About the town
+Ask about their life
+Tell a joke
+What do people say?
+Complain
+Ask for advice
+Pay a compliment
+in good spirits
+as usual
+weary
+out of sorts
+An awkward talk
+{n} talks about the weather for twenty minutes, then about the price of nails. Then asks for {m}. It will come back as soon as things look up.
+Give it and ask nothing
+{n} counted the money, then your fingers, then hugged you. The part about the nails was true.
+Give half, for good
+"Not a loan?" {n} turned the hat round and round. Sometimes a gift is harder to take.
+Say you are broke yourself
+{n} looked at your shoes, believed you and left you a sandwich.
+{n} nodded and looked at your new watch. It ticked loudly.
+Just for a week
+{n} is on the doorstep with a suitcase, a rubber plant and a cat. "A week. The cat, two."
+Let all three in
+Two months went by. You talk to the plant, the cat sleeps in your hat, and {n} makes the best soup of your life. There were tears at parting; the cat wept too.
+Let them in, with a timetable
+Baths on even days, singing on odd ones. The cat did not accept the timetable. The week took exactly a week.
+Take the plant only
+The plant is growing. {n} comes to see it now and then, and greets you second.
+"At your place all evening"
+{n} asks in a whisper to tell the police the whole evening was spent at your place. "Nothing terrible. Just a horse. It walked up to the first floor by itself."
+Confirm it, with details
+You said you had played bingo. The detective asked who won. You both said: "The horse." He wrote it down.
+You said "bingo", {n} said "chess". Now you both have summonses, one hour apart.
+Talk them into confessing together
+The horse went back, the door was mended. Its owner laughed loudest and sent you both a horseshoe.
+{n} got two weeks and learned three songs there. None of them was sung to you.
+You hold the rings
+{n} is getting married. You are the witness and you have the rings. That is, you had them. The priest is already coughing.
+Take two rings off the curtain rail
+The rings were large, but could be seen from the back row. The curtain came down on the mother-in-law at the right moment. They still wear them, on chains.
+Play for time with a speech
+You spoke for forty minutes. Everybody wept, even the waiters. The rings turned up in the cake, but nobody was waiting for them any more.
+You spoke for forty minutes and got the name wrong. Twice. The same one.
+Say honestly that they are lost
+The whole wedding searched. They found three spoons missing since last year, and an uncle. New rings were bought.
+The third day running
+{n} has been drinking for three days and talks to the wardrobe. The wardrobe, they say, at least does not interrupt.
+Sit down beside the wardrobe
+By morning the wardrobe was silent and {n} was talking to you. The bottle went into the plant. The plant outlived everybody.
+Pour it all out and hide the shoes
+{n} shouted for two hours and fell asleep. In the morning there was a thank-you. The shoes are still missing.
+{n} left in yours. The job was lost the same day, in your shoes.
+It is somebody else's life
+The wardrobe managed without you, though not so well. {n} has to start again.
+Blood is needed
+{n} lies in hospital under a sheet, as pale as the sheet. The doctor asks your blood group and is already holding the needle.
+Roll up your sleeve
+You gave so much that they gave you a biscuit. Now {n} cannot stand cats, just like you. They call it a coincidence.
+Pay for the best doctor · {m}
+A luminary arrived. The luminary looked, said "hm" and cured it. The "hm" was charged separately.
+You are afraid of needles
+There was not enough blood. You sat in the corridor holding the hat.
+The watchman gave his blood. {n} calls him a brother now.
+A sure thing
+{n} has found a sure thing: a floating restaurant for fishermen. They eat without leaving their boats. It takes {m}, profits in half.
+Take a share
+Fishermen came from three countries. It was sold to a rich eccentric; your share: {1}.
+You broke even. But you have a table on the water for life.
+The restaurant sank on its opening day, slowly, with music. The fishermen say the fishing there is excellent now.
+Talk them out of it
+You asked what the fishermen would pay with. {n} thought and said: "Fish." And then understood everything.
+{n} built it without you. It failed, and now it is your fault: "You should have believed."
+Laugh at it
+You laughed for a long time. Alone.
+Fishing
+{n} invites you fishing. There is one rod, two hundred worms and eight sandwiches. They say there have been no fish there since last century.
+Go and be silent by the water
+There were no fish. In the whole day you said six words, all of them necessary. The worms went home.
+Go and sing
+A catfish came up at the singing and gave you a reproachful look. It was offered a sandwich and stayed for dinner. Food for several days.
+The boatman asked you to go on: the mosquitoes had left. The second line never came back to you.
+Some other time
+Another time was set for spring. In spring it was set for autumn.
+An unpleasant truth
+{n} puts down the fork. "You have changed. You used to laugh with us, now you laugh at us. I am the only one who will tell you."
+Hear it out
+It was hard to listen to. Then it became easy, as after a bath. You finished the food cold, and it was good.
+Bring up something in return
+You brought up the early days, and that soup. By midnight you were quarrelling about who had started the friendship.
+Get up and leave
+You made a fine exit, but in the wrong coat. They were exchanged in silence, through the doorman.
+The debt
+{n} has come with a cake and puts {m} on the table. "Every cent. And a cake for the wait."
+Take it and share the cake
+The cake was worse than the debt, but you finished it.
+Take half
+{n} hid the other half in your pocket. You put it back. It went on like this until evening.
+Say you remember nothing
+"What debt?" {n} wept and finished the cake. Some things cost more.
+The debt is not coming
+For three weeks {n} has been crossing to the other side of the street. You lent {m}. On that side there happens to be a new hat shop.
+Cross the street and hug them
+"I lost it all." Money was not mentioned again. The hat turned out to be for you, for your birthday.
+Demand the money
+{n} brought everything there was: {1}. You both counted it, and nobody sat down.
+Use the other side too
+Now you walk on the same side but do not say hello.
+Close friend
+Friend
+Buddy
+Acquaintance
+Stranger
+A neighbour
+Faraway
+"You are ill. First a doctor or medicine, then heroics. The other order works only once."
+"Your nerves are tight. A bath, a walk, herbal tea. And no feats till Saturday."
+"Go to bed at ten. A simple discovery, and nobody uses it."
+"Look at Affairs, then Jobs, and do not be proud about the first place: people leave it, they do not start life there."
+"Buy a warm coat before the frosts. In January it costs the same, but you are already coughing."
+"Rent a room. It is pretty under the stars, but stars do not lock the door."
+"Money in a pocket grows thin. Put it into business: a stall is small but your own."
+"Ask for promotion after three months and with a recommendation. Without it they listen with half an ear."
+"In {1} they pay about {2} a week. The work there: {3}."
+"In {1} they pay about {2} a week. No works there, but it is quiet."
+There is nobody to talk to.
+Enough lessons for today.
+This person can teach you no more.
+One present a week, or it looks like a bribe.
+Skill: {1}. 
+Closeness {1}.
+Talk some more
+Learn the trade
+Give a present
+You know this life almost by heart. It is still pleasant to listen.
+You have already grown closer today: the rest is just a pleasant talk.
+Word reached the person you discussed: {1} -3 closeness.
+Mother
+Father
+ · {1} y
+Today 
+Known of their life: {1}/5
+This person is no longer among those you know.
+Not now
+You are owed
+Have a talk
+Say nothing
+What to give?
+Nothing to give. Sweets, flowers, books and trifles are sold in shops, each town has its own.
+What to ask for?
+This friend helped you recently. Wait a couple of weeks.
+You have a recommendation already.
+Ask for a recommendation
+{1} {2} gave a recommendation.
+"Anything for a friend. I will put in a word for you." You have a recommendation.
+Talk, {1}:
+Lunch at the tavern
+Give a present...
+Ask for help
+You refused a hard request: {1} {2}. The friendship has suffered.
+Not enough money or strength — pick the compromise or refuse!
+You cannot afford even partial help — you must refuse.
+ The friendship is stronger.
+ There is a chill between you.
+The fine for false evidence: {1}.
+A friend asks
+The one who meant to ask you for something has left without waiting.
+Refuse (-{1} trust)
+A new friend: {1} {2}.
+{1} {2} could only repay {3} of {4}.
+{1} {2} repaid {3}!
+food in store for 
+ days
+A bonus of 
+Three months of extra pay: 
+Docked 
+Skill +
+Fame 
+You have a recommendation.
+: closeness 
+The illness will pass sooner.
+House 
+An injury: some days in bed.
+The absence is on record.
+You are out of work. The days worked were paid.
+The cow walked out
+The gate was left open and Daisy has gone towards the post office. It is not her first attempt.
+Catch her and lead her back
+Daisy followed a crust of bread like a banner.
+Three laps round the post office. Daisy won.
+Tell the owner
+The owner sighed and showed his key to the post office. They gave it to him long ago.
+A cloud at the edge
+A blue wall rises over the field. The hay is cut and lying. Half an hour to the rain.
+Save the hay to the last
+The last cart rolled under the roof together with the first drop.
+Everybody got wet, including the hay.
+Cover what is near and run
+Half was saved. The other half now smells of river.
+Too much change
+In the evening the till has $9 too much. Somebody has come home today and is counting.
+Put up a notice
+Four people came. The real one was an old lady: she knew the numbers of the notes.
+Keep it
+You bought an umbrella. You left it on the bus the same day.
+Give it to the owner
+The owner counted it twice and looked at you more closely.
+The last pair
+There is one pair of boots on the counter and two people hold one each.
+Make peace and sell galoshes to the second
+Both left happy: one in boots, the other sure that galoshes are better.
+Now each has one boot and one word about you.
+Toss a coin
+The coin landed on its edge. It was shown to customers for a week.
+The wrong sound
+The machine does not sound like yesterday. The foreman says: "It runs, so be it." The plan is late.
+Stop it and look
+A crack in the shaft. One more hour and it would have gone for a walk.
+Nothing was found. The foreman's button was floating in the oil.
+Work on
+It passed. By evening the sound was right again, or you got used to it.
+The shaft did go for a walk.
+The night before the deadline
+A day to the end of the month, three hundred pieces to the plan. The kettle is already on the machine bed.
+Stay till morning
+The three hundred and first piece came at five. Everybody signed it.
+Leave on time
+The plan was met without you, and now the greetings are a little quieter.
+A night call
+A knock at three in the morning: a birth on a farm, snow, one horse and one road.
+Go
+A girl, seven pounds. They gave her your name, though it does not quite fit.
+It was hard and close. The mother said thank you, and you did not believe her.
+Send the midwife
+The midwife came back with honey and no longer looks you in the eye.
+A fee with feathers
+The patient is well and poor. Instead of money he puts a live hen on the desk. The hen looks at you with hope.
+Take the hen
+She lives in your kitchen and pays again every morning.
+Let them both go
+People bow to you in the street. So does the hen.
+The back row
+Your worst pupil has solved the problem that took you an evening. Solved it wrong, but more beautifully.
+Teach him after classes
+In spring he brought the right solution and asked for a thicker notebook.
+Give him a C and think
+He was used to C grades. You never got used to this one.
+A parent
+The mother of a star pupil wants a B changed. She came with a bag, and something clinks in it.
+Offer a fair retake
+The girl got an A. It turned out she had simply hated that Thursday.
+Now you are called to the headmaster together with that bag.
+Change it and take the bag
+It was jars of pickles. The girl stopped saying hello.
+An awkward witness
+The case is nearly won, but you found a letter that changes everything. Only you and your tea have seen it.
+Hand the letter to the court
+The case was lost. Next week three people came asking for "the honest one".
+Spill the tea on it
+You won. Tea has tasted bitter ever since.
+A hot story
+A source whispers there is sand in the flour. The issue goes to print in an hour; the miller is having lunch with the editor.
+Check it in time and print
+There was sand. The mill now has a new miller, and the sand sits in a jar.
+It was sugar. The miller brought you a cake and a lawyer.
+Put it off
+A week later a rival printed it. With a mistake in the word "sand".
+It does not add up
+The balance is off by eleven cents. The report is tomorrow. Everybody said: "Just put in your own."
+Search all night
+Behind the eleven cents stood four hundred dollars and a deputy director.
+By morning everything added up except you.
+Put in your own
+It added up. A month later it did not again, by the same eleven.
+A rider without a ticket
+An old man is riding his third round, looking out of the window. His ticket is for one.
+Let him ride
+On the fourth round he pointed at the house where he was born. It is your stop now.
+Put him off by the rules
+He thanked you and walked along your route.
+A detour
+The bridge is closed, the load is due by six. A local boy shows a ford and wants a sweet for it.
+Take the ford
+Water to the hubs, the load dry, the boy fed.
+Halfway across the boy shouted that the ford was for horses.
+Thirty miles round
+You came at nine. The load was in no hurry, unlike its owner.
+Salt
+A banquet for forty, and you have just salted the soup for the second time. The apprentice did it first.
+Save the soup
+Potatoes, cream, a confident look. They asked for the recipe.
+The guests drank all the water and two jugs of juice. The soup stayed.
+Call it seaman's soup
+A sailor at the third table wept and asked for more.
+A sailor at the third table objected.
+While you are here
+You came for five minutes. The lady opens a second door: that does not work either, nor that, nor that over there.
+Fix it all
+By evening the house worked, hummed and fed you pies.
+Only what is on the order
+A week later they called again. The order had nine items and your name.
+A ring in the leaves
+Something clinked under the broom. Gold, with the letters "N. and P., forever".
+Look for N. and P.
+N. was found. So was P., but in another house. N. took the ring.
+The whole district searched and got acquainted. The ring is still with you.
+Pawn it
+The pawnbroker read the letters aloud. He could have done it silently.
+Layoffs
+A list on the board: one person in your department will go. The name will be written in on Friday, in pencil.
+Work so that it is not you
+They wrote in a post that nobody held. The accounts are happy.
+They wrote you in. A fine hand, a light touch.
+Go and talk to the boss
+He feared that Friday himself. You tore up the list together.
+"How good that you came by yourself," he said.
+Leave yourself, with a payoff
+You were seen off with a cake. Those who stayed looked at it with envy.
+A strike
+People have walked out into the yard and will not go back. They want ten per cent and hot water. They look at you.
+Go out and speak for everybody
+They gave eight per cent, hot water and a kettle.
+They gave hot water. No tea with it.
+Stand with the rest in silence
+A week of standing. Even those who had not spoken for years made friends.
+Go back to work
+The shop was empty and echoing. For a long time your soup came without the thick part.
+On the back of a receipt
+At night you thought of a way to do your job twice as fast. The sketch fitted on an electricity bill.
+Patent it · $25
+Give it to the management
+It was introduced as "the director's method". The director sent apples.
+Just work twice as fast
+Half the day you are free and very busy with your face.
+A cat on the stairs
+A cat sits by your door and looks as if it were you who is late.
+Let him in
+He walked round the room, chose your pillow and stayed till spring.
+Feed him outside
+The next day there were three. He had brought witnesses.
+Apologise and walk past
+He accepted the apology. Not at once.
+A wallet on a bench
+It holds $24, a photo of a dog and an address. Nobody around but a pigeon.
+Take it to the address
+The dog opened the door. Then came the owner and shook your hand for a long time.
+Take the money
+The pigeon saw everything.
+A lottery ticket
+They offer a ticket for your change. "The last one, a lucky one," says the cashier about each of them.
+Take it · $2
+A pie instead
+The pie won at once.
+The photographer in the square
+He hides under the cloth and asks you not to breathe. A card costs $3; everybody looks cleverer on it.
+Have it taken
+You look surprised. The date is on the back, so that you can be surprised again.
+Watch the others
+A family of eight held its breath for twenty seconds. The youngest won.
+The neighbour's trumpet
+The neighbour is learning a march. The third week, the first six notes. You get up early tomorrow.
+Knock and talk
+You agreed: he plays while you are at work. Now you miss the seventh note.
+He decided that you liked it and called a friend with a drum.
+Knock to the beat
+By midnight the whole house was playing. The march came out well.
+A heavy bag
+An old lady carries a bag bigger than herself. Asked whether she has far to go, she says: "Not any more."
+Carry it
+The sixth floor. The bag held books; at home there were four thousand more, and jam.
+A boy carried the bag. He did not nod to you.
+The class reunion
+Old classmates are meeting after many years. A note on the invitation: "Come, we will know you by your ears."
+Go · $6
+Everybody has become a boss. You said so too.
+Dull Peters is a director now and remembers who let him copy.
+You talked about the physics teacher till morning. He came too.
+Write that you are busy
+They sent a photograph. On the empty chair stands a card with your name.
+An elephant at the corner
+The circus has come, and the elephant does not want to get in the van. It blocks the street, and the tamer looks at you as at an expert.
+Offer the elephant a bun
+The elephant followed you as if you were a bakery.
+The elephant took the bun. And the hat.
+Go round by the yards
+In the yard a giraffe overtook you.
+The rocket did not fly
+At the fair a neighbour's boy lit a rocket. It hissed and changed its mind. Everybody looks at you: you are the nearest.
+Go up and look
+The fuse was damp. The boy was disappointed, his mother hugged you.
+A bang. The eyebrows will grow back.
+Lead everyone away
+It went off in a minute. Only a pumpkin was hurt.
+Mistaken for someone
+A stranger hugs you and weeps: "Stepan! Alive!" A crowd is gathering and somebody has run for wine.
+Be Stepan for the evening
+Stepan, it turns out, sang well. Now so do you.
+At the height of the party Stepan walked in.
+Tell the truth
+They hugged you again, for honesty. The wine was drunk all the same.
+Somebody else's letter
+A letter not for you has come to your box. The envelope is open. The first line: "If you are reading this, run."
+It was a recipe for a cake. "Run" meant: for butter.
+Run
+Nobody knows where to, but the morning was fresh.
+A swarm on the balcony
+A swarm of bees hangs on your windowsill. They hum in a businesslike way, as if viewing the flat.
+Take them into a box yourself
+The beekeeper paid and bowed to you. To the bees as well.
+No agreement was reached. The nose is bigger than before.
+Shut the window and wait
+By evening they left. The flat did not suit them.
+A piano on the stairs
+Four men are carrying a piano to the fifth floor. On the third they found out there were three of them.
+Lend a shoulder
+You got it in. The owner played with one hand and paid with the other.
+The piano went down to the first floor by itself. With music.
+Offer a saw
+Only the piano liked the joke.
+Chess in the square
+An old man is playing himself and losing. "Take white, they have worn me out."
+Play for two dollars
+Mate on the thirtieth move. The old man asked for it in writing.
+He told you the moves and still won.
+Just watch
+Black began to respect white. It was a good evening.
+A ring in the bread
+You took a bite and nearly broke a tooth: there is a gold ring in the bun, engraved "For ever. Do not eat".
+Give it back to the baker
+The wedding is on. You get free bread, but you still hold it to the light.
+Sell it
+The baker married another. They say it is for the best. It is the baker who says so.
+An argument at the pump
+Two men argue whose cock crows first. They want you as a judge at four in the morning.
+Come at four
+The first to cry out was a neighbour, for silence. A draw.
+Decide now, by the voice
+You called both of them tenors. Nobody was hurt.
+The cocks will remember you.
+A painter and a bucket
+Somebody shouted "mind your head" from above. When they shout that, it is usually too late.
+Jump aside
+The bucket fell where you had been. There are green boot marks there now.
+You jumped exactly under the bucket. Green suits you.
+Look up
+It was a brush. The painter apologised with three dollars.
+It was the bucket.
+Passer-by number seven
+They are shooting a picture in the square. The director shouts through a horn: "You! Yes, you! Walk as usual, but better."
+Walk
+You stayed in the picture. Four whole seconds, and all yours.
+Eighteen takes. They kept the dog.
+Explain life to the director
+He wrote it all down and crossed it all out.
+The wrong suitcase
+The suitcase is yours, but inside are three tailcoats, a dove and a saw. The dove is calm, it has been here a while.
+Find the conjuror
+He sawed your suitcase in half and gave it back whole. Everything in it was ironed.
+Try the trick yourself
+The dove vanished. The hat is full of coins.
+The dove vanished. Altogether.
+A coat on a snowman
+Somebody has put a good coat on a snowman with a note: "Take it if you are cold. He is used to it."
+Take it and leave your old one
+In your old coat the snowman looks like you.
+Hang a scarf beside it
+By morning the snowman had boots, mittens and a kettle.
+The fountain is open
+It is so hot that the judge has allowed himself sandals. Children bathe in the fountain, older children envy them.
+Get in with your clothes on
+In a minute half the town hall stood in the fountain.
+Sell ice
+You sold everything, the water too.
+The ice melted before the demand.
+A goat in the shop
+A goat walked into the stationer's and is eating the account books. For some reason the owner does not mind.
+Lead the goat out
+The owner was upset. There is an audit tomorrow.
+Hand her another volume
+The owner shook your hand in silence. There was money in the hand.
+A knock in the wall
+For three nights there has been a knock in the wall. At two exactly. Politely, with pauses.
+Knock back
+It was the watchmaker next door, checking whether you slept. Now you have tea at two.
+Call a priest, a plumber and a cat
+The cat did it.
+The matchmaker
+A lady you do not know looked you over, teeth and shoes, wrote in a little book and said: "You will do. Thursday, six."
+Come on Thursday
+You did not suit the family but you suited the table. They gave you pies to take home.
+It was the wrong address. For two hours they tried to marry you to a chimney.
+Ask what she wrote
+"Good ears." That was all.
+An old debtor
+A man ran across the street to pay you a debt. You never lent him anything.
+Take it
+For a week you expected another man who would come to collect.
+He told everyone. Now people trust you with money.
+The lamp went out
+The whole block is dark. Somebody feels for a door, somebody sings not to be afraid. Not a bad voice.
+Join in
+When the light came back nobody wanted to leave.
+Mend it yourself
+The block is lit. People waved from the windows.
+Something did light up, briefly, and it was you.
+A lost boy
+A boy of about five took your hand and said: "I have found you. Now lead the way."
+Look for his home
+You found the house by the smell of pancakes. You got some too.
+Take him to the police
+By evening he commanded the whole station.
+The stamp is gone
+The town hall stamp has vanished. Without it nobody can marry, die or open a bath house. The queue goes round the corner.
+Cut one from a potato
+The eagle came out fat, but nobody noticed.
+By the third wedding the stamp had sprouted.
+Look for the real one
+They were cracking nuts with it in the archive.
+You found three umbrellas, a set of teeth and a report about losing it. No stamp.
+Steps in the warehouse
+Night, your shift, and somebody walks behind the crates. Walks and sighs.
+Go with a lantern
+The thief was lost and was glad to see you like family.
+It was the circus bear. It did not expect you either.
+Read the rule book aloud
+On page three somebody surrendered.
+A string snapped
+The middle of a concert, silence, and a string snaps. Somebody in the hall said "oh" for you.
+Play on those that are left
+They wrote it was a new school. Now people ask for it just like that.
+The tune reached the end, but not all of it, and not alone.
+Tell a joke
+They laughed so much that they forgot the music.
+Only the cloakroom man laughed. A minute later.
+Something under the spade
+The spade rang. There is a chest under your feet, and it belongs to nobody on paper.
+Open it with everyone
+Coins. You shared them equally, and the shouting lasted till evening.
+Inside was another spade and a note: "Dig deeper."
+Bury it and come back at night
+You came first. The boss came second.
+At night eleven people were digging there already. Politely, in turn.
+The client confessed
+A minute before the hearing your client whispers: "Actually, it was me." The judge is already coming in.
+Ask for a break
+During the break he gave back what he stole and got half a year instead of five.
+The judge had lunch and grew kinder. But not to you.
+Pretend you did not hear
+You won. He sent you your own briefcase.
+New Year
+{c} stayed up until dawn. There is a tree with paper chains in the square, and every window smells of pie.
+The town hall clock struck thirteen. Nobody objected.
+The snow came exactly at midnight, as if ordered.
+The children wished for a holiday until spring. So did the adults.
+Set a table for the neighbours · $6
+There were not enough chairs, so people sat on crates. They left by noon.
+Keep it quiet and look back
+You wrote down three things that went well. There were four.
+Deliver presents for pay
+Twenty-six doors and twenty-six glasses of fruit punch.
+Farewell to winter
+A straw winter is burning on the common. The pancakes are hot, the snow is wet and two men already argue who is stronger.
+The straw figure looks like the mayor. By chance, they say.
+The river ice cracked like a cannon and everyone cheered.
+Climb the pole for the boots
+ The boots are yours! Too big, so you sold them at once.
+ You were a hand short of the boots. At least everyone saw.
+Eat pancakes while they last
+You lost count after seven.
+Make peace with people
+On this day people hurry to apologise first. You were in time.
+Labour Day
+A banner hangs across the street and the band practises the same march. Mills and workshops are shut: nobody works today but the baker.
+An old worker tells how they won the free Sunday. There used to be none.
+The flag-bearer took a wrong turn and the march ended in a blind alley. They sang there.
+March in the front row
+A photographer took your picture. You blinked.
+Plant trees with the neighbours
+Ten lime trees. There will be shade for the grandchildren.
+Sleep through it
+The best tribute to labour there is.
+Night of bonfires
+The shortest night. Bonfires burn outside {c}, the young weave garlands and the old pretend they came for herbs.
+They say a fern flower brings riches. People mostly find nettles.
+Mist lies on the water, and voices from the other bank sound like yours.
+Jump over the fire
+Your sole smoked a little, but the flight was beautiful.
+Gather healing herbs
+An old woman corrected you: "That is not St John's wort, that is its neighbour."
+Look for the fern flower
+ There was a purse under the fern. Nobody knows whose.
+ No flower. But you saw the sun come up.
+Harvest fair
+You would not know the square: carts, honey, piglets, a carousel pulled by a donkey. Even people who need nothing are haggling.
+The winning pumpkin came in two wheelbarrows. The second carried its owner's pride.
+A strongman lifts an anvil and asks people not to tell his mother.
+Stock up for winter · $8
+Flour, bacon, dried apples. The seller added a handful of nuts.
+Sell your own craft
+Bet $5 on the piglet race
+ Yours came first. The others stopped to eat.
+ Yours ran to the trough and considered the job done.
+Remembrance Day
+There is no music in {c} today. People stand by the stone with names and take turns reading them aloud.
+One name was read twice: the grandson came late and had not heard.
+The wind put out all the candles but one. They lit the rest from it.
+Read names with the others
+The last name was the same as yours. You read it louder.
+Remember your own
+You stood in silence for a long time. It did not get easier, but steadier.
+Give $5 to the widows
+The box was made by a carpenter to whom nobody came back.
+A quarrel
+{n} walks past without a greeting. Someone repeated your words to {him|her}. The words were not yours, but the hurt is real.
+It seems to be about a shovel you supposedly never returned.
+They say you laughed at {his|her} hat. The hat is indeed funny.
+The root of it is a birthday that you forgot.
+Explain at once
+ You laughed and shook hands.
+ It only got worse, one word after another.
+Pay back in kind
+A lot was said, and said well. Now it is quiet.
+Let it cool down
+Sometimes time is a friend too, though a slow one.
+Making up
+{n} sits on the bench by your door, picking at the wood. "That was silly," {he|she} says. "I brought apples."
+Sit down and take an apple
+The apples were sour. You ate them all.
+Accept, but remember
+A thin peace, but without splinters.
+ Dry! Almost.
+ You came down faster than you went up.
+ There was a jar of coins.
+ There was a tin soldier. He had waited long enough.
+ There was a pipe. Now it is in the room.
+ The potato peeler sells! Here is your share.
+ The machine took off. It was a potato peeler.
+A clock without hands
+{n} has a stranger's clock in pieces on the table. "My son was building it. He went to sea and never finished. I need just one gear."
+Make the gear together
+By midnight the clock said "tick". "Tock" is still far off.
+Buy one · $5
+It fitted at the third tap.
+A letter came from the sea: the son is alive and coming home. {n} stands in the middle of the room, wondering where to put the clock so it is seen at once.
+Help to welcome him
+He walked in, heard the ticking and knew at once whose hands had done it.
+Leave the family alone
+In the morning there was a basket at your door.
+A ticket to the sea
+"I have never seen the sea," says {n}. "I have been saving for a ticket for eleven years. Every year some roof leaks."
+Add $10 for the ticket
+{n} counts the money twice and puts it in the sugar bowl.
+Tell how you imagine it
+You talked until dark. The sea came out with gulls and, for some reason, apple trees.
+{n} is back, with a tan, a shell in the pocket and a strange silence. "It is big," {he|she} says. "But there is nobody to talk to."
+Take the shell
+Put it to your ear and you can hear {n} telling the story.
+Write the story for the paper
+It was printed on page two, with a drawing.
+Letters to a brother
+Every week {n} writes to a brother and never hears back. The postman told you that the address is gone: the house was pulled down.
+{n} was silent for a long time. "I knew. But one has to write."
+Trace the brother through an office
+Three requests, two stamps, one hope.
+An answer came, not from the brother but from his daughter. Her father kept every letter and was ashamed to reply. Now she is coming to meet the family.
+Walk {n} to the station
+They knew each other by their noses.
+Give paper and ink · $3
+Now there is someone to write to. It changes the handwriting.
+Thunder
+There was a clap of thunder and {n} is under the table. "Sorry. It is from the war. I only bake in clear weather."
+Sit under the table too
+It was dry and even cosy there. You talked about the weather, but only the good kind.
+Play loud music
+The thunder lost to a waltz on points.
+The worst storm in ten years. A knock: {n}, wet to the skin. "The bridge is going. I walked the whole town in this. Help me get people out."
+Run to the bridge
+You led out seven people and a goat. It thundered and {n} did not even look round.
+Heat water and take people in
+By morning nine people slept in the house, and there were enough blankets.
+Paintings in the closet
+You were looking for a broom and found canvases: all of {c}, house by house, with living faces. "Do not tell anyone," {n} asks. "They will laugh."
+Keep quiet and ask for a portrait
+In the portrait you are younger and seem to have decided something.
+Bring good paints · $6
+{n} smells the tube as if it were bread.
+{c} has an anniversary and nothing to show. You know whose canvases are in the closet.
+Talk {him|her} into a show
+People found themselves in the paintings and cried. Only {n} laughed, out of joy.
+Keep the promise
+One painting hangs at your place now. On the back: "To one who can keep silent."
+The pear tree on the border
+{n} has not spoken to the neighbour for nine years. A pear tree grows between the yards, and nobody remembers who planted it. The pears rot.
+Pick the pears and share them
+Both took a bucket in silence. But they took it.
+Search the archive
+Both grandfathers planted it, together, after a fire.
+The neighbour was taken to hospital. {n} looks at the dark window. "For nine years I waited for him to come first. What if he never does?"
+Go to the hospital together
+They talked about the pear tree and agreed on jam.
+Carry a jar of jam from {n}
+The jar came back empty and washed, with a note: "Not enough."
+Letters
+{n} asks you to read a sign: "I forgot my glasses." You have never seen any glasses. "All right," {n} says quietly. "I cannot read. I am ashamed."
+Teach in the evenings
+The first word was "bread". The second was a rude one.
+Pay for evening school · $4
+{n} sits at a desk between two grandchildren.
+There is a note under your door in large letters: "THANK YU FOR THE LETERS. COME FOR PYE. {n}." Three mistakes and not a single blot.
+Come for the pie
+The menu was handwritten too: "Pye".
+Answer with a letter
+The whole street heard it read aloud. Now everyone writes to you.
+Red and black
+{n} owes $20 at cards and is expecting visitors. "I will win it back, honestly. I just need until Saturday."
+Pay the $20 and take the cards
+The cards burned with a blue flame. They must have been marked.
+Be there when they come
+They were not afraid of the two of you, but did no real harm. They gave a month.
+Stay out of it
+On Sunday {n} had no watch and no smile.
+{n} brings an envelope. "Eight months without a game. Here is what I owe, and more. And I keep the books at the workshop now. They trust me with the till, can you believe it?"
+Take the money: it matters
+{n} left with a straight back.
+Give it back
+"Then I will vouch for you. I have a name now."
+The dog at the station
+Every day at five a ginger dog meets the train. Its owner left and never came back. {n} feeds it and grumbles: "Fool. Like me."
+Build a kennel
+The dog sniffed the kennel and lay down beside it. A cat moved in.
+Ask who {n} is waiting for
+It is a story for three cups of tea. It has no ending yet.
+At five a man with a stick got off the train. The ginger dog did not bark, it screamed. You see {n}'s shoulders shaking.
+Hug {n}
+"So it does happen," {he|she} said, and bought a ticket. To the place {he|she} had been waiting for.
+Buy the dog a sausage · $2
+It ate without leaving its owner. It does not look at trains any more.
+The last waltz
+{n} once played in an orchestra. The violin is at the pawnshop and the term ends on Friday. "My fingers are not what they were," {he|she} lies.
+Buy the violin back · $14
+The first notes squeaked. Then the whole yard opened its windows.
+Collect from the neighbours
+Everyone gave. The one who used to complain about the noise gave most.
+{n} is putting a band together: violin, accordion, saw and spoons. One person is missing. {He|She} looks at you.
+Take the spoons
+The waltz came out in four and a half. Everyone danced.
+Sell the tickets
+A full house, not enough chairs, and the takings shared fairly.
+A door stands in the middle of the field. Just a door in its frame, no house.
+On the other side is the same field, but the mood is different.
+Knock
+Nobody opened. Politeness costs nothing.
+Mowers are having lunch under a birch and wave a spoon at you.
+Join them
+Kvass, bacon, a cucumber and three years of news.
+Help with the mowing
+You did two rows. They paid you and taught you to whet a scythe.
+Boys are building a dam and ask a toll: one secret.
+Tell a secret
+You feel lighter. The secret will go no farther than the brook.
+Wade across
+Wet feet, but the secret is still yours.
+A notice on a post: "Careful, it gets interesting further on."
+Go carefully
+It was interesting: a nest, a rainbow and somebody's dancing sheep.
+Add "very"
+The next traveller stopped and straightened his hat.
+Two carts met on the bridge. Neither has given way since morning. They already share a fire.
+Make peace
+They tossed a coin. It fell into the river and both went in after it.
+Look for a ford
+There was a ford. By the sign "no ford".
+A village fair right on the road. You are surrounded by bread rings.
+Buy a bit of everything
+They hung a string of bread rings on the mirror. It is an ornament now.
+Drive slowly through
+On the way out you found two children and a cock in the back. You returned them.
+An oven stands by the road. Just an oven, warm, with a smell coming from it.
+Look inside
+A pie and a note "one slice a person". You were honest.
+Put some wood in
+The next one will have it hot.
+A plant abroad bought the patent. $160 and your name misspelt.
+It turned out to have been invented in 1871. Also on a bill.
+Nothing. The cashier said she had known it.
+A thousand dollars! The cashier sat down.
+You won 
+By evening the stall was empty.
+On the road
+So it was done.
+fears nothing
+pities everyone, geese included
+makes even the teacher laugh
+plays best in silence
+bets on everything, lunch included
+will not get up until it is done
+Mother
+Closeness 
+{n} smiles: "I like your company. Let us keep it that way." The friendship is intact, and so is the evening.
+{1} {2}: first date.
+This person is at ease with you. An evening for two would likely be welcome.
+You are friends. It is hard to say how an evening for two would turn out.
+You are friends and no more. An evening for two will more likely end in a smile and a no.
+Ask out
+The family now has {1}.
+An evening for two
+You went out for an hour and came back as the lamps were going out. {n} talks about {c}, about a childhood on a barn roof and about fears. At the corner nobody hurries to say goodbye.
+Walk to the door
+"See you tomorrow," you both said. It was tomorrow already.
+Tell everything about yourself
+{n} listens without looking away. The hardest part turned out to be the easiest.
+Make {him|her} laugh
+The watchman shook his stick at you. You ran like children.
+The wedding: {1} {2}.
+The wedding
+{n} stands by the window and says without turning: "We live as a family. Let us write it down that way, on paper."
+A feast for the whole street · $40
+The accordionist fell asleep in his plate, two aunts made peace and in the morning there was a stranger's trombone.
+Just the two of you · $5
+The clerk asked twice whether you had changed your minds. Then he shook both your hands.
+Wait a little longer
+"All right," says {n}. "I have always been able to wait."
+A talk about money
+The bills are on the table. {n} counted them twice: "It does not add up again. Do you even know what bread costs?"
+Sit down and count together
+You found a mistake and four dollars in an old coat.
+Give $10 for the house
+{n} silently takes out the butter hidden for better times.
+Slam the door
+The door came off. You both had to mend it, in silence.
+You are never home
+Dinner is cold for the second time. {n} covers it with a plate. "It is not about the food. It is that I talk to your coat."
+Stay home tomorrow
+Nothing happened all day. That was what happiness looked like.
+Explain what the work is for
+{n} nods. But the coat was moved to a farther hook.
+"Do not start"
+So nobody started. You sat in silence until night.
+Fever
+{n} is ill, with a hot forehead and odd jokes. "It will pass," {he|she} says and drops a cup.
+Call a doctor · $9
+The doctor prescribed powders, quiet and your company.
+Sit up nights yourself
+On the third night the fever broke. You fell asleep too, sitting up.
+Hope it passes
+It did. But {n} remembers who brought the water. The neighbour.
+A good position
+{n} holds a letter: a senior post in a workshop, good money, but the first month is at the other end of the country. "I will not go if you say so."
+"Go, I will manage"
+For a month you lived on porridge and letters. The letters were better.
+"Stay"
+The letter was torn to pieces. {n} looked at them a little longer than needed.
+"It is up to you"
+{n} decided. But the question had not been about the job.
+A forgotten date
+There is a tablecloth and two candles. {n} is dressed up and looks at you with interest: do you remember what day it is?
+Produce a present · $7
+You guessed right. Almost: it was the day of your first quarrel.
+Admit that you forgot
+"So did I," laughs {n}. "I just wanted candles."
+"Payday?"
+The candles were blown out. One was lit again later.
+An empty hook
+There is a suitcase by the door. "I am not angry," says {n}. "There has just been nobody here for a long time. Even when you are home."
+Ask {him|her} to stay
+The suitcase went back on the wardrobe. It is the last time, and you both know it.
+The door closed quietly. That is how it closes when the matter is settled.
+{1} {2}: you are no longer together.
+Help to carry the suitcase
+{1} {2}: you parted kindly.
+At the station you talked about the weather. The train was on time.
+There will be more of us
+{n} takes your hand and does not speak at once. The doctor is still counting the months, but the house will certainly get noisy.
+Hug and dance in the kitchen
+The neighbours below knocked. You knocked back.
+Start building a cradle
+The cradle rocks slightly sideways. But it is solid.
+Admit that you are scared
+"Me too," says {n}. Being afraid is easier together.
+Now there is 
+ in the house. Nobody will sleep for a year.
+A name
+A night, a white corridor, footsteps behind the door. Then a cry, so angry as if somebody had been woken at a bad time. What is left is the name.
+The orphanage
+A long corridor, iron beds, twenty pairs of eyes. {n}, aged {m}, refuses to look at you on purpose: {he|she} is mending a toy engine and breathing angrily.
+Hand over a tool and wait
+In an hour the engine ran. In two, {n} asked: "Do you have rails at home?" Papers and clothes cost $25.
+Leave: you are not ready
+The engine hit the floor behind you. You did not look back.
+The first step
+{n} stands holding your trouser leg, looks at the window and suddenly lets go.
+Catch {him|her}
+Four steps and your hands. Then twenty more times.
+Let {him|her} get there alone
+{n} reached the window and slapped it: mine.
+A cough at night
+{n} is burning up and calls for you with no name, just a cry. Morning is far off and the doctor is farther.
+Run for the doctor · $10
+The doctor came in a coat over pyjamas. In time.
+Give medicine from the chemist
+By dawn {n} asked about breakfast. The best question in the world.
+Give tea and stay awake
+Three nights. On the fourth {n} slept on your shoulder, and you did not move until noon.
+Why
+"Why does the sun not fall? Why does that man limp? Why do we have little money?" {n} asks forty questions over lunch and wants an answer to each.
+Answer them all
+The thirty-eighth made you think too.
+Invent funny answers
+Now the whole street knows that the sun is nailed on.
+"You will learn when you grow up"
+{n} went to ask the neighbours. They answered gladly.
+{n} has outgrown every shirt. The teacher says a slate, boots and books will cost $8. Or let the child help at home, as many do.
+Get ready for school · $8
+On the first day {n} came back without boots: {he|she} gave them to someone who had none.
+Teach at home in the evenings
+You learned letters from the newspaper. The first word was "loss".
+Let {him|her} help at home
+{n} carries water and watches the ones who walk by with books.
+A ginger mongrel
+Something is whining inside {n}'s coat. "He followed me. He hardly eats. He will be a watchdog." Meanwhile the dog is eating your boot.
+Keep him
+They named the dog General. He is afraid of chickens.
+Find the dog a good yard
+{n} visits him daily. The General grew up and pretends to remember.
+Turn him out
+Three days of silence. You even missed the "why".
+Someone else's apples
+The gardener brought {n} in by the ear. A shirt full of apples, a grazed knee, and the look is not guilty but defiant.
+Work it off together
+By evening the gardener filled a bucket for you himself.
+Pay $4 and talk
+It turned out the apples were for a sick girl next door.
+Punish
+{n} was never caught again. That is not the same as never doing it again.
+"You understand nothing"
+The door is shut and there is silence behind it. A note says "Keep out". {n} grew up in one summer and is now ashamed of your hat.
+Slip a funny note under the door
+An hour later it came back with the spelling corrected and a drawing.
+Leave {him|her} alone
+By dinner {n} came out and said: "The hat is all right."
+Take the door off
+Now there is no door and no conversation.
+What to become
+{n} is as tall as you are. "It is time to decide. The teacher praises me, the craftsman wants me, and I do not know. How did you choose?"
+Study further · $45
+Letters from college come on Wednesdays. Each asks for jam.
+Teach your own craft
+The first piece came out crooked. You put it where everyone can see it.
+"Listen to yourself"
+{n} was silent for a week and then said: "I will write for a newspaper."
+A suitcase by the door
+{n} has packed. Not much, but the book and that old toy are there. "I will write. I really will."
+Give $30 for the road
+The train left. You kept waving for a long time, by then only at the signal.
+Hug and let go
+At home you can hear the clock now.
+Ask {him|her} to stay near
+{n} stayed. The suitcase is under the bed, still packed.
+A letter from {n}
+The handwriting is grown-up now. {n} writes about work, about a room with a view of the depot and, between the lines, asks if you are well.
+Write a long answer
+You meant to write three lines. It came to six pages.
+Send $10
+A month later the money came back: "Buy yourself a coat."
+Invite {him|her}
+{n} came for two days and mended everything that creaked.
+Help from the children
+{n} puts an envelope on the table. "You fed me for eighteen years. Do not argue."
+Accept
+Accepting turned out harder than giving.
+Take just enough for tea
+You drank tea until midnight.
+A telegram from home
+"{n} is ill and asks about you." The doctor near {c} wants to be paid in advance.
+Send $20 for a doctor
+A week later a postcard came: {n} is already arguing with the doctor. A good sign.
+Send medicine
+The parcel took four days. You counted each one.
+Write that you will come later
+"Later" is a good word. Only a long one.
+A parcel from home
+A box sewn into cloth. {n} packed jam, knitted socks and a note: "Wear them, do not save them. We are not poor."
+Put the socks on at once
+One is longer than the other. Nothing is warmer.
+Send back $8 and a letter
+{n} hid the money and read the letter to the neighbours.
+The roof at home leaks
+{n} writes cheerfully, which is worrying. At the end: "The basin stands exactly in the middle, so all is well."
+Send $12 for the roof
+The basin now holds flowers.
+Ask the neighbours to help
+They mended it for one evening and one dinner. You will hear about that dinner.
+A black border
+{n}. The letter came late, as important things do. There is a button from an old coat in the envelope: you used to play with it as a child.
+Go to say goodbye · $10
+More people stood at the grave than you expected. Each told a story.
+Light a candle here
+The candle burned steadily to the end.
+The key to the house
+Your parents are gone. A notary in {c} handed over a key: the house is yours now. It smells the same inside, but nobody comes to meet you.
+Keep the house
+There are marks of your height on the door frame. The last is from age twelve.
+Sell it
+The house is not yours any more.
+The buyer promised not to cut down the apple tree.
+The count is coming
+{n} asks you not to come to the school party. There will be parents with crests, and your boots are "too honest".
+Come in those very boots
+The count asked who had made them. The boots were the talk of the evening. {n} held your arm all night.
+You slipped and took the tablecloth with you. And the count, who was holding on to it.
+Buy new ones · {m}
+The boots pinched but shone. {n} learned how acquaintances are made, which is a little sad.
+Stay at home
+In the evening {n} brought you a cake in a pocket. Squashed, but from the heart.
+A first-floor window
+A telegram from the boarding school: {n} vanished in the night with a bedsheet. In the morning the doorbell rings. On the step is the sheet, and in it {n}: "I missed you."
+Keep them home for good
+The headmaster sent a bill for the sheet and a sigh of relief.
+Feed them and take them back
+You travelled in silence. On the platform {n} said: "Keep the sheet." You did.
+A gift
+A teacher has run after you for three blocks. {n} has a talent. He does not know what for, but the walls shake.
+Pay for lessons · {m}
+In half a year the walls held and the talent grew. The neighbours now ask for tickets.
+Teach them yourself, evenings
+You learned more than {n} did. But together, and that was the point.
+Let them simply grow
+The talent took offence and went into whistling. But what whistling.
+A black eye
+{n} has a black eye, and the son of the police chief has two. "He said you are nobody. I said that at least you have me."
+Press a cold spoon to it
+The spoon grew warm, you stayed cool. Then you sat side by side for a long time.
+Take them to apologise
+{n} apologised so politely that the police chief stood up.
+"Are we rich?"
+{n} asks at dinner: "Are we rich or poor?" Everybody stopped chewing. A fork fell by itself.
+Show the account book
+{n} read it for two evenings and found a mistake. In your favour, but sadly last year's.
+"We are merry"
+The answer was accepted. {n} now writes it on forms.
+Two cups
+In the morning you put out two cups by habit. The house, the children, the bills and somebody else's unfinished business are yours now.
+Drink both
+The tea was strong. Then you got up and went to mend the roof, because somebody had to.
+Put the second one away
+It stands behind the glass, its handle towards you. Life went on, a little sideways.
+The heir from the station
+A notary spent two years looking for you. You are related to a person you never heard of. There is a key in your hand and a cat at your feet, and the cat comes with it.
+Scratch the cat
+The cat accepted you into the family. The notary crossed out the line "objections".
+Ask what that person was like
+The notary took off his glasses. The story was longer than the will, and better.
+There was not enough for the children's food and shoes.
+There is no money for the nanny and the school. The children came home together with the bills.
+A new chapter: you are {1}. Life goes on.
+Years passed: {1}.
+dating
+living together
+married
+taught at home
+goes to school
+no school
+a private school
+a boarding school
+aged {1}
+ lives in 
+Evening together
+A good evening. Closeness +5.
+You have already spent this evening together.
+A present
+A letter and a present
+Closeness +8.
+There was a present this week already.
+Live together
+{1} {2}: we live together now.
+You need a home in the same town.
+Too early: closeness 60 is needed.
+Ask to move here
+The family moved to {1}.
+Closeness 50 is needed.
+Expecting a child
+Want a child: yes
+Want a child: no
+Weeks left: 
+Part
+generation 
+You have no partner yet. At closeness 45 "Ask out" appears on a person's page.
+lives apart
+at home
+mother
+father
+Parents: 
+Your parents are gone.
+The family costs {1} a week and {2} days of food from the larder.
+{1} brings home {2} a week.
+Adopt a child
+The orphanage sees you once a month.
+The family tree
+Part?
+This cannot be undone. The children stay with you.
+{1} {2}: you parted.
+born 
+born 
+For now the lessons are a spoon, stairs and words.
+Education: 
+Learning your trade: 
+Character: 
+Closeness +4.
+A letter is already on its way.
+Send money
+the money has arrived, 
+. It stays in the family.
+there was money not long ago. You will spoil them.
+Own savings
+The children are at home and you are away.
+Enough for today: bedtime.
+Play
+Walk and talk
+Teach your craft
+Upbringing and study
+If your life ends, you can go on as this person.
+school starts at seven.
+the school years are over.
+there is no school at home. Only a boarding school is left.
+a suitcase has left, with a child and some jam. Home on holidays.
+a uniform with a crest, the crest has a goose. The goose is extra.
+the common school, but it is a five-minute run.
+Upbringing: 
+the children cost 
+School, ages 7 to 17
+Common
+free
+Private
+Boarding
+Now: {1}.
+too early yet
+Private: intellect and charm. Boarding: intellect and endurance, but closeness melts without you.
+A tutor, ages 6 to 18
+Dismiss the tutor
+Hire a tutor
+a tutor is for ages six to eighteen.
+the tutor is strict and eats the biscuits.
+the tutor is gone, the biscuits are safe.
+Parents
+ · you
+wife
+husband
+no partner
+More children: 
+, all under Family.
+No children yet. Family has a Want a child button. Or the orphanage, in a big town.
+The tree grows from a wedding: you may move in and marry somebody close.
+Who goes on
+The house, the firms, the things and most of the money stay in the family. Debts and office go. For a child under 16 years will pass.
+daughter
+son
+distant kin
+will arrive with a single suitcase
+the house, the children, the memory
+weakest 
+ · own money 
+gets half of the money
+the children stay with you
+You are seventeen. You live with your parents: {1}.
+{="work"{"07H""07H"}="home"{"08j""08j"}="body"{"02g""02g"}="town"{"0Hp""0Hp"}="world"{"0AJ""0AJ"}="event"{"0Hq""0Hq"}="case"{"0Hr""0Hr"}="ad"{"0Hs""0Hs"}="life"{"0Ht""0Ht"}="cash"{"09Z""09Z"}}
+{="health"{"0Hu""0Hu"}="energy"{"0Hv""0Hv"}="food"{"0Hw""0Hw"}="mood"{"0Hx""0Hx"}="stock"{"0Hy""0Hy"}="med"{"0Hz""0Hz"}="skill"{"0H+""0H+"}="trust"{"0H-""0H-"}="fame"{"0I0""0I0"}}
+{{"0I1""0I1"}{"0I2""0I2"}{"0I3""0I3"}{"0I4""0I4"}}
+{{"0I5""0I5"}{"0I6""0I6"}{"0I7""0I7"}{"0I8""0I8"}{"0I9""0I9"}{"0IA""0IA"}{"0IB""0IB"}{"0IC""0IC"}{"0ID""0ID"}{"0IE""0IE"}{"0IF""0IF"}{"0IG""0IG"}}
+{{"0IH""0IH"}{"0II""0II"}{"0IJ""0IJ"}{"0IK""0IK"}{"0IL""0IL"}{"0IM""0IM"}}
+{="weeks"5;="t"{"0IN""0IN"}="x"{"0IO""0IO"}="e"{"0IP""0IP"}="o"{{{"0IQ""0IQ"}="fx"{="cash"-6;="to""biz"="why""medicine"}="guard"T}{{"0IR""0IR"}="need"30;="fx"{="energy"-25;="craft"1;="town"8;="fame"10;}="ill"30;="out"{"0IS""0IS"}="bad"{"0IT""0IT"}}{{"0IU""0IU"}}}}
+{="weeks"8;="land"T="t"{"0IV""0IV"}="x"{"0IW""0IW"}="e"{"0IX""0IX"}="o"{{{"0IY""0IY"}="fx"{="cash"-6;="to""biz"="why""buy_food"="rations"3;}}{{"0IZ""0IZ"}}}}
+{="weeks"2;="t"{"0Ia""0Ia"}="x"{"0Ib""0Ib"}="e"{"0Ic""0Ic"}="o"{{{"0Id""0Id"}="fx"{="town"10;}="sp""strike"}{{"0Ie""0Ie"}="fx"{="cash"8;="from""biz"="why""wages"="energy"-15;="town"-12;}}{{"0If""0If"}="fx"{="stress"6;}}}}
+{="weeks"10;="t"{"0Ig""0Ig"}="x"{"0Ih""0Ih"}="e"{"0Ii""0Ii"}="o"{{{"0Ij""0Ij"}="need"30;="fx"{="energy"-25;="cash"9;="from""gov"="why""wages"="craft"1;}="sp""site"}{{"0Ik""0Ik"}}}}
+{="weeks"1;="t"{"0Il""0Il"}="x"{"0Im""0Im"}="e"{"0In""0In"}="o"{{{"0Io""0Io"}="fx"{="cash"-4;="to""biz"="why""fair"="stress"-18;="town"3;}}{{"0Ip""0Ip"}="need"22;="fx"{="energy"-18;="cash"7;="from""biz"="why""wages"="craft"1;}}{{"0EA""0EA"}}}}
+{="weeks"6;="t"{"0Iq""0Iq"}="x"{"0Ir""0Ir"}="e"{"0Is""0Is"}="o"{{{"0It""0It"}="need"26;="fx"{="energy"-22;="town"8;="fame"12;}="sp""flood"}{{"0Iu""0Iu"}}}}
+{="weeks"20;="land"T="t"{"0Iv""0Iv"}="x"{"0Iw""0Iw"}="e"{"0Ix""0Ix"}="o"{{{"0Iy""0Iy"}}}}
+{="weeks"16;="land"T="t"{"0Iz""0Iz"}="x"{"0I+""0I+"}="e"{"0I-""0I-"}="o"{{{"0Iy""0Iy"}}}}
+{="weeks"44;="land"T="t"{"0J0""0J0"}="x"{"0J1""0J1"}="e"{"0J2""0J2"}="o"{{{"0J3""0J3"}="sp""wait"}{{"0J4""0J4"}="sp""vol"}{{"0J5""0J5"}="fx"{="cash"-5;="to""world"="why""gift"="town"6;="fame"6;}}}}
+{1826;{"0JE""0JE"}}
+{1844;{"0JF""0JF"}}
+{1846;{"0JG""0JG"}}
+{1863;{"0JH""0JH"}}
+{1869;{"0JI""0JI"}}
+{1876;{"0JJ""0JJ"}}
+{1879;{"0JK""0JK"}}
+{1885;{"0JL""0JL"}}
+{1886;{"0JM""0JM"}}
+{1895;{"0JN""0JN"}}
+{1901;{"0JO""0JO"}}
+{1903;{"0JP""0JP"}}
+{1911;{"0JQ""0JQ"}}
+{1912;{"0JR""0JR"}}
+{1922;{"0JS""0JS"}}
+{1927;{"0JT""0JT"}}
+{1928;{"0JU""0JU"}}
+{1930;{"0JV""0JV"}}
+{1937;{"0JW""0JW"}}
+{1938;{"0JX""0JX"}}
+{1947;{"0JY""0JY"}}
+{1953;{"0JZ""0JZ"}}
+{1957;{"0Ja""0Ja"}}
+{1961;{"0Jb""0Jb"}}
+{1967;{"0Jc""0Jc"}}
+{1969;{"0Jd""0Jd"}}
+{1971;{"0Je""0Je"}}
+{1973;{"0Jf""0Jf"}}
+{1980;{"0Jg""0Jg"}}
+{1986;{"0Jh""0Jh"}}
+{1989;{"0Ji""0Ji"}}
+{1990;{"0Jj""0Jj"}}
+{1991;{"0Jk""0Jk"}}
+{1997;{"0Jl""0Jl"}}
+{2001;{"0Jm""0Jm"}}
+{2004;{"0Jn""0Jn"}}
+{2012;{"0Jo""0Jo"}}
+{2015;{"0Jp""0Jp"}}
+{2019;{"0Jq""0Jq"}}
+{"0Jr""0Jr"}
+{"0Js""0Js"}
+{"0Jt""0Jt"}
+{"0Ju""0Ju"}
+{"0Jv""0Jv"}
+{"0Jw""0Jw"}
+{"0Jx""0Jx"}
+{"0Jy""0Jy"}
+{"0Jz""0Jz"}
+{"0J+""0J+"}
+{"0J-""0J-"}
+{"0K0""0K0"}
+{"0K1""0K1"}
+{"0K2""0K2"}
+{"0K3""0K3"}
+{"0K4""0K4"}
+{"0K5""0K5"}
+{"0K6""0K6"}
+{"0K7""0K7"}
+{"0K8""0K8"}
+{"0K9""0K9"}
+{"0KA""0KA"}
+{"0KB""0KB"}
+{"0KC""0KC"}
+{"0KD""0KD"}
+{"0KE""0KE"}
+{"0KF""0KF"}
+{"0KG""0KG"}
+{"0KH""0KH"}
+{"0KI""0KI"}
+{"0KJ""0KJ"}
+{"0KK""0KK"}
+{"0KL""0KL"}
+{"0KM""0KM"}
+{"0KN""0KN"}
+{"0KO""0KO"}
+{"0KP""0KP"}
+{"0KQ""0KQ"}
+{"0KR""0KR"}
+{"0KS""0KS"}
+{"0KT""0KT"}
+{"0KU""0KU"}
+{"0KV""0KV"}
+{"0KW""0KW"}
+{{"0KX""0KX"}{"0KY""0KY"}}
+{{"0KZ""0KZ"}{"0Ka""0Ka"}}
+{{"0Kb""0Kb"}{"0Kc""0Kc"}}
+{{"0Kd""0Kd"}{"0Ke""0Ke"}}
+{{"0Kf""0Kf"}{"0Kg""0Kg"}}
+{{"0Kh""0Kh"}{"0Ki""0Ki"}1910;1960;}
+{{"0Kj""0Kj"}{"0Kk""0Kk"}1922;1950;}
+{{"0Kl""0Kl"}{"0Km""0Km"}1950;1970;}
+{{"0Kn""0Kn"}{"0Ko""0Ko"}1957;1985;}
+{{"0Kp""0Kp"}{"0Kq""0Kq"}1965;1999;}
+{{"0Kr""0Kr"}{"0Ks""0Ks"}1995;2100;}
+{{"0Kt""0Kt"}{"0Ku""0Ku"}}
+{{"0Kv""0Kv"}{"0Kw""0Kw"}}
+{{"0Kx""0Kx"}{"0Ky""0Ky"}}
+{{"0Kz""0Kz"}{"0K+""0K+"}}
+{{"0K-""0K-"}{"0L0""0L0"}}
+{{"0L1""0L1"}{"0L2""0L2"}}
+{{"0L3""0L3"}{"0L4""0L4"}1900;1975;}
+{{"0L5""0L5"}{"0L6""0L6"}}
+{{"0L7""0L7"}{"0L8""0L8"}}
+{{"0L9""0L9"}{"0LA""0LA"}}
+{{"0LB""0LB"}{"0LC""0LC"}}
+{{"0LD""0LD"}{"0LE""0LE"}}
+{{"0LF""0LF"}{"0LG""0LG"}}
+{{"0LH""0LH"}{"0LI""0LI"}}
+{{"0LJ""0LJ"}{"0LK""0LK"}1900;1965;}
+{{"0LL""0LL"}{"0LM""0LM"}}
+{{"0LN""0LN"}{"0LO""0LO"}}
+{{"0LP""0LP"}{"0LQ""0LQ"}}
+{{"0LR""0LR"}{"0LS""0LS"}}
+{{"0LT""0LT"}{"0LU""0LU"}}
+{{"0LV""0LV"}{"0LW""0LW"}}
+{{"0LX""0LX"}{"0LY""0LY"}}
+{{"0LZ""0LZ"}{"0La""0La"}}
+{{"0Lb""0Lb"}{"0Lc""0Lc"}}
+{{"0Ld""0Ld"}{"0Le""0Le"}}
+{{"0Lf""0Lf"}{"0Lg""0Lg"}}
+{{"0Lh""0Lh"}{"0Li""0Li"}}
+{{"0Lj""0Lj"}{"0Lk""0Lk"}}
+{{"0Ll""0Ll"}{"0Lm""0Lm"}}
+{{"0Ln""0Ln"}{"0Lo""0Lo"}}
+{{"0Lp""0Lp"}{"0Lq""0Lq"}}
+{{"0Lr""0Lr"}{"0Ls""0Ls"}}
+{{"0Lt""0Lt"}{"0Lu""0Lu"}}
+{{"0Lv""0Lv"}{"0Lw""0Lw"}}
+{{"0Lx""0Lx"}{"0Ly""0Ly"}}
+{{"0Lz""0Lz"}{"0L+""0L+"}}
+{{"0L-""0L-"}{"0M0""0M0"}}
+{{"0M1""0M1"}{"0M2""0M2"}}
+{{"0M3""0M3"}{"0M4""0M4"}1955;2100;}
+{{"0M5""0M5"}{"0M6""0M6"}}
+{{"0M7""0M7"}{"0M8""0M8"}}
+{{"0M9""0M9"}{"0MA""0MA"}120;14;{="cash"5;="from""biz"}}
+{{"0MB""0MB"}{"0MC""0MC"}180;10;{="cash"4;="stress"-4;}{"0MD""0MD"}{"0ME""0ME"}}
+{{"0MF""0MF"}{"0MG""0MG"}120;6;{="craft"{6;4;}="satiety"4;}}
+{{"0MH""0MH"}{"0MI""0MI"}120;12;{="satiety"25;="trust"2;}}
+{{"0MJ""0MJ"}{"0MK""0MK"}180;8;{="stress"-14;="trust"3;}}
+{{"0ML""0ML"}{"0MM""0MM"}180;8;{="cash"4;="from""biz"="craft"{15;3;}}}
+{{"0MN""0MN"}{"0MO""0MO"}30;0;{="cash"-2;="health"4;}{"0MP""0MP"}{"0MQ""0MQ"}}
+{{"0MR""0MR"}{"0MS""0MS"}120;3;{="stress"-10;="trust"2;}}
+{"town"{"0Mx""0Mx"}{="cash"1;}}
+{"town"{"0My""0My"}{="cash"-2;}}
+{"town"{"0Mz""0Mz"}{="satiety"14;="stress"-3;}}
+{"town"{"0M+""0M+"}{="energy"-8;}}
+{"town"{"0M-""0M-"}{="stress"-8;}}
+{"town"{"0N0""0N0"}{="stress"-5;}}
+{"town"{"0N1""0N1"}{="stress"7;}}
+{"town"{"0N2""0N2"}{="cash"3;="energy"-7;}}
+{"town"{"0N3""0N3"}{="stress"-6;}}
+{"town"{"0N4""0N4"}{="satiety"8;}}
+{"town"{"0N5""0N5"}{="cash"-1;="stress"-10;}}
+{"town"{"0N6""0N6"}{="health"-4;="satiety"-12;}}
+{"town"{"0N7""0N7"}{="cash"-1;="stress"-3;}}
+{"city"{"0N8""0N8"}{="cash"-4;="stress"6;}}
+{"city"{"0N9""0N9"}{="stress"-9;="energy"-4;}}
+{"city"{"0NA""0NA"}{="satiety"10;}}
+{"small"{"0NB""0NB"}{="stress"-4;}}
+{"small"{"0NC""0NC"}{="energy"-9;="rations"1;}}
+{"small"{"0ND""0ND"}{="stress"-9;="energy"-5;}}
+{"job"{"0NE""0NE"}{="stress"-8;}}
+{"job"{"0NF""0NF"}{="satiety"-10;="stress"3;}}
+{"job"{"0NG""0NG"}{="satiety"9;="energy"-3;}}
+{"job"{"0NH""0NH"}{="cash"-2;}}
+{"job"{"0NI""0NI"}{="stress"-7;}}
+{"street"{"0NJ""0NJ"}{="health"2;="energy"10;}}
+{"street"{"0NK""0NK"}{="rations"1;}}
+{"street"{"0NL""0NL"}{="health"-4;="stress"5;}}
+{"home"{"0NM""0NM"}{="cash"4;}}
+{"home"{"0NN""0NN"}{="cash"-2;="stress"-2;}}
+{"home"{"0NO""0NO"}{="energy"9;}}
+{"friend"{"0NP""0NP"}{="stress"-9;="trust"3;}}
+{"friend"{"0NQ""0NQ"}{="stress"5;="trust"-3;}}
+{"friend"{"0NR""0NR"}{="satiety"8;="trust"2;}}
+{"friend ill"{"0NS""0NS"}{="meds"1;}}
+{"firm"{"0NT""0NT"}{="cash"3;="stress"-4;}}
+{"firm"{"0NU""0NU"}{="stress"4;}}
+{"mayor"{"0NV""0NV"}{="energy"-5;="stress"2;}}
+{"poor"{"0NW""0NW"}{="satiety"15;}}
+{"rich"{"0NX""0NX"}{="cash"-6;="stress"3;}}
+{"rich"{"0NY""0NY"}{="stress"-5;}}
+{"winter old"{"0NZ""0NZ"}{="stress"-5;}}
+{"winter town"{"0Na""0Na"}{="health"-3;}}
+{"spring town"{"0Nb""0Nb"}{="stress"-8;}}
+{"summer"{"0Nc""0Nc"}{="stress"-10;="energy"-4;}}
+{"autumn"{"0Nd""0Nd"}{="satiety"12;}}
+{"road"{"0Ne""0Ne"}{="satiety"12;="stress"-4;}}
+{"road"{"0Nf""0Nf"}{="health"-2;="energy"-6;}}
+{"road"{"0Ng""0Ng"}{="stress"-6;}}
+{"prison"{"0Nh""0Nh"}{="stress"-6;}}
+{"prison"{"0Ni""0Ni"}{="stress"-4;}}
+{"prison"{"0Nj""0Nj"}{="satiety"-5;="stress"-2;}}
+{"prison"{"0Nk""0Nk"}{="health"-2;}}
+{"prison"{"0Nl""0Nl"}{="energy"-8;}}
+{"prison"{"0Nm""0Nm"}{="stress"4;}}
+{"prison"{"0Nn""0Nn"}{="stress"-5;}}
+{"prison"{"0No""0No"}{="stress"-7;}}
+{"modern home"{"0Np""0Np"}{="stress"4;}}
+{"modern home"{"0Nq""0Nq"}{="stress"-2;="energy"-4;}}
+{"modern home"{"0Nr""0Nr"}{="energy"-5;}}
+{"modern home"{"0Ns""0Ns"}{="stress"6;}}
+{"modern home winter"{"0Nt""0Nt"}{="stress"-4;}}
+{"modern town"{"0Nu""0Nu"}{="stress"-2;}}
+{"modern city"{"0Nv""0Nv"}{="stress"-9;}}
+{"modern city"{"0Nw""0Nw"}{="stress"-3;}}
+{"tv home"{"0Nx""0Nx"}{="stress"-8;="energy"-3;}}
+{"tv home"{"0Ny""0Ny"}{="cash"-2;="stress"-6;}}
+{"net town"{"0Nz""0Nz"}{="stress"-5;}}
+{"net home"{"0N+""0N+"}{="stress"-3;}}
+{"old home"{"0N-""0N-"}{="stress"3;}}
+{"old town"{"0O0""0O0"}{="stress"-5;}}
+{"prison"{"0O1""0O1"}{="stress"-9;}}
+{"prison"{"0O2""0O2"}{="energy"-4;="stress"-4;}}
+{{{"0OU""0OU"}"new"}{{"0OV""0OV"}"new"}{{"0OW""0OW"}"new"}{{"0OX""0OX"}"new"}{{"0OY""0OY"}"warm"}{{"0OZ""0OZ"}"friend"}{{"0Oa""0Oa"}"friend"}{{"0Ob""0Ob"}"friend"}{{"0Oc""0Oc"}"warm"}{{"0Od""0Od"}}{{"0Oe""0Oe"}}{{"0Of""0Of"}}{{"0Og""0Og"}}{{"0Oh""0Oh"}"cold"}{{"0Oi""0Oi"}"hot"}{{"0Oj""0Oj"}"morning"}{{"0Ok""0Ok"}"evening"}{{"0Ol""0Ol"}"ill"}{{"0Om""0Om"}"tired"}{{"0On""0On"}"mayor"}{{"0Oo""0Oo"}"boss"}{{"0Op""0Op"}"idle"}{{"0Oq""0Oq"}"colleague"}{{"0Or""0Or"}"kids"}{{"0Os""0Os"}"winter"}{{"0Ot""0Ot"}"spring"}}
+{{{"0Ou""0Ou"}}{{"0Ov""0Ov"}F2;}{{"0Ow""0Ow"}}{{"0Ox""0Ox"}F2;}{{"0Oy""0Oy"}}{{"0Oz""0Oz"}"plant"}{{"0O+""0O+"}"idle"}{{"0O-""0O-"}"idle"}{{"0P0""0P0"}"boss"}{{"0P1""0P1"}"colleague"}{{"0P2""0P2"}"colleague"}{{"0P3""0P3"}"crisis"}{{"0P4""0P4"}"boom"}{{"0P5""0P5"}"old"}{{"0P6""0P6"}"young"}{{"0P7""0P7"}"old"}{{"0P8""0P8"}F3;}{{"0P9""0P9"}F4;}}
+{{{"0PA""0PA"}}{{"0PB""0PB"}"small"}{{"0PC""0PC"}"large"}{{"0PD""0PD"}"plant"}{{"0PE""0PE"}}{{"0PF""0PF"}}{{"0PG""0PG"}"old"}{{"0PH""0PH"}F6;}{{"0PI""0PI"}}{{"0PJ""0PJ"}}{{"0PK""0PK"}}{{"0PL""0PL"}"crisis"}{{"0PM""0PM"}"boom"}{{"0PN""0PN"}"mayor"}{{"0PO""0PO"}"summer"}{{"0PP""0PP"}"autumn"}{{"0PQ""0PQ"}F4;}{{"0PR""0PR"}F3;}}
+{{{"0PS""0PS"}}{{"0PT""0PT"}"warm"}{{"0PU""0PU"}}{{"0PV""0PV"}}{{"0PW""0PW"}}{{"0PX""0PX"}}{{"0PY""0PY"}}{{"0PZ""0PZ"}F6;}{{"0Pa""0Pa"}F3;}{{"0Pb""0Pb"}"rich"}{{"0Pc""0Pc"}"jail"}{{"0Pd""0Pd"}}{{"0Pe""0Pe"}"small"}{{"0Pf""0Pf"}"plant"}}
+{{{"0Pg""0Pg"}}{{"0Ph""0Ph"}F4;}{{"0Pi""0Pi"}"old"}{{"0Pj""0Pj"}}{{"0Pk""0Pk"}"tired"}{{"0Pl""0Pl"}"poor"}{{"0Pm""0Pm"}}{{"0Pn""0Pn"}F3;}{{"0Po""0Po"}}{{"0Pp""0Pp"}"ill"}}
+{{{"0Pq""0Pq"}}{{"0Pr""0Pr"}}{{"0Ps""0Ps"}}{{"0Pt""0Pt"}}{{"0Pu""0Pu"}}{{"0Pv""0Pv"}F2;}{{"0Pw""0Pw"}F5;}{{"0Px""0Px"}}}
+{="work"{{"0Py""0Py"}{"0Pz""0Pz"}}="town"{{"0P+""0P+"}{"0P-""0P-"}}="gossip"{{"0Q0""0Q0"}{"0Q1""0Q1"}}="complain"{{"0Q2""0Q2"}{"0Q3""0Q3"}}="praise"{{"0Q4""0Q4"}{"0Q5""0Q5"}}="life"{{"0Q6""0Q6"}{"0Q7""0Q7"}}}
+{{"0Q8""0Q8"}{"0Q9""0Q9"}{"0QA""0QA"}{"0QB""0QB"}{"0QC""0QC"}{"0QD""0QD"}{"0QE""0QE"}{"0QF""0QF"}{"0QG""0QG"}{"0QH""0QH"}{"0QI""0QI"}{"0QJ""0QJ"}}
+{{"0QK""0QK"}{"0QL""0QL"}{"0QM""0QM"}{"0QN""0QN"}{"0QO""0QO"}}
+{{"0QP""0QP"}{"0QQ""0QQ"}{"0QR""0QR"}{"0QS""0QS"}{"0QT""0QT"}}
+{{"0QU""0QU"}{"0QV""0QV"}{"0QW""0QW"}{"0QX""0QX"}}
+{{"0QY""0QY"}{"0QZ""0QZ"}{"0Qa""0Qa"}{"0Qb""0Qb"}}
+{{"0Qc""0Qc"}{"0Qd""0Qd"}{"0Qe""0Qe"}{"0Qf""0Qf"}}
+{{"0Qg""0Qg"}{"0Qh""0Qh"}{"0Qi""0Qi"}{"0Qj""0Qj"}}
+{{"0Qk""0Qk"}{"0Ql""0Ql"}{"0Qm""0Qm"}{"0Qn""0Qn"}}
+{{"0Qo""0Qo"}{{{"0Qp""0Qp"}3;{"0Qq""0Qq"}F"56""1"}{{"0Qr""0Qr"}4;{"0Qs""0Qs"}{="stress"-4;}"14"}{{"0Qt""0Qt"}4;{"0Qu""0Qu"}F"3"}}}
+{{"0Qv""0Qv"}{{{"0Qw""0Qw"}4;{"0Qx""0Qx"}{="satiety"4;="mood"3;}"15"}{{"0Qy""0Qy"}5;{"0Qz""0Qz"}{="craft"{11;1;}}"24"}{{"0Q+""0Q+"}1;{"0Q-""0Q-"}F"4""15"}}}
+{{"0R0""0R0"}{{{"0R1""0R1"}7;{"0R2""0R2"}F"12"}{{"0R3""0R3"}6;{"0R4""0R4"}{="energy"-4;="mood"5;}"35"}{{"0R5""0R5"}-2;{"0R6""0R6"}F"4"}}}
+{{"0R7""0R7"}{{{"0R8""0R8"}5;{"0R9""0R9"}F"56"}{{"0RA""0RA"}2;{"0RB""0RB"}{="stress"2;}"3""4"}{{"0RC""0RC"}2;{"0RD""0RD"}F"24"}}}
+{{"0RE""0RE"}{{{"0RF""0RF"}7;{"0RG""0RG"}{="mood"8;="energy"-6;="stress"-5;}"15"}{{"0RH""0RH"}5;{"0RI""0RI"}{="satiety"12;="mood"5;}"35"}{{"0RJ""0RJ"}0;{"0RK""0RK"}}}}
+{{"0RL""0RL"}{{{"0RM""0RM"}6;{"0RN""0RN"}F"14"}{{"0RO""0RO"}4;{"0RP""0RP"}F"2"}{{"0RQ""0RQ"}-3;{"0RR""0RR"}}}}
+{{"0RS""0RS"}{{{"0RT""0RT"}6;{"0RU""0RU"}{="mood"4;}"1345"}{{"0RV""0RV"}4;{"0RW""0RW"}F"4"}{{"0RX""0RX"}-4;{"0RY""0RY"}F"2""15"}}}
+{{"0RZ""0RZ"}{{{"0Ra""0Ra"}8;{"0Rb""0Rb"}{="energy"-6;}"126"}{{"0Rc""0Rc"}8;{"0Rd""0Rd"}{="cash"-2;}"1"}{{"0Re""0Re"}1;{"0Rf""0Rf"}}}}
+{{"0Rg""0Rg"}{{{"0Rh""0Rh"}6;{"0Ri""0Ri"}{="mood"3;}"124"}{{"0Rj""0Rj"}4;{"0Rk""0Rk"}F"26"}{{"0Rl""0Rl"}5;{"0Rm""0Rm"}{="stress"-6;}"35"}}}
+{{"0Rn""0Rn"}{{{"0Ro""0Ro"}9;{"0Rp""0Rp"}{="energy"-14;="mood"3;}"25"}{{"0Rq""0Rq"}6;{"0Rr""0Rr"}{="cash"-3;}"6"}{{"0Rs""0Rs"}-2;{"0Rt""0Rt"}}}}
+{{"0Ru""0Ru"}{{{"0Rv""0Rv"}5;{"0Rw""0Rw"}{="mood"2;}"16"}{{"0Rx""0Rx"}4;{"0Ry""0Ry"}F"4"}{{"0Rz""0Rz"}3;{"0R+""0R+"}{="mood"5;}"35""4"}}}
+{{"0R-""0R-"}{{{"0S0""0S0"}6;{"0S1""0S1"}F"124"}{{"0S2""0S2"}5;{"0S3""0S3"}{="mood"3;}"356"}{{"0S4""0S4"}7;{"0S5""0S5"}{="stress"3;}"26"}}}
+{{"0S6""0S6"}{{{"0S7""0S7"}5;{"0S8""0S8"}{="fame"1;}"126"}{{"0S9""0S9"}4;{"0SA""0SA"}{="mood"3;}"35"}{{"0SB""0SB"}3;{"0SC""0SC"}F"4"}}}
+{{"0SD""0SD"}{{{"0SE""0SE"}4;{"0SF""0SF"}{="craft"{12;1;}}"2"}{{"0SG""0SG"}5;{"0SH""0SH"}F"135"}{{"0SI""0SI"}4;{"0SJ""0SJ"}F"6"}}}
+{{"0SK""0SK"}{{{"0SL""0SL"}3;{"0SM""0SM"}{="mood"5;="energy"-3;}"246"}{{"0SN""0SN"}6;{"0SO""0SO"}{="satiety"5;}"135"}{{"0SP""0SP"}1;{"0SQ""0SQ"}}}}
+{{"0SR""0SR"}{{{"0SS""0SS"}8;{"0ST""0ST"}{="cash"-2;}"12"}{{"0SU""0SU"}2;{"0SV""0SV"}{="mood"3;}"35"}{{"0SW""0SW"}2;{"0SX""0SX"}}}}
+{{"0SY""0SY"}{{{"0SZ""0SZ"}5;{"0Sa""0Sa"}F"24"}{{"0Sb""0Sb"}4;{"0Sc""0Sc"}F"15"}{{"0Sd""0Sd"}7;{"0Se""0Se"}{="energy"-8;="health"1;="satiety"6;}"35"}}}
+{{"0Sf""0Sf"}{{{"0Sg""0Sg"}6;{"0Sh""0Sh"}F"1356"}{{"0Si""0Si"}2;{"0Sj""0Sj"}F"24"}{{"0Sk""0Sk"}3;{"0Sl""0Sl"}}}}
+{{"0Sm""0Sm"}{{{"0Sn""0Sn"}5;{"0So""0So"}F"126"}{{"0Sp""0Sp"}5;{"0Sq""0Sq"}{="mood"2;}"45"}{{"09Z""09Z"}2;{"0Sr""0Sr"}F"6""1"}}}
+{{"0Ss""0Ss"}{{{"0St""0St"}5;{"0Su""0Su"}{="mood"4;}"356"}{{"0Sv""0Sv"}4;{"0Sw""0Sw"}F"14"}{{"0Sx""0Sx"}3;{"0Sy""0Sy"}F"2"}}}
+{{"0Sz""0Sz"}{{{"0S+""0S+"}2;{"0S-""0S-"}{="cash"3;="mood"2;}}{{"0T0""0T0"}6;{"0T1""0T1"}{="satiety"25;}"24"}{{"0T2""0T2"}7;{"0T3""0T3"}{="cash"3;="energy"-12;}"2"}}}
+{{"0T4""0T4"}{{{"0T5""0T5"}4;{"0T6""0T6"}F"2"}{{"0T7""0T7"}5;{"0T8""0T8"}F"14"}{{"0T9""0T9"}5;{"0TA""0TA"}{="mood"4;}"35"}}}
+{{"0TB""0TB"}{"0TC""0TC"}{"0TD""0TD"}{"0TE""0TE"}{{"0TF""0TF"}{"0TG""0TG"}{"0TH""0TH"}}}
+{{"0TI""0TI"}{"0TJ""0TJ"}{"0TK""0TK"}{"0TL""0TL"}{{"0TM""0TM"}{"0TN""0TN"}}}
+{{"0TO""0TO"}{"0TP""0TP"}{"0TQ""0TQ"}{"0TR""0TR"}{{"0TS""0TS"}{"0TT""0TT"}}}
+{{"0TU""0TU"}{"0TV""0TV"}{"0TW""0TW"}{"0TX""0TX"}{{"0TY""0TY"}{"0TZ""0TZ"}}}
+{{"0Ta""0Ta"}{"0Tb""0Tb"}{"0Tc""0Tc"}{"0Td""0Td"}{{"0Te""0Te"}{"0Tf""0Tf"}}}
+{{"0Tg""0Tg"}{"0Th""0Th"}{"0Ti""0Ti"}{"0Tj""0Tj"}{}}
+{{"0Tk""0Tk"}{"0Tl""0Tl"}{"0Tm""0Tm"}{"0Tn""0Tn"}{"0To""0To"}{"0Tp""0Tp"}}
+{{"0Tq""0Tq"}{"0Tr""0Tr"}{"0Ts""0Ts"}{"0Tt""0Tt"}}
+{{"0Tu""0Tu"}{"0Tv""0Tv"}{"0Tw""0Tw"}{"0Tx""0Tx"}}
+{{"0Ty""0Ty"}{"0Tz""0Tz"}{"0T+""0T+"}}
+{{{"0T-""0T-"}2;"1356"11;6;}{{"0U0""0U0"}4;"1356"13;7;}{{"0U1""0U1"}4;"1246"13;7;}{{"0U2""0U2"}5;"1356"13;8;}{{"0U3""0U3"}5;"134"13;8;}{{"0U4""0U4"}7;"146"14;8;}{{"0U5""0U5"}8;"246"15;9;}{{"0U6""0U6"}8;"1356"15;9;}}
+{{"work"{"0U7""0U7"}}{"town"{"0U8""0U8"}}{"life"{"0U9""0U9"}}{"joke"{"0UA""0UA"}}{"gossip"{"0UB""0UB"}}{"complain"{"0UC""0UC"}}{"advice"{"0UD""0UD"}}{"praise"{"0UE""0UE"}}}
+{{"0UF""0UF"}{"0UG""0UG"}{"0UH""0UH"}{"0UI""0UI"}}
+{{"0UJ""0UJ"}{"0UK""0UK"}{{"0UL""0UL"}="pay""folk"="why""loan"="owe"T="x"{"0UM""0UM"}="cl"12;}{{"0UN""0UN"}="pay""folk"="why""gift"="part"50;="x"{"0UO""0UO"}="cl"7;}{{"0UP""0UP"}="poor"30;="x"{"0UQ""0UQ"}="y"{"0UR""0UR"}="cl"-9;}}
+{{"0US""0US"}{"0UT""0UT"}{{"0UU""0UU"}="x"{"0UV""0UV"}="cl"14;="mood"8;="st"6;}{{"0UW""0UW"}="x"{"0UX""0UX"}="cl"4;="mood"2;="st"0;}{{"0UY""0UY"}="x"{"0UZ""0UZ"}="cl"-8;="mood"-2;="st"0;}}
+{{"0Ua""0Ua"}{"0Ub""0Ub"}{{"0Uc""0Uc"}="try"{4;32;}="ok"{"0Ud""0Ud"}="bad"{"0Ue""0Ue"}="fine"T="cl"16;}{{"0Uf""0Uf"}="x"{"0Ug""0Ug"}="cl"5;="mood"4;="st"-4;}{{"0T0""0T0"}="x"{"0Uh""0Uh"}="cl"-15;}}
+{{"0Ui""0Ui"}{"0Uj""0Uj"}{{"0Uk""0Uk"}="x"{"0Ul""0Ul"}="cl"12;="mood"10;="st"-4;}{{"0Um""0Um"}="try"{5;30;}="ok"{"0Un""0Un"}="bad"{"0Uo""0Uo"}="badcl"-6;="cl"9;="mood"4;="st"4;}{{"0Up""0Up"}="x"{"0Uq""0Uq"}="cl"2;="mood"0;="st"6;}}
+{{"0Ur""0Ur"}{"0Us""0Us"}{{"0Ut""0Ut"}="x"{"0Uu""0Uu"}="energy"-20;="cl"15;="mood"-3;="st"6;}{{"0Uv""0Uv"}="chance"60;="ok"{"0Uw""0Uw"}="bad"{"0Ux""0Ux"}="badcl"-9;="jobless""bad"="cl"7;="mood"0;="st"5;}{{"0Uy""0Uy"}="x"{"0Uz""0Uz"}="jobless""any"="cl"-12;}}
+{{"0U+""0U+"}{"0U-""0U-"}{{"0V0""0V0"}="x"{"0V1""0V1"}="health"-8;="energy"-25;="cl"20;="mood"6;="st"0;}{{"0V2""0V2"}="pay""biz"="why""gift"="x"{"0V3""0V3"}="cl"13;}{{"0V4""0V4"}="chance"12;="ok"{"0V5""0V5"}="bad"{"0V6""0V6"}="die"T="cl"-14;="mood"-6;="st"6;}}
+{{"0V7""0V7"}{"0V8""0V8"}{{"0V9""0V9"}="bet"T="ok"{"0VA""0VA"}="even"{"0VB""0VB"}="bad"{"0VC""0VC"}="cl"8;="mood"2;="st"0;}{{"0VD""0VD"}="try"{4;30;}="ok"{"0VE""0VE"}="bad"{"0VF""0VF"}="badcl"-9;="cl"4;}{{"0VG""0VG"}="x"{"0VH""0VH"}="cl"-12;}}
+{{"0VI""0VI"}{"0VJ""0VJ"}{{"0VK""0VK"}="x"{"0VL""0VL"}="cl"9;="mood"12;="st"-18;}{{"0VM""0VM"}="chance"33;="ok"{"0VN""0VN"}="bad"{"0VO""0VO"}="stock"4;="cl"8;="mood"12;="st"-12;}{{"0VP""0VP"}="x"{"0VQ""0VQ"}="cl"-5;}}
+{{"0VR""0VR"}{"0VS""0VS"}{{"0VT""0VT"}="x"{"0VU""0VU"}="cl"12;="mood"-4;="st"-8;}{{"0VV""0VV"}="x"{"0VW""0VW"}="cl"1;="mood"0;="st"4;}{{"0VX""0VX"}="x"{"0VY""0VY"}="cl"-16;="mood"-5;="st"6;}}
+{{"0VZ""0VZ"}{"0Va""0Va"}{{"0Vb""0Vb"}="get"100;="x"{"0Vc""0Vc"}="cl"6;="mood"6;="st"-4;}{{"0Vd""0Vd"}="get"50;="x"{"0Ve""0Ve"}="cl"10;="mood"6;="st"0;}{{"0Vf""0Vf"}="x"{"0Vg""0Vg"}="cl"18;="mood"10;="st"-6;}}
+{{"0Vh""0Vh"}{"0Vi""0Vi"}{{"0Vj""0Vj"}="x"{"0Vk""0Vk"}="cl"16;="mood"4;="st"-4;}{{"0Vl""0Vl"}="late"T="x"{"0Vm""0Vm"}="cl"-18;}{{"0Vn""0Vn"}="x"{"0Vo""0Vo"}="cl"-12;="mood"-3;="st"3;}}
+{="t"{"0X0""0X0"}="x"{"0X1""0X1"}="o"{{{"0X2""0X2"}{="try"3;{="skl"3;="bonus"10;}{="energy"-18;="mood"-4;}{"0X3""0X3"}{"0X4""0X4"}}}{{"0X5""0X5"}{="stress"5;="fame"1;}{"0X6""0X6"}}}}
+{="t"{"0X7""0X7"}="x"{"0X8""0X8"}="o"{{{"0X9""0X9"}{="try"2;{="bonus"35;="energy"-25;}{="energy"-30;="health"-4;}{"0XA""0XA"}{"0XB""0XB"}}}{{"0XC""0XC"}{="energy"-8;="skl"1;}{"0XD""0XD"}}}}
+{="t"{"0XE""0XE"}="x"{"0XF""0XF"}="o"{{{"0XG""0XG"}{="fame"5;="skl"2;="stress"-4;}{"0XH""0XH"}}{{"0XI""0XI"}{="cash"9;="mood"-5;}{"0XJ""0XJ"}}{{"0XK""0XK"}{="rec"1;="skl"1;}{"0XL""0XL"}}}}
+{="t"{"0XM""0XM"}="x"{"0XN""0XN"}="o"{{{"0XO""0XO"}{="try"5;{="bonus"20;="skl"3;}{="stress"8;}{"0XP""0XP"}{"0XQ""0XQ"}}}{{"0XR""0XR"}{="skl"1;="mood"4;}{"0XS""0XS"}}}}
+{="t"{"0XT""0XT"}="x"{"0XU""0XU"}="o"{{{"0XV""0XV"}{="try"0;{="raise"4;="skl"3;}{="fine"15;="stress"5;}{"0XW""0XW"}{"0XX""0XX"}}}{{"0XY""0XY"}{="try"6;{="bonus"20;}{="hurt""arm"="stress"8;}{"0XZ""0XZ"}{"0Xa""0Xa"}}}}}
+{="t"{"0Xb""0Xb"}="x"{"0Xc""0Xc"}="o"{{{"0Xd""0Xd"}{="bonus"45;="energy"-35;="stress"8;="skl"2;}{"0Xe""0Xe"}}{{"0Xf""0Xf"}{="mood"5;="stress"3;}{"0Xg""0Xg"}}}}
+{="t"{"0Xh""0Xh"}="x"{"0Xi""0Xi"}="o"{{{"0Xj""0Xj"}{="try"0;{="fame"10;="skl"4;="energy"-25;="mood"12;}{="energy"-30;="stress"12;="skl"3;}{"0Xk""0Xk"}{"0Xl""0Xl"}}}{{"0Xm""0Xm"}{="stress"4;="fame"-2;}{"0Xn""0Xn"}}}}
+{="t"{"0Xo""0Xo"}="x"{"0Xp""0Xp"}="o"{{{"0Xq""0Xq"}{="mood"10;="satiety"15;}{"0Xr""0Xr"}}{{"0Xs""0Xs"}{="fame"6;="stress"-5;}{"0Xt""0Xt"}}}}
+{="t"{"0Xu""0Xu"}="x"{"0Xv""0Xv"}="o"{{{"0Xw""0Xw"}{="skl"4;="energy"-14;="fame"3;}{"0Xx""0Xx"}}{{"0Xy""0Xy"}{="stress"3;}{"0Xz""0Xz"}}}}
+{="t"{"0X+""0X+"}="x"{"0X-""0X-"}="o"{{{"0Y0""0Y0"}{="try"5;{="skl"3;="rec"1;}{="stress"10;}{"0Y1""0Y1"}{"0Y2""0Y2"}}}{{"0Y3""0Y3"}{="cash"12;="mood"-6;}{"0Y4""0Y4"}}}}
+{="t"{"0Y5""0Y5"}="x"{"0Y6""0Y6"}="o"{{{"0Y7""0Y7"}{="fame"8;="skl"3;="stress"8;}{"0Y8""0Y8"}}{{"0Y9""0Y9"}{="bonus"60;="stress"14;="mood"-8;}{"0YA""0YA"}}}}
+{="t"{"0YB""0YB"}="x"{"0YC""0YC"}="o"{{{"0YD""0YD"}{="try"6;{="fame"12;="raise"5;="skl"4;}{="fame"-6;="fine"20;}{"0YE""0YE"}{"0YF""0YF"}}}{{"0YG""0YG"}{="stress"4;="skl"1;}{"0YH""0YH"}}}}
+{="t"{"0YI""0YI"}="x"{"0YJ""0YJ"}="o"{{{"0YK""0YK"}{="try"4;{="raise"5;="skl"4;="energy"-20;}{="energy"-25;="stress"8;="skl"2;}{"0YL""0YL"}{"0YM""0YM"}}}{{"0YN""0YN"}{="cash"-1;="stress"2;}{"0YO""0YO"}}}}
+{="t"{"0YP""0YP"}="x"{"0YQ""0YQ"}="o"{{{"0YR""0YR"}{="mood"8;="stress"-6;}{"0YS""0YS"}}{{"0YT""0YT"}{="skl"1;="mood"-5;}{"0YU""0YU"}}}}
+{="t"{"0YV""0YV"}="x"{"0YW""0YW"}="o"{{{"0YX""0YX"}{="try"3;{="bonus"35;="skl"3;}{="fine"30;="energy"-15;}{"0YY""0YY"}{"0YZ""0YZ"}}}{{"0Ya""0Ya"}{="energy"-12;="skl"1;}{"0Yb""0Yb"}}}}
+{="t"{"0Yc""0Yc"}="x"{"0Yd""0Yd"}="o"{{{"0Ye""0Ye"}{="try"0;{="skl"5;="bonus"25;}{="fine"20;="stress"6;}{"0Yf""0Yf"}{"0Yg""0Yg"}}}{{"0Yh""0Yh"}{="try"5;{="fame"5;="mood"10;}{="fame"-3;="mood"-4;}{"0Yi""0Yi"}{"0Yj""0Yj"}}}}}
+{="t"{"0Yk""0Yk"}="x"{"0Yl""0Yl"}="o"{{{"0Ym""0Ym"}{="energy"-18;="skl"4;="cash"10;="satiety"15;}{"0Yn""0Yn"}}{{"0Yo""0Yo"}{="skl"1;="stress"-2;}{"0Yp""0Yp"}}}}
+{="t"{"0Yq""0Yq"}="x"{"0Yr""0Yr"}="o"{{{"0Ys""0Ys"}{="try"6;{="fame"7;="cash"15;="mood"10;}{="energy"-8;="mood"2;}{"0Yt""0Yt"}{"0Yu""0Yu"}}}{{"0Yv""0Yv"}{="cash"30;="mood"-7;}{"0Yw""0Yw"}}}}
+{="t"{"0Yx""0Yx"}="x"{"0Yy""0Yy"}="o"{{{"0Yz""0Yz"}{="try"0;{="energy"-15;="skl"3;}{="sack"1;="stress"15;}{"0Y+""0Y+"}{"0Y-""0Y-"}}}{{"0Z0""0Z0"}{="try"5;{="raise"3;="stress"4;}{="sack"1;="stress"12;}{"0Z1""0Z1"}{"0Z2""0Z2"}}}{{"0Z3""0Z3"}{="bonus"250;="sack"1;}{"0Z4""0Z4"}}}}
+{="t"{"0Z5""0Z5"}="x"{"0Z6""0Z6"}="o"{{{"0Z7""0Z7"}{="try"5;{="raise"10;="fame"8;="stress"8;}{="fine"50;="stress"12;="fame"5;}{"0Z8""0Z8"}{"0Z9""0Z9"}}}{{"0ZA""0ZA"}{="fine"20;="mood"4;}{"0ZB""0ZB"}}{{"0ZC""0ZC"}{="bonus"30;="fame"-8;="mood"-8;}{"0ZD""0ZD"}}}}
+{="t"{"0ZE""0ZE"}="x"{"0ZF""0ZF"}="o"{{{"0ZG""0ZG"}{="special"1;}="need"25;}{{"0ZH""0ZH"}{="raise"5;="rec"1;}{"0ZI""0ZI"}}{{"0ZJ""0ZJ"}{="energy"15;="stress"-10;}{"0ZK""0ZK"}}}}
+{="t"{"0ZL""0ZL"}="x"{"0ZM""0ZM"}="o"{{{"0ZN""0ZN"}{="mood"12;="stress"-8;="cash"-2;}{"0ZO""0ZO"}}{{"0ZP""0ZP"}{="mood"4;="cash"-1;}{"0ZQ""0ZQ"}}{{"0ZR""0ZR"}{="stress"1;}{"0ZS""0ZS"}}}}
+{="t"{"0ZT""0ZT"}="x"{"0ZU""0ZU"}="o"{{{"0ZV""0ZV"}{="fame"4;="mood"10;="cash"5;}{"0ZW""0ZW"}}{{"0ZX""0ZX"}{="cash"24;="mood"-8;="stress"5;}{"0ZY""0ZY"}}}}
+{="t"{"0ZZ""0ZZ"}="x"{"0Za""0Za"}="o"{{{"0Zb""0Zb"}{="special"2;}="need"2;}{{"0Zc""0Zc"}{="satiety"15;="mood"4;}{"0Zd""0Zd"}}}}
+{="t"{"0Ze""0Ze"}="x"{"0Zf""0Zf"}="o"{{{"0Zg""0Zg"}{="cash"-3;="mood"12;}{"0Zh""0Zh"}}{{"0Zi""0Zi"}{="mood"5;="stress"-3;}{"0Zj""0Zj"}}}}
+{="t"{"0Zk""0Zk"}="x"{"0Zl""0Zl"}="o"{{{"0Zm""0Zm"}{="try"5;{="mood"6;="stress"-8;}{="stress"8;}{"0Zn""0Zn"}{"0Zo""0Zo"}}}{{"0Zp""0Zp"}{="mood"10;="energy"-8;}{"0Zq""0Zq"}}}}
+{="t"{"0Zr""0Zr"}="x"{"0Zs""0Zs"}="o"{{{"0Zt""0Zt"}{="energy"-8;="mood"10;="fame"2;="satiety"12;}{"0Zu""0Zu"}}{{"0EA""0EA"}{="mood"-5;}{"0Zv""0Zv"}}}}
+{="t"{"0Zw""0Zw"}="x"{"0Zx""0Zx"}="o"{{{"0Zy""0Zy"}{="pick"3;{{="cash"-6;="stress"-12;="mood"-2;}{"0Zz""0Zz"}}{{="cash"-6;="stress"-12;="mood"14;="rec"1;}{"0Z+""0Z+"}}{{="cash"-6;="stress"-12;="mood"14;}{"0Z-""0Z-"}}}="need"6;}{{"0a0""0a0"}{="mood"-3;="energy"5;}{"0a1""0a1"}}}}
+{="t"{"0a2""0a2"}="x"{"0a3""0a3"}="o"{{{"0a4""0a4"}{="try"6;{="mood"16;="fame"4;}{="mood"4;="satiety"-5;}{"0a5""0a5"}{"0a6""0a6"}}}{{"0a7""0a7"}{="energy"-4;="mood"3;}{"0a8""0a8"}}}}
+{="t"{"0a9""0a9"}="x"{"0aA""0aA"}="o"{{{"0aB""0aB"}{="luck"75;{="fame"3;="mood"6;}{="health"-7;="mood"4;="stress"5;}{"0aC""0aC"}{"0aD""0aD"}}}{{"0aE""0aE"}{="mood"5;="fame"3;}{"0aF""0aF"}}}}
+{="t"{"0aG""0aG"}="x"{"0aH""0aH"}="o"{{{"0aI""0aI"}{="try"5;{="satiety"35;="mood"14;="stress"-10;}{="stress"10;="fame"-4;}{"0aJ""0aJ"}{"0aK""0aK"}}}{{"0aL""0aL"}{="mood"4;="fame"2;}{"0aM""0aM"}}}}
+{="t"{"0aN""0aN"}="x"{"0aO""0aO"}="o"{{{"0ZV""0ZV"}{="energy"-5;="mood"8;="fame"2;}{"0aP""0aP"}}{{"0aQ""0aQ"}{="energy"-14;="mood"10;="stress"-6;}{"0aR""0aR"}}}}
+{="t"{"0aS""0aS"}="x"{"0aT""0aT"}="o"{{{"0aU""0aU"}{="try"3;{="cash"8;="mood"12;}{="health"-7;="stress"8;}{"0aV""0aV"}{"0aW""0aW"}}}{{"0aX""0aX"}{="stress"3;}{"0aY""0aY"}}}}
+{="t"{"0aZ""0aZ"}="x"{"0aa""0aa"}="o"{{{"0ab""0ab"}{="try"1;{="cash"4;="mood"10;="energy"-14;}{="health"-6;="energy"-18;}{"0ac""0ac"}{"0ad""0ad"}}}{{"0ae""0ae"}{="mood"7;}{"0af""0af"}}}}
+{="t"{"0ag""0ag"}="x"{"0ah""0ah"}="o"{{{"0ai""0ai"}{="try"4;{="cash"2;="mood"10;}{="cash"-2;="mood"3;}{"0aj""0aj"}{"0ak""0ak"}}}{{"0al""0al"}{="stress"-8;="mood"4;}{"0am""0am"}}}}
+{="t"{"0an""0an"}="x"{"0ao""0ao"}="o"{{{"0ap""0ap"}{="fame"5;="satiety"20;="mood"8;}{"0aq""0aq"}}{{"0ar""0ar"}{="cash"16;="mood"-6;}{"0as""0as"}}}}
+{="t"{"0at""0at"}="x"{"0au""0au"}="o"{{{"0av""0av"}{="energy"-12;="mood"10;="fame"4;}{"0aw""0aw"}}{{"0ax""0ax"}{="try"5;{="fame"3;="mood"6;}{="fame"-2;="mood"4;}{"0ay""0ay"}{"0az""0az"}}}}}
+{="t"{"0a+""0a+"}="x"{"0a-""0a-"}="o"{{{"0b0""0b0"}{="try"3;{="mood"8;}{="mood"-6;="stress"6;}{"0b1""0b1"}{"0b2""0b2"}}}{{"0b3""0b3"}{="luck"50;{="mood"6;="cash"3;}{="health"-5;="stress"4;}{"0b4""0b4"}{"0b5""0b5"}}}}}
+{="t"{"0b6""0b6"}="when"1910;="x"{"0b7""0b7"}="o"{{{"0b8""0b8"}{="try"5;{="cash"5;="fame"6;="mood"12;}{="cash"2;="mood"5;}{"0b9""0b9"}{"0bA""0bA"}}}{{"0bB""0bB"}{="mood"8;="energy"-4;}{"0bC""0bC"}}}}
+{="t"{"0bD""0bD"}="x"{"0bE""0bE"}="o"{{{"0bF""0bF"}{="mood"12;="energy"-6;="fame"2;}{"0bG""0bG"}}{{"0bH""0bH"}{="try"3;{="cash"7;="mood"12;}{="mood"4;="stress"4;}{"0bI""0bI"}{"0bJ""0bJ"}}}}}
+{="t"{"0bK""0bK"}="cold"1;="x"{"0bL""0bL"}="o"{{{"0bM""0bM"}{="health"3;="mood"10;}{"0bN""0bN"}}{{"0bO""0bO"}{="mood"12;="fame"3;="cash"-1;}{"0bP""0bP"}}}}
+{="t"{"0bQ""0bQ"}="hot"1;="x"{"0bR""0bR"}="o"{{{"0bS""0bS"}{="stress"-16;="mood"14;="fame"-1;}{"0bT""0bT"}}{{"0bU""0bU"}{="try"2;{="cash"9;="energy"-12;}{="energy"-14;="cash"1;}{"0bV""0bV"}{"0bW""0bW"}}}}}
+{="t"{"0bX""0bX"}="x"{"0bY""0bY"}="o"{{{"0bZ""0bZ"}{="fame"1;="mood"3;}{"0ba""0ba"}}{{"0bb""0bb"}{="cash"6;="mood"8;}{"0bc""0bc"}}}}
+{="t"{"0bd""0bd"}="x"{"0be""0be"}="o"{{{"0bf""0bf"}{="mood"10;="stress"-4;}{"0bg""0bg"}}{{"0bh""0bh"}{="cash"-4;="stress"-8;}{"0bi""0bi"}}}}
+{="t"{"0bj""0bj"}="x"{"0bk""0bk"}="o"{{{"0bl""0bl"}{="luck"55;{="mood"14;="stress"-8;="satiety"20;}{="mood"2;="stress"6;}{"0bm""0bm"}{"0bn""0bn"}}}{{"0bo""0bo"}{="mood"8;}{"0bp""0bp"}}}}
+{="t"{"0bq""0bq"}="x"{"0br""0br"}="o"{{{"0bs""0bs"}{="cash"11;="mood"2;="stress"4;}{"0bt""0bt"}}{{"0T0""0T0"}{="fame"4;="mood"8;="rec"1;}{"0bu""0bu"}}}}
+{="t"{"0bv""0bv"}="x"{"0bw""0bw"}="o"{{{"0bx""0bx"}{="mood"14;="stress"-12;}{"0by""0by"}}{{"0bz""0bz"}{="try"4;{="fame"7;="mood"8;="craft"{17;3;}}{="health"-6;="stress"5;}{"0b+""0b+"}{"0b-""0b-"}}}}}
+{="t"{"0c0""0c0"}="x"{"0c1""0c1"}="o"{{{"0c2""0c2"}{="energy"-10;="mood"14;="fame"6;}{"0c3""0c3"}}{{"0c4""0c4"}{="mood"4;="fame"2;}{"0c5""0c5"}}}}
+{="t"{"0c6""0c6"}="x"{"0c7""0c7"}="o"{{{"0c8""0c8"}{="try"0;{="bonus"25;="skl"3;="mood"8;}{="fine"20;="stress"8;}{"0c9""0c9"}{"0cA""0cA"}}}{{"0cB""0cB"}{="try"6;{="raise"4;="skl"3;}{="energy"-12;="stress"4;}{"0cC""0cC"}{"0cD""0cD"}}}}}
+{="t"{"0cE""0cE"}="x"{"0cF""0cF"}="o"{{{"0cG""0cG"}{="try"0;{="bonus"30;="skl"4;}{="health"-8;="stress"8;="skl"2;}{"0cH""0cH"}{"0cI""0cI"}}}{{"0cJ""0cJ"}{="skl"1;="mood"8;}{"0cK""0cK"}}}}
+{="t"{"0cL""0cL"}="x"{"0cM""0cM"}="o"{{{"0cN""0cN"}{="try"0;{="fame"10;="skl"5;="mood"14;}{="fame"-2;="stress"10;="skl"2;}{"0cO""0cO"}{"0cP""0cP"}}}{{"0cQ""0cQ"}{="try"5;{="fame"5;="mood"10;}{="mood"-5;="stress"6;}{"0cR""0cR"}{"0cS""0cS"}}}}}
+{="t"{"0cT""0cT"}="x"{"0cU""0cU"}="o"{{{"0cV""0cV"}{="luck"50;{="bonus"50;="mood"10;}{="mood"12;}{"0cW""0cW"}{"0cX""0cX"}}}{{"0cY""0cY"}{="try"6;{="cash"25;="stress"8;}{="health"-5;="stress"12;}{"0cZ""0cZ"}{"0ca""0ca"}}}}}
+{="t"{"0cb""0cb"}="x"{"0cc""0cc"}="o"{{{"0cd""0cd"}{="try"0;{="skl"4;="raise"3;}{="stress"8;="skl"2;}{"0ce""0ce"}{"0cf""0cf"}}}{{"0cg""0cg"}{="bonus"20;="stress"12;}{"0ch""0ch"}}}}
+{="t"{"0ci""0ci"}="x"{"0cj""0cj"}="more"{{"0ck""0ck"}{"0cl""0cl"}{"0cm""0cm"}}="o"{{{"0cn""0cn"}{="cash"-6;="satiety"25;="mood"14;="stress"-12;="trust"6;}{"0co""0co"}}{{"0cp""0cp"}{="stress"-14;="mood"5;}{"0cq""0cq"}}{{"0cr""0cr"}{="cash"7;="energy"-18;="mood"4;}{"0cs""0cs"}}}}
+{="t"{"0ct""0ct"}="x"{"0cu""0cu"}="more"{{"0cv""0cv"}{"0cw""0cw"}}="o"{{{"0cx""0cx"}{="try"1;="also"5;{="cash"9;="mood"12;="energy"-14;="fame"3;}{="health"-4;="mood"4;="energy"-14;}{"0cy""0cy"}{"0cz""0cz"}}}{{"0c+""0c+"}{="satiety"40;="mood"8;}{"0c-""0c-"}}{{"0d0""0d0"}{="trust"10;="stress"-8;}{"0d1""0d1"}}}}
+{="t"{"0d2""0d2"}="x"{"0d3""0d3"}="more"{{"0d4""0d4"}{"0d5""0d5"}}="o"{{{"0d6""0d6"}{="fame"6;="mood"8;="energy"-8;}{"0d7""0d7"}}{{"0d8""0d8"}{="trust"8;="energy"-12;="mood"8;="craft"{8;2;}}{"0d9""0d9"}}{{"0dA""0dA"}{="energy"25;="stress"-8;}{"0dB""0dB"}}}}
+{="t"{"0dC""0dC"}="x"{"0dD""0dD"}="more"{{"0dE""0dE"}{"0dF""0dF"}}="o"{{{"0dG""0dG"}{="mood"16;="stress"-10;="trust"5;="energy"-6;}{"0dH""0dH"}}{{"0dI""0dI"}{="meds"1;="health"3;="energy"-8;}{"0dJ""0dJ"}}{{"0dK""0dK"}{="luck"8;{="cash"25;="mood"10;}{="mood"5;="energy"-8;}{"0dL""0dL"}{"0dM""0dM"}}}}}
+{="t"{"0dN""0dN"}="x"{"0dO""0dO"}="more"{{"0dP""0dP"}{"0dQ""0dQ"}}="o"{{{"0dR""0dR"}{="cash"-8;="rations"5;="mood"4;}{"0dS""0dS"}}{{"0dT""0dT"}{="special"3;}}{{"0dU""0dU"}{="luck"40;{="cash"8;="mood"8;}{="cash"-5;="mood"8;}{"0dV""0dV"}{"0dW""0dW"}}="need"5;}}}
+{="t"{"0dX""0dX"}="x"{"0dY""0dY"}="more"{{"0dZ""0dZ"}{"0da""0da"}}="o"{{{"0db""0db"}{="trust"6;="stress"-6;="fame"3;}{"0dc""0dc"}}{{"0dd""0dd"}{="stress"-10;="mood"4;}{"0de""0de"}}{{"0df""0df"}{="cash"-5;="fame"8;="mood"8;}{"0dg""0dg"}}}}
+{="t"{"0dh""0dh"}="x"{"0di""0di"}="more"{{"0dj""0dj"}{"0dk""0dk"}{"0dl""0dl"}}="o"{{{"0dm""0dm"}{="try"5;{="tr"4;="stress"2;}{="tr"-12;="stress"5;="cold"1;}{"0dn""0dn"}{"0do""0do"}}}{{"0dp""0dp"}{="tr"-20;="stress"-3;="mood"-4;="cold"1;}{"0dq""0dq"}}{{"0dr""0dr"}{="tr"-7;="cold"1;}{"0ds""0ds"}}}}
+{="t"{"0dt""0dt"}="x"{"0du""0du"}="o"{{{"0dv""0dv"}{="tr"20;="mood"10;="stress"-10;="satiety"5;}{"0dw""0dw"}}{{"0dx""0dx"}{="tr"8;="stress"-3;}{"0dy""0dy"}}}}
+{="t"{"0Fr""0Fr"}="x"{"0Fs""0Fs"}="o"{{{"0Ft""0Ft"}{="cash"-14;="cond"1;}{"0Fu""0Fu"}}{{"0Fv""0Fv"}{="try"3;{="energy"-20;="craft"{4;3;}}{="energy"-20;="health"-8;="cond"-1;}{"0dz""0dz"}{"0d+""0d+"}}}{{"0Fy""0Fy"}{="cond"-1;="stress"4;}{"0Fz""0Fz"}}}}
+{="t"{"0F+""0F+"}="x"{"0F-""0F-"}="o"{{{"0G0""0G0"}{="mood"8;="stress"-4;="cash"-2;}{"0G1""0G1"}}{{"0G2""0G2"}{="energy"-12;="craft"{4;1;}}{"0G3""0G3"}}}}
+{="t"{"0G4""0G4"}="x"{"0G5""0G5"}="o"{{{"0G6""0G6"}{="pick"3;{{="cash"18;="mood"8;}{"0d-""0d-"}}{{="mood"10;}{"0e0""0e0"}}{{="cond"-1;}{"0e1""0e1"}}}}{{"0GA""0GA"}{="mood"8;="stress"-5;}{"0GB""0GB"}}}}
+{="t"{"0GK""0GK"}="x"{"0GL""0GL"}="o"{{{"0GM""0GM"}{="trust"8;="fame"4;="mood"8;}{"0GN""0GN"}}{{"0GO""0GO"}{="cash"11;="energy"-14;}{"0GP""0GP"}}{{"0GQ""0GQ"}{="rations"4;="energy"-10;}{"0GR""0GR"}}}}
+{="t"{"0GS""0GS"}="x"{"0GT""0GT"}="o"{{{"0GU""0GU"}{="cash"-25;="fame"14;="mood"8;}{"0GV""0GV"}}{{"0GW""0GW"}{="luck"40;{="cash"45;="mood"4;}{="cash"-30;="mood"4;}{"0e2""0e2"}{"0e3""0e3"}}="need"30;}{{"0GZ""0GZ"}{="fame"-4;="stress"-2;}{"0Ga""0Ga"}}}}
+{{"0e4""0e4"}{"0e5""0e5"}{{{"0e6""0e6"}{="energy"-14;="craft"{7;4;}="tr"12;}{"0e7""0e7"}}{{"0e8""0e8"}{="cash"-5;="tr"9;}{"0e9""0e9"}}}{"0eA""0eA"}{{{"0eB""0eB"}{="tr"15;="mood"15;="stress"-10;}{"0eC""0eC"}}{{"0eD""0eD"}{="tr"8;="rations"2;}{"0eE""0eE"}}}}
+{{"0eF""0eF"}{"0eG""0eG"}{{{"0eH""0eH"}{="cash"-10;="tr"14;="mood"6;}{"0eI""0eI"}}{{"0eJ""0eJ"}{="tr"9;="stress"-6;}{"0eK""0eK"}}}{"0eL""0eL"}{{{"0eM""0eM"}{="tr"12;="mood"12;="stress"-12;}{"0eN""0eN"}}{{"0eO""0eO"}{="tr"10;="fame"8;="cash"6;}{"0eP""0eP"}}}}
+{{"0eQ""0eQ"}{"0eR""0eR"}{{{"0aL""0aL"}{="tr"8;="stress"4;}{"0eS""0eS"}}{{"0eT""0eT"}{="cash"-4;="energy"-10;="tr"12;}{"0eU""0eU"}}}{"0eV""0eV"}{{{"0eW""0eW"}{="tr"15;="mood"14;}{"0eX""0eX"}}{{"0eY""0eY"}{="cash"-3;="tr"12;="stress"-6;}{"0eZ""0eZ"}}}}
+{{"0ea""0ea"}{"0eb""0eb"}{{{"0ec""0ec"}{="tr"15;="stress"-4;}{"0ed""0ed"}}{{"0ee""0ee"}{="tr"9;="mood"8;}{"0ef""0ef"}}}{"0eg""0eg"}{{{"0eh""0eh"}{="tr"18;="fame"14;="energy"-25;="health"-3;}{"0ei""0ei"}}{{"0ej""0ej"}{="tr"13;="fame"8;="energy"-12;}{"0ek""0ek"}}}}
+{{"0el""0el"}{"0em""0em"}{{{"0en""0en"}{="tr"12;="mood"8;}{"0eo""0eo"}}{{"0ep""0ep"}{="cash"-6;="tr"14;}{"0eq""0eq"}}}{"0er""0er"}{{{"0es""0es"}{="tr"14;="fame"12;="mood"12;}{"0et""0et"}}{{"0eu""0eu"}{="tr"18;="stress"-6;}{"0ev""0ev"}}}}
+{{"0ew""0ew"}{"0ex""0ex"}{{{"0ey""0ey"}{="tr"10;="energy"-10;="rations"2;="trust"4;}{"0ez""0ez"}}{{"0e+""0e+"}{="tr"8;="craft"{11;2;}}{"0e-""0e-"}}}{"0f0""0f0"}{{{"0f1""0f1"}{="tr"16;="mood"10;="stress"-6;}{"0f2""0f2"}}{{"0f3""0f3"}{="tr"11;="energy"-6;}{"0f4""0f4"}}}}
+{{"0f5""0f5"}{"0f6""0f6"}{{{"0f7""0f7"}{="tr"15;="energy"-10;="craft"{11;1;}}{"0f8""0f8"}}{{"0f9""0f9"}{="cash"-4;="tr"10;}{"0fA""0fA"}}}{"0fB""0fB"}{{{"0fC""0fC"}{="tr"14;="satiety"40;="mood"14;}{"0fD""0fD"}}{{"0fE""0fE"}{="tr"16;="mood"10;}{"0fF""0fF"}}}}
+{{"0fG""0fG"}{"0fH""0fH"}{{{"0fI""0fI"}{="cash"-20;="tr"18;}{"0fJ""0fJ"}}{{"0fK""0fK"}{="tr"12;="stress"8;="health"-4;}{"0fL""0fL"}}{{"0fM""0fM"}{="tr"-8;}{"0fN""0fN"}}}{"0fO""0fO"}{{{"0fP""0fP"}{="cash"28;="tr"10;}{"0fQ""0fQ"}}{{"0fR""0fR"}{="tr"18;="mood"12;="rec"1;}{"0fS""0fS"}}}}
+{{"0fT""0fT"}{"0fU""0fU"}{{{"0fV""0fV"}{="energy"-14;="tr"12;="craft"{4;3;}}{"0fW""0fW"}}{{"0fX""0fX"}{="tr"14;="stress"-4;}{"0fY""0fY"}}}{"0fZ""0fZ"}{{{"0fa""0fa"}{="tr"16;="mood"16;="stress"-10;}{"0fb""0fb"}}{{"0fc""0fc"}{="cash"-2;="tr"12;="mood"14;}{"0fd""0fd"}}}}
+{{"0fe""0fe"}{"0ff""0ff"}{{{"0fg""0fg"}{="cash"-14;="tr"18;="mood"6;}{"0fh""0fh"}}{{"0fi""0fi"}{="energy"-14;="tr"13;="trust"3;="fame"4;}{"0fj""0fj"}}}{"0fk""0fk"}{{{"0fl""0fl"}{="tr"15;="mood"18;="stress"-14;="fame"6;}{"0fm""0fm"}}{{"0fn""0fn"}{="tr"10;="cash"12;="fame"4;}{"0fo""0fo"}}}}
+{{"0fp""0fp"}{{"08k""08k"}{="mood"10;="stress"-8;}{"0fq""0fq"}}{{"0fr""0fr"}{="mood"6;="mins"5;}{"0fs""0fs"}}}
+{{"0ft""0ft"}{{"0fu""0fu"}{="mins"40;="satiety"35;="mood"8;}{"0fv""0fv"}}{{"0fw""0fw"}{="mins"90;="energy"-14;="cash"4;="mood"5;}{"0fx""0fx"}}}
+{{"0fy""0fy"}{{"0fz""0fz"}{="mood"10;="stress"-10;}{"0f+""0f+"}}{{"0f-""0f-"}{="mins"10;="health"-1;}{"0g0""0g0"}}}
+{{"0g1""0g1"}{{"0g2""0g2"}{="mins"20;="mood"5;}{"0g3""0g3"}}{{"0g4""0g4"}{="mood"8;}{"0g5""0g5"}}}
+{{"0g6""0g6"}{{"0g7""0g7"}{="mins"15;="mood"8;}{"0g8""0g8"}}{{"0g9""0g9"}{="mins"35;}{"0gA""0gA"}}}
+{{"0gB""0gB"}{{"0gC""0gC"}{="cash"-3;="satiety"30;="mood"10;="mins"25;}{"0gD""0gD"}}{{"0gE""0gE"}{="mins"15;}{"0gF""0gF"}}}
+{{"0gG""0gG"}{{"0gH""0gH"}{="satiety"25;="mood"8;="mins"8;}{"0gI""0gI"}}{{"0gJ""0gJ"}{="mood"10;="mins"5;}{"0gK""0gK"}}}

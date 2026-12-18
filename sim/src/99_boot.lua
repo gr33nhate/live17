@@ -1,0 +1,120 @@
+-- What the firmware calls
+local S = Sim
+local U, W, Hero, Town, L = S.U, S.W, S.Hero, S.Town, S.L
+local LANG = 'simlang.txt'
+function S.setLang(ru)
+  S.ru = ru
+  if ctx and ctx.storage then pcall(function() ctx.storage:write(LANG, ru and 'ru' or 'en') end) end
+  U.page = 1
+end
+local function alive(ms) local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b, ms or 4000) end end
+
+local function later(fn)
+  if not (ctx and ctx.after) then return false end
+  local ok, r, e = pcall(function() return ctx:after(30, fn) end)
+  return ok and r ~= false and not e
+end
+-- A screen with a long picture: the work is done after the frame that says so, or at once where there are no timers
+function U.prepare()
+  local top = U.stack[#U.stack]
+  local need = top and U.heavy[top[1]]
+  if not need or U.busy then return end
+  local work, word = need()
+  if not work then return end
+  local function go()
+    alive(30000)
+    if not U.busy then return end
+    local ok, err = pcall(work)
+    U.busy, U.busyGo = nil, nil
+    if not ok then S.err = err; S.note(tostring(err)) end
+    U.redraw()
+  end
+  U.busy, U.busyGo = word, go
+  if not later(go) then go() end
+end
+
+-- A new life: the world is made a town at a step, so that the reader's watchdog sees the app is alive
+-- who: the hero the player made; origin: the number of the beginning; code: the world's code, empty for a chance one
+function S.begin(year, place, who, origin, code, nations)
+  local seed = (ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis() // 1) or 1) % 1000000 + year
+  if code and code ~= '' then seed = tonumber(code) + year * 1000000 end
+  local step = W.make(seed, year, nations)
+  U.home('gen', 20)
+  local function finish()
+    local st = S.st
+    -- the village is the smallest place with a road, the small town a middling one, the capital is town 1
+    local order = {}
+    for id, t in ipairs(st.towns) do order[#order + 1] = { id, Town.pop(t) } end
+    table.sort(order, function(a, b) return a[2] < b[2] end)
+    local id = place == 3 and 1 or place == 2 and order[#order * 3 // 4][1] or order[#order // 4][1]
+    if origin and S.Story then S.Story.begin(origin, who); S.Create.p = nil
+    else
+      Hero.new(id, who)
+      S.news({ 'Вам семнадцать. Вы живёте с родителями: {1}.', 'You are seventeen. You live with your parents: {1}.' }, id, Town.pair(st.towns[id]))
+    end
+    S.save()
+    S.TownArt.forget(); S.Map.forget(); S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil
+    S.fire('begin')
+    U.home('hero')
+    if S.Story then S.Story.tick() end
+  end
+  -- a step comes from a timer; a tap on the waiting screen moves the work on as well, should a timer be lost
+  local waiting = false
+  local go
+  local function tick() if waiting then waiting = false; go() end end
+  go = function()
+    while step do
+      alive(20000)
+      local left = step()
+      if left == 0 then step = nil; S.genTap = nil; finish(); break end
+      U.stack[1][2] = left
+      waiting = later(tick)
+      if waiting then break end
+    end
+    U.redraw()
+  end
+  S.genTap = tick
+  waiting = later(tick)
+  if not waiting then go() end
+end
+
+function on_load(c)
+  ctx = c or ctx
+  local ok, s = pcall(function() return ctx.storage:read(LANG) end)
+  S.ru = not (ok and type(s) == 'string' and s:match('^en'))
+  U.home('start')
+end
+function on_draw(a, b)
+  local g = b or a
+  alive()
+  if not U.busy then pcall(U.prepare) end
+  local ok, err = pcall(U.draw, g)
+  if not ok then g:clear(0); pcall(function() g:text(8, 8, 'ERR', { font = U.font(20) }); g:text_box(8, 40, 464, 700, tostring(err), { font = U.font(16) }) end); S.err = err end
+end
+local downX, downY
+function on_input(c, e)
+  if not e then e = c else ctx = c or ctx end
+  alive()
+  local done = true
+  local ok, err = pcall(function()
+    if e.type == 'key' then
+      if e.phase and e.phase ~= 'down' then return end
+      done = U.key(e.key)
+    elseif e.type == 'pointer' and e.phase == 'down' then downX, downY = e.x or 0, e.y or 0; return
+    elseif e.type == 'pointer' and e.phase == 'up' or e.type == 'touch' then
+      local x, y = e.x or 0, e.y or 0
+      local u, v = x - (downX or e.down_x or x), y - (downY or e.down_y or y)
+      downX, downY = nil, nil
+      if S.genTap then S.genTap() elseif U.busy then U.busyGo()
+      elseif not U.swipe(u, v) then U.tap(x, y) end
+    else return end
+    if S.Story and S.st and S.st.hero then S.Story.tick(); if S.Scene then S.Scene.tick() end end
+    U.prepare()
+    U.redraw()
+  end)
+  if not ok then S.err = err; S.note(tostring(err)); U.redraw() end
+  return done
+end
+function on_tick() end
+function on_resume() U.redraw() end
+function on_leave() pcall(S.save) end

@@ -1,0 +1,345 @@
+-- One painter for every screen. A screen is a function that answers a list of blocks; the painter wraps the text,
+-- cuts the list into pages, draws the frame with the date on top and remembers where the buttons are.
+--   { 'h', title }                    { 't', text }                 { 's', small text }
+--   { 'r', label, value }             { 'bar', label, value }       { 'gap', height }
+--   { 'b', label, fn, sub, off }      a button; sub is shown on the right; off is the reason it cannot be pressed
+--   { 'g', { label, fn, chosen }, ... }  buttons in two columns; chosen marks the one picked
+--   { 'img', height, fn(g, x, y, w, h) }  a picture drawn by the screen itself
+local S = Sim
+local L = S.L
+local U = { stack = {}, hits = {}, page = 1, pages = 1, screens = {}, heavy = {} }
+S.U = U
+local W, H, PAD, TOP, DOCK = 480, 800, 16, 86, 706
+local BOT = 700   -- the foot of the page: higher when the buttons that turn the pages are shown
+local fonts = {}
+local function font(n)
+  local f = fonts[n]
+  if not f then
+    local F = ctx and ctx.fonts
+    local ok, v = pcall(function() return F:size(n) end)
+    f = ok and v or F and F.small
+    fonts[n] = f
+  end
+  return f
+end
+U.font = font
+local function width(s, n) local f = font(n); return f and f.measure and f:measure(s) or #s * n // 2 end
+U.width = width
+local g
+local function text(x, y, s, n) g:text(x, y, s, { font = font(n) }) end
+U.text = text
+local function box(x, y, w, h) g:rect(x, y, w, h) end
+local function fill(x, y, w, h) g:rect(x, y, w, h, { fill = true }) end
+U.fill = fill
+-- a card with its corners cut, as the old plates had
+-- A plate with rounded corners: one pen line. r is the corner (8 by default)
+function U.round(x, y, w, h, r)
+  r = r or 8
+  if r * 2 > h then r = h // 2 end
+  local q = r * 3 // 10
+  g:polyline({ x + r, y, x + w - r, y, x + w - q, y + q, x + w, y + r, x + w, y + h - r, x + w - q, y + h - q, x + w - r, y + h,
+    x + r, y + h, x + q, y + h - q, x, y + h - r, x, y + r, x + q, y + q, x + r, y })
+end
+-- The foot of a plate drawn twice: the button stands a little above the page
+local function foot(x, y, w, h, r)
+  r = r or 8
+  g:polyline({ x + r - 2, y + h + 1, x + w - r + 2, y + h + 1, x + w - r, y + h + 2, x + r, y + h + 2 })
+end
+function U.paper(x, y, w, h) g:rect(x, y, w, h, { fill = true, color = 0 }) end
+
+-- Lines of a text that fit a width; remembered until the screen changes
+local wrapped = {}
+local function wrap(s, n, w)
+  local key = n .. ':' .. w .. ':' .. s
+  local out = wrapped[key]
+  if out then return out end
+  out = {}
+  for para in (s .. '\n'):gmatch('(.-)\n') do
+    local line = ''
+    for word in para:gmatch('%S+') do
+      local try = line == '' and word or line .. ' ' .. word
+      if line ~= '' and width(try, n) > w then out[#out + 1] = line; line = word else line = try end
+    end
+    out[#out + 1] = line
+  end
+  wrapped[key] = out
+  return out
+end
+U.wrap = wrap
+
+-- MEMORY. The picture of the map and the drawn districts are kept for a quick return, but they are the first to go
+-- when the pool gets tight: the reader gives Lua one pool for everything and closes the app when it runs out.
+U.TIGHT = 3000 -- KB counted by Lua; the reader's pool ends near 3900
+function U.lean(name)
+  if collectgarbage('count') < U.TIGHT then return end
+  collectgarbage()
+  if collectgarbage('count') < U.TIGHT - 150 then return end
+  if name ~= 'map' and S.Map then S.Map.forget() end
+  if name ~= 'place' and S.TownArt then S.TownArt.forget() end
+  collectgarbage()
+end
+function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
+function U.back()
+  if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end
+  return false
+end
+function U.home(name, arg) U.stack = {}; U.go(name or 'town', arg) end
+function U.redraw() if ctx and ctx.invalidate then pcall(ctx.invalidate, ctx) end end
+local function hit(x, y, w, h, fn) U.hits[#U.hits + 1] = { x, y, w, h, fn } end
+U.hit = hit
+
+-- how tall a block is; the wrapped lines are kept in the block for the drawing
+local function tall(b)
+  local kind = b[1]
+  if kind == 'h' then b.lines = wrap(b[2], 26, W - 2 * PAD); return #b.lines * 32 + 8
+  elseif kind == 't' then b.lines = wrap(b[2], 20, W - 2 * PAD); return #b.lines * 26 + 6
+  elseif kind == 'note' then b.lines = wrap(b[2], 20, W - 2 * PAD - 20); return #b.lines * 26 + 22
+  elseif kind == 's' then b.lines = wrap(b[2], 16, W - 2 * PAD); return #b.lines * 21 + 4
+  elseif kind == 'r' then
+    b.lines = wrap(tostring(b[3] or ''), 20, W - 2 * PAD - 170)
+    return #b.lines * 26 + 2
+  elseif kind == 'bar' then return 28
+  elseif kind == 'gap' then return b[2] or 10
+  elseif kind == 'b' then
+    local sub = b[4] and width(b[4], 16) + 14 or 0
+    b.lines = wrap(b[2], 20, W - 2 * PAD - 24 - sub)
+    b.why = b[5] and wrap(b[5], 16, W - 2 * PAD - 24) or nil
+    return #b.lines * 26 + 16 + (b.why and #b.why * 21 or 0) + 8
+  elseif kind == 'g' then return ((#b - 1) + 1) // 2 * 52
+  elseif kind == 'img' then return b[2] end
+  return 0
+end
+local function draw(b, y)
+  local kind = b[1]
+  if kind == 'h' then
+    for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * 32, line, 26) end
+  elseif kind == 't' then
+    for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * 26, line, 20) end
+  elseif kind == 'note' then
+    local h = #b.lines * 26 + 12
+    U.round(PAD, y, W - 2 * PAD, h, 6); fill(PAD + 5, y + 6, 3, h - 12)
+    for i, line in ipairs(b.lines) do text(PAD + 16, y + 6 + (i - 1) * 26, line, 20) end
+  elseif kind == 's' then
+    for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * 21, line, 16) end
+  elseif kind == 'r' then
+    text(PAD, y, b[2], 20)
+    for i, line in ipairs(b.lines) do text(PAD + 170, y + (i - 1) * 26, line, 20) end
+  elseif kind == 'bar' then
+    local v = S.clamp(b[3], 0, 100)
+    text(PAD, y, b[2], 20)
+    U.round(PAD + 170, y + 5, 222, 16, 5)
+    if v > 0 then fill(PAD + 173, y + 8, math.max(2, v * 216 // 100), 10) end
+    text(PAD + 402, y, tostring(b[4] or b[3]), 20)
+  elseif kind == 'b' then
+    local h = #b.lines * 26 + 16
+    local off = b[5] ~= nil
+    if off then g:line(PAD + 8, y + h - 1, W - PAD - 8, y + h - 1)
+    else U.round(PAD, y, W - 2 * PAD, h); foot(PAD, y, W - 2 * PAD, h) end
+    for i, line in ipairs(b.lines) do text(PAD + 12, y + 8 + (i - 1) * 26, line, 20) end
+    if b[4] then text(W - PAD - 10 - width(b[4], 16), y + 11, b[4], 16) end
+    if b.why then for i, line in ipairs(b.why) do text(PAD + 12, y + h + 2 + (i - 1) * 21, line, 16) end end
+    if not off and b[3] then hit(PAD, y, W - 2 * PAD, h, b[3]) end
+  elseif kind == 'g' then
+    local cw = (W - 2 * PAD - 12) // 2
+    for n = 2, #b do
+      local x, yy = PAD + (n % 2) * (cw + 12), y + (n - 2) // 2 * 52
+      U.round(x, yy, cw, 44); foot(x, yy, cw, 44)
+      if b[n][3] then U.round(x + 3, yy + 3, cw - 6, 38, 6); fill(x + 10, yy + 18, 8, 8) end -- the one chosen
+      local s = b[n][1]
+      local size = width(s, 20) > cw - 16 and 16 or 20
+      text(x + (cw - width(s, size)) // 2, yy + (size == 20 and 10 or 13), s, size)
+      hit(x, yy, cw, 44, b[n][2])
+    end
+  elseif kind == 'img' then b[3](g, PAD, y, W - 2 * PAD, b[2]) end
+end
+
+-- Bold text: the same line twice, a pixel apart
+local function bold(x, y, s, n) text(x, y, s, n); text(x + 1, y, s, n) end
+U.bold = bold
+local function mid(x, w, y, s, n, heavy) local tx = x + (w - width(s, n)) // 2; if heavy then bold(tx, y, s, n) else text(tx, y, s, n) end end
+U.mid = mid
+-- A button anywhere on a hand-laid screen: a rounded plate on a foot. heavy: the main thing to do here (a second
+-- line inside and bold words). on: pressed in, as a tab that is open
+function U.btn(x, y, w, h, label, fn, heavy, on)
+  U.round(x, y, w, h)
+  if on then fill(x + 8, y + h - 5, w - 16, 3) else foot(x, y, w, h) end
+  if heavy then U.round(x + 3, y + 3, w - 6, h - 6, 6) end
+  local size = width(label, 20) > w - 12 and 16 or 20
+  mid(x, w, y + (h - size) // 2 - 3, label, size, heavy or on)
+  if fn then hit(x, y, w, h, fn) end
+end
+U.foot = foot
+-- A black triangle pointing right, one pen line
+local function play(x, y, h)
+  local p, flip = {}, false
+  for k = 0, h do
+    local w = (h // 2 - math.abs(k - h // 2)) * 3 // 2
+    local a, b = x, x + w
+    if flip then a, b = b, a end; flip = not flip
+    p[#p + 1] = a; p[#p + 1] = y + k; p[#p + 1] = b; p[#p + 1] = y + k
+  end
+  g:polyline(p)
+end
+-- An arrow head drawn by the game: the reader's font has no such signs
+local function chevron(x, y, left)
+  local d = left and -1 or 1
+  for q = 0, 1 do g:polyline({ x - d * 4 + q, y - 8, x + d * 4 + q, y, x - d * 4 + q, y + 8 }) end
+end
+U.chevron = chevron
+
+local TABS = { { 'map', {'Карта','Map'} }, { 'place', {'Место','Place'} }, { 'hero', {'Герой','Hero'} }, { 'deals', {'Дела','Affairs'} }, { 'journal', {'Дневник','Journal'} } }
+local WD = { {'Пн','Mon'}, {'Вт','Tue'}, {'Ср','Wed'}, {'Чт','Thu'}, {'Пт','Fri'}, {'Сб','Sat'}, {'Вс','Sun'} }
+U.bare = { start = true, new = true, gen = true, dead = true }   -- screens outside a life: no bars, no dock
+U.plain = {}
+-- what later modules add: U.dealsMore { {pair, screen, shown()} } to Affairs, U.spotMore { fn(blocks, town, plot) } to a
+-- building's page, U.personMore { fn(blocks, person) } to a person's page
+U.dealsMore, U.spotMore, U.personMore = {}, {}, {}                                                   -- screens that draw all of themselves
+local function frame()
+  local st = S.st
+  local h = st and st.hero
+  local top = U.stack[#U.stack]
+  if U.plain[top[1]] then return end
+  if not h or U.bare[top[1]] then
+    bold(PAD, 8, 'Life17', 20)
+    g:line(0, 38, W, 38)
+    if #U.stack > 1 then
+      U.btn(PAD, 738, 140, 48, L('Назад', 'Back'), function() U.back() end)
+    end
+    return
+  end
+  -- the first line: the clock, the purse and the body
+  bold(8, 7, S.clock(), 20)
+  bold(78, 7, S.money(h.cash), 20)
+  local x = W - 8
+  for _, v in ipairs{ { L('Настр', 'Mood'), h.mood }, { L('Сыт', 'Fed'), h.food }, { L('Сил', 'Str'), h.energy }, { L('Зд', 'Hl'), h.health } } do
+    local s = v[1] .. ' ' .. v[2]
+    x = x - width(s, 17)
+    text(x, 9, s, 17)
+    x = x - 12
+  end
+  g:line(0, 34, W, 34); g:line(0, 35, W, 35)
+  -- the second line: the menu or the way back, the date, the work, and the two ways to move the time
+  local deep = #U.stack > 1
+  if deep then
+    chevron(22, 57, true)
+    hit(0, 36, 60, 44, function() U.back() end)
+  else
+    for k = 0, 2 do fill(14, 47 + k * 9, 32, 4) end
+    hit(0, 36, 60, 44, function() U.go('menu') end)
+  end
+  fill(60, 36, 2, 44)
+  bold(70, 39, S.T(WD[S.weekday()]), 17)
+  text(70, 58, string.format('%02d.%02d.%d', st.day % 28 + 1, S.month(), S.year()), 16)
+  fill(198, 36, 2, 44)
+  local job = h.job
+  local line1 = job and S.T(S.K.tier[job.tier].name) or L('Без работы', 'No work')
+  line1 = S.cap(line1)
+  local line2 = S.Town.name(S.Hero.town())
+  if width(line1, 17) > 138 then line1 = wrap(line1, 17, 138)[1] end
+  bold(208, 39, line1, 17); text(208, 58, line2, 16)
+  hit(200, 36, 150, 44, function() U.home('deals'); U.go('work') end)
+  for i = 1, 2 do
+    local bx = 352 + (i - 1) * 64
+    fill(bx, 36, 2, 44)
+    for k = 1, i do play(bx + 33 - i * 7 + (k - 1) * 13, 41, 14) end
+    mid(bx, 64, 59, i == 1 and L('День', 'Day') or L('Неделя', 'Week'), 16, true)
+    hit(bx, 36, 64, 44, function() S.Day.live(i == 1 and 1 or 7) end)
+  end
+  g:line(0, 80, W, 80); g:line(0, 81, W, 81)
+  -- the dock: five places, the one that is open has a black bar over it
+  g:line(0, DOCK - 1, W, DOCK - 1)
+  local root = U.stack[1][1]
+  for i, tab in ipairs(TABS) do
+    local bx = (i - 1) * 96
+    local on = root == tab[1]
+    if on then fill(bx + 8, DOCK, 80, 6) end
+    S.Map.pic(g, tab[1], bx + 48, 743)
+    mid(bx, 96, 774, S.T(tab[2]), 16, on)
+    hit(bx, DOCK, 96, 94, function() U.home(tab[1]) end)
+  end
+  -- turning the pages
+  if U.pages > 1 then
+    local y, bw = 656, 150
+    U.round(PAD, y, bw, 42); chevron(PAD + 22, y + 21, true); mid(PAD + 20, bw - 20, y + 10, L('Раньше', 'Earlier'), 20)
+    hit(PAD, y, bw, 42, function() U.page = (U.page - 2) % U.pages + 1 end)
+    mid(0, W, y + 10, U.page .. ' / ' .. U.pages, 20)
+    U.round(W - PAD - bw, y, bw, 42); foot(W - PAD - bw, y, bw, 42); chevron(W - PAD - 22, y + 21); mid(W - PAD - bw, bw - 20, y + 10, L('Дальше', 'More'), 20)
+    hit(W - PAD - bw, y, bw, 42, function() U.page = U.page % U.pages + 1 end)
+  end
+end
+
+local function split(blocks, foot)
+  local pages, page, used = { {} }, 1, 0
+  for n, b in ipairs(blocks) do
+    b.tall = b.tall or tall(b)
+    local nx = blocks[n + 1]
+    local need = b.tall + ((b[1] == 'h' or b[1] == 's' and nx and nx[1] == 'b') and nx and (nx.tall or tall(nx)) or 0)
+    if used > 0 and used + need > foot - TOP then page = page + 1; pages[page] = {}; used = 0 end
+    if not (b[1] == 'gap' and used == 0) then
+      pages[page][#pages[page] + 1] = b
+      used = used + b.tall
+    end
+  end
+  return pages
+end
+function U.draw(canvas)
+  g = canvas
+  U.hits = {}
+  g:clear(0)
+  local top = U.stack[#U.stack]
+  if not top then return end
+  if U.busy then frame(); mid(0, W, 380, U.busy, 22, true); U.hits = {}; return end
+  local blocks = U.screens[top[1]](top[2]) or {}
+  if S.said and not (blocks[1] and blocks[1][1] == 'img') then table.insert(blocks, 2, { 'note', S.said }) end
+  local bare = not (S.st and S.st.hero) or U.bare[top[1]]
+  -- cut into pages: a title is never left alone at the foot of a page
+  local pages = split(blocks, bare and 730 or 700)
+  if #pages > 1 and not bare then pages = split(blocks, 650) end
+  U.pages = #pages
+  if U.page > U.pages then U.page = U.pages end
+  if bare and U.pages > 1 then
+    local more = U.page < U.pages and L('Дальше', 'More') or L('В начало', 'To the top')
+    U.btn(W - PAD - 140, 738, 140, 48, more, function() U.page = U.page % U.pages + 1 end, true)
+  end
+  local y = bare and 46 or TOP
+  for _, b in ipairs(pages[U.page]) do draw(b, y); y = y + b.tall end
+  frame()
+end
+
+-- A tap: the button under it; keys turn the pages
+function U.tap(x, y)
+  for n = #U.hits, 1, -1 do
+    local h = U.hits[n]
+    if x >= h[1] and x < h[1] + h[3] and y >= h[2] and y < h[2] + h[4] then
+      S.said = nil
+      h[5](x, y)
+      return true
+    end
+  end
+  return false
+end
+-- A swipe: on the map it moves the land, on a long list it turns the page. Answers whether it was one
+function U.swipe(u, v)
+  local far = math.abs(u) + math.abs(v)
+  local top = U.stack[#U.stack]
+  if far > 30 and top and top[1] == 'map' and S.Map and not S.Map.big then S.said = nil; S.Map.swipe(u, v); return true end
+  if far > 90 and U.pages > 1 then
+    local d = (math.abs(u) > math.abs(v) and u or v) < 0 and 1 or -1
+    U.page = S.clamp(U.page + d, 1, U.pages)
+    return true
+  end
+  return false
+end
+function U.key(k)
+  if k == 'back' then return U.back() end
+  local top = U.stack[#U.stack]
+  if top and top[1] == 'map' and S.Map and not S.Map.big then
+    local d = ({ left = { -1, 0 }, right = { 1, 0 }, up = { 0, -1 }, down = { 0, 1 } })[k]
+    if d then S.Map.move(d[1], d[2]); return true end
+  end
+  if U.pages > 1 then
+    if k == 'down' or k == 'right' then U.page = U.page % U.pages + 1
+    elseif k == 'up' or k == 'left' then U.page = (U.page - 2) % U.pages + 1 end
+  end
+  return true
+end

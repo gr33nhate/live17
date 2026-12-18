@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Build the simulator: sim/src/*.lua -> sim/pkg/index.lua + sim/pkg/data/*.txt -> LifeSim-<version>.xtapp
+
+One code file for both languages; the texts go to the data section (tools/text_bank.py) and are read by the line.
+    python3 sim/build.py            build and pack
+    python3 sim/build.py --plain    leave the texts in the code (for looking at the code that runs)
+"""
+import json, os, pathlib, re, subprocess, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+from build import TOKEN, compact_lua  # noqa: E402
+from text_bank import bank_texts, data_files  # noqa: E402
+
+SRC, PKG = ROOT / "sim" / "src", ROOT / "sim" / "pkg"
+# SIM_PKG=<dir> builds into another folder and makes no package; SIM_SKIP=<file name> leaves one module out:
+# together they tell how much memory a module costs (see docs/arch/95-simulator.md)
+if os.environ.get("SIM_PKG"):
+    PKG = pathlib.Path(os.environ["SIM_PKG"])
+if os.environ.get("SIM_SRC"):
+    SRC = pathlib.Path(os.environ["SIM_SRC"])
+
+
+class NotData(Exception):
+    pass
+
+
+def lua_string(code, i):
+    """A Lua string literal at code[i] -> (text, index after it)."""
+    q, out, i = code[i], [], i + 1
+    while code[i] != q:
+        c = code[i]
+        if c == "\\":
+            i += 1
+            c = code[i]
+            if c in "0123456789":
+                j = i
+                while j < i + 3 and code[j] in "0123456789":
+                    j += 1
+                out.append(chr(int(code[i:j]))); i = j
+                continue
+            if c == "x":
+                out.append(chr(int(code[i + 1:i + 3], 16))); i += 3
+                continue
+            c = {"n": "\n", "t": "\t", "r": "\r", "a": "\a", "\n": "\n"}.get(c, c)
+        out.append(c); i += 1
+    return "".join(out), i + 1
+
+
+def lua_value(code, i):
+    """A plain Lua value at code[i] -> (its line form, index after it). Tables come out as '{...}'."""
+    while code[i] in " \t\r\n":
+        i += 1
+    c = code[i]
+    if c in "'\"":
+        text, i = lua_string(code, i)
+        if "\1" in text or "\2" in text:
+            raise NotData("a string with the bytes 1 or 2")
+        return '"' + text.replace("\n", "\1").replace('"', "\2") + '"', i
+    if c == "{":
+        out, i = ["{"], i + 1
+        while True:
+            while code[i] in " \t\r\n,;":
+                i += 1
+            if code[i] == "}":
+                return "".join(out) + "}", i + 1
+            m = re.match(r"([A-Za-z_]\w*)\s*=(?!=)", code[i:])
+            if m:
+                value, i = lua_value(code, i + m.end())
+                out.append('="' + m.group(1) + '"' + value)
+            elif code[i] == "[":
+                key, j = lua_value(code, i + 1)
+                j = code.index("=", code.index("]", j)) + 1
+                value, i = lua_value(code, j)
+                out.append("=" + key + value)
+            else:
+                value, i = lua_value(code, i)
+                out.append(value)
+    m = re.match(r"-?\s*\d+\b(?![.xXeE])", code[i:])
+    if m:
+        return m.group(0).replace(" ", "") + ";", i + m.end()
+    for word, sign in (("true", "T"), ("false", "F")):
+        if re.match(word + r"\b", code[i:]):
+            return sign, i + len(word)
+    raise NotData(code[i:i + 60])
+
+
+def shelve_data(code, base):
+    """S.data({ ... }) -> S.data(first line, array length, entries, keys); the entries become lines of the data files."""
+    lines, out, pos = [], [], 0
+    for m in re.finditer(r"\bS\.data\(\s*(?=\{)", code):
+        i, entries, keyed = m.end() + 1, [], []
+        try:
+            while True:
+                while code[i] in " \t\r\n,;":
+                    i += 1
+                if code[i] == "}":
+                    i += 1
+                    break
+                k = re.match(r"([A-Za-z_]\w*)\s*=(?!=)", code[i:])
+                if k:
+                    value, i = lua_value(code, i + k.end())
+                    keyed.append((k.group(1), value))
+                elif code[i] == "[":
+                    name, j = lua_string(code, i + 1) if code[i + 1] in "'\"" else (None, 0)
+                    if name is None or not re.fullmatch(r"[A-Za-z_]\w*", name):
+                        raise NotData("a key that is not a plain name")
+                    value, i = lua_value(code, code.index("=", code.index("]", j)) + 1)
+                    keyed.append((name, value))
+                else:
+                    value, i = lua_value(code, i)
+                    entries.append(value)
+        except NotData as e:
+            line = code.count("\n", 0, i) + 1
+            sys.exit(f"S.data near line {line} of the glued code holds something that is not plain data: {e}")
+        while code[i] in " \t\r\n":
+            i += 1
+        if code[i] != ")":
+            sys.exit("S.data takes one table")
+        first, n = base + len(lines), len(entries)
+        lines += entries + [v for _, v in keyed]
+        keys = "{" + ",".join(f"{k}={n + j + 1}" for j, (k, _) in enumerate(keyed)) + "}" if keyed else "nil"
+        out.append(code[pos:m.start()] + f"S.data({first},{n},{n + len(keyed)},{keys})")
+        pos = i + 1
+    out.append(code[pos:])
+    return "".join(out), lines
+
+
+def main():
+    version = re.search(r"ver = '([\d.]+)'", (SRC / "00_base.lua").read_text(encoding="utf-8")).group(1)
+    parts = []
+    for path in sorted(SRC.glob("*.lua")):
+        if path.name == os.environ.get("SIM_SKIP"):
+            continue
+        parts.append(f"do -- {path.name}\n{path.read_text(encoding='utf-8')}\nend\n")
+    code = compact_lua("".join(parts))
+    (PKG / "data").mkdir(parents=True, exist_ok=True)
+    for old in (PKG / "data").glob("*.txt"):
+        old.unlink()
+    if "--plain" not in sys.argv:
+        code, ru, en = bank_texts(code, TOKEN)
+        code, decks = shelve_data(code, len(ru))
+        ru += decks; en += decks
+        print(f"data entries: {len(decks)}")
+        for name, blob in data_files(ru, en).items():
+            (PKG / "data" / name).write_bytes(blob)
+        print(f"texts: {len(ru) - 1} lines")
+    (PKG / "index.lua").write_text(code, encoding="utf-8")
+    res = subprocess.run(["luac5.4", "-p", str(PKG / "index.lua")], capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit("the code does not compile: " + res.stderr)
+    manifest = {"app_id": "lifesim", "display_name": "Life17 Sim", "version": version, "author": "Life17",
+                "description": "Life simulator: a world made of buildings. RU / EN", "entry": "index.lua", "api": "2.0", "permissions": []}
+    (PKG / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    icon = ROOT / "Life17" / "icon.png"
+    if icon.exists() and not (PKG / "icon.png").exists():
+        (PKG / "icon.png").write_bytes(icon.read_bytes())
+    print(f"code: {len(code.encode('utf-8'))} bytes")
+    if os.environ.get("SIM_PKG"):
+        return
+    out = ROOT / f"LifeSim-{version}.xtapp"
+    if out.exists() and "--force" not in sys.argv:
+        sys.exit(f"{out.name} exists: raise ver in sim/src/00_base.lua (the reader's sync refuses a repeated name) or pass --force")
+    py = ROOT / ".venv" / "bin" / "python"
+    res = subprocess.run([str(py), str(ROOT / "tools" / "xtpack.py"), str(PKG), "-o", str(out), "--big"], capture_output=True, text=True)
+    if res.returncode != 0:
+        sys.exit("xtpack failed: " + res.stderr)
+    print(res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "", f"-> {out.name}, {out.stat().st_size} bytes")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,246 @@
+-- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
+-- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
+-- everything here is counted in integers. Money is in cents.
+Sim = { ver = '0.5.0', ru = true }
+local S = Sim
+
+function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
+
+-- Texts ------------------------------------------------------------------------------------------------------
+-- The build moves texts to the data section (tools/text_bank.py): L('рус','eng') becomes L(-n), a pair becomes a
+-- mark of four bytes. A line is read when it is shown; a few hundred are remembered.
+local SIGNS, bank = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-', nil
+local function signs(s, i, n)
+  local v = 0
+  for k = i, i + n - 1 do v = v * 64 + SIGNS:find(s:sub(k, k), 1, true) - 1 end
+  return v
+end
+local function bankWhole(b)
+  if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
+  b.all = ctx.package:read(b.name .. '.txt')
+  if type(b.all) ~= 'string' then error('no texts: ' .. b.name, 0) end
+  S.bankMode = 'whole'
+end
+local function bankOpen(name)
+  local p = ctx.package
+  local b = { name = name, idx = p and p:read(name .. 'idx.txt'), cache = {}, n = 0 }
+  if type(b.idx) ~= 'string' then error('no texts: ' .. name, 0) end
+  local ok, rd = pcall(p.open_text, p, name .. '.txt')
+  if ok and rd then
+    local good, line = pcall(function() rd:seek(0); return rd:read_line() end)
+    if good and type(line) == 'string' and line:gsub('[\r\n]+$', '') == 'OK17' then b.rd = rd else pcall(rd.close, rd) end
+  end
+  S.bankMode = 'line'
+  if not b.rd then bankWhole(b) end
+  if bank and bank.rd then pcall(bank.rd.close, bank.rd) end
+  bank = b
+end
+local function bankGet(n, once)
+  local name = S.ru and 'ru' or 'en'
+  if not bank or bank.name ~= name then bankOpen(name) end
+  local b = bank
+  local s = b.cache[n]
+  if s then return s end
+  local off, nxt = signs(b.idx, n * 4 + 1, 4), signs(b.idx, n * 4 + 5, 4)
+  if b.rd then
+    local ok, line = pcall(function() b.rd:seek(off); return b.rd:read_line() end)
+    if ok and type(line) == 'string' then
+      line = line:gsub('[\r\n]+$', '')
+      if #line == nxt - off - 1 then s = line end
+    end
+    if not s then bankWhole(b) end
+  end
+  if not s then s = b.all:sub(off + 1, nxt - 1) end
+  if s:find('\1', 1, true) then s = s:gsub('\1', '\n') end
+  if once then return s end
+  if b.n >= 300 then b.cache, b.n = {}, 0 end
+  b.cache[n], b.n = s, b.n + 1
+  return s
+end
+-- CONTENT IN THE DATA SECTION. A big table of plain data (pages of scenes, lines of talk) costs memory for the
+-- whole life of the app, so a module writes it as  local DECK = S.data({ ... })  and reads one entry at a time with
+-- DECK:get(key). The build (sim/build.py) moves every entry to a line of the data files; here the line is read and
+-- parsed when asked for, and the last few entries are remembered. Only strings, integers, booleans, text pairs and
+-- tables of these may stand inside. An entry is read-only: the same table can come back at the next get.
+local function parse(s, i)
+  local c = s:sub(i, i)
+  if c == '{' then
+    local t, n = {}, 0
+    i = i + 1
+    while true do
+      c = s:sub(i, i)
+      if c == '}' then return t, i + 1 end
+      if c == '=' then
+        local k, v
+        k, i = parse(s, i + 1)
+        v, i = parse(s, i)
+        t[k] = v
+      else
+        local v
+        v, i = parse(s, i)
+        n = n + 1; t[n] = v
+      end
+    end
+  elseif c == '"' then
+    local j = s:find('"', i + 1, true)
+    local v = s:sub(i + 1, j - 1)
+    if v:find('\2', 1, true) then v = v:gsub('\2', '"') end
+    return v, j + 1
+  elseif c == 'T' then return true, i + 1
+  elseif c == 'F' then return false, i + 1
+  end
+  local j = s:find(';', i, true)
+  return math.tointeger(tonumber(s:sub(i, j - 1))), j + 1
+end
+local Deck = {}
+Deck.__index = Deck
+function Deck:get(k)
+  local i = k
+  if type(k) ~= 'number' then i = self.keys and self.keys[k] end
+  if self.raw then return self.raw[k] end
+  if not i or i < 1 or i > self.total then return nil end
+  local c = self.c
+  for j = 1, #c, 2 do if c[j] == i then return c[j + 1] end end
+  local v = parse(bankGet(self.base + i - 1, true), 1)
+  if #c >= 8 then table.remove(c, 1); table.remove(c, 1) end
+  c[#c + 1] = i; c[#c + 1] = v
+  if S.ru ~= self.ru then self.ru = S.ru; self.c = { i, v } end
+  return v
+end
+function S.data(base, n, total, keys)
+  if type(base) == 'table' then return setmetatable({ raw = base, n = #base }, Deck) end
+  return setmetatable({ base = base, n = n, total = total, keys = keys, c = {}, ru = S.ru }, Deck)
+end
+local function bankMark(code) return bankGet(signs(code, 1, 3)) end
+function S.L(a, b)
+  local s
+  if S.ru then s = a or b else s = b or a end
+  if type(s) == 'number' then return s < 0 and bankGet(-s) or tostring(s) end
+  if type(s) == 'string' and s:find('\11', 1, true) then return (s:gsub('\11(...)', bankMark)) end
+  return s
+end
+-- a pair {'рус', 'eng'} kept in a table
+function S.T(p) if type(p) ~= 'table' then return p end return S.L(p[1], p[2]) end
+-- a text with {1}, {2}... filled in
+function S.F(s, ...)
+  local a = { ... }
+  return (s:gsub('{(%d)}', function(d) return tostring(a[tonumber(d)]) end))
+end
+
+-- Chance -----------------------------------------------------------------------------------------------------
+-- A number 0..2^31-1 that depends only on its arguments: the same question always gets the same answer
+-- (the 64-bit Lua of the tests and the 32-bit Lua of the reader must give the same answer: cut to 32 bits each time)
+function S.hash(a, b, c, d)
+  local M = 0xffffffff
+  local x = (a or 0) * 0x27d4eb2d & M
+  x = ((x ~ (x >> 15)) * 0x2c1b3c6d + (b or 0)) & M
+  x = ((x ~ (x >> 13)) * 0x297a2d39 + (c or 0)) & M
+  x = ((x ~ (x >> 16)) * 0x45d9f3b + (d or 0)) & M
+  x = (x ~ (x >> 15)) * 0x2c1b3c6d & M
+  x = (x ~ (x >> 12)) * 0x297a2d39 & M
+  x = x ~ (x >> 15)
+  return x & 0x7fffffff
+end
+-- The next number 1..n of the life's own row of chances (kept in the save)
+function S.rnd(n)
+  local st = S.st
+  local r = (st.rng % 127773) * 16807 - (st.rng // 127773) * 2836
+  if r <= 0 then r = r + 2147483647 end
+  st.rng = r
+  return 1 + r % n
+end
+
+-- Calendar: 12 months of 28 days, 48 weeks a year; a day has 16 waking hours, 6:00 to 22:00, counted in minutes
+S.DAY = 960
+local MONTHS = { {'января','Jan'}, {'февраля','Feb'}, {'марта','Mar'}, {'апреля','Apr'}, {'мая','May'}, {'июня','Jun'},
+  {'июля','Jul'}, {'августа','Aug'}, {'сентября','Sep'}, {'октября','Oct'}, {'ноября','Nov'}, {'декабря','Dec'} }
+local WEEKDAYS = { {'Пн','Mon'}, {'Вт','Tue'}, {'Ср','Wed'}, {'Чт','Thu'}, {'Пт','Fri'}, {'Сб','Sat'}, {'Вс','Sun'} }
+function S.year() return S.st.y0 + S.st.day // 336 end
+function S.month() return S.st.day % 336 // 28 + 1 end
+function S.weekday() return S.st.day % 7 + 1 end       -- 1 is Monday
+function S.week() return S.st.day % 336 // 7 + 1 end
+function S.winter() local m = S.month(); return m == 12 or m <= 2 end
+function S.dateText()
+  local st = S.st
+  return S.T(WEEKDAYS[S.weekday()]) .. ' ' .. (st.day % 28 + 1) .. ' ' .. S.T(MONTHS[S.month()]) .. ' ' .. S.year()
+end
+function S.clock(min) min = min or S.st.min; return string.format('%d:%02d', 6 + min // 60, min % 60) end
+function S.span(min)
+  if min < 60 then return min .. S.L(' мин', ' min') end
+  if min % 60 == 0 then return min // 60 .. S.L(' ч', ' h') end
+  return min // 60 .. S.L(' ч ', ' h ') .. min % 60 .. S.L(' мин', ' min')
+end
+
+-- Money is counted in cents of constant worth: there is no inflation in this world, so that a sum saved in youth
+-- means the same in old age and nothing overflows the reader's 32-bit numbers
+function S.money(c)
+  local neg = c < 0
+  if neg then c = -c end
+  local s = c >= 1000000 and tostring(c // 100) or string.format('%d.%02d', c // 100, c % 100)
+  return (neg and '-$' or '$') .. s
+end
+
+-- News: what happened in the world, newest first; the screens show it and the tests read it
+-- A piece of news is kept as a text in both languages with what to put into it, so that it reads right after
+-- the language is changed: S.news({'рус {1}', 'eng {1}'}, town, value or pair, ...)
+function S.news(pair, town, ...)
+  local st = S.st
+  if not st then return end
+  -- what happens in other towns is not the hero's news
+  if town and town ~= 0 and st.hero and town ~= st.hero.town then return end
+  local n = st.news
+  table.insert(n, 1, { st.day, town or 0, pair[1], pair[2], ... })
+  if #n > 40 then n[#n] = nil end
+end
+function S.newsText(e)
+  local a = {}
+  for k = 5, #e do a[k - 4] = S.T(e[k]) end
+  return S.F(S.L(e[3], e[4]), table.unpack(a))
+end
+
+-- Hooks: a module asks to be called when something happens, so that the core need not know it.
+-- 'night' (a day has turned), 'week' (Monday morning), 'year' (a new year), 'begin' (a life has just begun)
+local hooks = {}
+function S.on(ev, fn) hooks[ev] = hooks[ev] or {}; table.insert(hooks[ev], fn) end
+function S.fire(ev, ...) local l = hooks[ev]; if l then for k = 1, #l do l[k](...) end end end
+
+-- What the last thing done came to: the screen shows it once
+function S.note(text) S.said = text end
+-- the first letter made a capital; the letters are not all of one byte
+function S.cap(s)
+  local c = utf8.codepoint(s, 1)
+  local n = utf8.offset(s, 2) or #s + 1
+  if c >= 0x430 and c <= 0x44F or c >= 97 and c <= 122 then c = c - 32 elseif c == 0x451 then c = 0x401 end
+  return utf8.char(c) .. s:sub(n)
+end
+function S.lower(s)
+  local c = utf8.codepoint(s, 1)
+  local n = utf8.offset(s, 2) or #s + 1
+  if c >= 0x410 and c <= 0x42F or c >= 65 and c <= 90 then c = c + 32 elseif c == 0x401 then c = 0x451 end
+  return utf8.char(c) .. s:sub(n)
+end
+
+-- Every sum of money goes through here, so that nothing appears from nowhere. Accounts: 'hero', 'world' (the rest
+-- of the country) and { town, 'folk' | 'biz' | 'gov' }: the residents, the owners and the treasury of a town.
+-- The world's account is kept in two numbers: it outgrows 32 bits over a long life.
+function S.pay(from, to, sum, why)
+  if sum == 0 then return end
+  local st = S.st
+  local function acc(a, d)
+    if a == 'hero' then st.hero.cash = st.hero.cash + d
+    elseif a == 'bank' then st.hero.bank = st.hero.bank + d
+    elseif a == 'world' then
+      local w = st.world + d
+      if w >= 1000000000 then w = w - 1000000000; st.worldBig = st.worldBig + 1
+      elseif w < 0 then w = w + 1000000000; st.worldBig = st.worldBig - 1 end
+      st.world = w
+    else local t = st.towns[a[1]]; t[a[2]] = t[a[2]] + d end
+  end
+  acc(from, -sum); acc(to, sum)
+  -- the ledger is kept in whole dollars with the cents carried over: in cents a town's wages outgrow 32 bits
+  local b = st.book
+  local rest = why .. '_c'
+  local c = (b[rest] or 0) + sum
+  b[why] = (b[why] or 0) + c // 100
+  b[rest] = c % 100
+end

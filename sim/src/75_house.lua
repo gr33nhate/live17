@@ -1,0 +1,1143 @@
+-- The house: a home of the hero's own cut open, as the old game had it. Rooms with purposes, comforts for the whole
+-- house, a room or a floor added, and the choice between living there, letting to a family and letting by the room.
+-- The rules are the new ones: the house is a plot of the town (kind, condition, residents), the rent comes from the
+-- town's residents through S.pay, and a house never returns more than about an eighth of its worth a year.
+-- What is kept: S.st.houses[town * 1000 + plot] = { k = kind, r = { 'kl', 'b' } (rooms by floor, the ground floor
+-- first, a letter a room), up = 'sg' (comforts), inv = cents put into rooms and comforts, m = 0 | 1 a family | 2 by
+-- the room, q = the size of the family, w = wear from lodgers, own = the hero owns it }. A house nobody has changed
+-- has no record: its rooms come from its look.
+local S = Sim
+local L, K, Town, Hero, A, U, Iso, Scene = S.L, S.K, S.Town, S.Hero, S.A, S.U, S.Iso, S.Scene
+local scr = U.screens
+local fl, min, max, clamp = math.floor, math.min, math.max, S.clamp
+local RATE = 40                     -- one dollar of the old game in cents of this one
+local H = {}
+S.House = H
+local function sums(s) return (s:gsub('%$(%d+)', function(n) return S.money(tonumber(n) * RATE) end)) end
+
+-- letter, name, price in old dollars, what it gives, ground floor only, from what year, needs land of its own
+local ROOMS = {
+  { 'b', {'Спальня','Bedroom'}, 14, {'хватает одной: без спальни утром меньше сил','one is enough: without a bedroom you rise less rested'} },
+  { 'k', {'Кухня','Kitchen'}, 20, {'хватает одной: сытость +5 в день','one is enough: food +5 a day'} },
+  { 'l', {'Гостиная','Living room'}, 18, {'хватает одной: настроение +2 в день','one is enough: mood +2 a day'} },
+  { 'o', {'Библиотека','Library'}, 28, {'умение +1 в неделю за каждую, до двух','skill +1 a week for each, up to two'} },
+  { 'w', {'Мастерская','Workshop'}, 48, {'вечерний заработок по вашему ремеслу','evening earnings from your craft'} },
+  { 'n', {'Детская','Nursery'}, 30, {'близость с детьми +1 в неделю','closeness with the children +1 a week'} },
+  { 'g', {'Спортзал','Gym'}, 30, {'здоровье +1 в неделю, настроение +1 в день','health +1 a week, mood +1 a day'} },
+  { 'f', {'Кабинет','Office'}, 36, {'ваши заведения в этом городе приносят на двадцатую долю больше','your businesses in this town bring in a twentieth more'} },
+  { 'r', {'Комната жильцу','Room to let'}, 26, {'жилец платит каждую неделю, тихо и спокойно','a lodger pays every week, quiet and calm'} },
+  { 'd', {'Койки','Bunk beds'}, 34, {'четыре койки: доход в полтора раза больше, износ быстрее','four bunks: one and a half times the income, faster wear'} },
+  { 's', {'Магазин','Shop'}, 70, {'аренда под магазин, только первый этаж; в большом городе платят больше','let as a shop, ground floor only; a big town pays more'}, true },
+  { 'p', {'Цех','Production'}, 95, {'аренда под производство, только первый этаж; шум: настроение -2','let for production, ground floor only; noise: mood -2'}, true },
+  { 'a', {'Баня','Bathhouse'}, 36, {'настроение +3 каждый вечер, всегда чисто; только первый этаж','mood +3 every evening, always clean; ground floor only'}, true, nil, true },
+  { 'c', {'Гараж','Garage'}, 55, {'машины не ржавеют, ремонт вдвое дешевле; только первый этаж','vehicles do not rust, repairs are half price; ground floor only'}, true, 1905, true },
+}
+local ROOM = {}
+for _, d in ipairs(ROOMS) do ROOM[d[1]] = d end
+-- letter, name, price in old dollars, what it gives, from what year, the short name
+local UP = {
+  { 's', {'Отопление','Heating'}, 24, {'зимой здоровье крепче: +1 в неделю','better health in winter: +1 a week'}, nil, {'Тепло','Heat'} },
+  { 'g', {'Огород и сад','Garden and orchard'}, 16, {'с мая по октябрь 2 пайка в неделю в кладовую','May to October: 2 rations a week to the store'}, nil, {'Сад','Garden'} },
+  { 'f', {'Мебель для жильцов','Furniture for tenants'}, 22, {'плата жильцов +20%','tenants pay 20% more'}, nil, {'Мебель','Furniture'} },
+  { 'p', {'Электричество','Electricity'}, 40, {'свет по вечерам: настроение +2 в день','light in the evenings: mood +2 a day'}, 1900, {'Свет','Light'} },
+  { 'w', {'Водопровод и ванная','Running water and bathroom'}, 46, {'здоровье +2 в неделю, всегда чисто','health +2 a week, always clean'}, 1885, {'Вода','Water'} },
+}
+local UPBY = {}
+for _, u in ipairs(UP) do UPBY[u[1]] = u end
+local MAX_ROOMS, MAX_ROW, MAX_FLOORS = 12, 6, 4
+-- what a house has when nobody has changed it yet: by the kind and by the look, in the order of the catalogue
+local PLAN = {
+  hut = { { 'kb' }, { 'kb', up = 'g' }, { 'kbw' }, { 'b' }, { 'klb' } },
+  house = { { 'kl', 'b' }, { 'kl', 'bb', up = 's' }, { 'kl', 'b', 'e' }, { 'kb', 'kb' } },
+  rows = { { 'rrrr', 'rrrr' }, { 'dddddd' }, { 'rrrrr', 'rrrrr', up = 's' }, { 'srrr', 'rrrr' } },
+  tenement = { { 'rrrr', 'rrrr', 'rrrr' }, { 'rrr', 'rrr', 'rrr', 'rrr', up = 'w' }, { 'rrrr', 'rrrr', 'rrrr', up = 'g' }, { 'rrr', 'rrr', 'rrr', 'rrr' } },
+  block = { { 'rrrr', 'rrrr', 'rrrr', up = 'spw' }, { 'rr', 'rr', 'rr', 'rr', up = 'spw' }, { 'rrrrrr', 'rrrrrr', up = 'spw' } },
+}
+
+-- ---------------------------------------------------------------------------------------------------- the record
+local function keyOf(t, i) return t.id * 1000 + i end
+local function total(r) local n = 0; for f = 1, #r do n = n + #r[f] end; return n end
+local function count(r, code)
+  local n = 0
+  for f = 1, #r do local _, c = r[f]:gsub(code, ''); n = n + c end
+  return n
+end
+local function lets(r) return count(r, '[rdsp]') end
+local function has(rec, code) return rec.up:find(code, 1, true) ~= nil end
+local function priceOf(code) local d = ROOM[code]; return d and d[3] * RATE or 0 end
+local function famSize(t, i, cap) return min(cap, 2 + S.hash(S.st.seed, keyOf(t, i), 77) % 4) end
+-- the house as its look gives it; nothing is kept
+local function plan(t, i)
+  local k, p = Town.at(t, i)
+  local list = PLAN[k.id] or PLAN.hut
+  local pl = list[((k.v or 1) - 1) % #list + 1] or list[1]
+  local rec = { k = p & 63, r = {}, up = '', inv = 0, m = 0, w = 0, q = famSize(t, i, k.cap) }
+  for f = 1, #pl do rec.r[f] = pl[f] end
+  local year = S.year()
+  for c in (pl.up or ''):gmatch('.') do if not UPBY[c][5] or year >= UPBY[c][5] then rec.up = rec.up .. c end end
+  return rec
+end
+local function get(t, i)
+  local hs = S.st.houses
+  local rec = hs and hs[keyOf(t, i)]
+  if rec and rec.k == t.plots[i] & 63 then return rec end
+end
+local function view(t, i) return get(t, i) or plan(t, i) end
+local function lives(t, i) local home = S.st.hero.home; return home ~= nil and home.own == true and home.town == t.id and home.plot == i end
+-- the record of a house of the hero's own: made the first time it is needed
+local function ensure(t, i)
+  local rec = get(t, i)
+  if not rec then
+    local k, p = Town.at(t, i)
+    rec = plan(t, i)
+    -- people who lived in a small house when it was bought stay as a family of tenants
+    if k.cap <= 8 and Town.numOf(p) > 0 and not lives(t, i) then rec.m, rec.q = 1, min(k.cap, Town.numOf(p)) end
+    S.st.houses = S.st.houses or {}
+    S.st.houses[keyOf(t, i)] = rec
+  end
+  rec.own = Town.ownerOf(t.plots[i]) == 2 or nil
+  return rec
+end
+local function setNum(t, i, n)
+  local p = t.plots[i]
+  local old = Town.numOf(p)
+  if n == old then return end
+  S.st.outside = S.st.outside + old - n
+  t.plots[i] = p & ~(255 << 8) | n << 8
+  Town.touch(t)
+end
+-- how many people a small house of the hero's is meant to hold besides him; nil for a big one: the town fills it
+local function want(t, i, rec, live, k)
+  if k.cap > 8 then return nil end
+  if Town.condOf(t.plots[i]) < 3 then return 0 end
+  if rec.m == 1 and not live then return min(k.cap, rec.q or 3) end
+  return min(k.cap - (live and 1 or 0), count(rec.r, 'r') + 4 * count(rec.r, 'd'))
+end
+-- people leave at once when there is no place for them any more; new ones come with the weeks (grow: at once)
+local function sync(t, i, rec, grow)
+  if not Town.isOpen(t, i) then return end
+  local k, p = Town.at(t, i)
+  local w = want(t, i, rec, lives(t, i), k)
+  if not w then return end
+  local n = Town.numOf(p)
+  if n > w or grow and n < w then setNum(t, i, w) end
+end
+
+-- ----------------------------------------------------------------------------------------------------- the money
+-- What a home of the hero's brings in a week. The whole of it, rooms and comforts, is worth K.cost + inv, and a
+-- tenth of that a year is what it brings when it is full, sound and let: a family pays a little less, lodgers and
+-- shops a little more, and never more than a quarter above that
+local function income(t, i, live)
+  local k, p = Town.at(t, i)
+  if not k or k.cap == 0 or Town.stageOf(p) ~= 0 then return 0 end
+  local cond = Town.condOf(p)
+  if cond < 3 then return 0 end
+  local rec = get(t, i)
+  local full = (K.cost(k) + (rec and rec.inv or 0)) // 500
+  local sound = 70 + cond * 3
+  local num = Town.numOf(p)
+  if k.cap > 8 then
+    local y = full * num // k.cap * sound // 100
+    if live then local n = total((rec or plan(t, i)).r); y = y * (n - 1) // n end
+    return y
+  end
+  rec = rec or plan(t, i)
+  local w = want(t, i, rec, live, k)
+  local y
+  if rec.m == 1 and not live then
+    y = full * (has(rec, 'f') and 102 or 85) // 100
+  else
+    local furn = has(rec, 'f') and 120 or 100
+    local pop = Town.pop(t)
+    local sum = (count(rec.r, 'r') * 100 + count(rec.r, 'd') * 150) * furn // 100
+      + count(rec.r, 's') * (pop < 150 and 70 or pop < 1500 and 110 or 140) + count(rec.r, 'p') * (has(rec, 'p') and 150 or 110)
+    if sum == 0 then return 0 end
+    y = full * sum // (total(rec.r) * 100)
+    if y > full * 5 // 4 then y = full * 5 // 4 end
+  end
+  if w > 0 then y = y * min(num, w) // w end
+  return y * sound // 100
+end
+H.income = income
+local function homeRec()
+  local st = S.st
+  local home = st and st.hero and st.hero.home
+  if not (home and home.own) then return end
+  local t = st.towns[home.town]
+  if not Town.isOpen(t, home.plot) then return end
+  local k = Town.at(t, home.plot)
+  if not k or k.cap == 0 then return end
+  return view(t, home.plot), t, home.plot
+end
+-- Does the home the hero lives in have such a room ('garage', 'nursery'...) or such a comfort ('power'...)?
+local NAMES = { bed = 'b', kitchen = 'k', living = 'l', books = 'o', work = 'w', nursery = 'n', gym = 'g', office = 'f', rent = 'r', dorm = 'd',
+  shop = 's', plant = 'p', bath = 'a', garage = 'c' }
+local UPS = { stove = 's', garden = 'g', furn = 'f', power = 'p', pipes = 'w' }
+function H.has(name)
+  local rec = homeRec()
+  if not rec then return false end
+  if UPS[name] then return has(rec, UPS[name]) end
+  return NAMES[name] ~= nil and count(rec.r, NAMES[name]) > 0
+end
+
+local price0, fix0, yield0, rent0 = Town.price, Town.fix, Town.yield, Town.rent
+function Town.price(t, i)
+  local v = price0(t, i)
+  local hs = S.st.houses
+  local rec = hs and hs[t.id * 1000 + i]
+  if rec and rec.inv > 0 then
+    local p = t.plots[i]
+    local cond = p >> 18 & 15
+    if p & 63 == rec.k and cond > 0 then v = v + rec.inv * (30 + cond * 7) // 100 * 3 // 4 end
+  end
+  return v
+end
+function Town.fix(t, i)
+  local rec = get(t, i)
+  return fix0(t, i) + (rec and rec.inv // 40 or 0)
+end
+function Town.yield(t, i)
+  local k, p = Town.at(t, i)
+  if not k then return 0 end
+  if k.cap == 0 then
+    local y = yield0(t, i)
+    -- an office at home: the owner keeps his books himself
+    if y > 0 then local rec, ht = homeRec(); if rec and ht == t and count(rec.r, 'f') > 0 then y = y + y // 20 end end
+    return y
+  end
+  if Town.ownerOf(p) ~= 2 then return yield0(t, i) end
+  return income(t, i, false)
+end
+function Town.rent(t, k, i)
+  local v = rent0(t, k, i)
+  local rec = i and get(t, i)
+  if rec and rec.inv > 0 then v = v + v * #rec.up * 3 // 100 end
+  return v
+end
+
+-- ------------------------------------------------------------------------------------------------------ the deeds
+local function yardOf(k) return k.cap <= 30 end           -- land of its own: the house can grow
+local function ready(t, i, sum)
+  local h = S.st.hero
+  if h.town ~= t.id then S.note(L('Вы не в этом городе.', 'You are not in this town.')); return false end
+  if Town.ownerOf(t.plots[i]) ~= 2 then S.note(L('Это не ваше.', 'It is not yours.')); return false end
+  if Town.condOf(t.plots[i]) < 4 then S.note(L('Сначала ремонт: состояние дома ниже 4.', 'Repair first: the house is below 4.')); return false end
+  if h.cash < sum then S.note(L('Не хватает ', 'You are short of ') .. S.money(sum - h.cash) .. '.'); return false end
+  return true
+end
+local function ownRooms(rec) return total(rec.r) - lets(rec.r) end
+local function setRoom(t, i, f, c, code)
+  local rec = ensure(t, i)
+  local k = Town.at(t, i)
+  local row, d = rec.r[f], ROOM[code]
+  local old = row and row:sub(c, c)
+  if not d or not old or old == '' or old == code then return false end
+  if d[7] and not yardOf(k) then S.note(L('В квартире это не построить: нужен свой дом.', 'Not in a flat: it takes a house of your own.')); return false end
+  if d[6] and S.year() < d[6] then S.note(L('Этого ещё не придумали. Подождите до ', 'Not invented yet. Wait until ') .. d[6] .. L(' года.', '.')); return false end
+  if d[5] and f > 1 then S.note(L('Это можно только на первом этаже.', 'Only on the ground floor.')); return false end
+  local let, was = code:find('[rdsp]') ~= nil, old:find('[rdsp]') ~= nil
+  if let and not was and lives(t, i) and ownRooms(rec) <= 1 then S.note(L('Это последняя комната, где живёте вы сами.', 'This is the last room you live in yourself.')); return false end
+  local sum = d[3] * RATE
+  if not ready(t, i, sum) then return false end
+  S.pay('hero', { t.id, 'biz' }, sum, 'build')
+  rec.r[f] = row:sub(1, c - 1) .. code .. row:sub(c + 1)
+  rec.inv = max(0, rec.inv + sum - priceOf(old))
+  Hero.fx({ mood = 3 })
+  sync(t, i, rec)
+  return true
+end
+-- every room that brings nothing becomes a room to let
+local function allLet(t, i)
+  local rec = view(t, i)
+  local n = ownRooms(rec)
+  return n, n * priceOf('r'), function()
+    if not ready(t, i, n * priceOf('r')) then return false end
+    rec = ensure(t, i)
+    S.pay('hero', { t.id, 'biz' }, n * priceOf('r'), 'build')
+    local back = 0
+    for f = 1, #rec.r do
+      for c in rec.r[f]:gmatch('[^rdsp]') do back = back + priceOf(c) end
+      rec.r[f] = rec.r[f]:gsub('[^rdsp]', 'r')
+    end
+    rec.inv = max(0, rec.inv + n * priceOf('r') - back)
+    return true
+  end
+end
+-- one more room: at the end of a floor, or the first one of a new floor
+local function canAdd(rec, k, f)
+  local r = rec.r
+  if not yardOf(k) or total(r) >= MAX_ROOMS then return false end
+  if f == #r + 1 then return f <= MAX_FLOORS end
+  return r[f] ~= nil and #r[f] < (f == 1 and MAX_ROW or #r[f - 1])
+end
+local function addCost(k, f) return max(16 * RATE, K.cost(k) * (f > 1 and 19 or 22) // 100 // (k.cap > 8 and k.cap // 8 or 1)) end
+local function addRoom(t, i, f)
+  local k = Town.at(t, i)
+  local rec = ensure(t, i)
+  local sum = addCost(k, f)
+  if not canAdd(rec, k, f) or not ready(t, i, sum) then return false end
+  S.pay('hero', { t.id, 'biz' }, sum, 'build')
+  rec.r[f] = (rec.r[f] or '') .. 'e'
+  rec.inv = rec.inv + sum
+  S.note((f > 1 and L('Новая комната наверху, всего ', 'A new room upstairs, rooms now: ') or L('Пристройка готова, комнат ', 'The extension is ready, rooms now: ')) .. total(rec.r) .. '.')
+  return true
+end
+-- what heats a home: a stove in a village or an old house, radiators in a modern town
+local function modernTown(t) return Town.pop(t) >= 600 end
+local function upName(u, t)
+  if u[1] == 's' then return modernTown(t) and S.year() >= 1950 and L('Батареи отопления', 'Radiators') or L('Новая печь', 'A new stove') end
+  if u[1] == 'g' and modernTown(t) and S.year() >= 1950 then return L('Сад и теплица', 'Garden and greenhouse') end
+  if u[1] == 'p' and S.year() >= 1945 then return L('Новая проводка', 'New wiring') end
+  return S.T(u[2])
+end
+local function comfort(t, i, code)
+  local u = UPBY[code]
+  local rec = ensure(t, i)
+  if has(rec, code) then return false end
+  if u[5] and S.year() < u[5] then S.note(L('Этого ещё не придумали. Подождите до ', 'Not invented yet. Wait until ') .. u[5] .. L(' года.', '.')); return false end
+  if not ready(t, i, u[3] * RATE) then return false end
+  S.pay('hero', { t.id, 'biz' }, u[3] * RATE, 'build')
+  rec.up = rec.up .. code
+  rec.inv = rec.inv + u[3] * RATE
+  Hero.fx({ mood = 8 })
+  S.note(upName(u, t) .. L(': готово.', ': done.'))
+  return true
+end
+-- An evening at the bench of the workshop at home: three hours, a little money from the neighbours and the craft
+local function evening(t, i)
+  local st, h = S.st, S.st.hero
+  local rec = view(t, i)
+  if not (lives(t, i) and h.town == t.id and count(rec.r, 'w') > 0) then return false end
+  if h.did.bench == st.day then S.note(L('На сегодня верстак свободен не будет: отдых.', 'Enough at the bench for today.')); return false end
+  local tire = Hero.tire(15)
+  if h.energy < tire + 5 then S.note(L('Не хватает бодрости.', 'Not enough energy.')); return false end
+  if st.min + 180 > S.DAY then S.note(L('Сегодня уже не успеть.', 'Too late for that today.')); return false end
+  local sum = 16 + h.skill // 4 + S.rnd(8)
+  if t.folk < sum then S.note(L('Заказов сегодня нет: у соседей пусто в карманах.', 'No orders today: the neighbours have empty pockets.')); return false end
+  st.min = st.min + 180
+  h.energy = h.energy - tire
+  h.did.bench = st.day
+  S.pay({ t.id, 'folk' }, 'hero', sum, 'wages')
+  h.bench = (h.bench or 0) + 1
+  local grew = h.bench % 4 == 0 and h.skill < 60
+  if grew then h.skill = h.skill + 1 end
+  S.note(L('Вечер за верстаком: +', 'An evening at the bench: +') .. S.money(sum) .. (grew and L(', умение +1', ', skill +1') or ''))
+  return true
+end
+-- the three ways to use a small house
+local function useLive(t, i)
+  local h = S.st.hero
+  if h.town ~= t.id then S.note(L('Вы не в этом городе.', 'You are not in this town.')); return end
+  if not Town.isOpen(t, i) then S.note(L('В доме сейчас жить нельзя.', 'Nobody can live in the house now.')); return end
+  local rec = ensure(t, i)
+  if lives(t, i) then return end
+  if ownRooms(rec) == 0 then S.note(L('Все комнаты сданы, самому лечь негде. Освободите хотя бы одну.', 'Every room is let, there is nowhere to sleep. Keep at least one.')); return end
+  rec.m = 0
+  h.home = { town = t.id, plot = i, own = true }
+  sync(t, i, rec)
+  S.note(L('Вы дома. Свой дом!', 'You are home. A house of your own!'))
+end
+local function useLet(t, i, mode)
+  local h = S.st.hero
+  if h.town ~= t.id then S.note(L('Вы не в этом городе.', 'You are not in this town.')); return end
+  if Town.condOf(t.plots[i]) < 3 or not Town.isOpen(t, i) then S.note(L('Сначала ремонт: хотя бы 3/10.', 'Repair first: at least 3/10.')); return end
+  local rec = ensure(t, i)
+  local live = lives(t, i)
+  if live then h.home = nil end
+  rec.m = mode
+  sync(t, i, rec)
+  S.note(live and L('Сдано. Теперь вам самому нужен угол: «Дом и ночлег».', 'Let. Now you need a bed yourself: see Home and bed.')
+    or mode == 1 and L('Ищем семью жильцов.', 'Looking for a family of tenants.') or L('Ищем жильцов в комнаты.', 'Looking for lodgers for the rooms.'))
+end
+
+-- acts of the other modules that change who owns a house or who lives in it
+local function after(id, fn)
+  local a = A.by[id]
+  if not a then return end
+  local run = a.run
+  a.run = function(h, t, i, x)
+    local plot = (id == 'sell_home' or id == 'move_in') and (id == 'sell_home' and h.home.plot or (A.ownHome(t))) or x
+    local out = run(h, t, i, x)
+    fn(t, plot)
+    return out
+  end
+end
+local function bought(t, i) local k = Town.at(t, i); if k and k.cap > 0 then local rec = ensure(t, i); if lives(t, i) then rec.m = 0; sync(t, i, rec) end end end
+local function sold(t, i) local rec = get(t, i); if rec then rec.own = nil; if rec.inv == 0 then S.st.houses[keyOf(t, i)] = nil end end end
+after('buy', bought); after('buy_home', bought); after('move_in', bought)
+after('sell', sold); after('sell_home', sold)
+
+-- ---------------------------------------------------------------------------------------------------- the weeks
+local function mine()
+  local hs, list = S.st.houses, {}
+  if hs then for key in pairs(hs) do list[#list + 1] = key end end
+  table.sort(list)
+  return list
+end
+local function fx(e)
+  local st, h = S.st, S.st.hero
+  local t = st.towns[h.town]
+  for k, v in pairs(e) do
+    if k == 'cash' then
+      if v > 0 then S.pay('world', 'hero', v * RATE, 'story') else S.pay('hero', { t.id, 'folk' }, min(h.cash, -v * RATE), 'story') end
+    elseif k == 'cond' then
+      local home = h.home
+      if home and home.own then
+        local ht = st.towns[home.town]
+        local p = ht.plots[home.plot]
+        ht.plots[home.plot] = Town.setCond(p, clamp(Town.condOf(p) + v, 1, 10)); Town.touch(ht)
+      end
+    elseif k == 'skill' then h.skill = min(100, h.skill + v)
+    elseif k == 'stock' then h.stock = min(20, h.stock + v)
+    elseif k == 'fame' then h.fame = h.fame or {}; h.fame[t.id] = (h.fame[t.id] or 0) + v
+    elseif k == 'health' then Hero.fx({ health = v }, 'tired')
+    else Hero.fx({ [k] = v }) end
+  end
+end
+local function short(n) return function() if S.st.hero.cash < n * RATE then return S.F(L('Нужно {1}.', 'You need {1}.'), S.money(n * RATE)) end end end
+if Scene then
+  Scene.def('house_leak', { t = {'Капает', 'Dripping'}, x = {'Ночью с потолка упала первая капля. К утру их уже хватает на кастрюлю, ведро и вашу любимую кружку.', 'The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.'},
+    o = { { function() return sums(L('Нанять кровельщика · $14', 'Hire a roofer · $14')) end, function() fx({ cash = -14, cond = 1 }); return L('Он нашёл в крыше гнездо и аккуратно обошёл его.', 'He found a nest in the roof and carefully worked around it.') end, can = short(14) },
+      { {'Лезть самому', 'Climb up yourself'}, function()
+        local ok = S.rnd(100) <= 45 + S.st.hero.skill // 2 + Hero.q(3) * 5
+        fx(ok and { energy = -20, skill = 1 } or { energy = -20, health = -8, cond = -1 })
+        return ok and L('Сухо! Почти.', 'Dry! Almost.') or L('Вы спустились быстрее, чем поднялись.', 'You came down faster than you went up.')
+      end },
+      { {'Подставить ещё одно ведро', 'Put another basin'}, function() fx({ cond = -1, mood = -4 }); return L('Ночью квартира играет на вёдрах. Мелодия однообразная.', 'At night the house plays the basins. The tune is dull.') end } } })
+  Scene.def('house_mice', { t = {'Мыши', 'Mice'}, x = {'Кто-то прогрыз мешок с крупой и оставил записку из трёх точек. По ночам за стеной слышно, как они отмечают.', 'Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.'},
+    o = { { {'Завести кота', 'Get a cat'}, function() fx({ mood = 12, cash = -2 }); return L('Кот посмотрел на мышей, на вас и лёг спать. Но мыши ушли.', 'The cat looked at the mice, at you, and went to sleep. But the mice left.') end },
+      { {'Забить щели', 'Block the holes'}, function() fx({ energy = -12, skill = 1 }); return L('Девятнадцать щелей. Двадцатую вы оставили из уважения.', 'Nineteen holes. You left the twentieth out of respect.') end } } })
+  Scene.def('house_wall', { t = {'Что за обоями', 'Behind the wallpaper'}, x = {'Обои отошли, а под ними газеты полувековой давности, детский рисунок и заколоченная ниша.', 'The wallpaper came loose. Under it are newspapers half a century old, a child\'s drawing and a boarded-up niche.'},
+    o = { { {'Вскрыть нишу', 'Open the niche'}, function()
+        local r = S.rnd(3)
+        fx(r == 1 and { cash = 18, mood = 8 } or r == 2 and { mood = 10 } or { cond = -1 })
+        return r == 1 and L('Там стояла банка с монетами.', 'There was a jar of coins.') or r == 2 and L('Там лежал оловянный солдатик. Он дождался.', 'There was a tin soldier. He had waited long enough.') or L('Там была труба. Теперь она в комнате.', 'There was a pipe. Now it is in the room.')
+      end },
+      { {'Сохранить рисунок и заклеить', 'Keep the drawing and paper over'}, function() fx({ mood = 13 }); return L('Рисунок повесили в рамку. На нём этот же дом, только с флагом.', 'You framed the drawing. It shows this very house, with a flag.') end } } })
+  Scene.def('house_lodger', { t = {'Жилец', 'The lodger'}, x = {'Ваш жилец тихий, платит вовремя и вдруг просит об одном: можно ли поставить в комнате пианино?', 'Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?'},
+    o = { { {'Можно', 'Yes'}, function() fx({ mood = 20, fame = 2 }); return L('Теперь прохожие останавливаются под вашими окнами. Некоторые с тапком.', 'Passers-by now stop under your windows. Some with a slipper in hand.') end },
+      { function() return sums(L('Можно, но за $6', 'Yes, for $6')) end, function()
+        local t = Hero.town()
+        if t.folk >= 6 * RATE then S.pay({ t.id, 'folk' }, 'hero', 6 * RATE, 'profit') end
+        fx({ mood = 4 }); return L('Он заплатил сразу и сыграл что-то ироничное.', 'He paid at once and played something ironic.')
+      end },
+      { {'Нельзя', 'No'}, function() fx({ mood = -4 }); return L('Пианино увезли. Жилец по вечерам стучит пальцами по столу.', 'The piano was taken away. In the evenings he drums his fingers on the table.') end } } })
+  Scene.def('house_orchard', { t = {'Урожай', 'Harvest'}, x = {'Яблоня решила отыграться за все годы: ветки лежат на земле, соседи приносят вёдра и смотрят с надеждой.', 'The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.'},
+    o = { { {'Раздать соседям', 'Give to the neighbours'}, function() fx({ fame = 4, mood = 8 }); return L('Месяц вас угощали вашими же яблоками в разных пирогах.', 'For a month you were treated to your own apples in various pies.') end },
+      { {'Отвезти на рынок', 'Take to the market'}, function()
+        local t = Hero.town()
+        if t.folk >= 11 * RATE then S.pay({ t.id, 'folk' }, 'hero', 11 * RATE, 'trade') end
+        fx({ energy = -14 }); return L('Купили всё. Даже червивые, «для честности».', 'Everything was sold. Even the wormy ones, "for honesty".')
+      end },
+      { {'Варить варенье', 'Make jam'}, function() fx({ stock = 4, energy = -10 }); return L('Двадцать банок. Крышек было девятнадцать.', 'Twenty jars. There were nineteen lids.') end } } })
+  Scene.def('house_guests', { t = {'Просители', 'Visitors asking'}, x = {'С тех пор как у вас завелись деньги, в дверь стучат чаще. Сегодня трое: дальний родственник, изобретатель и дама из общества помощи.', 'Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.'},
+    o = { { function() return sums(L('Дать обществу $25', 'Give the society $25')) end, function() fx({ cash = -25, fame = 14, mood = 8 }); return L('В приюте появились новые одеяла. И ваша фамилия, с ошибкой.', 'The shelter got new blankets. And your surname, misspelled.') end, can = short(25) },
+      { function() return sums(L('Дать изобретателю $30', 'Give the inventor $30')) end, function()
+        local ok = S.rnd(5) <= 2
+        if ok then S.pay('world', 'hero', 45 * RATE, 'story') else S.pay('hero', 'world', min(S.st.hero.cash, 30 * RATE), 'story') end
+        fx({ mood = 4 })
+        return ok and L('Машинка для чистки картошки пошла! Ваша доля уже здесь.', 'The potato peeler sells! Here is your share.') or L('Аппарат взлетел. Это был аппарат для чистки картошки.', 'The machine took off. It was a potato peeler.')
+      end, can = short(30) },
+      { {'Никого не принимать', 'See nobody'}, function() fx({ fame = -4, mood = 2 }); return L('За дверью долго спорили, кто из них виноват.', 'They argued outside for a long time about whose fault it was.') end } } })
+end
+
+S.on('week', function()
+  local st, h = S.st, S.st.hero
+  if not h or h.dead then return end
+  local week = st.day // 7
+  -- a house built, given or bought in the town where the hero is gets its record here
+  local ht = st.towns[h.town]
+  for i = 1, #ht.plots do
+    local p = ht.plots[i]
+    if p >> 16 & 3 == 2 and p >> 6 & 3 == 0 and K.list[p & 63] and K.list[p & 63].cap > 0 and not get(ht, i) then ensure(ht, i) end
+  end
+  local owned = 0
+  for _, key in ipairs(mine()) do
+    local rec = st.houses[key]
+    local t, i = st.towns[key // 1000], key % 1000
+    local p = t and t.plots[i] or 0
+    local own = p >> 16 & 3 == 2
+    if p & 63 ~= rec.k or Town.condOf(p) == 0 or not own and rec.inv == 0 then st.houses[key] = nil
+    elseif not own then rec.own = nil
+    else
+      rec.own = true
+      owned = owned + 1
+      local k = Town.at(t, i)
+      local live = lives(t, i)
+      if live and rec.m ~= 0 then rec.m = 0 end
+      local cond = Town.condOf(p)
+      local w = Town.isOpen(t, i) and want(t, i, rec, live, k)
+      if w then
+        local n = Town.numOf(p)
+        if cond < 3 and n > 0 then
+          setNum(t, i, 0)
+          S.news({ '{1}: жильцы съехали из вашего дома. Нужен ремонт.', '{1}: the tenants have left your house. It needs repair.' }, 0, Town.pair(t))
+        elseif n > w then setNum(t, i, w)
+        elseif n < w then
+          -- tenants are found sooner for a sound house, and slower where homes stand empty
+          local c = Town.scan(t)
+          local odds = 35 + cond * 5 + (has(rec, 'f') and 10 or 0) - (c.cap - c.res > c.cap // 4 and 20 or 0)
+          if S.hash(st.seed, week, key, 78) % 100 < odds then
+            setNum(t, i, w)
+            S.news({ '{1}: в ваш дом въехали жильцы.', '{1}: tenants have moved into your house.' }, 0, Town.pair(t))
+          end
+        end
+        -- lodgers wear a house out: a step in three years, in two where there are bunks
+        if rec.m ~= 1 and Town.numOf(t.plots[i]) > 0 then
+          rec.w = (rec.w or 0) + (count(rec.r, 'd') > 0 and 3 or 2)
+          if rec.w >= 288 then
+            rec.w = 0
+            if cond > 1 then
+              t.plots[i] = Town.setCond(t.plots[i], cond - 1); Town.touch(t)
+              S.news({ '{1}: ваш дом ветшает от жильцов. Состояние {2} из 10.', '{1}: the lodgers are wearing your house out. Condition {2} of 10.' }, 0, Town.pair(t), cond - 1)
+            end
+          end
+        end
+      end
+      -- the rooms let in the house the hero lives in himself (the rest of his houses are paid for with his other buildings)
+      if live then
+        local y = income(t, i, true)
+        if y > 0 and t.folk >= y then
+          S.pay({ t.id, 'folk' }, 'hero', y, 'profit')
+          S.news({ 'Жильцы вашего дома заплатили {1}.', 'The lodgers of your house have paid {1}.' }, 0, S.money(y))
+        end
+      end
+      -- every home beyond the first is taxed once in four weeks
+      if week % 4 == 0 and owned > 1 then
+        local tax = min(h.cash, 4 * RATE)
+        if tax > 0 then S.pay('hero', { t.id, 'gov' }, tax, 'tax') end
+      end
+    end
+  end
+  -- what the home gives to the one who lives in it
+  local rec, t, i = homeRec()
+  if rec and t.id == h.town then
+    local m = S.month()
+    local shelves = count(rec.r, 'o')
+    if shelves > 0 and h.skill < 70 then h.skill = min(70, h.skill + min(2, shelves)) end
+    local heal = (count(rec.r, 'g') > 0 and 1 or 0) + (has(rec, 's') and (m >= 11 or m <= 3) and 1 or 0) + (has(rec, 'w') and 2 or 0)
+    if heal > 0 then Hero.fx({ health = heal }) end
+    if has(rec, 'g') and m >= 5 and m <= 10 and h.stock < 12 then h.stock = h.stock + 2 end
+  end
+  -- now and then something happens at home
+  if not Scene then return end
+  if not h.houseGap then h.houseGap = st.day + 30 end
+  if st.day < h.houseGap then return end
+  local can = {}
+  if rec and t.id == h.town then
+    can = { 'house_mice', 'house_wall' }
+    if Town.condOf(t.plots[i]) <= 7 then can[#can + 1] = 'house_leak'; can[#can + 1] = 'house_leak' end
+    if count(rec.r, 'r') > 0 and Town.numOf(t.plots[i]) > 0 then can[#can + 1] = 'house_lodger' end
+    if has(rec, 'g') and (S.month() == 9 or S.month() == 8) then can[#can + 1] = 'house_orchard'; can[#can + 1] = 'house_orchard' end
+  end
+  if h.cash >= 600 * RATE then can[#can + 1] = 'house_guests' end
+  if #can > 0 and S.rnd(3) == 1 then
+    local id = can[S.rnd(#can)]
+    if id ~= h.houseLast and Scene.push(id, {}) then h.houseLast = id; h.houseGap = st.day + 35 + S.rnd(30) end
+  end
+end)
+S.on('night', function(where)
+  local h = S.st.hero
+  if where ~= 'home' or not h or h.dead then return end
+  local rec, t = homeRec()
+  if not rec or t.id ~= h.town then return end
+  local r = rec.r
+  if count(r, 'b') == 0 and h.energy > 85 then h.energy = 85 end
+  local mood = (count(r, 'l') > 0 and 2 or 0) + (has(rec, 'p') and 2 or 0) + (count(r, 'g') > 0 and 1 or 0) + (count(r, 'a') > 0 and 3 or 0) - (count(r, 'p') > 0 and 2 or 0)
+  if mood ~= 0 then Hero.fx({ mood = mood }) end
+  if count(r, 'k') > 0 then Hero.fx({ food = 5 }) end
+  if count(r, 'a') > 0 or has(rec, 'w') then h.clean = 100 end
+end)
+
+-- ------------------------------------------------------------------------------------------------------- the pen
+-- The house is drawn with the pen of the bird's-eye pictures: what is drawn first hides what comes after it
+local path, mark = Iso.path, Iso.mark
+local function frame(x, y, w, h) path({ x, y, x + w, y, x + w, y + h, x, y + h, x, y }); mark({ x, y, x + w, y, x + w, y + h, x, y + h }) end
+local function solid(x, y, w, h)
+  local p, flip = {}, false
+  if w >= h then for k = 0, h - 1 do local a, b = x, x + w - 1; if flip then a, b = b, a end; flip = not flip; p[#p + 1] = a; p[#p + 1] = y + k; p[#p + 1] = b; p[#p + 1] = y + k end
+  else for k = 0, w - 1 do local a, b = y, y + h - 1; if flip then a, b = b, a end; flip = not flip; p[#p + 1] = x + k; p[#p + 1] = a; p[#p + 1] = x + k; p[#p + 1] = b end end
+  path(p); mark({ x, y, x + w - 1, y, x + w - 1, y + h - 1, x, y + h - 1 })
+end
+local function shade(x, y, w, h, step) Iso.hatch(x, y, x + w, y, x + w, y + h, x, y + h, step or 3) end
+local function rows(x, y, w, h, step) Iso.hatch(x, y, x, y + h, x + w, y + h, x + w, y, step or 3) end
+local function ball(x, y, r)
+  local p, flip = {}, false
+  for k = -r, r do local q = fl((r * r - k * k) ^ 0.5 + 0.5); local a, b = x - q, x + q; if flip then a, b = b, a end; flip = not flip; p[#p + 1] = a; p[#p + 1] = y + k; p[#p + 1] = b; p[#p + 1] = y + k end
+  path(p); mark({ x - r, y - r, x + r, y - r, x + r, y + r, x - r, y + r })
+end
+local function ring(x, y, r) local p = {}; for k = 0, 10 do local a = k * math.pi / 5; p[#p + 1] = x + r * math.cos(a); p[#p + 1] = y + r * math.sin(a) end; path(p) end
+local function person(x, g, sit)
+  ball(x, g - (sit and 15 or 20), 2)
+  if sit then solid(x - 2, g - 12, 5, 7); path({ x + 2, g - 6, x + 7, g - 6, x + 7, g, x + 8, g, x + 8, g - 7, x + 2, g - 7 })
+  else solid(x - 2, g - 17, 5, 9); path({ x - 2, g - 8, x - 2, g, x - 1, g, x - 1, g - 8, x + 2, g - 8, x + 2, g, x + 1, g, x + 1, g - 8 }) end
+end
+local function picture(x, y, w, h) path({ x + 2, y + h - 3, x + w * 0.4, y + 4, x + w * 0.6, y + h - 5, x + w * 0.75, y + 5, x + w - 2, y + h - 3 }); frame(x, y, w, h) end
+local function window(x, y, w, h)
+  path({ x + w / 2, y, x + w / 2, y + h, x + w / 2, y + h * 0.4, x, y + h * 0.4, x + w, y + h * 0.4 })
+  path({ x + 1, y, x + 4, y + h * 0.5, x + 1, y + h, x + 2, y, x + 1, y + h }); path({ x + w - 1, y, x + w - 4, y + h * 0.5, x + w - 1, y + h, x + w - 2, y, x + w - 1, y + h })
+  frame(x, y, w, h); path({ x - 2, y + h + 1, x + w + 2, y + h + 1 })
+end
+local function lamp(x, y, n) path({ x, y, x, y + n, x - 5, y + n + 5, x + 5, y + n + 5, x, y + n, x - 3, y + n + 4, x + 3, y + n + 4 }) end
+
+-- rooms: x, w = the free width, t = ceiling, g = floor, s = variant
+local year = 1900
+local DRAW = {}
+function DRAW.b(x, w, t, g, s)
+  local b = min(w - 4, 46)
+  solid(x + 2, g - 20, 3, 20); frame(x + 5, g - 15, 9, 5); shade(x + 15, g - 14, b - 18, 8, 3); frame(x + 5, g - 14, b - 6, 9); solid(x + b - 2, g - 12, 2, 12); path({ x + 5, g - 4, x + b - 2, g - 4 })
+  if w > 58 then frame(x + w - 12, g - 11, 10, 11); path({ x + w - 7, g - 11, x + w - 7, g - 16, x + w - 11, g - 16, x + w - 9, g - 22, x + w - 5, g - 22, x + w - 3, g - 16, x + w - 7, g - 16 }) end
+  window(x + fl(w / 2) - 7, t + 6, 15, 17)
+end
+function DRAW.k(x, w, t, g, s, modern)
+  -- a stove with a pot, a shelf, a table
+  path({ x + 9, g - 27, x + 7, g - 31, x + 10, g - 34, x + 8, g - 38 })
+  solid(x + 6, g - 25, 9, 4); frame(x + 2, g - 20, 17, 20); solid(x + 6, g - 12, 9, 7); path({ x + 4, g - 16, x + 17, g - 16 })
+  if modern and w > 50 then frame(x + 21, g - 33, 13, 33); path({ x + 21, g - 22, x + 34, g - 22 }); solid(x + 23, g - 19, 2, 6); x, w = x + 14, w - 14 end
+  local q = x + 24
+  if w > 44 then path({ q, g, q, g - 13, q - 2, g - 13, x + w - 3, g - 13, x + w - 3, g - 14, q - 2, g - 14, q - 2, g - 13 }); path({ x + w - 6, g - 13, x + w - 6, g }); ring(q + 7, g - 17, 2); frame(q + 13, g - 19, 4, 5) end
+  local y = t + 15
+  for k = 0, 2 do frame(x + w - 8 - k * 7, y - 6 - k % 2 * 2, 4, 6 + k % 2 * 2) end
+  path({ x + w - 26, y, x + w - 2, y, x + w - 2, y + 1, x + w - 26, y + 1 })
+end
+function DRAW.l(x, w, t, g, s)
+  if w > 60 then -- a set on legs: a radio, later a television
+    if year >= 1955 then frame(x + w - 17, g - 20, 15, 12); frame(x + w - 15, g - 18, 9, 8); path({ x + w - 10, g - 20, x + w - 14, g - 28, x + w - 10, g - 20, x + w - 5, g - 27 }) else frame(x + w - 16, g - 20, 14, 12); rows(x + w - 14, g - 18, 10, 8, 2) end
+    path({ x + w - 15, g - 8, x + w - 15, g, x + w - 15, g - 8, x + w - 4, g - 8, x + w - 4, g })
+  end
+  person(x + 16, g - 2, true)
+  local b = min(w - 8, 42)
+  frame(x + 2, g - 14, 5, 12); frame(x + b - 2, g - 14, 5, 12); frame(x + 7, g - 9, b - 9, 6); shade(x + 8, g - 19, b - 11, 9, 5); frame(x + 7, g - 20, b - 9, 12)
+  path({ x + 4, g - 2, x + 4, g }); path({ x + b, g - 2, x + b, g })
+  picture(x + fl(w / 2) - 10, t + 8, 20, 13)
+end
+function DRAW.o(x, w, t, g, s)
+  local b = w > 52 and w - 22 or w - 4
+  if w > 52 then person(x + w - 11, g - 1, true); frame(x + w - 17, g - 10, 12, 9); path({ x + w - 18, g - 10, x + w - 18, g - 22, x + w - 15, g - 22, x + w - 15, g - 10 }) end
+  local n = max(3, fl((g - t - 10) / 13))
+  for k = 0, n - 1 do
+    local y = g - 2 - k * 13
+    local p, flip, q = {}, false, x + 4
+    while q < x + b - 2 do
+      local h = 7 + (q * 7 + k * 5 + s) % 4
+      if (q + k) % 11 ~= 0 then for j = 0, 1 do local a, e = y, y - h; if flip then a, e = e, a end; flip = not flip; p[#p + 1] = q + j; p[#p + 1] = a; p[#p + 1] = q + j; p[#p + 1] = e end end
+      q = q + 3
+    end
+    if #p >= 4 then path(p) end
+    path({ x + 2, y + 1, x + b, y + 1 })
+  end
+  path({ x + 2, g, x + 2, g - n * 13, x + b, g - n * 13, x + b, g, x + b - 1, g, x + b - 1, g - n * 13 })
+end
+function DRAW.w(x, w, t, g, s)
+  local b = min(w - 4, 48)
+  solid(x + 8, g - 22, 10, 5); path({ x + 13, g - 22, x + 13, g - 27, x + 9, g - 27, x + 17, g - 27 }); frame(x + b - 16, g - 23, 11, 6)
+  solid(x + 2, g - 17, b, 3); solid(x + 5, g - 14, 3, 14); solid(x + b - 4, g - 14, 3, 14); path({ x + 8, g - 5, x + b - 4, g - 5 })
+  -- tools on the wall
+  local y = t + 10
+  path({ x + 6, y, x + 20, y + 4, x + 20, y + 9, x + 18, y + 7, x + 16, y + 8, x + 14, y + 6, x + 12, y + 7, x + 10, y + 5, x + 8, y + 5, x + 6, y })
+  solid(x + 25, y, 8, 4); path({ x + 28, y + 4, x + 28, y + 14, x + 29, y + 14, x + 29, y + 4 }); path({ x + 38, y, x + 38, y + 8, x + 36, y + 13, x + 40, y + 13, x + 39, y + 8, x + 39, y })
+end
+function DRAW.n(x, w, t, g, s)
+  local b = min(w - 16, 36)
+  for k = 0, 5 do local q = x + 3 + k * b / 5; path({ q, g - 4, q, g - 20 }) end
+  path({ x + 2, g - 20, x + 3 + b, g - 20, x + 3 + b, g, x + 3 + b, g - 4, x + 2, g - 4, x + 2, g, x + 2, g - 20 }); solid(x + 5, g - 9, b - 4, 4)
+  frame(x + w - 9, g - 7, 7, 7); frame(x + w - 8, g - 14, 6, 6); ball(x + w - 14, g - 3, 3)
+  local c = x + fl(b / 2)
+  path({ c, t, c, t + 8, c - 12, t + 10, c - 12, t + 15, c - 14, t + 18, c - 10, t + 18, c - 12, t + 15, c - 12, t + 10, c, t + 8, c, t + 17, c - 2, t + 20, c + 2, t + 20, c, t + 17, c, t + 8, c + 12, t + 10, c + 12, t + 15, c + 10, t + 18, c + 14, t + 18, c + 12, t + 15 })
+end
+function DRAW.g(x, w, t, g, s)
+  local c = x + 13
+  path({ c, t, c, t + 12 }); frame(c - 6, t + 12, 12, 26); shade(c, t + 13, 6, 24, 2); person(x + 29, g)
+  if w > 46 then local q = x + w - 13; solid(q - 2, g - 6, 3, 6); solid(q + 8, g - 6, 3, 6); path({ q, g - 3, q + 9, g - 3 }) end
+  path({ x + w - 12, t + 8, x + w - 12, g - 12, x + w - 4, g - 12, x + w - 4, t + 8, x + w - 4, t + 14, x + w - 12, t + 14, x + w - 12, t + 20, x + w - 4, t + 20, x + w - 4, t + 26, x + w - 12, t + 26 })
+end
+function DRAW.f(x, w, t, g, s)
+  local b = min(w - 6, 44)
+  person(x + 12, g - 1, true); frame(x + 23, g - 22, 12, 6); path({ x + 25, g - 22, x + 25, g - 28, x + 33, g - 28, x + 33, g - 22 })
+  solid(x + 16, g - 16, b - 14, 3); frame(x + b - 10, g - 13, 11, 12); path({ x + b - 10, g - 7, x + b + 1, g - 7 }); path({ x + 18, g - 13, x + 18, g })
+  picture(x + fl(w / 2) - 13, t + 7, 26, 15)
+end
+function DRAW.r(x, w, t, g, s)
+  local b = min(w - 14, 36)
+  solid(x + 2, g - 16, 2, 16); frame(x + 4, g - 13, 7, 4); frame(x + 4, g - 11, b - 4, 6); shade(x + 12, g - 11, b - 13, 5, 4); path({ x + b, g - 5, x + b, g })
+  frame(x + w - 11, g - 9, 10, 9); path({ x + w - 8, g - 9, x + w - 8, g - 12, x + w - 4, g - 12, x + w - 4, g - 9 }) -- a suitcase
+  if s % 2 == 0 then person(x + w - 6, g - 10) end
+  window(x + fl(w / 2) - 8, t + 6, 15, 16)
+end
+function DRAW.d(x, w, t, g, s)
+  local n = w > 62 and 2 or 1
+  local b = n == 2 and fl((w - 8) / 2) or min(w - 4, 46)
+  for k = 0, n - 1 do
+    local q = x + 2 + k * (b + 4)
+    for j = 0, 1 do
+      local y = g - 6 - j * 20
+      frame(q + 3, y - 7, 7, 4); frame(q + 2, y - 4, b - 4, 5)
+      if (s + k + j) % 3 ~= 0 then ball(q + 8, y - 8, 2); shade(q + 12, y - 9, b - 17, 6, 2); path({ q + 11, y - 4, q + 12, y - 9, q + b - 5, y - 8, q + b - 3, y - 4 }) end
+    end
+    solid(q, g - 36, 2, 36); solid(q + b - 2, g - 36, 2, 36)
+  end
+end
+function DRAW.s(x, w, t, g, s)
+  local b = min(w - 6, 40)
+  person(x + b - 8, g - 10); frame(x + 8, g - 24, 10, 3); path({ x + 13, g - 21, x + 13, g - 17 })
+  solid(x + 3, g - 17, b, 2); rows(x + 4, g - 14, b - 2, 14, 5); frame(x + 4, g - 15, b - 2, 15)
+  for k = 0, 1 do
+    local y = t + 13 + k * 12
+    for q = 0, fl((w - 8) / 8) - 1 do local h = 4 + (q * 3 + k + s) % 4; if (q + k) % 3 == 0 then solid(x + 4 + q * 8, y - h, 5, h) else frame(x + 4 + q * 8, y - h, 5, h) end end
+    path({ x + 2, y, x + w - 3, y, x + w - 3, y + 1, x + 2, y + 1 })
+  end
+end
+function DRAW.p(x, w, t, g, s)
+  local c = x + 16
+  ring(c, g - 22, 10); ring(c, g - 22, 4); for k = 0, 3 do local a = k * math.pi / 4; path({ c - 10 * math.cos(a), g - 22 - 10 * math.sin(a), c + 10 * math.cos(a), g - 22 + 10 * math.sin(a) }) end
+  path({ c - 4, g - 32, x + w - 14, t + 9, x + w - 12, t + 13, c + 8, g - 14 }); ring(x + w - 12, t + 10, 4)
+  frame(x + 4, g - 12, 24, 12); shade(x + 5, g - 11, 22, 10, 3)
+  if w > 42 then person(x + w - 12, g) end
+  if w > 60 then frame(x + w - 32, g - 8, 9, 8); frame(x + w - 30, g - 15, 8, 7) end
+end
+function DRAW.a(x, w, t, g, s)
+  -- a stove with hot stones and steam, two benches of steps, a tub with a bundle of twigs
+  path({ x + 9, g - 25, x + 9, t }); path({ x + 11, g - 25, x + 11, t })
+  for k = 0, 2 do ball(x + 6 + k * 4, g - 24 - k % 2 * 2, 2) end
+  solid(x + 5, g - 11, 9, 6); frame(x + 2, g - 21, 16, 21)
+  for k = 0, 2 do local q = x + 22 + k * 7; path({ q, g - 32, q + 3, g - 36, q, g - 40, q + 3, g - 44, q, g - 48 }) end
+  local b = min(w - 24, 44)
+  local q = x + w - b
+  person(q + b - 12, g - 23, true)
+  solid(q + fl(b / 2), g - 23, b - fl(b / 2), 3); solid(q, g - 11, b, 3)
+  path({ q + b - 2, g - 20, q + b - 2, g }); path({ q + fl(b / 2) + 1, g - 20, q + fl(b / 2) + 1, g - 11 }); path({ q + 2, g - 8, q + 2, g })
+  if w > 52 then frame(q + 5, g - 18, 9, 7); path({ q + 5, g - 15, q + 14, g - 15 }); path({ q + 9, g - 18, q + 6, g - 25, q + 9, g - 18, q + 9, g - 27, q + 9, g - 18, q + 13, g - 25 }) end
+end
+function DRAW.c(x, w, t, g, s)
+  -- the car itself, or the place where it will stand
+  local b = min(w - 4, 66)
+  local a = x + 2
+  ball(a + fl(b * 0.22), g - 5, 5); ball(a + fl(b * 0.78), g - 5, 5)
+  path({ a + b * 0.34, g - 17, a + b * 0.4, g - 25, a + b * 0.68, g - 25, a + b * 0.76, g - 17 }); path({ a + b * 0.54, g - 25, a + b * 0.54, g - 8 })
+  solid(a + b - 3, g - 14, 3, 3); path({ a + b * 0.46, g - 13, a + b * 0.5, g - 13 })
+  path({ a, g - 7, a, g - 15, a + 4, g - 17, a + b * 0.3, g - 18, a + b * 0.38, g - 27, a + b * 0.7, g - 27, a + b * 0.8, g - 18, a + b, g - 16, a + b, g - 7, a, g - 7 })
+  mark({ a, g - 7, a, g - 16, a + b * 0.3, g - 18, a + b * 0.38, g - 27, a + b * 0.7, g - 27, a + b * 0.8, g - 18, a + b, g - 16, a + b, g - 7 })
+  -- spare wheels and a shelf with cans
+  ring(x + 8, t + 11, 6); ring(x + 8, t + 11, 3)
+  local y = t + 16
+  for k = 0, 2 do frame(x + w - 9 - k * 8, y - 8, 6, 8) end
+  path({ x + w - 28, y, x + w - 2, y, x + w - 2, y + 1, x + w - 28, y + 1 })
+end
+function DRAW.e(x, w, t, g, s)
+  path({ x + w - 14, g, x + w - 9, g - 34, x + w - 8, g - 34, x + w - 3, g, x + w - 8, g - 34, x + w - 6, g - 14, x + w - 12, g - 14, x + w - 10, g - 24, x + w - 7, g - 24, x + w - 5, g - 6, x + w - 13, g - 6 })
+  frame(x + 8, g - 8, 9, 8); path({ x + 8, g - 8, x + 12, g - 14, x + 17, g - 8 })
+  path({ x, t + 8, x + 8, t, x, t + 4, x + 4, t, x, t + 12, x + 12, t })
+end
+
+-- the house: the ground line and the top of the picture on the screen
+local BASE, PT = 430, 136
+local cache
+local function layout(r)
+  local wide = 0
+  for f = 1, #r do wide = max(wide, #r[f]) end
+  local cw = min(90, 330 // wide)
+  local rh = min(76, (BASE - PT - 62) // #r)
+  return wide, cw, rh, 240 - wide * cw // 2
+end
+local function roof(x, w, y, cond)
+  local rise = 34
+  local a, b = x - 9, x + w + 9
+  local ins = min(fl(w / 2) - 4, 34)
+  if cond >= 3 then local p = {}; for q = 0, 3 do local cx, cy, r = x + w - 18 + q * 8, y - rise - 14 - q * 5, 2 + q; for k = 0, 5 do p[#p + 1] = cx - r * math.cos(k * 1.05); p[#p + 1] = cy - r * math.sin(k * 1.05) end end; path(p) end
+  frame(x + w - 27, y - rise - 10, 12, 4); shade(x + w - 21, y - rise - 6, 5, 22, 2); frame(x + w - 25, y - rise - 6, 8, 24)
+  ring(x + fl(w / 2), y - 15, 6); path({ x + fl(w / 2) - 6, y - 15, x + fl(w / 2) + 6, y - 15, x + fl(w / 2), y - 15, x + fl(w / 2), y - 21, x + fl(w / 2), y - 9 }); mark({ x + fl(w / 2) - 7, y - 22, x + fl(w / 2) + 7, y - 22, x + fl(w / 2) + 7, y - 8, x + fl(w / 2) - 7, y - 8 })
+  -- tiles: rows of scales
+  for k = 0, 4 do
+    local yy = y - 3 - k * 7
+    local l, rr = a + ins * (y - yy) / rise, b - ins * (y - yy) / rise
+    local p, q = { l, yy }, l + (k % 2) * 5
+    while q < rr - 4 do p[#p + 1] = q; p[#p + 1] = yy; p[#p + 1] = q; p[#p + 1] = yy - 4; p[#p + 1] = q; p[#p + 1] = yy; q = q + 9 end
+    p[#p + 1] = rr; p[#p + 1] = yy
+    path(p)
+  end
+  solid(a - 2, y - 2, b - a + 5, 3)
+  path({ a, y, a + ins, y - rise, b - ins, y - rise, b, y }); path({ a + ins, y - rise - 1, b - ins, y - rise - 1 })
+  mark({ a, y, a + ins, y - rise, b - ins, y - rise, b, y })
+end
+-- a panel block has a flat roof: a parapet, an aerial, a lift house
+local function flatRoof(x, w, y)
+  solid(x - 4, y - 5, w + 9, 4)
+  frame(x + w - 30, y - 22, 18, 17); path({ x + w - 26, y - 5, x + w - 26, y - 16, x + w - 18, y - 16, x + w - 18, y - 5 })
+  path({ x + 16, y - 5, x + 16, y - 34, x + 8, y - 30, x + 24, y - 30, x + 16, y - 30, x + 16, y - 25, x + 10, y - 25, x + 22, y - 25 })
+end
+local function build(rec, k, cond, t, seed)
+  local r = rec.r
+  local wide, cw, rh, x0 = layout(r)
+  year = S.year()
+  local town = modernTown(t)
+  local modern = town and year >= 1950
+  local power, stove, garden = has(rec, 'p'), has(rec, 's'), has(rec, 'g')
+  Iso.lod = 0
+  Iso.begin(0, PT - 4, 479, BASE + 20, 1, 0, 0, BASE)
+  Iso.at(0, 0)
+  for f = #r, 1, -1 do
+    local y1 = BASE - (f - 1) * rh
+    local y0 = y1 - rh
+    local n = #r[f]
+    for c = 1, n do
+      local kd = r[f]:sub(c, c)
+      local x = x0 + (c - 1) * cw
+      local s = seed + f * 5 + c * 3
+      if power and kd ~= 'n' and kd ~= 's' and kd ~= 'o' then lamp(x + cw // 2 + (kd == 'l' and 24 or kd == 'f' and 22 or 0), y0 + 4, 3) end
+      if cond < 5 then local q = x + 8 + s * 7 % (cw - 24); path({ q, y0 + 4, q + 5, y0 + 12, q + 1, y0 + 18, q + 7, y0 + 27, q + 4, y0 + 34 }); path({ q + 5, y0 + 12, q + 11, y0 + 15 }) end
+      DRAW[kd](x + 5, cw - 9, y0 + 4, y1 - 5, s, modern)
+      if stove and kd ~= 'k' and kd ~= 'p' and town and cw > 70 then shade(x + cw - 17, y1 - 14, 11, 8, 2); path({ x + cw - 17, y1 - 14, x + cw - 6, y1 - 14, x + cw - 6, y1 - 6, x + cw - 17, y1 - 6, x + cw - 17, y1 - 14 }) end
+      -- wallpaper low on the wall, floor boards
+      local p = {}
+      for q = 0, (cw - 8) // 7 do local a = x + 4 + q * 7; p[#p + 1] = a; p[#p + 1] = y1 - 4; p[#p + 1] = a + 3; p[#p + 1] = y1 - 1; p[#p + 1] = a + 3; p[#p + 1] = y1 - 4 end
+      path(p)
+      -- walls: thick outside, thinner between rooms
+      solid(x - (c == 1 and 2 or 1), y0, c == 1 and 5 or 3, rh)
+      if c == n then solid(x + cw - 2, y0, 5, rh) end
+      solid(x - 2, y1 - 1, cw + 5, 3)
+      if f == #r or c > #r[f + 1] then solid(x - 2, y0 - 1, cw + 5, 4) end
+      mark({ x, y0, x + cw, y0, x + cw, y1, x, y1 })
+    end
+    -- a terrace over the rooms that have nothing above
+    local over = r[f + 1] and #r[f + 1] or 0
+    if f < #r and n > over then
+      local a, b = x0 + over * cw + 4, x0 + n * cw
+      local p = {}
+      for q = 0, (b - a) // 8 do
+        local v = a + q * 8
+        local e = min(b, v + 8)
+        p[#p + 1] = v; p[#p + 1] = y0 - 2; p[#p + 1] = v; p[#p + 1] = y0 - 13; p[#p + 1] = e; p[#p + 1] = y0 - 13; p[#p + 1] = v; p[#p + 1] = y0 - 13
+        p[#p + 1] = v; p[#p + 1] = y0 - 11; p[#p + 1] = e; p[#p + 1] = y0 - 11; p[#p + 1] = v; p[#p + 1] = y0 - 11; p[#p + 1] = v; p[#p + 1] = y0 - 2
+      end
+      path(p)
+    end
+  end
+  local topY = BASE - #r * rh
+  if k.id == 'block' then flatRoof(x0, #r[#r] * cw, topY) else roof(x0, #r[#r] * cw, topY, cond) end
+  if garden then for q = 0, 11 do local x = 70 + q * 31; path({ x, BASE + 14, x, BASE + 9, x - 4, BASE + 6, x, BASE + 9, x + 4, BASE + 6, x, BASE + 9, x, BASE + 5 }) end; path({ 60, BASE + 15, 420, BASE + 15 }) end
+  if garden then Iso.tree(60, 0, 46); Iso.tree(24, 0, 58) else Iso.tree(30, 0, 60); Iso.tree(54, 0, 40, true) end
+  Iso.tree(452, 0, 64, true); Iso.tree(430, 0, 44, true)
+  if power then path({ 400, BASE, 400, BASE - 150, 402, BASE - 150, 402, BASE, 402, BASE - 142, 390, BASE - 142, 413, BASE - 142 }); path({ 413, BASE - 142, 440, BASE - 132, 479, BASE - 136 }) end
+  -- clouds and birds
+  local sky = PT + 40
+  path({ 30, sky, 36, sky - 8, 46, sky - 7, 52, sky - 14, 64, sky - 12, 70, sky - 6, 80, sky - 6, 84, sky, 30, sky }); path({ 396, sky - 20, 401, sky - 24, 406, sky - 20, 411, sky - 24, 416, sky - 20 }); path({ 424, sky - 10, 428, sky - 13, 432, sky - 10, 436, sky - 13, 440, sky - 10 })
+  -- the ground
+  path({ 0, BASE + 1, 479, BASE + 1 }); path({ 0, BASE + 2, 479, BASE + 2 })
+  Iso.hatch(0, BASE + 4, 479, BASE + 4, 470, BASE + 18, -9, BASE + 18, 9)
+  local out = Iso.tidy(16)
+  Iso.out = {}
+  return out
+end
+local function stamp(t, i, rec, cond)
+  return table.concat({ t.id, i, rec.k, cond < 3 and 0 or cond < 5 and 1 or 2, S.year(), rec.up, table.concat(rec.r, ','), modernTown(t) and 1 or 0 }, ';')
+end
+local function drawing(t, i, rec)
+  local k, p = Town.at(t, i)
+  local cond = Town.condOf(p)
+  local key = stamp(t, i, rec, cond)
+  if not (cache and cache.key == key) then
+    cache = nil
+    cache = { key = key, out = build(rec, k, cond, t, S.hash(S.st.seed, keyOf(t, i), 79) % 97) }
+  end
+  return cache.out
+end
+function H.forget() cache = nil end
+
+-- A small front view for lists: as many windows as rooms
+local function facade(g, x, y, r)
+  local wide = 0
+  for f = 1, #r do wide = max(wide, #r[f]) end
+  local cw, ch = min(20, 80 // wide), min(18, 46 // #r)
+  local x0 = x + 42 - wide * cw // 2
+  for f = 1, #r do
+    local n = #r[f]
+    g:rect(x0, y - f * ch, n * cw, ch + 1)
+    for c = 1, n do
+      if f == 1 and c == 1 then U.fill(x0 + cw // 2 - 3, y - ch + 5, 6, ch - 5) else U.fill(x0 + (c - 1) * cw + cw // 2 - 3, y - f * ch + 5, 6, max(4, ch - 10)) end
+    end
+    local over = r[f + 1] and #r[f + 1] or 0
+    if n > over then
+      local a, b, yy = x0 + over * cw - 3, x0 + n * cw + 3, y - f * ch
+      local p, flip = {}, false
+      for q = 0, over == 0 and 12 or 2 do
+        local l, e = a + q, b - q
+        if l > e then break end
+        if flip then l, e = e, l end; flip = not flip
+        p[#p + 1] = l; p[#p + 1] = yy - q; p[#p + 1] = e; p[#p + 1] = yy - q
+      end
+      if #p >= 4 then g:polyline(p) end
+    end
+  end
+  g:line(x, y, x + 84, y)
+end
+
+-- --------------------------------------------------------------------------------------------------- the screens
+local function condWord(c)
+  return c >= 8 and L('как новый', 'as good as new') or c >= 5 and L('крепкий', 'sound') or c >= 3 and L('обветшал', 'shabby') or L('разваливается', 'falling apart')
+end
+local function roomName(code) return code == 'e' and L('Пустая комната', 'Empty room') or S.T(ROOM[code][2]) end
+-- one line about what the house does now
+local function status(t, i, rec)
+  local k, p = Town.at(t, i)
+  if Town.stageOf(p) == 1 then return L('Ещё строится', 'Still being built') end
+  if Town.stageOf(p) == 2 then return L('Заколочен: нужен ремонт', 'Boarded up: needs repair') end
+  local live = lives(t, i)
+  local y = income(t, i, live)
+  if live then return y > 0 and L('Здесь вы живёте; жильцы платят ', 'You live here; the lodgers pay ') .. S.money(y) .. L(' в нед.', ' a week') or L('Здесь вы живёте', 'You live here') end
+  if Town.condOf(p) < 3 then return L('Жильцов нет: нужен ремонт', 'No tenants: needs repair') end
+  if y > 0 then return L('Доход ', 'Income ') .. S.money(y) .. L(' в неделю', ' a week') end
+  local w = want(t, i, rec, false, k)
+  if w and w > 0 then return L('Жильцов пока нет: ищут', 'No tenants yet: looking') end
+  return L('Пустует', 'Empty')
+end
+-- what a house would bring if it were used another way: counted on a copy, nothing is changed
+local function wouldPay(t, i, rec, mode)
+  local k, p = Town.at(t, i)
+  local cond = Town.condOf(p)
+  if cond < 3 then return 0 end
+  local full = (K.cost(k) + rec.inv) // 500
+  local y
+  if mode == 1 then y = full * (has(rec, 'f') and 102 or 85) // 100
+  else
+    local furn = has(rec, 'f') and 120 or 100
+    local pop = Town.pop(t)
+    local sum = (count(rec.r, 'r') * 100 + count(rec.r, 'd') * 150) * furn // 100
+      + count(rec.r, 's') * (pop < 150 and 70 or pop < 1500 and 110 or 140) + count(rec.r, 'p') * (has(rec, 'p') and 150 or 110)
+    y = full * sum // (total(rec.r) * 100)
+    if y > full * 5 // 4 then y = full * 5 // 4 end
+  end
+  return y * (70 + cond * 3) // 100
+end
+
+scr.estate = function(a)
+  local st, h = S.st, S.st.hero
+  local t, i = st.towns[a.t], a.i
+  local k, p = Town.at(t, i)
+  if not k or k.cap == 0 or Town.ownerOf(p) ~= 2 then
+    return { { 'h', L('Дом', 'The house') }, { 't', L('Этот дом больше не ваш.', 'This house is no longer yours.') }, { 'b', L('Назад', 'Back'), function() U.back() end } }
+  end
+  local rec = view(t, i)
+  local here, live, cond = h.town == t.id, lives(t, i), Town.condOf(p)
+  local away = not here and L('Вы не в этом городе.', 'You are not in this town.') or nil
+  local b = { { 'h', S.T(k.name) } }
+  b[#b + 1] = { 'img', 92, function(g, x, y)
+    U.round(x - 8, y, 464, 86)
+    facade(g, x, y + 78, rec.r)
+    U.text(x + 100, y + 6, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. '/10 · ' .. condWord(cond), 16)
+    U.text(x + 100, y + 30, L('Продать можно за ', 'Would sell for ') .. S.money(Town.price(t, i) * 4 // 5), 17)
+    local s = status(t, i, rec)
+    U.bold(x + 100, y + 56, s, U.width(s, 18) > 340 and 15 or 18)
+  end }
+  if k.cap <= 8 then
+    b[#b + 1] = { 't', L('Как используется', 'How it is used') }
+    local by = wouldPay(t, i, rec, 2)
+    b[#b + 1] = { 'g', { L('Живу здесь сам', 'I live here'), function() useLive(t, i) end, live },
+      { L('Сдаю семье', 'Let to a family'), function() useLet(t, i, 1) end, not live and rec.m == 1 },
+      { L('Сдаю по комнатам', 'Let room by room'), function()
+        if away then S.note(away); return end
+        if by > 0 then useLet(t, i, 2) else U.go('estate_sure', { t = a.t, i = i, what = 'all' }) end
+      end, not live and rec.m ~= 1 and lets(rec.r) > 0 } }
+    b[#b + 1] = { 's', L('Семье: ', 'To a family: ') .. S.money(wouldPay(t, i, rec, 1)) .. L(' в неделю, износ спокойный.', ' a week, calm wear.') }
+    b[#b + 1] = { 's', by > 0 and L('По комнатам: ', 'Room by room: ') .. S.money(by) .. L(' в неделю, комнат под сдачу: ', ' a week, rooms let: ') .. lets(rec.r) .. L('; износ быстрее.', '; faster wear.')
+      or L('По комнатам: сначала отведите под это комнаты.', 'Room by room: first set rooms aside for it.') }
+  else
+    b[#b + 1] = { 's', S.F(L('Жильцов в большой дом селит сам город: сейчас {1} из {2}.', 'The town itself fills a big house: {1} of {2} live here now.'), Town.numOf(p), k.cap) }
+  end
+  b[#b + 1] = { 'b', L('Комнаты', 'Rooms') .. ': ' .. total(rec.r), function() U.go('house', { t = a.t, i = i }) end }
+  local fix = A.by.repair
+  if cond < 10 then
+    b[#b + 1] = { 'b', L('Ремонт', 'Repair') .. ' (+1)', function() A.run(fix, nil, i) end, S.money(Town.fix(t, i)), away or A.can(fix, nil, i) }
+  else b[#b + 1] = { 's', L('Всё в отличном состоянии.', 'It is in top condition.') } end
+  if not has(rec, 'f') then
+    b[#b + 1] = { 'b', sums(L('Мебель для жильцов · $22 (плата +20%)', 'Furniture for tenants · $22 (+20% rent)')), function() comfort(t, i, 'f') end, nil, away }
+  else b[#b + 1] = { 's', L('Мебель для жильцов есть: плата +20%.', 'Furnished for tenants: +20% rent.') } end
+  b[#b + 1] = { 'b', L('Продать за ', 'Sell for ') .. S.money(Town.price(t, i) * 4 // 5), function() U.go('estate_sure', { t = a.t, i = i, what = 'sell' }) end, nil, away }
+  b[#b + 1] = { 's', sums(L('За каждое жильё сверх первого берут $4 налога в месяц. Плата растёт с состоянием, комнатами и удобствами.', 'Each home beyond the first is taxed $4 a month. Rent grows with condition, rooms and comforts.')) }
+  return b
+end
+scr.estate_sure = function(a)
+  local st, h = S.st, S.st.hero
+  local t, i = st.towns[a.t], a.i
+  local k, p = Town.at(t, i)
+  local no = { 'b', L('Нет', 'No'), function() U.back() end }
+  if not k or Town.ownerOf(p) ~= 2 then return { { 'h', L('Этот дом больше не ваш.', 'This house is no longer yours.') }, no } end
+  if a.what == 'all' then
+    local n, sum, go = allLet(t, i)
+    return { { 'h', L('Переделать все комнаты под сдачу?', 'Turn every room into one to let?') },
+      { 't', L('Комнат: ', 'Rooms: ') .. n .. L(', цена ', ', price ') .. S.money(sum) .. L('. По одной их можно менять в «Комнатах».', '. One by one they can be changed in Rooms.') },
+      { 'b', L('Переделать', 'Do it'), function() if go() then useLet(t, i, 2) end; U.back() end }, no }
+  end
+  local live = lives(t, i)
+  local act = A.by[live and 'sell_home' or 'sell']
+  local x = not live and i or nil
+  return { { 'h', L('Продать?', 'Sell it?') },
+    { 't', S.T(k.name) .. L('. Вы получите ', '. You will get ') .. S.money(Town.price(t, i) * 4 // 5) .. L('. Вернуть сделку нельзя.', '. The deal cannot be undone.') },
+    { 'b', L('Продать', 'Sell'), function() if A.run(act, nil, x) then U.back(); U.back() end end, nil, h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or A.can(act, nil, x) }, no }
+end
+-- every home the hero owns
+local function owned()
+  local st, out, seen = S.st, {}, {}
+  for _, key in ipairs(mine()) do
+    local t, i = st.towns[key // 1000], key % 1000
+    if t and t.plots[i] and Town.ownerOf(t.plots[i]) == 2 and st.houses[key].k == t.plots[i] & 63 then out[#out + 1] = { t, i }; seen[key] = true end
+  end
+  local home = st.hero.home
+  if home and home.own and not seen[home.town * 1000 + home.plot] then out[#out + 1] = { st.towns[home.town], home.plot } end
+  return out
+end
+scr.estates = function()
+  local b = { { 'h', L('Мои дома', 'My houses') } }
+  local list = owned()
+  for _, e in ipairs(list) do
+    local t, i = e[1], e[2]
+    local k = Town.at(t, i)
+    if k then
+      b[#b + 1] = { 'b', S.T(k.name) .. ', ' .. Town.name(t), function() if S.st.hero.town == t.id then ensure(t, i) end; U.go('estate', { t = t.id, i = i }) end }
+      b[#b + 1] = { 's', status(t, i, view(t, i)) .. '.' }
+    end
+  end
+  if #list == 0 then b[#b + 1] = { 't', L('Своих домов у вас нет. Дом можно купить или построить: «Дом и ночлег».', 'You own no houses. A house can be bought or built: see Home and bed.') } end
+  return b
+end
+U.dealsMore[#U.dealsMore + 1] = { {'Мои дома','My houses'}, 'estates', function()
+  local st = S.st
+  local home = st.hero.home
+  if home and home.own then return true end
+  if st.houses then for _, rec in pairs(st.houses) do if rec.own then return true end end end
+  return false
+end }
+U.spotMore[#U.spotMore + 1] = function(b, t, i)
+  local k, p = Town.at(t, i)
+  if not k or k.cap == 0 or Town.condOf(p) == 0 or Town.stageOf(p) == 1 then return end
+  if Town.ownerOf(p) == 2 then
+    b[#b + 1] = { 'b', L('Дом: комнаты и жильцы', 'The house: rooms and tenants'), function() ensure(t, i); U.go('estate', { t = t.id, i = i }) end }
+  else
+    b[#b + 1] = { 'b', L('Заглянуть в дом', 'Look inside'), function() U.go('house', { t = t.id, i = i }) end }
+  end
+end
+
+-- The house cut open: every room can be tapped, changed or added
+local ui = {}
+local function cell(g, x, y, w, h, top, sub, fn, on)
+  g:rect(x, y, w, h)
+  if on then g:rect(x + 1, y + 1, w - 2, h - 2); g:rect(x + 2, y + 2, w - 4, h - 4) end
+  U.bold(x + 5, y + 3, top, U.width(top, 16) > w - 10 and 13 or 16)
+  if sub then U.text(x + 5, y + 22, sub, 14) end
+  if fn then U.hit(x, y, w, h, fn) end
+end
+local function lines(s, y, n)
+  for q, line in ipairs(U.wrap(s, 17, 444)) do if q <= n then U.text(16, y + (q - 1) * 21, line, 17) end end
+end
+local function page(g, a)
+  local st, h = S.st, S.st.hero
+  local t, i = st.towns[a.t], a.i
+  local k, p = Town.at(t, i)
+  if not k or k.cap == 0 or Town.condOf(p) == 0 then
+    U.bold(16, 92, L('Дома больше нет.', 'The house is gone.'), 22)
+    U.btn(16, 140, 200, 50, L('Назад', 'Back'), function() U.back() end)
+    return
+  end
+  local rec = view(t, i)
+  local r = rec.r
+  local own = Town.ownerOf(p) == 2
+  local can = own and h.town == t.id
+  local key = keyOf(t, i)
+  if ui.key ~= key then ui = { key = key, f = 1, c = 1 } end
+  ui.f = clamp(ui.f, 1, #r); ui.c = clamp(ui.c, 1, #r[ui.f])
+  local grow = yardOf(k)
+  local cond = Town.condOf(p)
+  U.bold(16, 87, S.T(k.name), 22)
+  U.text(16, 114, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. L('/10 · комнат ', '/10 · rooms ') .. total(r) .. (grow and L(' из 12', ' of 12') or ''), 16)
+  Iso.show(g, drawing(t, i, rec))
+  local wide, cw, rh, x0 = layout(r)
+  for f = 1, #r do
+    for c = 1, #r[f] do
+      local x, y = x0 + (c - 1) * cw, BASE - f * rh
+      if not ui.up and not ui.add and f == ui.f and c == ui.c then for q = 3, 5 do g:rect(x + q, y + q, cw - 2 * q, rh - 2 * q) end end
+      U.hit(x, y, cw, rh, function() ui.f, ui.c, ui.up, ui.add, ui.pick = f, c, nil, nil, false end)
+    end
+  end
+  if can and grow then
+    for f = 1, #r + 1 do
+      if canAdd(rec, k, f) then
+        local n = r[f] and #r[f] or 0
+        local x, y = x0 + n * cw + (f == 1 and 8 or cw // 2 - 18), BASE - f * rh + rh // 2 - 18
+        if f == #r + 1 then x, y = x0 - 46 > 4 and x0 - 46 or 6, max(PT, BASE - #r * rh - 38) elseif f == 1 then x = min(438, x) end
+        U.paper(x, y, 36, 36); g:rect(x, y, 36, 36); g:rect(x + 1, y + 1, 34, 34); U.fill(x + 9, y + 16, 18, 4); U.fill(x + 16, y + 9, 4, 18)
+        U.hit(x, y, 36, 36, function() ui.add, ui.up, ui.pick = f, nil, false end)
+      end
+    end
+  end
+  local said = S.said
+  if ui.pick and can then -- what the room will be
+    local j = 0
+    for _, d in ipairs(ROOMS) do
+      if grow or not d[7] then
+        local x, y = 8 + j % 3 * 156, 454 + j // 3 * 40
+        cell(g, x, y, 152, 38, S.T(d[2]), S.money(d[3] * RATE), function() if setRoom(t, i, ui.f, ui.c, d[1]) then ui.pick = false end end, r[ui.f]:sub(ui.c, ui.c) == d[1])
+        j = j + 1
+      end
+    end
+    cell(g, 8 + j % 3 * 156, 454 + j // 3 * 40, 152, 38, L('Отмена', 'Cancel'), nil, function() ui.pick = false end)
+    if said then lines(said, 656, 2) end
+    return
+  end
+  -- comforts for the whole house
+  local n = 0
+  for _, u in ipairs(UP) do
+    if grow or u[1] ~= 'g' or has(rec, 'g') then
+      local x = 8 + n * 93
+      local got = has(rec, u[1])
+      cell(g, x, 454, 90, 40, S.T(u[6]), not got and S.money(u[3] * RATE) or nil, function() ui.up, ui.add = u[1], nil end, ui.up == u[1])
+      if got then U.fill(x + 6, 481, 30, 4); U.text(x + 42, 474, L('есть', 'in'), 14) end
+      n = n + 1
+    end
+  end
+  local y = 502
+  local f = ui.add
+  if f and can and canAdd(rec, k, f) then
+    U.bold(16, y, f == #r + 1 and L('Новый этаж', 'A new floor') or f == 1 and L('Пристройка сбоку', 'An extension at the side') or L('Комната на этаже ', 'A room on floor ') .. f, 20)
+    lines(L('Дом станет на одну комнату больше, до 12. Что в ней будет, решите потом.', 'The house grows by a room, up to 12. You decide later what it will be.'), y + 27, 2)
+    U.btn(8, y + 76, 464, 54, L('Построить комнату · ', 'Build the room · ') .. S.money(addCost(k, f)), function()
+      if addRoom(t, i, f) then ui.f, ui.c, ui.add = f, #view(t, i).r[f], nil end
+    end, true)
+  elseif ui.up then
+    local u = UPBY[ui.up]
+    U.bold(16, y, upName(u, t), 20)
+    lines(S.cap(S.T(u[4])) .. (u[5] and S.year() < u[5] and L('. Появится в ', '. Available from ') .. u[5] .. L(' году', '') or '') .. '.', y + 27, 2)
+    if has(rec, u[1]) then U.text(16, y + 90, L('Уже есть.', 'Already there.'), 18)
+    elseif can then U.btn(8, y + 76, 464, 54, L('Провести · ', 'Install · ') .. S.money(u[3] * RATE), function() comfort(t, i, u[1]) end, true) end
+  else
+    local kind = r[ui.f]:sub(ui.c, ui.c)
+    local d = ROOM[kind]
+    U.bold(16, y, roomName(kind) .. (#r > 1 and L(' · этаж ', ' · floor ') .. ui.f or ''), 20)
+    lines(d and S.cap(S.T(d[4])) .. '.' or L('Голые стены и ведро с краской. Решите, что здесь будет.', 'Bare walls and a bucket of paint. Decide what it will be.'), y + 27, 2)
+    if can then
+      local bench = kind == 'w' and lives(t, i)
+      U.btn(8, y + 76, bench and 228 or 464, 54, d and L('Сменить назначение', 'Change purpose') or L('Что здесь будет?', 'What will it be?'), function() ui.pick = true end, true)
+      if bench then U.btn(244, y + 76, 228, 54, L('Вечер за работой · 3 ч', 'An evening · 3 h'), function() evening(t, i) end) end
+    end
+  end
+  if said then lines(said, 642, 2)
+  elseif not own then U.text(16, 646, L('Дом не ваш: можно только смотреть.', 'The house is not yours: you can only look.'), 16)
+  elseif not can then U.text(16, 646, L('Вы не в этом городе: можно только смотреть.', 'You are not in this town: you can only look.'), 16)
+  else
+    local inc = income(t, i, lives(t, i))
+    local s = inc > 0 and L('Дом приносит ', 'The house brings in ') .. S.money(inc) .. L(' в неделю.', ' a week.') or grow and L('Знак + на рисунке: пристроить комнату.', 'The + sign on the picture adds a room.') or L('Этот дом расширить нельзя: за стеной соседи.', 'This house cannot grow: there are neighbours.')
+    U.text(16, 646, s, 16)
+  end
+end
+scr.house = function(a) return { { 'img', 0, function(g) page(g, a) end } } end
+-- the picture of a house is long work: it is done between two frames, with a word on the screen meanwhile
+U.heavy.house = function()
+  local a = U.stack[#U.stack][2]
+  local st = S.st
+  local t = st and a and st.towns[a.t]
+  if not t then return end
+  local k, p = Town.at(t, a.i)
+  if not k or k.cap == 0 or Town.condOf(p) == 0 then return end
+  local rec = view(t, a.i)
+  if cache and cache.key == stamp(t, a.i, rec, Town.condOf(p)) then return end
+  return function() drawing(t, a.i, rec) end, L('Рисую дом…', 'Drawing the house…')
+end
+S.on('begin', function() cache = nil; ui = {} end)

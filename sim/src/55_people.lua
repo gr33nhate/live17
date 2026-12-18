@@ -1,0 +1,215 @@
+-- People the hero knows. Nobody is made up from nothing: a person is met in a building that stands, works in a
+-- building that stands and lives in a home that stands. The nameless rest are only numbers in the plots.
+local S = Sim
+local L, K, W, Town, Hero, A = S.L, S.K, S.W, S.Town, S.Hero, S.A
+local P = {}
+S.People = P
+local MEN = { {'Иван','Ivan'}, {'Пётр','Pyotr'}, {'Фёдор','Fyodor'}, {'Степан','Stepan'}, {'Григорий','Grigory'}, {'Захар','Zakhar'},
+  {'Николай','Nikolai'}, {'Матвей','Matvei'}, {'Осип','Osip'}, {'Савва','Savva'}, {'Тимофей','Timofei'}, {'Яков','Yakov'} }
+local WOMEN = { {'Анна','Anna'}, {'Мария','Maria'}, {'Вера','Vera'}, {'Ольга','Olga'}, {'Дарья','Darya'}, {'Зоя','Zoya'},
+  {'Нина','Nina'}, {'Татьяна','Tatyana'}, {'Глафира','Glafira'}, {'Ксения','Ksenia'}, {'Раиса','Raisa'}, {'Софья','Sofya'} }
+local FAMILY = { {'Коваль','Koval'}, {'Мельник','Melnik'}, {'Бондарь','Bondar'}, {'Гончар','Gonchar'}, {'Лесник','Lesnik'}, {'Рыбак','Rybak'},
+  {'Шевчук','Shevchuk'}, {'Сорока','Soroka'}, {'Заяц','Zayats'}, {'Дрозд','Drozd'}, {'Кравец','Kravets'}, {'Столяр','Stolyar'},
+  {'Жук','Zhuk'}, {'Чайка','Chaika'}, {'Скрипник','Skripnik'}, {'Пасечник','Pasechnik'} }
+function P.name(p) if p.name then return S.T(p.name) end return S.T((p.f and WOMEN or MEN)[p.n]) .. ' ' .. S.T(FAMILY[p.s]) end
+-- the two halves of a name as they are kept, for the news
+function P.pairs(p) if p.name then return p.name, {'', ''} end return (p.f and WOMEN or MEN)[p.n], FAMILY[p.s] end
+function P.MAX() return 12 end
+
+-- a plot of the town by the look of its kind, chosen by a number
+local function somePlot(t, r, home)
+  local list = {}
+  for i = 1, #t.plots do
+    if Town.isOpen(t, i) then
+      local k, p = Town.at(t, i)
+      if home and k.cap > 0 and Town.numOf(p) > 0 or not home and k.jobs > 0 then list[#list + 1] = i end
+    end
+  end
+  return #list > 0 and list[r % #list + 1] or 0
+end
+-- Meet somebody in a building: odds of a hundred. Answers the person or nil
+function P.chance(t, i, odds)
+  local h = S.st.hero
+  if S.rnd(100) > odds or not Town.isOpen(t, i) then return end
+  local k, p = Town.at(t, i)
+  if k.cap > 0 and Town.numOf(p) == 0 or k.cap == 0 and Town.staff(t, i) == 0 and k.jobs == 0 then return end
+  local r = S.rnd(100000)
+  local who = { f = r % 2 == 0, n = r // 2 % 12 + 1, s = r // 24 % #FAMILY + 1, age = 17 + r // 400 % 45, town = t.id, rel = 10, met = S.st.day, lent = 0 }
+  for _, q in ipairs(h.pp) do if q.n == who.n and q.s == who.s and q.f == who.f then return end end
+  if k.cap > 0 then who.home, who.work = i, somePlot(t, r, false)
+  else who.work, who.home = (k.jobs > 0 and Town.staff(t, i) > 0) and i or somePlot(t, r, false), somePlot(t, r, true) end
+  if #h.pp >= P.MAX() then
+    local low = 1
+    for n, q in ipairs(h.pp) do if q.rel < h.pp[low].rel then low = n end end
+    if h.pp[low].rel > who.rel or h.pp[low].lent > 0 or h.pp[low].kin then return end
+    table.remove(h.pp, low)
+  end
+  h.pp[#h.pp + 1] = who
+  return who
+end
+-- what is known about a person: where he works and lives, from the plots
+function P.about(p)
+  local t = S.st.towns[p.town]
+  local out = { (p.kin == 1 and L('Ваша мать. ', 'Your mother. ') or p.kin == 2 and L('Ваш отец. ', 'Your father. ') or '') .. S.F(L('{1} лет. {2}.', 'Aged {1}. {2}.'), p.age, Town.name(t)) }
+  out[#out + 1] = p.work > 0 and S.F(L('Работает: {1}.', 'Works at: {1}.'), S.T(Town.at(t, p.work).name)) or L('Без работы.', 'Out of work.')
+  out[#out + 1] = p.home > 0 and S.F(L('Живёт: {1}.', 'Lives in: {1}.'), S.T(Town.at(t, p.home).name)) or L('Без своего угла.', 'Has no home.')
+  if p.lent > 0 then out[#out + 1] = S.F(L('Вы должны: {1}.', 'You owe: {1}.'), S.money(p.lent)) end
+  return table.concat(out, ' ')
+end
+-- The hero's mother and father: they live in a home of the town and the hero lives with them
+function P.family(h, t)
+  local r = S.hash(S.st.seed, t.id, 77)
+  local home = somePlot(t, r, true)
+  local fam = r // 7 % #FAMILY + 1
+  h.fam = fam
+  h.pp[1] = { f = true, n = r // 3 % 12 + 1, s = fam, age = 38 + r % 9, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 1, home = home, work = somePlot(t, r // 11, false) }
+  h.pp[2] = { f = false, n = r // 5 % 12 + 1, s = fam, age = 41 + r // 13 % 9, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 2, home = home, work = somePlot(t, r // 17, false) }
+  if home > 0 then h.home = { town = t.id, plot = home, kin = true } end
+end
+-- the last of the parents is gone: their home passes to the hero if it is a small one, otherwise he pays rent now
+local function orphan(h)
+  for _, p in ipairs(h.pp) do if p.kin then return end end
+  local home = h.home
+  if not (home and home.kin) then return end
+  home.kin = nil
+  local t = S.st.towns[home.town]
+  local k, p = Town.at(t, home.plot)
+  if k.cap <= 8 and Town.isOpen(t, home.plot) then
+    home.own = true
+    S.st.outside = S.st.outside + Town.numOf(p)
+    t.plots[home.plot] = (p & ~(255 << 8)) | 2 << 16
+    Town.touch(t)
+    S.news({ 'Родительский дом теперь ваш.', 'Your parents\' house is yours now.' }, t.id)
+  else
+    home.rent, home.owe = true, 0
+    S.news({ 'Родителей не стало. За жильё теперь платите вы.', 'Your parents are gone. The rent is yours to pay now.' }, t.id)
+  end
+end
+function P.closed(t, i)
+  for _, p in ipairs(S.st.hero.pp) do
+    if p.town == t.id then
+      if p.work == i then
+        p.work = 0
+        S.news({ '{1} {2} теперь без работы: здание закрылось.', '{1} {2} is out of work now: the building has closed.' }, 0, P.pairs(p))
+      end
+      if p.home == i then p.home = somePlot(t, p.n + p.s, true) end
+    end
+  end
+end
+function P.day()
+  local st = S.st
+  if st.day % 28 ~= 0 then return end
+  for _, p in ipairs(st.hero.pp) do
+    if p.rel > 10 and (p.last or p.met) < st.day - 28 then p.rel = p.rel - 2 end
+    if p.lent > 0 and st.day - p.lentDay > 56 then p.rel = S.clamp(p.rel - 6, 0, 100) end
+  end
+end
+function P.year()
+  local st, h = S.st, S.st.hero
+  for n = #h.pp, 1, -1 do
+    local p = h.pp[n]
+    p.age = p.age + 1
+    local t = st.towns[p.town]
+    if p.age > 62 and S.rnd(1000) <= (p.age - 60) * (p.age - 60) // 4 then
+      S.news({ 'Умер ваш знакомый: {1} {2}.', 'Someone you knew has died: {1} {2}.' }, 0, P.pairs(p))
+      table.remove(h.pp, n)
+      orphan(h)
+    elseif p.work == 0 and p.age < 60 and not p.kin then
+      -- a year without work: he finds a post here, or goes where there is work
+      local w, _, j = Town.labour(t)
+      if j >= w then p.work = somePlot(t, p.n * 7 + st.day, false)
+      else
+        local best, room
+        for id, q in ipairs(st.towns) do
+          local qw, _, qj = Town.labour(q)
+          if id ~= p.town and qj - qw > (room or 0) then best, room = id, qj - qw end
+        end
+        if best then
+          S.news({ 'Ваш знакомый уехал искать работу: {1}. Это {2} {3}.', 'Someone you know has gone to look for work: {1}. It is {2} {3}.' }, 0, Town.pair(st.towns[best]), P.pairs(p))
+          p.town = best
+          p.work, p.home = somePlot(st.towns[best], p.n, false), somePlot(st.towns[best], p.s, true)
+        end
+      end
+    end
+  end
+end
+
+local function here(h, t, i, p)
+  if not p or p.town ~= t.id then return L('Этот человек в другом городе.', 'This person is in another town.') end
+end
+A.CATS[#A.CATS + 1] = nil
+local act = function(id, name, t)
+  t.id, t.cat, t.name = id, 'people', name
+  t.mins, t.cost, t.tire, t.from, t.to = t.mins or 0, t.cost or 0, t.tire or 0, t.from or 0, t.to or S.DAY + 1
+  A.list[#A.list + 1] = t; A.by[id] = t
+end
+local function warm(p, d)
+  if d > 0 then
+    d = math.max(1, d + Hero.q(5))
+    local h = S.st.hero
+    local tr = h.traits
+    if tr and ((tr.deaf and not (h.things and h.things[16])) or (tr.foreign and h.shifts < 156)) then d = math.max(1, d * 6 // 10) end
+  end
+  p.rel = S.clamp(p.rel + d, 0, 100); p.last = S.st.day end
+act('talk', {'Зайти поговорить','Call in for a talk'}, { mins = 45, fx = { mood = 4 },
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.last == S.st.day then return L('Сегодня вы уже виделись.', 'You have met already today.') end
+  end,
+  run = function(h, t, i, p) warm(p, 4); return S.F(L('Поговорили: {1}.', 'A talk with {1}.'), P.name(p)) end })
+act('treat', {'Позвать в трактир','Ask to the tavern'}, { tag = 'drink', mins = 120, cost = 30, from = 600, fx = { mood = 14, energy = -5 },
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.last == S.st.day then return L('Сегодня вы уже виделись.', 'You have met already today.') end
+  end,
+  run = function(h, t, i, p) warm(p, 10); return S.F(L('Хороший вечер: {1}.', 'A good evening with {1}.'), P.name(p)) end })
+act('stay', {'Попроситься переночевать','Ask to stay the night'}, {
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.home == 0 or not Town.isOpen(t, p.home) then return L('Ему самому негде жить.', 'This person has no home either.') end
+    if p.rel < 40 then return L('Вы не так близко знакомы.', 'You do not know each other that well.') end
+  end,
+  run = function(h, t, i, p) warm(p, -4); Hero.night('friend'); return S.F(L('Вас приютили на ночь: {1}.', '{1} put you up for the night.'), P.name(p)) end })
+act('tip', {'Спросить про работу','Ask about work'}, { mins = 20,
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.work == 0 or not Town.isOpen(t, p.work) then return L('Он сам без работы.', 'This person is out of work too.') end
+    if p.rel < 30 then return L('Вы не так близко знакомы.', 'You do not know each other that well.') end
+  end,
+  run = function(h, t, i, p)
+    local k = Town.at(t, p.work)
+    for _, v in ipairs(Hero.vacancies(t)) do
+      if v.plot == p.work and not Hero.unfit(v.tier) then
+        h.tried[v.plot * 10 + v.tier] = nil
+        return S.F(L('«У нас как раз ищут: {1}, {2}. Скажите, что от меня».', '"We are looking for someone: {1}, {2}. Say I sent you."'), S.T(k.name), S.T(K.tier[v.tier].name))
+      end
+    end
+    return S.F(L('«У нас сейчас мест нет». ({1})', '"We have no openings now." ({1})'), S.T(k.name))
+  end })
+act('borrow', {'Занять $2','Borrow $2'}, { mins = 20,
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.lent > 0 then return L('Сначала верните прежний долг.', 'Pay back the old debt first.') end
+    if p.rel < 60 then return L('В долг дают близким друзьям.', 'Money is lent to close friends.') end
+    if p.work == 0 then return L('Ему самому не на что жить.', 'This person has nothing to live on.') end
+  end,
+  run = function(h, t, i, p)
+    S.pay({ t.id, 'folk' }, 'hero', 200, 'loan'); p.lent, p.lentDay = 200, S.st.day
+    return S.F(L('{1} даёт вам $2 в долг.', '{1} lends you $2.'), P.name(p))
+  end })
+act('repay', {'Вернуть долг','Pay the debt back'}, { mins = 20,
+  test = function(h, t, i, p)
+    local no = here(h, t, i, p)
+    if no then return no end
+    if p.lent == 0 then return L('Вы ничего не должны.', 'You owe nothing.') end
+    if h.cash < p.lent then return L('Не хватает денег.', 'Not enough money.') end
+  end,
+  run = function(h, t, i, p)
+    S.pay('hero', { t.id, 'folk' }, p.lent, 'loan'); p.lent = 0; warm(p, 5)
+    return L('Долг возвращён.', 'The debt is paid.')
+  end })

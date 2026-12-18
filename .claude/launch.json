@@ -19,6 +19,16 @@
         "--serve"
       ],
       "port": 8171
+    },
+    {
+      "name": "life17-sim",
+      "runtimeExecutable": ".venv/bin/python",
+      "runtimeArgs": [
+        "sim/web.py",
+        "--port",
+        "8173"
+      ],
+      "port": 8173
     }
   ]
 }

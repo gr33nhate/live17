@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""The debug emulator of the simulator: a page with the reader's screen, driven by sim/host.lua.
+    python3 sim/web.py --port 8173 [--src]      --src runs sim/src instead of the built package
+    python3 sim/web.py --shot out.png CLICK 240 300 ...   draw the screen after the commands into a picture"""
+import argparse, json, pathlib, subprocess, sys, threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LUA = "/opt/homebrew/bin/lua5.4"
+PAGE = """<!doctype html><meta charset=utf-8><title>Life17 Sim — эмулятор</title>
+<style>body{margin:0;background:#2b2b2b;color:#ddd;font:14px -apple-system,sans-serif;display:flex;gap:24px;padding:16px}
+canvas{background:#f4f2ea;border:10px solid #111;border-radius:14px;cursor:pointer}
+button{font:14px inherit;margin:3px 3px 3px 0;padding:6px 10px}pre{white-space:pre-wrap;color:#f88}td{padding:2px 10px 2px 0}</style>
+<canvas id=c width=480 height=800></canvas>
+<div><h3>Life17 Sim · 480×800</h3><table id=info></table>
+<p><button onclick="send('KEY up')">Кнопка ▲</button><button onclick="send('KEY down')">Кнопка ▼</button><button onclick="send('KEY back')">Назад</button></p>
+<p><button onclick="send('DAYS 7')">+7 дней</button><button onclick="send('DAYS 336')">+1 год</button><button onclick="send('CASH 100')">+$100</button><button onclick="send('RELOAD')">Перезагрузить код</button></p>
+<p>Дни и деньги — отладочные кнопки: в игре их нет.</p><pre id=err></pre></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+function paint(st){g.fillStyle='#f4f2ea';g.fillRect(0,0,480,800);g.strokeStyle=g.fillStyle='#111';g.lineWidth=1;g.textBaseline='top';
+ for(const o of st.ops){const k=o[0];
+  if(k=='R'){if(o[5]){g.fillStyle=o[6]?'#111':'#f4f2ea';g.fillRect(o[1],o[2],o[3],o[4]);g.fillStyle='#111'}else g.strokeRect(o[1]+.5,o[2]+.5,o[3]-1,o[4]-1)}
+  else if(k=='L'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);g.lineTo(o[3]+.5,o[4]+.5);g.stroke()}
+  else if(k=='P'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);for(let i=3;i<o.length;i+=2)g.lineTo(o[i]+.5,o[i+1]+.5);g.stroke()}
+  else if(k=='T'){g.font=o[3]+'px Arial';g.fillText(o[5],o[1],o[2])}}
+ document.getElementById('info').innerHTML=[['Экран',st.screen],['Память Lua, КБ',st.gc],['Команд рисования',st.draws+' из 1024'],['Работа нажатия, тыс. инстр.',st.work/1000],['Работа рисования, тыс. инстр.',st.paint/1000],['День',st.day],['Деньги, центов',st.cash]].map(r=>'<tr><td>'+r[0]+'<td>'+r[1]).join('');
+ document.getElementById('err').textContent=st.err}
+async function send(cmd){paint(await (await fetch('/api',{method:'POST',body:cmd})).json())}
+const at=e=>{const r=c.getBoundingClientRect();return [Math.round((e.clientX-r.left-10)*480/(r.width-20)),Math.round((e.clientY-r.top-10)*800/(r.height-20))]};
+let down=null;
+c.onpointerdown=e=>{down=at(e);c.setPointerCapture(e.pointerId)};
+c.onpointerup=e=>{const u=at(e);const d=down||u;down=null;send('CLICK '+u[0]+' '+u[1]+' '+d[0]+' '+d[1])};
+c.style.touchAction='none';
+send('LOOK');
+</script>"""
+
+
+class Host:
+    def __init__(self, src):
+        sd = pathlib.Path(__import__("os").environ.get("SIM_SD", ROOT / ".sim_sd"))
+        sd.mkdir(exist_ok=True)
+        self.p = subprocess.Popen([LUA, "sim/host.lua", str(sd)] + (["src"] if src else []), cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.lock = threading.Lock()
+
+    def cmd(self, line):
+        with self.lock:
+            self.p.stdin.write(line.strip() + "\n")
+            self.p.stdin.flush()
+            return self.p.stdout.readline()
+
+
+def shot(host, path, cmds):
+    from PIL import Image, ImageDraw, ImageFont
+    st = json.loads(host.cmd("LOOK"))
+    for c in cmds:
+        st = json.loads(host.cmd(c))
+    im = Image.new("L", (480, 800), 244)
+    d = ImageDraw.Draw(im)
+    fonts = {}
+    for o in st["ops"]:
+        k = o[0]
+        if k == "R":
+            if o[5]:
+                d.rectangle((o[1], o[2], o[1] + o[3] - 1, o[2] + o[4] - 1), fill=17 if o[6] else 244)
+            else:
+                d.rectangle((o[1], o[2], o[1] + o[3] - 1, o[2] + o[4] - 1), outline=17)
+        elif k == "L":
+            d.line((o[1], o[2], o[3], o[4]), fill=17)
+        elif k == "P":
+            d.line([(o[i], o[i + 1]) for i in range(1, len(o) - 1, 2)], fill=17)
+        elif k == "T":
+            f = fonts.setdefault(o[3], ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", o[3]))
+            d.text((o[1], o[2]), o[5], fill=17, font=f)
+    im.save(path)
+    print(path, st["screen"], "draws", st["draws"], "err", st["err"])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8173)
+    ap.add_argument("--src", action="store_true")
+    ap.add_argument("--shot")
+    ap.add_argument("cmds", nargs="*")
+    a = ap.parse_args()
+    host = Host(a.src)
+    if a.shot:
+        cmds, cur = [], []
+        for w in a.cmds:
+            if w.isupper() and cur:
+                cmds.append(" ".join(cur)); cur = []
+            cur.append(w)
+        if cur:
+            cmds.append(" ".join(cur))
+        shot(host, a.shot, cmds)
+        host.cmd("QUIT")
+        return
+
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *x):
+            pass
+
+        def do_GET(self):
+            body = PAGE.encode()
+            self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+
+        def do_POST(self):
+            line = self.rfile.read(int(self.headers.get("Content-Length", "0"))).decode()
+            body = host.cmd(line).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+
+    print(f"Life17 Sim emulator at http://127.0.0.1:{a.port}", flush=True)
+    ThreadingHTTPServer(("127.0.0.1", a.port), H).serve_forever()
+
+
+if __name__ == "__main__":
+    main()
