@@ -709,7 +709,7 @@ scr.office = function()
   elseif tab == 2 then
     for kind, k in ipairs(K.list) do
       if k.pub and k.from <= S.year() and k.pop <= Town.pop(t) * 2 and k.need == nil then
-        local have, cost = Town.count(t, k.id), K.cost(k)
+        local have, cost = Town.count(t, k.id), Town.cost(t, k)
         b[#b + 1] = { 'b', S.T(k.name), function()
           if not Town.build(t, kind) then S.note(L('Свободной земли в городе не осталось: что-то надо снести.', 'There is no free land left: something must go.')); return end
           S.pay({ t.id, 'gov' }, 'world', cost, 'build')
@@ -1412,7 +1412,7 @@ raze = function(t, i, key)
   t.plots[i] = 0
   Town.touch(t)
   Town.build(t, kind, false, nil, i)
-  S.pay({ t.id, 'biz' }, 'world', min(K.cost(K.list[kind]), max(0, t.biz)), 'build')
+  S.pay({ t.id, 'biz' }, 'world', min(Town.cost(t, K.list[kind]), max(0, t.biz)), 'build')
   note({ '{1}: снесли парк. На этом месте будет {2}.', '{1}: the park was pulled down. In its place comes {2}.' }, t.id, Town.pair(t), LIST:get('new')[key])
 end
 local function alive(c, h)
@@ -1435,7 +1435,7 @@ local function alive(c, h)
     end
   elseif what == 2 and k and k.cap > 0 and Town.stageOf(p) == 0 and Town.ownerOf(p) == 0 then
     -- an old house is mended by those who live in it, or wears out a step
-    local cond, step = Town.condOf(p), K.cost(k) // 25
+    local cond, step = Town.condOf(p), Town.fix(t, pl)
     if good and cond <= 6 and t.folk >= step * 6 then
       S.pay({ t.id, 'folk' }, 'world', step * 3, 'repair')
       t.plots[pl] = Town.setCond(p, cond + 3); Town.touch(t)

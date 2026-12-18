@@ -61,24 +61,41 @@ class Host:
         self.start()
         self.lock = threading.Lock()
 
+    def stamp(self):
+        # the newest file of the built package: code and texts change together, so they are loaded together
+        if self.src:
+            return 0
+        try:
+            return max(f.stat().st_mtime for f in (ROOT / "sim" / "pkg").rglob("*") if f.is_file())
+        except ValueError:
+            return 0
+
     def start(self):
+        self.built = self.stamp()
         self.p = subprocess.Popen([LUA, "sim/host.lua", str(self.sd)] + (["src"] if self.src else []), cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def cmd(self, line):
         with self.lock:
+            # a package rebuilt under a running host would pair old code with new texts: reload once the build settles
+            now = self.stamp()
+            if now > self.built and __import__("time").time() - now > 1.5 and line.strip() != "RELOAD":
+                self.reload()
             if line.strip() == "RELOAD":
-                # the life is saved by the old host as it leaves; a new host reads the new code, its own included
-                self.p.stdin.write("SAVE\nQUIT\n")
-                self.p.stdin.flush()
-                self.p.stdout.readline()
-                self.p.wait(timeout=30)
-                self.start()
-                self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then Sim.U.home(Sim.st.hero.dead and 'dead' or 'hero') end\n")
-                self.p.stdin.flush()
-                return self.p.stdout.readline()
+                return self.reload()
             self.p.stdin.write(line.strip() + "\n")
             self.p.stdin.flush()
             return self.p.stdout.readline()
+
+    def reload(self):
+        # the life is saved by the old host as it leaves; a new host reads the new code, its own included
+        self.p.stdin.write("SAVE\nQUIT\n")
+        self.p.stdin.flush()
+        self.p.stdout.readline()
+        self.p.wait(timeout=30)
+        self.start()
+        self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then Sim.U.home(Sim.st.hero.dead and 'dead' or 'hero') end\n")
+        self.p.stdin.flush()
+        return self.p.stdout.readline()
 
 
 def shot(host, path, cmds):

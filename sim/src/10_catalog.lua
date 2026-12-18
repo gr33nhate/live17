@@ -53,7 +53,7 @@ kind('park', {'Парк','Park'}, 'fun', { jobs = 1, pop = 600, per = 2500, max 
 kind('school', {'Школа','School'}, 'care', { jobs = 6, pop = 120, per = 1500, max = 4, tags = 'study1', tiers = '13', pub = true })
 kind('college', {'Училище','College'}, 'care', { jobs = 12, pop = 900, per = 3000, max = 2, tags = 'study2', tiers = '134', pub = true })
 kind('university', {'Университет','University'}, 'care', { jobs = 60, pop = 2500, tags = 'study3', tiers = '134', pub = true })
-kind('clinic', {'Амбулатория','Clinic'}, 'care', { jobs = 3, pop = 220, per = 2000, max = 3, tags = 'heal1', tiers = '13', pub = true })
+kind('clinic', {'Фельдшерский пункт','Medical post'}, 'care', { jobs = 3, pop = 220, per = 2000, max = 3, tags = 'heal1', tiers = '13', pub = true })
 kind('hospital', {'Больница','Hospital'}, 'care', { jobs = 40, pop = 1200, per = 4000, max = 2, tags = 'heal1 heal2', tiers = '1234', pub = true })
 kind('pharmacy', {'Аптека','Pharmacy'}, 'care', { jobs = 2, pop = 500, per = 2000, max = 3, tags = 'medicine', tiers = '23' })
 -- the town itself
@@ -77,7 +77,9 @@ K.tier = {
 }
 K.edu = { {'без школы','no schooling'}, {'школа','school'}, {'училище','college'}, {'университет','university'} }
 -- a home costs years of a labourer's pay; a works costs by its posts
-function K.cost(k) return (k.cap > 0 and 20000 + k.cap * 4000 or 4000 + k.jobs * 1500) * (k.pct or 100) // 100 end
+-- what a building of this kind costs to put up in an ordinary town; 75_house counts it from the cells of its plan
+-- (K.worth) and replaces this first guess
+function K.cost(k) return (K.worth and K.worth(k) or k.cap > 0 and 20000 + k.cap * 4000 or 4000 + k.jobs * 1500) * (k.pct or 100) // 100 end
 function K.weeks(k) return 6 + (k.jobs + k.cap) // 8 end
 
 -- The looks of a home: houses of one kind are not all alike. A plot's look never changes (Town.at picks it by the

@@ -92,12 +92,12 @@ local TX = S.data({
 })
 
 -- ------------------------------------------------------------------------------------------------ the bank
-local KIND = { g = {'Кредит','Loan'}, s = {'Учебный заём','Student loan'}, b = {'Кредит на дело','Business loan'} }
+local KIND = { g = {'Кредит','Loan'}, s = {'Учебный заём','Student loan'}, b = {'Кредит на дело','Business loan'}, h = {'Ипотека','Mortgage'} }
 local function loanOf(k) for _, l in ipairs(mon().ln) do if l.k == k then return l end end end
 -- How much the bank trusts this person with: eight weekly incomes, more against property
 function M.limit()
   local h, t = hero(), Hero.town()
-  local lim, own = h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) * 8 or 0, false
+  local lim, own = h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) * 8 or S.st.civ and S.st.civ.of and 1240 * 8 or 0, false
   for i = 1, #t.plots do if t.plots[i] >> 16 & 3 == 2 then own = true; lim = lim + Town.price(t, i) // 4 end end
   for _, l in ipairs(mon().ln) do if l.k ~= 's' then lim = lim - l.p end end
   if h.traits and h.traits.record then lim = lim // 2 end
@@ -668,17 +668,41 @@ for _, id in ipairs{ 'buy', 'buy_home' } do
     return out
   end
 end
--- two fifths of one's own, the rest from the bank at 8%, and the building stands as the pledge
-local function credit(q, id)
-  local h, cost = hero(), Town.price(q.t, q.i)
-  local n = cost * 3 // 5
+-- Buying on credit, one way for every purchase: a home on a mortgage (a fifth of one's own, the rest at 6% over
+-- about nine years), a business, a works or a building to let on a business loan (two fifths of one's own, the rest
+-- at 8%). The bank lends the sum, the purchase is made as usual, and the loan stays only if it went through; what
+-- was bought stands as the pledge. kind 'h' or 'b'
+local TERMS = { h = { 80, 60, 30 }, b = { 60, 80, 75 } } -- per cent lent, rate in tenths of a per cent, weekly in 0.01%
+local function lent(kind, cost) return cost * TERMS[kind][1] // 100 end
+function M.own(kind, cost) return cost - lent(kind, cost) end
+local function weekly(kind, n) return (n * TERMS[kind][3] + 9999) // 10000 end
+function M.credit(kind, cost, fn, key)
+  local h = hero()
+  local n = lent(kind, cost)
+  local before = h.cash
   pay('world', 'hero', n, 'loan')
-  if A.run(A.by[id], nil, q.i) then
-    local m = mon()
-    m.ln[#m.ln + 1] = { k = 'b', p = n, r = 80, w = (n * 75 + 9999) // 10000, s = 0, t = h.town, at = q.key }
-    U.back()
-  else pay('hero', 'world', n, 'loan') end
+  local ok = fn()
+  -- it went through when the price has left the purse
+  if ok == false or h.cash > before + n - cost // 2 then pay('hero', 'world', min(n, h.cash), 'loan'); return false end
+  local m = mon()
+  m.ln[#m.ln + 1] = { k = kind, p = n, r = TERMS[kind][2], w = weekly(kind, n), s = 0, t = h.town, at = key }
+  S.news({ 'Банк дал {1}: {2}, {3} в неделю.', 'The bank lent {1}: {2}, {3} a week.' }, 0, KIND[kind], money(n), money(weekly(kind, n)))
+  return true
 end
+-- the button next to a price: what of one's own is needed, the weekly payment, or why the bank says no
+function M.creditRow(kind, cost, fn, key, after)
+  local h, t = hero(), Hero.town()
+  local own = cost - lent(kind, cost)
+  local off = not Town.has(t, 'bank') and L('В городе нет банка.', 'There is no bank in the town.')
+    or loanOf(kind) and (kind == 'h' and L('Ипотека уже есть: сначала погасите её.', 'You have a mortgage already: pay it off first.') or L('Сначала погасите прежний кредит на дело.', 'Pay off the earlier business loan first.'))
+    or h.traits and h.traits.record and L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.')
+    or kind == 'h' and not h.job and not (S.st.civ and S.st.civ.of) and L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.')
+    or h.cash < own and F(L('Своих нужно {1}.', 'You need {1} of your own.'), money(own)) or nil
+  return { 'b', F(kind == 'h' and L('В ипотеку: своих {1}', 'On a mortgage: {1} of your own') or L('В кредит: своих {1}', 'On credit: {1} of your own'), money(own)),
+    function() if M.credit(kind, cost, fn, key) then S.note(F(L('Куплено в долг. Платёж {1} в неделю, долг в разделе «Банк».', 'Bought on credit. {1} a week; the debt is under "The bank".'), money(weekly(kind, lent(kind, cost))))); if after then after() end end end,
+    F(L('{1} в нед.', '{1} a week'), money(weekly(kind, lent(kind, cost)))), off }
+end
+
 -- what the hero thinks the owner would take; a simple soul knows nothing
 local function hint(q)
   local h = hero()
@@ -707,11 +731,9 @@ scr.owner = function(i)
     local act = q.k.cap > 0 and q.k.cap <= 8 and Town.numOf(t.plots[i]) == 0 and Town.isOpen(t, i) and 'buy_home' or 'buy'
     local cost = Town.price(t, i)
     b[#b + 1] = ab(act, i, L('Купить за эту цену', 'Buy at this price'), money(cost), U.back)
-    if Town.has(t, 'bank') then
-      b[#b + 1] = { 'b', F(L('Купить в кредит: своих {1}', 'Buy on credit: {1} of your own'), money(cost - cost * 3 // 5)), function() credit(q, act) end, F(L('{1} в нед.', '{1} a week'), money((cost * 3 // 5 * 75 + 9999) // 10000)),
-        loanOf('b') and L('Сначала погасите прежний кредит на дело.', 'Pay off the earlier business loan first.')
-        or h.traits and h.traits.record and L('С судимостью банк кредит на дело не даёт.', 'With a record the bank gives no business loan.') or A.can(A.by[act], nil, i) and L('Сейчас купить нельзя.', 'It cannot be bought now.') or nil }
-    end
+    local row = M.creditRow(act == 'buy_home' and 'h' or 'b', cost, function() return A.run(A.by[act], nil, i) and true or false end, q.key, U.back)
+    row[5] = row[5] or A.can(A.by[act], nil, i) and L('Сейчас купить нельзя.', 'It cannot be bought now.') or nil
+    b[#b + 1] = row
   end
   if not d.a then
     b[#b + 1] = { 'b', L('Назвать свою цену', 'Name your price'), function() sum = min(h.cash, least(q) * 4 // 5) // 100; U.go('bid', i) end }

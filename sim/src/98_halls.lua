@@ -101,6 +101,8 @@ function Hall.panel(t, i, k, p, y)
   elseif payer(t, k, p) then s = L('Здание не городское, но чинить его можно из казны: сносить нельзя.', 'Not the town\'s building, but the treasury may mend it: it cannot be pulled down.')
   elseif k.pub then s = L('Здание города: чинят, когда в казне есть деньги.', 'The town\'s building: mended when the treasury has money.')
   else s = L('Частное здание: чинит хозяин.', 'A private building: its owner mends it.') end
+  -- what it is worth here: cells and rooms, less the wear, with the land (75_house Town.price)
+  s = S.F(L('Стоит {1} с землёй. ', 'Worth {1} with the land. '), S.money(Town.price(t, i))) .. s
   for q, ln in ipairs(U.wrap(s, 16, 448)) do if q <= 2 then U.text(16, y + (q - 1) * 20, ln, 16) end end
   local r = t.rp and t.rp[i]
   if r then U.text(16, y + 42, S.F(L('Идёт ремонт до {1}/10.', 'Repair under way to {1}/10.'), r[1]), 16) end

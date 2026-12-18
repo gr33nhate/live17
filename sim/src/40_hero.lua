@@ -109,6 +109,13 @@ local function posts(k, tier)
   return n > 0 and n or 1
 end
 function Hero.pay(t, tier) return Town.wage(t, K.tier[tier].pay) end
+-- what the hero is by trade, for the top line and the hero's page: a post at work, or the mayor's chair, which is a
+-- post too (86_civic pays its salary); nil when out of work
+function Hero.post(h)
+  local of = S.st.civ and S.st.civ.of
+  if of and S.st.towns[of.c] then return S.F(L('Мэр, {1}', 'Mayor, {1}'), Town.name(S.st.towns[of.c])) end
+  return h.job and S.T(K.tier[h.job.tier].name)
+end
 -- The posts open in a town this week. They come from the buildings that stand: a post falls vacant now and then,
 -- and oftener where the building is big and where hands are short
 function Hero.vacancies(t)

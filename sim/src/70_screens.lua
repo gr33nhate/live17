@@ -24,6 +24,17 @@ local function button(a, i, x, label, sub, after)
     end
   end, sub or terms(a, i, x), no }
 end
+-- the same purchase on credit, right under it (84_money): a home on a mortgage, anything else on a business loan
+local function onCredit(b, kind, cost, id, x, key)
+  if not S.Money then return end
+  -- would it go through with the bank's money in hand? Only then is the row shown
+  local h = S.st.hero
+  local n = cost - S.Money.own(kind, cost)
+  h.cash = h.cash + n
+  local no = A.can(A.by[id], nil, x)
+  h.cash = h.cash - n
+  if not no then b[#b + 1] = S.Money.creditRow(kind, cost, function() return A.run(A.by[id], nil, x) and true or false end, key) end
+end
 local function kindsWith(t, tag)
   local seen, out = {}, {}
   for _, i in ipairs(Town.find(t, tag)) do
@@ -191,7 +202,8 @@ scr.home = function()
     b[#b + 1] = { 't', (A.ownHome(t) or home and home.own) and L('Ещё один дом: жить или сдавать', 'One more house: to live in or to let') or L('Свой дом:', 'A house of your own:') }
     for _, id in ipairs{ 'hut', 'house' } do
       local k = K.list[K.by[id]]
-      b[#b + 1] = button('build_home', nil, id, L('Построить: ', 'Build: ') .. S.T(k.name), S.money(K.cost(k)))
+      b[#b + 1] = button('build_home', nil, id, L('Построить: ', 'Build: ') .. S.T(k.name), S.money(Town.cost(t, k) + Town.land(t)))
+      onCredit(b, 'h', Town.cost(t, k) + Town.land(t), 'build_home', id)
     end
   end
   return b
@@ -526,7 +538,8 @@ local function deeds(b, t, i)
     if not k or Town.ownerOf(p) ~= 1 then
       for _, id in ipairs{ 'hut', 'house' } do
         local kk = K.list[K.by[id]]
-        b[#b + 1] = button('build_home', nil, { id, i }, L('Построить здесь: ', 'Build here: ') .. S.lower(S.T(kk.name)), S.money(K.cost(kk) + Town.land(t)))
+        b[#b + 1] = button('build_home', nil, { id, i }, L('Построить здесь: ', 'Build here: ') .. S.lower(S.T(kk.name)), S.money(Town.cost(t, kk) + Town.land(t)))
+        onCredit(b, 'h', Town.cost(t, kk) + Town.land(t), 'build_home', { id, i })
       end
     end
     return
@@ -544,7 +557,8 @@ local function deeds(b, t, i)
       b[#b + 1] = button('rent', nil, i, L('Снять здесь жильё', 'Rent a room here'), S.money(Town.rent(t, k, i)) .. L(' в нед.', ' a week'))
     end
     if k.cap > 0 and k.cap <= 8 and Town.numOf(p) == 0 and Town.isOpen(t, i) then b[#b + 1] = button('buy_home', nil, i, L('Купить и въехать', 'Buy and move in'), S.money(Town.price(t, i)))
-    else b[#b + 1] = button('buy', nil, i, nil, S.money(Town.price(t, i))) end
+      onCredit(b, 'h', Town.price(t, i), 'buy_home', i, t.id * 1000 + i)
+    else b[#b + 1] = button('buy', nil, i, nil, S.money(Town.price(t, i))); onCredit(b, 'b', Town.price(t, i), 'buy', i, t.id * 1000 + i) end
   end
 end
 -- Inside a building: what it is, and everything that can be done at this very place
@@ -639,7 +653,7 @@ scr.hero = function()
   -- the name, the trade and the face, then the tabs, as the old page had them
   local b = { { 'img', 74, function(g, x, y)
     U.bold(x, y + 2, Hero.name(h) .. ', ' .. Hero.age(), 24)
-    U.text(x, y + 38, S.cap(h.job and S.T(K.tier[h.job.tier].name) or L('без работы', 'no work')), 18)
+    U.text(x, y + 38, S.cap(Hero.post(h) or L('без работы', 'no work')), 18)
     if h.look and S.Face then
       S.Face.draw(g, 404, y - 2, 0.62, h.look, Hero.age())
       U.hit(400, y - 2, 70, 74, function() U.go('face') end)
@@ -700,25 +714,36 @@ end
 
 -- Affairs: everything to do, by kind
 -- Where a button that a later module adds to Affairs stands (U.dealsMore): by the screen it opens
-local DEAL_GROUP = { estates = 2, biz = 2, friend = 2, foe = 2, family = 2, self = 2, body = 2, bag = 2, aims = 2, clan = 2,
-  press = 3, events = 3, shop = 3, law = 3, hall = 3, great = 3 }
-scr.deals = function()
+-- the affairs, sorted into groups under small headings: a page break may fall between them, so a list never runs off
+-- the screen. Whatever a module adds (U.dealsMore) goes to the group named here, the town's when not named
+local DEAL_GROUP = { shop = 1, bag = 1, gigs = 1, week_plan = 1,
+  dares = 2, dream = 2, opus = 2, estates = 2, family = 2, friend = 2, foe = 2, self = 2, body = 2, aims = 2, clan = 2,
+  bank = 3, stock = 3, biz = 3, ads = 3, press_man = 3,
+  street = 5, under = 5, ring = 5, band = 5, front = 5 }
+local DEAL_HEAD = { {'Каждый день', 'Every day'}, {'Дом, семья, люди', 'Home, family, people'}, {'Деньги и своё дело', 'Money and business'},
+  {'Город и власть', 'The town and power'}, {'Улица, служба, риск', 'Street, service, risk'} }
+scr.deals = function(arg)
   local b = { { 'h', L('Дела', 'Affairs') } }
-  -- three grids under small headings: a page break may fall between them, so the list never runs off the screen
-  local g1 = { 'g', { L('Работа', 'Work'), function() U.go('work') end } }
-  for _, c in ipairs(A.CATS) do g1[#g1 + 1] = { S.T(c[2]), function() U.go('cat', c[1]) end } end
-  local g2 = { 'g', { L('Дом и ночлег', 'Home and bed'), function() U.go('home') end }, { L('Люди', 'People'), function() U.go('people') end } }
-  local g3 = { 'g', { L('Город', 'The town'), function() U.go('city') end } }
-  local gs = { g1, g2, g3 }
+  local gs = { { 'g', { L('Работа', 'Work'), function() U.go('work') end } },
+    { 'g', { L('Дом и ночлег', 'Home and bed'), function() U.go('home') end }, { L('Люди', 'People'), function() U.go('people') end } },
+    { 'g' }, { 'g', { L('Город', 'The town'), function() U.go('city') end } }, { 'g' } }
+  for _, c in ipairs(A.CATS) do local g = gs[1]; g[#g + 1] = { S.T(c[2]), function() U.go('cat', c[1]) end } end
   for _, e in ipairs(U.dealsMore) do
-    if not e[3] or e[3]() then local g = gs[DEAL_GROUP[e[2]] or 3]; g[#g + 1] = { S.T(e[1]), function() U.go(e[2]) end } end
+    if not e[3] or e[3]() then local g = gs[DEAL_GROUP[e[2]] or 4]; g[#g + 1] = { S.T(e[1]), function() U.go(e[2]) end } end
   end
-  b[#b + 1] = { 's', L('Каждый день', 'Every day') }; b[#b + 1] = g1
-  b[#b + 1] = { 's', L('Дом и люди', 'Home and people') }; b[#b + 1] = g2
-  b[#b + 1] = { 's', L('Город и остальное', 'The town and the rest') }; b[#b + 1] = g3
+  -- one group opened, or the groups themselves with what is inside each
+  local open = type(arg) == 'number' and gs[arg]
+  if open then b[1] = { 'h', S.T(DEAL_HEAD[arg]) }; b[#b + 1] = open
+  else
+    -- what is done every day stays open; the rest are sections, two to a row
+    b[#b + 1] = { 's', S.T(DEAL_HEAD[1]) }; b[#b + 1] = gs[1]
+    local row = { 'g' }
+    for n = 2, #gs do if #gs[n] > 1 then row[#row + 1] = { S.T(DEAL_HEAD[n]), function() U.go('deals', n) end } end end
+    b[#b + 1] = { 's', L('Остальное', 'The rest') }; b[#b + 1] = row
+  end
   local h = S.st.hero
   local far = Hero.rumour(Hero.town())
-  if not h.job and far then b[#b + 1] = { 's', S.F(L('Говорят, люди нужны в соседнем месте: {1}.', 'They say hands are wanted nearby: {1}.'), Town.name(far)) } end
+  if not arg and not Hero.post(h) and far then b[#b + 1] = { 's', S.F(L('Говорят, люди нужны в соседнем месте: {1}.', 'They say hands are wanted nearby: {1}.'), Town.name(far)) } end
   return b
 end
 

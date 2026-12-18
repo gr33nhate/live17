@@ -243,7 +243,7 @@ local function frame()
   text(70, 58, string.format('%02d.%02d.%d', st.day % 28 + 1, S.month(), S.year()), 16)
   fill(198, 36, 2, 44)
   local job = h.job
-  local line1 = job and S.T(S.K.tier[job.tier].name) or L('Без работы', 'No work')
+  local line1 = S.Hero.post(h) or L('Без работы', 'No work')
   line1 = S.cap(line1)
   local line2 = S.Town.name(S.Hero.town())
   if width(line1, 17) > 138 then line1 = wrap(line1, 17, 138)[1] end

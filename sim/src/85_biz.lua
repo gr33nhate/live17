@@ -796,7 +796,7 @@ end)
 -- build a business on free land of this town; it opens when the builders are gone
 local function build(t, kind)
   local k = K.list[kind]
-  local land, cost = Town.land(t), K.cost(k)
+  local land, cost = Town.land(t), Town.cost(t, k)
   if short(cost + land) then return end
   local i = Town.build(t, kind, false, 2)
   if not i then return S.note(L('В городе нет свободной земли.', 'There is no free land in the town.')) end
@@ -901,7 +901,7 @@ local function bigRow(b, field, name, text, id)
   if key then return b, key, f end
   local t = Hero.town()
   local k = K.list[K.by[id]]
-  local cost = K.cost(k) + Town.land(t)
+  local cost = Town.cost(t, k) + Town.land(t)
   b[#b + 1] = { 's', text }
   b[#b + 1] = { 'b', name, sure(name .. '?', Town.name(t) .. '. ' .. L('Цена ', 'Price ') .. money(cost) .. L(': участок и стройка.', ': the plot and the building.'), name, build, t, K.by[id]), money(cost), why(t, k) }
 end
@@ -1034,10 +1034,18 @@ scr.biz_open = function()
   local b = { { 'h', L('Открыть дело', 'Open a business') }, { 't', L('Дело строят на свободной земле этого города: участок платят городу, стройку строителям. Готовое здание можно купить на плане города.', 'A business is built on free land of this town: the plot is paid to the town, the building to the builders. A standing building can be bought on the town plan.') },
     { 'b', L('Отрасль: ', 'Branch: ') .. T(br[1]), cycle },
     { 's', L('Сырьё: ', 'Raw: ') .. T(br[2]) .. '. ' .. (Town.count(t, RAW[B.br]) > 0 and L('Есть в городе, дешевле.', 'Found here, cheaper.') or L('Только привозное, дороже.', 'Imported only, dearer.')) .. L(' Отрасль нужна мастерской, фабрике и комбинату.', ' The branch is for a workshop, a factory and a works.') } }
+  b[#b + 1] = { 'g', { L('Платить своими', 'Pay in cash'), function() B.loan = nil end, not B.loan }, { L('Займ в банке', 'A bank loan'), function() B.loan = true end, B.loan } }
   for kind, k in ipairs(K.list) do
     if k.cap == 0 and not k.pub and (k.cat ~= 'civic' or k.id == 'paper') and k.id ~= 'church' and (k.from or 0) <= S.year() then
-      local cost = K.cost(k) + Town.land(t)
-      b[#b + 1] = { 'b', T(k.name), sure(L('Открыть: ', 'Open: ') .. T(k.name) .. '?', Town.name(t) .. '. ' .. L('Цена ', 'Price ') .. money(cost) .. L(': участок и стройка.', ': the plot and the building.'), L('Открыть', 'Open'), build, t, kind), money(cost), why(t, k) }
+      local cost = Town.cost(t, k) + Town.land(t)
+      if B.loan and S.Money then
+        -- on a business loan: the same building, two fifths of one's own (84_money)
+        local row = S.Money.creditRow('b', cost, function() build(t, kind) end)
+        row[2], row[5] = T(k.name) .. L(', своих ', ', own ') .. money(S.Money.own('b', cost)), why(t, k) or row[5]
+        b[#b + 1] = row
+      else
+        b[#b + 1] = { 'b', T(k.name), sure(L('Открыть: ', 'Open: ') .. T(k.name) .. '?', Town.name(t) .. '. ' .. L('Цена ', 'Price ') .. money(cost) .. L(': участок и стройка.', ': the plot and the building.'), L('Открыть', 'Open'), build, t, kind), money(cost), why(t, k) }
+      end
     end
   end
   return b

@@ -129,7 +129,8 @@ function Town.price(t, i)
   if stageOf(p) == SHUT then v = v * 3 // 5 end
   return v + Town.land(t)
 end
-function Town.fix(t, i) return K.cost((Town.at(t, i))) // 25 end -- one step of repair
+function Town.fix(t, i) return K.cost((Town.at(t, i))) // 25 end -- one step of repair (75_house counts it by the rooms)
+function Town.cost(t, k) return K.cost(k) end -- 75_house adds the place
 -- what a building of the hero's brings in a week: a tenth of its worth a year when it is full and sound
 function Town.yield(t, i)
   local k, p = Town.at(t, i)
@@ -359,7 +360,7 @@ local function addHome(t, c, gen, room)
     for low = top, 1, -1 do if reopen(t, low) then return K.list[low].cap end end
     if (c.up[kind] or 0) > 0 then return end -- one is going up already
   end
-  local cost = K.cost(K.list[kind]) * 3 // 5
+  local cost = Town.cost(t, K.list[kind]) * 3 // 5
   if not gen and t.folk < cost then return end
   local old, add = c.cap, 0
   -- a town does not build over its last free land while a small house can still give way to a big one
@@ -452,7 +453,7 @@ function Town.week(t, gen)
       local open = c.n[kind] or 0
       local all = open + (c.up[kind] or 0)
       if want > all then
-        local cost = K.cost(k)
+        local cost = Town.cost(t, k)
         local who = k.pub and 'gov' or 'biz'
         if gen then
           if Town.build(t, kind, true) then changed = true end
@@ -499,7 +500,7 @@ function Town.year(t)
       elseif r < 6 and cond == 1 and not mine and (Town.scan(t).n[p & 63] or 0) > 1 then Town.close(t, i, 'worn'); cond = nil end -- never the last of its kind
       if cond and own ~= 2 and cond <= 6 and not (keep and keep < 100) then
         local who = k.pub and 'gov' or k.cap > 0 and 'folk' or 'biz'
-        local step = K.cost(k) // 25
+        local step = Town.fix(t, i)
         if t[who] >= step * 6 then S.pay({ t.id, who }, 'world', step * 2, 'repair'); cond = cond + 2 end
       end
       if cond and cond ~= condOf(t.plots[i]) then t.plots[i] = setCond(t.plots[i], cond); Town.touch(t) end
@@ -523,7 +524,7 @@ function Town.year(t)
       end
     end
     if built then
-      S.pay({ t.id, 'biz' }, 'world', K.cost(K.list[K.by[id]]), 'build')
+      S.pay({ t.id, 'biz' }, 'world', Town.cost(t, K.list[K.by[id]]), 'build')
       S.news({ '{1}: начали строить — {2}. Будет работа.', '{1}: building has begun: {2}. There will be work.' }, t.id, Town.pair(t), K.list[K.by[id]].name)
     end
   elseif r < 18 then

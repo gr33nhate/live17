@@ -44,42 +44,46 @@ local UP = {
 }
 local UPBY = {}
 for _, u in ipairs(UP) do UPBY[u[1]] = u end
-local MAX_ROOMS, MAX_ROW, MAX_FLOORS = 12, 6, 4
+local MAX_ROOMS, MAX_ROW, MAX_FLOORS = 12, 5, 5 -- no building is wider than five cells or taller than five floors
 -- what a house has when nobody has changed it yet: by the kind and by the look, in the order of the catalogue
 local PLAN = {
   hut = { { 'kb' }, { 'kb', up = 'g' }, { 'kbw' }, { 'b' }, { 'klb' } },
   house = { { 'kl', 'b' }, { 'kl', 'bb', up = 's' }, { 'kl', 'b', 'e' }, { 'kb', 'kb' } },
-  rows = { { 'rrrr', 'rrrr' }, { 'dddddd' }, { 'rrrrr', 'rrrrr', up = 's' }, { 'srrr', 'rrrr' } },
+  rows = { { 'rrrr', 'rrrr' }, { 'ddddd' }, { 'rrrrr', 'rrrrr', up = 's' }, { 'srrr', 'rrrr' } },
   tenement = { { 'rrrr', 'rrrr', 'rrrr' }, { 'rrr', 'rrr', 'rrr', 'rrr', up = 'w' }, { 'rrrr', 'rrrr', 'rrrr', up = 'g' }, { 'rrr', 'rrr', 'rrr', 'rrr' } },
-  block = { { 'rrrr', 'rrrr', 'rrrr', up = 'spw' }, { 'rr', 'rr', 'rr', 'rr', up = 'spw' }, { 'rrrrrr', 'rrrrrr', up = 'spw' } },
+  block = { { 'rrrrr', 'rrrrr', 'rrrrr', up = 'spw' }, { 'rrr', 'rrr', 'rrr', 'rrr', 'rrr', up = 'spw' }, { 'rrrr', 'rrrr', 'rrrr', 'rrrr', up = 'spw' } },
   -- every other building is drawn by the same engine with rooms of its own (the capital letters below, and the
   -- house's: f office, k kitchen, o books, s shop, p production, a bath, c garage, l lounge, g gym, r rooms)
-  farm = { { 'WWF' } }, fishery = { { 'FWN' } }, sawmill = { { 'ppF' } }, mine = { { 'BpF', 'f' } }, workshop = { { 'pF', 'f' } },
-  factory = { { 'pppF', 'fNB' } }, plant = { { 'ppppF', 'pppB', 'ffNf' } }, market = { { 'sssN' } }, shop = { { 'sF' } },
+  farm = { { 'WWF' } }, fishery = { { 'FWN' } }, sawmill = { { 'ppF' } }, mine = { { 'BMF', 'f' } }, workshop = { { 'pF', 'f' } },
+  factory = { { 'MYYF', 'fNB' } }, plant = { { 'MMYYF', 'MYYYB', 'ffNff' } }, market = { { 'sssN' } }, shop = { { 'sF' } },
   store = { { 'sssN', 'sssF', 'ff' } }, tavern = { { 'AAkF', 'rr' } }, cafe = { { 'AAk' } }, restaurant = { { 'AAAk', 'ff' } },
   inn = { { 'AkN', 'rrr' } }, bank = { { 'NNO', 'ff' } }, bath = { { 'aaB' } }, church = { { 'AAAT', 'U' } }, club = { { 'AAVk' } },
   cinema = { { 'AAAV', 'fN' } }, theatre = { { 'AAAV', 'fff' } }, library = { { 'ooo', 'of' } }, stadium = { { 'ggaf' } },
   park = { { 'lll' } }, school = { { 'JJJk', 'JJf' } }, college = { { 'JJJZ', 'AAf' } }, university = { { 'AAAZ', 'ooof', 'ffff' } },
-  clinic = { { 'NHZ' } }, hospital = { { 'NHHI', 'HHHZ', 'fff' } }, pharmacy = { { 'sF', 'Z' } }, townhall = { { 'NAAf', 'ffff' } },
+  clinic = { { 'NH' } }, hospital = { { 'NHIXB', 'HHHRZ', 'HHHHf' } }, pharmacy = { { 'sF', 'Z' } }, townhall = { { 'NAAf', 'ffff' } },
   post = { { 'NFF', 'f' } }, police = { { 'NKKK', 'ff' } }, fire = { { 'cccB', 'rrU' } }, court = { { 'NAAf', 'ff' } },
   paper = { { 'ppf', 'ff' } }, station = { { 'AANA', 'kf' } }, depot = { { 'ccAN' } }, port = { { 'FFFN', 'f' } },
 }
--- the rooms of buildings that are not homes: name, what it is
+-- the rooms of buildings that are not homes: name, what it is, what its fittings cost in dollars
 local XROOM = S.data({
-  A = { {'Зал','Hall'}, {'Ряды скамей под люстрой.','Rows of benches under a chandelier.'} },
-  T = { {'Алтарь','Altar'}, {'Престол, крест и свечи под высоким окном.','The altar table, a cross and candles under a tall window.'} },
-  U = { {'Колокольня','Bell tower'}, {'Колокол и верёвка до самого низа.','A bell and a rope all the way down.'} },
-  J = { {'Класс','Classroom'}, {'Доска, парты и ученики.','A blackboard, desks and pupils.'} },
-  H = { {'Палата','Ward'}, {'Койки больных и крест на стене.','Beds for the sick and a cross on the wall.'} },
-  I = { {'Операционная','Surgery'}, {'Стол под яркой лампой и хирург.','A table under a bright lamp, and the surgeon.'} },
-  K = { {'Камера','Cell'}, {'Нары за решёткой.','A plank bed behind bars.'} },
-  N = { {'Стойка','Counter'}, {'Окошко с решёткой: касса, приём, дежурный.','A barred window: the cashier, the clerk, the man on duty.'} },
-  F = { {'Склад','Store'}, {'Ящики до потолка.','Crates up to the ceiling.'} },
-  O = { {'Хранилище','Vault'}, {'Несгораемый шкаф с колесом замка.','A fireproof safe with a wheel lock.'} },
-  V = { {'Сцена','Stage'}, {'Занавес и тот, кто сейчас на сцене.','The curtain and whoever is on stage now.'} },
-  Z = { {'Лаборатория','Laboratory'}, {'Колбы, склянки и длинный стол.','Flasks, jars and a long table.'} },
-  B = { {'Котельная','Boiler room'}, {'Котёл, манометр и труба.','A boiler, a gauge and a pipe.'} },
-  W = { {'Амбар','Barn'}, {'Тюки сена и скотина.','Bales of hay and the animals.'} },
+  A = { {'Зал','Hall'}, {'Ряды скамей под люстрой.','Rows of benches under a chandelier.'}, 25 },
+  T = { {'Алтарь','Altar'}, {'Престол, крест и свечи под высоким окном.','The altar table, a cross and candles under a tall window.'}, 80 },
+  U = { {'Колокольня','Bell tower'}, {'Колокол и верёвка до самого низа.','A bell and a rope all the way down.'}, 100 },
+  J = { {'Класс','Classroom'}, {'Доска, парты и ученики.','A blackboard, desks and pupils.'}, 20 },
+  H = { {'Палата','Ward'}, {'Койки больных и крест на стене.','Beds for the sick and a cross on the wall.'}, 30 },
+  I = { {'Операционная','Surgery'}, {'Стол под яркой лампой и хирург.','A table under a bright lamp, and the surgeon.'}, 150 },
+  K = { {'Камера','Cell'}, {'Нары за решёткой.','A plank bed behind bars.'}, 25 },
+  N = { {'Стойка','Counter'}, {'Окошко с решёткой: касса, приём, дежурный.','A barred window: the cashier, the clerk, the man on duty.'}, 20 },
+  F = { {'Склад','Store'}, {'Ящики до потолка.','Crates up to the ceiling.'}, 8 },
+  O = { {'Хранилище','Vault'}, {'Несгораемый шкаф с колесом замка.','A fireproof safe with a wheel lock.'}, 200 },
+  V = { {'Сцена','Stage'}, {'Занавес и тот, кто сейчас на сцене.','The curtain and whoever is on stage now.'}, 60 },
+  Z = { {'Лаборатория','Laboratory'}, {'Колбы, склянки и длинный стол.','Flasks, jars and a long table.'}, 120 },
+  B = { {'Котельная','Boiler room'}, {'Котёл, манометр и труба.','A boiler, a gauge and a pipe.'}, 90 },
+  W = { {'Амбар','Barn'}, {'Тюки сена и скотина.','Bales of hay and the animals.'}, 15 },
+  M = { {'Плавильный цех','Smelting shop'}, {'Печь, ковш и жар до потолка: самое дорогое оборудование.','A furnace, a ladle and heat to the ceiling: the dearest plant of all.'}, 350 },
+  Y = { {'Сборочный цех','Assembly shop'}, {'Верстаки, станки и лента с деталями.','Benches, machines and a belt of parts.'}, 180 },
+  R = { {'Родильное отделение','Maternity ward'}, {'Колыбели в ряд и акушерка.','Cradles in a row and the midwife.'}, 60 },
+  X = { {'Рентген','X-ray room'}, {'Тяжёлый аппарат за свинцовой ширмой.','A heavy apparatus behind a lead screen.'}, 250 },
 })
 
 -- ---------------------------------------------------------------------------------------------------- the record
@@ -93,6 +97,44 @@ end
 local function lets(r) return count(r, '[rdsp]') end
 local function has(rec, code) return rec.up:find(code, 1, true) ~= nil end
 local function priceOf(code) local d = ROOM[code]; return d and d[3] * RATE or 0 end
+-- ------------------------------------------------------------------------------- what a building is worth
+-- A building is its cells: each costs the walls and the floor, the ground floor more for the foundation, a stone
+-- building more than a wooden one; then the fittings of each room by what it is (a smelting shop dearest of all);
+-- then the comforts of a home. A village pays less for all of it and a big town more (Town.loc); wear takes off
+-- what the building has lost (Town.price)
+local CELL, GROUND = 14000, 140 -- cents a cell; per cent for a cell of the ground floor
+local CLASS = { hut = 80, rows = 120, tenement = 160, block = 180, church = 150, school = 150, college = 150, university = 150,
+  hospital = 150, townhall = 150, court = 150, bank = 150, police = 150, post = 130, theatre = 150, station = 150,
+  mine = 130, factory = 130, plant = 130, sawmill = 110 }
+local function fitting(code)
+  if ROOM[code] then return priceOf(code) end
+  local x = XROOM:get(code)
+  return x and x[3] * 100 or 0
+end
+local function cells(rows, k)
+  local cls, v = CLASS[k.id] or 100, 0
+  for f = 1, #rows do
+    for c in rows[f]:gmatch('.') do v = v + CELL * (f == 1 and GROUND or 100) // 100 * cls // 100 + fitting(c) end
+  end
+  return v
+end
+local function comforts(up) local v = 0; for c in (up or ''):gmatch('.') do v = v + UPBY[c][3] * RATE end; return v end
+-- a kind's price never changes: counted once
+local WORTH = {}
+function K.worth(k)
+  local v = WORTH[k.id]
+  if not v then local list = PLAN[k.id]; v = list and cells(list[1], k) + comforts(list[1].up) or false; WORTH[k.id] = v end
+  return v or nil
+end
+-- a village is cheap to build in, a big town dear: per cent, counted once a day (a count of the town is dear)
+local LOC = setmetatable({}, { __mode = "k" })
+function Town.loc(t)
+  local day = S.st and S.st.day or 0
+  local c = LOC[t]
+  if not c or c[1] ~= day then c = { day, clamp(70 + Town.pop(t) // 60, 70, 170) }; LOC[t] = c end
+  return c[2]
+end
+function Town.cost(t, k) return K.cost(k) * Town.loc(t) // 100 end
 local function famSize(t, i, cap) return min(cap, 2 + S.hash(S.st.seed, keyOf(t, i), 77) % 4) end
 -- the house as its look gives it; nothing is kept
 function H.drawn(k) return PLAN[k.id] ~= nil end
@@ -210,21 +252,20 @@ function H.has(name)
 end
 
 local price0, fix0, yield0, rent0 = Town.price, Town.fix, Town.yield, Town.rent
-function Town.price(t, i)
-  local v = price0(t, i)
-  local hs = S.st.houses
-  local rec = hs and hs[t.id * 1000 + i]
-  if rec and rec.inv > 0 then
-    local p = t.plots[i]
-    local cond = p >> 18 & 15
-    if p & 63 == rec.k and cond > 0 then v = v + rec.inv * (30 + cond * 7) // 100 * 3 // 4 end
-  end
-  return v
-end
-function Town.fix(t, i)
+-- what this very building is worth here: its own cells and rooms, as they stand now
+local function worth(t, i)
+  local k = Town.at(t, i)
   local rec = get(t, i)
-  return fix0(t, i) + (rec and rec.inv // 40 or 0)
+  return (rec and cells(rec.r, k) + comforts(rec.up) or K.cost(k)) * Town.loc(t) // 100
 end
+function Town.price(t, i)
+  local k, p = Town.at(t, i)
+  if not k or Town.condOf(p) == 0 then return price0(t, i) end
+  local v = worth(t, i) * (30 + Town.condOf(p) * 7) // 100
+  if Town.stageOf(p) == 2 then v = v * 3 // 5 end
+  return v + Town.land(t)
+end
+function Town.fix(t, i) return Town.at(t, i) and worth(t, i) // 25 or 0 end
 function Town.yield(t, i)
   local k, p = Town.at(t, i)
   if not k then return 0 end
@@ -299,11 +340,12 @@ local function canAdd(rec, k, f)
   if f == #r + 1 then return f <= MAX_FLOORS end
   return r[f] ~= nil and #r[f] < (f == 1 and MAX_ROW or #r[f - 1])
 end
-local function addCost(k, f) return max(16 * RATE, K.cost(k) * (f > 1 and 19 or 22) // 100 // (k.cap > 8 and k.cap // 8 or 1)) end
+-- one more cell: walls and floor, the ground floor with its foundation; fittings come when its purpose is chosen
+local function addCost(t, k, f) return CELL * (f == 1 and GROUND or 100) // 100 * (CLASS[k.id] or 100) // 100 * Town.loc(t) // 100 end
 local function addRoom(t, i, f)
   local k = Town.at(t, i)
   local rec = ensure(t, i)
-  local sum = addCost(k, f)
+  local sum = addCost(t, k, f)
   if not canAdd(rec, k, f) or not ready(t, i, sum) then return false end
   S.pay('hero', { t.id, 'biz' }, sum, 'build')
   rec.r[f] = (rec.r[f] or '') .. 'e'
@@ -837,6 +879,29 @@ function DRAW.W(x, w, t, g, s)
   frame(x + 10, g - 20, 12, 10)
   if w > 54 then local q = x + w - 28; frame(q, g - 16, 20, 9); path({ q + 2, g - 7, q + 2, g, q + 2, g - 7, q + 17, g - 7, q + 17, g }); frame(q + 18, g - 20, 7, 6) end
 end
+function DRAW.M(x, w, t, g, s)
+  -- a furnace with its mouth glowing, a ladle on a chain, a man with a bar
+  frame(x + 4, g - 30, 24, 30); shade(x + 9, g - 16, 14, 8, 2); path({ x + 8, g - 30, x + 12, t + 4, x + 20, t + 4, x + 24, g - 30 })
+  path({ x + w - 18, t, x + w - 18, g - 26 }); path({ x + w - 26, g - 26, x + w - 10, g - 26, x + w - 13, g - 18, x + w - 23, g - 18, x + w - 26, g - 26 })
+  if w > 50 then person(x + 36, g) end
+end
+function DRAW.Y(x, w, t, g, s)
+  -- a belt on rollers with parts on it, a man at a bench
+  solid(x + 3, g - 14, w - 8, 3); for q = x + 6, x + w - 8, 9 do ring(q, g - 9, 3) end
+  for q = x + 8, x + w - 12, 14 do frame(q, g - 21, 7, 7) end
+  person(x + w - 10, g - 14); path({ x + 4, t + 8, x + w - 4, t + 8 }); lamp(x + fl(w / 2), t + 8, 4)
+end
+function DRAW.R(x, w, t, g, s)
+  -- cradles in a row and the midwife
+  for q = x + 4, x + w - 18, 14 do frame(q, g - 12, 11, 7); path({ q + 1, g - 5, q + 1, g, q + 10, g - 5, q + 10, g }); ball(q + 5, g - 14, 2) end
+  person(x + w - 8, g); window(x + fl(w / 2) - 7, t + 6, 14, 15)
+end
+function DRAW.X(x, w, t, g, s)
+  -- a heavy apparatus on a stand, a lead screen, a man behind it
+  frame(x + 4, g - 10, 26, 4); path({ x + 8, g - 6, x + 8, g, x + 26, g - 6, x + 26, g })
+  path({ x + 17, g - 10, x + 17, t + 6, x + 10, t + 6 }); frame(x + 6, t + 6, 9, 12)
+  solid(x + w - 18, g - 30, 3, 30); frame(x + w - 15, g - 30, 12, 26); person(x + w - 8, g)
+end
 function DRAW.e(x, w, t, g, s)
   path({ x + w - 14, g, x + w - 9, g - 34, x + w - 8, g - 34, x + w - 3, g, x + w - 8, g - 34, x + w - 6, g - 14, x + w - 12, g - 14, x + w - 10, g - 24, x + w - 7, g - 24, x + w - 5, g - 6, x + w - 13, g - 6 })
   frame(x + 8, g - 8, 9, 8); path({ x + 8, g - 8, x + 12, g - 14, x + 17, g - 8 })
@@ -1220,7 +1285,7 @@ local function page(g, a)
   if f and can and canAdd(rec, k, f) then
     U.bold(16, y, f == #r + 1 and L('Новый этаж', 'A new floor') or f == 1 and L('Пристройка сбоку', 'An extension at the side') or L('Комната на этаже ', 'A room on floor ') .. f, 20)
     lines(L('Дом станет на одну комнату больше, до 12. Что в ней будет, решите потом.', 'The house grows by a room, up to 12. You decide later what it will be.'), y + 27, 2)
-    U.btn(8, y + 76, 464, 54, L('Построить комнату · ', 'Build the room · ') .. S.money(addCost(k, f)), function()
+    U.btn(8, y + 76, 464, 54, L('Построить комнату · ', 'Build the room · ') .. S.money(addCost(t, k, f)), function()
       if addRoom(t, i, f) then ui.f, ui.c, ui.add = f, #view(t, i).r[f], nil end
     end, true)
   elseif ui.up then

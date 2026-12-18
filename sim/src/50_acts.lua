@@ -13,7 +13,7 @@ local function act(id, cat, name, t)
   A.by[id] = t
   return t
 end
-A.CATS = { {'food', {'Еда','Food'}}, {'rest', {'Отдых','Leisure'}}, {'care', {'Здоровье','Health'}}, {'study', {'Учёба','Study'}}, {'deal', {'Дела','Errands'}} }
+A.CATS = { {'food', {'Еда','Food'}}, {'rest', {'Отдых','Leisure'}}, {'care', {'Здоровье','Health'}}, {'study', {'Учёба','Study'}}, {'deal', {'Поручения','Errands'}} }
 
 -- The building an action would use: the plot given, or the first open one with the tag
 function A.place(a, i)
@@ -78,7 +78,10 @@ function A.run(a, i, x)
 end
 
 -- Food ----------------------------------------------------------------------------------------------------------
-act('buy_food', 'food', {'Купить еды на неделю','Buy food for a week'}, { tag = 'food', mins = 30, cost = 70, to = 720,
+-- the same week of food costs less at the market and more at a department store, which is quicker to get round
+local FOODAT = { market = 55, shop = 70, store = 85 }
+act('buy_food', 'food', {'Купить еды на неделю','Buy food for a week'}, { tag = 'food', mins = 30, to = 720,
+  cost = function(t, i) local k = i and i > 0 and Town.at(t, i); return k and FOODAT[k.id] or 70 end,
   test = function(h) if h.stock > 14 then return L('Запас и так полон.', 'The larder is full as it is.') end end,
   run = function(h) h.stock = h.stock + 7; return L('Еды в запасе теперь на несколько дней.', 'There is food for several days now.') end })
 act('meal', 'food', {'Пообедать','Have a meal'}, { tag = 'meal', mins = 40, cost = 18, from = 120, fx = { food = 45, mood = 3 },
@@ -339,13 +342,13 @@ act('build_home', 'home', {'Построить свой дом','Build a house o
       local p = t.plots[at]
       if not p or not (p == 0 or Town.condOf(p) == 0 and Town.ownerOf(p) ~= 1) then return L('Этот участок занят.', 'This plot is taken.') end
     elseif Town.scan(t).free == 0 then return L('В городе нет свободной земли.', 'There is no free land in the town.') end
-    local sum = K.cost(k) + Town.land(t)
+    local sum = Town.cost(t, k) + Town.land(t)
     if h.cash < sum then return S.F(L('Участок и стройка стоят {1}.', 'The plot and the building cost {1}.'), S.money(sum)) end
   end,
   run = function(h, t, i, x)
     local k, at = site(t, x)
     S.pay('hero', { t.id, 'gov' }, Town.land(t), 'land')
-    S.pay('hero', { t.id, 'biz' }, K.cost(k), 'build')
+    S.pay('hero', { t.id, 'biz' }, Town.cost(t, k), 'build')
     Town.build(t, K.by[k.id], false, 2, at)
     return S.F(L('Участок ваш. Дом будет готов через {1} нед.', 'The plot is yours. The house will be ready in {1} weeks.'), K.weeks(k))
   end })
