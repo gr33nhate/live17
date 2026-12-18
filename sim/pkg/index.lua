@@ -1,5 +1,5 @@
 do
-Sim={ver='0.22.2',ru=true}local S=Sim
+Sim={ver='0.22.3',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -8439,9 +8439,9 @@ end
 if day>=bd.next and not h.jail and not h.army then
 local heart=h.ail and h.ail.heart
 local l={}for id in('b_side b_gas b_river b_mush b_dog b_roof b_bone'):gmatch('%S+')do
-local at=bd.seen[id]if id=='b_side'and S.BodyParts.get(h,'appendix')==0 and rnd(80)==1 or id~='b_side'and(not at or day-at>3360)then l[#l+1]=id end
+local at=bd.seen[id]if id=='b_side'and S.BodyParts.get(h,'appendix')==0 and rnd(80)==1 or id~='b_side'and(not at or day-at>6720)then l[#l+1]=id end
 end
-local id=heart and heart.s>=2 and not held(heart)and rnd(3)==1 and'b_heart'or not heart and Hero.age()>=48 and rnd(9)==1 and'b_heart'or l[1]and S.Self.choose(l)if not id then bd.next=day+60 elseif Scene.push(id,{})then bd.seen[id],bd.next=day,day+300+rnd(400)end
+local id=heart and heart.s>=2 and not held(heart)and rnd(3)==1 and'b_heart'or not heart and Hero.age()>=48 and rnd(9)==1 and'b_heart'or l[1]and S.Self.choose(l)if not id then bd.next=day+60 elseif Scene.push(id,{})then bd.seen[id],bd.next=day,day+900+rnd(900)end
 end
 temperWeek(h)local bond=h.bond
 if bond then

@@ -1077,10 +1077,10 @@ S.on('week', function()
     local l = {}
     for id in ('b_side b_gas b_river b_mush b_dog b_roof b_bone'):gmatch('%S+') do
       local at = bd.seen[id]
-      if id == 'b_side' and S.BodyParts.get(h, 'appendix') == 0 and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
+      if id == 'b_side' and S.BodyParts.get(h, 'appendix') == 0 and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 6720) then l[#l + 1] = id end
     end
     local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and S.Self.choose(l)
-    if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 300 + rnd(400) end   -- a few times in a life, not every season
+    if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 900 + rnd(900) end   -- a few times in a life (about ten in fifty years), the same page once in twenty years
   end
   temperWeek(h)
   -- the employer who paid for the course is owed eight weeks of work
