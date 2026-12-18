@@ -4,6 +4,7 @@
 --   2. After N lived years every screen is opened; what stays after drawing and a collection must be under MEM_MAX.
 --      The figure is the reader's only under its Lua (32-bit integers): tri/lua55 sim/tests/memory.lua [years]
 --   lua5.4 sim/tests/memory.lua [years]   (years 10 by default)
+--   LOADSAVE=file: instead of living, read a life written by bots.lua SAVEOUT=prefix (rich, long lives weigh most)
 local YEARS = tonumber(arg and arg[1]) or 10
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage: the game must do without it, as in ui.lua
 local MEM_MAX = tonumber(os.getenv('MEM_MAX')) or 3800
@@ -52,13 +53,14 @@ local function rest()
   cg('collect'); return cg('count') // 1 - file // 1024
 end
 
--- 1. the old world after a new life
-start(7919); live(336)
-local old = setmetatable({}, { __mode = 'k' })
-old[S.st] = 'st'; old[S.st.hero] = 'hero'
-for i, t in ipairs(S.st.towns) do old[t] = 'town ' .. i end
-start(15838)
-do
+-- 1. the old world after a new life, and after a saved life is read over the one in play
+local function mark()
+  local old = setmetatable({}, { __mode = 'k' })
+  old[S.st] = 'st'; old[S.st.hero] = 'hero'
+  for i, t in ipairs(S.st.towns) do old[t] = 'town ' .. i end
+  return old
+end
+local function kept(old, what)
   local seen, q, qi = {}, {}, 1
   local function add(x, p) local tx = type(x); if (tx == 'table' or tx == 'function' or tx == 'thread') and not seen[x] then seen[x] = p; q[#q + 1] = x end end
   add(S, 'S'); add(_G, 'G'); add(debug.getregistry(), 'REG')
@@ -66,7 +68,7 @@ do
   while q[qi] do
     local v = q[qi]; qi = qi + 1
     local p = seen[v]
-    if old[v] then n = n + 1; if n <= 5 then check(false, 'the old ' .. old[v] .. ' is kept by ' .. p) end end
+    if old[v] then n = n + 1; if n <= 5 then check(false, 'the old ' .. old[v] .. ' is kept by ' .. p .. ' (' .. what .. ')') end end
     if type(v) == 'table' then
       local mt = getmetatable(v)
       local mode = mt and rawget(mt, '__mode') or ''
@@ -80,16 +82,33 @@ do
       while true do local name, x = debug.getupvalue(v, i); if not name then break end; add(x, p .. '^' .. name); i = i + 1 end
     end
   end
-  print('old world after a new life: ' .. n .. ' objects kept')
+  print('old world ' .. what .. ': ' .. n .. ' objects kept')
 end
+start(7919); live(336)
+local old = mark()
+start(15838)
+kept(old, 'after a new life')
+live(60); S.save()
+old = mark()
+check(S.load(), 'the save is read back'); turn()
+kept(old, 'after a load')
+old = nil
 
 -- 2. a long life, then every screen
 local k0 = rest()
-live(YEARS * 336)
+if os.getenv('LOADSAVE') then
+  -- a life written by bots.lua SAVEOUT: the game reads it as it would its own file
+  local f = assert(io.open(os.getenv('LOADSAVE'))); local s = f:read('a'); f:close()
+  files['sim.txt'], files['simb.txt'] = s .. '\n#999999', nil
+  check(S.load(), 'the save is read'); turn()
+  S.st.hero.dead = nil
+else
+  live(YEARS * 336)
+end
 local h = S.st.hero
 local k1 = rest()
-print(string.format('%d years: age %d, people %d, diary %d lines, save %d KB; memory %d KB at the start, %d KB after',
-  YEARS, S.Hero.age(), #h.pp, #(S.st.diary or {}), #S.dump(S.st) // 1024, k0, k1))
+print(string.format('%s: age %d, people %d, diary %d lines, save %d KB; memory %d KB at the start, %d KB after',
+  os.getenv('LOADSAVE') and 'saved life' or YEARS .. ' years', S.Hero.age(), #h.pp, #(S.st.diary or {}), #S.dump(S.st) // 1024, k0, k1))
 local names, res, worst, where = {}, {}, 0, ''
 for nm in pairs(S.U.screens) do names[#names + 1] = nm end
 table.sort(names)

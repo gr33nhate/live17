@@ -2,7 +2,9 @@
 --   SCEN = worker | student | home | mayor | business | crook | best | mix   (best: a careful player; mix: all in turn)
 --   LIVES (20), YEARS (40); ONLY=n replays life n with its news; pages are answered at random (best: wisely).
 --   MEMLOG=1 memory and save size every 5 years, REGLOG=1 the town's regard and the money class every 10 years
---   (both to stderr). Each life prints one line: age and cause of death, days in jail, army, ill, jobless, on the
+--   (both to stderr). MEMLOG=2 adds the game's memory by part, a save and a load in the middle of the life and a
+--   search for the old world after the load. SAVEOUT=prefix writes each life as it ends (prefix1.txt...), for
+--   LOADSAVE in memory.lua. The bot's own lines and the fake files weigh 300-400 KB more than the game alone. Each life prints one line: age and cause of death, days in jail, army, ill, jobless, on the
 --   street, luxury, whether all money adds up ("money ok"), cash every 5 years, days at each job tier and more.
 --   Copy sim/pkg elsewhere first if the emulator or a build may change it during a long run.
 --   SCEN=mix LIVES=30 YEARS=60 SIM_PKG=sim/pkg lua5.4 sim/tests/bots.lua
@@ -127,6 +129,62 @@ for life = 1, LIVES do
         local sv = S.dump(st)
         io.stderr:write(string.format('MEM life %d year %d KB %d save %d pp %d news %d towns %d\n', life, (st.day - start) // 336, math.floor(cg('count') - (S.bankMode == 'whole' and (S.bankBytes or 0) or (fake.package:size('ru.txt') or 0)) / 1024), #sv // 1024, #h.pp, st.news and #st.news or -1, #st.towns))
         sv = nil
+        if os.getenv('MEMLOG') == '2' then
+          local fb = 0; for k, v in pairs(files) do if type(v) == 'string' then fb = fb + #v end end
+          io.stderr:write(string.format('  files %d KB, scenes %d, stack %d, timers %s\n', fb // 1024, #(st.scenes or {}), #U.stack, tostring(fake.timers and #fake.timers)))
+          -- rough bytes reachable from each part of the game, each object counted once (the first part that reaches it)
+          local seen = { [st] = true }
+          local function size(x)
+            local tx = type(x)
+            if tx == 'string' then if seen[x] then return 0 end; seen[x] = true; return 24 + #x end
+            if tx ~= 'table' and tx ~= 'function' then return 0 end
+            if seen[x] then return 0 end; seen[x] = true
+            if tx == 'function' then local n, i = 40, 1; while true do local nm, v = debug.getupvalue(x, i); if not nm then break end; n = n + 16 + size(v); i = i + 1 end; return n end
+            local n = 56
+            for k, v in next, x do n = n + 32 + size(k) + size(v) end
+            return n
+          end
+          seen[S] = true; seen[_G] = true; seen[U] = true
+          for _, v in pairs(S) do if type(v) == 'table' or type(v) == 'function' then seen[v] = true end end
+          local parts = { { 'st', 0 } }
+          for k, v in pairs(st) do parts[1][2] = parts[1][2] + size(v) end
+          for k, v in pairs(S) do
+            local n = 0
+            if type(v) == 'table' then for a, b in next, v do n = n + size(a) + size(b) end
+            elseif type(v) == 'function' then local i = 1; while true do local nm, x = debug.getupvalue(v, i); if not nm then break end; n = n + size(x); i = i + 1 end end
+            parts[#parts + 1] = { k, n }
+          end
+          table.sort(parts, function(a, b) return a[2] > b[2] end)
+          local out = {}
+          for i = 1, 25 do if parts[i] then out[#out + 1] = parts[i][1] .. '=' .. parts[i][2] // 1024 end end
+          io.stderr:write('  parts ', table.concat(out, ' '), '\n')
+          seen, parts = nil, nil
+          local function kb() cg('collect'); return math.floor(cg('count')) end
+          local old = setmetatable({}, { __mode = 'k' }); old[st] = 'st'; old[h] = 'hero'; for i, t in ipairs(st.towns) do old[t] = 'town' .. i end
+          local a = kb(); S.save(); local b = kb(); S.load(); st, h = S.st, S.st.hero; local c = kb()
+          do
+            local seen2, q, qi = {}, {}, 1
+            local function add(x, p) local tx = type(x); if (tx == 'table' or tx == 'function' or tx == 'thread') and not seen2[x] then seen2[x] = p; q[#q + 1] = x end end
+            add(debug.getregistry(), 'REG')
+            local n = 0
+            while q[qi] do
+              local v = q[qi]; qi = qi + 1
+              local p = seen2[v]
+              if old[v] then n = n + 1; if n <= 6 then io.stderr:write('  OLD ', old[v], ' via ', p:sub(-300), '\n') end
+              elseif type(v) == 'table' then
+                local mt = getmetatable(v); local mode = mt and rawget(mt, '__mode') or ''
+                for k, x in next, v do if not mode:find('k') then add(k, p .. '[k]') end; if not mode:find('v') then add(x, p .. '.' .. tostring(k)) end end
+                if mt then add(mt, p .. '<mt>') end
+              elseif type(v) == 'function' then
+                local i = 1; while true do local nm, x = debug.getupvalue(v, i); if not nm then break end; add(x, p .. '^' .. nm); i = i + 1 end
+              elseif type(v) == 'thread' then
+                for lv = 0, 50 do local info = debug.getinfo(v, lv, 'f'); if not info then break end; local i = 1; while true do local nm, x = debug.getlocal(v, lv, i); if not nm then break end; add(x, p .. '@' .. lv .. nm); i = i + 1 end; add(info.func, p .. '@f' .. lv) end
+              end
+            end
+            io.stderr:write('  old objects reachable ', n, '\n')
+          end
+          io.stderr:write(string.format('  now %d, after save %d, after save+load %d KB\n', a, b, c))
+        end
       end
       it = it + 1; if it % 20000 == 0 then io.stderr:write('it ', it, ' day ', st.day - start, ' jail ', tostring(h.jail and h.jail.left), ' army ', tostring(h.army), ' scenes ', #(st.scenes or {}), ' ', tostring(st.scenes and st.scenes[1] and st.scenes[1].id), '\n') end
       local t = Hero.town()
@@ -274,6 +332,12 @@ for life = 1, LIVES do
       if os.getenv('ONLY') then lg.trail = lg.trail or {}; table.insert(lg.trail, (st.day - start) .. ':h' .. h.health .. (h.ill and ('/ill' .. h.ill.sev .. 'd' .. (h.ill.days or 0)) or '') .. ' e' .. h.energy .. ' f' .. h.food .. ' $' .. h.cash // 100 .. (h.jail and 'J' or '') .. (h.army and 'A' or '') .. (h.home and h.home.town == h.town and 'H' or '')); if #lg.trail > 30 then table.remove(lg.trail, 1) end end
       if h.job then lg.tiers[h.job.tier] = (lg.tiers[h.job.tier] or 0) + 1 end
       if (st.day - start) % 1680 == 0 then lg.cash[#lg.cash + 1] = (h.cash + h.bank) // 100 end
+    end
+    -- SAVEOUT=prefix: the life as it ends, for memory.lua LOADSAVE (the heaviest states come from rich, long lives)
+    if os.getenv('SAVEOUT') then
+      local h0 = st.hero; local dead = h0.dead; h0.dead = nil
+      local f = io.open(os.getenv('SAVEOUT') .. life .. '.txt', 'w'); f:write('S1' .. S.dump(st)); f:close()
+      h0.dead = dead
     end
     local age = Hero.age()
     local d = 'alive'

@@ -132,6 +132,10 @@ S.on('load', function(st)
     if type(e[4]) == 'table' then e[4] = e[3] end
   end
 end)
+-- the waiting lines belong to one life: a new or loaded one must not keep the old world through them
+-- (an heir goes on in the same world: his first lines are written before 'begin' and stay)
+S.on('begin', function() if pendSt ~= S.st then pend, pendSt, nextTag = {}, nil, nil end end)
+S.on('load', function() pend, pendSt, nextTag = {}, nil, nil end)
 -- the save is defined after this file, so it is wrapped when the first line is written
 local mySave
 local function ensure()
