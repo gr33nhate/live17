@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.22.4', ru = true }
+Sim = { ver = '0.23.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -9,8 +9,8 @@ function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end 
 -- Memory: the reader gives ctx.gc (bytes) and has no collectgarbage; a computer has both
 function S.memKB()
   local ok, v = pcall(function() return ctx.gc:count() end)
-  if ok and type(v) == 'number' then return v // 1024 end
-  return collectgarbage and collectgarbage('count') // 1 or 0
+  if ok and type(v) == 'number' then return math.floor(v / 1024) end
+  return collectgarbage and math.floor(collectgarbage('count')) or 0
 end
 function S.collect()
   if not pcall(function() ctx.gc:collect() end) and collectgarbage then collectgarbage() end

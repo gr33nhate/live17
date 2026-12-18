@@ -815,6 +815,7 @@ scr.menu = function()
     { 'b', L('Миры и прожитые жизни', 'Worlds and finished lives'), library(1) },
     { 'b', L('Как играть', 'How to play'), go('help') },
     { 'b', L('Язык: русский', 'Language: English'), function() S.setLang(not S.ru) end },
+    { 'b', L('Журнал ошибок', 'Error log'), go('log') },
     { 'b', L('Новая жизнь', 'New life'), go('creator') },
     { 'b', L('Выйти в начало', 'Exit to the start screen'), function() if live then S.save() end; U.home('start') end },
     { 'b', L('Выйти из игры', 'Leave the game'), function()

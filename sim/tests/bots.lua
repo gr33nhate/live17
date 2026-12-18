@@ -13,6 +13,7 @@ local LIVES, YEARS = tonumber(os.getenv('LIVES') or 20), tonumber(os.getenv('YEA
 local files = {}
 local fake = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
 files['simlang.txt'] = 'ru'
+dofile('sim/tests/strict.lua')
 dofile(os.getenv('SIM_PKG') .. '/index.lua'); on_load(fake)
 local S = Sim
 local A, Hero, Town, W = S.A, S.Hero, S.Town, S.W

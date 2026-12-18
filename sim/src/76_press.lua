@@ -1147,6 +1147,7 @@ U.dealsMore[#U.dealsMore + 1] = { {'События','Events'}, 'events', functio
 -- The newspaper -----------------------------------------------------------------------------------------------
 local ptab = 1
 local cover = {}
+S.on('begin', function() cover = {} end); S.on('load', function() cover = {} end) -- it remembers the world
 scr.press = function()
   local st, pr, h, t = S.st, state(), hero(), Hero.town()
   local n = currentNo(t)

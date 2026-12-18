@@ -96,6 +96,7 @@ function S.save()
   local n = seq + 1
   local ok = pcall(function() assert(ctx.storage:write(n % 2 == 1 and FILE2 or FILE, 'S1' .. body .. '\n#' .. n) ~= false) end)
   if ok then seq = n end
+  if S.Log then S.Log.keep() end
   return ok
 end
 -- Any other file kept outside a life (the hall, the shelf): the same two files in turn, the newer whole one is read.

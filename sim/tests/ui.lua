@@ -13,6 +13,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
     if bank == 'whole' then fake.package.open_text = nil end
     fake.files['simlang.txt'] = lang
     _G.ctx = nil
+    dofile('sim/tests/strict.lua')
     dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
     local S = Sim
     -- how long one call works, in VM instructions

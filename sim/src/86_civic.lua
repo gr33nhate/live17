@@ -491,7 +491,7 @@ local function option(i)
       local fx, text = o[2], o[3]
       local bad = fx.q and S.rnd(100) > clamp(fx.q[2] + Hero.q(fx.q[1]) * 8, 5, 95) or fx.w == 'susp' and (office() and office().susp or 0) > 20
         or fx.w == 'novet' and not (hero().vet or hero().army)
-      if bad then h = hero(); if fx.e then h.energy = max(0, h.energy - fx.e) end; fx, text = o[4], o[5] end
+      if bad then local h = hero(); if fx.e then h.energy = max(0, h.energy - fx.e) end; fx, text = o[4], o[5] end
       local s = apply(fx, a)
       return (s .. ' ' .. (text and say(text, a) or '')):gsub('^ ', '')
     end,

@@ -24,7 +24,7 @@ function U.prepare()
   local function go()
     alive(30000)
     if not U.busy then return end
-    local ok, err = pcall(work)
+    local ok, err = S.Log.call('timer ' .. tostring(word), work)
     U.busy, U.busyGo = nil, nil
     if not ok then S.err = err; S.note(tostring(err)) end
     U.redraw()
@@ -83,13 +83,14 @@ function on_load(c)
   ctx = c or ctx
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
   S.ru = not (ok and type(s) == 'string' and s:match('^en'))
+  S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
   U.home('start')
 end
 function on_draw(a, b)
   local g = b or a
   alive()
   if not U.busy then pcall(U.prepare) end
-  local ok, err = pcall(U.draw, g)
+  local ok, err = S.Log.call('draw', U.draw, g)
   if not ok then g:clear(0); pcall(function() g:text(8, 8, 'ERR', { font = U.font(20) }); g:text_box(8, 40, 464, 700, tostring(err), { font = U.font(16) }) end); S.err = err end
 end
 local downX, downY
@@ -97,7 +98,7 @@ function on_input(c, e)
   if not e then e = c else ctx = c or ctx end
   alive()
   local done = true
-  local ok, err = pcall(function()
+  local ok, err = S.Log.call('input', function()
     if e.type == 'key' then
       if e.phase and e.phase ~= 'down' then return end
       done = U.key(e.key)
@@ -118,4 +119,4 @@ function on_input(c, e)
 end
 function on_tick() end
 function on_resume() U.redraw() end
-function on_leave() pcall(S.save) end
+function on_leave() pcall(S.save); S.Log.leave() end

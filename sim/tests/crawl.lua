@@ -6,6 +6,7 @@ local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 6000
 local files = {}
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
 files['simlang.txt'] = LANG
+dofile('sim/tests/strict.lua')
 dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
 on_load(fake)
 local S = Sim
