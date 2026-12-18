@@ -31,8 +31,17 @@ local function screen(work)
   local S = Sim
   local h = S.st and S.st.hero
   local top = S.U.stack[#S.U.stack]
-  return string.format('{"screen":"%s","gc":%d,"draws":%d,"work":%d,"paint":%d,"day":%d,"cash":%d,"err":"%s","ops":[%s]}', top and top[1] or '', collectgarbage('count') // 1,
-    canvas.issued(), work, steps, S.st and S.st.day or 0, h and h.cash or 0, esc(S.err or ''), table.concat(out, ','))
+  local who = ''
+  if h then
+    local ok, age = pcall(S.Hero.age)
+    local t = S.st.towns[h.town]
+    who = string.format('%s лет, %s; здоровье %d, силы %d, сытость %d, настроение %d; умение %d, образование %d; %s; %s',
+      ok and age or '?', S.Town and t and esc(S.Town.name(t)) or '?', h.health or 0, h.energy or 0, h.food or 0, h.mood or 0,
+      h.skill or 0, h.edu or 0, h.job and 'есть работа' or 'без работы', h.home and 'есть жильё' or 'без жилья')
+    if h.dead then who = 'умер' end
+  end
+  return string.format('{"screen":"%s","gc":%d,"draws":%d,"work":%d,"paint":%d,"day":%d,"year":%d,"cash":%d,"bank":%d,"who":"%s","err":"%s","ops":[%s]}', top and top[1] or '', collectgarbage('count') // 1,
+    canvas.issued(), work, steps, S.st and S.st.day or 0, S.st and (S.st.y0 or 0) + S.st.day // 336 or 0, h and h.cash or 0, h and h.bank or 0, who, esc(S.err or ''), table.concat(out, ','))
 end
 while true do
   local line = read('l')
@@ -47,9 +56,39 @@ while true do
   elseif cmd == 'KEY' then on_input(fake, { type = 'key', key = a, phase = 'down' })
   elseif cmd == 'RELOAD' then pcall(on_leave); boot()
   elseif cmd == 'EVAL' then local f, e = load(line:sub(6)); if f then local ok, er = pcall(f); if not ok then Sim.err = er end else Sim.err = e end
-  elseif cmd == 'CASH' and Sim.st and Sim.st.hero then Sim.pay('world', 'hero', (tonumber(a) or 100) * 100, 'gift')
-  elseif cmd == 'DAYS' and Sim.st and Sim.st.hero then
-    for _ = 1, tonumber(a) or 7 do if not Sim.st.hero.dead then Sim.Hero.fx({ food = 100 }); Sim.Hero.night('home') end end
+  elseif Sim.st and Sim.st.hero and not Sim.st.hero.dead then
+    local S, h = Sim, Sim.st.hero
+    -- the test buttons: money moves through the till, so the sum of all accounts stays as it was
+    if cmd == 'CASH' then
+      local c = (tonumber(a) or 100) * 100
+      if c >= 0 then S.pay('world', 'hero', c, 'gift') else S.pay('hero', 'world', math.min(-c, h.cash), 'gift') end
+    elseif cmd == 'LIVE' then
+      -- ordinary days, as the "Day" button lives them (work, food, a bed); "safe": fed and healthy every morning
+      -- pages that wait for a choice would stop the days: they are passed over and counted
+      local safe, skipped, d0 = b == 'safe', 0, S.st.day
+      for _ = 1, tonumber(a) or 7 do
+        if h.dead then break end
+        local q = S.st.scenes
+        if q and q[1] then skipped = skipped + #q; S.st.scenes = {} end
+        if S.Body then S.Body.stop = nil end
+        if safe then h.food = math.max(h.food, 70); h.health = S.Hero.top(); h.ill = nil; h.mood = math.max(h.mood, 50) end
+        local day = S.st.day
+        S.Day.one()
+        if S.st.day == day and not h.dead then S.A.run(S.A.by.sleep_out) end -- the day must end, whatever held it
+      end
+      if h.dead then S.forget(); S.U.home('dead')
+      else
+        local top = (S.U.stack[#S.U.stack] or { 'hero' })[1]
+        S.save(); S.U.home((top == 'scene' or top == 'dead' or top == 'start') and 'hero' or top)
+        S.note(string.format('Проверка: прожито дней %d, пропущено сцен %d.', S.st.day - d0, skipped))
+      end
+    elseif cmd == 'HEAL' then h.health, h.energy, h.food, h.mood, h.clean, h.ill = S.Hero.top(), 100, 100, 100, 100, nil
+    elseif cmd == 'SKILL' then h.skill = math.min(100, h.skill + (tonumber(a) or 10))
+    elseif cmd == 'EDU' then h.edu = math.min(3, h.edu + 1)
+    elseif cmd == 'FAME' then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + (tonumber(a) or 10)
+    elseif cmd == 'GO' and S.U.screens[a] then S.U.home(a)
+    elseif cmd == 'SAVE' then S.save()
+    end
   end
   hook()
   write(screen(steps), '\n'); io.flush()

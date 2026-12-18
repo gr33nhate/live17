@@ -14,8 +14,14 @@ button{font:14px inherit;margin:3px 3px 3px 0;padding:6px 10px}pre{white-space:p
 <canvas id=c width=480 height=800></canvas>
 <div><h3>Life17 Sim · 480×800</h3><table id=info></table>
 <p><button onclick="send('KEY up')">Кнопка ▲</button><button onclick="send('KEY down')">Кнопка ▼</button><button onclick="send('KEY back')">Назад</button></p>
-<p><button onclick="send('DAYS 7')">+7 дней</button><button onclick="send('DAYS 336')">+1 год</button><button onclick="send('CASH 100')">+$100</button><button onclick="send('RELOAD')">Перезагрузить код</button></p>
-<p>Дни и деньги — отладочные кнопки: в игре их нет.</p><pre id=err></pre></div>
+<h4>Проверка (в игре этих кнопок нет)</h4>
+<p>Прожить: <button onclick="live(1)">день</button><button onclick="live(7)">неделю</button><button onclick="live(28)">месяц</button><button onclick="live(336)">год</button><button onclick="live(1680)">5 лет</button><br>
+<label><input type=checkbox id=safe> сыт и здоров каждое утро</label></p>
+<p>Деньги: <button onclick="send('CASH 100')">+$100</button><button onclick="send('CASH 1000')">+$1 000</button><button onclick="send('CASH 10000')">+$10 000</button><button onclick="send('CASH -100')">−$100</button></p>
+<p>Герой: <button onclick="send('HEAL')">здоровье и силы 100</button><button onclick="send('SKILL 10')">умение +10</button><button onclick="send('EDU')">образование +1</button><button onclick="send('FAME 10')">слава в городе +10</button></p>
+<p>Экран: <select id=scr></select><button onclick="send('GO '+document.getElementById('scr').value)">открыть</button></p>
+<p><button onclick="send('SAVE')">Сохранить</button><button onclick="send('RELOAD')">Перезагрузить код</button></p>
+<p>Деньги добавляются и отнимаются через счёт «остальной мир», так что касса игры сходится. «Прожить» — обычные дни героя, как кнопки «День» и «Неделя»: смена, еда, ночлег; останавливается только на смерти.</p><pre id=err></pre></div>
 <script>
 const c=document.getElementById('c'),g=c.getContext('2d');
 function paint(st){g.fillStyle='#f4f2ea';g.fillRect(0,0,480,800);g.strokeStyle=g.fillStyle='#111';g.lineWidth=1;g.textBaseline='top';
@@ -24,8 +30,11 @@ function paint(st){g.fillStyle='#f4f2ea';g.fillRect(0,0,480,800);g.strokeStyle=g
   else if(k=='L'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);g.lineTo(o[3]+.5,o[4]+.5);g.stroke()}
   else if(k=='P'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);for(let i=3;i<o.length;i+=2)g.lineTo(o[i]+.5,o[i+1]+.5);g.stroke()}
   else if(k=='T'){g.font=o[3]+'px Arial';g.fillText(o[5],o[1],o[2])}}
- document.getElementById('info').innerHTML=[['Экран',st.screen],['Память Lua, КБ',st.gc],['Команд рисования',st.draws+' из 1024'],['Работа нажатия, тыс. инстр.',st.work/1000],['Работа рисования, тыс. инстр.',st.paint/1000],['День',st.day],['Деньги, центов',st.cash]].map(r=>'<tr><td>'+r[0]+'<td>'+r[1]).join('');
+ document.getElementById('info').innerHTML=[['Экран',st.screen],['Память Lua, КБ',st.gc],['Команд рисования',st.draws+' из 1024'],['Работа нажатия, тыс. инстр.',st.work/1000],['Работа рисования, тыс. инстр.',st.paint/1000],['Год, день',st.year+', '+st.day],['Деньги',(st.cash/100).toFixed(2)+' $, в банке '+(st.bank/100).toFixed(2)+' $'],['Герой',st.who]].map(r=>'<tr><td>'+r[0]+'<td>'+r[1]).join('');
  document.getElementById('err').textContent=st.err}
+function live(n){send('LIVE '+n+(document.getElementById('safe').checked?' safe':''))}
+const SCREENS=['map','place','hero','deals','work','home','people','family','journal','press','events','bag','shop','body','self','law','hall','great','front','ring','band','estates','menu','creator'];
+document.getElementById('scr').innerHTML=SCREENS.map(s=>'<option>'+s).join('');
 async function send(cmd){paint(await (await fetch('/api',{method:'POST',body:cmd})).json())}
 const at=e=>{const r=c.getBoundingClientRect();return [Math.round((e.clientX-r.left-10)*480/(r.width-20)),Math.round((e.clientY-r.top-10)*800/(r.height-20))]};
 let down=null;
