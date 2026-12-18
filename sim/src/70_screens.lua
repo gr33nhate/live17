@@ -535,7 +535,7 @@ local function deeds(b, t, i)
   local live = h.home and h.home.town == t.id and h.home.plot == i
   if own == 2 then
     b[#b + 1] = { 'r', L('Доход', 'Income'), live and L('вы живёте здесь сами', 'you live here yourself') or S.money(Town.yield(t, i)) .. L(' в нед.', ' a week') }
-    if Town.condOf(p) < 10 then b[#b + 1] = button('repair', nil, i, nil, S.money(Town.fix(t, i)) .. L(' за шаг', ' a step')) end
+    if Town.condOf(p) < 10 then b[#b + 1] = { 'b', L('Ремонт', 'Repair'), function() U.go('repair', { t = t.id, i = i }) end } end
     if not live then b[#b + 1] = button('sell', nil, i, nil, S.money(Town.price(t, i) * 4 // 5)) end
     if k.cap > 0 and not live and Town.isOpen(t, i) then b[#b + 1] = button('move_in', nil, i) end
   elseif own == 0 and Town.stageOf(p) ~= 1 then

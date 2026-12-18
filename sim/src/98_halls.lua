@@ -1,95 +1,38 @@
--- Buildings that are not homes, from the inside: every kind has a plan of floors and rooms, as houses do (75_house),
--- drawn cut open with the marks of its wear. The hero-mayor looks after the town's own buildings from their card:
--- an urgent repair up to the condition the mayor picks (the treasury pays a step every week, the condition rises a
--- step every two weeks), or pulling the building down. Without money for upkeep in the budget the town's buildings
--- wear faster (30_town Town.year, 86_civic C.keep).
--- t.rp = { [plot] = { target condition, weeks done on the current step } }
+-- Repair and pulling down, one way for every building, a home or not, the hero's or the town's. Who pays is the
+-- only difference: the hero for his own, the treasury for the town's when the hero is its mayor (the church too: the
+-- whole town goes there). The condition to mend up to is set on a scale, as skills are shown; a contractor is picked;
+-- the money goes by the week and the condition rises a step at a time. A step costs Town.fix, the same as ever.
+-- Without money for upkeep in the budget the town's buildings wear faster (30_town Town.year, 86_civic C.keep).
+-- The picture of every building is the house's (75_house), with rooms of its kind.
+-- t.rp = { [plot] = { target, weeks on the current step, contractor, 1 when the hero pays } }
 local S = Sim
 local L, T, Town, U, K = S.L, S.T, S.Town, S.U, S.K
-local clamp, max, min, hash = S.clamp, math.max, math.min, S.hash
+local clamp, max = S.clamp, math.max
 local Hall = {}
 S.Hall = Hall
 
--- rooms by letter
-local ROOM = S.data({
-  A = {'Зал','Hall'}, B = {'Кабинет','Office'}, C = {'Архив','Archive'}, D = {'Приёмная','Front room'}, E = {'Кухня','Kitchen'},
-  F = {'Склад','Store'}, G = {'Цех','Shop floor'}, H = {'Палата','Ward'}, I = {'Операционная','Surgery'}, J = {'Класс','Classroom'},
-  K = {'Камера','Cell'}, L = {'Дежурная','Duty room'}, M = {'Гараж','Garage'}, N = {'Касса','Cash desk'}, O = {'Хранилище','Vault'},
-  P = {'Торговый зал','Sales floor'}, Q = {'Номера','Rooms'}, R = {'Парилка','Steam room'}, S = {'Раздевалка','Changing room'},
-  T = {'Алтарь','Altar'}, U = {'Колокольня','Bell tower'}, V = {'Сцена','Stage'}, W = {'Гримёрные','Dressing rooms'},
-  X = {'Читальня','Reading room'}, Y = {'Книги','Stacks'}, Z = {'Лаборатория','Laboratory'}, a = {'Аудитория','Lecture hall'},
-  b = {'Сортировка','Sorting'}, c = {'Зал суда','Courtroom'}, d = {'Типография','Press room'}, e = {'Редакция','Newsroom'},
-  f = {'Перрон','Platform'}, g = {'Зал ожидания','Waiting hall'}, h = {'Контора','Counting house'}, i = {'Котельная','Boiler room'},
-  j = {'Амбар','Barn'}, k = {'Хлев','Byre'}, l = {'Сарай','Shed'}, m = {'Пилорама','Saw shed'}, n = {'Забой','Coal face'},
-  o = {'Подъёмник','Pit head'}, p = {'Причал','Jetty'}, q = {'Аптека','Dispensary'}, r = {'Буфет','Buffet'}, s = {'Трибуны','Stands'},
-  t = {'Поле','Pitch'}, u = {'Беседка','Pavilion'}, v = {'Аллея','Walk'}, w = {'Каланча','Watch tower'}, y = {'Кинозал','Auditorium'},
-  z = {'Будка механика','Projection room'},
+-- name, what they are like, per cent of the price, weeks a step, whether they may skimp the last step
+local FIRMS = S.data({
+  { {'Артель','Craftsmen'}, {'Дёшево и неспешно. Бывает, халтурят: тогда последняя ступень пропадает.','Cheap and unhurried. Now and then they skimp: then the last step is lost.'}, 70, 3, true },
+  { {'Подрядчик','Contractor'}, {'Обычная цена и обычные сроки.','The usual price and the usual time.'}, 100, 2 },
+  { {'Столичная фирма','Firm from the capital'}, {'Дорого, зато быстро и на совесть.','Dear, but quick and done properly.'}, 160, 1 },
 })
--- floors from the ground up
-local PLAN = {
-  farm = { 'jkl' }, fishery = { 'pFl' }, sawmill = { 'mFh' }, mine = { 'onF', 'h' }, workshop = { 'GF', 'B' },
-  factory = { 'GGF', 'Bhi' }, plant = { 'GGGF', 'GGi', 'BhC' }, market = { 'PPN' }, shop = { 'PF' }, store = { 'PPN', 'PPF', 'Bh' },
-  tavern = { 'AEF', 'Q' }, cafe = { 'AE' }, restaurant = { 'AAE', 'B' }, inn = { 'AEN', 'QQ' }, bank = { 'DNO', 'BC' }, bath = { 'SRi' },
-  church = { 'AT', 'U' }, club = { 'AVr' }, cinema = { 'yyN', 'z' }, theatre = { 'yyV', 'WWB' }, library = { 'XY', 'YB' },
-  stadium = { 'tts', 'SB' }, park = { 'vuv' }, school = { 'JJE', 'JB' }, college = { 'JJZ', 'aaB' }, university = { 'aaZ', 'XYC', 'BBD' },
-  clinic = { 'DHq' }, hospital = { 'DHHI', 'HHHq', 'BC' }, pharmacy = { 'qF', 'Z' }, townhall = { 'DNC', 'ABB' }, post = { 'NbF', 'B' },
-  police = { 'LKK', 'BC' }, fire = { 'MMi', 'Aw' }, court = { 'DcC', 'BB' }, paper = { 'ded', 'eB' }, station = { 'fgN', 'gr', 'B' },
-  depot = { 'MgN' }, port = { 'pFN', 'B' },
-}
-function Hall.has(k) return PLAN[k.id] ~= nil end
 
--- ---------------------------------------------------------------- the picture
-local function cut(g, x, y, w, k, i, cond, tall)
-  local floors = PLAN[k.id]
-  local n = #floors
-  local fh = min(70, (tall - 46) // n)
-  local base = y + tall - 8
-  local wide = 0
-  for f = 1, n do wide = max(wide, #floors[f]) end
-  local cw = min(150, (w - 20) // wide)
-  local x0 = x + (w - wide * cw) // 2
-  for f = 1, n do
-    local row = floors[f]
-    local yy = base - f * fh
-    local xf = x0 + (wide - #row) * cw // 2
-    for c = 1, #row do
-      local rx = xf + (c - 1) * cw
-      g:rect(rx, yy, cw + 1, fh + 1)
-      local name = T(ROOM:get(row:sub(c, c)))
-      local sz = U.width(name, 15) <= cw - 8 and 15 or 12
-      U.text(rx + (cw - U.width(name, sz)) // 2, yy + fh // 2 - sz // 2 - 2, name, sz)
-    end
-    if f == 1 then U.fill(xf + cw // 2 - 6, base - 22, 12, 22) end
-  end
-  -- the roof over the top floor
-  local top = floors[n]
-  local xt = x0 + (wide - #top) * cw // 2
-  local yt = base - n * fh
-  g:polyline({ xt - 8, yt, xt + #top * cw // 2, yt - 30, xt + #top * cw + 8, yt })
-  g:line(x + 4, base, x + w - 4, base)
-  -- the wear: a crack for every step below new, always in the same places
-  local seed = hash(S.st.seed, i, k.id == 'church' and 1 or 2, 9801)
-  for q = 1, 10 - cond do
-    local f = (seed + q * 7) % n + 1
-    local row = floors[f]
-    local c = (seed // 3 + q * 5) % #row + 1
-    local rx = x0 + (wide - #row) * cw // 2 + (c - 1) * cw
-    -- near a wall or a corner, clear of the room's name in the middle
-    local cx = (seed + q) % 2 == 0 and rx + 4 + (seed + q * 13) % 10 or rx + cw - 16 - (seed + q * 13) % 10
-    local cy = base - f * fh + 3 + (seed + q * 11) % 2 * max(0, fh - 24)
-    g:polyline({ cx, cy, cx + 5, cy + 6, cx + 2, cy + 11, cx + 8, cy + 18 })
-  end
-end
-
--- ---------------------------------------------------------------- repair and pulling down
 local function mayorHere(t)
   local of = S.st.civ and S.st.civ.of
   return of and of.c == t.id and S.st.hero.town == t.id and of
 end
-local function stepCost(k) return max(300, K.cost(k) // 15) end
-local function townOwns(p) return Town.ownerOf(p) == 1 end
--- what the mayor may mend at the town's cost: its own buildings, and the church, which the whole town goes to
-local function mends(k, p) return townOwns(p) or k.id == 'church' and Town.ownerOf(p) ~= 2 end
+-- who pays for this building: 'hero', 'gov', or nil when the hero has no say in it
+local function payer(t, k, p)
+  local own = Town.ownerOf(p)
+  if own == 2 then return 'hero' end
+  if mayorHere(t) and (own == 1 or k.id == 'church') then return 'gov' end
+end
+Hall.payer = payer
+local function purse(t, who) return who == 'hero' and S.st.hero.cash or t.gov end
+local function acc(t, who) return who == 'hero' and 'hero' or { t.id, 'gov' } end
+local function razeCost(k) return max(500, K.cost(k) // 10) end
+
 S.on('week', function()
   local st = S.st
   if not st or not st.towns then return end
@@ -98,21 +41,28 @@ S.on('week', function()
       for i, r in pairs(t.rp) do
         local k, p = Town.at(t, i)
         local cond = p and Town.condOf(p) or 0
-        if not k or cond == 0 or cond >= r[1] or Town.stageOf(p) ~= 0 then t.rp[i] = nil
+        local f = FIRMS:get(r[3] or 2)
+        local who = r[4] == 1 and 'hero' or 'gov'
+        if not k or cond == 0 or cond >= r[1] or Town.stageOf(p) == 1 or who == 'hero' and Town.ownerOf(p) ~= 2 then t.rp[i] = nil
         else
-          -- the builders are paid by the week; two paid weeks make a step of the condition
-          local pay = stepCost(k) // 2
-          if t.gov >= pay then
-            S.pay({ t.id, 'gov' }, { t.id, 'folk' }, pay, 'repair')
+          local pay = Town.fix(t, i) * f[3] // 100 // f[4]
+          if purse(t, who) >= pay then
+            S.pay(acc(t, who), { t.id, 'folk' }, pay, 'repair')
             r[2] = r[2] + 1
-            if r[2] >= 2 then
+            if r[2] >= f[4] then
               r[2] = 0
-              t.plots[i] = Town.setCond(t.plots[i], cond + 1)
-              Town.touch(t)
-              if cond + 1 >= r[1] then
+              local now = cond + 1
+              if now >= r[1] then
                 t.rp[i] = nil
-                S.news({ 'Ремонт закончен: {1}, состояние {2}/10.', 'The repair is done: {1}, condition {2}/10.' }, t.id, k.name, cond + 1)
+                -- cheap hands sometimes leave the last step undone
+                if f[5] and S.rnd(10) <= 3 then now = cond; S.news({ 'Артель схалтурила: {1} так и осталось в состоянии {2}/10.', 'The craftsmen skimped: {1} stayed at {2}/10.' }, t.id, k.name, now)
+                else S.news({ 'Ремонт закончен: {1}, состояние {2}/10.', 'The repair is done: {1}, condition {2}/10.' }, t.id, k.name, now) end
               end
+              local q = Town.setCond(t.plots[i], now)
+              -- a boarded-up building opens again once it is fit to use
+              if Town.stageOf(q) == 2 and now >= 3 then q = q & ~(3 << 6) & ~(255 << 8) end
+              t.plots[i] = q
+              Town.touch(t)
             end
           end
         end
@@ -121,9 +71,10 @@ S.on('week', function()
     end
   end
 end)
+
 local function raze(t, i, k)
   local of = mayorHere(t)
-  local cost = max(500, K.cost(k) // 10)
+  local cost = razeCost(k)
   if t.gov < cost then S.note(L('В казне не хватает денег на снос.', 'The treasury lacks the money to pull it down.')); return end
   if Town.condOf(t.plots[i]) > 0 then Town.close(t, i, 'razed') end
   S.pay({ t.id, 'gov' }, 'world', cost, 'build')
@@ -135,67 +86,80 @@ local function raze(t, i, k)
   if of then of.appr = clamp(of.appr - (dear and 6 or 1), 0, 100) end
   S.news({ '{1}: по решению мэра снесли здание — {2}.', '{1}: by the mayor\'s decision a building was pulled down — {2}.' }, t.id, Town.pair(t), k.name)
   S.note(S.F(L('Здание снесено. Участок свободен. Одобрение {1}%.', 'The building is down. The plot is free. Approval {1}%.'), of and of.appr or 0))
-  local top = U.stack[#U.stack]
-  if top and top[1] == 'hall' then U.back() end
+  while U.stack[#U.stack] and (U.stack[#U.stack][1] == 'house' or U.stack[#U.stack][1] == 'repair') do U.back() end
 end
 
--- ---------------------------------------------------------------- the screen of a building from inside
-local function gone() return { { 'h', L('Здания больше нет', 'The building is gone') } } end
-U.screens.hall = function(a)
-  local st = S.st
-  if not (a and a.t and st.towns[a.t]) then return gone() end
-  local t = st.towns[a.t]
-  local i = a.i
-  local k, p = Town.at(t, i)
-  if not k or not PLAN[k.id] or Town.condOf(p) == 0 then return { { 'h', L('Здания больше нет', 'The building is gone') } } end
-  local cond = Town.condOf(p)
-  local b = { { 'h', T(k.name) } }
-  b[#b + 1] = { 's', Town.name(t) .. ' · ' .. (Town.ownerOf(p) == 1 and L('здание города', 'the town\'s building') or Town.ownerOf(p) == 2 and L('ваше', 'yours') or L('частное', 'private'))
-    .. L(' · состояние ', ' · condition ') .. cond .. '/10' }
-  local tall = #PLAN[k.id] * 70 + 50
-  b[#b + 1] = { 'img', tall, function(g, x, y, w) cut(g, x, y, w, k, i, cond, tall) end }
+-- under the picture of a building that is not a home (75_house page): its upkeep and the way to repair
+function Hall.panel(t, i, k, p, y)
   local keep, line
   if k.pub and S.Civic and S.Civic.keep then keep, line = S.Civic.keep(t, k) end
+  local s
   if keep then
-    b[#b + 1] = { 's', S.F(L('Содержание — из статьи «{1}», {2}% от обычного. ', 'Upkeep comes from the line "{1}", {2}% of the usual. '), line, keep)
-      .. (keep < 100 and L('Денег мало: здание ветшает быстрее, и само его не чинят.', 'Money is short: the building wears faster and nobody mends it.')
-        or keep > 100 and L('Денег вдоволь: здание ветшает медленнее.', 'Money is plenty: the building wears more slowly.') or L('Здание ветшает как обычно и понемногу чинится.', 'The building wears as usual and is mended now and then.')) }
-  elseif k.pub then b[#b + 1] = { 's', L('Содержит город: когда в казне есть деньги, понемногу чинят.', 'The town keeps it: when the treasury has money, it is mended now and then.') } end
-  b[#b + 1] = { 's', cond >= 8 and L('Крепкое, недавно чинили.', 'Sound, mended not long ago.') or cond >= 5 and L('Видно, что старое, но держится.', 'Old, you can see, but holding up.')
-    or cond >= 3 and L('Трещины в стенах, течёт крыша.', 'Cracks in the walls, the roof leaks.') or L('Еле стоит: ещё немного, и закроют.', 'Barely standing: a little more and it will be shut.') }
+    s = S.F(L('Содержание — статья «{1}», {2}% от обычного.', 'Upkeep: the line "{1}", {2}% of the usual.'), line, keep) .. ' '
+      .. (keep < 100 and L('Денег мало: ветшает быстрее.', 'Money is short: it wears faster.') or keep > 100 and L('Ветшает медленнее.', 'It wears more slowly.') or '')
+  elseif Town.ownerOf(p) == 2 then s = L('Ваше здание: чините за свой счёт.', 'Your building: you pay for repairs.')
+  elseif payer(t, k, p) then s = L('Здание не городское, но чинить его можно из казны: сносить нельзя.', 'Not the town\'s building, but the treasury may mend it: it cannot be pulled down.')
+  elseif k.pub then s = L('Здание города: чинят, когда в казне есть деньги.', 'The town\'s building: mended when the treasury has money.')
+  else s = L('Частное здание: чинит хозяин.', 'A private building: its owner mends it.') end
+  for q, ln in ipairs(U.wrap(s, 16, 448)) do if q <= 2 then U.text(16, y + (q - 1) * 20, ln, 16) end end
   local r = t.rp and t.rp[i]
-  if r then b[#b + 1] = { 'note', S.F(L('Идёт ремонт до {1}/10: ступень в две недели, {2} в неделю из казны.', 'Repair under way to {1}/10: a step every two weeks, {2} a week from the treasury.'), r[1], S.money(stepCost(k) // 2)) } end
-  local of = mayorHere(t)
-  if of and mends(k, p) and Town.stageOf(p) == 0 then
-    b[#b + 1] = { 'h', L('Распоряжения мэра', 'The mayor\'s orders') }
-    if cond < 10 then
-      b[#b + 1] = { 's', S.F(L('Срочный ремонт: выберите, до какого состояния чинить. Каждая ступень — {1} и две недели работы; казна платит понедельно.', 'Urgent repair: pick the condition to mend it up to. Each step costs {1} and two weeks of work; the treasury pays by the week.'), S.money(stepCost(k))) }
-      local row = { 'g' }
-      for v = cond + 1, 10 do
-        row[#row + 1] = { S.F(L('до {1} · {2}', 'to {1} · {2}'), v, S.money(stepCost(k) * (v - cond))), function()
-          t.rp = t.rp or {}
-          t.rp[i] = { v, 0 }
-          S.note(S.F(L('Ремонт заказан: до {1}/10, около {2} нед.', 'Repair ordered: up to {1}/10, about {2} weeks.'), v, (v - cond) * 2))
-        end, r and r[1] == v }
-      end
-      b[#b + 1] = row
-      if r then b[#b + 1] = { 'b', L('Остановить ремонт', 'Stop the repair'), function() t.rp[i] = nil; if not next(t.rp) then t.rp = nil end end } end
-    end
-    if townOwns(p) then b[#b + 1] = { 'b', S.F(L('Снести здание · {1}', 'Pull it down · {1}'), S.money(max(500, K.cost(k) // 10))), function() U.go('hall_raze', a) end }
-    else b[#b + 1] = { 's', L('Здание не городское: чинить за счёт казны можно, сносить нельзя.', 'Not the town\'s building: the treasury may mend it but not pull it down.') } end
+  if r then U.text(16, y + 42, S.F(L('Идёт ремонт до {1}/10.', 'Repair under way to {1}/10.'), r[1]), 16) end
+  if payer(t, k, p) then
+    local both = mayorHere(t) and Town.ownerOf(p) == 1
+    U.btn(8, y + 64, both and 228 or 464, 54, L('Ремонт', 'Repair'), function() U.go('repair', { t = t.id, i = i }) end, true)
+    if both then U.btn(244, y + 64, 228, 54, L('Снести', 'Pull down'), function() U.go('hall_raze', { t = t.id, i = i }) end) end
   end
+end
+
+-- ---------------------------------------------------------------- the repair: a scale, a contractor, a button
+local pick = {}
+local function gone() return { { 'h', L('Здания больше нет', 'The building is gone') } } end
+U.screens.repair = function(a)
+  local st = S.st
+  if not (a and a.t and st.towns[a.t]) then return gone() end
+  local t, i = st.towns[a.t], a.i
+  local k, p = Town.at(t, i)
+  if not k or Town.condOf(p) == 0 then return gone() end
+  local cond, who = Town.condOf(p), payer(t, k, p)
+  local key = t.id * 1000 + i
+  if pick.key ~= key then pick = { key = key, v = 10, f = 2 } end
+  pick.v = clamp(pick.v, cond, 10)
+  local b = { { 'h', S.F(L('Ремонт: {1}', 'Repair: {1}'), T(k.name)) } }
+  b[#b + 1] = { 'bar', L('Сейчас', 'Now'), cond * 10, cond }
+  b[#b + 1] = { 'bar', L('Чинить до', 'Mend up to'), pick.v * 10, pick.v, function(v) pick.v = clamp((v + 5) // 10, cond, 10) end }
+  b[#b + 1] = { 's', L('Нажмите на шкалу, чтобы выбрать, до какого состояния чинить.', 'Tap the scale to choose the condition to mend up to.') }
+  local row = { 'g' }
+  for n = 1, 3 do row[#row + 1] = { T(FIRMS:get(n)[1]), function() pick.f = n end, pick.f == n } end
+  b[#b + 1] = row
+  local f = FIRMS:get(pick.f)
+  b[#b + 1] = { 's', T(f[2]) }
+  local r = t.rp and t.rp[i]
+  if r then b[#b + 1] = { 'note', S.F(L('Идёт ремонт до {1}/10: {2}.', 'Repair under way to {1}/10: {2}.'), r[1], T(FIRMS:get(r[3] or 2)[1])) } end
+  if not who then b[#b + 1] = { 't', L('Чинить это здание может только хозяин.', 'Only the owner may mend this building.') }; return b end
+  local steps = pick.v - cond
+  local sum = Town.fix(t, i) * f[3] // 100 // f[4] * f[4] * steps
+  b[#b + 1] = { 'r', L('Цена', 'Price'), S.money(sum) .. (who == 'hero' and L(' ваших денег', ' of your money') or L(' из казны', ' from the treasury')) }
+  b[#b + 1] = { 'r', L('Срок', 'Time'), S.F(L('{1} нед., платёж понедельно', '{1} weeks, paid by the week'), steps * f[4]) }
+  local off = steps <= 0 and L('Выберите на шкале состояние выше нынешнего.', 'Choose a condition above the present one on the scale.')
+    or purse(t, who) < sum and (who == 'hero' and L('Не хватает ваших денег.', 'You are short of money.') or L('В казне не хватает денег.', 'The treasury is short of money.')) or nil
+  b[#b + 1] = { 'b', S.F(L('Начать ремонт до {1}/10', 'Begin the repair up to {1}/10'), pick.v), function()
+    t.rp = t.rp or {}
+    t.rp[i] = { pick.v, 0, pick.f, who == 'hero' and 1 or nil }
+    S.note(S.F(L('Ремонт заказан: {1}, до {2}/10, около {3} нед.', 'Repair ordered: {1}, up to {2}/10, about {3} weeks.'), T(f[1]), pick.v, steps * f[4]))
+  end, nil, off }
+  if r then b[#b + 1] = { 'b', L('Остановить ремонт', 'Stop the repair'), function() t.rp[i] = nil; if not next(t.rp) then t.rp = nil end end } end
   return b
 end
 U.screens.hall_raze = function(a)
   if not (a and a.t and S.st.towns[a.t]) then return gone() end
   local t = S.st.towns[a.t]
   local k = Town.at(t, a.i)
-  if not k then return { { 'h', L('Здания больше нет', 'The building is gone') } } end
+  if not k then return gone() end
   local dear = k.cat == 'care' or k.id == 'church' or k.id == 'park'
   return { { 'h', S.F(L('Снести: {1}?', 'Pull down: {1}?'), T(k.name)) },
     { 't', L('Здание разберут, участок станет пустым: на нём можно будет построить другое. Кто здесь работал, останется без места.', 'The building will be taken down and the plot left empty: something else can be built there. Those who worked here lose their place.')
       .. (dear and L(' Люди будут недовольны: это здание им нужно.', ' People will be unhappy: they need this building.') or '') },
-    { 'b', L('Да, снести', 'Yes, pull it down'), function() U.back(); raze(t, a.i, k) end },
+    { 'b', S.F(L('Да, снести · {1}', 'Yes, pull it down · {1}'), S.money(razeCost(k))), function() U.back(); raze(t, a.i, k) end },
     { 'b', L('Нет', 'No'), function() U.back() end } }
 end
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
@@ -204,11 +168,11 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   if Town.condOf(p) == 0 then
     -- a ruin of the town's can be cleared by the mayor
     if mayorHere(t) and Town.ownerOf(p) ~= 2 then
-      b[#b + 1] = { 'b', S.F(L('Расчистить развалины · {1}', 'Clear the ruin · {1}'), S.money(max(500, K.cost(k) // 10))), function() U.go('hall_raze', { t = t.id, i = i }) end }
+      b[#b + 1] = { 'b', S.F(L('Расчистить развалины · {1}', 'Clear the ruin · {1}'), S.money(razeCost(k))), function() U.go('hall_raze', { t = t.id, i = i }) end }
     end
     return
   end
-  if PLAN[k.id] and Town.stageOf(p) ~= 1 then
-    b[#b + 1] = { 'b', mayorHere(t) and mends(k, p) and L('Здание изнутри: ремонт и снос', 'Inside: repair and pulling down') or L('Здание изнутри', 'The building inside'), function() U.go('hall', { t = t.id, i = i }) end }
+  if k.cap == 0 and Town.stageOf(p) ~= 1 and S.House and S.House.drawn(k) then
+    b[#b + 1] = { 'b', L('Здание изнутри', 'The building inside'), function() U.go('house', { t = t.id, i = i }) end }
   end
 end

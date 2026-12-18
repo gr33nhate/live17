@@ -1,7 +1,8 @@
 -- One painter for every screen. A screen is a function that answers a list of blocks; the painter wraps the text,
 -- cuts the list into pages, draws the frame with the date on top and remembers where the buttons are.
 --   { 'h', title }                    { 't', text }                 { 's', small text }
---   { 'r', label, value }             { 'bar', label, value }       { 'gap', height }
+--   { 'r', label, value }             { 'bar', label, value, shown, fn(v) }  { 'gap', height }
+--                                     a bar with fn is a scale to set: a tap on it calls fn with 0..100
 --   { 'b', label, fn, sub, off }      a button; sub is shown on the right; off is the reason it cannot be pressed
 --   { 'g', { label, fn, chosen }, ... }  buttons in two columns; chosen marks the one picked
 --   { 'img', height, fn(g, x, y, w, h) }  a picture drawn by the screen itself
@@ -73,6 +74,8 @@ U.TIGHT = 3000 -- KB counted by Lua; the reader's pool ends near 3900
 function U.lean(name)
   -- the two big pictures are never kept together: the plan of a district waits on the card and comes back cheaply
   if name == 'map' and S.TownArt then S.TownArt.forget() elseif name == 'place' and S.Map then S.Map.forget() end
+  -- the drawing of a building is kept only while it is looked at
+  if name ~= 'house' and name ~= 'repair' and S.House then S.House.forget() end
   if S.memKB() < U.TIGHT then return end
   S.collect()
   if S.memKB() < U.TIGHT - 150 then return end
@@ -132,6 +135,12 @@ local function draw(b, y)
     U.round(PAD + 170, y + 5, 222, 16, 5)
     if v > 0 then fill(PAD + 173, y + 8, math.max(2, v * 216 // 100), 10) end
     text(PAD + 402, y, tostring(b[4] or b[3]), 20)
+    if b[5] then
+      -- notches every tenth show that the scale can be set
+      for q = 1, 9 do g:line(PAD + 170 + q * 222 // 10, y + 21, PAD + 170 + q * 222 // 10, y + 25) end
+      local fn = b[5]
+      hit(PAD + 160, y - 6, 250, 40, function(tx) fn(S.clamp((tx - PAD - 173) * 100 // 216 + 5, 0, 100)) end)
+    end
   elseif kind == 'b' then
     local h = #b.lines * 26 + 16
     local off = b[5] ~= nil
