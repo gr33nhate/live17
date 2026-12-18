@@ -372,6 +372,7 @@ act('bedday', 'rest', {'День отдыха в постели','A day of rest 
   test = function() if S.st.min > 240 then return L('День уже начат: отдыхать надо с утра.', 'The day has begun: a day of rest starts in the morning.') end end,
   run = function() S.st.min = S.DAY - 120; Hero.fx({ health = 3, energy = 30, mood = 10 }); return L('Стало легче.', 'That helped.') end })
 act('guest', 'food', {'Напроситься в гости','Invite yourself to dinner'}, { mins = 120,
+  need = { regard = -2, why = {'Дверь открыли на цепочку: в таком виде в гости не зовут.', 'The door opened on the chain: nobody asks you in looking like that.'} },
   test = function(h)
     for _, p in ipairs(h.pp) do if p.town == h.town and (p.rel or 0) >= 30 then return end end
     return L('Здесь у вас нет знакомых, к кому можно зайти.', 'You know nobody here well enough to drop in.')

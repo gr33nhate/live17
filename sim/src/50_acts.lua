@@ -49,6 +49,11 @@ function A.can(a, i, x)
   if h.cash < cost then return S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(cost)), 'cash' end
   if h.energy < Hero.tire(a.tire, a.id == 'shift' and h.job and h.job.tier == 1) then return L('Нет сил.', 'No strength left.'), 'tired' end
   if a.once and h.did[a.id .. (a.tag and plot or '')] == st.day then return L('Сегодня уже было.', 'Done already today.'), 'other' end
+  -- what the act asks of the hero himself: the one check of 42_self
+  if a.need and S.Self then
+    local no = S.Self.need(a.need)
+    if no then return no, 'other' end
+  end
   if a.test then
     local no = a.test(h, t, plot, x)
     if no then return no, 'other' end
@@ -88,6 +93,7 @@ act('buy_food', 'food', {'Купить еды на неделю','Buy food for a
 act('meal', 'food', {'Пообедать','Have a meal'}, { tag = 'meal', mins = 40, cost = 18, from = 120, fx = { food = 45, mood = 3 },
   done = {'Горячий обед.','A hot meal.'} })
 act('dine', 'food', {'Поужинать в ресторане','Dine at the restaurant'}, { tag = 'dine', mins = 90, cost = 60, from = 360, fx = { food = 60, mood = 10 },
+  need = { rule = '!dirty', regard = -2, why = {'Швейцар загородил дверь: «У нас приличное общество».', 'The doorman blocks the door: "This is a respectable establishment."'} },
   done = {'Хороший ужин.','A fine dinner.'} })
 act('coffee', 'food', {'Выпить кофе','Have a coffee'}, { tag = 'coffee', mins = 30, cost = 8, from = 60, fx = { energy = 8, mood = 4 },
   done = {'Кофе взбодрил.','The coffee has woken you up.'} })
@@ -335,7 +341,8 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     local nxt
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     job.asked = S.st.day
-    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
+    -- the boss promotes sooner one the town looks up to (42_self)
+    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
     job.tier = nxt
     return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt)))
   end })

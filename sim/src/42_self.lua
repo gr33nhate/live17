@@ -273,6 +273,18 @@ function Self.choose(list, kind)
   return list[#list]
 end
 
+-- ------------------------------------------------------------------ what an act asks: one check
+-- need = { body = 'drive' | 'heavy' | ..., edu = n, regard = least regard, rule = 'profile rule', why = pair }
+-- An act (50_acts) that has a need is checked here before its own test
+function Self.need(need)
+  if not need then return end
+  local h = S.st.hero
+  if need.body and S.BodyParts then local no = S.BodyParts.able(h, need.body); if no then return no end end
+  if need.edu and (h.edu or 0) < need.edu then return F(L('Нужно образование: {1}.', 'Schooling needed: {1}.'), S.T(S.K.edu[need.edu + 1])) end
+  if need.regard and Self.regard() < need.regard then return need.why and S.T(need.why) or L('Здесь с вами разговаривать не станут.', 'They will not talk to you here.') end
+  if need.rule and not Self.match(need.rule) then return need.why and S.T(need.why) or L('Вам это не подходит.', 'This is not for you.') end
+end
+
 -- ------------------------------------------------------------------ the trail from an answer
 -- Every page answer is read here once it is pressed (73_scene): its words say what kind of deed it was. Lower-case
 -- word starts, Russian and English; the first that fits wins
