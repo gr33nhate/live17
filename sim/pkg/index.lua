@@ -1,5 +1,5 @@
 do
-Sim={ver='0.21.2',ru=true}local S=Sim
+Sim={ver='0.21.3',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -8070,8 +8070,10 @@ function B.has(k)local h=S.st and S.st.hero;return h and h.tm and h.tm.have[k]en
 function B.give(k)local have,d=B.temper().have,KIND:get(k)
 have[k]=S.year()if d.op then have[d.op]=nil end
 S.news({'0-I','0-I'},0,d.n)end
-function B.points(what)local n=0
+local TRAIL={talk={'honest',4},scare={'kind',-5},fight={'brave',4},run={'brave',-4},sneak={'honest',-4}}function B.points(what)
+local n=0
 for k in pairs(B.temper().have)do n=n+(KIND:get(k).p[what]or 0)end
+local tr=TRAIL[what]if tr then n=n+S.clamp(S.Self.trail(tr[1]),-3,3)*tr[2]//2 end
 return n
 end
 function B.odds(i,base,what)return clamp(base+(Hero.q(i)+5)*6+(what and B.points(what)or 0),8,93)end
@@ -9476,16 +9478,16 @@ local function keep(q)q.d.u=S.st.day;mon().o[q.key]=q.d;return q.d end
 local function shut(q)local no=(q.d.no or 0)-S.st.day
 if no>0 then S.note(L(-5011)..no..'.');return true end
 end
-local function coaxOdds(q)return clamp(({35,18,55,45})[q.tm]+Hero.q(5)*8+fame(q.t.id)//5,5,90)end
-local function pressOdds(q)return clamp(22+({0,-18,5,30})[q.tm]+Hero.q(1)*6-fame(q.t.id)//4,5,85)end
+local function coaxOdds(q)return clamp(({35,18,55,45})[q.tm]+Hero.q(5)*8+fame(q.t.id)//5+S.Self.regard(q.t)*4,5,90)end
+local function pressOdds(q)return clamp(22+({0,-18,5,30})[q.tm]+Hero.q(1)*6-fame(q.t.id)//4+(S.Self.is('cruel')and 8 or 0),5,85)end
 local function bid(q,n)if shut(q)then return end
 if hero().cash<n then return S.note(L(-5012))end
 if not spend(20)then return end
 local d=keep(q)local r=n*100//max(1,least(q)//100)//100
 if r>=100 then
 d.a,d.no,d.t=n,nil,nil
-S.note(r>=160 and L(-5013)
-or F(L(-5014),money(n)))return true
+S.note(r>=160 and L(-5013)or F(L(-5014),money(n)))
+return true
 end
 d.t=(d.t or 0)+(r<40 and 2 or 1)local left=(Hero.q(5)>=2 and 4 or 3)-d.t
 local s=r<40 and L(-5015)or r<75 and L(-5016)
@@ -11018,10 +11020,9 @@ local function board(j)if j.kind=='death'then return EVER end
 if j.kind=='life'then return Law.code(j.nat).board end
 return j.total*(j.total>8*YEAR and 66 or 50)//100
 end
-local function paroleOdds(j)return clamp(j.guard-10+q(5)*4+state().lore//6-state().terms*8-(j.kills or 0)*12,3,92)end
+local function paroleOdds(j)return clamp(j.guard-10+q(5)*4+state().lore//6-state().terms*8-(j.kills or 0)*12+S.Self.trail('honest')*2+S.Self.regard()*2,3,92)end
 local function appealOdds(j,star)return clamp(14+Law.code(j.nat).indep*3+(star and 22 or 0)+q(4)*4,5,80)end
-local function begOdds(j)local h=hero()
-return clamp(6+j.served*3//YEAR+fameAt(h.town)//8+(j.guard-50)//5+(h.vet and 8 or 0)-(j.kills or 0)*8+(h.mood>60 and 2 or 0),2,70)end
+local function begOdds(j)local h=hero()return clamp(6+j.served*3//YEAR+fameAt(h.town)//8+(j.guard-50)//5+(h.vet and 8 or 0)-(j.kills or 0)*8+(h.mood>60 and 2 or 0)+S.Self.regard()*3,2,70)end
 local function parole()local j,day=hero().jail,S.st.day
 local wait=board(j)-j.served
 if wait>0 then return S.note(j.kind=='death'and L(-6750)or L(-6751)..span(wait)..'.')end
@@ -11029,18 +11030,15 @@ if day-j.asked<14 then return S.note(L(-6752))end
 j.asked=day
 if S.rnd(100)<=paroleOdds(j)then
 j.left,j.kind,j.kill=1,nil,nil
-S.note(L(-6753))
-else S.note(L(-6754))end
+S.note(L(-6753))else S.note(L(-6754))end
 end
-local function appeal(j,star)local law=Law.code(j.nat)S.pay('hero',{seat(j.nat,Hero.town(),'court').id,'biz'},fee(j.total,60,15,star),'lawyer')
-j.app=1
+local function appeal(j,star)local law=Law.code(j.nat)S.pay('hero',{seat(j.nat,Hero.town(),'court').id,'biz'},fee(j.total,60,15,star),'lawyer')j.app=1
 if S.rnd(100)>appealOdds(j,star)then return say({'1fZ','1fZ'})end
 if j.kind=='death'and law.life then
 j.kind,j.kill='life',nil
-say({'1fa','1fa'})
-elseif j.kind then cut(j,law.top*4//5,{'1fb','1fb'},span(law.top*4//5))else
-local d=max(1,j.left*(45+S.rnd(30))//100)cut(j,d,{'1fc','1fc'},span(d))
-end
+say({'1fa','1fa'})elseif j.kind then cut(j,law.top*4//5,{'1fb','1fb'},span(law.top*4//5))
+else
+local d=max(1,j.left*(45+S.rnd(30))//100)cut(j,d,{'1fc','1fc'},span(d))end
 end
 local function beg(j)j.beg=S.st.day
 if S.rnd(100)>begOdds(j)then return S.note(L(-6759))end

@@ -470,9 +470,14 @@ function B.give(k)
   S.news({ 'Жизнь оставила черту: {1}.', 'Life left its mark: {1}.' }, 0, d.n)
 end
 -- what the character adds to a chance: talk, scare, caught, fight, run, sneak, prey
+-- the traits of the character, then the trail of deeds (42_self): the honest are believed, the cruel feared,
+-- the brave fight better, the cowardly run faster, the crooked creep quieter
+local TRAIL = { talk = { 'honest', 4 }, scare = { 'kind', -5 }, fight = { 'brave', 4 }, run = { 'brave', -4 }, sneak = { 'honest', -4 } }
 function B.points(what)
   local n = 0
   for k in pairs(B.temper().have) do n = n + (KIND:get(k).p[what] or 0) end
+  local tr = TRAIL[what]
+  if tr then n = n + S.clamp(S.Self.trail(tr[1]), -3, 3) * tr[2] // 2 end
   return n
 end
 -- the chance of a hundred that quality i carries the day; what: the kind of chance the character speaks to

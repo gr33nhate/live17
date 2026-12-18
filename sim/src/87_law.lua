@@ -391,11 +391,12 @@ local function board(j)
   if j.kind == 'life' then return Law.code(j.nat).board end
   return j.total * (j.total > 8 * YEAR and 66 or 50) // 100
 end
-local function paroleOdds(j) return clamp(j.guard - 10 + q(5) * 4 + state().lore // 6 - state().terms * 8 - (j.kills or 0) * 12, 3, 92) end
+-- the board reads the trail of deeds and how the town meets the man (42_self)
+local function paroleOdds(j) return clamp(j.guard - 10 + q(5) * 4 + state().lore // 6 - state().terms * 8 - (j.kills or 0) * 12 + S.Self.trail('honest') * 2 + S.Self.regard() * 2, 3, 92) end
 local function appealOdds(j, star) return clamp(14 + Law.code(j.nat).indep * 3 + (star and 22 or 0) + q(4) * 4, 5, 80) end
 local function begOdds(j)
   local h = hero()
-  return clamp(6 + j.served * 3 // YEAR + fameAt(h.town) // 8 + (j.guard - 50) // 5 + (h.vet and 8 or 0) - (j.kills or 0) * 8 + (h.mood > 60 and 2 or 0), 2, 70)
+  return clamp(6 + j.served * 3 // YEAR + fameAt(h.town) // 8 + (j.guard - 50) // 5 + (h.vet and 8 or 0) - (j.kills or 0) * 8 + (h.mood > 60 and 2 or 0) + S.Self.regard() * 3, 2, 70)
 end
 local function parole()
   local j, day = hero().jail, S.st.day

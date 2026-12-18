@@ -593,8 +593,9 @@ local function shut(q)
   local no = (q.d.no or 0) - S.st.day
   if no > 0 then S.note(L('Дверь закрыта. Попробуйте через дней: ', 'The door is closed. Try again in days: ') .. no .. '.'); return true end
 end
-local function coaxOdds(q) return clamp(({ 35, 18, 55, 45 })[q.tm] + Hero.q(5) * 8 + fame(q.t.id) // 5, 5, 90) end
-local function pressOdds(q) return clamp(22 + ({ 0, -18, 5, 30 })[q.tm] + Hero.q(1) * 6 - fame(q.t.id) // 4, 5, 85) end
+-- an owner listens sooner to one he looks up to; a threat lands harder from one known to be cruel (42_self)
+local function coaxOdds(q) return clamp(({ 35, 18, 55, 45 })[q.tm] + Hero.q(5) * 8 + fame(q.t.id) // 5 + S.Self.regard(q.t) * 4, 5, 90) end
+local function pressOdds(q) return clamp(22 + ({ 0, -18, 5, 30 })[q.tm] + Hero.q(1) * 6 - fame(q.t.id) // 4 + (S.Self.is('cruel') and 8 or 0), 5, 85) end
 -- the hero names a sum; the owner answers by how far it is from the hidden one
 local function bid(q, n)
   if shut(q) then return end
