@@ -200,7 +200,7 @@ end
 local function carNow() local g, h = gear(), S.st.hero; local v = g.cars[g.car or 0]; if v and v.t == h.town then return v end end
 local function room()
   local h, g = S.st.hero, gear()
-  local kg = 80 + 20 * (h.stats and h.stats[1] or 4) - (h.traits and h.traits.lame and 40 or 0)
+  local kg = 80 + 20 * (h.stats and h.stats[1] or 4) - (h.body and S.BodyParts.works(h, 'legs') >= 1 and 40 or 0)
   local l = 40 + LIT[g.bag] * 10
   local v = carNow()
   if v then local c = CARS:get(v.m); kg, l = kg + c.kg * 10, l + c.l * 10 end
@@ -678,11 +678,21 @@ local function selfFix(v)
       or S.F(L('Механика +{1}. Состояние: {2}/10.', 'Mechanics +{1}. Condition: {2}/10.'), n, v.c))
   end)
 end
+-- what the body says to this vehicle (41_body): a car wants eyes, two hands and a leg, a bicycle two legs; nil if fine
+function Th.unable(c)
+  if not c then local v = carNow(); c = v and CARS:get(v.m) end
+  if not c then return end
+  local BP, h = S.BodyParts, S.st.hero
+  if c.k == 'car' then return BP.able(h, 'drive') end
+  if c.k == 'cart' and c.kg <= 10 then return BP.able(h, 'cycle') end
+  return BP.able(h, 'see')
+end
 -- The way of going that the hero's own vehicle gives on a road, or nil: a boat needs water at both ends
 function Th.ride(road)
   local g, v = gear(), carNow()
   if not v then return end
   local c = CARS:get(v.m)
+  if Th.unable(c) then return end
   if c.k == 'boat' and road then
     for k = 1, 2 do local q = S.st.towns[road[k]]; if Town.count(q, 'fishery') + Town.count(q, 'port') == 0 and W.around(q, 'w') == 0 then return end end
   end

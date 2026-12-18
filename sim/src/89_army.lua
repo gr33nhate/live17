@@ -170,41 +170,58 @@ local function fx(t)
   end
 end
 
--- Lasting injuries: h.traits[k] = 1, or 2 with an aid that helps -------------------------------------------------
+-- Lasting injuries: the body of 41_body is the one record. A kind of injury is a part and a level
+-- (arm: arms 2, leg: legs 2, eye: one eye more, blind, lame: legs 1, deaf: ears 2); shell shock is a trait
 local Maim = {}
 S.Maim = Maim
-local LAST = { 'blind', 'leg', 'arm', 'eye' }
-local function has(k) local t = hero().traits; return t and t[k] or nil end
-Maim.has = has
-function Maim.any() for i = 1, 4 do if has(LAST[i]) then return true end end return false end
+local BP = S.BodyParts
+local KIND = { arm = { 'arms', 2 }, leg = { 'legs', 2 }, lame = { 'legs', 1 }, blind = { 'eyes', 3 }, deaf = { 'ears', 2 } }
+-- the old question "is there such an injury": 1 without an aid, 2 with one
+-- the name of a lasting injury, as the body names it (or the trait's own name)
 local function trPair(k)
+  local m = KIND[k] or k == 'eye' and { 'eyes', 2 }
+  if m then return BP.PARTS_WORD(m[1], m[2]) end
   local d = D:get('maim')[k]
   return d and d[1] or S.Story and S.Story.TRAITS[k] and S.Story.TRAITS[k][1] or { k, k }
 end
+local function has(k)
+  local h = hero()
+  if k == 'eye' then return BP.get(h, 'eyes') == 2 and 1 or nil end
+  local m = KIND[k]
+  if not m then local t = h.traits; return t and t[k] or nil end
+  if BP.get(h, m[1]) ~= m[2] then return nil end
+  return h.aid and h.aid[m[1]] and 2 or 1
+end
+Maim.has = has
+function Maim.any() return BP.marked(hero()) end
 -- what the hero can no longer do for a living: nil or the reason
 function Maim.unfit(tier)
-  if has('blind') and tier < 3 then return L('Нужны глаза.', 'It needs eyesight.') end
-  if tier == 1 and has('arm') == 1 then return L('Без протеза с этим не справиться.', 'It cannot be done without an artificial arm.') end
-  if tier == 1 and has('leg') == 1 then return L('Без протеза весь день на ногах не простоять.', 'Nobody can stand all day without an artificial leg.') end
+  local h = hero()
+  if tier < 3 then local no = BP.able(h, 'see'); if no then return no end end
+  if tier == 1 then local no = BP.able(h, 'heavy'); if no then return no end end
 end
 local push
 -- k: arm, leg, eye, blind, lame, shell, deaf. Answers the kind that came of it, or nil when nothing new
-function Maim.give(k, war)
+function Maim.give(k, war, why)
   local h, m = hero(), my()
   local t = h.traits
   if not t then t = {}; h.traits = t end
-  if k == 'eye' and t.eye then k = 'blind' end
-  if t[k] then return end
-  local d = D:get('maim')[k]
-  if d then
-    t[k] = 1
-    for i = 1, #d[3], 2 do h.stats[d[3][i]] = max(1, h.stats[d[3][i]] - d[3][i + 1]) end
-  else t[k] = true end
+  local done
+  if k == 'eye' then
+    local e = BP.get(h, 'eyes')
+    if e >= 3 then return end
+    done = BP.set(h, 'eyes', e >= 2 and 3 or 2)
+    if e >= 2 then k = 'blind' end
+  elseif KIND[k] then done = BP.set(h, KIND[k][1], KIND[k][2])
+  elseif not t[k] then t[k] = true; done = true end
+  if not done then return end
   Hero.fx({ health = -min(15, max(0, h.health - 8)), mood = -25 }, war and 'war' or 'ill')
   if war then m.pen = max(m.pen or 0, Town.wage(Hero.town(), 420) * 35 // 100) end
-  tell({ '{1}: это навсегда.', '{1}: this is for life.' }, trPair(k))
+  local part = KIND[k] and KIND[k][1] or k == 'eye' and 'eyes'
+  if part then tell({ '{1}: {2}. {3}Это навсегда.', '{1}: {2}. {3}This is for life.' }, BP.name(part), BP.word(h, part), why and (T(why) .. ' ') or '')
+  else tell({ '{1}: это навсегда.', '{1}: this is for life.' }, S.Story and S.Story.TRAITS[k] and S.Story.TRAITS[k][1] or { k, k }) end
   if h.job and Hero.unfit(h.job.tier) then Hero.lose({ 'С работой пришлось проститься.', 'The job had to go.' }) end
-  if not front() then push('maimed', { tr = k }) end
+  if war and not front() then push('maimed', { tr = k }) end
   return k
 end
 -- a hurt that heals: the body's own module knows how, otherwise it is health alone
@@ -214,16 +231,6 @@ local function hurt(kind, n)
 end
 local oldUnfit = Hero.unfit
 function Hero.unfit(tier) return Maim.unfit(tier) or oldUnfit(tier) end
-if S.Story then
-  local old = S.Story.traitLines
-  function S.Story.traitLines(h)
-    local out = old(h)
-    for i = 1, 4 do
-      if h.traits and h.traits[LAST[i]] then local d = D:get('maim')[LAST[i]]; out[#out + 1] = { T(d[1]), T(d[2]) } end
-    end
-    return out
-  end
-end
 Hero.CAUSE.war = {'война','war'}
 -- the hospital: an artificial arm or leg (the country pays for a veteran), an operation for a clouded eye
 local function aid(t, k)
@@ -239,16 +246,14 @@ local function aid(t, k)
     else S.pay('hero', { t.id, 'gov' }, price, 'care') end
     if k == 'blind' then
       if pct(S.year() >= 1970 and 93 or 75) then
-        h.traits.blind, m.cat = nil, nil
-        h.stats[6] = min(Hero.TOP, h.stats[6] + 3)
+        m.cat = nil
+        BP.set(h, 'eyes', 1, true)
         tell({ 'Зрение вернулось.', 'Sight came back.' })
         S.note(L('Повязку сняли. Первое, что вы увидели, чьи-то очки и улыбка над ними.', 'The bandage came off. The first thing you saw was a pair of glasses and a smile above them.'))
       else S.note(L('Не помогло. Врач долго мыл руки и молчал.', 'It did not help. The doctor washed his hands for a long time in silence.')) end
       return
     end
-    h.traits[k] = 2
-    local d = D:get('maim')[k][3]
-    for i = 1, #d, 2 do h.stats[d[i]] = min(Hero.TOP, h.stats[d[i]] + 1) end
+    BP.give(h, KIND[k][1])   -- the body gives back all the lost arm or leg took
     S.note(k == 'arm' and L('Протез скрипит и здоровается за руку первым. Привыкнете за неделю.', 'The artificial arm creaks and is the first to shake hands. You will get used to it in a week.')
       or L('Протез стучит по мостовой громче сапога. Зато вы идёте сами.', 'The artificial leg knocks louder than a boot. But you walk by yourself.'))
   end, nil, no or nil }
@@ -291,7 +296,7 @@ local function enlist(toWar)
   local age = Hero.age()
   if age < 18 then if w then w.called = nil end; return L('Вам нет восемнадцати. «Подрастите», сказал писарь и вернул бумагу.', 'You are not eighteen yet. "Grow up first," said the clerk and gave the paper back.') end
   if age > 50 then return L('Вам сказали: «Спасибо, отец. Без вас».', 'They said: "Thank you, but no."') end
-  if Maim.any() or h.traits and h.traits.lame then
+  if BP.able(h, 'army') then
     return L('Комиссия посмотрела и вздохнула: ', 'The medical board looked and sighed: ') .. L('в строй не берут', 'not taken into the ranks') .. L('. Вас отпустили домой.', '. You were sent home.')
   end
   local j = h.job
@@ -394,7 +399,7 @@ local function home()
   end
   if m.w then m.w.called = true end
   if m.pen and not m.seen1 then
-    for i = 1, 4 do if has(LAST[i]) then m.seen1 = true; push('maimed', { tr = LAST[i] }); break end end
+    for _, k in ipairs{ 'blind', 'leg', 'arm', 'eye' } do if has(k) then m.seen1 = true; push('maimed', { tr = k }); break end end
   end
   S.save()
   U.home('hero')
@@ -541,7 +546,7 @@ local function ringCant(t, k)
   if not hallOf(t, k) then return L('Ринга в этом городе нет.', 'This town has no ring.') end
   local d = 5 - (S.st.day - m.rlast)
   if d > 0 then return L('Синяки ещё не сошли. Дней до боя: ', 'The bruises are still there. Days to the next fight: ') .. d .. '.' end
-  if Maim.any() then return L('Врач у двери пожал вам плечо: на ринг нельзя.', 'The doctor at the door shook your shoulder: no ring for you.') end
+  if BP.able(hero(), 'fight') then return L('Врач у двери пожал вам плечо: на ринг нельзя.', 'The doctor at the door shook your shoulder: no ring for you.') end
   if h.ill then return L('С травмой не выпустят.', 'They will not let you in with an injury.') end
   if h.health < 45 then return L('Врач у двери качает головой: здоровья меньше 45.', 'The doctor at the door shakes his head: health below 45.') end
   if h.energy < 35 then return L('Нужно хотя бы 35 бодрости.', 'You need at least 35 energy.') end
@@ -1087,9 +1092,9 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   if not Town.isOpen(t, i) then return end
   local tags = ' ' .. (Town.at(t, i).tags or '') .. ' '
   local h = hero()
+  if tags:find(' heal1 ', 1, true) or tags:find(' heal2 ', 1, true) then BP.aids(b, t) end
   if tags:find(' heal2 ', 1, true) then
     for _, k in ipairs{ 'arm', 'leg' } do if has(k) == 1 then b[#b + 1] = aid(t, k) end end
-    if has('blind') and my().cat and S.year() >= 1950 then b[#b + 1] = aid(t, 'blind') end
   end
   if tags:find(' sport ', 1, true) or tags:find(' dance ', 1, true) or tags:find(' drink ', 1, true) then
     b[#b + 1] = { 'b', L('Бокс, борьба и бои в подвале', 'Boxing, wrestling, cellar fights'), function() U.go('ring') end }

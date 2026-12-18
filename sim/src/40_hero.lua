@@ -16,8 +16,7 @@ function Hero.age() local h = S.st.hero; return h.age0 + (S.st.day - h.day0) // 
 function Hero.top()
   local a = Hero.age()
   local top = a <= 50 and 100 or clamp(100 - (a - 50) * 3 // 2, 30, 100)
-  local tr = S.st.hero.traits
-  if tr and tr.lungs and top > 90 then top = 90 end
+  if S.BodyParts and S.BodyParts.get(S.st.hero, 'lungs') >= 1 and top > 90 then top = 90 end
   return top
 end
 function Hero.town() return S.st.towns[S.st.hero.town] end
@@ -63,7 +62,7 @@ function Hero.tire(n, heavy)
   local d = Hero.q(2) + (heavy and Hero.q(1) or 0)
   local h = S.st.hero
   -- a lame leg makes every heavy thing half as hard again; a cane takes that away
-  if heavy and h.traits and h.traits.lame and not (h.things and h.things[15]) then n = n * 3 // 2 end
+  if heavy and S.BodyParts.works(h, 'legs') >= 1 and not (h.things and h.things[15]) then n = n * 3 // 2 end
   return math.max(1, n * (10 - d) // 10)
 end
 function Hero.name(h)
@@ -322,7 +321,7 @@ function Hero.night(where)
     if h.clean < 20 then odds = odds * 2 end
     if Hero.age() > 60 then odds = odds * 2 end
     odds = odds * (8 - Hero.q(6)) // 8
-    if h.traits and h.traits.lungs then odds = odds * 2 end
+    if S.BodyParts.get(h, 'lungs') >= 1 then odds = odds * (S.BodyParts.get(h, 'lungs') + 1) end
     if S.rnd(1000) <= odds then
       h.ill = { sev = 1, days = 0, len = 4 + S.rnd(4) }
       S.news({ 'Вы заболели. Лежите дома или сходите к врачу.', 'You have fallen ill. Stay in bed or see a doctor.' }, h.town)

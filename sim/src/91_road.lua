@@ -211,6 +211,8 @@ function R.start(m, to)
     v = ride()
     if not v or v.cond <= 0 then return say(L('Нет исправного транспорта рядом','No working vehicle here')) end
     if v.kind == 'boat' then return say(L('Лодка по дороге не ходит.', 'A boat does not go by road.')) end
+    local no = S.Things and S.Things.unable and S.Things.unable()
+    if no then return say(no) end
   end
   local w = { m = m, to = to, q = 0, sp = 1, road = 0 }
   if not setLeg(w) then return say(L('Маршрут недоступен','No route')) end

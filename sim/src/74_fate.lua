@@ -322,7 +322,8 @@ local STORIES = {
       o = { { {'Ремесло: учиться у мастеров', 'A craft: learn from the masters'}, function(p) Hero.gainCraft(p, 7, 14); Hero.gainCraft(p, 11, 10) end },
             { {'Вещь ($10 за материал)', 'A thing ($10 for materials)'}, function(p)
                 if not pay(p, 10) then return false end
-                local id = p.traits.lame and 15 or p.traits.deaf and 16 or p.traits.lungs and 17 or 4
+                local BP = S.BodyParts
+                local id = (p.traits.lame or p.body and BP.get(p, 'legs') >= 1) and 15 or (p.traits.deaf or p.body and BP.get(p, 'ears') >= 1) and 16 or (p.traits.lungs or p.body and BP.get(p, 'lungs') >= 1) and 17 or 4
                 Items.bag[id] = 1
                 say(L('Артель','Workshop'), 'Вам сделали: ' .. Items.def(id)[2] .. '.', 'They made you: ' .. Items.def(id)[3] .. '.')
               end },
@@ -585,8 +586,15 @@ function Story.aimText()
 end
 function Story.traitLines(h)
   local out = {}
-  for _, k in ipairs({ 'lame', 'scar', 'lungs', 'deaf', 'shell', 'record', 'foreign' }) do
+  for _, k in ipairs({ 'scar', 'shell', 'record', 'foreign' }) do
     if h.traits and h.traits[k] and TRAITS[k] then out[#out + 1] = { T(TRAITS[k][1]), T(TRAITS[k][2]) } end
+  end
+  -- the body: every part that is not sound, and what it closes (41_body)
+  local BP = S.BodyParts
+  if BP and h.body then
+    for _, l in ipairs(BP.lines(h)) do if l[3] then out[#out + 1] = { l[1], l[2] } end end
+    local shut = BP.closed(h)
+    if shut ~= '' then out[#out + 1] = { L('Тело не позволяет', 'The body forbids'), shut } end
   end
   return out
 end

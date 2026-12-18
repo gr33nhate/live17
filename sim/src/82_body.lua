@@ -17,7 +17,7 @@ local function hero() return S.st.hero end
 -- alt = { chance, another outcome, another line }, need = a place that must stand here, soft = pays what there is }
 local PAGES = S.data({
   b_side = { t = {'Колет справа', 'A stitch in the side'}, x = {'Ночью проснулись: справа внизу живота будто гвоздь. К утру гвоздь стал больше.', 'You woke at night: low on the right it feels like a nail. By morning the nail is bigger.'}, o = {
-    { soft = true, {'В больницу, сейчас же · $30', 'To hospital at once · $30'}, { cash = -30, who = 'gov', health = -6, mood = -6, energy = -40 }, {'Аппендицит. Хирург показал его в банке и предложил забрать.', 'Appendicitis. The surgeon showed it in a jar and offered it to you.'}, soft = true,
+    { soft = true, {'В больницу, сейчас же · $30', 'To hospital at once · $30'}, { cash = -30, who = 'gov', health = -6, mood = -6, energy = -40, cut = 'appendix' }, {'Аппендицит. Хирург показал его в банке и предложил забрать.', 'Appendicitis. The surgeon showed it in a jar and offered it to you.'}, soft = true,
       die = { 'side', 'side', {'До операции не хватило часа.', 'The operation was an hour too late.'} }, alt = { 'noclinic', false, {'Больницы рядом нет, резал фельдшер на кухонном столе. Повезло.', 'With no hospital near, a medic cut on a kitchen table. You were lucky.'} } },
     { {'Грелка и терпение', 'A hot-water bottle and patience'}, { health = -20, mood = -8 }, {'Отпустило. Врачи потом назвали это чудом и попросили больше так не делать.', 'It let go. Doctors later called it a miracle and asked you not to repeat it.'},
       die = { 20, 'side', {'Грелку на аппендицит не кладут. Это знают все, кто пробовал, кроме тех, кто пробовал.', 'A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.'} } } } },
@@ -234,6 +234,9 @@ function B.catch(k, seen)
   local e = h.ail[k] or { s = 1 }
   h.ail[k] = e
   if seen then e.v = true end
+  local part = S.BodyParts.AIL[k]
+  if part == 'heart' or part == 'back' or part == 'stomach' then S.BodyParts.set(h, part, 1) end
+  if part == 'lungs' and S.BodyParts.get(h, 'lungs') == 0 then S.BodyParts.set(h, 'lungs', 1) end
   return e
 end
 -- what medicine can do in this year: of a hundred, cured, held for half a year, dead on the table
@@ -257,14 +260,9 @@ function B.hurt(k, why, cause)
   S.news({ 'Травма: {1}. {2}', 'Injury: {1}. {2}' }, 0, d.n, why or '')
   return T(d.n) .. '. ' .. (why and T(why) or '')
 end
--- A lasting injury: arm, leg, eye, lame. It leaves a trait and takes a point from a quality or two for good
+-- A lasting injury: arm, leg, eye, lame, blind, deaf. The one way is S.Maim.give (89_army), which writes the body (41_body)
 function B.maim(k, why)
-  local h, d = hero(), DATA:get('maim')[k]
-  if not d or h.traits[d[2]] then return '' end
-  h.traits[d[2]] = true
-  for i = 3, #d do h.stats[d[i]] = math.max(1, h.stats[d[i]] - 1) end
-  Hero.fx({ health = -math.min(15, math.max(0, h.health - 8)), mood = -25 }, 'work')
-  tell({ 'Увечье. {2} {1}: это навсегда.', 'A lasting injury. {2} {1}: this is for life.' }, d[1], why or '')
+  if not (S.Maim and S.Maim.give(k, false, why)) then return '' end
   return B.stop
 end
 -- a journey of so many minutes: now and then the road takes its toll. Answers what happened or nil
@@ -361,7 +359,9 @@ act('cure', nil, {'Лечение','Treatment'}, { mins = 240, week = true, to =
     end
     if d.op then h.energy = math.max(5, h.energy - 40) end
     local q, s = rnd(100)
-    if q <= cure then h.ail[k] = nil; s = L(': вылечено.', ': cured.')
+    if q <= cure then
+      h.ail[k] = nil; s = L(': вылечено.', ': cured.')
+      if k == 'ulcer' or k == 'back' then S.BodyParts.set(h, S.BodyParts.AIL[k], 0, true) end
     elseif q <= cure + hold then e.h, e.s = S.st.day + 168, math.max(1, e.s - 1); s = L(': болезнь притихла. Через полгода лечение надо повторить.', ': it has gone quiet. Repeat the treatment in half a year.')
     else s = L(': не помогло. Можно попробовать ещё раз.', ': it did not help. You may try again.') end
     S.news({ '{1}{2}', '{1}{2}' }, 0, d.n, s)
@@ -413,13 +413,14 @@ local function fx(f, a)
       add(S.cap(T(N[i])), d)
     end
   end
-  local c = f.cash and pay(f.cash * RATE, f.who) or f.bet and pay(-a.v, 'folk') or 0
+  local c = f.cash and pay(S.px(f.cash * RATE), f.who) or f.bet and pay(-a.v, 'folk') or 0
   if f.gain then gained = pay((f.gain[1] + rnd(f.gain[2])) * RATE); c = gained end
   if f.bet == 3 then gained = pay(a.v * 3); c = c + gained end
   if c ~= 0 then out = out .. (out == '' and '\n' or ', ') .. (c > 0 and '+' or '') .. S.money(c) end
   if f.fame then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + f.fame; add(S.cap(T(N[5])), f.fame) end
   if f.hurt then out = out .. '\n' .. B.hurt(f.hurt, nil, 'ill') end
   if f.ail then B.catch(f.ail, true) end
+  if f.cut then S.BodyParts.set(h, f.cut, 1) end
   if f.ill then h.ill = { sev = f.ill, days = 0, len = 6 } end
   if f.trait then B.give(a.q) end
   if f.shun then B.temper().no[a.q] = true end
@@ -428,7 +429,7 @@ end
 local function cannot(o, a)
   local f = o[2]
   if o.need and not Town.has(Hero.town(), o.need) then return L('В этом городе такого нет.', 'There is no such place in this town.') end
-  local c = f.bet and a.v or f.cash and f.cash < 0 and not o.soft and -f.cash * RATE
+  local c = f.bet and a.v or f.cash and f.cash < 0 and not o.soft and S.px(-f.cash * RATE)
   if c and hero().cash < c then return F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(c)) end
 end
 local function run(o, a)
@@ -931,6 +932,12 @@ scr.body = function()
   end
   if #b == n then add({ 't', L('Вы ничего не чувствуете. Это хорошо, но некоторые болезни сначала молчат: раз в год стоит пройти осмотр.', 'You feel nothing. Good, but some illnesses are silent at first: have a check-up once a year.') }) end
   add({ 'gap', 6 })
+  -- the body part by part (41_body): two columns, the part and its state; then what it closes
+  local BP = S.BodyParts
+  add({ 't', L('Тело', 'The body') })
+  for _, l in ipairs(BP.lines(h)) do add({ 'r', l[1], l[2] }) end
+  local shut = BP.closed(h)
+  if shut ~= '' then add({ 's', L('Нельзя: ', 'Closed: ') .. shut .. '.' }) end
   if h.exam then add({ 's', F(L('Последний осмотр дней назад: {1}', 'Last check-up, days ago: {1}'), S.st.day - h.exam) }) end
   add(btn('exam'))
   return b
@@ -1016,7 +1023,7 @@ end
 local function yearly(h, k)
   local a, low = Hero.age(), h.mood < 35
   if k == 'heart' then return (a < 40 and 10 or a < 55 and 90 or a < 70 and 280 or 500) * (200 - h.mood) // 100
-  elseif k == 'tb' then return (S.year() < 1950 and 110 or 25) * (h.clean < 20 and 16 or 10) // 10 * (h.home and 1 or 3) * (h.traits.lungs and 2 or 1) * (h.food < 35 and 16 or 10) // 10
+  elseif k == 'tb' then return (S.year() < 1950 and 110 or 25) * (h.clean < 20 and 16 or 10) // 10 * (h.home and 1 or 3) * (S.BodyParts.get(h, 'lungs') + 1) * (h.food < 35 and 16 or 10) // 10
   elseif k == 'ulcer' then return 30 * (low and 5 or 2) // 2 * (h.food < 40 and 2 or 1)   -- about one in ten over a life, more for the hungry and the gloomy
   elseif k == 'tumor' then return a < 40 and 4 or a < 60 and 90 or 260
   elseif k == 'sugar' then return a < 40 and 12 or 110 end
@@ -1071,7 +1078,7 @@ S.on('week', function()
     local l = {}
     for id in ('b_side b_gas b_river b_mush b_dog b_roof b_bone'):gmatch('%S+') do
       local at = bd.seen[id]
-      if id == 'b_side' and not at and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
+      if id == 'b_side' and S.BodyParts.get(h, 'appendix') == 0 and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
     end
     local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and l[rnd(#l)]
     if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 300 + rnd(400) end   -- a few times in a life, not every season
