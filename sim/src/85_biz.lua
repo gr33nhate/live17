@@ -347,7 +347,6 @@ local MAKE, OF = ' workshop factory plant ', {}
 for n, id in ipairs{ 'cafe', 'bath', 'inn', 'cinema', 0, 'farm', 'restaurant', 'market', 'shop', 'tavern' } do OF[id] = 37 + n end
 local RAW = { 'mine', 'farm', 'sawmill', 'fishery', 'factory' }
 local function fame(id, n) local h = hero(); h.fame = h.fame or {}; h.fame[id] = (h.fame[id] or 0) + n end
-local function isq(n) local r = 0; while (r + 1) * (r + 1) <= n do r = r + 1 end; return r end
 local function branchFor(t)
   for b = 1, 5 do if Town.count(t, RAW[b]) > 0 then return b end end
   return hash(S.st.seed, t.id, 85) % 5 + 1
@@ -806,6 +805,9 @@ local function build(t, kind)
     T(D:get(50)[cost < 30000 and 1 or cost < 150000 and 2 or 3][hash(t.id, i, 86) % 5 + 1]), K.weeks(k)))
 end
 B.build = build -- the emulator's test buttons open a business with it
+-- a building put up by the plan and crew of 99_build: the business record of the new plot
+function B.start(t, i) rec(t.id * 1000 + i) end
+local function plan(t, kind) return function() U.go('project', { t = t.id, kinds = { K.list[kind].id }, who = 'hero', biz = true }) end end
 local function why(t, k)
   local n = k.need
   return Town.pop(t) < k.pop and L('Здесь слишком мало людей. Нужен город побольше.', 'Too few people here. A bigger town is needed.')
@@ -941,7 +943,7 @@ local function bigRow(b, field, name, text, id)
   local k = K.list[K.by[id]]
   local cost = Town.cost(t, k) + Town.land(t)
   b[#b + 1] = { 's', text }
-  b[#b + 1] = { 'b', name, sure(name .. '?', Town.name(t) .. '. ' .. L('Цена ', 'Price ') .. money(cost) .. L(': участок и стройка.', ': the plot and the building.'), name, build, t, K.by[id]), money(cost), why(t, k) }
+  b[#b + 1] = { 'b', name, plan(t, K.by[id]), money(cost), why(t, k) }
 end
 scr.biz = function()
   local s = st()
@@ -1073,18 +1075,11 @@ scr.biz_open = function()
   local b = { { 'h', L('Открыть дело', 'Open a business') }, { 't', L('Дело строят на свободной земле этого города: участок платят городу, стройку строителям. Готовое здание можно купить на плане города.', 'A business is built on free land of this town: the plot is paid to the town, the building to the builders. A standing building can be bought on the town plan.') },
     { 'b', L('Отрасль: ', 'Branch: ') .. T(br[1]), cycle },
     { 's', L('Сырьё: ', 'Raw: ') .. T(br[2]) .. '. ' .. (Town.count(t, RAW[B.br]) > 0 and L('Есть в городе, дешевле.', 'Found here, cheaper.') or L('Только привозное, дороже.', 'Imported only, dearer.')) .. L(' Отрасль нужна мастерской, фабрике и комбинату.', ' The branch is for a workshop, a factory and a works.') } }
-  b[#b + 1] = { 'g', { L('Платить своими', 'Pay in cash'), function() B.loan = nil end, not B.loan }, { L('Займ в банке', 'A bank loan'), function() B.loan = true end, B.loan } }
   for kind, k in ipairs(K.list) do
     if k.cap == 0 and not k.pub and (k.cat ~= 'civic' or k.id == 'paper') and k.id ~= 'church' and (k.from or 0) <= S.year() then
       local cost = Town.cost(t, k) + Town.land(t)
-      if B.loan and S.Money then
-        -- on a business loan: the same building, two fifths of one's own (84_money)
-        local row = S.Money.creditRow('b', cost, function() build(t, kind) end)
-        row[2], row[5] = T(k.name) .. L(', своих ', ', own ') .. money(S.Money.own('b', cost)), why(t, k) or row[5]
-        b[#b + 1] = row
-      else
-        b[#b + 1] = { 'b', T(k.name), sure(L('Открыть: ', 'Open: ') .. T(k.name) .. '?', Town.name(t) .. '. ' .. L('Цена ', 'Price ') .. money(cost) .. L(': участок и стройка.', ': the plot and the building.'), L('Открыть', 'Open'), build, t, kind), money(cost), why(t, k) }
-      end
+      -- the plan, the crew and the money are chosen on the building pages (99_build), a loan there too
+      b[#b + 1] = { 'b', T(k.name), plan(t, kind), money(cost), why(t, k) }
     end
   end
   return b

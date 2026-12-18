@@ -117,8 +117,9 @@ local function add(e, key) return e and e[key] or 0 end
 local function sum(t, key)
   local n = 0
   local r = S.st.nt and S.st.nt[natOf(t)]
-  if r then for id in pairs(r.d) do local e = NATW[NBY[id]]; n = n + add(e and e[5], key) end end
-  if t.big then for id in pairs(t.big) do local e = TOWNW[TBY[id]]; n = n + add(e and e[6], key) end end
+  -- a work that is not kept up (below 4/10) gives nothing
+  if r then for id in pairs(r.d) do local e = NATW[NBY[id]]; if (r.q and r.q[id] or 10) >= 4 then n = n + add(e and e[5], key) end end end
+  if t.big then for id in pairs(t.big) do local e = TOWNW[TBY[id]]; if (t.bq and t.bq[id] or 10) >= 4 then n = n + add(e and e[6], key) end end end
   return n
 end
 function ST.has(t, key) return sum(t, key) > 0 end
@@ -229,11 +230,30 @@ local function townDone(t)
 end
 
 -- ---------------------------------------------------------------- the week and the year
+-- a week of upkeep of a finished work: paid, it holds and is mended a step a month; unpaid, it loses a step every
+-- six weeks. Returns the new condition
+local function keep(acc, purse, fee, t, q, wk)
+  q = q or 10
+  if purse >= fee then
+    S.pay(acc, { t.id, 'folk' }, fee, 'upkeep')
+    if q < 10 and wk % 4 == 0 then q = q + 1 end
+  elseif wk % 6 == 0 and q > 0 then q = q - 1 end
+  return q
+end
 S.on('week', function()
   local st = S.st
   if not st or not st.towns then return end
   for _, t in ipairs(st.towns) do
     -- a town's work goes on while its treasury pays; the money goes to the builders, who live in the town
+    -- the town's finished works want keeping out of its treasury, the country's out of the country's (keep, below)
+    local wk = st.day // 7
+    if t.big then
+      t.bq = t.bq or {}
+      for id in pairs(t.big) do
+        local e = TOWNW[TBY[id]]
+        if e then t.bq[id] = keep({ t.id, 'gov' }, t.gov, townCost(t, e) // 1500, t, t.bq[id], wk) end
+      end
+    end
     local bw = t.bw
     if bw then
       if t.gov >= bw[3] then
@@ -247,6 +267,11 @@ S.on('week', function()
       local r = rec(n)
       local c = r.c
       local acc = TL.stateAcc(t)
+      r.q = r.q or {}
+      for id in pairs(r.d) do
+        local e = NATW[NBY[id]]
+        if e and e[3] > 0 then r.q[id] = keep(acc, t.state, people(n) * e[3] * 100 // 1500, t, r.q[id], wk) end
+      end
       if c and t.state >= c[3] then
         -- the country's builders are paid where the work is
         local at = st.towns[c[4] or t.id] or t
@@ -331,7 +356,10 @@ U.screens.works = function()
     b[#b + 1] = { 'note', S.F(L('Строится: {1}. Осталось {2} нед., {3} в неделю.', 'Being built: {1}. {2} weeks left, {3} a week.'), T(w[1]) .. (r.c[1] == 'rail' and at and ' — ' .. Town.name(at) or ''), r.c[2], money(r.c[3])) }
   end
   for _, e in ipairs(NATW) do
-    if r.d[e[1]] then b[#b + 1] = { 's', S.F(L('{1}: построено в {2} году.', '{1}: built in {2}.'), T(DECK:get('n_' .. e[1])[1]), r.d[e[1]]) } end
+    if r.d[e[1]] then
+      local q = r.q and r.q[e[1]] or 10
+      b[#b + 1] = { 's', S.F(L('{1}: построено в {2} году, состояние {3}/10{4}.', '{1}: built in {2}, condition {3}/10{4}.'), T(DECK:get('n_' .. e[1])[1]), r.d[e[1]], q, q < 4 and L(', в упадке', ', decayed') or '') }
+    end
   end
   local e, cost, _, at = natNext(n, r)
   if e and not r.c then
@@ -350,7 +378,9 @@ U.screens.works = function()
       local cost, weeks = townCost(t, e)
       b[#b + 1] = { 'h', T(w[1]) }
       b[#b + 1] = { 's', T(w[2]) }
-      if why then b[#b + 1] = { 's', S.cap(why) .. (t.big and t.big[e[1]] and S.F(L(' в {1} году.', ' in {1}.'), t.big[e[1]]) or '.') }
+      if why then
+        local q = t.big and t.big[e[1]] and (t.bq and t.bq[e[1]] or 10)
+        b[#b + 1] = { 's', S.cap(why) .. (q and S.F(L(' в {1} году. Состояние {2}/10, содержание {3} в нед.', ' in {1}. Condition {2}/10, upkeep {3} a week.'), t.big[e[1]], q, money(townCost(t, e) // 1500)) .. (q < 4 and L(' В упадке: толку нет.', ' Decayed: no use.') or '') or '.') }
       else
         b[#b + 1] = { 'r', L('Стоит', 'Costs'), S.F(L('{1}, {2} нед.', '{1}, {2} weeks'), money(cost), weeks) }
         if mayor then

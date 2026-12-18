@@ -253,7 +253,6 @@ local function works() -- scaffolding and a crane
 end
 -- ---------------------------------------------------------------- what stands on a plot of the new town
 local function workshop() Iso.smoke(0.8, 0.3, 40, 7); cyl(0.8, 0.3, 3, 2, 0, 40); gable(0.1, 0.16, 0.4, 0.84, 13, 9, 'v'); walls(0.1, 0.16, 0.4, 0.84, 0, 13, { nl = 2 }); gable(0.42, 0.4, 0.72, 0.84, 13, 9, 'v'); walls(0.42, 0.4, 0.72, 0.84, 0, 13, { nl = 2 }); return 44 end
-local function barn() gable(0.1, 0.16, 0.88, 0.7, 15, 10, 'u', 4); line({ 0.4, 0.7, 0, 0.4, 0.7, 11, 0.6, 0.7, 11, 0.6, 0.7, 0, 0.4, 0.7, 11 }); walls(0.1, 0.16, 0.88, 0.7, 0, 15, {}); return 30 end
 local function heap(u, v, r)
   local x, y = P(u, v, 0)
   local t = { x - r, y, x - r * 0.6, y - r * 0.5, x - r * 0.3, y - r * 0.45, x, y - r * 0.8, x + r * 0.3, y - r * 0.55, x + r * 0.7, y - r * 0.4, x + r, y, x - r, y }

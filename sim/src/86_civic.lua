@@ -1,5 +1,5 @@
 -- The town and its power: the summary of a town, its districts, the town hall, elections, the hero as mayor, bribes
--- and permits, disasters, great works, and towns that change by themselves. Carried over from the old game
+-- disasters, great works, and towns that change by themselves. Carried over from the old game
 -- (02_civic, 08b_politics, 22_mayor, 24_power, 42_wards, 33_great, 36_alive, the flight of 53_purse) onto the new
 -- rules: the treasury is the town's real `gov` account, every sum goes through S.pay, a fugitive is out of reach
 -- only across the border of his country. The pages of scenes lie in the data section; one function reads them.
@@ -139,6 +139,13 @@ local WORK = S.data({
   star = { {'Обсерватория','An observatory'}, 55, {'учёные, школы и ясные ночи','scholars, schools and clear nights'}, 0, 'h', 4, 'care', 1,
     sign = { { -14,14, -14,0, 14,0, 14,14, -14,14 }, { -13,0, -11,-9, -5,-15, 5,-15, 11,-9, 13,0 }, { 2,-14, 12,-26, 16,-22, 7,-12 }, { -3,14, -3,6, 3,6, 3,14 }, { -20,-20, -20,-14 }, { -23,-17, -17,-17 }, { 22,-34, 22,-28 }, { 19,-31, 25,-31 } },
     solid = { { -14,3,5,11 }, { 9,3,5,11 }, { -13,-1,26,3 } } },
+  bridge = { {'Мост через реку','A bridge over the river'}, 50, {'короткий путь на тот берег','a short way to the far bank'}, 1860, 'w', 5, 'road', 1 },
+  canal = { {'Судоходный канал','A ship canal'}, 80, {'баржи с товаром до самого города','barges of goods to the very town'}, 1850, 'w', 9 },
+  cathedral = { {'Собор','A cathedral'}, 70, {'праздники, паломники и колокольный звон','feasts, pilgrims and the bells'}, 0, '', 4, 'safe', 1 },
+  opera = { {'Оперный театр','An opera house'}, 65, {'премьеры и гости из столицы','first nights and guests from the capital'}, 1880, 'big', 5 },
+  zoo = { {'Зоопарк','A zoo'}, 40, {'слоны, жирафы и воскресные толпы','elephants, giraffes and Sunday crowds'}, 1870, 'big', 3 },
+  metro = { {'Метро','An underground railway'}, 150, {'быстро через весь город','fast across the whole town'}, 1930, 'big', 10, 'road', 2 },
+  tv = { {'Телебашня','A television tower'}, 70, {'весь край смотрит новости','the whole land watches the news'}, 1955, '', 5 },
   crane = { sign = { { -12,16, -12,-24, 18,-24 }, { -12,-16, -4,-24 }, { -18,-24, -12,-24 }, { 12,-24, 12,-10 }, { 8,-10, 16,-10, 16,-4, 8,-4, 8,-10 }, { -2,16, -2,4, 18,4, 18,16 }, { -2,10, 18,10 }, { 8,4, 8,16 }, { -20,16, 22,16 } },
     solid = { { -13,-24,3,40 }, { -18,-27,9,5 }, { 8,-10,9,7 }, { 8,5,10,5 } } },
 })
@@ -265,7 +272,7 @@ local function scales(t)
       for k, a in pairs(of.acts or {}) do if d[k] then d[k] = d[k] + a[1] end end
     end
     if cv.hits[t.id] then d.care, d.clean, d.safe = d.care - 4, d.clean - 4, d.safe - 3 end
-    for _, g in ipairs(cv.gw) do if g.c == t.id and g.e then local wk = WORK:get(g.k); if wk[7] then d[wk[7]] = d[wk[7]] + wk[8] end end end
+    for _, g in ipairs(cv.gw) do if g.c == t.id and g.e and (g.q or 10) >= 4 then local wk = WORK:get(g.k); if wk[7] then d[wk[7]] = d[wk[7]] + wk[8] end end end
   end
   for k, v in pairs(d) do d[k] = clamp(v, 1, 10) end
   d.un = un
@@ -284,7 +291,7 @@ local function econ(t)
   local cv = S.st.civ
   if cv then
     if cv.hits[t.id] then s = s - 26 end
-    for _, g in ipairs(cv.gw) do if g.c == t.id then s = s + (g.e and WORK:get(g.k)[6] or 7) end end
+    for _, g in ipairs(cv.gw) do if g.c == t.id and (g.q or 10) >= 4 then s = s + (g.e and WORK:get(g.k)[6] or 7) end end
   end
   c.ec, c.ecw = s >= 66 and 1 or s >= 51 and 2 or s >= 39 and 3 or 4, week
   return c.ec
@@ -522,13 +529,6 @@ local function fall(pair)
   note(pair, 0)
   S.note(S.T(pair))
 end
--- a criminal case against the mayor or a candidate is front-page news: the court's module may call this
-function C.onCase()
-  local c = S.st.civ
-  if not c then return end
-  if c.camp then c.camp = nil; note({ 'Вас сняли с выборов из-за уголовного дела.', 'You were struck off the ballot because of the criminal case.' }, 0) end
-  if c.of then c.of.appr = max(0, c.of.appr - 25); fall({ 'Совет снял вас с должности до суда.', 'The council dismissed you pending trial.' }) end
-end
 local function vote(c, cp)
   local h, t = hero(), S.st.towns[cp.c]
   c.camp, c.run = nil, S.st.day
@@ -600,8 +600,7 @@ scr.hall = function()
     b[#b + 1] = { 's', L('Что нужно кандидату', 'What a candidate needs') }
     for _, k in ipairs(list) do b[#b + 1] = { 's', (k[2] and '+ ' or '- ') .. k[1] } end
   end
-  local g = { 'g', { L('Вакансии', 'Vacancies'), function() U.go('work') end }, { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end },
-    { L('Разрешение', 'A permit'), function() U.go('permit') end }, { L('Великие стройки', 'Great works'), function() U.go('great') end } }
+  local g = { 'g', { L('Вакансии', 'Vacancies'), function() U.go('work') end }, { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end }, { L('Великие стройки', 'Great works'), function() U.go('great') end } }
   if clerk() then g[#g + 1] = { L('Как вы служите', 'How you serve'), function() U.go('stance') end } end
   b[#b + 1] = g
   return b
@@ -636,6 +635,7 @@ local function budgetMood(t, of)
   return n
 end
 local function salary(t) return wage0(t, 1240) end
+C.salary = salary
 local tab = 1
 function C.tab(n) tab = n end -- to open a page of tabs on the one asked for
 local function tabs(names)
@@ -711,12 +711,8 @@ scr.office = function()
     for kind, k in ipairs(K.list) do
       if k.pub and k.from <= S.year() and k.pop <= Town.pop(t) * 2 and k.need == nil then
         local have, cost = Town.count(t, k.id), Town.cost(t, k)
-        b[#b + 1] = { 'b', S.T(k.name), function()
-          if not Town.build(t, kind) then S.note(L('Свободной земли в городе не осталось: что-то надо снести.', 'There is no free land left: something must go.')); return end
-          S.pay({ t.id, 'gov' }, 'world', cost, 'build')
-          of.appr = min(100, of.appr + 3)
-          S.note(S.F(L('Подряд выдан: {1}. Одобрение +3%.', 'The contract is let: {1}. Approval +3%.'), S.T(k.name)))
-        end, (have > 0 and L('есть: ', 'have: ') .. have .. ' · ' or '') .. S.money(cost), t.gov < cost and L('В казне города не хватает средств.', 'The town treasury lacks the funds.') or nil }
+        -- the plan, the walls and the crew are chosen on the building pages, as for any building (99_build)
+        b[#b + 1] = { 'b', S.T(k.name), function() U.go('project', { t = t.id, kinds = { k.id }, who = 'gov' }) end, (have > 0 and L('есть: ', 'have: ') .. have .. ' · ' or '') .. S.money(cost), t.gov < cost and L('В казне города не хватает средств.', 'The town treasury lacks the funds.') or nil }
       end
     end
     b[#b + 1] = { 's', L('Распоряжения мэра: деньги из казны на полгода работ.', 'The mayor\'s orders: treasury money for half a year of works.') }
@@ -732,7 +728,7 @@ scr.office = function()
         S.note(S.T(d[2]) .. ' ' .. scales(t)[d[1]] .. '/10 · -' .. S.money(cost) .. L(' казны', ' treasury'))
       end, S.money(cost), t.gov < cost and L('В казне города не хватает средств.', 'The town treasury lacks the funds.') or a and a[2] > 22 and L('Работы уже идут. Новое распоряжение — через две недели.', 'Work is under way. Next order in two weeks.') or nil }
     end
-    b[#b + 1] = { 'g', { L('План: снос, ремонт', 'Plan: raze, repair'), function() U.home('place') end }, { L('Все здания', 'All buildings'), function() U.go('city') end } }
+    b[#b + 1] = { 'g', { L('План города', 'Town plan'), function() U.home('place') end }, { L('Все здания', 'All buildings'), function() U.go('city') end } }
   elseif tab == 3 then
     b[#b + 1] = { 'bar', L('Одобрение', 'Approval'), of.appr }
     b[#b + 1] = { 's', S.F(L('До выборов недель: {1} · жалованье {2} в нед. · срок {3} из 3', 'Weeks to the election: {1} · salary {2} a week · term {3} of 3'), of.left, S.money(salary(t)), of.terms + 1) }
@@ -897,165 +893,6 @@ scr.flee = function()
       L('Бежать', 'Flee'), function() return flee(t, of, to, k) end)
   end, nil, h.cash < fare(t, k) and S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(fare(t, k))) or nil }
   return b
-end
-
--- ---------------------------------------------------------------- a talk without witnesses
--- q = { k = 'permit' | 'plot', i = plot, d = district }
-local function price(t, q) return q.k == 'plot' and max(20 * RATE, Town.price(t, q.i) * 35 // 100) or (30 + cls(t) * 30) * RATE end
-local function need(t, q)
-  local r = S.st.civ and S.st.civ.t[t.id]
-  local g = S.hash(S.st.seed, t.id * 59 + (r and r.e or 0), 974) % 100
-  return price(t, q) * (g < 50 and 10 or g < 80 and 18 or 40) // 10
-end
-function C.permit(t, kind)
-  local c = S.st.civ
-  local p = c and c.perm and c.perm[t.id]
-  if p and p.t > S.st.day then return true, p end
-  return false
-end
-local function grant(t, d, clean) local c = civ(); c.perm = c.perm or {}; c.perm[t.id] = { t = S.st.day + 168, d = d, k = clean or nil }; c.app = nil end
-local function offer(t, q, n)
-  local h, c, r = hero(), civ(), rec(t.id)
-  local name = C.mayor(t)
-  local say, wants = LIST:get('bribe'), need(t, q)
-  q.n = (q.n or 0) + 1
-  if q.n == 1 then spend(min(60, S.DAY - S.st.min)) end
-  if not takes(t) then
-    r.kv, r.no = 0, S.st.day
-    fame(t.id, -5)
-    note({ 'Мэрия: взятку не приняли.', 'Town Hall: the bribe was refused.' }, t.id)
-    if S.rnd(100) <= 20 + law(t) * 5 then crime('bribe', t.id, min(n, 400 * RATE) // 2, {'Подкуп', 'Attempted bribery'}); return name .. S.T(say[2]) end
-    return name .. S.T(say[1])
-  end
-  r.kv = 1
-  if n < wants then
-    if q.n >= 4 or n < wants // 5 and q.n >= 2 then r.no = S.st.day; return name .. S.T(say[3]) end
-    q.say = n * 100 < wants * 35 and 4 or n * 10 < wants * 7 and 5 or 6
-    return
-  end
-  lose(t, n, 'bribe')
-  if q.k == 'plot' then t.plots[q.i] = t.plots[q.i] & ~(3 << 16) | 2 << 16; Town.touch(t) else grant(t, q.d or 1) end
-  c.trail[#c.trail + 1] = { c = t.id, s = n, r = clamp((5 + law(t) * 3 + scales(t).safe) * wants // max(1, n), 3, 45), w = 12 }
-  note({ 'Мэрия: вы договорились с мэром: {1}.', 'Town Hall: you came to terms with the mayor: {1}.' }, t.id, S.money(n))
-  q.done = true
-  return name .. S.T(say[q.k == 'plot' and 7 or 8])
-end
-scr.bribe = function(q)
-  local st, h, t = S.st, hero(), Hero.town()
-  local b = { { 'h', L('Разговор без свидетелей', 'A talk without witnesses') } }
-  if not q or h.mayor == t.id or not Town.has(t, 'office') then b[2] = { 't', L('Здесь говорить не с кем.', 'There is nobody to talk to here.') }; return b end
-  local r = rec(t.id)
-  local name, who = C.mayor(t)
-  local sc = scales(t)
-  local lw = law(t)
-  b[#b + 1] = { 'img', 100, function(g, x, y)
-    S.Face.who(g, x, y, 0.8, who)
-    U.bold(x + 100, y + 4, L('Мэр ', 'Mayor ') .. name, 20)
-    U.text(x + 100, y + 32, r.kv == nil and L('Берёт ли, вы не знаете', 'Takes money or not: unknown') or r.kv == 1 and L('Говорят, берёт. И дачу строит', 'They say: takes. And is building a villa') or L('Говорят, честный. Даже обидно', 'They say: honest. A pity'), 16)
-    U.text(x + 100, y + 54, L('Порядок в стране: ', 'Order in the country: ') .. (lw <= 3 and L('слабый', 'weak') or lw <= 7 and L('так себе', 'so-so') or L('строгий', 'strict')), 16)
-    U.text(x + 100, y + 76, S.F(L('В городе {1}/10 · у вас {2}', 'In the town {1}/10 · you have {2}'), sc.safe, S.money(h.cash)), 16)
-  end }
-  if q.done or r.no and st.day - r.no < 60 then
-    b[#b + 1] = { 't', q.done and L('Дело сделано.', 'The thing is done.') or L('Вас уже выставили за дверь. Подождите пару месяцев.', 'You have been shown the door. Wait a couple of months.') }
-    return b
-  end
-  b[#b + 1] = { 't', q.say and S.T(LIST:get('bribe')[q.say]) or (q.k == 'plot' and L('Нужен участок целиком, под снос: ', 'You need the whole plot, to be cleared: ') .. S.T(Town.at(t, q.i).name) or L('Нужно разрешение на производство', 'You need a permit for production')) .. '.' }
-  b[#b + 1] = { 's', L('Сколько он хочет, неизвестно. Одним хватит обычного конверта, другим мало и пачки.', 'What he wants is unknown. A plain envelope is enough for some, a whole pack is too little for others.') }
-  if r.kv == nil then
-    b[#b + 1] = { 'b', L('Сначала разузнать', 'Ask around first'), function() spend(120); lose(t, 5 * RATE, 'drinks', 'biz'); r.kv = takes(t) and 1 or 0 end, L('2 ч, ', '2 h, ') .. S.money(5 * RATE), spendNo(120, nil, 5 * RATE) }
-  end
-  padRows(b, max(0, h.cash))
-  b[#b + 1] = { 'b', L('Положить в конверт ', 'Put into the envelope ') .. S.money(pad), function()
-    local n = pad
-    if (q.n or 0) > 0 then local s = offer(t, q, n); if s then S.note(s) end; return end
-    sure(L('Дать взятку?', 'Offer a bribe?'), S.money(n) .. L('. Честный откажет и может позвать полицию. Кто берёт, сделает всё сразу, но ещё три месяца это может всплыть: тогда суд.', '. An honest one refuses and may call the police. One who takes does it at once, but for three months it may come to light: then a trial.'),
-      L('Дать', 'Offer'), function() return offer(t, q, min(n, max(0, h.cash))) end)
-  end, nil, pad < 1 and L('Наберите сумму.', 'Enter the sum.') or nil }
-  b[#b + 1] = { 's', L('Щедрый конверт получает и секретарь: чем больше дали, тем меньше болтают. С новым человеком в кабинете всё начинать заново.', 'A generous envelope covers the secretary too: the more you give, the less they talk. With a new person in the office you start again.') }
-  return b
-end
-
--- ---------------------------------------------------------------- a permit for production
--- A rich centre wants no smoke; a poor town wants the jobs. Answers the chance and the reasons, strongest first
-local function chance(t, d, clean)
-  local n, cl, sc = #t.cells, cls(t), scales(t)
-  local centre, edge = d == 1 and n > 1, d == n
-  local why, s = {}, 62
-  local function add(v, k) if v ~= 0 then s = s + v; why[#why + 1] = { v, k } end end
-  add(-(centre and 19 or edge and 7 or 11) * (clean and 2 or 5) // 5, 1)
-  add(-(cl - 1) * (centre and 13 or edge and 2 or 6) // 2, centre and 2 or 3)
-  add(min(26, max(0, 12 - t.folk // max(Town.pop(t), 1) // 100) * 2), 4)
-  add(min(24, sc.un * 17), 5)
-  local rich = wardInfo(t, d).wealth
-  if n > 1 then add((5 - rich) * 2, rich > 5 and 6 or 7) end
-  if centre and cl >= 3 then add(-10, 8) end
-  add(min(8, max(0, fame(t.id)) // 8), 9)
-  if hero().traits and hero().traits.record then add(-12, 10) end
-  table.sort(why, function(a, b) return math.abs(a[1]) > math.abs(b[1]) end)
-  return clamp(s, 2, 97), why
-end
-local pick = { d = 1 }
-scr.permit = function()
-  local st, h, c, t = S.st, hero(), civ(), Hero.town()
-  local b = { { 'h', L('Разрешение на производство', 'A permit for production') } }
-  if not Town.has(t, 'office') then b[2] = { 't', L('Бумаги выдаёт управа, а её здесь нет.', 'Papers are issued by a town hall and there is none here.') }; return b end
-  local a = c.app
-  if a then
-    b[#b + 1] = { 't', S.F(L('Комиссия рассматривает прошение: {1}. Ответ дней через {2}.', 'The committee is considering the application: {1}. The answer in days: {2}.'), Town.name(st.towns[a.c]), max(1, a.t - st.day)) }
-    if a.c == t.id and h.mayor ~= t.id then b[#b + 1] = { 'b', L('Поговорить с мэром', 'Talk to the mayor'), function() pad = 0; U.go('bribe', { k = 'permit', d = a.d }) end } end
-    b[#b + 1] = { 'b', L('Отозвать прошение', 'Withdraw the application'), function() c.app = nil end }
-    return b
-  end
-  local ok, p = C.permit(t)
-  if ok then
-    b[#b + 1] = { 't', S.F(L('Разрешение есть: {1}, ещё дней {2}. Производство можно открыть в этом районе.', 'The permit is here: {1}, days left {2}. Production may be opened in this district.'), C.ward(t, p.d or 1), p.t - st.day)
-      .. (p.k and L(' По бумаге нужны фильтры.', ' The paper demands filters.') or '') }
-    return b
-  end
-  local n = #t.cells
-  if pick.d > n then pick.d = n end
-  b[#b + 1] = { 't', L('Где ставить', 'Where to put it') }
-  local g = { 'g' }
-  for k = 1, n do g[#g + 1] = { n == 1 and L('У деревни', 'By the village') or C.ward(t, k), function() pick.d = k end, pick.d == k } end
-  b[#b + 1] = g
-  b[#b + 1] = { 'b', (pick.k and '[x] ' or '[  ] ') .. L('Поставить фильтры', 'Fit filters'), function() pick.k = not pick.k end }
-  local pc, why = chance(t, pick.d, pick.k)
-  b[#b + 1] = { 'r', L('Шанс', 'Chance'), odds(pc) }
-  local names = LIST:get('why')
-  for k = 1, min(5, #why) do b[#b + 1] = { 's', (why[k][1] > 0 and L('за: ', 'for: ') or L('против: ', 'against: ')) .. S.T(names[why[k][2]]) } end
-  local fee = (8 + cls(t) * 8) * RATE
-  local d, clean = pick.d, pick.k
-  b[#b + 1] = { 'b', L('Подать прошение', 'File the application'), function()
-    spend(60); lose(t, fee, 'fee', 'gov')
-    c.app = { c = t.id, d = d, k = clean or nil, t = st.day + 6 + S.rnd(9), p = pc }
-    note({ 'Бумаги: подано прошение о производстве.', 'Papers: an application for production is filed.' }, t.id)
-  end, L('1 ч, ', '1 h, ') .. S.money(fee), c.deny and (c.deny[t.id * 8 + d] or 0) > st.day and S.F(L('Здесь уже отказали. Снова через {1} дн., или другой район.', 'Refused here. Again in {1} days, or another district.'), c.deny[t.id * 8 + d] - st.day) or spendNo(60, nil, fee) }
-  if h.mayor == t.id then
-    b[#b + 1] = { 'b', L('Подписать самому себе', 'Sign it yourself'), function()
-      sure(L('Подписать самому себе?', 'Sign it yourself?'), L('Быстро, но город увидит, как мэр выдаёт бумаги себе. Упадёт одобрение, и этим может заняться ревизия.', 'Quick, but the town will see the mayor serving himself. Approval falls and the auditors may take interest.'), L('Подписать', 'Sign'), function()
-        local of = c.of
-        local v = 4 + max(0, 70 - pc) // 6
-        grant(t, d, clean)
-        of.appr, of.susp = max(0, of.appr - v), min(100, of.susp + 12)
-        return S.F(L('Подписано. Город это заметил: одобрение -{1}%.', 'Signed. The town noticed: approval -{1}%.'), v)
-      end)
-    end }
-  else b[#b + 1] = { 'b', L('Поговорить с мэром', 'Talk to the mayor'), function() pad = 0; U.go('bribe', { k = 'permit', d = d }) end } end
-  b[#b + 1] = { 's', L('Ответ придёт через одну-две недели. После отказа можно выбрать другой район, а здесь попробовать снова через два месяца.', 'The answer comes in a week or two. After a refusal choose another district, or try here again in two months.') }
-  return b
-end
-local function answer(c)
-  local a = c.app
-  c.app = nil
-  local t = S.st.towns[a.c]
-  if S.rnd(100) <= a.p then
-    grant(t, a.d, a.k)
-    note({ 'Бумаги: разрешение на производство получено, {1}. Действует полгода.', 'Papers: the permit for production is granted, {1}. Valid for half a year.' }, 0, Town.pair(t))
-  else
-    c.deny = c.deny or {}
-    c.deny[a.c * 8 + a.d] = S.st.day + 60
-    note({ 'Бумаги: в разрешении на производство отказано, {1}.', 'Papers: the permit for production is refused, {1}.' }, 0, Town.pair(t))
-  end
 end
 
 -- ---------------------------------------------------------------- in office: honest or not
@@ -1258,7 +1095,7 @@ function C.ruin(t)
 end
 
 -- ---------------------------------------------------------------- great works
-local ORDER = 'rail road dam light mast air stat park star'
+local ORDER = 'rail road dam light mast air stat park star bridge canal cathedral opera zoo metro tv'
 local function fits(t, k)
   local w = WORK:get(k)
   if S.year() < w[4] or not fitsLand(t, w[5]) then return false end
@@ -1295,8 +1132,32 @@ finish = function(g)
   note({ 'Великая стройка: {1}, {2}: открыто. Теперь здесь {3}.', 'Great works: {1}, {2}: open. Now there is {3}.' }, 0, w[1], Town.pair(t), w[3])
   if h.town == t.id then Scene.push('gwo', { c = t.id, w = g.k }) end
 end
+-- a finished work wants keeping: about a thirtieth of its price a year, from the country, or the town when the country
+-- cannot. Unpaid, it loses a step every six weeks and below 4/10 it gives nothing; paid again, it is mended a step a month
+local function keepOf(g) return WORK:get(g.k)[2] * big(S.st.towns[g.c], 100) // 1500 end
+C.keepWork = keepOf
+local function keepUp(c)
+  local st = S.st
+  local wk = st.day // 7
+  for _, g in ipairs(c.gw) do
+    if g.e then
+      local t = st.towns[g.c]
+      local fee, acc = keepOf(g), S.Towns.stateAcc and S.Towns.stateAcc(t)
+      local paid = acc and st.towns[acc[1]].state >= fee and acc or t.gov >= fee and { t.id, 'gov' }
+      g.q = g.q or 10
+      if paid then
+        S.pay(paid, { t.id, 'folk' }, fee, 'upkeep')
+        if g.q < 10 and wk % 4 == 0 then g.q = g.q + 1 end
+      elseif wk % 6 == 0 and g.q > 0 then
+        g.q = g.q - 1
+        if g.q == 3 then note({ 'Великая стройка в упадке: {1}, {2}. Денег на содержание нет, и толку от неё больше никакого.', 'A great work has fallen into decay: {1}, {2}. There is no money to keep it and it is no use any more.' }, 0, WORK:get(g.k)[1], Town.pair(t)) end
+      end
+    end
+  end
+end
 local function works(c, h)
   local st = S.st
+  keepUp(c)
   for _, g in ipairs(c.gw) do
     if not g.e then
       local t = st.towns[g.c]
@@ -1316,7 +1177,7 @@ local function works(c, h)
   if open >= 3 or #c.gw >= 24 then return end
   for _ = 1, 6 do
     local t = st.towns[S.rnd(5) <= 2 and h.town or S.rnd(#st.towns)]
-    local n, k = S.rnd(9), nil
+    local n, k = S.rnd(16), nil
     for id in ORDER:gmatch('%S+') do n = n - 1; if n == 0 then k = id end end
     if fits(t, k) then start(t, k); return end
   end
@@ -1357,6 +1218,11 @@ scr.great = function()
     b[#b + 1] = { 'bar', L('Готово', 'Ready'), g.e and 100 or min(99, g.p * 10 // w[2]) }
     b[#b + 1] = { 't', L('Когда достроят: ', 'When it is done: ') .. gives(g.k) }
     b[#b + 1] = { 'r', L('Вся стройка стоит', 'The whole work costs'), S.money(w[2] * big(gt, 100)) }
+    if g.e then
+      b[#b + 1] = { 'r', L('Содержание', 'Upkeep'), S.money(keepOf(g)) .. L(' в нед.', ' a week') }
+      b[#b + 1] = { 'bar', L('Состояние', 'Condition'), (g.q or 10) * 10, g.q or 10 }
+      if (g.q or 10) < 4 then b[#b + 1] = { 's', L('В упадке: пока не починят, толку от неё нет.', 'Decayed: no use until it is mended.') } end
+    end
     b[#b + 1] = { 'r', L('Ваших смен и вкладов', 'Your shifts and gifts'), g.me .. L(' из 25', ' of 25') }
     b[#b + 1] = { 's', g.me >= 25 and L('Ваше имя выбьют на плите: известность в городе и гордость на всю жизнь.', 'Your name will be cut on the plaque: fame in the town and pride for life.')
       or S.F(L('Каждая смена и каждые {1} пожертвований считаются за одно. Наберётся 25, и ваше имя выбьют на плите: известность в городе и гордость на всю жизнь.', 'Every shift and every {1} given count as one. At 25 your name is cut on the plaque: fame in the town and pride for life.'), S.money(40 * RATE)) }
@@ -1474,7 +1340,6 @@ S.on('night', function()
     if day >= cp.deb and not cp.done and h.town == cp.c then cp.done = true; Scene.push('debate', { c = cp.c }) end
     if day >= cp.day then vote(c, cp) end
   end
-  if c.app and day >= c.app.t then answer(c) end
   local e = c.plan
   if e and day >= e.d then c.plan = nil; strike(c, h, e) end
 end)
@@ -1552,8 +1417,5 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k, p = Town.at(t, i)
   if not k then return end
   if k.id == 'townhall' and Town.isOpen(t, i) then b[#b + 1] = { 'b', L('Ратуша', 'Town Hall'), function() U.go('hall') end } end
-  -- a building of the town that stands shut: the mayor may be talked into giving the plot away
-  if Town.ownerOf(p) == 1 and Town.stageOf(p) == 2 and S.st.hero.mayor ~= t.id and Town.has(t, 'office') then
-    b[#b + 1] = { 'b', L('Участок под снос: поговорить с мэром', 'The plot, to be cleared: talk to the mayor'), function() pad = 0; U.go('bribe', { k = 'plot', i = i }) end }
-  end
+  -- a building of the town left shut is sold with its land like any empty plot, no talk with the mayor (70_screens)
 end

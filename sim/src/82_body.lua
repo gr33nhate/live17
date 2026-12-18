@@ -1055,11 +1055,5 @@ function Hero.newYear()
 end
 -- "live a week" stops at the first thing that asks for a decision
 local D = S.Day
-local one, live = D.one, D.live
+local one = D.one
 function D.one() if not B.stop and Scene.waiting() == 0 then one() end end
-function D.live(n)
-  B.stop = nil
-  live(n)
-  if B.stop and B.stop ~= '' and S.st and S.st.hero and not S.st.hero.dead then S.note(B.stop .. ' ' .. (S.said or '')) end
-  B.stop = nil
-end

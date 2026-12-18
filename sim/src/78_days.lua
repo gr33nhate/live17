@@ -594,18 +594,6 @@ local STREET = { 'd_cat', 'd_wallet', 'd_lot', 'd_photo', 'd_noise', 'd_old', 'd
 local HOLIDAYS = { { 1, 1, 'hd_newyear' }, { 3, 1, 'hd_thaw' }, { 5, 1, 'hd_labour' }, { 6, 24, 'hd_fires' }, { 9, 28, 'hd_fair' }, { 11, 8, 'hd_memory' } }
 Days.TRADE, Days.STREET, Days.WORK, Days.HOLIDAYS = TRADE, STREET, WORK, HOLIDAYS
 local NVIL = 10
--- every page there is, for the tests
-function Days.ids()
-  local out = {}
-  for _, l in pairs(TRADE) do for _, id in ipairs(l) do out[id] = true end end
-  for _, id in ipairs(WORK) do out[id] = true end
-  for _, id in ipairs(STREET) do out[id] = true end
-  for _, e in ipairs(HOLIDAYS) do out[e[3]] = true end
-  for _, id in ipairs{ 'h_leak', 'h_mice', 'h_wall', 'h_orchard', 'h_guests', 'v_quarrel', 'v_peace' } do out[id] = true end
-  for i = 1, NVIL do out['v' .. i .. 'a'], out['v' .. i .. 'b'] = true, true end
-  for i = 1, ROAD.n do out['r' .. i] = true end
-  return out
-end
 Days.page = pageOf
 
 -- the clocks of a life: n the next day of an ordinary page, v of a page of somebody the hero knows, h of the home,

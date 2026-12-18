@@ -104,50 +104,6 @@ scr.cat = function(cat)
   return b
 end
 
-scr.work = function()
-  local st, h, t = S.st, S.st.hero, Hero.town()
-  local b = { { 'h', L('Работа', 'Work') } }
-  local job = h.job
-  if job then
-    local jt = st.towns[job.town]
-    b[#b + 1] = { 't', S.F(L('{1}, {2}. Плата {3} в неделю, получка в субботу. К получке: {4}. Прогулов на этой неделе: {5} (за три увольняют).',
-      '{1}, {2}. Pay {3} a week, paid on Saturday. Due: {4}. Days missed this week: {5} (three and you are out).'),
-      S.T(Town.at(jt, job.plot).name), S.T(K.tier[job.tier].name), S.money(Hero.pay(jt, job.tier)), S.money(job.due), job.miss) }
-    b[#b + 1] = { 'r', L('Умение', 'Skill'), h.skill .. L(' из 100', ' of 100') }
-    b[#b + 1] = button('shift')
-    b[#b + 1] = button('raise')
-    b[#b + 1] = { 'b', L('Уволиться', 'Leave the job'), function() U.go('sure', 'quit') end }
-  else
-    b[#b + 1] = { 't', S.F(L('Работы нет. Образование: {1}. Умение: {2} из 100.', 'No job. Schooling: {1}. Skill: {2} of 100.'), S.T(K.edu[h.edu + 1]), h.skill) }
-  end
-  b[#b + 1] = { 'gap', 6 }
-  local vac = Hero.vacancies(t)
-  b[#b + 1] = { 't', #vac > 0 and L('Свободные места в городе:', 'Posts open in the town:') or L('Свободных мест в городе на этой неделе нет.', 'No posts are open in the town this week.') }
-  for _, v in ipairs(vac) do
-    b[#b + 1] = button('apply', nil, v, S.T(Town.at(t, v.plot).name) .. ' — ' .. S.T(K.tier[v.tier].name), S.money(Hero.pay(t, v.tier)) .. L(' в нед.', ' a week'))
-  end
-  local odd = kindsWith(t, 'odd')
-  if #odd > 0 then
-    b[#b + 1] = { 'gap', 6 }
-    b[#b + 1] = { 't', S.F(L('Подработка на полдня, {1}:', 'Odd work for half a day, {1}:'), S.money(A.ODD)) }
-    for _, i in ipairs(Town.find(t, 'odd')) do
-      if not A.can(A.by.odd, i) then b[#b + 1] = button('odd', i, nil, S.T(Town.at(t, i).name)) end
-    end
-    if b[#b][1] == 't' then b[#b + 1] = { 's', L('Сегодня рук везде хватает. Загляните завтра.', 'They have hands enough everywhere today. Look in tomorrow.') } end
-  end
-  local far = Hero.rumour(t)
-  if far then b[#b + 1] = { 's', S.F(L('Говорят, люди нужны в соседнем месте: {1}.', 'They say hands are wanted nearby: {1}.'), Town.name(far)) } end
-  if h.paper == st.day // 7 then
-    b[#b + 1] = { 't', L('Из газеты — где ещё есть места:', 'From the paper: posts elsewhere:') }
-    for id, q in ipairs(st.towns) do
-      if id ~= t.id then
-        local n = #Hero.vacancies(q)
-        if n > 2 then b[#b + 1] = { 's', S.F(L('{1}: мест {2}.', '{1}: {2} posts.'), Town.name(q), n) } end
-      end
-    end
-  end
-  return b
-end
 scr.sure = function(id)
   return { { 'h', S.T(A.by[id].name) .. '?' }, button(id, nil, nil, L('Да', 'Yes'), nil, function() U.back() end), { 'b', L('Нет', 'No'), function() U.back() end } }
 end
@@ -160,7 +116,8 @@ scr.home = function()
     local ht = st.towns[home.town]
     local k = Town.at(ht, home.plot)
     b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
-      or home.own and L('Это ваш дом.', 'The house is yours.') or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k)))) }
+      or home.own and L('Это ваш дом.', 'The house is yours.')
+      or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
   -- straight to one's own: the house one lives in, and everything one owns
   if home and home.own and scr.estate then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() U.go('estate', { t = home.town, i = home.plot }) end } end
@@ -194,41 +151,34 @@ scr.home = function()
       b[#b + 1] = button('rent', nil, i, S.T(K.list[kind].name), S.money(Town.rent(t, K.list[kind])) .. L(' в нед.', ' a week'))
     end
   end
+  -- flats for sale: in every house of many families that has room, by the number of rooms
+  for kind = 1, 5 do
+    local i = best[K.list[kind].id]
+    if i and K.list[kind].cap > 8 then
+      if any ~= 2 then b[#b + 1] = { 't', L('Продаются квартиры:', 'Flats for sale:') }; any = 2 end
+      local row = { 'g' }
+      for n = 2, 4 do row[#row + 1] = { S.F(L('{1}-комн. {2}', '{1} rooms {2}'), n, S.money(A.flatPrice(t, i, n))), function() U.go('flat', { t = t.id, i = i, n = n }) end } end
+      b[#b + 1] = { 's', S.T(K.list[kind].name) }
+      b[#b + 1] = row
+    end
+  end
+  if home and home.flat and home.town == t.id then
+    b[#b + 1] = { 'b', L('Продать квартиру', 'Sell the flat'), function() S.note(S.F(L('Квартира продана: {1}.', 'The flat is sold: {1}.'), S.money(A.sellFlat(h)))) end, S.money(A.flatPrice(t, home.plot, home.flat) * 4 // 5) }
+  end
   if not any then b[#b + 1] = { 't', L('На этой неделе жильё в городе никто не сдаёт. Спросите через неделю.', 'Nobody in the town has a room to let this week. Ask again in a week.') } end
   if home and (home.rent or home.kin) then b[#b + 1] = button('leave_home', nil, nil, home.town ~= t.id and S.F(L('Отказаться от жилья: {1}', 'Give up the room in {1}'), Town.name(st.towns[home.town])) or nil) end
   if home and home.town == t.id and home.own then b[#b + 1] = button('sell_home', nil, nil, nil, S.money(K.cost((Town.at(t, home.plot))) * 4 // 5)) end
   do
     b[#b + 1] = { 'gap', 8 }
     b[#b + 1] = { 't', (A.ownHome(t) or home and home.own) and L('Ещё один дом: жить или сдавать', 'One more house: to live in or to let') or L('Свой дом:', 'A house of your own:') }
-    for _, id in ipairs{ 'hut', 'house' } do
-      local k = K.list[K.by[id]]
-      b[#b + 1] = button('build_home', nil, id, L('Построить: ', 'Build: ') .. S.T(k.name), S.money(Town.cost(t, k) + Town.land(t)))
-      onCredit(b, 'h', Town.cost(t, k) + Town.land(t), 'build_home', id)
-    end
+    -- the plan, the walls, the crew or one's own hands, and the money: the building pages (99_build)
+    local k = K.list[K.by.hut]
+    b[#b + 1] = { 'b', L('Построить дом', 'Build a house'), function() U.go('project', { t = t.id, home = true, who = 'hero' }) end,
+      L('от ', 'from ') .. S.money(Town.cost(t, k) * 45 // 100 + Town.land(t)), Town.scan(t).free == 0 and L('В городе нет свободной земли.', 'There is no free land in the town.') or nil }
   end
   return b
 end
 
-scr.people = function()
-  local h, t = S.st.hero, Hero.town()
-  local b = { { 'h', L('Люди', 'People') } }
-  if #h.pp == 0 then b[#b + 1] = { 't', L('Вы пока никого не знаете. Знакомства заводят на работе, в трактире, на танцах, в церкви.', 'You know nobody yet. People are met at work, in the tavern, at dances, in church.') } end
-  for _, p in ipairs(h.pp) do
-    b[#b + 1] = { 'b', P.name(p), function() U.go('person', p) end, (p.town ~= t.id and Town.name(S.st.towns[p.town]) .. ' · ' or '') .. p.rel }
-  end
-  b[#b + 1] = { 's', L('Число справа — насколько вы близки, от 0 до 100.', 'The number on the right is how close you are, 0 to 100.') }
-  return b
-end
-scr.person = function(p)
-  local b = { { 'h', P.name(p) }, { 't', P.about(p) }, { 'bar', L('Близость', 'Closeness'), p.rel } }
-  for _, id in ipairs{ 'talk', 'treat', 'tip', 'stay', 'borrow', 'repay', 'letter' } do
-    local a = A.by[id]
-    local no, kind = A.can(a, nil, p)
-    if not no or kind ~= 'other' or id == 'talk' or id == 'tip' then b[#b + 1] = button(a, nil, p) end
-  end
-  for _, fn in ipairs(U.personMore) do fn(b, p) end
-  return b
-end
 
 
 -- ---------------------------------------------------------------- the five places of the dock
@@ -237,16 +187,6 @@ local LAND = { s = {'Море','Sea'}, l = {'Озеро','Lake'}, p = {'Луга
 local function card(g, y, h) U.round(8, y, 464, h, 10); U.round(10, y + 2, 460, h - 4, 8) end
 local function push(g, x, y, w, h, label, fn, heavy) U.btn(x, y, w, h, label, fn, heavy) end
 -- the road just travelled is marked on the map, and the map looks at where the hero is now
-local function arrived(road)
-  local tr = {}
-  local p = road[5]
-  for k = 1, #p - 1 do tr[W.ekey(p[k], p[k + 1])] = true end
-  M.trace, M.traceId = tr, (M.traceId or 0) + 1
-  local cell = Hero.town().cells[1]
-  M.pin, M.center = cell, cell
-  if M.sel == cell then M.sel = nil end
-  U.home('map')
-end
 
 -- The map: the land round the hero, a card about the chosen hex, the way there
 -- What the map shows
@@ -347,35 +287,6 @@ scr.map = function()
 end
 
 -- The way to a town: every road out of here that leads there, by every way of going
-scr.trip = function(to)
-  local st, h, t = S.st, S.st.hero, Hero.town()
-  local goal = st.towns[to]
-  local b = { { 'h', S.F(L('Путь: {1}', 'The way to {1}'), Town.name(goal)) } }
-  if to == t.id then b[#b + 1] = { 't', L('Вы уже здесь.', 'You are here already.') }; return b end
-  local path = W.route(t.id, to)
-  if not path then b[#b + 1] = { 't', L('Туда нет дороги.', 'There is no road there.') }; return b end
-  local via, km, at = {}, 0, t.id
-  for _, r in ipairs(path.legs) do
-    at = r[1] == at and r[2] or r[1]
-    km = km + r[3]
-    if at ~= to then via[#via + 1] = Town.name(st.towns[at]) end
-  end
-  b[#b + 1] = { 't', S.F(L('{1}, жителей {2}. Дорога {3} км, самое быстрое {4}.', '{1}, {2} people. {3} km by road, {4} at the quickest.'), S.cap(Town.class(goal)), Town.pop(goal), km, S.span(path.mins))
-    .. (#via > 0 and ' ' .. S.F(L('Путь лежит через: {1}.', 'The way lies through: {1}.'), table.concat(via, ', ')) or '') }
-  local nextId = path.first
-  local road = path.legs[1]
-  if #via > 0 then b[#b + 1] = { 't', S.F(L('Сначала до места {1}, {2} км:', 'First to {1}, {2} km:'), Town.name(st.towns[nextId]), road[3]) } end
-  for _, mode in ipairs(W.MODES) do
-    local mins, fare = W.leg(road, mode)
-    if mins then
-      b[#b + 1] = button('go', nil, { to = nextId, mode = mode }, S.cap(S.T(mode.name)), S.span(mins) .. (fare > 0 and ' · ' .. S.money(fare) or ''),
-        function() M.sel = goal.cells[1]; arrived(road) end)
-    end
-  end
-  b[#b + 1] = { 's', L('Пешком и на подводе можно всегда. Автобус ходит между автостанциями, поезд — между вокзалами.',
-    'You can always walk or take a cart. A bus runs between bus stations, a train between railway stations.') }
-  return b
-end
 
 -- The town from above. A tap on a building tells what it is; the door leads to what can be done there
 local sel, ward = nil, 1
@@ -448,7 +359,8 @@ local function plotLine(t, i)
   local stage, cond = Town.stageOf(p), Town.condOf(p)
   if cond == 0 then return L('Руины: ', 'Ruins: ') .. S.lower(S.T(k.name)), L('Стены без крыши. Их можно только снести и построить на этом месте новое.', 'Walls without a roof. They can only be pulled down to build anew.') end
   local s
-  if stage == 1 then s = S.F(L('Строится, осталось недель: {1}.', 'Being built, weeks left: {1}.'), Town.numOf(p))
+  if stage == 1 and S.Hall and S.Hall.selfSite(t, i) then s = L('Строится вашими руками.', 'Being built with your own hands.')
+  elseif stage == 1 then s = S.F(L('Строится, осталось недель: {1}.', 'Being built, weeks left: {1}.'), Town.numOf(p))
   elseif stage == 2 then s = L('Заброшено, двери заколочены. ', 'Abandoned, the doors are boarded up. ') .. condLine(p)
   elseif k.cap > 0 then s = S.F(L('Живут {1} из {2}. ', '{1} of {2} live here. '), Town.numOf(p), k.cap) .. condLine(p)
   else s = S.F(L('Работают {1} из {2}. ', '{1} of {2} work here. '), Town.staff(t, i), k.jobs) .. condLine(p) end
@@ -534,13 +446,14 @@ local function deeds(b, t, i)
   local h = S.st.hero
   local k, p = Town.at(t, i)
   local back = function() end
-  if not k or Town.condOf(p) == 0 then
-    if not k or Town.ownerOf(p) ~= 1 then
-      for _, id in ipairs{ 'hut', 'house' } do
-        local kk = K.list[K.by[id]]
-        b[#b + 1] = button('build_home', nil, { id, i }, L('Построить здесь: ', 'Build here: ') .. S.lower(S.T(kk.name)), S.money(Town.cost(t, kk) + Town.land(t)))
-        onCredit(b, 'h', Town.cost(t, kk) + Town.land(t), 'build_home', { id, i })
-      end
+  -- an empty plot, a ruin, a building left to rot: anyone may buy the land and build, no permission asked; what is
+  -- left standing is pulled down with it (99_build)
+  if not k or Town.condOf(p) == 0 or Town.stageOf(p) == 2 and Town.ownerOf(p) ~= 2 then
+    do
+      local kk = K.list[K.by.hut]
+      b[#b + 1] = { 'b', L('Построить здесь дом', 'Build a house here'), function() U.go('project', { t = t.id, at = i, home = true, who = 'hero' }) end,
+        L('от ', 'from ') .. S.money(Town.cost(t, kk) * 45 // 100 + Town.land(t) + (k and S.Hall.razeCost(t, k) or 0)), h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or nil }
+      if k then b[#b + 1] = { 's', S.F(L('В цену входит снос того, что здесь стоит: {1}.', 'The price includes pulling down what stands here: {1}.'), S.money(S.Hall.razeCost(t, k))) } end
     end
     return
   end
@@ -689,8 +602,8 @@ scr.hero = function()
   end
   local job = h.job
   b[#b + 1] = { 'b', L('Работа: ', 'Work: ') .. (job and S.T(Town.at(st.towns[job.town], job.plot).name) .. ', ' .. S.T(K.tier[job.tier].name)
-    .. (job.town ~= t.id and ' (' .. Town.name(st.towns[job.town]) .. ')' or '') or L('нет', 'none')), function() U.go('work') end,
-    job and S.money(Hero.pay(st.towns[job.town], job.tier)) .. L(' в нед.', ' a week') or nil }
+    .. (job.town ~= t.id and ' (' .. Town.name(st.towns[job.town]) .. ')' or '') or Hero.works(h) and Hero.post(h) or L('нет', 'none')), function() U.go('work') end,
+    job and S.money(Hero.pay(st.towns[job.town], job.tier)) .. L(' в нед.', ' a week') or Hero.works(h) and S.Civic and S.money(S.Civic.salary(st.towns[st.civ.of.c])) .. L(' в нед.', ' a week') or nil }
   local home = h.home
   b[#b + 1] = { 'b', L('Жильё: ', 'Home: ') .. (home and S.T(Town.at(st.towns[home.town], home.plot).name)
     .. (home.kin and L(', у родителей', ', with your parents') or home.own and L(', свой', ', your own') or '')
@@ -747,26 +660,7 @@ scr.deals = function(arg)
   return b
 end
 
-scr.journal = function()
-  local b = { { 'h', L('Дневник', 'Journal') } }
-  for _, n in ipairs(S.st.news) do
-    local d = n[1]
-    b[#b + 1] = { 's', (d % 28 + 1) .. '.' .. string.format('%02d', d % 336 // 28 + 1) .. '.' .. (S.st.y0 + d // 336) }
-    b[#b + 1] = { 't', S.newsText(n) }
-  end
-  if #S.st.news == 0 then b[#b + 1] = { 't', L('Пока ничего не случилось.', 'Nothing has happened yet.') } end
-  return b
-end
 
-scr.menu = function()
-  local mem = S.memKB() * 1024
-  return { { 'h', L('Меню', 'Menu') },
-    { 'b', S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end },
-    { 'b', L('Сохранить', 'Save'), function() S.note(S.save() and L('Сохранено.', 'Saved.') or L('Не удалось сохранить.', 'Could not save.')) end },
-    { 'b', L('Начать другую жизнь', 'Begin another life'), function() U.go('creator') end },
-    { 'gap', 10 }, { 'r', L('Версия', 'Version'), S.ver }, { 'r', L('Память', 'Memory'), string.format('%d', mem // 1024) .. L(' КБ', ' KB') },
-    { 'r', L('Тексты', 'Texts'), tostring(S.bankMode or '-') }, { 'r', L('Возраст', 'Age'), tostring(Hero.age()) } }
-end
 
 scr.dead = function()
   local h = S.st.hero
@@ -776,4 +670,34 @@ scr.dead = function()
     { 'r', L('Образование', 'Schooling'), S.T(K.edu[h.edu + 1]) }, { 'r', L('Смен отработано', 'Shifts worked'), tostring(h.shifts) },
     { 'r', L('Осталось денег', 'Money left'), S.money(h.cash + h.bank) }, { 'gap', 10 },
     { 'b', L('Новая жизнь', 'A new life'), function() U.home('start') end } }
+end
+
+-- buying a flat: its price, one's own money or a mortgage (84_money), as for a house
+scr.flat = function(a)
+  local st, h = S.st, S.st.hero
+  local t = a and st.towns[a.t]
+  local k = t and Town.at(t, a.i)
+  if not k or not Town.roomAt(t, a.i) then return { { 'h', L('Квартира', 'A flat') }, { 't', L('Свободных квартир здесь больше нет.', 'There are no free flats here any more.') } } end
+  local sum = A.flatPrice(t, a.i, a.n)
+  local function buy()
+    if h.cash < sum then S.note(L('Не хватает денег.', 'You are short of money.')); return false end
+    A.sellFlat(h)
+    S.pay('hero', { t.id, 'biz' }, sum, 'build')
+    h.home = { town = t.id, plot = a.i, flat = a.n }
+    S.note(L('Квартира ваша. Ключи в кармане.', 'The flat is yours. The keys are in your pocket.'))
+    U.back()
+    return true
+  end
+  local b = { { 'h', S.F(L('Квартира, комнат: {1}', 'A flat of {1} rooms'), a.n) },
+    { 't', S.T(k.name) .. ', ' .. Town.name(t) .. S.F(L('. Состояние дома {1}/10.', '. The house is in condition {1}/10.'), Town.condOf(t.plots[a.i])) },
+    { 'r', L('Цена', 'Price'), S.money(sum) },
+    { 'r', L('Содержание дома', 'Upkeep of the house'), S.money(A.flatFee(t, a.i, a.n)) .. L(' в нед.', ' a week') },
+    { 's', L('Платы за жильё больше нет. Переедете в другое жильё — квартиру продадут за четыре пятых цены.', 'No more rent. Move to another home and the flat is sold for four fifths of its price.') } }
+  local row = { 'g' }
+  for n = 2, 4 do row[#row + 1] = { S.F(L('{1} комн.', '{1} rooms'), n), function() a.n = n end, a.n == n } end
+  b[#b + 1] = row
+  local off = h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or h.home and h.home.own and L('У вас свой дом.', 'You have a house of your own.') or nil
+  b[#b + 1] = { 'b', S.F(L('Купить за свои · {1}', 'Buy with my own money · {1}'), S.money(sum)), buy, nil, off or h.cash < sum and L('Не хватает денег.', 'You are short of money.') or nil }
+  if S.Money and not off then b[#b + 1] = S.Money.creditRow('h', sum, buy) end
+  return b
 end

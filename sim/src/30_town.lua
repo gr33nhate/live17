@@ -384,7 +384,8 @@ function Town.week(t, gen)
   for i = 1, #t.plots do
     local p = t.plots[i]
     local stage = p >> 6 & 3
-    if stage == BUILD then
+    local own = S.st.self
+    if stage == BUILD and not (own and own.t == t.id and own.i == i and Town.ownerOf(p) == 2) then
       local left = numOf(p) - 1
       if left <= 0 then
         t.plots[i] = plot(p & 63, OPEN, 0, Town.ownerOf(p), 10); changed = true
@@ -496,6 +497,8 @@ function Town.year(t)
       -- again, half as fast (86_civic for the hero-mayor's town)
       local keep = k.pub and S.Civic and S.Civic.keep and S.Civic.keep(t, k)
       local wear = keep and S.clamp(60 - keep * 30 // 100, 15, 60) or 30
+      -- wood wears faster than brick, stone slower still (75_house walls)
+      if Town.wear then wear = wear * Town.wear(t, i) // 100 end
       if r < wear and cond > 1 then cond = cond - 1
       elseif r < 6 and cond == 1 and not mine and (Town.scan(t).n[p & 63] or 0) > 1 then Town.close(t, i, 'worn'); cond = nil end -- never the last of its kind
       if cond and own ~= 2 and cond <= 6 and not (keep and keep < 100) then

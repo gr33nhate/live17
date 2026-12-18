@@ -187,11 +187,6 @@ function Maim.unfit(tier)
   if tier == 1 and has('arm') == 1 then return L('Без протеза с этим не справиться.', 'It cannot be done without an artificial arm.') end
   if tier == 1 and has('leg') == 1 then return L('Без протеза весь день на ногах не простоять.', 'Nobody can stand all day without an artificial leg.') end
 end
--- for those who drive: nil or why the hero cannot take the wheel
-function Maim.noWheel()
-  return has('blind') and L('Вы не видите дороги. Есть билеты, попутчики и друзья.', 'You cannot see the road. There are tickets, lifts and friends.')
-    or has('arm') == 1 and L('Одной рукой руль не удержать. Нужен протез.', 'One hand cannot hold the wheel. You need an artificial arm.') or nil
-end
 local push
 -- k: arm, leg, eye, blind, lame, shell, deaf. Answers the kind that came of it, or nil when nothing new
 function Maim.give(k, war)

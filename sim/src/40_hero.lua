@@ -116,6 +116,8 @@ function Hero.post(h)
   if of and S.st.towns[of.c] then return S.F(L('Мэр, {1}', 'Mayor, {1}'), Town.name(S.st.towns[of.c])) end
   return h.job and S.T(K.tier[h.job.tier].name)
 end
+-- the hero is at work: a post, or the mayor's office, which is a full post of its own (only a business goes with it)
+function Hero.works(h) return h.job ~= nil or (S.st.civ and S.st.civ.of) ~= nil end
 -- The posts open in a town this week. They come from the buildings that stand: a post falls vacant now and then,
 -- and oftener where the building is big and where hands are short
 function Hero.vacancies(t)
@@ -209,6 +211,11 @@ local function weekStart(h)
     end
   end
   if sum > 0 then S.news({ 'Ваши здания принесли за неделю {1}.', 'Your buildings have brought in {1} this week.' }, h.town, S.money(sum)) end
+  if home and home.flat then
+    -- the owner of a flat pays his share of the upkeep of the house
+    local t = st.towns[home.town]
+    if Town.at(t, home.plot) then S.pay('hero', { t.id, 'biz' }, math.min(h.cash, S.A.flatFee(t, home.plot, home.flat)), 'rent') else h.home = nil end
+  end
   if home and home.rent then
     local t = st.towns[home.town]
     local rent = Town.rent(t, (Town.at(t, home.plot)), home.plot)

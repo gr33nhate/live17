@@ -21,29 +21,3 @@ function D.one()
     if not done and not try('sleep_inn') then try('sleep_out') end
   end
 end
--- why the days should stop now: a reason, or nil
-local function alarm(h, was)
-  if h.dead then return '' end
-  if h.ill and not was.ill then return L('Вы заболели.', 'You have fallen ill.') end
-  if was.job and not h.job then return L('Вы остались без работы.', 'You are out of work.') end
-  if was.home and not h.home then return L('Вы остались без жилья.', 'You have lost your home.') end
-  if h.food <= 0 then return L('Вам нечего есть.', 'You have nothing to eat.') end
-  if h.health < 40 and was.health >= 40 then return L('Здоровье на исходе.', 'Your health is failing.') end
-end
-function D.live(n)
-  local st, h = S.st, S.st.hero
-  if not h or h.dead then return end
-  local cash, day = h.cash + h.bank, st.day
-  local stop
-  for _ = 1, n do
-    local was = { ill = h.ill, job = h.job, home = h.home, health = h.health }
-    D.one()
-    stop = alarm(h, was)
-    if stop then break end
-  end
-  if h.dead then S.forget(); S.U.home('dead'); return end
-  S.save()
-  local diff = h.cash + h.bank - cash
-  local days = st.day - day
-  S.note((stop and stop .. ' ' or '') .. S.F(L('Прошло дней: {1}. Деньги: {2}.', 'Days passed: {1}. Money: {2}.'), days, (diff >= 0 and '+' or '') .. S.money(diff)))
-end

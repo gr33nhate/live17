@@ -731,16 +731,6 @@ A.by.go.run = function(h, t, i, x)
   end
   return out
 end
-local trip0 = scr.trip
-scr.trip = function(to)
-  local b = trip0(to)
-  local t = Hero.town()
-  if to ~= t.id and carNow() then
-    local path = W.route(t.id, to)
-    if path then rideBtn(b, path.legs[1], path.first, L('На своей: ', 'In your own: '), #b) end
-  end
-  return b
-end
 -- a breakdown on the road: by one's own hands, for money, or waiting for a kind soul
 Scene.def('th_break', {
   t = {'На обочине', 'By the roadside'},

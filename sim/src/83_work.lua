@@ -967,6 +967,13 @@ scr.work = function()
     if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(Hero.pay(jt, nxt)) .. L(' в нед.', ' a week')) end
     if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), function() U.go('mission') end } end
     b[#b + 1] = { 'g', { L('План недели', 'Week plan'), function() U.go('week_plan') end }, { L('Уволиться', 'Resign'), function() U.go('sure', 'quit') end } }
+  elseif st.civ and st.civ.of and st.towns[st.civ.of.c] then
+    -- the mayor's office is the hero's post: its pay and its work are in the town hall
+    local of = st.civ.of
+    b[#b + 1] = { 't', Hero.post(h) .. L(' · полная должность', ' · a full post') }
+    b[#b + 1] = { 's', F(L('Жалованье {1} в нед. из казны · до выборов недель: {2}. Другую службу мэру брать нельзя, своё дело — можно.', 'Pay {1} a week from the treasury · weeks to the election: {2}. A mayor takes no other post; a business of his own he may keep.'), money(S.Civic.salary(st.towns[of.c])), of.left) }
+    b[#b + 1] = { 'b', L('Мэрия', 'The town hall'), function() U.go('office') end }
+    return b
   else
     b[#b + 1] = { 't', F(L('Работы нет. Образование: {1}. Умение: {2} из 100.', 'No job. Schooling: {1}. Skill: {2} of 100.'), T(K.edu[h.edu + 1]), h.skill) }
   end
@@ -1035,7 +1042,7 @@ function D.live(n)
     stop = h.dead and '' or h.ill and not ill and L('Вы заболели.', 'You have fallen ill.') or job and not h.job and L('Вы остались без работы.', 'You are out of work.')
       or home and not h.home and L('Вы остались без жилья.', 'You have lost your home.') or h.food <= 0 and L('Вам нечего есть.', 'You have nothing to eat.')
       or h.health < 40 and hl >= 40 and L('Здоровье на исходе.', 'Your health is failing.') or halt or B and B.stop ~= '' and B.stop or nil
-    if not stop and not h.job and h.cash < 20 * RATE and st.day >= (w.pd or 0) and not (h.jail or h.army) then
+    if not stop and not Hero.works(h) and h.cash < 20 * RATE and st.day >= (w.pd or 0) and not (h.jail or h.army) then
       w.pd = st.day + 14
       stop = L('Деньги на исходе, а работы нет. Загляните: «Дела», «Работа». Простая найдётся всегда, а на доске есть подработки.', 'Money is running out and there is no job. Look into Affairs, Work: simple work is always there, and the board has odd jobs.')
     end
@@ -1106,7 +1113,7 @@ scr.week_report = function()
     if h.ill then
       b[#b + 1] = { 't', L('Болезнь отнимает здоровье и силы. Сама она проходит плохо: нужен врач или лекарство.', 'Illness drains health and strength. It passes badly by itself: see a doctor or take medicine.') }
       b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), function() U.go('cat', 'care') end }
-    elseif not h.job then b[#b + 1] = { 'b', L('Работа', 'Work'), function() U.go('work') end }
+    elseif not Hero.works(h) then b[#b + 1] = { 'b', L('Работа', 'Work'), function() U.go('work') end }
     elseif h.food < 35 then b[#b + 1] = { 'b', L('Еда', 'Food'), function() U.go('cat', 'food') end } end
     if w.rem > 0 then b[#b + 1] = { 'b', L('Жить дальше, осталось дней: ', 'Carry on, days left: ') .. w.rem, function() D.live(w.rem) end } end
   end

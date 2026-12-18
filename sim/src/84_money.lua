@@ -1,5 +1,5 @@
 -- The hero's money: the bank and its loans, the exchange, the owners of buildings and the bargaining with them,
--- the notices, the journalist of the town paper, and the town's own purse (gifts, a mayor's theft and flight).
+-- the notices, the journalist of the town paper (the town's money is the mayor's office, 86_civic).
 -- Carried over from the old game (src/38_stock, 39_owner, 53_purse, the bank of 09_edu_law) onto the new rules:
 -- every sum goes through S.pay; a loan and a paper are bought from the rest of the country ('world'), interest goes
 -- to the town of the bank, dividends come out of the till of the plant's own town and are skipped when it is empty.
@@ -672,35 +672,78 @@ end
 -- about nine years), a business, a works or a building to let on a business loan (two fifths of one's own, the rest
 -- at 8%). The bank lends the sum, the purchase is made as usual, and the loan stays only if it went through; what
 -- was bought stands as the pledge. kind 'h' or 'b'
-local TERMS = { h = { 80, 60, 30 }, b = { 60, 80, 75 } } -- per cent lent, rate in tenths of a per cent, weekly in 0.01%
-local function lent(kind, cost) return cost * TERMS[kind][1] // 100 end
-function M.own(kind, cost) return cost - lent(kind, cost) end
-local function weekly(kind, n) return (n * TERMS[kind][3] + 9999) // 10000 end
-function M.credit(kind, cost, fn, key)
+-- A loan for a purchase: the buyer picks the first payment and the years; the bank looks at the wages and says yes or
+-- no. Rate in tenths of a per cent a year: dearer with a small first payment and with long years
+local DOWN = { h = { 20, 30, 50 }, b = { 40, 50, 60 } }
+local YEARS = { h = { 5, 10, 15, 20 }, b = { 3, 5, 10 } }
+local function rate(kind, d, y) return (kind == 'h' and 60 or 80) + (d == 1 and 10 or d == 3 and -5 or 0) + (y - 1) * 5 end
+-- the weekly payment: the debt spread over the weeks plus the average interest
+local function weekly(n, r, years)
+  local N = years * 48
+  return n // N + (n // 100) * r // 480 * (N + 1) // (2 * N) + 1
+end
+-- the least of one's own the bank asks
+function M.own(kind, cost) return cost * DOWN[kind][1] // 100 end
+local function income(h) return h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) or S.st.civ and S.st.civ.of and 1240 or 0 end
+-- the bank answers: nil for yes, else why not
+local function refuse(kind, h, t, w, cost)
+  if not Town.has(t, 'bank') then return L('В городе нет банка.', 'There is no bank in the town.') end
+  if loanOf(kind) then return kind == 'h' and L('Ипотека уже есть: сначала погасите её.', 'You have a mortgage already: pay it off first.') or L('Сначала погасите прежний кредит на дело.', 'Pay off the old business loan first.') end
+  if h.traits and h.traits.record then return L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.') end
+  local inc = income(h) + (kind == 'b' and cost // 150 or 0)
+  if kind == 'h' and inc == 0 then return L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.') end
+  if w * 100 > inc * 40 then return F(L('Платёж больше двух пятых заработка ({1} в неделю): возьмите взнос больше или срок длиннее.', 'The payment is over two fifths of your earnings ({1} a week): pay more first or take longer.'), money(inc)) end
+end
+function M.credit(kind, cost, fn, key, d, y)
   local h = hero()
-  local n = lent(kind, cost)
+  d, y = d or 2, y or 2
+  local n = cost - cost * DOWN[kind][d] // 100
+  local r = rate(kind, d, y)
+  local w = weekly(n, r, YEARS[kind][y])
   local before = h.cash
   pay('world', 'hero', n, 'loan')
   local ok = fn()
   -- it went through when the price has left the purse
   if ok == false or h.cash > before + n - cost // 2 then pay('hero', 'world', min(n, h.cash), 'loan'); return false end
   local m = mon()
-  m.ln[#m.ln + 1] = { k = kind, p = n, r = TERMS[kind][2], w = weekly(kind, n), s = 0, t = h.town, at = key }
-  S.news({ 'Банк дал {1}: {2}, {3} в неделю.', 'The bank lent {1}: {2}, {3} a week.' }, 0, KIND[kind], money(n), money(weekly(kind, n)))
+  m.ln[#m.ln + 1] = { k = kind, p = n, r = r, w = w, s = 0, t = h.town, at = key }
+  S.news({ 'Банк дал {1}: {2}, {3} в неделю.', 'The bank lent {1}: {2}, {3} a week.' }, 0, KIND[kind], money(n), money(w))
   return true
 end
--- the button next to a price: what of one's own is needed, the weekly payment, or why the bank says no
+-- the button next to a price: it opens the bank's page for this purchase
 function M.creditRow(kind, cost, fn, key, after)
+  local h = hero()
+  local off = refuse(kind, h, Hero.town(), 0, cost)
+  return { 'b', kind == 'h' and L('В ипотеку…', 'On a mortgage…') or L('В кредит…', 'On credit…'), function() U.go('loan', { k = kind, c = cost, fn = fn, key = key, after = after, d = 2, y = 2 }) end,
+    F(L('взнос от {1}', 'from {1} down'), money(cost * DOWN[kind][1] // 100)), off }
+end
+scr.loan = function(a)
   local h, t = hero(), Hero.town()
-  local own = cost - lent(kind, cost)
-  local off = not Town.has(t, 'bank') and L('В городе нет банка.', 'There is no bank in the town.')
-    or loanOf(kind) and (kind == 'h' and L('Ипотека уже есть: сначала погасите её.', 'You have a mortgage already: pay it off first.') or L('Сначала погасите прежний кредит на дело.', 'Pay off the earlier business loan first.'))
-    or h.traits and h.traits.record and L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.')
-    or kind == 'h' and not h.job and not (S.st.civ and S.st.civ.of) and L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.')
-    or h.cash < own and F(L('Своих нужно {1}.', 'You need {1} of your own.'), money(own)) or nil
-  return { 'b', F(kind == 'h' and L('В ипотеку: своих {1}', 'On a mortgage: {1} of your own') or L('В кредит: своих {1}', 'On credit: {1} of your own'), money(own)),
-    function() if M.credit(kind, cost, fn, key) then S.note(F(L('Куплено в долг. Платёж {1} в неделю, долг в разделе «Банк».', 'Bought on credit. {1} a week; the debt is under "The bank".'), money(weekly(kind, lent(kind, cost))))); if after then after() end end end,
-    F(L('{1} в нед.', '{1} a week'), money(weekly(kind, lent(kind, cost)))), off }
+  local kind, cost = a.k, a.c
+  local own = cost * DOWN[kind][a.d] // 100
+  local n, r, years = cost - own, rate(kind, a.d, a.y), YEARS[kind][a.y]
+  local w = weekly(n, r, years)
+  local b = { { 'h', T(KIND[kind]) }, { 'r', L('Цена', 'Price'), money(cost) }, { 't', L('Первый взнос', 'First payment') } }
+  local g = { 'g' }
+  for d, v in ipairs(DOWN[kind]) do g[#g + 1] = { v .. '%', function() a.d = d end, a.d == d } end
+  b[#b + 1] = g
+  b[#b + 1] = { 't', L('Срок', 'Years') }
+  g = { 'g' }
+  for y, v in ipairs(YEARS[kind]) do g[#g + 1] = { F(L('{1} лет', '{1} yrs'), v), function() a.y = y end, a.y == y } end
+  b[#b + 1] = g
+  b[#b + 1] = { 'r', L('Своих сейчас', 'Your own now'), money(own) }
+  b[#b + 1] = { 'r', L('Банк даёт', 'The bank lends'), money(n) }
+  b[#b + 1] = { 'r', L('Ставка', 'Rate'), pct(r) .. L(' в год', ' a year') }
+  b[#b + 1] = { 'r', L('Платёж', 'Payment'), money(w) .. L(' в нед.', ' a week') }
+  b[#b + 1] = { 'r', L('Всего отдадите', 'You will pay in all'), money(own + w * years * 48) }
+  local no = refuse(kind, h, t, w, cost)
+  b[#b + 1] = { 't', no and L('Банк отказывает. ', 'The bank says no. ') .. no or L('Банк одобряет.', 'The bank says yes.') }
+  b[#b + 1] = { 's', L('Не заплатили в понедельник — просрочка. Три недели — банк забирает наличные в счёт долга. Четыре — суд: банк продаёт заложенное, а потом и другое ваше здание. Погасить досрочно можно в любой день в разделе «Банк», без штрафа.',
+    'Miss a Monday and the payment is overdue. Three weeks, and the bank takes your cash against the debt. Four, the court: the bank sells the pledge, then another building of yours. You may pay off early any day under "The bank", with no fee.') }
+  b[#b + 1] = { 'b', L('Подписать договор', 'Sign the contract'), function()
+    if M.credit(kind, cost, a.fn, a.key, a.d, a.y) then U.back(); if a.after then a.after() end; S.note(F(L('Договор подписан. Платёж {1} в неделю, долг в разделе «Банк».', 'Signed. {1} a week; the debt is under "The bank".'), money(w))) end
+  end, nil, no or h.cash < own and F(L('Своих нужно {1}.', 'You need {1} of your own.'), money(own)) or nil }
+  return b
 end
 
 -- what the hero thinks the owner would take; a simple soul knows nothing
@@ -844,237 +887,6 @@ scr.press_man = function()
   return b
 end
 
--- ------------------------------------------------------------------------------------------------ the town's money
--- What the treasury of the new world really gets and pays (Town.week): a share of every wage and of every works,
--- the pay of those who work in the town's own buildings and the upkeep of these buildings.
-local function group(k) local s = k.tags or ''; return s:find('heal', 1, true) and 'care' or s:find('study', 1, true) and 'edu' or (k.id == 'police' or k.id == 'fire' or k.id == 'court') and 'safe' or 'clean' end
-local function service(t, key)
-  local c = Town.scan(t)
-  local _, e, j = Town.labour(t)
-  local staff, halls = 0, 0
-  for kind, n in pairs(c.n) do
-    local k = K.list[kind]
-    if k.pub and (not key or group(k) == key) then staff, halls = staff + k.jobs * n, halls + n end
-  end
-  return (j > 0 and staff * e // j or 0) * 620 + halls * 200
-end
-local function mayor(t) return hero().mayor == t.id end
-scr.purse = function()
-  local t = Hero.town()
-  local c = Town.scan(t)
-  local _, e, j = Town.labour(t)
-  j = max(1, j)
-  local firms = c.prod * e // j * 40 + c.trade * e // j * 20
-  local out = service(t)
-  local b = { { 'h', L('Деньги города', 'The town\'s money') }, { 's', Town.name(t) .. L(' · казна ', ' · treasury ') .. money(t.gov) },
-    { 't', L('Приходит за неделю ', 'Comes in a week ') .. money(e * 31 + firms) },
-    { 'r', L('С зарплат, 5%', 'From wages, 5%'), money(e * 31) }, { 's', e .. L(' чел. получают в среднем ', ' people earn on average ') .. money(620) },
-    { 'r', L('С предприятий', 'From firms'), money(firms) }, { 's', L('предприятий ', 'firms ') .. c.shops },
-    { 't', L('Уходит за неделю ', 'Goes out a week ') .. money(out) } }
-  for _, s in ipairs(TX:get('serv')) do b[#b + 1] = { 'b', T(s[2]), function() U.go('purse_line', s[1]) end, money(service(t, s[1])) } end
-  local net = e * 31 + firms - out
-  b[#b + 1] = { 't', L('Итог недели ', 'Result of the week ') .. (net >= 0 and '+' or '') .. money(net) }
-  b[#b + 1] = { 'b', L('Пожертвовать городу', 'A gift to the town'), function() sum = 0; U.go('gift') end }
-  if mayor(t) then
-    b[#b + 1] = { 'b', L('Взять из казны', 'Take from the treasury'), function() sum = 0; U.go('steal') end }
-    b[#b + 1] = { 'b', L('Бежать за границу', 'Flee abroad'), function() U.go('flee') end }
-  end
-  return b
-end
-scr.purse_line = function(key)
-  local t = Hero.town()
-  key = key or 'care'
-  local cost, name = service(t, key)
-  for _, s in ipairs(TX:get('serv')) do if s[1] == key then name = T(s[2]) end end
-  local b = { { 'h', name }, { 't', L('В неделю ', 'A week ') .. money(cost) } }
-  if cost == 0 then b[#b + 1] = { 't', L('Сейчас город за это не платит: таких учреждений нет или деньги остановлены.', 'The town pays nothing for this now: there are no such places or the money is stopped.') } return b end
-  for _, e in ipairs(TX:get(key)) do
-    local part = cost * e[2] // 100
-    b[#b + 1] = { 'r', T(e[1]), money(part) }
-    b[#b + 1] = { 's', e[3] > 0 and max(1, part // (62 * e[3])) .. L(' чел. · по ', ' people · ') .. money(62 * e[3]) .. L(' в неделю', ' a week each') or L('вещи, а не люди', 'things, not people') }
-  end
-  b[#b + 1] = { 's', L('Средняя зарплата в городе ', 'The average wage in town is ') .. money(620) .. L(' в неделю.', ' a week.') }
-  return b
-end
--- gifts: fame grows with everything given so far, so ten small gifts are worth one big one
-local function bits(v) local n = 0; while v > 0 do v, n = v >> 1, n + 1 end; return n end
-local function rank(n)
-  local r
-  for _, q in ipairs(TX:get('rank')) do if n >= q[1] * 620 then r = q end end
-  return r
-end
-local function gift(t, e, n)
-  local h, m, id = hero(), mon(), t.id
-  local what, s = e[1], nil
-  if what == 'poor' then
-    pay('hero', { id, 'folk' }, n, 'gift')
-    Hero.fx({ mood = min(15, 3 + n // (100 * RATE)) })
-    s = L('Обедов хватит на ', 'Enough for meals: ') .. n // 10 .. L('. Очередь вежливая, суп густой.', '. The queue is polite, the soup is thick.')
-  else
-    pay('hero', { id, 'gov' }, n, 'gift')
-    if what == 'town' then
-      if mayor(t) and (m.took or 0) > 0 then -- paying back what was taken
-        local back = min(n, m.took)
-        m.susp, m.took = max(0, m.susp - 40 * back // m.took), m.took - back
-        s = L('Деньги вернулись в сейф. Бухгалтер выдохнул и пошёл пить чай.', 'The money is back in the safe. The accountant breathed out and went for tea.')
-      else s = F(L('В казну легло {1}.', 'The treasury received {1}.'), money(n)) end
-    else
-      -- the worst of the town's buildings of this kind is mended as far as the money goes
-      local at, low = nil, 10
-      for i = 1, #t.plots do
-        local k, p = Town.at(t, i)
-        if k and k.pub and p >> 6 & 3 == 0 and group(k) == what and p >> 18 & 15 < low then at, low = i, p >> 18 & 15 end
-      end
-      local steps = at and min(n // Town.fix(t, at), 10 - low) or 0
-      if steps > 0 then
-        pay({ id, 'gov' }, 'world', steps * Town.fix(t, at), 'repair')
-        t.plots[at] = Town.setCond(t.plots[at], low + steps)
-        Town.touch(t)
-        s = F(L('Починили: {1}. Состояние теперь {2} из 10.', 'Mended: {1}. Its condition is now {2} of 10.'), S.lower(T(Town.at(t, at).name)), low + steps)
-      else s = T(e[4]) end
-    end
-  end
-  local was = m.g[id] or 0
-  local now = min(1000000000, was + n)
-  local up = max(n >= 20 * RATE and was == 0 and 1 or 0, (bits(1 + now // 1240) - bits(1 + was // 1240)) * 4)
-  local r0, r = rank(was), rank(now)
-  m.g[id] = now
-  fame(id, up)
-  if r and r ~= r0 then S.news({ 'Меценат, {1}: {2}.', 'Patron of {1}: {2}.' }, 0, Town.pair(t), r[2]) end
-  S.note(s .. (up > 0 and L(' Известность +', ' Fame +') .. up .. '.' or '') .. (r and r ~= r0 and L(' Теперь вы: ', ' You now have: ') .. T(r[2]) .. '.' or ''))
-  sum = 0
-end
-local pick = 1
-scr.gift = function()
-  local t, h, m = Hero.town(), hero(), mon()
-  local given = m.g[t.id] or 0
-  local r = rank(given)
-  local list = TX:get('gift')
-  local b = { { 'h', L('Пожертвовать городу', 'A gift to the town') }, { 's', L('у вас ', 'you have ') .. money(h.cash) .. (given > 0 and L(' · уже дали ', ' · given so far ') .. money(given) or '') },
-    { 's', r and L('Город помнит: ', 'The town remembers: ') .. T(r[2]) or L('Хоть сто, хоть десять тысяч: сумму называете вы.', 'A hundred or ten thousand: you name the sum.') }, { 'g' } }
-  for k, e in ipairs(list) do b[4][k + 1] = { T(e[2]), function() pick = k end, pick == k } end
-  b[#b + 1] = { 's', T(list[pick][3]) }
-  pad(b, h.cash // 100)
-  b[#b + 1] = { 'b', sum > 0 and L('Пожертвовать ', 'Give ') .. money(sum * 100) or L('Наберите сумму', 'Enter the sum'), function() gift(t, list[pick], sum * 100) end, nil, sum < 1 and L('Наберите сумму.', 'Enter the sum.') or nil }
-  return b
-end
--- a mayor's hand in the treasury: the bigger the part, the louder it is missed
-function M.took() local m = S.st and S.st.mon; return m and m.took or 0, m and m.susp or 0 end
-scr.steal = function()
-  local t, m = Hero.town(), mon()
-  if not mayor(t) then return { { 'h', L('Взять из казны', 'Take from the treasury') }, { 't', L('Казной распоряжается мэр.', 'The treasury is in the mayor\'s hands.') } } end
-  local treas = max(0, t.gov)
-  local took = m.took or 0
-  local b = { { 'h', L('Взять из казны', 'Take from the treasury') }, { 's', L('в казне ', 'in the treasury ') .. money(treas) },
-    { 't', took > 0 and F(L('Вы уже взяли {1}. Сколько ещё?', 'You have already taken {1}. How much more?'), money(took)) or L('Сколько? Чем больше доля казны, тем быстрее её хватятся.', 'How much? The bigger the part of the treasury, the sooner it is missed.') } }
-  pad(b, treas // 100)
-  local n = sum * 100
-  local part = n * 100 // max(1, treas)
-  if n > 0 then b[#b + 1] = { 's', part >= 50 and L('Заметят почти сразу. Есть куда бежать?', 'Noticed almost at once. Have you a place to flee?') or part >= 15 and L('Заметят скоро', 'It will be noticed soon') or part >= 3 and L('Могут заметить', 'It may be noticed') or L('Потеряется в бумагах', 'It will be lost in the papers') } end
-  b[#b + 1] = { 'b', n > 0 and L('Взять ', 'Take ') .. money(n) or L('Наберите сумму', 'Enter the sum'), function()
-    ask(L('Взять ', 'Take ') .. money(n) .. '?', L('Деньги ваши, пока не пришла ревизия. Потом суд, а украденное заберут.', 'The money is yours until the audit. Then a trial, and what was stolen is taken back.'), L('Взять', 'Take'), function()
-      pay({ t.id, 'gov' }, 'hero', n, 'theft')
-      m.took, m.susp = took + n, min(100, (m.susp or 0) + clamp(7 + part * 3 // 2 + (part >= 5 and 15 or 0), 7, 100))
-      Hero.fx({ mood = -2 - part // 8 })
-      sum = 0
-      S.note(part >= 80 and L('В сейфе осталась скрепка. Бухгалтер смотрит на неё и молчит. До ревизии считанные дни.', 'A paper clip is left in the safe. The accountant looks at it in silence. The audit is days away.')
-        or part >= 30 and L('Чемодан еле закрылся. Учителям задержат зарплату, и они об этом спросят.', 'The suitcase barely shut. Teachers will be paid late and will ask why.')
-        or part >= 5 and L('Провели как «ремонт фонтана». Фонтана в городе нет.', 'Entered as "fountain repairs". The town has no fountain.') or L('Никто не заметил. Кажется.', 'Nobody noticed. It seems.'))
-    end)
-  end, nil, n < 1 and L('Наберите сумму.', 'Enter the sum.') or nil }
-  return b
-end
--- what was stolen goes back to the treasury it came from
-local function takeBack(id, n)
-  local h = hero()
-  if h.cash < n and h.bank > 0 then pay('bank', 'hero', min(h.bank, n - h.cash), 'deposit') end
-  n = min(h.cash, n)
-  if n > 0 then pay('hero', { id, 'gov' }, n, 'theft') end
-  return n
-end
-local function unseat(m, id, lost)
-  local h = hero()
-  h.mayor = nil
-  fame(id, -lost)
-  m.took, m.susp = nil, nil
-end
--- The nearest towns of other countries, one in each
-local function havens(t)
-  local best, out = {}, {}
-  for id, q in ipairs(S.st.towns) do
-    if q.nat ~= t.nat then
-      local d = W.dist(t.cells[1], q.cells[1])
-      if not best[q.nat] or d < best[q.nat][2] then best[q.nat] = { id, d } end
-    end
-  end
-  for n = 1, S.st.nn or 1 do if best[n] and #out < 3 then out[#out + 1] = best[n][1] end end
-  return out
-end
-local way, to = 1, 1
-local function fleeOdds(k, base) return clamp(base + Hero.q(3) * 4 + Hero.q(6) * 4 - (mon().susp or 0) * (k == 3 and 15 or k == 1 and 7 or 4) // 20, 5, 95) end
-scr.flee = function()
-  local t, h, m = Hero.town(), hero(), mon()
-  local list = mayor(t) and havens(t) or {}
-  local b = { { 'h', L('Бежать за границу', 'Flee abroad') }, { 's', L('при вас ', 'you carry ') .. money(h.cash) .. L(' · из казны ', ' · from the treasury ') .. money(m.took or 0) } }
-  if #list == 0 then b[#b + 1] = { 't', L('Других стран в этом мире не осталось. Бежать некуда.', 'No other countries are left in this world. There is nowhere to flee.') } return b end
-  to = clamp(to, 1, #list)
-  local g = { 'g' }
-  for k, id in ipairs(list) do g[#g + 1] = { Town.name(S.st.towns[id]), function() to = k end, to == k } end
-  b[#b + 1] = { 't', L('Куда', 'Where to') }; b[#b + 1] = g; b[#b + 1] = { 't', L('Как', 'How') }
-  local ways = TX:get('way')
-  local fare = way == 1 and 620 * 6 or way == 2 and max(50 * RATE, h.cash // 6) or 0
-  for k, q in ipairs(ways) do
-    b[#b + 1] = { 'b', T(q[1]), function() way = k end, k == way and L('выбрано', 'chosen') or nil }
-    if k == way then b[#b + 1] = { 's', T(q[3]) .. L(' Удача: ', ' Luck: ') .. odds(fleeOdds(k, q[2])) .. '. ' .. (fare > 0 and money(fare) or L('бесплатно', 'free')) .. '.' } end
-  end
-  b[#b + 1] = { 'b', L('Бежать', 'Flee'), function()
-    local dest = S.st.towns[list[to]]
-    ask(L('Бежать?', 'Flee?'), Town.name(dest) .. L('. Домой вернуться будет нельзя: там суд. Если поймают, деньги заберут.', '. You will not be able to come home: a court waits there. If you are caught, the money is taken.'), L('Бежать', 'Flee'), function()
-      if not spend(240) then return end
-      local took, q = m.took or 0, ways[way]
-      pay('hero', 'world', fare, 'fare')
-      Hero.fx({ mood = -8 })
-      if hit(fleeOdds(way, q[2])) then
-        unseat(m, t.id, 60)
-        if took > 0 then m.hunt = { t.nat or 1, took, S.st.day + 25 + S.rnd(40), t.id } end
-        h.town, h.job, h.seen[dest.id] = dest.id, nil, true
-        if S.Map then S.Map.pin, S.Map.center = dest.cells[1], dest.cells[1] end
-        S.news({ 'Побег за границу с казной: {1}, {2}.', 'Fled abroad with the treasury: {1}, {2}.' }, 0, Town.pair(dest), money(took))
-        S.note(L('Граница позади. ', 'The border is behind you. ') .. Town.name(dest) .. L(': новый город, старый чемодан. Домой теперь нельзя, там суд.', ': a new town, an old suitcase. You cannot go home now: a court is waiting.'))
-      else
-        takeBack(t.id, took + 120 * RATE)
-        unseat(m, t.id, 40)
-        S.news({ 'Мэра сняли с границы вместе с чемоданом.', 'The mayor was taken off at the border together with the suitcase.' }, 0)
-        S.note(T(q[4]))
-      end
-      U.home('place')
-    end)
-  end, nil, h.cash < fare and F(L('Нужно {1}.', 'You need {1}.'), money(fare)) or nil }
-  return b
-end
-Scene.def('p_hunt', { t = {'Человек в сером плаще', 'The man in a grey coat'},
-  x = function(a) return F(L('Он садится напротив и кладёт на стол вашу фотографию. «Город просит вернуть {1}. Я прошу меньше».', 'He sits down opposite and puts your photograph on the table. "The town wants {1} back. I want less."'), money(a.s)) end,
-  o = { { {'Откупиться пятой частью', 'Buy him off with a fifth'}, function(a)
-      local m, h = mon(), hero()
-      local n = min(h.cash, a.s // 5)
-      pay('hero', 'world', n, 'bribe')
-      if n >= a.s // 10 then m.hunt = nil elseif m.hunt then m.hunt[3] = S.st.day + 30 end
-      return money(n) .. (m.hunt and L('. Он пересчитал и поморщился: «Я ещё зайду».', '. He counted it and winced: "I will be back."') or L('. Фотографию он порвал. Обрывки забрал с собой.', '. He tore the photograph up. He took the scraps with him.')) end },
-    { {'Уйти через кухню', 'Leave through the kitchen'}, function(a)
-      local m = mon()
-      Hero.fx({ energy = -15 })
-      if hit(clamp(62 + Hero.q(3) * 6, 10, 90)) then
-        if m.hunt then m.hunt[3] = S.st.day + 60 + S.rnd(60) end
-        return L('Повар показал чёрный ход и попросил рецепт успеха. Через пару месяцев вас найдут снова.', 'The cook showed you the back door and asked for the recipe of success. In a couple of months they will find you again.')
-      end
-      m.hunt = nil
-      Hero.fx({ mood = -12 })
-      return L('У чёрного хода ждал второй. Забрали всё, что нашли: ', 'A second one was waiting at the back door. They took all they found: ') .. money(takeBack(a.t, a.s)) .. '.' end },
-    { {'Вернуть всё, что осталось', 'Give back all that is left'}, function(a)
-      mon().hunt = nil
-      Hero.fx({ mood = 10 })
-      return L('Вы вернули ', 'You gave back ') .. money(takeBack(a.t, a.s)) .. L('. Дело закрыли. Спать стало легче, жить дороже.', '. The case is closed. Sleep is easier, life is dearer.') end } } })
-
 -- ------------------------------------------------------------------------------------------------ the week
 S.on('week', function()
   local st = S.st
@@ -1101,20 +913,6 @@ S.on('week', function()
   if j and j.r ~= 0 and (j.hush or 0) < day and Town.has(t, 'ads') and S.rnd(6) == 1 then
     if (j.paid or 0) > day or j.r >= 25 then article(t, j, true) elseif j.r <= -25 then article(t, j, false) end
   end
-  -- the audit: the louder the theft, the sooner
-  if (m.took or 0) > 0 and h.mayor and hit((m.susp or 0) // 8) then
-    local id = h.mayor
-    local n = takeBack(id, m.took)
-    unseat(m, id, 40)
-    S.news({ 'Ревизия нашла недостачу. Украденное вернули в казну: {1}. Вас сняли с поста.', 'The audit found the shortage. What was stolen went back to the treasury: {1}. You were removed from office.' }, 0, money(n))
-  end
-  local hunt = m.hunt
-  if hunt and day >= hunt[3] and not h.jail then
-    if W.natOf(t) == hunt[1] then
-      m.hunt = nil
-      S.news({ 'Суд: {1}. Украденное вернули в казну: {2}.', 'The court: {1}. What was stolen went back to the treasury: {2}.' }, 0, { 'Казнокрадство', 'Embezzlement' }, money(takeBack(hunt[4], hunt[2])))
-    elseif Scene.push('p_hunt', { s = hunt[2], t = hunt[4] }) then hunt[3] = day + 45 end
-  end
 end)
 
 -- ------------------------------------------------------------------------------------------------ the doors
@@ -1123,7 +921,6 @@ add({'Банк','The bank'}, 'bank')
 add({'Биржа','The exchange'}, 'stock')
 add({'Объявления','Notices'}, 'ads')
 add({'Журналист','Journalist'}, 'press_man', function() return Town.has(Hero.town(), 'ads') end)
-add({'Деньги города','Town money'}, 'purse')
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local q = owner(t, i)
   if q then b[#b + 1] = { 'b', L('Хозяин: ', 'The owner: ') .. P.name(q), function() U.go('owner', i) end, (q.d.a or q.ad) and L('продаёт', 'sells') or nil } end
@@ -1132,6 +929,5 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   if s:find('bank', 1, true) then
     b[#b + 1] = { 'b', L('Кредиты и вклады', 'Loans and deposits'), function() U.go('bank') end }
     b[#b + 1] = { 'b', L('Биржа: акции, займы, валюта', 'The exchange: shares, loans, currencies'), function() U.go('stock') end }
-  elseif s:find('ads', 1, true) then b[#b + 1] = { 'b', L('Журналист городской газеты', 'The journalist of the town paper'), function() U.go('press_man') end }
-  elseif s:find('office', 1, true) then b[#b + 1] = { 'b', L('Деньги города', 'The town\'s money'), function() U.go('purse') end } end
+  elseif s:find('ads', 1, true) then b[#b + 1] = { 'b', L('Журналист городской газеты', 'The journalist of the town paper'), function() U.go('press_man') end } end
 end

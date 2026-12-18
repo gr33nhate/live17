@@ -257,11 +257,6 @@ local function mountain(i, x, y, r, wl, wr, lim)
   end
 end
 
-local function wave(x, y, half, step, amp)
-  local pts, up = {}, false
-  for a = -half, half, step do pts[#pts + 1] = x + a; pts[#pts + 1] = y + (up and -amp or 0); up = not up end
-  stroke(pts)
-end
 local function at(x, y, pts)
   local out = {}
   for k = 1, #pts, 2 do out[k] = x + pts[k]; out[k + 1] = y + pts[k + 1] end

@@ -29,7 +29,6 @@ local function kidAge(k) return (S.st.day - k.b) // 336 end
 Fam.kidAge = kidAge
 local function homeHere() local h = hero(); return h.home and h.home.town == h.town end
 local function together(q) local h = hero(); return q and q.mate >= 2 and h.home and h.home.town == q.town or false end
-function Fam.together() return together(mate()) end
 local function first(p) return P.name(p):match('^%S+') end
 local tmp = { s = 1 }
 local function kidName(k) tmp.f, tmp.n = k.f, k.n; return first(tmp) end

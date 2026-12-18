@@ -32,7 +32,7 @@ kind('workshop', {'Мастерская','Workshop'}, 'prod', { jobs = 8, tiers 
 kind('factory', {'Фабрика','Factory'}, 'prod', { jobs = 80, tiers = '1234', risk = 1, pop = 900 })
 kind('plant', {'Комбинат','Works'}, 'prod', { jobs = 200, tiers = '1234', risk = 1, pop = 3000, from = 1925 })
 -- trade
-kind('market', {'Рынок','Market'}, 'trade', { jobs = 5, pop = 90, per = 2500, max = 3, tags = 'food odd' })
+kind('market', {'Рынок','Market'}, 'trade', { open = true, jobs = 5, pop = 90, per = 2500, max = 3, tags = 'food odd' })
 kind('shop', {'Лавка','Shop'}, 'trade', { jobs = 3, pop = 250, per = 500, max = 8, tags = 'food goods', tiers = '12' })
 kind('store', {'Универмаг','Department store'}, 'trade', { jobs = 20, pop = 1500, per = 2500, max = 2, from = 1925, tags = 'food goods', tiers = '123' })
 kind('tavern', {'Трактир','Tavern'}, 'trade', { jobs = 4, pop = 150, per = 900, max = 6, tags = 'meal drink bed', tiers = '12' })
@@ -47,8 +47,8 @@ kind('club', {'Клуб','Club'}, 'fun', { jobs = 3, pop = 350, per = 3000, max 
 kind('cinema', {'Кинотеатр','Cinema'}, 'fun', { jobs = 5, pop = 700, per = 1500, max = 3, from = 1915, tags = 'movie', tiers = '12' })
 kind('theatre', {'Театр','Theatre'}, 'fun', { jobs = 25, pop = 2500, tags = 'show', tiers = '123' })
 kind('library', {'Библиотека','Library'}, 'fun', { jobs = 2, pop = 500, per = 3000, max = 2, tags = 'read', tiers = '3', pub = true })
-kind('stadium', {'Стадион','Stadium'}, 'fun', { jobs = 6, pop = 2000, from = 1925, tags = 'sport', tiers = '12', pub = true })
-kind('park', {'Парк','Park'}, 'fun', { jobs = 1, pop = 600, per = 2500, max = 2, tags = 'walk', pub = true })
+kind('stadium', {'Стадион','Stadium'}, 'fun', { open = true, jobs = 6, pop = 2000, from = 1925, tags = 'sport', tiers = '12', pub = true })
+kind('park', {'Парк','Park'}, 'fun', { open = true, jobs = 1, pop = 600, per = 2500, max = 2, tags = 'walk', pub = true })
 -- school and medicine
 kind('school', {'Школа','School'}, 'care', { jobs = 6, pop = 120, per = 1500, max = 4, tags = 'study1', tiers = '13', pub = true })
 kind('college', {'Училище','College'}, 'care', { jobs = 12, pop = 900, per = 3000, max = 2, tags = 'study2', tiers = '134', pub = true })

@@ -144,25 +144,9 @@ act('medicine', 'care', {'Купить лекарство','Buy medicine'}, { ta
   run = function(h) h.ill.len = h.ill.len - 3; return L('Лекарство ускорит выздоровление.', 'The medicine will speed your recovery.') end })
 
 -- Study: evening classes; a level takes many evenings ----------------------------------------------------------------
-A.NEED = { 100, 160, 240 }
 for lv = 1, 3 do
   act('study' .. lv, 'study', ({ {'Урок в вечерней школе','A lesson at evening school'}, {'Занятие в училище','A class at the college'}, {'Лекция в университете','A lecture at the university'} })[lv],
-    { tag = 'study' .. lv, mins = 180, cost = ({ 0, 12, 30 })[lv], tire = 15, week = true, from = 660, once = true,
-      test = function(h)
-        if h.edu >= lv then return L('Это вы уже окончили.', 'You have finished this already.') end
-        if h.edu < lv - 1 then return S.F(L('Сначала нужно: {1}.', 'First you need: {1}.'), S.T(K.edu[lv])) end
-      end,
-      run = function(h)
-        -- quick wits take two lessons out of one now and then; slow ones lose a lesson the same way
-        local wits = Hero.q(4)
-        if wits == 0 or S.rnd(10) > math.abs(wits) then h.learnt = h.learnt + 1 elseif wits > 0 then h.learnt = h.learnt + 2 end
-        if h.learnt >= A.NEED[lv] then
-          h.edu, h.learnt = lv, 0
-          S.news({ 'Вы получили образование: {1}.', 'You have completed: {1}.' }, h.town, K.edu[lv + 1])
-          return S.F(L('Учёба окончена: {1}!', 'Your studies are over: {1}!'), S.T(K.edu[lv + 1]))
-        end
-        return S.F(L('Занятие {1} из {2}.', 'Class {1} of {2}.'), h.learnt, A.NEED[lv])
-      end })
+    { tag = 'study' .. lv, once = true }) -- what a lesson is and does: 82_body
 end
 
 -- Errands -------------------------------------------------------------------------------------------------------
@@ -229,6 +213,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     local open
     for _, v in ipairs(Hero.vacancies(t)) do if v.plot == x.plot and v.tier == x.tier then open = true end end
     if not open then return L('Места уже нет.', 'The post is gone.') end
+    if S.st.civ and S.st.civ.of then return L('Мэр служит только городу: другую должность не взять, своё дело — можно.', 'A mayor serves only the town: no other post, though a business of his own is allowed.') end
     if h.job and h.job.town == t.id and h.job.plot == x.plot and h.job.tier == x.tier then return L('Вы здесь и работаете.', 'This is the post you hold.') end
     if h.tried[x.plot * 10 + x.tier] then return L('Вам уже отказали. Приходите через неделю.', 'You have been refused already. Come back in a week.') end
     return Hero.unfit(x.tier)
@@ -270,6 +255,20 @@ act('quit', 'work', {'Уволиться','Leave the job'}, { job = true,
 
 -- Home ----------------------------------------------------------------------------------------------------------
 -- x is the plot of a home with room in it
+-- A flat in a house of many families: bought by its rooms, its share of what the house is worth. One lives in it
+-- free of rent and pays a little for the upkeep of the house; leaving it for another home sells it back.
+-- h.home = { town, plot, flat = rooms }
+function A.flatPrice(t, i, n) local k = Town.at(t, i); return Town.price(t, i) * 3 * n // (2 * k.cap) end
+function A.flatFee(t, i, n) local k = Town.at(t, i); return Town.rent(t, k, i) * n // 4 end
+function A.sellFlat(h)
+  local home = h.home
+  if not (home and home.flat) then return 0 end
+  local t = S.st.towns[home.town]
+  local sum = Town.at(t, home.plot) and A.flatPrice(t, home.plot, home.flat) * 4 // 5 or 0
+  if sum > 0 then S.pay({ t.id, 'biz' }, 'hero', sum, 'sale') end
+  h.home = nil
+  return sum
+end
 act('rent', 'home', {'Снять жильё','Rent a room'}, { mins = 60,
   cost = function(t, i) return 0 end,
   test = function(h, t, i, x)
@@ -282,10 +281,10 @@ act('rent', 'home', {'Снять жильё','Rent a room'}, { mins = 60,
   run = function(h, t, i, x)
     local k = Town.at(t, x)
     S.pay('hero', { t.id, 'biz' }, Town.rent(t, k, x), 'rent')
+    A.sellFlat(h)
     h.home = { town = t.id, plot = x, rent = true, owe = 0 }
     return S.F(L('Вы сняли жильё: {1}. Плата {2} по понедельникам.', 'You have rented: {1}. {2} is due every Monday.'), S.T(k.name), S.money(Town.rent(t, k, x)))
   end })
-A.PRICE = function(k) return K.cost(k) // (k.cap > 8 and 8 or 1) end
 act('buy_home', 'home', {'Купить дом','Buy a house'}, { mins = 120, week = true, to = 660,
   test = function(h, t, i, x)
     if not (x and Town.isOpen(t, x)) then return L('Такого дома нет.', 'There is no such house.') end
@@ -300,6 +299,7 @@ act('buy_home', 'home', {'Купить дом','Buy a house'}, { mins = 120, wee
     S.pay('hero', { t.id, 'biz' }, Town.price(t, x), 'house')
     t.plots[x] = p | 2 << 16
     Town.touch(t)
+    A.sellFlat(h)
     h.home = { town = t.id, plot = x, own = true }
     return S.F(L('Теперь это ваш дом: {1}. Платить за жильё больше не нужно.', 'This house is yours now: {1}. No more rent to pay.'), S.T(k.name))
   end })
@@ -328,30 +328,8 @@ function A.ownHome(t)
     if k and k.cap > 0 and Town.ownerOf(p) == 2 and not (h.home and h.home.town == t.id and h.home.plot == i) then return i, Town.isOpen(t, i) end
   end
 end
--- x is 'hut' or 'house', or { kind, plot } to build on a chosen empty plot or in place of a ruin
-local function site(t, x)
-  local id, at = x, nil
-  if type(x) == 'table' then id, at = x[1], x[2] end
-  return K.list[K.by[id] or 0], at
-end
-act('build_home', 'home', {'Построить свой дом','Build a house of your own'}, { tag = 'office', mins = 120, week = true, to = 660,
-  test = function(h, t, i, x)
-    local k, at = site(t, x)
-    if not k or k.cap == 0 or k.cap > 8 then return L('Такой дом самому не построить.', 'Such a house cannot be built by one man.') end
-    if at then
-      local p = t.plots[at]
-      if not p or not (p == 0 or Town.condOf(p) == 0 and Town.ownerOf(p) ~= 1) then return L('Этот участок занят.', 'This plot is taken.') end
-    elseif Town.scan(t).free == 0 then return L('В городе нет свободной земли.', 'There is no free land in the town.') end
-    local sum = Town.cost(t, k) + Town.land(t)
-    if h.cash < sum then return S.F(L('Участок и стройка стоят {1}.', 'The plot and the building cost {1}.'), S.money(sum)) end
-  end,
-  run = function(h, t, i, x)
-    local k, at = site(t, x)
-    S.pay('hero', { t.id, 'gov' }, Town.land(t), 'land')
-    S.pay('hero', { t.id, 'biz' }, Town.cost(t, k), 'build')
-    Town.build(t, K.by[k.id], false, 2, at)
-    return S.F(L('Участок ваш. Дом будет готов через {1} нед.', 'The plot is yours. The house will be ready in {1} weeks.'), K.weeks(k))
-  end })
+-- at the town hall: only a door to «Дом и ночлег», where houses are planned (99_build)
+act('build_home', 'home', {'Построить свой дом','Build a house of your own'}, { tag = 'office', test = function() return L('Дом строят из раздела «Дом и ночлег».', 'Houses are built from "Home and bed".') end, run = function() return '' end })
 -- Any private building can be bought: x is its plot. A home lets its rooms, a business pays out of its till
 act('buy', 'own', {'Купить здание','Buy the building'}, { mins = 120, week = true, to = 660,
   test = function(h, t, i, x)
@@ -384,25 +362,6 @@ act('sell', 'own', {'Продать здание','Sell the building'}, { mins =
     Town.touch(t)
     return S.F(L('Продано за {1}.', 'Sold for {1}.'), S.money(sum))
   end })
-act('repair', 'own', {'Ремонт','Repairs'}, { mins = 60, week = true, to = 660,
-  test = function(h, t, i, x)
-    local k, p = Town.at(t, x or 0)
-    if not k or Town.ownerOf(p) ~= 2 then return L('Чинить можно только своё.', 'You can only mend what is yours.') end
-    if Town.condOf(p) == 0 then return L('Руины не починить: только снести.', 'Ruins cannot be mended, only pulled down.') end
-    if Town.condOf(p) >= 10 then return L('Чинить нечего.', 'Nothing to mend.') end
-    if h.cash < Town.fix(t, x) then return S.F(L('Ремонт стоит {1}.', 'The repairs cost {1}.'), S.money(Town.fix(t, x))) end
-  end,
-  run = function(h, t, i, x)
-    local k, p = Town.at(t, x)
-    S.pay('hero', { t.id, 'biz' }, Town.fix(t, x), 'repair')
-    local cond = Town.condOf(p) + 1
-    p = Town.setCond(p, cond)
-    local opened = Town.stageOf(p) == 2 and cond >= 3
-    if opened then p = p & ~(3 << 6) & ~(255 << 8) end
-    t.plots[x] = p
-    Town.touch(t)
-    return S.F(opened and L('Состояние {1} из 10. Здание снова открыто.', 'Condition {1} of 10. The building is open again.') or L('Состояние {1} из 10.', 'Condition {1} of 10.'), cond)
-  end })
 act('move_in', 'home', {'Въехать в свой дом','Move into your own house'}, { mins = 60,
   -- x: the plot of the house; without it the first house of one's own here
   test = function(h, t, i, x)
@@ -417,6 +376,7 @@ act('move_in', 'home', {'Въехать в свой дом','Move into your own 
     local k, p
     if x then k, p = Town.at(t, x) end
     if not (k and k.cap > 0 and Town.ownerOf(p) == 2) then x = A.ownHome(t) end
+    A.sellFlat(h)
     h.home = { town = t.id, plot = x, own = true }
     return L('Вы дома. Свой дом!', 'You are home. A house of your own!')
   end })

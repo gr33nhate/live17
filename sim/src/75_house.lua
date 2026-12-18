@@ -55,11 +55,11 @@ local PLAN = {
   -- every other building is drawn by the same engine with rooms of its own (the capital letters below, and the
   -- house's: f office, k kitchen, o books, s shop, p production, a bath, c garage, l lounge, g gym, r rooms)
   farm = { { 'WWF' } }, fishery = { { 'FWN' } }, sawmill = { { 'ppF' } }, mine = { { 'BMF', 'f' } }, workshop = { { 'pF', 'f' } },
-  factory = { { 'MYYF', 'fNB' } }, plant = { { 'MMYYF', 'MYYYB', 'ffNff' } }, market = { { 'sssN' } }, shop = { { 'sF' } },
+  factory = { { 'MYYF', 'fNB' } }, plant = { { 'MMYYF', 'MYYYB', 'ffNff' } }, market = { { 'CCCCG' } }, shop = { { 'sF' } },
   store = { { 'sssN', 'sssF', 'ff' } }, tavern = { { 'AAkF', 'rr' } }, cafe = { { 'AAk' } }, restaurant = { { 'AAAk', 'ff' } },
   inn = { { 'AkN', 'rrr' } }, bank = { { 'NNO', 'ff' } }, bath = { { 'aaB' } }, church = { { 'AAAT', 'U' } }, club = { { 'AAVk' } },
-  cinema = { { 'AAAV', 'fN' } }, theatre = { { 'AAAV', 'fff' } }, library = { { 'ooo', 'of' } }, stadium = { { 'ggaf' } },
-  park = { { 'lll' } }, school = { { 'JJJk', 'JJf' } }, college = { { 'JJJZ', 'AAf' } }, university = { { 'AAAZ', 'ooof', 'ffff' } },
+  cinema = { { 'AAAV', 'fN' } }, theatre = { { 'AAAV', 'fff' } }, library = { { 'ooo', 'of' } }, stadium = { { 'DPPPD' } },
+  park = { { 'GLQSE' } }, school = { { 'JJJk', 'JJf' } }, college = { { 'JJJZ', 'AAf' } }, university = { { 'AAAZ', 'ooof', 'ffff' } },
   clinic = { { 'NH' } }, hospital = { { 'NHIXB', 'HHHRZ', 'HHHHf' } }, pharmacy = { { 'sF', 'Z' } }, townhall = { { 'NAAf', 'ffff' } },
   post = { { 'NFF', 'f' } }, police = { { 'NKKK', 'ff' } }, fire = { { 'cccB', 'rrU' } }, court = { { 'NAAf', 'ff' } },
   paper = { { 'ppf', 'ff' } }, station = { { 'AANA', 'kf' } }, depot = { { 'ccAN' } }, port = { { 'FFFN', 'f' } },
@@ -84,6 +84,22 @@ local XROOM = S.data({
   Y = { {'Сборочный цех','Assembly shop'}, {'Верстаки, станки и лента с деталями.','Benches, machines and a belt of parts.'}, 180 },
   R = { {'Родильное отделение','Maternity ward'}, {'Колыбели в ряд и акушерка.','Cradles in a row and the midwife.'}, 60 },
   X = { {'Рентген','X-ray room'}, {'Тяжёлый аппарат за свинцовой ширмой.','A heavy apparatus behind a lead screen.'}, 250 },
+  -- places under the open sky (k.open): a park, a market, a stadium have squares of ground, not rooms
+  G = { {'Цветник','Flower beds'}, {'Клумбы: весной тюльпаны, летом розы.','Beds of flowers: tulips in spring, roses in summer.'}, 10 },
+  Q = { {'Фонтан','Fountain'}, {'Чаша, струи и монетки на дне.','A basin, jets of water and coins on the bottom.'}, 60 },
+  S = { {'Памятник','Statue'}, {'Бронзовый горожанин на гранитном постаменте.','A bronze townsman on a granite plinth.'}, 80 },
+  E = { {'Живая изгородь','Hedge'}, {'Подстриженный кустарник в рост человека.','Clipped bushes as tall as a man.'}, 5 },
+  L = { {'Аллея','Avenue'}, {'Липы, фонарь и скамейка.','Limes, a lamp and a bench.'}, 12 },
+  C = { {'Торговые ряды','Stalls'}, {'Навес, прилавок и торговка с весами.','An awning, a counter and a market woman with scales.'}, 15 },
+  D = { {'Трибуна','Stand'}, {'Скамьи уступами и болельщики.','Benches in tiers and the fans.'}, 40 },
+  P = { {'Поле','Pitch'}, {'Трава, разметка и ворота.','Grass, white lines and a goal.'}, 20 },
+})
+-- the walls a building is put up with: per cent of the price of a cell, how fast it wears, the year it comes
+local WALL = S.data({
+  { {'Дерево','Wood'}, 80, 130, 0 },
+  { {'Кирпич','Brick'}, 115, 90, 0 },
+  { {'Камень','Stone'}, 150, 70, 0 },
+  { {'Бетон','Concrete'}, 130, 60, 1930 },
 })
 
 -- ---------------------------------------------------------------------------------------------------- the record
@@ -112,8 +128,9 @@ local function fitting(code, k)
   if x then return x[3] * 100 end
   return S.Biz and S.Biz.fitting(code, k) or 0 -- a room of a business (85_biz)
 end
-local function cells(rows, k)
-  local cls, v = CLASS[k.id] or 100, 0
+local function cells(rows, k, cls)
+  local v = 0
+  cls = cls or k.open and 35 or CLASS[k.id] or 100
   for f = 1, #rows do
     for c in rows[f]:gmatch('.') do v = v + CELL * (f == 1 and GROUND or 100) // 100 * cls // 100 + fitting(c, k) end
   end
@@ -145,6 +162,9 @@ local function plan(t, i)
   local pl = list[((k.v or 1) - 1) % #list + 1] or list[1]
   local rec = { k = p & 63, r = {}, up = '', inv = 0, m = 0, w = 0, q = famSize(t, i, k.cap) }
   for f = 1, #pl do rec.r[f] = pl[f] end
+  -- a house put up by a plan of the hero's own (99_build) has that plan's rooms
+  local own = S.st.plans and S.st.plans[keyOf(t, i)]
+  if own and own.k == rec.k then rec.r = {}; for f = 1, #own.r do rec.r[f] = own.r[f] end end
   local year = S.year()
   for c in (pl.up or ''):gmatch('.') do if not UPBY[c][5] or year >= UPBY[c][5] then rec.up = rec.up .. c end end
   return rec
@@ -162,6 +182,7 @@ local function ensure(t, i)
   if not rec then
     local k, p = Town.at(t, i)
     rec = plan(t, i)
+    if S.st.plans then S.st.plans[keyOf(t, i)] = nil end
     -- a business keeps its rooms and workshops as cells on the plan (85_biz)
     local more = k.cap == 0 and S.Biz and S.Biz.cells(t, i) or ''
     for c in more:gmatch('.') do
@@ -261,10 +282,24 @@ end
 
 local price0, fix0, yield0, rent0 = Town.price, Town.fix, Town.yield, Town.rent
 -- what this very building is worth here: its own cells and rooms, as they stand now
+-- the walls of a plot, when they were chosen at the building of it (99_build): kept by the plot, with the kind
+local function wallOf(t, i)
+  local v = S.st.wall and S.st.wall[keyOf(t, i)]
+  return v and v // 8 == t.plots[i] & 63 and v % 8 or nil
+end
+H.wallOf = wallOf
+function H.walls() return WALL end
+function H.setWall(t, i, w) S.st.wall = S.st.wall or {}; S.st.wall[keyOf(t, i)] = (t.plots[i] & 63) * 8 + w end
+-- wood wears faster than stone: per cent of the usual wear (30_town)
+function Town.wear(t, i) local w = wallOf(t, i); return w and WALL:get(w)[3] or 100 end
+-- what a plan costs to put up in this town: its cells with these walls, and the fittings of its rooms
+function H.cost(t, k, rows, w) return (cells(rows, k, w and WALL:get(w)[2]) + (k.cap > 0 and comforts(((PLAN[k.id] or PLAN.hut)[1]).up) or 0)) * Town.loc(t) // 100 end
+function H.plan(k) return (PLAN[k.id] or PLAN.hut)[1] end
 local function worth(t, i)
   local k = Town.at(t, i)
   local rec = get(t, i)
-  return (rec and cells(rec.r, k) + comforts(rec.up) or K.cost(k)) * Town.loc(t) // 100
+  local w = wallOf(t, i)
+  return (rec and cells(rec.r, k, w and WALL:get(w)[2]) + comforts(rec.up) or K.cost(k)) * Town.loc(t) // 100
 end
 function Town.price(t, i)
   local k, p = Town.at(t, i)
@@ -913,6 +948,60 @@ function DRAW.X(x, w, t, g, s)
   path({ x + 17, g - 10, x + 17, t + 6, x + 10, t + 6 }); frame(x + 6, t + 6, 9, 12)
   solid(x + w - 18, g - 30, 3, 30); frame(x + w - 15, g - 30, 12, 26); person(x + w - 8, g)
 end
+-- squares under the open sky: they stand on the ground, nothing over them
+function DRAW.G(x, w, t, g, s)
+  for q = 0, (w - 8) // 10 do
+    local a, hh = x + 5 + q * 10, 20 + (s + q) % 3 * 6
+    path({ a, g, a, g - hh }); ring(a, g - hh - 4, 4); path({ a, g - hh // 2, a + 4, g - hh // 2 - 4 })
+  end
+  frame(x + 1, g - 4, w - 2, 4)
+end
+function DRAW.Q(x, w, t, g, s)
+  local m = x + w // 2
+  frame(m - 28, g - 14, 56, 14); frame(m - 31, g - 17, 62, 3); solid(m - 3, g - 46, 7, 32); frame(m - 14, g - 51, 28, 5)
+  for q = -1, 1, 2 do path({ m, g - 54, m + q * 10, g - 64, m + q * 18, g - 58, m + q * 24, g - 18 }) end
+  path({ m, g - 54, m, g - 68 })
+end
+function DRAW.S(x, w, t, g, s)
+  local m = x + w // 2
+  frame(m - 14, g - 28, 28, 28); frame(m - 18, g - 32, 36, 4)
+  solid(m - 4, g - 58, 9, 24); ball(m, g - 64, 5); path({ m + 4, g - 54, m + 16, g - 70 }); path({ m - 4, g - 54, m - 12, g - 42 })
+  path({ m - 3, g - 34, m - 3, g - 38 }); path({ m + 3, g - 34, m + 3, g - 38 })
+end
+function DRAW.E(x, w, t, g, s)
+  shade(x + 2, g - 34, w - 4, 34, 3)
+  local p = { x + 2, g - 34 }
+  for q = 0, (w - 4) // 12 do p[#p + 1] = x + 8 + q * 12; p[#p + 1] = g - 42; p[#p + 1] = x + 14 + q * 12; p[#p + 1] = g - 34 end
+  path(p)
+end
+function DRAW.L(x, w, t, g, s)
+  Iso.tree(x + 14, 0, 64, true)
+  path({ x + w - 12, g, x + w - 12, g - 60 }); path({ x + w - 12, g - 60, x + w - 18, g - 60 }); ring(x + w - 19, g - 56, 4)
+  local m = x + w // 2 + 4
+  solid(m - 16, g - 14, 32, 4); path({ m - 14, g - 10, m - 14, g }); path({ m + 14, g - 10, m + 14, g })
+  path({ m - 16, g - 14, m - 16, g - 26, m + 16, g - 26 }); person(m - 4, g - 10, true)
+end
+function DRAW.C(x, w, t, g, s)
+  local a, b = x + 2, x + w - 2
+  local p = { a, g - 46 }
+  for q = 0, (b - a) // 10 do p[#p + 1] = a + q * 10 + 5; p[#p + 1] = g - 40; p[#p + 1] = math.min(b, a + q * 10 + 10); p[#p + 1] = g - 46 end
+  path(p); path({ a, g - 46, a + 8, g - 60, b - 8, g - 60, b, g - 46 }); path({ a + 2, g - 46, a + 2, g }); path({ b - 2, g - 46, b - 2, g })
+  frame(a + 5, g - 18, b - a - 10, 18)
+  for q = 0, 3 do ball(a + 12 + q * 9, g - 22, 4) end
+  person(b - 12, g - 18)
+end
+function DRAW.D(x, w, t, g, s)
+  local p = { x + 2, g }
+  for q = 0, 4 do p[#p + 1] = x + 2 + q * (w - 4) // 5; p[#p + 1] = g - 10 - q * 11; p[#p + 1] = x + 2 + (q + 1) * (w - 4) // 5; p[#p + 1] = g - 10 - q * 11 end
+  p[#p + 1] = x + w - 2; p[#p + 1] = g
+  path(p)
+  for q = 0, 4 do ball(x + 7 + q * (w - 4) // 5, g - 16 - q * 11, 3) end
+end
+function DRAW.P(x, w, t, g, s)
+  path({ x + 2, g - 2, x + w - 2, g - 2 }); path({ x + w // 2, g, x + w // 2, g - 6 })
+  if s % 2 == 0 then frame(x + 4, g - 30, 12, 28); path({ x + 4, g - 30, x + 10, g - 24, x + 10, g - 2 }) end
+  ball(x + w // 2 + s % 7 * 2, g - 7, 4); person(x + w // 2 - 14 + s % 5 * 3, g - 2)
+end
 function DRAW.e(x, w, t, g, s)
   path({ x + w - 14, g, x + w - 9, g - 34, x + w - 8, g - 34, x + w - 3, g, x + w - 8, g - 34, x + w - 6, g - 14, x + w - 12, g - 14, x + w - 10, g - 24, x + w - 7, g - 24, x + w - 5, g - 6, x + w - 13, g - 6 })
   frame(x + 8, g - 8, 9, 8); path({ x + 8, g - 8, x + 12, g - 14, x + 17, g - 8 })
@@ -962,6 +1051,7 @@ local function build(rec, k, cond, t, seed)
   local town = modernTown(t)
   local modern = town and year >= 1950
   local power, stove, garden = has(rec, 'p'), has(rec, 's'), has(rec, 'g')
+  local open = k.open
   Iso.lod = 0
   Iso.begin(0, PT - 4, 479, BASE + 20, 1, 0, 0, BASE)
   Iso.at(0, 0)
@@ -973,7 +1063,13 @@ local function build(rec, k, cond, t, seed)
       local kd = r[f]:sub(c, c)
       local x = x0 + (c - 1) * cw
       local s = seed + f * 5 + c * 3
-      if power and kd ~= 'n' and kd ~= 's' and kd ~= 'o' then lamp(x + cw // 2 + (kd == 'l' and 24 or kd == 'f' and 22 or 0), y0 + 4, 3) end
+      if open then
+        ;(DRAW[kd] or DRAW.e)(x + 5, cw - 9, y0 + 4, y1, s, modern)
+        -- a low fence at the two ends
+        if c == 1 then path({ x - 4, y1, x - 4, y1 - 16, x - 1, y1 - 16, x - 1, y1 }); path({ x - 16, y1 - 10, x - 4, y1 - 10 }) end
+        if c == n then path({ x + cw + 1, y1, x + cw + 1, y1 - 16, x + cw + 4, y1 - 16, x + cw + 4, y1 }); path({ x + cw + 4, y1 - 10, x + cw + 16, y1 - 10 }) end
+      elseif power and kd ~= 'n' and kd ~= 's' and kd ~= 'o' then lamp(x + cw // 2 + (kd == 'l' and 24 or kd == 'f' and 22 or 0), y0 + 4, 3) end
+      if not open then
       if cond < 5 then local q = x + 8 + s * 7 % (cw - 24); path({ q, y0 + 4, q + 5, y0 + 12, q + 1, y0 + 18, q + 7, y0 + 27, q + 4, y0 + 34 }); path({ q + 5, y0 + 12, q + 11, y0 + 15 }) end
       ;(DRAW[kd] or DRAW[S.Biz and S.Biz.alias(kd) or 'e'] or DRAW.e)(x + 5, cw - 9, y0 + 4, y1 - 5, s, modern)
       if stove and kd ~= 'k' and kd ~= 'p' and town and cw > 70 then shade(x + cw - 17, y1 - 14, 11, 8, 2); path({ x + cw - 17, y1 - 14, x + cw - 6, y1 - 14, x + cw - 6, y1 - 6, x + cw - 17, y1 - 6, x + cw - 17, y1 - 14 }) end
@@ -986,6 +1082,7 @@ local function build(rec, k, cond, t, seed)
       if c == n then solid(x + cw - 2, y0, 5, rh) end
       solid(x - 2, y1 - 1, cw + 5, 3)
       if f == #r or c > #r[f + 1] then solid(x - 2, y0 - 1, cw + 5, 4) end
+      end
       mark({ x, y0, x + cw, y0, x + cw, y1, x, y1 })
     end
     -- a terrace over the rooms that have nothing above
@@ -1003,7 +1100,7 @@ local function build(rec, k, cond, t, seed)
     end
   end
   local topY = BASE - #r * rh
-  if k.id == 'block' then flatRoof(x0, #r[#r] * cw, topY) else roof(x0, #r[#r] * cw, topY, cond, k.cap > 0) end
+  if open then elseif k.id == 'block' then flatRoof(x0, #r[#r] * cw, topY) else roof(x0, #r[#r] * cw, topY, cond, k.cap > 0) end
   if garden then for q = 0, 11 do local x = 70 + q * 31; path({ x, BASE + 14, x, BASE + 9, x - 4, BASE + 6, x, BASE + 9, x + 4, BASE + 6, x, BASE + 9, x, BASE + 5 }) end; path({ 60, BASE + 15, 420, BASE + 15 }) end
   if garden then Iso.tree(60, 0, 46); Iso.tree(24, 0, 58) else Iso.tree(30, 0, 60); Iso.tree(54, 0, 40, true) end
   Iso.tree(452, 0, 64, true); Iso.tree(430, 0, 44, true)
@@ -1247,7 +1344,7 @@ local function page(g, a)
   local grow = yardOf(k) or biz
   local cond = Town.condOf(p)
   U.bold(16, 87, S.T(k.name), 22)
-  U.text(16, 114, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. L('/10 · комнат ', '/10 · rooms ') .. total(r) .. (grow and (biz and L(' из 25', ' of 25') or L(' из 12', ' of 12')) or ''), 16)
+  U.text(16, 114, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. (k.open and L('/10 · участков ', '/10 · squares ') or L('/10 · комнат ', '/10 · rooms ')) .. total(r) .. (grow and (biz and L(' из 25', ' of 25') or L(' из 12', ' of 12')) or ''), 16)
   Iso.show(g, drawing(t, i, rec))
   local wide, cw, rh, x0 = layout(r)
   for f = 1, #r do

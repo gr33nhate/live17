@@ -29,7 +29,6 @@ U.width = width
 local g
 local function text(x, y, s, n) g:text(x, y, s, { font = font(n) }) end
 U.text = text
-local function box(x, y, w, h) g:rect(x, y, w, h) end
 local function fill(x, y, w, h) g:rect(x, y, w, h, { fill = true }) end
 U.fill = fill
 -- a card with its corners cut, as the old plates had
