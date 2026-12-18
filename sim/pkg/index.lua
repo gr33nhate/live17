@@ -1,5 +1,5 @@
 do
-Sim={ver='0.22.3',ru=true}local S=Sim
+Sim={ver='0.22.4',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -5465,7 +5465,8 @@ for _,e in ipairs(st.diary or{})do
 if type(e[3])=='table'then e[3]=type(e[4])=='string'and e[4]or''end
 if type(e[4])=='table'then e[4]=e[3]end
 end
-end)local mySave
+end)S.on('begin',function()if pendSt~=S.st then pend,pendSt,nextTag={},nil,nil end end)
+S.on('load',function()pend,pendSt,nextTag={},nil,nil end)local mySave
 local function ensure()if S.save and S.save~=mySave then
 local old=S.save
 mySave=function(...)pcall(flush);return old(...)end
@@ -5473,11 +5474,11 @@ S.save=mySave
 end
 end
 local oldNews=S.news
-function S.news(pair,town,...)local st=S.st
+function S.news(pair,town,...)
+local st=S.st
 if not st then nextTag=nil;return end
 local n=st.news
-local top=n and n[1]oldNews(pair,town,...)local e=st.news and st.news[1]
-if e and e~=top and st.hero then
+local top=n and n[1]oldNews(pair,town,...)local e=st.news and st.news[1]if e and e~=top and st.hero then
 if pendSt~=st then pend,pendSt={},st end
 pend[#pend+1]={e,nextTag or false}ensure()if#pend>=40 then pcall(flush)end
 end
@@ -5485,8 +5486,7 @@ nextTag=nil
 end
 function Press.note(tag,pair,town,...)nextTag=tag
 S.news(pair,town,...)end
-local function tell(tag,town,texts,parts,x)
-local fmt,args={},{}for i,p in ipairs(texts)do args[i]=p;fmt[i]='{'..i..'}'end
+local function tell(tag,town,texts,parts,x)local fmt,args={},{}for i,p in ipairs(texts)do args[i]=p;fmt[i]='{'..i..'}'end
 local s=table.concat(fmt,' ')if parts and#parts>0 then
 local out={}for _,p in ipairs(parts)do
 if type(p)~='table'then out[#out+1]=p
@@ -5494,18 +5494,17 @@ elseif#args<9 then args[#args+1]=p[1];out[#out+1]='{'..#args..'}'..p[2]end
 end
 s=s..' ('..table.concat(out,', ')..')'end
 local top=S.st.news[1]nextTag=tag
-S.news({s,s},town,table.unpack(args))local e=S.st.news[1]if x and e and e~=top then e.x=x end
+S.news({s,s},town,table.unpack(args))
+local e=S.st.news[1]if x and e and e~=top then e.x=x end
 local shown={}for i,a in ipairs(args)do shown[i]=S.T(a)end
-return fillX(S.F(s,table.unpack(shown)),x)
-end
+return fillX(S.F(s,table.unpack(shown)),x)end
 local function friendHere(id)local best
 for _,p in ipairs(S.st.hero.pp)do if p.town==id and(not best or p.rel>best.rel)then best=p end end
 return best
 end
 local function applyFx(fx,t,parts)if not fx then return parts or{}end
 local h=S.st.hero
-parts=S.Self.apply(fx,{as={satiety='food',craft='_',town='_'},town=t,parts=parts,who=fx.trust and friendHere(t.id)or nil,pay='luck'})
-if fx.craft and h.skill<40 then h.skill=h.skill+1;parts[#parts+1]={words('name').skill,' +1'}end
+parts=S.Self.apply(fx,{as={satiety='food',craft='_',town='_'},town=t,parts=parts,who=fx.trust and friendHere(t.id)or nil,pay='luck'})if fx.craft and h.skill<40 then h.skill=h.skill+1;parts[#parts+1]={words('name').skill,' +1'}end
 if fx.town then for _,p in ipairs(h.pp)do if p.town==t.id then p.rel=clamp(p.rel+fx.town,0,100)end end end
 return parts
 end
