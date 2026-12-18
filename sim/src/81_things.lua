@@ -897,9 +897,6 @@ scr.th_store = function()
   return b
 end
 -- "are you sure": { title, text, the word on the button, what to do }
-scr.th_sure = function(a)
-  return { { 'h', a[1] }, { 't', a[2] }, { 'gap', 10 }, { 'b', a[3], function() U.back(); said(a[4]()) end }, { 'b', L('Отмена', 'Cancel'), function() U.back() end } }
-end
 -- side view of a vehicle, a few strokes of the pen
 local function icon(gr, c, x, y)
   local w, i = c.w, c.i
@@ -943,9 +940,9 @@ scr.cars = function()
         end)
       end
       U.btn(352, y + 80, 112, 46, L('Купить', 'Buy'), function()
-        U.go('th_sure', { L('Купить: ', 'Buy: ') .. S.T(c[1]) .. '?',
+        U.ask(table.unpack({ L('Купить: ', 'Buy: ') .. S.T(c[1]) .. '?',
           S.F(L('Цена {1}, состояние {2}/10{3}. У вас {4}.', 'Price {1}, condition {2}/10{3}. You have {4}.'), S.money(o.price), known and o.cond or o.said, known and '' or L(' со слов хозяина', ' by the owner\'s word'), S.money(h.cash)),
-          L('Купить', 'Buy'), function() local no = buyCar(t, o); if g.cs[key] == 2 then U.go('garage') end; return no end })
+          L('Купить', 'Buy'), function() local no = buyCar(t, o); if g.cs[key] == 2 then U.go('garage') end; return no end }))
       end, true)
     end }
   end
@@ -976,7 +973,7 @@ scr.garage = function()
       end
       if i ~= g.car then btn(L('Ехать на ней', 'Use it'), function() g.car = i end) end
       btn(L('Продать ', 'Sell ') .. S.money(value(v)), function()
-        U.go('th_sure', { L('Продать: ', 'Sell: ') .. S.T(c[1]) .. '?', S.F(L('Вы получите {1}.', 'You will get {1}.'), S.money(value(v))), L('Продать', 'Sell'), function() return sellCar(i) end })
+        U.ask(table.unpack({ L('Продать: ', 'Sell: ') .. S.T(c[1]) .. '?', S.F(L('Вы получите {1}.', 'You will get {1}.'), S.money(value(v))), L('Продать', 'Sell'), function() return sellCar(i) end }))
       end)
     end }
   end

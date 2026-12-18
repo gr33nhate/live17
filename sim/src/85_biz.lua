@@ -409,7 +409,7 @@ local function find(l, id) for n, x in ipairs(l) do if x.id == id then return x,
 local function firstWith(field) for _, key in ipairs(keys()) do if st().f[key][field] then return st().f[key], key end end end
 local function hereOnly(t) if hero().town ~= t.id then S.note(L('Вы не в этом городе.', 'You are not in this town.')) else return true end end
 local function cb(fn, a, b) return function() fn(a, b) end end
-local function sure(head, text, yes, fn, a, b) return function() U.go('m_sure', { head, text, yes, cb(fn, a, b) }) end end
+local function sure(head, text, yes, fn, a, b) return function() U.ask(head, text, yes, cb(fn, a, b)) end end
 
 -- ------------------------------------------------------------------------------------------------ the money
 local function month() return S.year() * 12 + S.month() end
@@ -1076,7 +1076,7 @@ scr.biz_open = function(a)
     { 'b', L('Отрасль: ', 'Branch: ') .. T(br[1]), cycle },
     { 's', L('Сырьё: ', 'Raw: ') .. T(br[2]) .. '. ' .. (Town.count(t, RAW[B.br]) > 0 and L('Есть в городе, дешевле.', 'Found here, cheaper.') or L('Только привозное, дороже.', 'Imported only, dearer.')) .. L(' Отрасль нужна мастерской, фабрике и комбинату.', ' The branch is for a workshop, a factory and a works.') } }
   for kind, k in ipairs(K.list) do
-    if k.cap == 0 and not k.pub and (k.cat ~= 'civic' or k.id == 'paper') and k.id ~= 'church' and (k.from or 0) <= S.year() then
+    if k.cap == 0 and not k.pub and (k.cat ~= 'civic' or k.id == 'paper') and k.id ~= 'church' and k.id ~= 'offices' and (k.from or 0) <= S.year() then
       local cost = Town.cost(t, k) + Town.land(t)
       -- the plan, the crew and the money are chosen on the building pages (99_build), a loan there too
       b[#b + 1] = { 'b', T(k.name), plan(t, kind, a and a.at), money(a and a.at and Town.cost(t, k) or cost), why(t, k) }

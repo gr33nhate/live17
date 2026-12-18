@@ -224,11 +224,7 @@ local function star(g, x, y, r, full)
   end
 end
 -- "Are you sure?": q = { title, text, the word on the button, what to do, with what }
-scr.end_ask = function(q)
-  return { { 'h', q[1] }, { 't', q[2] }, { 'gap', 10 }, { 'b', q[3], function() U.back(); q[4](q[5]) end },
-    { 'b', L('Отмена', 'Cancel'), U.back } }
-end
-local function ask(title, text, label, fn, arg) return function() U.go('end_ask', { title, text, label, fn, arg }) end end
+local function ask(title, text, label, fn, arg) return function() U.ask(title, text, label, fn, arg) end end
 -- A plate of a list: a title, a line under it, a star (true or false) before them if asked, and a chevron if it opens
 local function plate(title, line, fn, st)
   return { 'img', 62, function(g, x, y, w)

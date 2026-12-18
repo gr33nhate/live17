@@ -203,7 +203,7 @@ local function weekStart(h)
   for _, t in ipairs(st.towns) do
     for i = 1, #t.plots do
       local p = t.plots[i]
-      if p >> 16 & 3 == 2 and not (home and home.town == t.id and home.plot == i) then
+      if p >> 16 & 3 == 2 and p & 63 > 0 and not (home and home.town == t.id and home.plot == i) then
         local y = Town.yield(t, i)
         local who = K.list[p & 63].cap > 0 and 'folk' or 'biz'
         if y > 0 and t[who] >= y then S.pay({ t.id, who }, 'hero', y, 'profit'); sum = sum + y end

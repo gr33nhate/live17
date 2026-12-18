@@ -884,7 +884,7 @@ local function mateButtons(b, h, f, q)
       end }
     end
   end
-  b[#b + 1] = { 'b', L('Расстаться', 'Part'), function() U.go('famsure') end }
+  b[#b + 1] = { 'b', L('Расстаться', 'Part'), function() U.ask(L('Расстаться?', 'Part?'), L('Вернуть это будет нельзя. Дети останутся с вами.', 'This cannot be undone. The children stay with you.'), L('Расстаться', 'Part'), function() leave({ '{1} {2}: расстались.', '{1} {2}: you parted.' }) end) end }
 end
 
 scr.family = function()
@@ -961,11 +961,6 @@ scr.family = function()
 end
 U.dealsMore[#U.dealsMore + 1] = { {'Семья', 'Family'}, 'family' }
 
-scr.famsure = function()
-  return { { 'h', L('Расстаться?', 'Part?') }, { 't', L('Вернуть это будет нельзя. Дети останутся с вами.', 'This cannot be undone. The children stay with you.') },
-    { 'b', L('Расстаться', 'Part'), function() leave({ '{1} {2}: расстались.', '{1} {2}: you parted.' }); S.save(); U.back() end },
-    { 'b', L('Нет', 'No'), function() U.back() end } }
-end
 
 -- A child: the face, the closeness, the six qualities, and what the two of you can do today
 scr.kid = function(i)

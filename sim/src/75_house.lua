@@ -60,7 +60,7 @@ local PLAN = {
   -- every other building is drawn by the same engine with rooms of its own (the capital letters below, and the
   -- house's: f office, k kitchen, o books, s shop, p production, a bath, c garage, l lounge, g gym, r rooms)
   farm = { { 'WWF' } }, fishery = { { 'FWN' } }, sawmill = { { 'ppF' } }, mine = { { 'BMF', 'f' } }, workshop = { { 'pF', 'f' } },
-  factory = { { 'MYYF', 'fNB' } }, plant = { { 'MMYYF', 'MYYYB', 'ffNff' } }, market = { { 'CCCCG' } }, shop = { { 'sF' } },
+  factory = { { 'MYYF', 'fNB' } }, plant = { { 'MMYYF', 'MYYYB', 'ffNff' } }, market = { { 'CCCCG' } }, offices = { { 'fff', 'fff' } }, shop = { { 'sF' } },
   store = { { 'sssN', 'sssF', 'ff' } }, tavern = { { 'AAkF', 'rr' } }, cafe = { { 'AAk' } }, restaurant = { { 'AAAk', 'ff' } },
   inn = { { 'AkN', 'rrr' } }, bank = { { 'NNO', 'ff' } }, bath = { { 'aaB' } }, church = { { 'AAAT', 'U' } }, club = { { 'AAVk' } },
   cinema = { { 'AAAV', 'fN' } }, theatre = { { 'AAAV', 'fff' } }, library = { { 'ooo', 'of' } }, stadium = { { 'DPPPD' } },
@@ -132,7 +132,7 @@ local function priceOf(code) local d = ROOM[code]; return d and d[3] * RATE or 0
 -- then the comforts of a home. A village pays less for all of it and a big town more (Town.loc); wear takes off
 -- what the building has lost (Town.price)
 local CELL, GROUND = 14000, 140 -- cents a cell; per cent for a cell of the ground floor
-local CLASS = { hut = 80, rows = 120, tenement = 160, block = 180, church = 150, school = 150, college = 150, university = 150,
+local CLASS = { offices = 130, hut = 80, rows = 120, tenement = 160, block = 180, church = 150, school = 150, college = 150, university = 150,
   hospital = 150, townhall = 150, court = 150, bank = 150, police = 150, post = 130, theatre = 150, station = 150,
   mine = 130, factory = 130, plant = 130, sawmill = 110 }
 local function fitting(code, k)
@@ -326,6 +326,13 @@ function Town.fix(t, i) return Town.at(t, i) and worth(t, i) // 25 or 0 end
 function Town.yield(t, i)
   local k, p = Town.at(t, i)
   if not k then return 0 end
+  -- an office building: every office is let, dearer in a big town, less in a worn house
+  if k.id == 'offices' then
+    if Town.stageOf(p) ~= 0 or Town.condOf(p) < 3 then return 0 end
+    -- as much a year as a house of rooms to let returns on its worth, more in a big town
+    local pop = Town.pop(t)
+    return Town.price(t, i) // 500 * (pop < 600 and 80 or pop < 3000 and 100 or 125) // 100
+  end
   if k.cap == 0 then
     local y = yield0(t, i)
     -- an office at home: the owner keeps his books himself

@@ -104,6 +104,11 @@ scr.cat = function(cat)
   return b
 end
 
+scr.ask = function(a)
+  if not a then return { { 'h', '' } } end
+  return { { 'h', a[1] }, { 't', a[2] or '' }, { 'gap', 8 }, { 'b', a[3], function() U.back(); local s = a[4](a[5]); if type(s) == 'string' then S.note(s) end; S.save() end },
+    { 'b', L('Нет', 'No'), function() U.back() end } }
+end
 scr.sure = function(id)
   return { { 'h', S.T(A.by[id].name) .. '?' }, button(id, nil, nil, L('Да', 'Yes'), nil, function() U.back() end), { 'b', L('Нет', 'No'), function() U.back() end } }
 end

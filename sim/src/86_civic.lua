@@ -9,6 +9,8 @@ local scr, clamp, min, max = U.screens, S.clamp, math.min, math.max
 local RATE = S.Story and S.Story.RATE or 40
 local C = {}
 S.Civic = C
+-- the seats of power are never sold
+local POWER = { townhall = true, court = true, police = true }
 Hero.CAUSE.doom = {'стихийное бедствие','a disaster'}
 
 -- ---------------------------------------------------------------- content
@@ -49,6 +51,39 @@ local SC = S.data({
     { {'Повезти на реку', 'Take him fishing'}, { treas = 90, energy = -10, mood = 8 }, {'Он поймал ботинок и был счастлив. Деньги пришли в пятницу.', 'He caught a boot and was happy. The money came on Friday.'} },
     { {'Показать больницу и ямы', 'Show him the hospital and the potholes'}, { treas = 50, appr = 6 }, {'Он честно упал в яму. Это помогло.', 'He honestly fell into a pothole. It helped.'} },
     { {'Парад и речи', 'A parade and speeches'}, { treas = -20, appr = 2 }, {'Он спал с открытыми глазами. Видно, что опыт.', 'He slept with his eyes open. A man of experience.'} } } },
+  -- petitions to a mayor: the money is his to take, the town's eyes are on him
+  m8 = { t = {'Ночная торговля', 'Trade at night'}, x = {'Хозяин трактира просит разрешить торговлю до утра. Под меню лежит {$25}. Соседи трактира спят плохо и пишут хорошо.', 'The tavern keeper asks to trade till morning. Under the menu lies {$25}. His neighbours sleep badly and write well.'},
+    o = { { {'Взять и разрешить', 'Take it and allow'}, { kick = 25, susp = 18, appr = -2 }, {'Трактир гудит до рассвета. Соседи купили беруши и бумагу.', 'The tavern roars till dawn. The neighbours bought earplugs and paper.'} },
+    { {'Разрешить за сбор в казну', 'Allow it for a fee to the treasury'}, { treas = 10, appr = 1 }, {'Сбор заплатили, громкость убавили. Почти.', 'The fee was paid and the noise turned down. Nearly.'} },
+    { {'Отказать', 'Refuse'}, { appr = 1 }, {'Трактир закрывается в полночь. Хозяин тоже.', 'The tavern shuts at midnight. So does its keeper.'} } } },
+  m9 = { t = {'Место у входа', 'A place by the gate'}, x = {'Купец хочет лучшее место на рынке, у самых ворот, и намекает на {$30}.', 'A merchant wants the best place at the market, right by the gate, and hints at {$30}.'},
+    o = { { {'Отдать ему место', 'Give him the place'}, { kick = 30, susp = 20, appr = -3 }, {'Остальные торговцы стали здороваться с вами сквозь зубы.', 'The other traders greet you through their teeth now.'} },
+    { {'Разыграть на торгах', 'Auction it'}, { treas = 25, appr = 3 }, {'Место ушло дороже, чем он предлагал. Купец купил его сам.', 'It went for more than he offered. He bought it himself.'} },
+    { {'Оставить как есть', 'Leave it as it is'}, {}, {'Ворота остались воротами.', 'The gate stayed a gate.'} } } },
+  m10 = { t = {'Брат подрядчика', 'The contractor\'s brother'}, x = {'Подряд на мостовую просит брат главного подрядчика. Смета круглая, как и конверт: {$60}.', 'The contractor\'s brother asks for the paving job. The estimate is round, and so is the envelope: {$60}.'},
+    o = { { {'Взять конверт', 'Take the envelope'}, { kick = 60, susp = 30, treas = -40 }, {'Камни легли красиво. До первого дождя.', 'The stones look fine. Until the first rain.'} },
+    { {'Открытые торги', 'Open bidding'}, { treas = -10, appr = 5 }, {'Победила артель из соседнего города. Брат подрядчика обиделся на всю семью.', 'A crew from the next town won. The brother is cross with the whole family.'} },
+    { {'Отложить ремонт', 'Put the paving off'}, { appr = -2 }, {'Ямы на месте. К ним привыкли.', 'The potholes stay. People got used to them.'} } } },
+  m11 = { t = {'Лавка вдовы', 'The widow\'s shop'}, x = {'Вдова просит снять налог с лавки на год. Её сын молча кладёт на стол {$20}.', 'A widow asks to let her shop off the tax for a year. Her son silently puts {$20} on the desk.'},
+    o = { { {'Снять налог, деньги вернуть', 'Let her off, return the money'}, { treas = -8, appr = 5 }, {'Вдова плакала. Сын долго жал руку.', 'The widow wept. Her son shook your hand for a long time.'} },
+    { {'Снять налог и взять', 'Let her off and keep it'}, { kick = 20, susp = 10, treas = -8 }, {'Лавка работает. Сын больше не здоровается.', 'The shop goes on. The son no longer says good morning.'} },
+    { {'Закон один для всех', 'One law for all'}, { appr = -2 }, {'Лавку закрыли к осени.', 'The shop closed by autumn.'} } } },
+  m12 = { t = {'Старая часовня', 'The old chapel'}, x = {'Застройщику мешает часовня на углу. Он готов отблагодарить: {$70}.', 'A developer finds the chapel on the corner in his way. He would show his thanks: {$70}.'},
+    o = { { {'Подписать снос', 'Sign for it to go'}, { kick = 70, susp = 26, appr = -8 }, {'На углу теперь контора. Бабушки крестятся на неё по привычке.', 'An office stands on the corner now. The old women still cross themselves at it.'} },
+    { {'Продать участок открыто', 'Sell the plot openly'}, { treas = 40, appr = -3 }, {'Деньги в казне, часовни нет. Спорят до сих пор.', 'The money is in the treasury and the chapel is gone. They still argue.'} },
+    { {'Отказать', 'Refuse'}, { appr = 4 }, {'Часовня стоит. Застройщик строит в соседнем городе.', 'The chapel stands. The developer builds in the next town.'} } } },
+  m13 = { t = {'Отсрочка заводу', 'Grace for the works'}, x = {'Завод просит отсрочку налога на полгода. Директор оставил портфель, в портфеле {$45}.', 'The works asks for half a year\'s grace on its tax. The director left his case behind; in it, {$45}.'},
+    o = { { {'Взять портфель', 'Keep the case'}, { kick = 45, susp = 22, treas = -30 }, {'Завод дымит, казна худеет.', 'The works smokes, the treasury thins.'} },
+    { {'Рассрочка по закону', 'Instalments by the law'}, { treas = -10, appr = 2 }, {'Платят понемногу, но платят.', 'They pay little by little, but they pay.'} },
+    { {'Потребовать всё сразу', 'Demand it all now'}, { treas = 20, appr = -3 }, {'Заплатили. Уволили сорок человек.', 'They paid. Forty men were laid off.'} } } },
+  m14 = { t = {'Сын банкира', 'The banker\'s son'}, x = {'Сына банкира взяли пьяным за рулём. Банкир звонит лично и называет сумму: {$50}.', 'The banker\'s son was caught drunk at the wheel. The banker telephones himself and names a sum: {$50}.'},
+    o = { { {'Замять', 'Hush it up'}, { kick = 50, susp = 25, appr = -4 }, {'Сын на свободе. Через месяц его взяли снова.', 'The son is free. A month later he was caught again.'} },
+    { {'Пусть судят', 'Let the court decide'}, { appr = 6 }, {'Банкир перестал с вами здороваться. Город стал.', 'The banker stopped greeting you. The town started.'} },
+    { {'Штраф в казну', 'A fine to the treasury'}, { treas = 15, appr = 2 }, {'Банкир заплатил и долго смотрел на вас.', 'The banker paid and looked at you for a long time.'} } } },
+  m15 = { t = {'Пристройка без бумаг', 'An extension without papers'}, x = {'Сосед пристроил веранду без разрешения и просит не замечать. На веранде пахнет пирогом и {$12}.', 'A neighbour built a veranda without leave and asks you not to notice. It smells of pie and {$12}.'},
+    o = { { {'Не заметить', 'Do not notice'}, { kick = 12, susp = 8 }, {'Веранда отличная. Вас зовут на чай.', 'A fine veranda. You are asked to tea.'} },
+    { {'Штраф и узаконить', 'A fine, then make it legal'}, { treas = 6, appr = 1 }, {'Бумаги в порядке, пирог тоже.', 'The papers are in order, and so is the pie.'} },
+    { {'Пусть ломает', 'Make him pull it down'}, { appr = -2 }, {'Веранду разобрали. Пирог не предложили.', 'The veranda came down. No pie was offered.'} } } },
   g1 = { t = {'Очередь в коридоре', 'A queue in the corridor'}, x = {'Хозяин лесопилки ждёт бумагу третью неделю. Сегодня он пришёл с тортом. Торт тяжёлый и шуршит.', 'A sawmill owner has waited three weeks for a paper. Today he brought a cake. The cake is heavy and rustles.'}, o = {
     { {'Взять торт', 'Take the cake'}, { cash = 45, dirt = 14, honor = -3 }, {'Бумага нашлась сразу. Крема в торте не было совсем.', 'The paper was found at once. There was no cream in the cake at all.'} },
     { {'Выдать бумагу без торта', 'Give him the paper, no cake'}, { fame = 3, honor = 2, energy = -5 }, {'Он растерялся и торт съел сам, прямо на лестнице.', 'He was so confused that he ate the cake himself, on the stairs.'} },
@@ -473,27 +508,13 @@ local OPTS = { option(1), option(2), option(3), option(4) }
 local DEF = { t = function(a) local d = page(); return S.T(d.t or KIND:get(a.k)[1]) end,
   x = function(a) local d = page(); return say(d.x or KIND:get(a.k)[2], a) end,
   o = setmetatable({}, { __index = function(_, i) local d = page(); return d and d.o[i] and OPTS[i] or nil end }) }
-for id in ('debate m1 m2 m3 m4 m5 m6 m7 g1 g2 g3 g4 g5 g6 omen come doom gwo gw1 gw2 gw3 green hunt'):gmatch('%S+') do Scene.def(id, DEF) end
+for id in ('debate m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 g1 g2 g3 g4 g5 g6 omen come doom gwo gw1 gw2 gw3 green hunt'):gmatch('%S+') do Scene.def(id, DEF) end
 
 -- ---------------------------------------------------------------- one page to name a sum, one to say "are you sure"
 local pad = 0
-local function padRows(b, limit)
-  if pad > limit then pad = limit end
-  b[#b + 1] = { 'img', 46, function(g, x, y, w) U.round(x, y, w, 40); U.mid(x, w, y + 7, S.money(pad), 24, true) end }
-  local g = { 'g' }
-  for _, n in ipairs{ 100, 1000, 10000, 100000 } do g[#g + 1] = { '+' .. S.money(n), function() pad = min(limit, pad + n) end } end
-  g[#g + 1] = { L('Всё', 'Everything'), function() pad = limit end }
-  g[#g + 1] = { L('Половина', 'Half'), function() pad = limit // 2 end }
-  g[#g + 1] = { L('Десятая часть', 'One tenth'), function() pad = limit // 10 end }
-  g[#g + 1] = { L('Сначала', 'Clear'), function() pad = 0 end }
-  b[#b + 1] = g
-end
+local function padRows(b, limit) U.pad(b, limit // 100, function() return pad // 100 end, function(v) pad = v * 100 end) end
 -- a = { title, text, label, fn }: fn answers the line to show, or nothing
-scr.cvsure = function(a)
-  return { { 'h', a[1] }, { 't', a[2] }, { 'gap', 8 },
-    { 'b', a[3], function() U.back(); local s = a[4](); if s then S.note(s) end; S.save() end }, { 'b', L('Нет', 'No'), function() U.back() end } }
-end
-local function sure(title, text, label, fn) U.go('cvsure', { title, text, label, fn }) end
+local function sure(title, text, label, fn) U.ask(title, text, label, fn) end
 
 -- ---------------------------------------------------------------- the hero's name in a town, and the vote
 local function deposit(t) return (50 + cls(t) * 35) * RATE end
@@ -982,7 +1003,7 @@ local function mayorWeek(c, of, h)
     return
   end
   if st.day >= of.next and h.town == of.c then
-    local k = 'm' .. S.rnd(7)
+    local k = 'm' .. S.rnd(15)
     if k ~= of.last and Scene.push(k, { c = of.c }) then of.last, of.next = k, st.day + 12 + S.rnd(12) end
   end
   if t.gov < rev(t) // 4 then
@@ -1418,4 +1439,45 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   if not k then return end
   if k.id == 'townhall' and Town.isOpen(t, i) then b[#b + 1] = { 'b', L('Ратуша', 'Town Hall'), function() U.go('hall') end } end
   -- a building of the town left shut is sold with its land like any empty plot, no talk with the mayor (70_screens)
+  -- a working one only through the mayor's hands: part to the treasury, part to his pocket
+  if Town.ownerOf(p) == 1 and Town.isOpen(t, i) and hero().mayor ~= t.id and Town.has(t, 'office') and not POWER[k.id] then
+    b[#b + 1] = { 'b', L('Выкупить через мэра', 'Buy it through the mayor'), function() U.go('tbuy', i) end }
+  end
+end
+-- the mayor's appetite, the same for his whole term: 1 takes, 2 careful (only from people he knows), 3 honest
+local function greed(t) local r = rec(t.id); local g = S.hash(S.st.seed, t.id * 59 + (r.e or 0), 974) % 100; return g < 45 and 1 or g < 80 and 2 or 3 end
+scr.tbuy = function(i)
+  local t, c, h = Hero.town(), civ(), hero()
+  local k, p = Town.at(t, i or 0)
+  if not k or Town.ownerOf(p) ~= 1 then return { { 'h', L('Здание', 'The building') }, { 't', L('Сделки больше нет.', 'There is no deal any more.') } } end
+  local worth = Town.price(t, i)
+  local open, kick = worth * 70 // 100, worth * 30 // 100
+  local g = greed(t)
+  local b = { { 'h', S.F(L('Выкупить: {1}', 'Buy: {1}'), S.T(k.name)) },
+    { 't', L('Городское здание продают только через мэрию. Бумага пойдёт как «продажа ненужного имущества», а разница — мэру лично.', 'The town sells its buildings only through the town hall. The paper will say "sale of surplus property"; the rest goes to the mayor himself.') },
+    { 'r', L('В казну', 'To the treasury'), S.money(open) }, { 'r', L('Мэру в руки', 'Into the mayor\'s hand'), S.money(kick) },
+    { 's', ({ L('О мэре говорят: берёт и не стесняется.', 'They say the mayor takes, and is not shy about it.'),
+      L('О мэре говорят: осторожен, берёт только у тех, кого знает.', 'They say the mayor is careful: he takes only from those he knows.'),
+      L('О мэре говорят: честный. С такими предложениями к нему не ходят.', 'They say the mayor is honest. Nobody goes to him with such offers.') })[g] } }
+  local wk = S.st.day // 7
+  c.tb = c.tb or {}
+  local off = c.tb[t.id] == wk and L('На этой неделе вы уже ходили.', 'You have been this week.') or h.cash < worth and S.F(L('Нужно {1}.', 'You need {1}.'), S.money(worth)) or nil
+  b[#b + 1] = { 'b', L('Предложить мэру', 'Make the offer'), function()
+    c.tb[t.id] = wk
+    if g == 3 or g == 2 and fame(t.id) < 20 then
+      if g == 3 then
+        fame(t.id, -6)
+        if law(t) >= 6 then crime('bribe', t.id, kick, {'Дача взятки', 'Bribery'}); S.note(L('Мэр вызвал полицию. Будет суд.', 'The mayor called the police. There will be a trial.')); return end
+        S.note(L('Мэр выставил вас за дверь и рассказал об этом всему городу.', 'The mayor showed you the door and told the whole town.')); return
+      end
+      S.note(L('Мэр сделал вид, что не понял. Вас здесь мало знают.', 'The mayor pretended not to understand. You are little known here.')); return
+    end
+    S.pay('hero', { t.id, 'gov' }, open, 'sale'); S.pay('hero', 'world', kick, 'bribe')
+    t.plots[i] = p & ~(3 << 16) | 2 << 16
+    Town.touch(t)
+    note({ 'Мэрия продала {1}: «ненужное имущество».', 'The town hall sold {1}: "surplus property".' }, t.id, k.name)
+    S.note(S.F(L('Сделка закрыта. Здание ваше: {1}. Доход — с того, что здесь зарабатывают.', 'The deal is done. The building is yours: {1}. It brings in what is earned here.'), S.T(k.name)))
+    U.back()
+  end, nil, off }
+  return b
 end

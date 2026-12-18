@@ -82,6 +82,23 @@ function U.lean(name)
   if name ~= 'place' and S.TownArt then S.TownArt.forget() end
   S.collect()
 end
+-- One keypad for every sum typed in, in whole dollars: get and set read and keep it
+function U.pad(b, limit, get, set)
+  limit = math.max(0, limit)
+  if get() > limit then set(limit) end
+  b[#b + 1] = { 'img', 282, function(g, x, y, w)
+    local sum = get()
+    U.round(x, y, w, 48); U.mid(x, w, y + 9, S.money(sum * 100), 26, true)
+    local function key(c, r, kw, label, fn) U.btn(x + c * 90, y + 58 + r * 56, kw, 46, label, fn) end
+    local function add(n, mul) return function() local v = get(); set(v > (limit - n) // mul and limit or v * mul + n) end end
+    for n = 1, 9 do key((n - 1) % 3, (n - 1) // 3, 84, tostring(n), add(n, 10)) end
+    key(0, 3, 84, '0', add(0, 10)); key(1, 3, 84, '00', add(0, 100)); key(2, 3, 84, L('Стереть', 'Erase'), function() set(get() // 10) end)
+    key(3, 0, 178, L('Всё', 'Everything'), function() set(limit) end); key(3, 1, 178, L('Половина', 'Half'), function() set(limit // 2) end)
+    key(3, 2, 178, L('Десятая часть', 'One tenth'), function() set(limit // 10) end); key(3, 3, 178, L('Сначала', 'Clear'), function() set(0) end)
+  end }
+end
+-- One page for every "sure?": a title, a line, the yes button; the answer's text (if any) becomes the note
+function U.ask(title, text, label, fn, arg) U.go('ask', { title, text, label, fn, arg }) end
 function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
 function U.back()
   if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end

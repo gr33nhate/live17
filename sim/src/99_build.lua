@@ -15,13 +15,13 @@ local job = {}
 local function town(a) return a and S.st.towns[a.t] end
 -- what a house is for: one's own, rooms to let, or rooms to let over shops and workshops. The kind follows from it:
 -- one's own of wood is a wooden house, of anything else a house; to let, up to three floors a row house, higher a tenement
-local USE = { {'Свой дом','A house of my own'}, {'Доходный: комнаты жильцам','Rooms to let'}, {'Лавки и цеха внизу, комнаты наверху','Shops and workshops below, rooms above'} }
+local USE = { {'Свой дом','A house of my own'}, {'Доходный: комнаты жильцам','Rooms to let'}, {'Лавки и цеха внизу, комнаты наверху','Shops and workshops below, rooms above'}, {'Контора: кабинеты внаём','Offices to let'} }
 -- the most floors the walls carry: wood and stone two, brick four, concrete five
 local TALL = { 2, 4, 2, 5 }
 local function woodOk(k) return k.cap > 0 or k.id == 'farm' or k.id == 'fishery' or k.id == 'sawmill' end
 local function cur()
   if not job.home then return K.list[K.by[job.kinds[job.n]]] end
-  return K.list[K.by[job.p == 1 and (job.w == 1 and 'hut' or 'house') or job.fl <= 3 and 'rows' or 'tenement']]
+  return K.list[K.by[job.p == 4 and 'offices' or job.p == 1 and (job.w == 1 and 'hut' or 'house') or job.fl <= 3 and 'rows' or 'tenement']]
 end
 local function most() return math.min(TALL[job.w], job.p == 1 and 2 or 5) end
 -- the plan: one's own keeps the usual rooms of the kind, to let every room is a tenant's, the ground floor maybe shops
@@ -31,7 +31,7 @@ local function rowsFor(k)
   for f = 1, job.fl do
     local q = ''
     for c = 1, job.rm do
-      local x = job.p == 1 and (base[f] and base[f]:sub(c, c) or '') or job.p == 3 and f == 1 and (c % 2 == 1 and 's' or 'p') or 'r'
+      local x = job.p == 1 and (base[f] and base[f]:sub(c, c) or '') or job.p == 4 and 'f' or job.p == 3 and f == 1 and (c % 2 == 1 and 's' or 'p') or 'r'
       q = q .. (x ~= '' and x or 'e')
     end
     r[f] = q
@@ -63,7 +63,7 @@ local function start(t, k, sum)
   if late then weeks = weeks + 2 + S.rnd(3) end
   t.plots[i] = t.plots[i] & ~(255 << 8) | clamp(weeks, 1, 255) << 8
   H.setWall(t, i, job.w)
-  if k.cap > 0 then st.plans = st.plans or {}; st.plans[t.id * 1000 + i] = { k = K.by[k.id], r = rowsFor(k) } end
+  if k.cap > 0 or k.id == 'offices' then st.plans = st.plans or {}; st.plans[t.id * 1000 + i] = { k = K.by[k.id], r = rowsFor(k) } end
   if c then Hall.done(c, late) else st.self = { t = t.id, i = i, left = K.weeks(k) * 10 } end
   if job.biz and S.Biz.start then S.Biz.start(t, i) end
   local of = who == 'gov' and Hall.mayorHere(t)

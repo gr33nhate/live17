@@ -217,10 +217,6 @@ local function btn(id, x, label, after)
   end, (a.mins > 0 and S.span(a.mins) or '') .. (cost > 0 and ' · ' .. S.money(cost) or ''), (A.can(a, nil, x)) }
 end
 local function link(label, name, arg) return { 'b', label, function() U.go(name, arg) end } end
--- "are you sure": x = { title, text, the word on the button, what to do }
-scr.ask = function(x)
-  return { { 'h', x[1] }, { 't', x[2] }, { 'gap', 10 }, { 'b', x[3], function() U.back(); x[4]() end }, { 'b', L('Нет', 'No'), function() U.back() end } }
-end
 
 -- ================================================================ death, illnesses that stay, injuries
 setmetatable(Hero.CAUSE, { __index = function(_, k) return DATA:get('cause')[k] end })

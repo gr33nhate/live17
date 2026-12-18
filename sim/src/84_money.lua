@@ -33,11 +33,7 @@ local function odds(n)
     or n >= 15 and L('вряд ли', 'unlikely') or L('почти без шансов', 'next to no chance')
 end
 local function hit(n) return S.rnd(100) <= n end
-local function ask(title, text, label, fn) U.go('m_sure', { title, text, label, fn }) end
-scr.m_sure = function(a)
-  if not a then return { { 'h', L('Дела', 'Affairs') } } end
-  return { { 'h', a[1] }, { 't', a[2] }, { 'gap', 8 }, { 'b', a[3], function() U.back(); a[4]() end }, { 'b', L('Нет', 'No'), function() U.back() end } }
-end
+local function ask(title, text, label, fn) U.ask(title, text, label, fn) end
 local function ab(id, x, label, sub, after)
   local a = A.by[id]
   return { 'b', label or T(a.name), function()
@@ -129,7 +125,7 @@ local function seize(h, m, l)
     local bt, bi, bv
     for _, t in ipairs(S.st.towns) do
       for i = 1, #t.plots do
-        if t.plots[i] >> 16 & 3 == 2 and not (h.home and h.home.town == t.id and h.home.plot == i) then
+        if t.plots[i] >> 16 & 3 == 2 and t.plots[i] & 63 > 0 and not (h.home and h.home.town == t.id and h.home.plot == i) then
           local v = t.id * 1000 + i == l.at and 2000000000 or Town.price(t, i)
           if v > (bv or 0) then bt, bi, bv = t, i, v end
         end
@@ -391,7 +387,7 @@ local function change(q)
   local n = (q.p - o) * 100 // max(1, o)
   return (n > 0 and '+' or '') .. n .. '%'
 end
-local function mine(t, i) local h = hero(); return t.plots[i] >> 16 & 3 == 2 and not (h.home and h.home.town == t.id and h.home.plot == i) end
+local function mine(t, i) local h = hero(); return t.plots[i] >> 16 & 3 == 2 and t.plots[i] & 63 > 0 and not (h.home and h.home.town == t.id and h.home.plot == i) end
 local tab = 1
 scr.stock = function()
   local m, t = mon(), Hero.town()
@@ -792,25 +788,13 @@ scr.owner = function(i)
   return b
 end
 -- the number pad: any sum, in whole dollars
-local function pad(b, limit)
-  sum = clamp(sum, 0, max(0, limit))
-  b[#b + 1] = { 'img', 282, function(g, x, y, w)
-    U.round(x, y, w, 48); U.mid(x, w, y + 9, money(sum * 100), 26, true)
-    local function key(c, r, kw, label, fn) U.btn(x + c * 90, y + 58 + r * 56, kw, 46, label, fn) end
-    local function add(n, mul) return function() sum = sum > (limit - n) // mul and limit or sum * mul + n end end
-    for n = 1, 9 do key((n - 1) % 3, (n - 1) // 3, 84, tostring(n), add(n, 10)) end
-    key(0, 3, 84, '0', add(0, 10)); key(1, 3, 84, '00', add(0, 100)); key(2, 3, 84, L('Стереть', 'Erase'), function() sum = sum // 10 end)
-    key(3, 0, 178, L('Всё', 'Everything'), function() sum = limit end); key(3, 1, 178, L('Половина', 'Half'), function() sum = limit // 2 end)
-    key(3, 2, 178, L('Десятая часть', 'One tenth'), function() sum = limit // 10 end); key(3, 3, 178, L('Сначала', 'Clear'), function() sum = 0 end)
-  end }
-end
 scr.bid = function(i)
   local t, h = Hero.town(), hero()
   local q = i and owner(t, i)
   if not q or q.d.a then return { { 'h', L('Покупка', 'Buying') }, { 'b', L('Дальше', 'Go on'), function() U.back() end } } end
   local b = { { 'h', L('Покупка: ', 'Buying: ') .. S.lower(T(q.k.name)) },
     { 't', L('Сколько вы готовы заплатить за это место? Слишком маленькая сумма обидит, после трёх отказов разговор закончится.', 'How much will you pay for this place? Too small a sum offends, and after three refusals the talk is over.') }, { 's', hint(q) } }
-  pad(b, h.cash // 100)
+  U.pad(b, h.cash // 100, function() return sum end, function(v) sum = v end)
   b[#b + 1] = { 'b', F(L('Предложить {1} за это место', 'Offer {1} for this place'), money(sum * 100)), function() if bid(q, sum * 100) then U.back() end end, nil, sum < 1 and L('Наберите сумму.', 'Enter the sum.') or nil }
   return b
 end

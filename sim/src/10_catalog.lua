@@ -66,6 +66,9 @@ kind('paper', {'Редакция газеты','Newspaper'}, 'civic', { jobs = 8
 kind('station', {'Вокзал','Railway station'}, 'civic', { jobs = 12, need = 'rail', pop = 1, tags = 'train odd', tiers = '12', pub = true })
 kind('depot', {'Автостанция','Bus station'}, 'civic', { jobs = 6, pop = 400, from = 1928, tags = 'bus', tiers = '12', pub = true })
 kind('port', {'Пристань','Landing stage'}, 'civic', { jobs = 12, need = 'water', pop = 700, tags = 'odd', tiers = '12' })
+-- (new kinds go last: a plot keeps its kind by number)
+-- an office building of the hero's: offices let to clerks and firms; the town itself never puts one up (max 0)
+kind('offices', {'Контора','Office building'}, 'trade', { max = 0, from = 1870 })
 assert(#K.list < 64, 'a plot keeps the kind in six bits')
 
 -- what a week of work pays by the kind of post, in cents of 1900, and what it asks for
