@@ -1180,9 +1180,6 @@ local function facade(g, x, y, r)
 end
 
 -- --------------------------------------------------------------------------------------------------- the screens
-local function condWord(c)
-  return c >= 8 and L('как новый', 'as good as new') or c >= 5 and L('крепкий', 'sound') or c >= 3 and L('обветшал', 'shabby') or L('разваливается', 'falling apart')
-end
 -- what a cell is: its name and a line about it, a home's room, a room of another building or of a business
 local function about(code)
   if code == 'e' then return L('Пустая комната', 'Empty room'), L('Голые стены и ведро с краской. Решите, что здесь будет.', 'Bare walls and a bucket of paint. Decide what it will be.') end
@@ -1422,6 +1419,16 @@ local function page(g, a)
         if by > 0 then useLet(t, i, 2) else S.note(L('Сначала отведите комнаты под сдачу: нажмите на комнату на рисунке.', 'First set rooms aside to let: tap a room in the picture.')) end
       end), not live and rec.m ~= 1 and lets(rec.r) > 0)
     else lines(S.F(L('Жильцов в большой дом селит город: сейчас {1} из {2}.', 'The town fills a big house: {1} of {2} now.'), Town.numOf(p), k.cap), y + 30, 2) end
+    -- servants live with the owner who lives here: a cook feeds, a maid keeps the house and the owner rested
+    if live then
+      local h = S.st.hero
+      h.staff = h.staff or {}
+      for n, w in ipairs{ { 'c', L('Кухарка', 'A cook'), 60 }, { 'm', L('Прислуга', 'A maid'), 50 } } do
+        local pay = Hero.pay(t, 1) * w[3] // 100
+        cell(g, 8 + (n - 1) * 232, y + 136, 228, 44, w[2], h.staff[w[1]] and L('служит · ', 'in service · ') .. S.money(pay) .. L('/нед', '/wk') or L('нанять · ', 'hire · ') .. S.money(pay) .. L('/нед', '/wk'),
+          function() h.staff[w[1]] = not h.staff[w[1]] or nil; S.note(h.staff[w[1]] and L('Нанята. Жалованье — каждую неделю.', 'Hired. Wages are paid every week.') or L('Рассчитали.', 'Paid off.')) end, h.staff[w[1]])
+      end
+    end
     local sum = Town.price(t, i) * 4 // 5
     if S.Hall.razing(t, i) then lines(S.F(L('Дом сносят: осталось около {1} нед.', 'The house is being pulled down: about {1} weeks left.'), t.rz[i][1]), y + 80, 2); return end
     U.btn(8, y + 76, 112, 54, L('Ремонт', 'Repair'), function() if cond < 10 then U.go('repair', { t = a.t, i = i }) else S.note(L('Чинить нечего.', 'Nothing to mend.')) end end)
@@ -1481,3 +1488,31 @@ U.heavy.house = function()
   return function() drawing(t, a.i, rec) end, L('Рисую дом…', 'Drawing the house…')
 end
 S.on('begin', function() cache = nil; ui = {} end)
+
+-- servants and the summer dacha: wages every week, their good every night
+S.on('week', function()
+  local st = S.st
+  local h = st and st.hero
+  if not h or h.dead then return end
+  local m = S.month()
+  if h.dacha == S.year() and m >= 6 and m <= 8 then Hero.fx({ mood = 5, health = 1 }) end
+  local f = h.staff
+  if not (f and (f.c or f.m)) then return end
+  local home = h.home
+  local t = home and st.towns[home.town]
+  if not t or not home.own then h.staff = nil; return S.note(L('Прислуга ушла: своего дома больше нет.', 'The servants have gone: there is no house of your own any more.')) end
+  for k, w in pairs{ c = 60, m = 50 } do
+    if f[k] then
+      local pay = Hero.pay(t, 1) * w // 100
+      if h.cash < pay then f[k] = nil; S.note(L('Прислуге нечем платить: ушли.', 'No money for the servants\' wages: they left.'))
+      else S.pay('hero', { t.id, 'folk' }, pay, 'staff') end
+    end
+  end
+end)
+S.on('night', function()
+  local h = S.st and S.st.hero
+  local f = h and h.staff
+  if not f or h.dead or not h.home or h.town ~= h.home.town then return end
+  if f.c and h.food < 75 then Hero.fx({ food = 75 - h.food, mood = 1 }) end
+  if f.m then Hero.fx({ clean = 100 - h.clean, energy = 5 }) end
+end)

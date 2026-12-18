@@ -72,7 +72,7 @@ scr.cat = function(cat)
   for _, c in ipairs(A.CATS) do if c[1] == cat then name = S.T(c[2]) end end
   local b, none = { { 'h', name } }, {}
   for _, a in ipairs(A.list) do
-    if a.cat == cat then
+    if a.cat == cat and A.shown(a) then
       if not a.tag then
         if a.id ~= 'letter' then b[#b + 1] = button(a) end
       elseif a.id == 'put' or a.id == 'take' then
@@ -498,7 +498,7 @@ scr.spot = function(i)
   local n = #b
   if k and Town.isOpen(t, i) then
     for _, a in ipairs(A.list) do
-      if a.tag and A.place(a, i) == i then
+      if a.tag and A.place(a, i) == i and A.shown(a) then
         if a.id == 'put' or a.id == 'take' then
           local have = a.id == 'put' and h.cash or h.bank
           for _, sum in ipairs{ 100, 500, 2000, have } do

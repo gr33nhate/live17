@@ -312,6 +312,7 @@ act = function(k, a)
     s.rk, s.oc, s.en = 1, t.id, 0
     for _, p in ipairs(h.pp) do if p.town == t.id and p.rel then p.rel = max(0, p.rel - 8) end end
   elseif k == 18 then s.rk = s.rk + 1
+  elseif k == 20 then if can(20, 180, true) then S.Echo.push('bg_1', {}) end
   elseif k == 19 then a = NM:get(15)[a]; U.ask(T(a[1]), T(a[2]), T(a[3]), cb(a[4], a[5])) end
 end
 local function B(label, k, a, sub, off) return { 'b', label, cb(k, a), sub, off } end
@@ -398,6 +399,8 @@ U.screens.street = function()
       for i, x in ipairs(NM:get(4)) do b[#b + 1] = B(T(x[1]) .. L(' · людей ', ' · people ') .. i .. L(' · до ', ' · up to ') .. money(x[2] * 14 // 10 * RATE), 2, i) end
       b[#b + 1] = { 's', L('За убийство сидят до ста дней, а снится оно дольше.', 'Murder costs up to a hundred days, and the dreams last longer.') }
     end
+    b[#b + 1] = { 'gap', 6 }
+    b[#b + 1] = B(L('Залезть ночью в чужой дом', 'Break into a house at night'), 20, nil, S.span(180))
   elseif tab[1] == 2 then
     for i, m in ipairs(s.g) do row(b, m, L('сила ', 'strength ') .. m.s .. L(' · верность ', ' · loyalty ') .. m.l, L('Выгнать', 'Dismiss'), 9, i) end
     b[#b + 1] = { 's', F(L('Итог недели: {1} после долей', 'A week gives: {1} after shares'), money(s.inc or 0)) }

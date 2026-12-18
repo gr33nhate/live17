@@ -553,10 +553,10 @@ scr.gigs = function()
   local odd = Town.find(t, 'odd')
   if #odd > 0 then
     b[#b + 1] = { 'gap', 6 }
-    b[#b + 1] = { 't', L('Сезонная работа', 'Seasonal work') .. ', ' .. money(A.ODD) .. ':' }
+    b[#b + 1] = { 't', L('Сезонная работа, раз в день:', 'Seasonal work, once a day:') }
     for _, i in ipairs(odd) do
-      local no = A.can(A.by.odd, i)
-      b[#b + 1] = { 'b', T(Town.at(t, i).name), function() A.run(A.by.odd, i); dead() end, S.span(240), no }
+      local no, w = A.can(A.by.odd, i), A.season(t, i)
+      b[#b + 1] = { 'b', T(w[3]), function() A.run(A.by.odd, i); dead() end, T(Town.at(t, i).name) .. ' · ' .. money(A.ODD * w[5] // 100) .. ((w[9] or 0) > 0 and L(' · опасно', ' · risky') or ''), no }
     end
   end
   return b
@@ -802,6 +802,7 @@ local function runGo(to, km, mode, back)
     if w.rn % 6 == 0 and w.rn <= 18 then s = s .. L(' Вам доверили рейсы подальше.', ' You are trusted with longer runs.') end
     S.news({ 'Рейс: {1}. Рейсовые {2}.', 'A run: {1}. Run money {2}.' }, to, Town.pair(st.towns[c.to]), money(n))
     show(g, 'run', s)
+    if S.Echo and S.rnd(100) <= 30 then S.Echo.push('rn_' .. (mode == 'train' and 5 + S.rnd(2) or S.rnd(5)), {}) end
   end)
 end
 local function call()

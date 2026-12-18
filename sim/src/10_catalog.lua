@@ -65,7 +65,7 @@ kind('court', {'Суд','Court'}, 'civic', { jobs = 6, pop = 1500, tiers = '34',
 kind('paper', {'Редакция газеты','Newspaper'}, 'civic', { jobs = 8, pop = 1200, tags = 'ads', tiers = '234' })
 kind('station', {'Вокзал','Railway station'}, 'civic', { jobs = 12, need = 'rail', pop = 1, tags = 'train odd', tiers = '12', pub = true })
 kind('depot', {'Автостанция','Bus station'}, 'civic', { jobs = 6, pop = 400, from = 1928, tags = 'bus', tiers = '12', pub = true })
-kind('port', {'Пристань','Landing stage'}, 'civic', { jobs = 12, need = 'water', pop = 700, tags = 'odd', tiers = '12' })
+kind('port', {'Пристань','Landing stage'}, 'civic', { jobs = 12, need = 'water', pop = 700, tags = 'odd sea', tiers = '12' })
 -- (new kinds go last: a plot keeps its kind by number)
 -- an office building of the hero's: offices let to clerks and firms; the town itself never puts one up (max 0)
 kind('offices', {'Контора','Office building'}, 'trade', { max = 0, from = 1870 })

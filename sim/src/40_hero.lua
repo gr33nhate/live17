@@ -176,6 +176,7 @@ function Hero.closed(t, i, why)
   local h = S.st.hero
   if h.job and h.job.town == t.id and h.job.plot == i then
     Hero.lose({ 'Ваше место работы закрылось. Вы без работы.', 'Your workplace has closed. You are out of work.' })
+    if S.Echo then S.Echo.push('tl_shut', {}) end
   end
   if h.home and h.home.town == t.id and h.home.plot == i then h.home = nil end
   if S.People then S.People.closed(t, i) end

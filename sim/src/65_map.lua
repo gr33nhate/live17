@@ -493,19 +493,14 @@ local PIC = {
 function M.pic(g, name, x, y)
   local d = PIC[name]
   if not d then return end
-  if not d.p then
-    d.p = {}
-    for w in d[3]:gmatch('%S+') do
-      local t = { w:byte(1, -1) }
-      for k = 1, #t do t[k] = t[k] - (t[k] > 92 and 41 or 40) end
-      d.p[#d.p + 1] = t
+  -- kept as the packed string: unpacked strokes of all the signs would hold a hundred kilobytes for good
+  x, y = x - d[1] - 40, y - d[2] - 40
+  for w in d[3]:gmatch('%S+') do
+    local t = { w:byte(1, -1) }
+    for q = 1, #t, 2 do
+      local a, b = t[q], t[q + 1]
+      t[q], t[q + 1] = a - (a > 92 and 1 or 0) + x, b - (b > 92 and 1 or 0) + y
     end
-    d[3] = nil
-  end
-  x, y = x - d[1], y - d[2]
-  for k = 1, #d.p do
-    local s, t = d.p[k], {}
-    for q = 1, #s, 2 do t[q] = s[q] + x; t[q + 1] = s[q + 1] + y end
     g:polyline(t)
   end
 end

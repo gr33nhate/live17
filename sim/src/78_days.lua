@@ -265,10 +265,6 @@ local PAGES = S.data({
   d_sweep = { t = {'Кольцо в листьях', 'A ring in the leaves'}, x = {'Под метлой звякнуло. Золотое, с буквами «Н. и П., навсегда».', 'Something clinked under the broom. Gold, with the letters "N. and P., forever".'},
     o = { { {'Искать Н. и П.', 'Look for N. and P.'}, { try = 6, { fame = 7, cash = 15, mood = 10 }, { energy = -8, mood = 2 }, {'Н. нашлась. П. тоже, но в другом доме. Кольцо взяла Н.', 'N. was found. So was P., but in another house. N. took the ring.'}, {'Весь район искал и перезнакомился. Кольцо пока у вас.', 'The whole district searched and got acquainted. The ring is still with you.'} } },
       { {'Сдать в ломбард', 'Pawn it'}, { cash = 30, mood = -7 }, {'Приёмщик прочитал буквы вслух. Можно было и про себя.', 'The pawnbroker read the letters aloud. He could have done it silently.'} } } },
-  d_cut = { t = {'Сокращение', 'Layoffs'}, x = {'На доске список: одного человека из вашего отдела уволят. Имя впишут в пятницу карандашом.', 'A list on the board: one person in your department will go. The name will be written in on Friday, in pencil.'},
-    o = { { {'Работать так, чтобы не вписали', 'Work so that it is not you'}, { try = 0, { energy = -15, skl = 3 }, { sack = 1, stress = 15 }, {'Вписали должность, на которой никого не было. Бухгалтерия довольна.', 'They wrote in a post that nobody held. The accounts are happy.'}, {'Вписали вас. Почерк красивый, нажим слабый.', 'They wrote you in. A fine hand, a light touch.'} } },
-      { {'Пойти к начальнику поговорить', 'Go and talk to the boss'}, { try = 5, { raise = 3, stress = 4 }, { sack = 1, stress = 12 }, {'Он сам боялся этой пятницы. Список порвали вместе.', 'He feared that Friday himself. You tore up the list together.'}, {'«Как хорошо, что вы сами зашли», сказал он.', '"How good that you came by yourself," he said.'} } },
-      { {'Уйти самому с отступными', 'Leave yourself, with a payoff'}, { bonus = 250, sack = 1 }, {'Вас проводили тортом. Оставшиеся смотрели на торт с завистью.', 'You were seen off with a cake. Those who stayed looked at it with envy.'} } } },
   d_strike = { t = {'Стачка', 'A strike'}, x = {'Люди вышли во двор и не возвращаются. Просят десять процентов и кипяток. Смотрят на вас.', 'People have walked out into the yard and will not go back. They want ten per cent and hot water. They look at you.'},
     o = { { {'Выйти и говорить от всех', 'Go out and speak for everybody'}, { try = 5, { raise = 10, fame = 8, stress = 8 }, { fine = 50, stress = 12, fame = 5 }, {'Дали восемь процентов, кипяток и чайник.', 'They gave eight per cent, hot water and a kettle.'}, {'Дали кипяток. Чаю к нему не дали.', 'They gave hot water. No tea with it.'} } },
       { {'Стоять со всеми молча', 'Stand with the rest in silence'}, { fine = 20, mood = 4 }, {'Неделя стояния. Подружились даже те, кто не разговаривал годами.', 'A week of standing. Even those who had not spoken for years made friends.'} },
@@ -587,7 +583,7 @@ local TRADE = {
 }
 local LO = { d_night = 3, d_hen = 3, d_dunce = 3, d_mother = 3, d_penny = 2, d_wire = 2, d_rumor = 2, q_string = 2 }
 local HI = { d_press = 3, d_plan = 3, d_change = 2, d_queue = 2, q_find = 1, q_guard = 1, d_cow = 2, d_hail = 2 }
-local WORK = { 'd_cut', 'd_strike', 'd_invent' }
+local WORK = { 'd_strike', 'd_invent' }
 local STREET = { 'd_cat', 'd_wallet', 'd_lot', 'd_photo', 'd_noise', 'd_old', 'd_class', 'q_circus', 'q_petard', 'q_twin', 'q_flat', 'q_bees',
   'q_piano', 'q_chess', 'q_ring', 'q_vote', 'q_ladder', 'q_film', 'q_swap', 'q_frost', 'q_heat', 'q_goat', 'q_ghost', 'q_match', 'q_debtor',
   'q_lamp', 'q_lost' }

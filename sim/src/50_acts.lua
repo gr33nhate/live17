@@ -195,18 +195,105 @@ act('shift', 'work', {'Отработать смену','Work a shift'}, { job =
     return S.F(L('Смена отработана. К получке: {1}.', 'The shift is done. Due on pay day: {1}.'), S.money(job.due))
   end })
 A.ODD = 45
-act('odd', 'work', {'Подработать полдня','Half a day of odd work'}, { tag = 'odd', mins = 240, tire = 30, to = 540, once = true,
+-- Seasonal work, one a day where hands are wanted: months (from*100+to), where (a tag of the building or any), name,
+-- what happened, pay (per cent of A.ODD), food, mood, food in store, injury of a hundred, last year (fridges and radiators)
+local SEASON = S.data({
+  { 305, 'farm', {'Весенний сев','Spring sowing'}, {'Земля холодная и пахнет железом. К вечеру спина знает каждую борозду.','The soil is cold and smells of iron. By evening your back knows every furrow.'}, 90, 10, 0, 0 },
+  { 404, 'port', {'Сплав леса по высокой воде','Log driving on high water'}, {'Брёвна идут стеной. Вы держались за багор и за песню бригадира.','The logs come like a wall. You held on to your pole and to the foreman\'s song.'}, 200, 0, -3, 0, 12 },
+  { 304, 'market', {'Берёзовый сок на продажу','Birch sap to sell'}, {'Сок сладкий, покупатели сонные, солнце уже греет.','The sap is sweet, the buyers are sleepy and the sun is warm already.'}, 50, 12, 4, 0 },
+  { 508, 'fishery', {'Рыбалка с артелью','Fishing with the crew'}, {'Сеть вытянули вдвоём со стариком, и старик перестал вас учить.','You and an old man hauled in the net, and he stopped teaching you.'}, 60, 0, 5, 2 },
+  { 607, 'farm', {'Сенокос','Haymaking'}, {'Встали до росы. Обедали под стогом, молоко из крынки по кругу.','You started before the dew dried. Lunch was under a haystack, with one jug of milk for all.'}, 110, 8, 3, 1 },
+  { 608, 'market', {'Ягоды из дальнего леса','Berries from the far wood'}, {'Полный туесок и синий рот. Медведь оставил вам половину поляны.','A full basket and a blue mouth. The bear left you half of the clearing.'}, 40, 10, 5, 2 },
+  { 609, 'any', {'Чинить крыши до дождей','Mend roofs before the rains'}, {'Сверху город маленький и очень понятный.','From above the town is small and makes perfect sense.'}, 160, 0, 2, 0, 8 },
+  { 810, 'farm', {'Уборка картошки','Potato harvest'}, {'Платят частью урожая. Честная валюта: её можно съесть.','You are paid partly in potatoes. An honest currency: you can eat it.'}, 60, 0, 0, 3 },
+  { 810, 'market', {'Грибы на продажу','Mushrooms to sell'}, {'Тишина, мох, корзина. Одного гриба вы не узнали и оставили его лесу.','Silence, moss, a basket. There was one you did not recognise, so it stayed in the wood.'}, 40, 0, 6, 1 },
+  { 911, 'farm', {'Подмастерье на мельнице','Helping at the mill'}, {'Мельник глухой от жерновов и оттого кричит добрые слова.','The miller is deaf from the stones and so he shouts kind words.'}, 110, 8, 2, 0 },
+  { 1202, 'port', {'Заготовка льда на реке','Cutting river ice'}, {'Глыбы прозрачные, внутри видно травинку. Летом на них будут беречь масло.','The blocks are clear, with a blade of grass inside. In summer they will keep the butter on them.'}, 180, 0, 0, 0, 8, 1935 },
+  { 1102, 'station', {'Дрова и уголь по дворам','Wood and coal round the yards'}, {'В каждом дворе наливают чаю. На девятом дворе вы взмолились.','Every yard offers tea. At the ninth you begged for mercy.'}, 110, 4, 2, 0, 0, 1955 },
+  { 1203, 'fishery', {'Подлёдный лов','Ice fishing'}, {'Один окунь, но с характером.','One perch, but with character.'}, 40, 0, 4, 1 },
+  { 1103, 'market', {'Шить и чинить при лампе','Sewing and mending by lamplight'}, {'За окном метель, игла ходит сама. Хозяйка читает вслух роман с конца.','A blizzard outside and the needle moves by itself. The landlady reads a novel aloud from the end.'}, 70, 0, 3, 0 },
+  { 1202, 'station', {'Чистить снег на площади','Clear snow in the square'}, {'К концу первой дорожки её начало снова заносить.','By the end of the first path it was snowing over again.'}, 70, 0, 0, 0 },
+  { 0, 'any', {'Подсобить где придётся','Lend a hand wherever'}, {'Таскали, держали, подавали. К вечеру вас звали по имени.','You carried, held and handed things. By evening they called you by name.'}, 100, 0, 0, 0 },
+})
+-- what each row needs, so the rows themselves are read only when chosen: months place last-year
+local SEASONS = { '305 farm 9999', '404 port 9999', '304 market 9999', '508 fishery 9999', '607 farm 9999', '608 market 9999', '609 any 9999', '810 farm 9999', '810 market 9999', '911 farm 9999', '1202 port 1935', '1102 station 1955', '1203 fishery 9999', '1103 market 9999', '1202 station 9999', '0 any 9999' }
+-- the season's work at a building today; the last row when nothing else fits
+function A.season(t, i)
+  local k, m, y = Town.at(t, i), S.month(), S.year()
+  for n = 1, #SEASONS - 1 do
+    local mm, w, last = SEASONS[n]:match('(%d+) (%a+) (%d+)')
+    local a, b = tonumber(mm) // 100, tonumber(mm) % 100
+    if (w == 'any' or k.id == w) and (a <= b and m >= a and m <= b or a > b and (m >= a or m <= b)) and y <= tonumber(last) then return SEASON:get(n), n end
+  end
+  return SEASON:get(SEASON.n), SEASON.n
+end
+act('odd', 'work', {'Сезонная работа','Seasonal work'}, { tag = 'odd', mins = 240, tire = 30, to = 540, once = true,
   test = function(h, t, i)
     local k = Town.at(t, i)
-    if k.season and S.winter() then return L('Зимой здесь подработки нет.', 'There is no odd work here in winter.') end
+    if k.season and S.winter() and select(2, A.season(t, i)) == SEASON.n then return L('Зимой здесь работы нет.', 'There is no work here in winter.') end
     if S.hash(S.st.seed, S.st.day, t.id * 1000 + i, 31) % 100 >= 60 then return L('Сегодня рук хватает.', 'They have hands enough today.') end
   end,
   run = function(h, t, i)
-    local k = Town.at(t, i)
-    S.pay({ t.id, k.pub and 'gov' or 'biz' }, 'hero', A.ODD, 'wages')
-    Hero.fx({ food = -6, clean = -5 })
-    return S.F(L('Заработано {1}.', 'Earned {1}.'), S.money(A.ODD))
+    local k, w = Town.at(t, i), A.season(t, i)
+    local n = A.ODD * w[5] // 100
+    S.pay({ t.id, k.pub and 'gov' or 'biz' }, 'hero', n, 'wages')
+    Hero.fx({ food = w[6] - 6, mood = w[7], clean = -5 })
+    h.stock = h.stock + w[8]
+    local s = S.T(w[3]) .. '. ' .. S.T(w[4]) .. ' ' .. S.F(L('Заработано {1}.', 'Earned {1}.'), S.money(n)) .. (w[8] > 0 and S.F(L(' Еды в запас: +{1}.', ' Food in store: +{1}.'), w[8]) or '')
+    if (w[9] or 0) > 0 and S.rnd(100) <= w[9] then Hero.fx({ health = -7 }, 'work'); s = s .. L(' Не обошлось без ушиба.', ' You got hurt.') end
+    return s
   end })
+-- Luxury: what money is for when there is too much of it. Shown only to those who could pay (rich) and in its years
+local function glory(n) local h = S.st.hero; h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + n end
+local function after() if S.Echo and S.rnd(100) <= 22 then S.Echo.push(({ 'lx_soup', 'lx_glove', 'lx_twin', 'lx_tip' })[S.rnd(4)], {}) end end
+local function lux(id, name, t) t.rich, t.cat = true, 'rest'; return act(id, 'rest', name, t) end
+lux('opera', {'Ложа в опере','A box at the opera'}, { tag = 'show', y0 = 1860, mins = 200, cost = 1800, from = 720, fx = { mood = 20 }, meet = true,
+  run = function() glory(3); after(); return S.T(({ {'Герой умирал сорок минут. В третьем ряду успели вздремнуть и проснуться.','The hero took forty minutes to die. The third row managed to nap and wake up.'}, {'Тенор взял ноту и не отдавал. Публика хлопала, чтобы он отпустил.','The tenor took a note and would not give it back. The audience clapped to make him let go.'} })[S.rnd(2)]) end })
+lux('races', {'День на скачках','A day at the races'}, { tag = 'sport', y0 = 1870, mins = 240, cost = 1600, from = 600, fx = { mood = 10 }, meet = true,
+  run = function(h)
+    after()
+    if S.rnd(100) <= 13 + S.Hero.q(6) * 3 then S.pay('world', 'hero', 1600 * 6, 'win'); return S.F(L('Ваша лошадь испугалась шляпы и прибежала первой. Выигрыш {1}.', 'Your horse was frightened by a hat and came first. You won {1}.'), S.money(9600)) end
+    return L('Ваша лошадь бежала красиво и думала о своём. Пришла, но потом.', 'Your horse ran beautifully, thinking of other things. It arrived, but later.')
+  end })
+lux('waters', {'День на водах','A day at the spa'}, { tag = 'wash', y0 = 1850, mins = 300, cost = 1200, fx = { mood = 15, health = 4, energy = 30 },
+  done = {'Вода пахла яйцом, соседи генералом. Целый день никто ничего от вас не хотел.','The water smelt of eggs and the neighbours of generals. All day nobody wanted anything from you.'} })
+lux('portrait', {'Портрет маслом','A portrait in oils'}, { mins = 180, cost = 12000, from = 480, to = 960,
+  test = function(h) if (h.oilY or -9) > S.year() - 5 then return L('Краска на прошлом ещё не высохла: раз в пять лет.', 'The paint on the last one is still wet: once in five years.') end end,
+  run = function(h) h.oilY = S.year(); glory(5); Hero.fx({ mood = 14 }); return L('Художник убрал второй подбородок и добавил коня. Коня у вас нет, но вопросов никто не задаёт.', 'The painter removed the double chin and added a horse. You have no horse, but nobody asks.') end })
+lux('balloon', {'Полёт на воздушном шаре','A balloon flight'}, { tag = 'walk', y0 = 1880, y1 = 1940, mins = 180, cost = 6000, from = 480, to = 900,
+  run = function(h)
+    glory(8); after()
+    if S.rnd(100) <= 8 then Hero.fx({ health = -12 }, 'road'); return L('Сели в пруд мэра. Мэр сидел там же, с удочкой. Зато познакомились.', 'You landed in the mayor\'s pond. The mayor was there with a rod. But you got acquainted.') end
+    Hero.fx({ mood = 26 }); return L('Сверху город маленький, а долги и вовсе не видно.', 'From above the town is small, and debts cannot be seen at all.')
+  end })
+lux('ball', {'Бал у себя дома','A ball at your house'}, { home = true, mins = 300, cost = 20000, from = 600,
+  test = function(h, t)
+    if not h.home.own or h.home.flat then return L('Бал дают в собственном доме, а не в съёмной комнате.', 'A ball is given in a house of one\'s own, not in a rented room.') end
+    if (h.ballD or -99) > S.st.day - 60 then return L('Паркет ещё не простил прошлый бал.', 'The parquet has not forgiven the last ball yet.') end
+  end,
+  run = function(h, t)
+    h.ballD = S.st.day; glory(15); Hero.fx({ mood = 24 }); after()
+    for _, p in ipairs(h.pp) do if p.town == t.id then p.rel = math.min(100, p.rel + 6) end end
+    return L('Танцевали до утра. Пропали две ложки и один граф, граф нашёлся. Все знакомые в городе стали ближе.', 'They danced until morning. Two spoons and a count went missing; the count was found. Everyone you know in town is closer now.')
+  end })
+lux('fountain', {'Фонтан вашего имени','A fountain with your name'}, { tag = 'walk', mins = 120, cost = 480000, from = 480, to = 900,
+  test = function(h, t) if h.font and h.font[t.id] then return L('Ваш фонтан здесь уже есть. Голуби довольны.', 'Your fountain is already here. The pigeons are pleased.') end end,
+  run = function(h, t)
+    h.font = h.font or {}; h.font[t.id] = S.year(); glory(40); Hero.fx({ mood = 30 })
+    S.news({ 'Открыт фонтан имени {1}.', 'A fountain was opened, named after {1}.' }, t.id, Hero.name(h))
+    return L('Оркестр, ленточка, речь. Вода пошла на третий раз и прямо в мэра.', 'A band, a ribbon, a speech. The water came at the third attempt, straight at the mayor.')
+  end })
+lux('steamer', {'Прогулка на пароходе','A trip on a steamer'}, { tag = 'sea', y0 = 1850, mins = 360, cost = 3600, from = 480, to = 600, fx = { mood = 30, health = 3, energy = 20 }, meet = true,
+  run = function() after(); return L('Айсберг видели, но издалека. Капитан разрешил подержать штурвал и пожалел.', 'An iceberg was seen, but from afar. The captain let you hold the wheel, and regretted it.') end })
+-- the dacha: taken for a summer in May or June, then every summer week rests the body
+act('dacha', 'rest', {'Снять дачу на лето','Rent a dacha for the summer'}, { tag = 'train', rich = true, y0 = 1860, mins = 60, cost = 3000, to = 960,
+  test = function(h) local m = S.month(); if m < 5 or m > 6 then return L('Дачи снимают в мае и июне.', 'Dachas are taken in May and June.') end; if h.dacha == S.year() then return L('Дача на это лето уже есть.', 'You have a dacha this summer already.') end end,
+  run = function(h) h.dacha = S.year(); return L('Веранда, самовар, гамак между двух берёз. С июня по август каждая неделя будет легче.', 'A veranda, a samovar, a hammock between two birches. From June to August every week will be easier.') end })
+-- whether a thing is offered at all: its years, and luxury only to those who could pay for it
+function A.shown(a)
+  local y = S.year()
+  return not (a.y0 and y < a.y0 or a.y1 and y > a.y1 or a.rich and S.st.hero.cash < costOf(a, Hero.town(), 0) // 2)
+end
 -- x is a vacancy from Hero.vacancies: { plot, tier }
 act('apply', 'work', {'Попроситься на место','Ask for the post'}, { mins = 60, week = true, to = 660,
   test = function(h, t, i, x)

@@ -111,6 +111,8 @@ function Town.build(t, kind, ...)
   if owner ~= 2 and not TL.allow and TL.gone(t) then return end
   return build0(t, kind, ...)
 end
+-- the hero lives here and has a page engine to hear of it
+local function mine(t) local h = S.st.hero; return S.Echo and h and not h.dead and h.town == t.id end
 local function drain(t, r)
   local res = DECK:get('res')
   for _, key in ipairs{ 'm', 'w', 'f' } do
@@ -133,6 +135,7 @@ local function drain(t, r)
       elseif n // open <= 2 and r.warn ~= key then
         r.warn = key
         news(d[4], t, Town.pair(t))
+        if mine(t) then S.Echo.push('tl_warn', {}) end
       end
     end
   end
@@ -159,6 +162,7 @@ local function sickYear(t, r)
   local dead = Town.pop(t) * e[3] * (14 - care) // 10000
   if dead > 0 then Town.leave(t, dead); S.st.outside = max(0, S.st.outside - dead) end
   news(e[2], t, Town.pair(t))
+  if mine(t) then S.Echo.push('tl_sick', {}) end
 end
 local function sickWeek(t, r, h)
   if not r.sick then return end
@@ -194,6 +198,7 @@ local function taxYear(t)
   local d = lean == 2 and 1 or lean == 0 and (tax > 10 and -1 or tax < 10 and 1) or 0
   if hash(S.st.seed, t.id, S.year(), 8805) % 4 == 0 then d = d + hash(S.st.seed, t.id, S.year(), 8806) % 3 - 1 end
   t.tax = clamp(tax + d, 6, 16)
+  if t.tax > tax and mine(t) then S.Echo.push('tl_tax', {}) end
 end
 
 -- ---------------------------------------------------------------- the street: police cost money
@@ -226,6 +231,7 @@ local function goneWeek(t, r)
     local a, b = hash(S.st.seed, t.id, 8811) % 6 + 1, hash(S.st.seed, t.id, 8812) % 6 + 1
     r.who = c.res > 0 and (a == b and tostring(a) or a .. ',' .. b) or (hash(S.st.seed, t.id, 8813) % 2 == 0 and '5' or nil)
     news(DECK:get('gone'), t, Town.pair(t))
+    if mine(t) then S.Echo.push('tl_empty', {}) end
   elseif r.gone and not (idle(c) and c.res <= 3) then
     r.gone, r.who, r.razed = nil, nil, nil
     news(DECK:get('back'), t, Town.pair(t))
@@ -613,3 +619,63 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local left = k and TL.left(t, k.id)
   if left then b[#b + 1] = { 'r', S.T(DECK:get('res')[KEY[k.id]][2]), left } end
 end
+
+-- ---------------------------------------------------------------- the chronicle of the years before the hero
+-- made once for a world, fifty years back from its first year: wars between its countries, plagues, slumps, hungry
+-- years; each line is 'year kind a b why' kept in st.past and told by the deck below; a tab of the journal shows it
+local PAST = S.data({
+  why = { {'за спорную границу','over a disputed border'}, {'за рудники','over the mines'}, {'за пролив и пошлины','over a strait and its duties'}, {'из-за выстрела на параде','after a shot at a parade'}, {'за хлебные земли','over the grain lands'} },
+  w = {'Война: {1} против страны {2}, {3}. Длилась лет: {4}.', 'War: {1} against {2}, {3}. It lasted {4} years.'},
+  s = {'{1} пришла в страну {2}. Хоронили каждый день, школы стояли закрытыми.', '{1} came to {2}. There were funerals every day and the schools stood shut.'},
+  c = {'Банковский крах в стране {1}: банки закрылись на месяц, фабрики встали.', 'A bank crash in {1}: the banks shut for a month and the mills stopped.'},
+  h = {'Неурожай в стране {1}. Хлеб по карточкам, в деревнях ели лебеду.', 'A failed harvest in {1}. Bread on ration cards; in the villages they ate goosefoot.'},
+  f = {'Большой пожар: выгорел целый квартал в городе {1}.', 'The great fire: a whole quarter of {1} burned down.'},
+  t = {'Летопись: годы до вас', 'Chronicle: the years before you'},
+  n = {'То, что было до вашего рождения. Старики помнят это лучше, чем вчерашний день.', 'What happened before you were born. The old remember it better than yesterday.'},
+})
+local function nations()
+  local n, seen = {}, {}
+  for _, t in ipairs(S.st.towns) do local k = W.natOf(t); if not seen[k] then seen[k] = true; n[#n + 1] = k end end
+  if #n < 2 then n[#n + 1] = n[1] % #W.NATIONS + 1 end
+  return n
+end
+local function makePast()
+  local st = S.st
+  if not st or st.past then return end
+  local seed, y0, nat, out = st.seed, st.y0, nations(), {}
+  local y = y0 - 50
+  while y < y0 - 1 do
+    local r = hash(seed, y, 7101)
+    local kind = ({ 'w', 's', 'c', 'h', 'f', 'w', 's' })[r % 7 + 1]
+    local a, b = nat[r // 7 % #nat + 1], nat[r // 70 % #nat + 1]
+    if a == b then b = nat[(r // 70 + 1) % #nat + 1] end
+    local sick, why = DECK:get('sick'), r // 700 % 5 + 1
+    if kind == 's' then
+      -- a plague of its years from the towns' own list
+      why = nil
+      for k, e in ipairs(sick) do if e[4] <= y and y <= e[5] and (not why or r % 2 == 0) then why = k end end
+      if not why then kind = 'h' end
+    end
+    if kind == 'f' then b = hash(seed, y, 7102) % #st.towns + 1 end
+    out[#out + 1] = y .. ' ' .. kind .. ' ' .. a .. ' ' .. b .. ' ' .. (why or 1) .. ' ' .. (2 + r // 3500 % 4)
+    y = y + 4 + r // 5 % 9
+  end
+  st.past = out
+end
+S.on('begin', makePast)
+U.journalTabs = U.journalTabs or {}
+U.journalTabs[#U.journalTabs + 1] = { {'Летопись', 'History'}, function(b)
+  local st = S.st
+  makePast()
+  b[#b + 1] = { 'note', S.T(PAST:get('n')) }
+  for i = #(st.past or {}), 1, -1 do
+    local y, k, a, c, why, len = st.past[i]:match('(%d+) (%a) (%d+) (%d+) (%d+) (%d+)')
+    a, c, why = tonumber(a), tonumber(c), tonumber(why)
+    local s
+    if k == 'w' then s = S.F(S.T(PAST:get('w')), W.natName(a), W.natName(c), S.T(PAST:get('why')[why]), len)
+    elseif k == 's' then s = S.F(S.T(PAST:get('s')), S.T(DECK:get('sick')[why][1]), W.natName(a))
+    elseif k == 'f' then s = S.F(S.T(PAST:get('f')), Town.name(st.towns[c] or st.towns[1]))
+    else s = S.F(S.T(PAST:get(k)), W.natName(a)) end
+    b[#b + 1] = { 's', y .. '. ' .. s }
+  end
+end }
