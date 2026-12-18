@@ -461,9 +461,9 @@ end
 -- what an option changes; answers the money that moved, in words
 local function fx(e, a)
   local h, z, m = hero(), Z(), e.m
-  Hero.fx({ mood = (e.mood or 0) - (e.stress or 0), health = e.health and -min(-e.health, max(0, h.health - 12)) or 0 }, 'ill')
-  h.fame = h.fame or {}
-  h.fame[h.town], z.hon, h.skill = (h.fame[h.town] or 0) + (e.fame or 0), clamp(z.hon + (e.hon or 0), -100, 100), min(100, h.skill + (e.skill or 0))
+  -- the one applier of 42_self (here st is a quality and m the money of the page: both are this module's own)
+  S.Self.apply(e, { as = { st = '_', m = '_', cash = '_' }, why = 'ill', floor = 12 })
+  z.hon = clamp(z.hon + (e.hon or 0), -100, 100)
   z.relic = e.relic or z.relic
   -- the thing from the drawer: a point more to a quality, as the old game gave to persuading, threats and running
   if e.st then h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }; h.stats[e.st] = h.stats[e.st] + 1 end

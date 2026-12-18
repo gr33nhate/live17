@@ -588,9 +588,8 @@ local function apply(x, a, c, out, deep)
   end
   if x.cond and c.i then p = c.t.plots[c.i]; c.t.plots[c.i] = Town.setCond(p, clamp(Town.condOf(p) + x.cond, 1, 10)); Town.touch(c.t) end
   if x.btr then local b = firstWith('bl'); if b then b.tr = clamp(b.tr + x.btr, 2, 95) end end
-  if x.fame then fame(c.t.id, x.fame) end
-  if x.mood or x.energy or x.food then Hero.fx({ mood = x.mood, energy = x.energy, food = x.food }) end
-  h.skill = h.skill + (x.skill or 0)
+  -- the body, fame and the craft: the one applier of 42_self; the rest is the business's own
+  S.Self.apply({ fame = x.fame, mood = x.mood, energy = x.energy, food = x.food, skill = x.skill }, { town = c.t })
   if x.law and S.Law then S.Law.open(c.t.id, LAW[a.k] or 'illegal', max(400, baseOf(nil, a, c) * x.law // 100), nil, 3) end
   if x.sell and c.i then
     c.sum = give(acc, a.v or 0)

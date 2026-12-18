@@ -64,16 +64,6 @@ local function cold(a) local p = person(a); if p then p.vq = S.st.day end end
 -- What a choice changes -------------------------------------------------------------------------------------------
 -- old dollars to or from the hero; the people of the town are the other side, the rest of the country when they
 -- have not got so much. Answers the cents that moved
-local function cash(d)
-  local h, c = hero(), d * RATE
-  local t = S.st.towns[h.town]
-  if c > 0 then S.pay(t.folk >= c and { t.id, 'folk' } or 'world', 'hero', c, 'scene')
-  else
-    c = -min(h.cash, -c)
-    if c < 0 then S.pay('hero', { t.id, 'folk' }, -c, 'scene') end
-  end
-  return c
-end
 -- who pays the hero's wages, a week of them, the town
 local function boss()
   local job = hero().job
@@ -97,38 +87,14 @@ local function fine(v)
   if n > 0 then S.pay('hero', acct, n, 'fine') end
   return n
 end
-local function signed(v) return (v > 0 and '+' or '') .. v end
 local atWork = false   -- the page being answered is about the hero's work: what it takes of his health is the work's doing
-local BODY = { { 'health', {'здоровье','health'} }, { 'energy', {'бодрость','energy'} }, { 'satiety', {'сытость','food'} }, { 'mood', {'настроение','mood'} } }
 -- fx: the table of an old page. Answers what it came to in words: "(+$3.60, mood +4) Skill +2."
 local function fxs(fx, a)
   local h, st = hero(), S.st
-  local out, tail = {}, {}
-  if fx.cash then
-    local c = cash(fx.cash)
-    if c ~= 0 then out[#out + 1] = (c > 0 and '+' or '-') .. S.money(c > 0 and c or -c) end
-  end
-  for _, b in ipairs(BODY) do
-    local k = b[1]
-    local d = fx[k]
-    if k == 'mood' then
-      -- nerves and mood are one thing here: a page that touched both is counted a little less than the sum
-      d = (fx.mood or 0) - (fx.stress or 0)
-      if fx.mood and fx.stress then d = d * 2 // 3 end
-      if d == 0 then d = nil end
-    end
-    if d then
-      local key = k == 'satiety' and 'food' or k
-      local was = h[key]
-      -- a small happening never kills: health and food stop above the danger line
-      if d < 0 and (k == 'health' or k == 'satiety') then d = -min(-d, max(0, was - 15)) end
-      Hero.fx({ [key] = d }, atWork and 'work' or 'ill')
-      d = h[key] - was
-      if d ~= 0 then out[#out + 1] = S.T(b[2]) .. ' ' .. signed(d) end
-    end
-  end
+  -- what is common goes through the one applier of 42_self; the rest is of the day's own pages
+  local out = S.Self.apply(fx, { as = { satiety = 'food', tr = 'trust', raise = '_raise' }, why = atWork and 'work' or 'ill', who = fx.tr and person(a) or nil, meds = 1 })
+  local tail = {}
   if fx.mins then st.min = min(S.DAY, st.min + fx.mins); out[#out + 1] = S.span(fx.mins) end
-  if fx.rations then h.stock = h.stock + fx.rations * 2; out[#out + 1] = L('еды в запас на ', 'food in store for ') .. fx.rations .. L(' дн.', ' days') end
   if fx.bonus then
     local n = bonus(fx.bonus)
     if n > 0 then tail[#tail + 1] = L('Премия ', 'A bonus of ') .. S.money(n) .. '.' end
@@ -148,36 +114,6 @@ local function fxs(fx, a)
     local n = min(top, h.skill + (skl + 1) // 2) - h.skill
     if n > 0 then h.skill = h.skill + n; tail[#tail + 1] = L('Умение +', 'Skill +') .. n .. '.' end
   end
-  if fx.fame then
-    h.fame = h.fame or {}
-    S.Self.fame(h.town, fx.fame)
-    tail[#tail + 1] = L('Известность ', 'Fame ') .. signed(fx.fame) .. '.'
-  end
-  if fx.rec then h.hasRec = true; tail[#tail + 1] = L('Есть рекомендация.', 'You have a recommendation.') end
-  -- tr: the person of the page; trust: the closest of those the hero knows in this town
-  local who, d = fx.tr and person(a), fx.tr
-  if fx.trust then
-    d = fx.trust
-    for _, p in ipairs(h.pp) do if p.town == h.town and not p.kin and (not who or p.rel > who.rel) then who = p end end
-  end
-  if who then
-    who.rel = clamp(who.rel + d, 0, 100)
-    who.last = st.day
-    tail[#tail + 1] = P.name(who) .. L(': близость ', ': closeness ') .. signed(d) .. '.'
-  end
-  if fx.meds and h.ill and h.ill.sev == 1 then h.ill.len = h.ill.len - 1; tail[#tail + 1] = L('Болезнь пройдёт скорее.', 'The illness will pass sooner.') end
-  if fx.cond then
-    local home = h.home
-    if home then
-      local t = st.towns[home.town]
-      local p = t.plots[home.plot]
-      local c = clamp(Town.condOf(p) + fx.cond, 1, 10)
-      if c ~= Town.condOf(p) then
-        t.plots[home.plot] = Town.setCond(p, c); Town.touch(t)
-        tail[#tail + 1] = L('Дом ', 'House ') .. signed(fx.cond) .. '.'
-      end
-    end
-  end
   if fx.hurt then
     Hero.fx({ health = -min(10, max(0, h.health - 15)) }, 'work')
     if not h.ill then h.ill = { sev = 1, days = 0, len = 5 } end
@@ -189,7 +125,7 @@ local function fxs(fx, a)
     Hero.lose({ 'Вы без работы. За отработанное заплатили.', 'You are out of work. The days worked were paid.' })
     tail[#tail + 1] = L('Вы без работы. За отработанное заплатили.', 'You are out of work. The days worked were paid.')
   end
-  local s = #out > 0 and '(' .. table.concat(out, ', ') .. ')' or ''
+  local s = S.Self.words(out)
   if #tail > 0 then s = s .. (s ~= '' and ' ' or '') .. table.concat(tail, ' ') end
   return s
 end

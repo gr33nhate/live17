@@ -513,10 +513,10 @@ local function apply(fx)
     if k == 'resp' or k == 'guard' or k == 'dig' then if j then j[k] = clamp(j[k] + v, 0, 100) end
     elseif k == 'days' then if j and not j.kind then j.left, j.total = max(1, j.left + v), max(1, j.total + v) end
     elseif k == 'cash' then S.pay('world', 'hero', v, 'prison')
-    elseif k == 'skill' then h.skill = min(100, h.skill + v)
-    elseif k == 'lore' then lw.lore = min(100, lw.lore + v)
-    else Hero.fx({ [k] = v }) end
+    elseif k == 'lore' then lw.lore = min(100, lw.lore + v) end
   end
+  -- the body and the craft: the one applier of 42_self (prison keeps the hero above 8, as before)
+  S.Self.apply(fx, { as = { cash = '_', resp = '_', guard = '_', dig = '_', days = '_' }, floor = 8 })
   if h.health < 8 then h.health = 8 end
   for i = 1, 5, 2 do
     local v = fx[TAGS[i]]

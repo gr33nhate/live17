@@ -324,8 +324,8 @@ local function fx(e, a, kind)
   if c > 0 then S.pay('hero', e.part and 'world' or { h.town, 'folk' }, c, 'dream') end
   -- money to the hero from the people of the town while they have it, from the rest of the country after that
   if s > 0 then S.pay(S.st.towns[h.town].folk < s and 'world' or { h.town, 'folk' }, 'hero', s, 'dream') end
-  c = e.health or 0
-  Hero.fx({ mood = (e.mood or 0) - (e.stress or 0), energy = e.energy or 0, food = e.satiety or 0, health = c < 0 and max(c, min(0, 8 - h.health)) or c })
+  -- the body, fame and a case go through the one applier of 42_self; the money of the dream is its own
+  S.Self.apply(e, { as = { satiety = 'food', gain = '_', cost = '_', part = '_', q = '_', cash = '_', fund = '_' }, floor = 8 })
   out[1] = e.x and say(e.x, a, s)
   c = e.fund and d and e.fund * 40
   if c then
@@ -334,11 +334,7 @@ local function fx(e, a, kind)
     if c ~= 0 then out[#out + 1] = (c > 0 and '+' or '-') .. S.money(math.abs(c)) .. L(' в копилке мечты.', ' in the dream fund.') end
   end
   c = e.fame
-  h.fame = h.fame or {}
-  if c then
-    S.Self.fame(h.town, c)
-    out[#out + 1] = L('Известность ', 'Fame ') .. (c > 0 and '+' or '') .. c .. '.'
-  end
+  if c then out[#out + 1] = L('Известность ', 'Fame ') .. (c > 0 and '+' or '') .. c .. '.' end
   c = e.q
   if c and kind == 1 then
     o.q = clamp(o.q + c, 0, 100)
@@ -350,8 +346,6 @@ local function fx(e, a, kind)
   if e.dust and d then d.pr, d.since = min(100, d.pr + e.dust), day() end
   o.pr, x.fin = e.pr or o.pr, e.fin or x.fin
   if e.kin then out[#out + 1] = S.F(L('{1} теперь в ваших знакомых.', '{1} is now among your contacts.'), befriend(a, h.town, e.rel, e.kin)) end
-  c = e.case
-  if c then S.Law.open(h.town, c[1], c[2] * 40, c[3]) end
   c = e.finish
   if c then
     -- the day it is shown: judged once; the name goes round the country, the royalties come for years (2: unsigned)

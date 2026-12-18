@@ -409,15 +409,8 @@ end
 -- ---------------------------------------------------------------------------------------------------- what a thing does
 -- fx: food, mood, stress, energy, health, cash (cents). There are no nerves in this world: calm is good spirits
 function Th.fx(fx, t)
-  local h = S.st.hero
-  local mood = fx.mood or 0
-  if fx.stress then
-    if h.stress then h.stress = clamp(h.stress + fx.stress, 0, 100) else mood = (mood - fx.stress) * (fx.mood and 2 or 3) // 3 end
-  end
-  Hero.fx({ food = fx.food, mood = mood ~= 0 and mood or nil, energy = fx.energy, health = fx.health }, 'ill')
-  local c = fx.cash
-  if c and c < 0 then S.pay('hero', { t.id, 'biz' }, min(h.cash, -c), 'goods')
-  elseif c and t.folk >= c then S.pay({ t.id, 'folk' }, 'hero', c, 'goods') end
+  -- the one applier of 42_self; the money of goods is in cents, a purchase goes to the town's trade
+  S.Self.apply(fx, { why = 'ill', town = t, unit = 1, to = 'biz', pay = 'goods' })
 end
 -- use a thing up; answers what came of it
 local function use(id)

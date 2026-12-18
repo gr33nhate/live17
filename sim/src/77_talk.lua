@@ -424,16 +424,9 @@ end
 -- what an answer does, in the things of this world
 local function effects(fx, p)
   local h, t = S.st.hero, S.st.towns[p.town]
-  local body = {}
-  local mood = (fx.mood or 0) - (fx.stress or 0)
-  if mood ~= 0 then body.mood = mood end
-  body.food, body.energy, body.health = fx.satiety, fx.energy, fx.health
-  if next(body) then Hero.fx(body, 'tired') end
+  -- the one applier of 42_self; the friend of the talk is the one the trust goes to
+  S.Self.apply(fx, { as = { satiety = 'food', craft = '_' }, why = 'tired', town = t, who = p, pay = 'gift' })
   if fx.craft and h.skill < 30 then h.skill = h.skill + 1 end
-  if fx.fame then S.Self.fame(t.id, fx.fame) end
-  local c = (fx.cash or 0) * RATE
-  if c < 0 then S.pay('hero', { t.id, 'folk' }, min(h.cash, -c), 'gift')
-  elseif c > 0 and t.folk >= c then S.pay({ t.id, 'folk' }, 'hero', c, 'gift') end
 end
 local function question(p, x)
   local seen, l = mem().seen, {}

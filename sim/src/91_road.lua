@@ -69,10 +69,8 @@ local function apply(w, x)
   local st, h = S.st, S.st.hero
   local s = ''
   if x.t then st.min = clamp(st.min + x.t, 0, S.DAY - 1); w.road = w.road + x.t end
-  Hero.fx({ energy = x.e, health = x.h, food = x.s, mood = (x.m or 0) - (x.st or 0) // 2 }, 'road')
-  local c = (x.c or 0) * RATE
-  if c > 0 then S.pay('world', 'hero', c, 'road') elseif c < 0 then S.pay('hero', { h.town, 'folk' }, min(h.cash, -c), 'road') end
-  if x.r then h.stock = max(0, h.stock + x.r) end
+  -- the one applier of 42_self; the road's pages write their keys short
+  S.Self.apply(x, { as = { e = 'energy', h = 'health', s = 'food', m = 'mood', st = 'stress', c = 'cash', r = 'stock', t = '_', k = '_' }, why = 'road', from = 'world', pay = 'road', floor = 3 })
   if x.rob then
     local n = min(h.cash, h.cash * x.rob // 100 + RATE)
     if n > 0 then S.pay('hero', { h.town, 'folk' }, n, 'road'); s = ' ' .. L('Потеряно ', 'Lost ') .. S.money(n) .. '.' end

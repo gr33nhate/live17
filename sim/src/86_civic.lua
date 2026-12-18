@@ -461,6 +461,8 @@ local function apply(fx, a)
   local h, c, t = hero(), civ(), townOf(a)
   local of, out = c.of, {}
   local function line(pair, v) out[#out + 1] = S.T(pair) .. ' ' .. (type(v) == 'number' and (v > 0 and '+' or '') .. v or v) .. '.' end
+  -- the body and fame: the one applier of 42_self; the treasury, the votes and the money of office are the hall's own
+  S.Self.apply(fx, { as = { cash = '_', pay = '_' }, why = 'work', town = t })
   for k, v in pairs(fx) do
     if k == 'cash' then if v > 0 then gain(t, v * RATE) else lose(t, -v * RATE) end
     elseif k == 'treas' then
@@ -471,12 +473,10 @@ local function apply(fx, a)
     elseif k == 'appr' then if of then of.appr = clamp(of.appr + v, 0, 100); line({'Одобрение', 'Approval'}, v) end
     elseif k == 'susp' or k == 'dirt' then addDirt(v); if v > 0 then out[#out + 1] = L('Об этом могут узнать.', 'People may find out.') end
     elseif k == 'votes' then if c.camp then c.camp.pts = c.camp.pts + v; line({'Голоса', 'Votes'}, v) end
-    elseif k == 'fame' then fame(t.id, v)
     elseif k == 'honor' then c.honor = max(0, c.honor + v)
     elseif k == 'pay' then local j = clerk(); if j then j.plus = (j.plus or 0) + Hero.pay(t, j.tier) * v // 100 end
     elseif k == 'work' then local g = workOf(t.id); if g then push(g, v * 10) end
     elseif k == 'e' then h.energy = max(0, h.energy - v)
-    elseif k == 'mood' or k == 'energy' or k == 'health' or k == 'food' then Hero.fx({ [k] = v }, 'work')
     end
   end
   local s = fx.act and ACT[fx.act](a, t)

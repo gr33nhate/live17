@@ -282,3 +282,96 @@ function Self.read(label)
     for w in (S.ru and r[2] or r[3]):gmatch('[^|]+') do if s:find(' ' .. w, 1, true) then Self.mark(r[1]); Self.touch(); return r[1] end end
   end
 end
+
+-- ------------------------------------------------------------------ what a page gives: one applier
+-- Every module's page passes what it gives here; the module keeps only what is its own (a business, a friend of
+-- the street, a prison). Keys (after o.as renames the module's own names):
+--   health energy food mood clean stress (stress takes from mood): points; health and food stop above o.floor (15)
+--   cash: in units of o.unit cents (old dollars); a gain comes from x.from or o.from (an account of the town:
+--     'folk' by default, 'world' for the country), or from the country when the town has not got it; a loss goes
+--     to x.to or o.to and never more than the purse
+--   fame, skill (to o.top), stock, rations (two days each), rec, trust (o.who or the closest in town),
+--   meds (a light illness shorter by o.meds days), cond (the hero's own home), stats { i, n, ... },
+--   raise (per cent of the pay, for good), case { kind, fine in old dollars, days, due }, quit, mark, ail, body
+-- Returns the parts said: strings and { pair, ' +n' }, as the diary wants them (Self.words makes a line of them),
+-- and what each point really moved by: { health = n, ... }
+local NAME = { health = {'здоровье','health'}, energy = {'бодрость','energy'}, food = {'сытость','food'}, mood = {'настроение','mood'},
+  fame = {'известность','fame'}, skill = {'умение','skill'}, stock = {'запас еды','food in store'}, trust = {'близость','closeness'},
+  cond = {'дом','house'}, clean = {'чистота','cleanliness'}, rec = {'есть рекомендация','a recommendation'} }
+local function signed(n) return (n > 0 and ' +' or ' ') .. n end
+function Self.apply(fx, o)
+  o = o or {}
+  local x = fx
+  if o.as then x = {}; for k, v in pairs(fx) do x[o.as[k] or k] = v end end
+  local st, h = S.st, S.st.hero
+  local t = o.town or Hero.town()
+  local parts = o.parts or {}
+  local got = {}
+  local function add(k, n) got[k] = n; if n ~= 0 then parts[#parts + 1] = { NAME[k], signed(n) } end end
+  local c = x.cash
+  if c and c ~= 0 then
+    local n = c * (o.unit or (S.Story and S.Story.RATE or 40))
+    if n > 0 then
+      local src = x.from or o.from or 'folk'
+      local acc = src ~= 'world' and (t[src] or 0) >= n and { t.id, src } or 'world'
+      S.pay(acc, 'hero', n, x.why or o.pay or 'scene')
+    else
+      n = -min(-n, h.cash)
+      local dst = x.to or o.to or 'folk'
+      if n < 0 then S.pay('hero', dst == 'world' and 'world' or { t.id, dst }, -n, x.why or o.pay or 'scene') end
+    end
+    if n ~= 0 then parts[#parts + 1] = (n > 0 and '+' or '-') .. S.money(math.abs(n)) end
+  end
+  -- the body: a page never kills, health and food stop above the line of danger
+  local mood = (x.mood or 0) - (x.stress or 0)
+  for _, k in ipairs({ 'health', 'energy', 'food', 'mood', 'clean' }) do
+    local d = k == 'mood' and mood or x[k]
+    if d and d ~= 0 then
+      local was = h[k]
+      if d < 0 and (k == 'health' or k == 'food') then d = -min(-d, max(0, was - (o.floor or 15))) end
+      if d ~= 0 then Hero.fx({ [k] = d }, o.why) end
+      add(k, h[k] - was)
+    end
+  end
+  if x.skill and x.skill ~= 0 then
+    local n = clamp(h.skill + x.skill, 0, max(h.skill, o.top or 100)) - h.skill
+    h.skill = h.skill + n; add('skill', n)
+  end
+  local r = (x.stock or 0) + (x.rations or 0) * 2
+  if r ~= 0 then local n = max(0, h.stock + r) - h.stock; h.stock = h.stock + n; add('stock', n) end
+  if x.fame and x.fame ~= 0 then Self.fame(t.id, x.fame); add('fame', x.fame) end
+  if x.rec then h.hasRec = true; parts[#parts + 1] = { NAME.rec, '' } end
+  if x.trust and x.trust ~= 0 then
+    local who = o.who
+    if not who then for _, p in ipairs(h.pp) do if p.town == t.id and not p.kin and (not who or p.rel > who.rel) then who = p end end end
+    if who then who.rel = clamp(who.rel + x.trust, 0, 100); who.last = st.day; add('trust', x.trust) end
+  end
+  if x.meds and h.ill and h.ill.sev == 1 then h.ill.len = h.ill.len - (o.meds or 3) end
+  local hm = x.cond and x.cond ~= 0 and h.home
+  if hm and hm.own then
+    local ht = st.towns[hm.town]
+    local p = ht.plots[hm.plot]
+    local v = clamp(Town.condOf(p) + x.cond, 1, 10)
+    if v ~= Town.condOf(p) then ht.plots[hm.plot] = Town.setCond(p, v); Town.touch(ht); add('cond', v - Town.condOf(p)) end
+  end
+  local q = x.stats
+  if q then h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }; for i = 1, #q, 2 do h.stats[q[i]] = clamp(h.stats[q[i]] + q[i + 1], 1, 9) end end
+  if x.raise and h.job then
+    local n = Hero.pay(st.towns[h.job.town], h.job.tier) * x.raise // 100
+    h.job.plus = (h.job.plus or 0) + n
+  end
+  if x.case and S.Law then S.Law.open(t.id, x.case[1], x.case[2] * (S.Story and S.Story.RATE or 40), x.case[3], x.case[4]) end
+  if x.quit and h.job then Hero.lose(type(x.quit) == 'table' and x.quit or { 'Вы ушли с работы.', 'You left your job.' }) end
+  if x.mark then if type(x.mark) == 'table' then Self.mark(x.mark[1], x.mark[2]) else Self.mark(x.mark) end end
+  if x.body and S.BodyParts then S.BodyParts.set(h, x.body[1], x.body[2]) end
+  if x.ail and S.Body and S.Body.catch then S.Body.catch(x.ail, true) end
+  Self.touch()
+  return parts, got
+end
+-- the parts as words in this language: '(+$5, mood +3)'
+function Self.words(parts)
+  if not parts or #parts == 0 then return '' end
+  local o = {}
+  for i, p in ipairs(parts) do o[i] = type(p) == 'table' and S.T(p[1]) .. p[2] or p end
+  return '(' .. table.concat(o, ', ') .. ')'
+end

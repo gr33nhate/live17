@@ -27,7 +27,7 @@ local PAGES = S.data({
     { {'Дойти до квартиры', 'Walk on to your room'}, { health = -25, ail = 'heart' }, {'Дошли и легли. Утром всё было серым, но было.', 'You got there and lay down. In the morning everything was grey, but it was there.'},
       die = { 28, 'heart', {'Ключ нашли в замке, уже повёрнутый.', 'They found the key in the lock, already turned.'} } } } },
   b_gas = { t = {'Странный запах', 'A strange smell'}, x = {'В кухне пахнет то ли газом, то ли соседским супом. Темно, под рукой спички.', 'The kitchen smells of gas, or of the neighbour\'s soup. It is dark, the matches are at hand.'}, o = {
-    { {'Посветить спичкой', 'Strike a match'}, { hurt = 'burn', mood = -8 }, {'Это был не совсем суп. Бровей пока нет.', 'It was not quite soup. No eyebrows for now.'}, die = { 8, 'fire', {'Это был не суп.', 'It was not the soup.'} } },
+    { {'Посветить спичкой', 'Strike a match'}, { hurt = 'burn', mood = -8 }, {'Это был не совсем суп. Бровей пока нет.', 'It was not quite soup. No eyebrows for now.'}, die = { 'gas', 'fire', {'Это был не суп.', 'It was not the soup.'} } },
     { {'Открыть окно и выйти', 'Open the window and leave'}, { mood = -3, fame = 2 }, {'Оказалось, суп. Сосед обиделся, но лучше так.', 'It was soup. The neighbour took offence, but better so.'} } } },
   b_river = { t = {'Крик с реки', 'A cry from the river'}, x = {'Мальчишка провалился под лодочный мостик. Народ стоит и советует. Вода холодная.', 'A boy has fallen through the jetty. People stand about and advise. The water is cold.'}, o = {
     { {'Прыгнуть', 'Jump in'}, { fame = 15, mood = 14, energy = -25, health = -5 }, {'Мать мальчишки неделю носила вам пироги.', 'For a week the boy\'s mother brought you pies.'},
@@ -399,27 +399,20 @@ local function num(c)
   elseif c == 'noclinic' then return ok and 0 or 100
   elseif c == 'river' then return math.max(2, 7 - Hero.q(2) - h.energy // 20)
   elseif c == 'roof' then return math.max(1, 3 - Hero.q(3) // 2)
+  elseif c == 'gas' then return math.max(1, 4 - Hero.q(6) - Hero.q(4) // 2)   -- luck first, then wits
   elseif c == 'slip' then return (4 - Hero.q(3)) * 8 end
   return B.odds(c == 'wits' and 4 or 6, c == 'wits' and 12 or 8)
 end
 local function fx(f, a)
-  local h, N, out = hero(), DATA:get('names'), ''
-  local function add(name, d) out = out .. (out == '' and '\n' or ', ') .. name .. (type(d) == 'number' and d > 0 and ' +' or ' ') .. d end
-  for i, k in ipairs{ 'health', 'energy', 'food', 'mood' } do
-    local d = f[k]
-    if d then
-      if k == 'health' and d < 0 then d = -math.min(-d, math.max(0, h.health - 5)) end
-      Hero.fx({ [k] = d }, 'ill')
-      add(S.cap(T(N[i])), d)
-    end
-  end
+  local h = hero()
+  -- the body, fame and an illness caught: the one applier of 42_self; the money of the danger is its own
+  local parts = S.Self.apply(f, { as = { cash = '_', gain = '_', bet = '_', trait = '_', ill = '_' }, floor = 5, why = 'ill' })
   local c = f.cash and pay(S.px(f.cash * RATE), f.who) or f.bet and pay(-a.v, 'folk') or 0
   if f.gain then gained = pay((f.gain[1] + rnd(f.gain[2])) * RATE); c = gained end
   if f.bet == 3 then gained = pay(a.v * 3); c = c + gained end
-  if c ~= 0 then out = out .. (out == '' and '\n' or ', ') .. (c > 0 and '+' or '') .. S.money(c) end
-  if f.fame then S.Self.fame(h.town, f.fame); add(S.cap(T(N[5])), f.fame) end
+  if c ~= 0 then parts[#parts + 1] = (c > 0 and '+' or '') .. S.money(c) end
+  local out = #parts > 0 and '\n' .. S.Self.words(parts) or ''
   if f.hurt then out = out .. '\n' .. B.hurt(f.hurt, nil, 'ill') end
-  if f.ail then B.catch(f.ail, true) end
   if f.cut then S.BodyParts.set(h, f.cut, 1) end
   if f.ill then h.ill = { sev = f.ill, days = 0, len = 6 } end
   if f.trait then B.give(a.q) end

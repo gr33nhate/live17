@@ -416,12 +416,8 @@ local function apply(o, a, fo)
   if x.pay then S.pay('hero', acct(x.pay, a), s, 'tie') end
   if x.lose then s = min(s, h.cash); if s > 0 then S.pay('hero', acct(x.lose, a), s, 'tie') end end
   if x.get then s = give(acct(x.get, a), s) end
-  local hp = x.hp or 0
-  Hero.fx({ mood = (x.mood or 0) - (x.st or 0), energy = x.en or 0, food = x.food or 0, health = hp < 0 and max(hp, min(0, 8 - h.health)) or hp })
-  fame(x.fame or 0)
-  h.skill = min(100, h.skill + (x.skill or 0))
-  h.hasRec = x.rec or h.hasRec
-  if x.quit and j then Hero.lose({'Вы ушли с работы.', 'You left your job.'}) end
+  -- what is common goes through the one applier of 42_self (the money of a tie is paid above, by its own accounts)
+  S.Self.apply(x, { as = { hp = 'health', st = 'stress', en = 'energy', cash = '_', case = '_', raise = '_', cond = '_', trust = '_', stats = '_' }, floor = 8 })
   if x.cut and j then local _, pay = boss(); j.plus = (j.plus or 0) - pay * x.cut // 100 end
   if x.deal and biz() then t.deal = { h.town, x.deal[1], day() + x.deal[2] * 7 } end
   local i = x.burn and (biz() or ownHome())

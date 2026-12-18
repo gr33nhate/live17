@@ -153,16 +153,11 @@ local function moods(b, n) for _, m in ipairs(b.m) do m.h = clamp(m.h + n, 0, 10
 local function fx(t)
   local h = hero()
   local id = h.town
-  local mood = (t.mood or 0) - (t.stress or 0)
-  local e = {}
-  if mood ~= 0 then e.mood = mood end
-  if t.energy then e.energy = t.energy end
-  if t.health then e.health = -min(-t.health, max(0, h.health - 15)) end
-  Hero.fx(e)
+  -- the body and fame: the one applier of 42_self; the money and the band are this module's own
+  S.Self.apply(t, { as = { cash = '_', pop = '_', band = '_', muz = '_' } })
   if t.cash then
     if t.cash > 0 then give({ id, 'folk' }, t.cash * RATE, 'scene') else take({ id, 'biz' }, -t.cash * RATE, 'scene') end
   end
-  if t.fame then fame(id, t.fame) end
   local b = S.st.band
   if b then
     if t.pop then for k in pairs(b.pop) do addPop(b, k, t.pop * 10) end; addPop(b, id, t.pop * 10) end

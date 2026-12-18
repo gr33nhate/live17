@@ -563,17 +563,10 @@ local function apply(f, a, r)
     if f.back then of.took, of.susp = of.took - c, max(0, of.susp - 25) end
   end
   if f.heal then h.ill = nil end
-  for k in ('mood health energy'):gmatch('%a+') do
-    local d = k == 'mood' and (f.mood or 0) - (f.stress or 0) or f[k] or 0
-    if d < 0 and k == 'health' then d = -min(-d, max(0, h.health - 15)) end
-    local was = h[k]
-    Hero.fx({ [k] = d }, 'ill')
-    r[k] = (r[k] or 0) + h[k] - was
-  end
-  if f.fame then S.Self.fame(h.town, f.fame); r.fame = (r.fame or 0) + f.fame end
-  if f.rec then h.hasRec = true end
-  h.skill = min(100, h.skill + (f.skill or 0))
-  for i = 1, f.st and #f.st or 0, 2 do h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }; local q = f.st[i]; h.stats[q] = clamp(h.stats[q] + f.st[i + 1], 1, 9) end
+  -- the body, fame, skill, the qualities and the rest that is common: the one applier of 42_self
+  local _, got = S.Self.apply(f, { as = { st = 'stats', mark = '_', cash = '_', case = '_', raise = '_', quit = '_', food = '_', stock = '_', cond = '_', trust = '_' }, why = 'ill' })
+  for _, k in ipairs({ 'mood', 'health', 'energy' }) do r[k] = (r[k] or 0) + (got[k] or 0) end
+  if f.fame then r.fame = (r.fame or 0) + f.fame end
   if f.raise and h.job then
     local n = Hero.pay(st.towns[h.job.town], h.job.tier) * f.raise // 100
     h.job.plus = (h.job.plus or 0) + n

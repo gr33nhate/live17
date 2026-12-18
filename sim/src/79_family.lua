@@ -191,11 +191,8 @@ local function apply(fx, a, notes)
   local h = hero()
   if fx.cash and fx.cash < 0 and not spend(-fx.cash * RATE, a.c) then return false end
   if fx.cash and fx.cash > 0 then gain(fx.cash * RATE) end
-  local e = {}
-  local mood = (fx.mood or 0) - (fx.stress or 0) // 2
-  if mood ~= 0 then e.mood = mood end
-  if fx.energy then e.energy = fx.energy end
-  Hero.fx(e)
+  -- the body, fame and food in store: the one applier of 42_self (the money of a family is spent above)
+  S.Self.apply(fx, { as = { cash = '_', craft = '_' } })
   if fx.love then
     local q = mate()
     if q then q.love = clamp(q.love + fx.love, 0, 100); notes[#notes + 1] = L('Близость ', 'Closeness ') .. signed(fx.love) .. '.' end
@@ -207,8 +204,6 @@ local function apply(fx, a, notes)
     if fx.away then k.away, k.sch, k.tut = true, nil, nil end
   end
   if fx.craft and h.skill < 60 then h.skill = min(60, h.skill + fx.craft[2]) end
-  if fx.fame then S.Self.fame(h.town, fx.fame) end
-  if fx.rations then h.stock = h.stock + fx.rations * 2 end
   return true
 end
 local function costOf(op, a) local c = op.cost; if type(c) == 'function' then c = c(a) end; return c end

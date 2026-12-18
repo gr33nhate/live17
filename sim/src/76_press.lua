@@ -195,46 +195,13 @@ local function friendHere(id)
   return best
 end
 -- money found or earned comes from an account of the town, money lost or paid goes to one
-local function gain(t, sum, from, why)
-  local acc = { t.id, from or 'folk' }
-  if t[acc[2]] < sum then return 0 end
-  S.pay(acc, 'hero', sum, why or 'luck')
-  return sum
-end
+-- what a small thing of the world gives: the one applier of 42_self; a friend here is the one who gains trust
 local function applyFx(fx, t, parts)
+  if not fx then return parts or {} end
   local h = S.st.hero
-  parts = parts or {}
-  if not fx then return parts end
-  local function stat(key, d, floor)
-    local was = h[key]
-    if key == 'health' then
-      -- a small thing never kills: health stops above the line of danger
-      if d < 0 then d = -min(-d, max(0, was - 15)) end
-      if d ~= 0 then Hero.fx({ health = d }, 'ill') end
-    elseif d < 0 then h[key] = max(min(was, floor), was + d)
-    else h[key] = min(100, was + d) end
-    local got = h[key] - was
-    if got ~= 0 then parts[#parts + 1] = { words('name')[key], (got > 0 and ' +' or ' ') .. got } end
-  end
-  if fx.cash then
-    local sum = fx.cash * RATE
-    local got = sum > 0 and gain(t, sum, fx.from, fx.why) or -min(-sum, h.cash)
-    if got < 0 then S.pay('hero', fx.to == 'world' and 'world' or { t.id, fx.to or 'folk' }, -got, fx.why or 'luck') end
-    if got ~= 0 then parts[#parts + 1] = (got > 0 and '+' or '') .. S.money(got) end
-  end
-  if fx.health then stat('health', fx.health, 15) end
-  if fx.energy then stat('energy', fx.energy, 0) end
-  if fx.satiety then stat('food', fx.satiety, 15) end
-  if fx.stress then stat('mood', -fx.stress, 0) end
-  if fx.rations then h.stock = h.stock + fx.rations * 2; parts[#parts + 1] = { words('name').stock, ' +' .. fx.rations * 2 } end
-  if fx.meds and h.ill and h.ill.sev == 1 then h.ill.len = h.ill.len - 3; parts[#parts + 1] = { words('name').med, '' } end
+  parts = S.Self.apply(fx, { as = { satiety = 'food', craft = '_', town = '_' }, town = t, parts = parts, who = fx.trust and friendHere(t.id) or nil, pay = 'luck' })
   if fx.craft and h.skill < 40 then h.skill = h.skill + 1; parts[#parts + 1] = { words('name').skill, ' +1' } end
-  if fx.trust then
-    local p = friendHere(t.id)
-    if p then p.rel = clamp(p.rel + fx.trust, 0, 100); parts[#parts + 1] = { words('name').trust, (fx.trust > 0 and ' +' or ' ') .. fx.trust } end
-  end
   if fx.town then for _, p in ipairs(h.pp) do if p.town == t.id then p.rel = clamp(p.rel + fx.town, 0, 100) end end end
-  if fx.fame then S.Self.fame(t.id, fx.fame); parts[#parts + 1] = { words('name').fame, ' +' .. fx.fame } end
   return parts
 end
 
@@ -503,7 +470,8 @@ local function weekEvents()
   if j and j.plus and j.plus > 0 then
     local t = st.towns[j.town]
     local k = Town.at(t, j.plot)
-    gain(t, j.plus, k and k.pub and 'gov' or 'biz', 'wages')
+    local acc = { t.id, k and k.pub and 'gov' or 'biz' }
+    if t[acc[2]] >= j.plus then S.pay(acc, 'hero', j.plus, 'wages') end
   end
   -- what the paper foretold comes true
   local pl = pr.plan

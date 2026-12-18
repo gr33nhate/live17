@@ -520,26 +520,8 @@ local function mine()
   table.sort(list)
   return list
 end
-local function fx(e)
-  local st, h = S.st, S.st.hero
-  local t = st.towns[h.town]
-  for k, v in pairs(e) do
-    if k == 'cash' then
-      if v > 0 then S.pay('world', 'hero', v * RATE, 'story') else S.pay('hero', { t.id, 'folk' }, min(h.cash, -v * RATE), 'story') end
-    elseif k == 'cond' then
-      local home = h.home
-      if home and home.own then
-        local ht = st.towns[home.town]
-        local p = ht.plots[home.plot]
-        ht.plots[home.plot] = Town.setCond(p, clamp(Town.condOf(p) + v, 1, 10)); Town.touch(ht)
-      end
-    elseif k == 'skill' then h.skill = min(100, h.skill + v)
-    elseif k == 'stock' then h.stock = min(20, h.stock + v)
-    elseif k == 'fame' then S.Self.fame(t.id, v)
-    elseif k == 'health' then Hero.fx({ health = v }, 'tired')
-    else Hero.fx({ [k] = v }) end
-  end
-end
+-- what a page of the house gives: the one applier of 42_self
+local function fx(e) S.Self.apply(e, { why = 'tired', from = 'world' }) end
 local function short(n) return function() if S.st.hero.cash < n * RATE then return S.F(L('Нужно {1}.', 'You need {1}.'), S.money(n * RATE)) end end end
 if Scene then
   Scene.def('house_leak', { t = {'Капает', 'Dripping'}, x = {'Ночью с потолка упала первая капля. К утру их уже хватает на кастрюлю, ведро и вашу любимую кружку.', 'The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.'},

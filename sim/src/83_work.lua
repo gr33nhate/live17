@@ -270,15 +270,6 @@ end
 -- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
 local function fame(n) S.Self.fame(S.st.hero.town, n) end
 local function dead() if S.st.hero.dead then S.forget(); U.home('dead'); return true end end
-local function body(out, key, d, name)
-  if not d or d == 0 then return end
-  local h = S.st.hero
-  local was = h[key]
-  if d < 0 and key ~= 'mood' then d = -min(-d, max(0, was - (key == 'energy' and 0 or 15))) end   -- a small thing never kills
-  Hero.fx({ [key] = d }, 'work')
-  d = h[key] - was
-  if d ~= 0 then out[#out + 1] = name .. (d > 0 and ' +' or ' ') .. d end
-end
 -- What a page changes, written as data: cash (old dollars), pay (per cent of a week's pay), en, mood, st (nerves
 -- are mood here), hp, food, stock, skill, rec, fame, trust, raise. Answers it in words
 local function fx(e)
@@ -289,19 +280,10 @@ local function fx(e)
     c = give(acct or { h.town, 'biz' }, c, 'bonus')
     if c ~= 0 then out[1] = (c > 0 and '+' or '-') .. money(c > 0 and c or -c) end
   end
-  local mood = (e.mood or 0) - (e.st or 0)
-  body(out, 'energy', e.en, L('бодрость', 'energy')); body(out, 'mood', mood, L('настроение', 'mood'))
-  body(out, 'health', e.hp, L('здоровье', 'health')); body(out, 'food', e.food, L('сытость', 'food'))
-  local s = #out > 0 and '(' .. table.concat(out, ', ') .. ')' or ''
-  if e.stock then h.stock = h.stock + e.stock end
+  -- the rest that is common goes through the one applier of 42_self; money comes from the employer above
+  S.Self.apply(e, { as = { en = 'energy', st = 'stress', hp = 'health', cash = '_', pay = '_', skill = '_', raise = '_' }, why = 'work', parts = out })
+  local s = S.Self.words(out)
   if e.skill then s = s .. learn((e.skill + 1) // 2) end
-  if e.fame then fame(e.fame); s = s .. ' ' .. L('Известность ', 'Fame ') .. (e.fame > 0 and '+' or '') .. e.fame .. '.' end
-  if e.rec then h.hasRec = true; s = s .. ' ' .. L('Есть рекомендация.', 'You have a recommendation.') end
-  if e.trust then
-    local who
-    for _, p in ipairs(h.pp) do if p.town == h.town and not p.kin and (not who or p.rel > who.rel) then who = p end end
-    if who then who.rel = clamp(who.rel + e.trust, 0, 100); s = s .. ' ' .. P.name(who) .. L(': близость ', ': closeness ') .. (e.trust > 0 and '+' or '') .. e.trust .. '.' end
-  end
   local job = h.job
   if e.raise and job and (job.raises or 0) < 6 then
     job.plus, job.raises = (job.plus or 0) + e.raise * RATE, (job.raises or 0) + 1
