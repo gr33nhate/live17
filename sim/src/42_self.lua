@@ -242,9 +242,22 @@ local AFF = S.data({
   wk_1 = 'strong:150 worker:150', wk_2 = 'kind:200 sharp:150', wk_3 = 'honest:200 crook:150', wk_4 = 'sharp:300 educated:150 slow:40',
   wk_5 = 'worker:250 poor:150 boss:30', wk_6 = 'worker:200 kind:150', wk_7 = 'boss:200 crook:200 honest:150', wk_8 = 'charming:200 te_merry:200 te_lone:50', wk_9 = 'sharp:200 young:150 old:60',
   wj_1 = 'boss:200 honest:150', wj_2 = 'kind:150', wj_3 = 'educated:200 sharp:150', wj_4 = 'famous:200 charming:150',
-  -- a first clash (92_ties 3..8): at work, on the street, a business rival, a rival in love
-  clash_4 = 'poor:200 cruel:200 young:150 rich:50', clash_5 = 'homeless:200 crook:200', clash_6 = 'famous:150 te_risk:150',
-  clash_3 = 'worker:200', clash_7 = 'wealthy:200', clash_8 = 'charming:200',
+  -- a first clash (92_ties 3..8): put in charge over a rival at work, a till robbed before your eyes, the last bet
+  -- of a night of cards, the rich man's nephew at the wheel, a shop across the road, a letter for your partner
+  clash_3 = 'boss:150 sharp:150 educated:150', clash_4 = 'honest:250 brave:150 coward:60', clash_5 = 'te_risk:300 crook:200 wealthy:150 te_thrift:30',
+  clash_6 = 'poor:150 honest:200 brave:150', clash_7 = 'wealthy:150', clash_8 = 'charming:200',
+  -- what an enemy does (92_ties 10..21): talk, an anonymous letter, a search, the fine print, a cheaper rival, the best
+  -- hand poached, a new owner, a paper missing, the elections, an auditor, an alley, a fire
+  en_10 = 'famous:200 notorious:250', en_11 = 'worker:150 clerk:150', en_12 = 'record:300 crook:250 honest:50', en_13 = 'foreign:200 record:150 poor:150',
+  en_14 = 'wealthy:150', en_15 = 'rich:150', en_16 = 'clerk:200', en_17 = 'foreign:250 unschooled:150 rich:60', en_18 = 'famous:150',
+  en_19 = 'crook:300 honest:40', en_20 = 'cruel:200 weak:200 lame:150 strong:60', en_21 = 'owner:150 rich:150 notorious:150',
+  -- the street (78_days): the pages of a state come only in that state
+  s_blind = '!blind:0', s_lame = '!lame:0', s_deaf = '!deaf:0', s_rich = '!wealthy:0 rich:200', s_ball = '!rich:0 famous:200',
+  s_bread = '!poor:0', s_shoes = '!poor:0 homeless:200', s_papers = '!foreign:0', s_record = '!record:0', s_trusted = '!honest:0',
+  s_fence = '!crook:0 poor:150', s_seat = '!old:0',
+  d_wallet = 'poor:200 honest:150', d_old = 'kind:200 old:150', d_class = 'parent:250 educated:150', q_debtor = 'wealthy:250 poor:30',
+  -- the swindles that come once (95_echo): a fire collection, a petition, a miracle cure, a lottery card, the door
+  fk_fire = 'owner:200 kind:150', fk_sign = 'unschooled:250 educated:40', fk_med = 'sick:400 old:200 educated:50', fk_card = 'old:200 rich:150 sharp:30', fk_door = 'old:250 woman:150 sharp:40',
 })
 Self.AFF = AFF
 function Self.choose(list, kind)

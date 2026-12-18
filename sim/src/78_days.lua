@@ -354,6 +354,43 @@ local PAGES = S.data({
     o = { { {'Раздать соседям', 'Give to the neighbours'}, { trust = 8, fame = 4, mood = 8 }, {'Месяц вас угощали вашими же яблоками в разных пирогах.', 'For a month you were treated to your own apples in various pies.'} }, { {'Отвезти на рынок', 'Take to the market'}, { cash = 11, energy = -14 }, {'Купили всё. Даже червивые, «для честности».', 'Everything was sold. Even the wormy ones, "for honesty".'} }, { {'Варить варенье', 'Make jam'}, { rations = 4, energy = -10 }, {'Двадцать банок. Крышек было девятнадцать.', 'Twenty jars. There were nineteen lids.'} } } },
   h_guests = { t = {'Просители', 'Visitors asking'}, x = {'С тех пор как у вас завелись деньги, в дверь стучат чаще. Сегодня трое: дальний родственник, изобретатель и дама из общества помощи.', 'Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.'},
     o = { { {'Дать обществу $25', 'Give the society $25'}, { cash = -25, fame = 14, mood = 8 }, {'В приюте появились новые одеяла. И ваша фамилия, с ошибкой.', 'The shelter got new blankets. And your surname, misspelled.'} }, { {'Дать изобретателю $30', 'Give the inventor $30'}, { luck = 40, { cash = 45, mood = 4 }, { cash = -30, mood = 4 }, {' Машинка для чистки картошки пошла! Ваша доля уже здесь.', ' The potato peeler sells! Here is your share.'}, {' Аппарат взлетел. Это был аппарат для чистки картошки.', ' The machine took off. It was a potato peeler.'} }, need = 30 }, { {'Никого не принимать', 'See nobody'}, { fame = -4, stress = -2 }, {'За дверью долго спорили, кто из них виноват.', 'They argued outside for a long time about whose fault it was.'} } } },
+  -- pages that come only to a hero in a certain state (the gate is a weight rule in 42_self: '!blind:0' and so on)
+  s_blind = { t = {'Перекрёсток', 'The crossing'}, x = {'Вы стоите у края и слушаете улицу: копыта, колёса, чей-то смех. Кто-то трогает вас за локоть: «Позвольте, я переведу».', 'You stand at the kerb and listen to the street: hooves, wheels, somebody laughing. Someone touches your elbow: "Allow me to take you across."'},
+    o = { { {'Опереться на руку', 'Take the arm'}, { mood = 6, trust = 3 }, {'Он довёл вас до двери и рассказал всю свою жизнь. Жизнь была длинная, дорога короткая.', 'He saw you to the door and told you his whole life. The life was long, the way was short.'} },
+      { {'Поблагодарить и перейти самому', 'Thank him and cross alone'}, { stress = 2, mood = 6, fame = 1 }, {'Вы перешли. Сзади кто-то сказал: «Вот это да». Приятно.', 'You crossed. Behind you someone said: "Well I never." It was pleasant.'} } } },
+  s_lame = { t = {'Лестница', 'The stairs'}, x = {'Контора на третьем этаже, перил нет. Сверху смотрит писарь и не знает, спуститься ему или сделать вид, что не видит.', 'The office is on the third floor and there is no rail. The clerk looks down and cannot decide whether to come down or pretend not to see.'},
+    o = { { {'Подняться самому', 'Climb up yourself'}, { energy = -12, health = -2, mood = 5 }, {'Наверху писарь встал. Бумагу подписали без очереди.', 'At the top the clerk stood up. The paper was signed out of turn.'} },
+      { {'Попросить его спуститься', 'Ask him to come down'}, { stress = 3, mins = 30 }, {'Он спустился с печатью и чернильницей. На ступеньке получилось криво, но печать есть печать.', 'He came down with the stamp and the inkpot. On the step it came out crooked, but a stamp is a stamp.'} } } },
+  s_deaf = { t = {'Не расслышали', 'Not heard'}, x = {'В лавке вас о чём-то спросили, вы не ответили. Теперь на вас смотрят как на гордеца.', 'In the shop someone asked you something and you did not answer. Now they look at you as if you were proud.'},
+    o = { { {'Объяснить, что плохо слышите', 'Explain that you hear badly'}, { fame = 2, mood = 2 }, {'Лавочник теперь говорит с вами громко и по слогам. Со всеми остальными тоже, на всякий случай.', 'The shopkeeper now speaks to you loudly and slowly. To everyone else too, just in case.'} },
+      { {'Промолчать и уйти', 'Say nothing and leave'}, { stress = 5, fame = -1 }, {'Вечером в лавке решили, что вы зазнались.', 'In the evening the shop decided you had grown too grand.'} } } },
+  s_rich = { t = {'Тень за спиной', 'A shadow behind'}, x = {'От самой конторы за вами идёт оборванный человек. Не просит, просто идёт. На углу он кашляет.', 'From the office a ragged man has been following you. He does not ask, he just walks. At the corner he coughs.'},
+    o = { { {'Дать денег на обед · $2', 'Give money for a meal · $2'}, { cash = -2, fame = 2, mood = 4 }, {'Он снял шапку и ушёл. Назавтра у конторы стояли трое. Слух — тоже капитал.', 'He took off his cap and left. The next day three stood by the office. Word of mouth is capital too.'} },
+      { {'Отказать и прибавить шагу', 'Refuse him and walk faster'}, { stress = 3 }, {'Он отстал у моста. Вы ещё долго слышали кашель.', 'He fell behind at the bridge. For a long time you could hear the cough.'} } } },
+  s_ball = { t = {'Приглашение', 'An invitation'}, x = {'На плотной бумаге с вензелем: благотворительный бал в пользу сирот. Взнос немаленький, но там будут все.', 'On thick paper with a monogram: a charity ball for orphans. The fee is not small, but everyone will be there.'},
+    o = { { {'Пойти и пожертвовать · $20', 'Go and donate · $20'}, { cash = -20, fame = 8, mood = 8, energy = -10 }, {'Вас записали в попечители и танцевали с вами три раза. Сироты получили новые башмаки.', 'They made you a trustee and danced with you three times. The orphans got new boots.'} },
+      { {'Отослать вежливый отказ', 'Send a polite refusal'}, { fame = -1 }, {'В газете ваше имя не появилось. Появилось имя соседа.', 'Your name was not in the paper. Your neighbour\'s was.'} } } },
+  s_bread = { t = {'Вчерашний хлеб', 'Yesterday\'s bread'}, x = {'Булочник закрывает лавку и протягивает вам вчерашнюю буханку. Смотрит в сторону, чтобы не было неловко.', 'The baker is closing up and holds out yesterday\'s loaf. He looks away so that it is not awkward.'},
+    o = { { {'Взять и поблагодарить', 'Take it and thank him'}, { satiety = 25, mood = 2 }, {'Хлеб был почти мягкий. Булочник тоже.', 'The bread was nearly soft. So was the baker.'} },
+      { {'Отказаться: обойдусь', 'Refuse: I can manage'}, { mood = 4, satiety = -5 }, {'Гордость греет, но плохо кормит.', 'Pride warms you but feeds you poorly.'} } } },
+  s_shoes = { t = {'Подмётка', 'The sole'}, x = {'На полпути подмётка отстала и шлёпает по мостовой, как аплодисменты. Сапожник за углом, денег почти нет.', 'Halfway there the sole came loose and slaps the cobbles like applause. The cobbler is round the corner, money is short.'},
+    o = { { {'Подвязать бечёвкой', 'Tie it with string'}, { skl = 1, stress = 3 }, {'Держится. Звук остался, но теперь тише.', 'It holds. The sound is still there, only quieter.'} },
+      { {'К сапожнику · $3', 'To the cobbler · $3'}, { cash = -3, mood = 3 }, {'Сапожник поставил новую подмётку и сказал, что эти сапоги переживут вас обоих.', 'The cobbler put on a new sole and said these boots would outlive you both.'} } } },
+  s_papers = { t = {'Ваши документы', 'Your papers'}, x = {'Городовой услышал ваш выговор и остановился: «Документы. Откуда прибыли?»', 'The constable heard your accent and stopped: "Papers. Where have you come from?"'},
+    o = { { {'Показать спокойно', 'Show them calmly'}, { stress = 4, mins = 20 }, {'Он читал долго, шевеля губами. Вернул, козырнул и долго смотрел вслед.', 'He read for a long time, moving his lips. He gave them back, saluted and watched you go.'} },
+      { {'Возмутиться: я здесь живу', 'Protest: I live here'}, { try = 4, { fame = 2, mood = 6 }, { stress = 10, mins = 120 }, {'Прохожие встали на вашу сторону. Городовой отступил.', 'Passers-by took your side. The constable backed down.'}, {'Два часа в участке. Отпустили, извиняться не стали.', 'Two hours at the station. They let you go and did not apologise.'} } } } },
+  s_record = { t = {'Лавочник помнит', 'The shopkeeper remembers'}, x = {'Лавочник узнал вас и вышел из-за прилавка. Встал у полки с часами и не сводит глаз.', 'The shopkeeper knew you and came out from behind the counter. He stands by the shelf of watches and does not take his eyes off you.'},
+    o = { { {'Честно расплатиться и пожелать доброго дня', 'Pay honestly and wish him a good day'}, { cash = -1, fame = 2, stress = 2 }, {'В следующий раз он остался за прилавком. Это много.', 'Next time he stayed behind the counter. That is a lot.'} },
+      { {'Развернуться и уйти', 'Turn round and leave'}, { mood = -5 }, {'На улице вы поняли, что так и не купили соли.', 'In the street you realised you had still not bought the salt.'} } } },
+  s_trusted = { t = {'Отдали на хранение', 'Left in your keeping'}, x = {'Соседка уезжает к сестре и приносит вам шкатулку: «Пусть у вас полежит. Вам я верю».', 'The neighbour is going to her sister and brings you a little box: "Let it stay with you. I trust you."'},
+    o = { { {'Взять и запереть', 'Take it and lock it up'}, { fame = 3, trust = 6, mood = 3 }, {'Через месяц она забрала шкатулку и принесла пирог. О вас теперь говорят на всей улице.', 'A month later she took the box back and brought a pie. The whole street talks of you now.'} },
+      { {'Отказаться: мало ли что', 'Refuse: you never know'}, { stress = -2 }, {'Шкатулку взял другой сосед. Соседка потом долго здоровалась сухо.', 'Another neighbour took the box. For a long time she greeted you dryly.'} } } },
+  s_fence = { t = {'Тихое предложение', 'A quiet offer'}, x = {'В трактире к вам подсел человек с узлом. «Слышал, вы человек понятливый. Тут вещички, без бумаг. Возьмёте за полцены?»', 'In the tavern a man with a bundle sat down by you. "I hear you are a sensible person. Some goods here, no papers. Take them for half price?"'},
+    o = { { {'Взять узел', 'Take the bundle'}, { try = 3, { cash = 12, stress = 6, mark = 'crook' }, { stress = 12, fame = -6, mark = 'crook' }, {'Вещи разошлись за неделю. Вы стали понятливее.', 'The goods went within a week. You grew more sensible.'}, {'Хозяин узнал свои часы на вашей руке. Скандал вышел громкий.', 'The owner recognised his watch on your wrist. The row was loud.'} } },
+      { {'Отказаться и пересесть', 'Refuse and change tables'}, { mark = 'honest', mood = 3 }, {'Человек с узлом нашёл другого понятливого.', 'The man with the bundle found someone else sensible.'} } } },
+  s_seat = { t = {'Место в трамвае', 'A seat on the tram'}, x = {'Молодой человек вскакивает и уступает вам место. Вы не помните, когда это началось.', 'A young man jumps up and gives you his seat. You do not remember when this began.'},
+    o = { { {'Сесть', 'Sit down'}, { energy = 6, mood = 2 }, {'Сидеть удобно. Обидно немного, но удобно.', 'Sitting is comfortable. A little hurtful, but comfortable.'} },
+      { {'Отказаться: постою', 'Refuse: I will stand'}, { energy = -4, mood = 4 }, {'Вы простояли всю дорогу и вышли героем. Колени были против.', 'You stood the whole way and got off a hero. The knees disagreed.'} } } },
 })
 -- Ten small stories of the people of the town: title, the first part and its choices, the second part and its choices
 local VIL = S.data({
@@ -522,7 +559,9 @@ local HI = { d_press = 3, d_plan = 3, d_change = 2, d_queue = 2, q_find = 1, q_g
 local WORK = { 'd_strike', 'd_invent' }
 local STREET = { 'd_cat', 'd_wallet', 'd_lot', 'd_photo', 'd_noise', 'd_old', 'd_class', 'q_circus', 'q_petard', 'q_twin', 'q_flat', 'q_bees',
   'q_piano', 'q_chess', 'q_ring', 'q_vote', 'q_ladder', 'q_film', 'q_swap', 'q_frost', 'q_heat', 'q_goat', 'q_ghost', 'q_match', 'q_debtor',
-  'q_lamp', 'q_lost' }
+  'q_lamp', 'q_lost',
+  -- by the state of the hero only (42_self AFF gates them)
+  's_blind', 's_lame', 's_deaf', 's_rich', 's_ball', 's_bread', 's_shoes', 's_papers', 's_record', 's_trusted', 's_fence', 's_seat' }
 local HOLIDAYS = { { 1, 1, 'hd_newyear' }, { 3, 1, 'hd_thaw' }, { 5, 1, 'hd_labour' }, { 6, 24, 'hd_fires' }, { 9, 28, 'hd_fair' }, { 11, 8, 'hd_memory' } }
 Days.TRADE, Days.STREET, Days.WORK, Days.HOLIDAYS = TRADE, STREET, WORK, HOLIDAYS
 local NVIL = 10
@@ -560,14 +599,15 @@ local function walk(want)
     local l = k and TRADE[k.id]
     if l then
       for _, id in ipairs(l) do
-        if fits(id, 400, job.tier) then sum = sum + 5; if want and sum >= want then return id, true end end
+        if fits(id, 400, job.tier) then sum = sum + 500; if want and sum >= want then return id, true end end
       end
     end
     if st.day - job.since >= 56 then
-      for _, id in ipairs(WORK) do if fits(id, 900) then sum = sum + 1; if want and sum >= want then return id, true end end end
+      for _, id in ipairs(WORK) do if fits(id, 900) then sum = sum + 100; if want and sum >= want then return id, true end end end
     end
   end
-  for _, id in ipairs(STREET) do if fits(id, 900) then sum = sum + 1; if want and sum >= want then return id end end end
+  -- the street weighs every page by who the hero is (42_self): some come only to the blind, the rich, the stranger
+  for _, id in ipairs(STREET) do if fits(id, 900) then sum = sum + S.Self.weight(S.Self.AFF:get(id)); if want and sum >= want then return id end end end
   return not want and sum or nil
 end
 local function push(id, a, d)

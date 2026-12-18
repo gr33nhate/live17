@@ -811,7 +811,7 @@ S.on('week', function()
   for _ in pairs(z.did) do n = n + 1 end
   if n < 3 and age >= 19 and age <= 62 and day - (z.fd or -9999) >= 2030 and day - h.day0 >= 370 and rnd(20) == 1 then
     for k in ('fk_fire fk_sign fk_med fk_card fk_door'):gmatch('%S+') do if not z.did[k] and (h.cash >= 60 * RATE or k ~= 'fk_fire' and k ~= 'fk_card') then l[#l + 1] = k end end
-    local k = l[rnd(#l)]
+    local k = S.Self.choose(l)   -- the swindler picks his mark (42_self)
     local a = anyone()
     a.v = k == 'fk_fire' and max(40 * RATE, h.cash // 10 * 7) or k == 'fk_card' and max(30 * RATE, h.cash // 10 * 6) or part(k == 'fk_sign' and { 60, 200, 15000 } or { 15, 80, 3000 })
     a.m = S.money(a.v)

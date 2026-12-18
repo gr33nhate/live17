@@ -632,7 +632,7 @@ local function weekE(t, h)
   if e.weak then e.weak = nil; a.v = bite(8, 12); a.m = a.v; return push(22, a) end
   local can = optionsE(e, h)
   if not can[1] then e.used = {}; e.nx = d + 700 + rnd(400); return push(e.h >= 50 and 26 or 23, a) end
-  local k = can[rnd(#can)]
+  local k = S.Self.choose(can, 'en')   -- what the enemy does follows what the hero is open to (42_self)
   e.used[k] = (e.used[k] or 0) + 1
   note(e, D:get(k).t)
   a.v = (k == 13 or k == 17) and bite(3, 8) or k == 15 and bite(5, 20) or nil
