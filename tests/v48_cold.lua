@@ -2,7 +2,7 @@
 -- Run: lua5.4 tests/v48_cold.lua   (after build.py)
 local total, kept = 0, 0
 for _, lang in ipairs({ 'ru', 'en' }) do for seed = 1, 4 do
-  for k in pairs(package.loaded) do if k:match('^[re][un]p?%d+$') then package.loaded[k] = nil end end
+  for k in pairs(package.loaded) do if k:match('^[cp]%d+$') then package.loaded[k] = nil end end
   package.path = './Life17/?.lua;' .. package.path:gsub('^%./Life17/%?%.lua;', '')
   App, L17, on_load = nil, nil, nil
   local disk, timers = { ['lang.txt'] = lang }, {}
@@ -10,7 +10,7 @@ for _, lang in ipairs({ 'ru', 'en' }) do for seed = 1, 4 do
   local G = setmetatable({}, { __index = function() return function() end end })
   ctx = { storage = { read = function(_, k) return disk[k] end, write = function(_, k, v) disk[k] = v; return true end, remove = function(_, k) disk[k] = nil; return true end },
     fonts = { size = function() return font end, bold = function() return font end, small = font }, layers = { create = function() return { draw = function(_, fn) fn(G) end } end },
-    gc = { count = function() return collectgarbage('count') end, collect = function() collectgarbage() end }, device = { battery = function() return { percent = 90 } end }, invalidate = function() end,
+    gc = { count = function() return collectgarbage('count') end, collect = function() collectgarbage() end }, device = { battery = function() return { percent = 90 } end }, invalidate = function() end, package = dofile('tests/pkg.lua')('Life17'),
     clock = { millis = function() return 0 end }, after = function(_, _, fn) timers[#timers + 1] = fn; return true end }
   _G.__TEST = true
   assert(loadfile('Life17/index.lua'))(); on_load(ctx)

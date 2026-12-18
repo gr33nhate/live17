@@ -18,6 +18,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools"))
 from lua_shrink import shrink_locals  # noqa: E402
 from cold_code import candidates
+from text_bank import bank_texts, data_files
 from lua_letters import CLOSE, OPEN, pack_letters, to_bytes  # noqa: E402
 from lua_lang import one_language  # noqa: E402
 from lua55 import const_loop_errors  # noqa: E402
@@ -232,7 +233,7 @@ FILE_MAX = 0x100000   # the firmware refuses to install a package with a larger 
 PART_MAX = 118 * 1024  # a part is read and compiled in one go: small ones keep the peak of memory and the pause low
 PARTS = 7             # for each language; a package holds 32 code files at most
 SHELVES = 2           # files with the pages of the story, read one at a time when a page is shown
-COLD = 6              # files with the functions of rare screens, see tools/cold_code.py
+COLD = 20             # files with the functions of rare screens, see tools/cold_code.py
 COLD_MIN = 450        # a stub takes memory too: smaller functions stay
 SHARED = {"App", "L17", "ctx"}
 
@@ -240,7 +241,7 @@ SHARED = {"App", "L17", "ctx"}
 LETTERS = {}  # one letter table for every build of this run
 
 
-def bundle_chunks(compact, disable, only=None):
+def bundle_chunks(compact, disable, only=None, bank=None):
     """The bundle as chunks [module name, code] with the texts of one language or of both."""
     cfg = json.loads(CFG_PATH.read_text(encoding="utf-8"))
     on = dict(cfg.get("modules", {}))
@@ -265,7 +266,9 @@ def bundle_chunks(compact, disable, only=None):
     bundle = "\n".join(chunks) + "\n"
     if only:
         bundle = one_language(bundle, TOKEN, only)
-    if compact:
+    if bank is not None:  # the texts go to the data section: nothing is left to pack
+        bundle, bank["ru"], bank["en"] = bank_texts(bundle, TOKEN)
+    elif compact:
         bundle = pack_letters(bundle, TOKEN, only == "ru", LETTERS)  # the full bundle is built first and sets the table
     pieces = re.split(r"^--@(\w+)\n", bundle, flags=re.M)
     assert pieces[1::2] == names, "a module was lost on the way"
@@ -451,24 +454,32 @@ def cold_files(mods, first):
     return new, texts, len(items)
 
 
-def write_parts(compact, disable, lang, out_dir, known):
-    head, mods = bundle_chunks(compact, disable, lang)
+def write_parts(compact, disable, out_dir, known):
+    """One code for both languages: parts c1..cN, shelves p1..pN and the texts in data/."""
+    bank, lang = {}, "code"
+    head, mods = bundle_chunks(compact, disable, None, bank)
+    ddir = out_dir / "data"
+    ddir.mkdir(exist_ok=True)
+    for name, blob in data_files(bank["ru"], bank["en"]).items():
+        (ddir / name).write_bytes(blob)
+    print(f"texts: {len(bank['ru'])} lines, ru {len((ddir / 'ru.txt').read_bytes()) / 1024:.0f} KB, en {len((ddir / 'en.txt').read_bytes()) / 1024:.0f} KB")
     mods, pages, count = shelves(mods)
     mods, cold, moved = cold_files(mods, len(pages) + 1)
     pages += cold
     for n, text in enumerate(pages, 1):
-        path = out_dir / f"{lang}p{n}.lua"
+        path = out_dir / f"p{n}.lua"
         write_lua(path, finished(text, compact, path.name))
         stray = globals_of(path) - known - SHARED
         if stray:
             sys.exit(f"[ERROR] {path.name} uses locals of its module: {', '.join(sorted(stray))}")
-    print(f"{lang}: {count} pages and {moved} functions on {len(pages)} shelves, the largest {max((out_dir / f'{lang}p{n}.lua').stat().st_size for n in range(1, len(pages) + 1)) / 1024:.0f} KB")
+    print(f"{lang}: {count} pages and {moved} functions on {len(pages)} shelves, the largest {max((out_dir / f'p{n}.lua').stat().st_size for n in range(1, len(pages) + 1)) / 1024:.0f} KB")
     runs = split_even([len(to_bytes(c)) for _, c in mods], PARTS)
     total = 0
     for n, run in enumerate(runs, 1):
-        code = "return function()\n" + (head + "L17=App\n" if n == 1 else "local App=L17\n") + "".join(mods[i][1] for i in run) + "\nend"
-        data = finished(code, compact, f"{lang}{n}")
-        path = out_dir / f"{lang}{n}.lua"
+        # the reader remembers what a file returned for good: a table can be emptied by the loader, a function could not
+        code = "return{function()\n" + (head + "L17=App\n" if n == 1 else "local App=L17\n") + "".join(mods[i][1] for i in run) + "\nend}"
+        data = finished(code, compact, f"c{n}")
+        path = out_dir / f"c{n}.lua"
         write_lua(path, data)
         stray = globals_of(path) - known - SHARED
         if stray:
@@ -476,7 +487,7 @@ def write_parts(compact, disable, lang, out_dir, known):
         if len(data) > PART_MAX:
             print(f"[WARN] {path.name}: {len(data) / 1024:.0f} KB in one part", file=sys.stderr)
         total += len(data)
-    print(f"{lang}: {total / 1024:.0f} KB in {len(runs)} parts, the largest {max((out_dir / f'{lang}{n}.lua').stat().st_size for n in range(1, len(runs) + 1)) / 1024:.0f} KB")
+    print(f"{lang}: {total / 1024:.0f} KB in {len(runs)} parts, the largest {max((out_dir / f'c{n}.lua').stat().st_size for n in range(1, len(runs) + 1)) / 1024:.0f} KB")
     return len(runs)
 
 
@@ -511,9 +522,9 @@ def build_all(compact: bool, disable) -> None:
     known = globals_of(full)  # whatever else a part reads from _ENV must be a local of another part
     for old in app_dir.glob("*.lua"):
         old.unlink()
-    counts = {lang: write_parts(compact, disable, lang, app_dir, known) for lang in ("ru", "en")}
+    count = write_parts(compact, disable, app_dir, known)
     loader = (SRC_DIR / "loader.lua").read_text(encoding="utf-8")
-    loader = re.sub(r"local COUNT = \{[^}]*\}", "local COUNT = { ru = %d, en = %d }" % (counts["ru"], counts["en"]), loader)
+    loader = re.sub(r"local COUNT = \d+", "local COUNT = %d" % count, loader)
     write_lua(OUT_PATH, finished(compact_lua(loader) + "\n", False, "loader"))
     pack(app_dir, ROOT / f"Life17-{version}.xtapp")
 

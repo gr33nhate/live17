@@ -54,9 +54,17 @@ local V = {
 App.V = V
 -- A build may hold the texts of one language only (App.only); the loader then swaps to the other one
 function V.setRu(on) if App.only then on = App.only == 'ru' end; V.ru = on and true or false end
-V.setRu(true)
+do -- the language of the last visit, until the list of saves says otherwise
+  local ok, code = pcall(function() return ctx.storage:read('lang.txt') end)
+  V.setRu(not (ok and type(code) == 'string' and code:match('^en')))
+end
 function V.otherLang()
-  if not App.only then V.setRu(not V.ru); V.layerKey = nil; if V.Store then V.Store.saveIndex() end; return end
+  if not App.only then
+    V.setRu(not V.ru); V.layerKey = nil
+    pcall(function() ctx.storage:write('lang.txt', V.ru and 'ru' or 'en') end) -- the loader greets in this language
+    if V.Store then V.Store.saveIndex() end
+    return
+  end
   if not _G.L17swap then return end
   if V.Store and V.playing() and V.inGame and V.dirty then V.Store.saveSlot(0, true) end
   V.swapTo = App.only == 'ru' and 'en' or 'ru'
@@ -173,7 +181,63 @@ if App.let then
   letters = {}
   for byte, ch in pairs(App.let) do letters[string.char(byte)] = ch end
 end
+-- The package holds the texts in its data section (tools/text_bank.py): the code carries L(-n) or a mark of four bytes, \11 and
+-- three signs that number a line of ru.txt or en.txt. A line is read when it is shown and a few hundred are remembered.
+-- The reader of lines is checked against line 0; where it fails the whole file is read into one string instead.
+local SIGNS, bank = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-', nil
+local function signs(s, i, n)
+  local v = 0
+  for k = i, i + n - 1 do v = v * 64 + SIGNS:find(s:sub(k, k), 1, true) - 1 end
+  return v
+end
+local function bankWhole(b)
+  if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
+  b.all = ctx.package:read(b.name .. '.txt')
+  if type(b.all) ~= 'string' then error('no texts: ' .. b.name, 0) end
+  App.bankMode = 'whole'
+end
+local function bankOpen(name)
+  local p = ctx.package
+  local b = { name = name, idx = p and p:read(name .. 'idx.txt'), cache = {}, n = 0 }
+  if type(b.idx) ~= 'string' then error('no texts: ' .. name, 0) end
+  local ok, rd = pcall(p.open_text, p, name .. '.txt')
+  if ok and rd then
+    local good, line = pcall(function() rd:seek(0); return rd:read_line() end)
+    if good and type(line) == 'string' and line:gsub('[\r\n]+$', '') == 'OK17' then b.rd = rd else pcall(rd.close, rd) end
+  end
+  App.bankMode = 'line'
+  if not b.rd then bankWhole(b) end
+  if bank and bank.rd then pcall(bank.rd.close, bank.rd) end
+  bank = b
+end
+local function bankGet(n)
+  local name = V.ru and 'ru' or 'en'
+  if not bank or bank.name ~= name then bankOpen(name) end
+  local b = bank
+  local s = b.cache[n]
+  if s then return s end
+  local off, nxt = signs(b.idx, n * 4 + 1, 4), signs(b.idx, n * 4 + 5, 4)
+  if b.rd then
+    local ok, line = pcall(function() b.rd:seek(off); return b.rd:read_line() end)
+    if ok and type(line) == 'string' then
+      line = line:gsub('[\r\n]+$', '')
+      if #line == nxt - off - 1 then s = line end
+    end
+    if not s then bankWhole(b) end -- a line came back cut or not at all: this reader is not used again
+  end
+  if not s then s = b.all:sub(off + 1, nxt - 1) end
+  if s:find('\1', 1, true) then s = s:gsub('\1', '\n') end
+  if b.n >= 400 then b.cache, b.n = {}, 0 end
+  b.cache[n], b.n = s, b.n + 1
+  return s
+end
+local function bankMark(code) return bankGet(signs(code, 1, 3)) end
+function V.bankShut() if bank then bank.cache, bank.n = {}, 0 end end
 local function L(a, b)
+  local s
+  if V.ru then s = a or b else s = b or a end
+  if type(s) == 'number' then return s < 0 and bankGet(-s) or s end -- L(-n): the line n
+  if type(s) == 'string' and s:find('\11', 1, true) then return (s:gsub('\11(...)', bankMark)) end
   if not V.ru then return b or a end -- a name kept in a save of the other language has one text only
   if letters and type(a) == 'string' then
     if App.grp and a:find('\127', 1, true) then a = a:gsub('\127([^\127]*)\127?', function(s) return (s:gsub('[%a~^@&*+=%[%]\195-\207\210-\225\227-\244]', App.grp)) end) end

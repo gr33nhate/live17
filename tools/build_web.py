@@ -20,7 +20,7 @@ def build():
         shutil.rmtree(OUT)
     shutil.copytree(ROOT / "web", OUT)
     shutil.copytree(ROOT / "Life17", OUT / "Life17")
-    (OUT / "parts.json").write_text(json.dumps([f"Life17/{p.name}" for p in sorted((OUT / "Life17").glob("*.lua"))]))
+    (OUT / "parts.json").write_text(json.dumps([f"Life17/{p.name}" for p in sorted((OUT / "Life17").glob("*.lua"))] + [f"Life17/data/{p.name}" for p in sorted((OUT / "Life17" / "data").glob("*.txt"))]))
     (OUT / "tools").mkdir()
     for name in ("lua_host.lua", "font_widths.lua"):
         shutil.copy(ROOT / "tools" / name, OUT / "tools" / name)

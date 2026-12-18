@@ -141,6 +141,11 @@ _G.ctx = {
     collect = function() collectgarbage('collect') end,
   },
   invalidate = function() end,
+  package = (function() -- the data section: the texts of the game (tools/text_bank.py)
+    local open = io.open
+    local function file(n) local f = open('Life17/data/' .. n, 'rb'); if not f then return nil end; local d = f:read('a'); f:close(); return d end
+    return { read = function(_, n) return file(n) end, exists = function(_, n) return file(n) ~= nil end }
+  end)(),
   quit = function() _G.L17left = true end, -- the page shows that the app has been closed
 }
 

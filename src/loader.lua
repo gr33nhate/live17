@@ -1,7 +1,7 @@
--- loader.lua becomes Life17/index.lua: the game itself lies in parts ru1..ruN / en1..enN next to it.
--- The firmware takes a code file of 1 MB at most, so only the parts of the chosen language are read, one at a time,
--- and the sources never lie in memory together. Every part runs at once, so nothing of it stays but the game.
-local COUNT = { ru = 15, en = 15 }
+-- loader.lua becomes Life17/index.lua: the game itself lies in parts c1..cN next to it, one code for both languages;
+-- the texts lie in the data section (tools/text_bank.py). The parts are read one at a time, so the sources never lie
+-- in memory together. Every part runs at once, so nothing of it stays but the game.
+local COUNT = 7
 local NAMES = { 'on_load', 'on_tick', 'on_resume', 'on_draw', 'on_input', 'on_leave' }
 local game, pass = {}, {}
 local lang, part, bad, waiting, ticking, shown = 'ru', 0, nil, false, false, 0
@@ -44,14 +44,17 @@ local function fetch(name)
   return ok, e
 end
 -- pages of the story lie in parts of their own (see App.page in 15_scenes.lua); the game asks for them by number
-local function shelf(n) alive(); return fetch(lang .. 'p' .. n) end
+local function shelf(n) alive(); return fetch('p' .. n) end
 local function step()
   if bad or game.on_draw or not ctx then return end
   alive()
   local ok, e
   if not body then -- first the part is read and made lean, at the next step it runs
     part = part + 1
-    ok, e = fetch(lang .. part)
+    ok, e = fetch('c' .. part)
+    -- the reader keeps what require() returned until the app is closed and never reads the file again (measured
+    -- in December 2026), so the part comes in a table and is taken out of it: then nothing holds its code
+    if ok and type(e) == 'table' then local t = e; e = t[1]; t[1] = nil end
     if ok and type(e) ~= 'function' then ok, e = false, lang == 'en' and 'Close the game and open it again.' or 'Закройте игру и откройте снова.' end
     if not ok then bad = tostring(e); redraw(); return end
     body = thin(e)
@@ -62,7 +65,7 @@ local function step()
   ok, e = pcall(fn)
   if not ok then bad = tostring(e); redraw(); return end
   if part == 1 and _G.L17 then _G.L17.shelf = shelf end
-  if part == COUNT[lang] then
+  if part == COUNT then
     if _G.L17 then _G.L17.lean = lean end
     ok, e = pcall(finish)
     if not ok then bad = tostring(e); game = {}; redraw() end
@@ -96,12 +99,6 @@ local function start(code)
   redraw(); plan()
 end
 
--- Called by the game when the player picks the other language
-function _G.L17swap(code)
-  pcall(function() ctx.storage:write('lang.txt', code) end)
-  start(code)
-end
-
 function pass.on_load(c) ctx = c or ctx; start(readLang()) end
 function pass.on_tick(c) ctx = c or ctx; if game.on_tick then return game.on_tick(c) end; if ticking then step() end end
 function pass.on_resume(c) ctx = c or ctx; if game.on_resume then return game.on_resume(c) end; if not game.on_draw and not bad then waiting = false; plan() end end
@@ -133,6 +130,6 @@ function pass.on_draw(c, g)
   end
   say(340, lang == 'en' and 'Opening...' or 'Открываю...')
   g:rect(40, 390, 400, 22)
-  if part > 0 then g:rect(40, 390, 400 * part // COUNT[lang], 22, { fill = true }) end
+  if part > 0 then g:rect(40, 390, 400 * part // COUNT, 22, { fill = true }) end
 end
 for _, n in ipairs(NAMES) do _G[n] = pass[n] end

@@ -1,4 +1,5 @@
-local COUNT={ru=7,en=7}local NAMES={'on_load','on_tick','on_resume','on_draw','on_input','on_leave'}local game,pass={},{}local lang,part,bad,waiting,ticking,shown='ru',0,nil,false,false,0
+local COUNT=7
+local NAMES={'on_load','on_tick','on_resume','on_draw','on_input','on_leave'}local game,pass={},{}local lang,part,bad,waiting,ticking,shown='ru',0,nil,false,false,0
 local function readLang()local ok,s=pcall(function()return ctx.storage:read('lang.txt')end)
 return ok and type(s)=='string'and s:match('^en')and'en'or'ru'end
 local function redraw()if ctx and ctx.invalidate then pcall(ctx.invalidate,ctx)end end
@@ -20,19 +21,20 @@ local function fetch(name)if package and package.loaded then package.loaded[name
 local ok,e=pcall(_G.require,name)if package and package.loaded then package.loaded[name]=nil end
 return ok,e
 end
-local function shelf(n)alive();return fetch(lang..'p'..n)end
+local function shelf(n)alive();return fetch('p'..n)end
 local function step()if bad or game.on_draw or not ctx then return end
 alive()local ok,e
 if not body then
 part=part+1
-ok,e=fetch(lang..part)if ok and type(e)~='function'then ok,e=false,lang=='en'and'Close the game and open it again.'or'Закройте игру и откройте снова.'end
+ok,e=fetch('c'..part)if ok and type(e)=='table'then local t=e;e=t[1];t[1]=nil end
+if ok and type(e)~='function'then ok,e=false,lang=='en'and'Close the game and open it again.'or'Закройте игру и откройте снова.'end
 if not ok then bad=tostring(e);redraw();return end
 body=thin(e)plan()return
 end
 local fn=body;body=nil
 ok,e=pcall(fn)if not ok then bad=tostring(e);redraw();return end
 if part==1 and _G.L17 then _G.L17.shelf=shelf end
-if part==COUNT[lang]then
+if part==COUNT then
 if _G.L17 then _G.L17.lean=lean end
 ok,e=pcall(finish)if not ok then bad=tostring(e);game={};redraw()end
 return
@@ -55,8 +57,6 @@ local function start(code)game,lang,part,bad,waiting,ticking,shown,body={},code,
 _G.L17=nil
 if _G.__TEST then while not game.on_draw and not bad do step()end;if bad then error(bad,0)end;return end
 redraw();plan()end
-function _G.L17swap(code)
-pcall(function()ctx.storage:write('lang.txt',code)end)start(code)end
 function pass.on_load(c)ctx=c or ctx;start(readLang())end
 function pass.on_tick(c)ctx=c or ctx;if game.on_tick then return game.on_tick(c)end;if ticking then step()end end
 function pass.on_resume(c)ctx=c or ctx;if game.on_resume then return game.on_resume(c)end;if not game.on_draw and not bad then waiting=false;plan()end end
@@ -79,6 +79,6 @@ if#line+#w>60 and line~=''then say(y,line);y,line=y+28,''end
 line=line..w..' 'end
 say(y,line)return
 end
-say(340,lang=='en'and'Opening...'or'Открываю...')g:rect(40,390,400,22)if part>0 then g:rect(40,390,400*part//COUNT[lang],22,{fill=true})end
+say(340,lang=='en'and'Opening...'or'Открываю...')g:rect(40,390,400,22)if part>0 then g:rect(40,390,400*part//COUNT,22,{fill=true})end
 end
 for _,n in ipairs(NAMES)do _G[n]=pass[n]end
