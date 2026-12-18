@@ -227,6 +227,17 @@ local D = S.data({
   p_word = { {'Неприятная правда','An unpleasant truth'}, {'{n} кладёт вилку. «Ты <изменился|изменилась>. Раньше ты <смеялся|смеялась> с нами, теперь над нами. Кто ещё тебе это скажет».','{n} puts down the fork. "You have changed. You used to laugh with us, now you laugh at us. I am the only one who will tell you."'}, {{'Дослушать до конца','Hear it out'},x={'Слушать было трудно. Потом стало легко, как после бани. Доели холодное, оно было вкусным.','It was hard to listen to. Then it became easy, as after a bath. You finished the food cold, and it was good.'},cl=12,mood=-4,st=-8}, {{'Припомнить в ответ своё','Bring up something in return'},x={'Припомнили навес, собаку и тот суп. К полуночи ссорились уже о том, кто начал дружить первым.','You brought up the early days, and that soup. By midnight you were quarrelling about who had started the friendship.'},cl=1,mood=0,st=4}, {{'Встать и уйти','Get up and leave'},x={'Вы ушли красиво, но в чужом пальто. Менялись молча, через швейцара.','You made a fine exit, but in the wrong coat. They were exchanged in silence, through the doorman.'},cl=-16,mood=-5,st=6} },
   p_repay = { {'Долг','The debt'}, {'{n} {пришёл|пришла} с тортом и кладёт на стол {m}. «Всё до цента. И торт за ожидание».','{n} has come with a cake and puts {m} on the table. "Every cent. And a cake for the wait."'}, {{'Взять и съесть торт вместе','Take it and share the cake'},get=100,x={'Торт был хуже долга, но ели до конца.','The cake was worse than the debt, but you finished it.'},cl=6,mood=6,st=-4}, {{'Взять половину','Take half'},get=50,x={'Вторую половину {n} {спрятал|спрятала} вам в карман. Вы её назад. Так гуляли до вечера.','{n} hid the other half in your pocket. You put it back. It went on like this until evening.'},cl=10,mood=6,st=0}, {{'Сказать, что ничего не помните','Say you remember nothing'},x={'«Какой долг?» {n} {заплакал|заплакала} и {доел|доела} торт. Есть вещи дороже.','"What debt?" {n} wept and finished the cake. Some things cost more.'},cl=18,mood=10,st=-6} },
   p_late = { {'Долг не несут','The debt is not coming'}, {'{n} третью неделю переходит на другую сторону улицы. Вы давали в долг {m}. На той стороне улицы как раз новая шляпная лавка.','For three weeks {n} has been crossing to the other side of the street. You lent {m}. On that side there happens to be a new hat shop.'}, {{'Перейти улицу и обнять','Cross the street and hug them'},x={'{«Я всё потерял»|«Я всё потеряла»}. Про деньги больше не говорили. Шляпа, оказалось, была вам, на день рождения.','"I lost it all." Money was not mentioned again. The hat turned out to be for you, for your birthday.'},cl=16,mood=4,st=-4}, {{'Потребовать деньги','Demand the money'},late=true,x={'{n} {принёс|принесла} всё, что было: {1}. Считали оба, никто не садился.','{n} brought everything there was: {1}. You both counted it, and nobody sat down.'},cl=-18}, {{'Тоже ходить по другой стороне','Use the other side too'},x={'Теперь вы ходите по одной стороне, но не здороваетесь.','Now you walk on the same side but do not say hello.'},cl=-12,mood=-3,st=3} },
+  -- what a person who is not close notices first in the hero (42_self tags), in the order of this list
+  look = { { 'blind', {'{n} берёт вас за руку, чтобы вы знали, где {он|она}.', '{n} takes your hand so you know where {he|she} is.'} },
+    { 'deaf', {'{n} говорит громче обычного и смотрит, понимаете ли вы.', '{n} speaks louder than usual and watches whether you follow.'} },
+    { 'dirty', {'{n} старается встать с наветренной стороны.', '{n} tries to stand upwind of you.'} },
+    { 'notorious', {'{n} держится настороже и не садится первым.', '{n} keeps on guard and does not sit down first.'} },
+    { 'famous', {'«Так это вы! О вас столько говорят».', '"So it is you! People talk about you so much."'} },
+    { 'wealthy', {'{n} заметно оживляется и сразу предлагает стул получше.', '{n} brightens visibly and offers the better chair at once.'} },
+    { 'homeless', {'{n} косится на ваш узел и на всякий случай держит карман.', '{n} glances at your bundle and keeps a hand on {his|her} pocket just in case.'} },
+    { 'record', {'{n} что-то слышал{|а} о вашем прошлом и не знает, как начать.', '{n} has heard something of your past and does not know how to begin.'} },
+    { 'veteran', {'{n} кивает на вашу медаль: «Оттуда?»', '{n} nods at your medal: "From out there?"'} },
+    { 'dressed', {'{n} оглядывает ваш костюм с уважением.', '{n} looks over your suit with respect.'} } },
 })
 local ASKC = { [11] = 'alone', [12] = 'boss', [16] = 'autumn', [21] = 'poor', [22] = 'kids' }
 -- how each temper (1 open, 2 master, 3 talker, 4 reserved, 5 soul of the party, 6 knows all) takes each topic:
@@ -420,6 +431,10 @@ act('present', {'Подарить','Give a present'}, { tag = 'goods', mins = 30
 function Tk.open(p)
   C.p, C.ru, C.said, C.note, C.ask, C.mode, C.other = p, S.ru, nil, nil, nil, nil, nil
   C.line = pick(D:get('hello'), nil, p, around(p))
+  -- one who is not close yet sees first who is before them: the rags, the suit, the medal, the bad name
+  if (p.rel or 0) < 40 and not p.kin then
+    for _, l in ipairs(D:get('look')) do if S.Self.is(l[1]) then C.said = fill(l[2], p); break end end
+  end
 end
 -- what an answer does, in the things of this world
 local function effects(fx, p)
