@@ -143,12 +143,21 @@ function Hero.hire(t, i, tier)
   local h = S.st.hero
   h.job = { town = t.id, plot = i, tier = tier, since = S.st.day, due = 0, miss = 0, asked = 0 }
 end
+-- official pay: the employer pays it whole, the town's and the country's taxes are taken from it at once
+function Hero.wage(t, plot, due)
+  S.pay({ t.id, select(1, Town.at(t, plot)).pub and 'gov' or 'biz' }, 'hero', due, 'wages')
+  local TL = S.Towns
+  if not (TL and TL.ntax) then return due, 0 end
+  local c = due * TL.tax(t) // 100
+  local sa = TL.stateAcc(t)
+  local n = sa and due * TL.ntax(t) // 100 or 0
+  S.pay('hero', { t.id, 'gov' }, c, 'tax')
+  if sa then S.pay('hero', sa, n, 'state') end
+  return due - c - n, c + n
+end
 function Hero.lose(pair)
   local h = S.st.hero
-  if h.job and h.job.due > 0 then
-    local t = S.st.towns[h.job.town]
-    S.pay({ t.id, select(1, Town.at(t, h.job.plot)).pub and 'gov' or 'biz' }, 'hero', h.job.due, 'wages')
-  end
+  if h.job and h.job.due > 0 then Hero.wage(S.st.towns[h.job.town], h.job.plot, h.job.due) end
   h.job = nil
   S.news(pair, h.town)
   S.note(S.T(pair))
@@ -170,8 +179,8 @@ local function weekEnd(h)
   if job then
     local t = st.towns[job.town]
     if job.due > 0 then
-      S.pay({ t.id, select(1, Town.at(t, job.plot)).pub and 'gov' or 'biz' }, 'hero', job.due, 'wages')
-      S.news({ 'Получка: {1}.', 'Pay day: {1}.' }, h.town, S.money(job.due))
+      local net, tax = Hero.wage(t, job.plot, job.due)
+      S.news({ 'Получка: {1} на руки, налоги {2}.', 'Pay day: {1} in hand, taxes {2}.' }, h.town, S.money(net), S.money(tax))
       job.due = 0
     end
     if job.miss >= 3 then Hero.lose({ 'Вас уволили за прогулы.', 'You have been dismissed for missing work.' }) else job.miss = 0 end

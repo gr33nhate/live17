@@ -12,7 +12,7 @@ end
 function T.money()
   local st = S.st
   local sum = st.world + (st.hero and st.hero.cash + st.hero.bank or 0)
-  for _, t in ipairs(st.towns) do sum = sum + t.folk + t.biz + t.gov end
+  for _, t in ipairs(st.towns) do sum = sum + t.folk + t.biz + t.gov + (t.state or 0) end
   return sum % 1000000000, st.worldBig + sum // 1000000000
 end
 function T.people()

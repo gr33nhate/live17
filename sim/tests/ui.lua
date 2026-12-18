@@ -38,7 +38,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
       if not (st and st.towns and st.world) or (top and top[1] == 'gen') then lastSt = nil; return end -- the world is still being made
       local h = st.hero
       local sum = st.world + (h and (h.cash or 0) + (h.bank or 0) or 0)
-      for _, t in ipairs(st.towns) do sum = sum + t.folk + t.biz + t.gov end
+      for _, t in ipairs(st.towns) do sum = sum + t.folk + t.biz + t.gov + (t.state or 0) end
       local lo, hi = sum % 1000000000, (st.worldBig or 0) + sum // 1000000000
       if lastSt == st and (lo ~= lastLo or hi ~= lastHi) then
         check(false, string.format('%s: money appeared or vanished: %d cents', top and top[1], (hi - lastHi) * 1000000000 + lo - lastLo))

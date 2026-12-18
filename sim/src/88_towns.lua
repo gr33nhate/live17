@@ -195,13 +195,6 @@ local function taxYear(t)
   if hash(S.st.seed, t.id, S.year(), 8805) % 4 == 0 then d = d + hash(S.st.seed, t.id, S.year(), 8806) % 3 - 1 end
   t.tax = clamp(tax + d, 6, 16)
 end
-local function taxWeek(t)
-  local of = S.st.civ and S.st.civ.of
-  if of and of.c == t.id then return end -- the hero's own hall pays its own way (86_civic)
-  local d = (t.emp or 0) * 62 * ((t.tax or 10) - 10) // 10
-  if d > 0 then S.pay({ t.id, 'folk' }, { t.id, 'gov' }, min(d, max(0, t.folk)), 'tax')
-  elseif d < 0 then S.pay({ t.id, 'gov' }, { t.id, 'folk' }, min(-d, max(0, t.gov)), 'tax') end
-end
 
 -- ---------------------------------------------------------------- the street: police cost money
 local function crimeWeek(t, h)
@@ -293,8 +286,7 @@ local function goneYear(t, r)
 end
 
 -- ---------------------------------------------------------------- the country's treasury
--- The capital's treasury is the country's: every other town sends it a share of its taxes, and it helps a town
--- whose treasury is empty before the outside world has to. The share is the country's own (20..40%).
+-- The country's capital; its treasury and tax are 97_state's (capital.state, TL.ntax)
 local caps, capsOf = {}, nil
 function TL.capital(t)
   if capsOf ~= S.st then caps, capsOf = {}, S.st end
@@ -307,7 +299,6 @@ function TL.capital(t)
   end
   return c or nil
 end
-function TL.share(t) return 20 + hash(S.st.seed, t.nat or 1, 8820) % 5 * 5 end
 -- the people of the country, counted once a year for the capital's ceiling
 function TL.people(t)
   local r = rec(t)
@@ -416,7 +407,6 @@ S.on('week', function()
   local h = st.hero
   for _, t in ipairs(st.towns) do
     local r = rec(t)
-    taxWeek(t)
     sickWeek(t, r, h)
     goneWeek(t, r)
   end
@@ -583,15 +573,14 @@ local function lines(b, t)
   if r and r.sick then b[#b + 1] = { 'note', S.F(L('В городе {1}. Осторожнее: можно заразиться.', 'There is {1} in the town. Take care: it is catching.'), S.lower(S.T(DECK:get('sick')[r.sk][1]))) } end
   b[#b + 1] = { 'r', L('Городской налог', 'Local tax'), TL.tax(t) .. '%' }
   local cap = TL.capital(t)
-  if cap == t then b[#b + 1] = { 's', S.F(L('Столица: сюда сходится {1}% налогов всех городов страны. Отсюда помогают городам с пустой казной.', 'The capital: {1}% of the taxes of every town in the country come here. From here, towns with an empty treasury are helped.'), TL.share(t)) }
-  elseif cap then b[#b + 1] = { 's', S.F(L('{1}% налогов уходит в казну страны (столица — {2}). Если казна города опустеет, страна поможет.', '{1}% of the taxes go to the country\'s treasury (the capital is {2}). If the town\'s treasury runs dry, the country helps.'), TL.share(t), Town.name(cap)) } end
+  if cap and TL.ntax then b[#b + 1] = { 'r', L('Налог страны', 'Country tax'), TL.ntax(t) .. '%' } end
   if Town.scan(t).prod > 0 then
     local reach, mk, km, rail = TL.market(t)
     b[#b + 1] = { 's', not mk and (reach < 50 and L('Дорог нет: товар продают только тем, кто сам приедет.', 'There are no roads: goods are sold only to those who come for them.') or L('Товар продают здесь же и везут дальше по своим дорогам.', 'Goods are sold here and sent on along the town\'s own roads.'))
       or S.F(rail and L('Рынок для здешнего товара — {1}, {2} км по железной дороге: дорога почти ничего не съедает.', 'The market for the goods made here is {1}, {2} km by rail: the road takes almost nothing.')
         or reach >= 75 and L('Рынок для здешнего товара — {1}, {2} км по тракту: часть выручки уходит на дорогу.', 'The market for the goods made here is {1}, {2} km along the highway: part of the takings goes on the road.')
         or L('Рынок для здешнего товара — {1}, {2} км по плохой дороге: дорога съедает заметную часть выручки.', 'The market for the goods made here is {1}, {2} km along a poor road: it eats a good part of the takings.'), Town.name(mk), km) }
-    if S.month() == 3 or S.month() == 4 then if mk and not rail then b[#b + 1] = { 's', L('Распутица: возы вязнут, торговля встала наполовину.', 'The spring mud: carts get stuck, trade is half stopped.') } end end
+    if S.month() == 3 or S.month() == 4 then if mk and not rail and not (S.State and S.State.has(t, 'mud')) then b[#b + 1] = { 's', L('Распутица: возы вязнут, торговля встала наполовину.', 'The spring mud: carts get stuck, trade is half stopped.') } end end
   end
   local p = Town.pull(t)
   b[#b + 1] = { 's', p >= 110 and L('Налог мягкий: люди едут сюда охотно.', 'The tax is mild: people are glad to come.') or p <= 80 and L('Налог тяжёлый: люди и дела уезжают туда, где легче.', 'The tax is heavy: people and businesses leave for easier places.') or L('Налог обычный.', 'The tax is usual.') }

@@ -25,15 +25,17 @@ function Town.touch(t) Town.cache[t.id] = nil end
 function Town.scan(t)
   local c = Town.cache[t.id]
   if c then return c end
-  c = { cap = 0, res = 0, jobs = 0, pub = 0, prod = 0, trade = 0, free = 0, shops = 0, halls = 0, shut = 0, ruins = 0, n = {}, all = {} }
-  local list, n, all = K.list, c.n, c.all
+  c = { cap = 0, res = 0, jobs = 0, pub = 0, prod = 0, trade = 0, free = 0, shops = 0, halls = 0, shut = 0, ruins = 0, n = {}, up = {} }
+  -- up: those still being built; the open ones and those being built are n + up (24 towns keep this)
+  local list, n, up = K.list, c.n, c.up
   for i = 1, #t.plots do
     local p = t.plots[i]
     local kind = p & 63
     if kind == 0 then c.free = c.free + 1
     else
       local stage = p >> 6 & 3
-      if stage ~= SHUT then all[kind] = (all[kind] or 0) + 1 elseif p >> 18 & 15 == 0 then c.ruins = c.ruins + 1 else c.shut = c.shut + 1 end
+      if stage == BUILD then up[kind] = (up[kind] or 0) + 1
+      elseif stage == SHUT then if p >> 18 & 15 == 0 then c.ruins = c.ruins + 1 else c.shut = c.shut + 1 end end
       if stage == OPEN then
         local k = list[kind]
         n[kind] = (n[kind] or 0) + 1
@@ -308,13 +310,13 @@ local function money(t, c, e)
   pay('world', biz, (prodE * 1500 - food) * reach // 100, 'export')
   pay(biz, folk, (e - pubE) * 620, 'wages')
   pay(gov, folk, pubE * 620, 'wages')
-  -- the residents' tax is a tenth of the pay; the works pay on what they sell
-  local tax = e * 62 + prodE * 40 + tradeE * 20
-  pay(folk, gov, e * 62, 'tax')
-  pay(biz, gov, prodE * 40 + tradeE * 20, 'tax')
-  -- the country's share of the taxes goes to its capital
-  local cap = TL and TL.capital(t)
-  if cap and cap ~= t then pay(gov, { cap.id, 'gov' }, tax * TL.share(t) // 100, 'state') end
+  -- the town's tax on the pay and on what the works sell, at the mayor's rate; the country's on the pay, at the
+  -- country's rate, into the country's treasury (97_state)
+  local ct = TL and TL.tax(t) or 10
+  pay(folk, gov, e * 620 * ct // 100, 'tax')
+  pay(biz, gov, (prodE * 400 + tradeE * 200) * ct // 100, 'tax')
+  local sa = TL and TL.stateAcc and TL.stateAcc(t)
+  if sa then pay(folk, sa, e * 620 * TL.ntax(t) // 100, 'state') end
   budget = budget - food
   local here = budget * 13 // 20
   if here > tradeE * 2000 then here = tradeE * 2000 end
@@ -323,14 +325,15 @@ local function money(t, c, e)
   pay(folk, 'world', budget - here, 'import')
   pay(gov, 'world', c.halls * 200, 'upkeep')
   pay(biz, 'world', c.shops * 150, 'upkeep')
-  -- an empty treasury is helped by the country's first, by the outside world only when that is empty too
+  -- an empty treasury is helped by the country, which may borrow for it; by the outside world only when the
+  -- country is too deep in debt itself
   if t.gov < 0 then
-    if cap and cap ~= t and cap.gov >= -t.gov * 3 then pay({ cap.id, 'gov' }, gov, -t.gov, 'subsidy') else pay('world', gov, -t.gov, 'subsidy') end
+    if sa and TL.canLend(t, -t.gov) then pay(sa, gov, -t.gov, 'subsidy') else pay('world', gov, -t.gov, 'subsidy') end
   end
   if t.biz < 0 then pay('world', biz, -t.biz, 'credit'); t.red = (t.red or 0) + 1 end
-  local top = c.res * 600 + 30000
-  if cap == t then top = TL.people(t) * 600 + 30000 end
-  if t.gov > top then pay(gov, (cap and cap ~= t) and { cap.id, 'gov' } or 'world', t.gov - top, 'remit') end
+  -- a town keeps enough for its own great works; what is beyond goes to the country
+  local top = c.res * 2500 + 100000
+  if t.gov > top then pay(gov, sa or 'world', t.gov - top, 'remit') end
   top = c.jobs * 3000 + 50000
   if t.biz > top then pay(biz, 'world', t.biz - top, 'dividend') end
   top = c.res * 1500 + 10000
@@ -354,7 +357,7 @@ local function addHome(t, c, gen, room)
   local kind, top = homeKind(t, c.res + room)
   if not gen then
     for low = top, 1, -1 do if reopen(t, low) then return K.list[low].cap end end
-    if (c.all[kind] or 0) > (c.n[kind] or 0) then return end -- one is going up already
+    if (c.up[kind] or 0) > 0 then return end -- one is going up already
   end
   local cost = K.cost(K.list[kind]) * 3 // 5
   if not gen and t.folk < cost then return end
@@ -436,7 +439,7 @@ function Town.week(t, gen)
     end
   end
   -- nobody lives where there is nothing to eat: a place with no food at all starts a farm of its own
-  if not gen and c.res > 0 and not Town.has(t, 'food') and (c.all[K.by.farm] or 0) == 0 then
+  if not gen and c.res > 0 and not Town.has(t, 'food') and (c.n[K.by.farm] or 0) + (c.up[K.by.farm] or 0) == 0 then
     if reopen(t, K.by.farm) or Town.build(t, K.by.farm) then changed = true end
   end
   -- shops, schools and offices follow the people: one kind is looked at a week
@@ -446,7 +449,8 @@ function Town.week(t, gen)
     local k = K.list[kind]
     local want = wanted(t, k, c.res)
     if want then
-      local all, open = c.all[kind] or 0, c.n[kind] or 0
+      local open = c.n[kind] or 0
+      local all = open + (c.up[kind] or 0)
       if want > all then
         local cost = K.cost(k)
         local who = k.pub and 'gov' or 'biz'
@@ -487,9 +491,13 @@ function Town.year(t)
       local cond, own = condOf(p), Town.ownerOf(p)
       local r = hash(st.seed, S.year(), t.id * 1000 + i, 31) % 100
       local mine = own == 2 or h and (h.home and h.home.town == t.id and h.home.plot == i or h.job and h.job.town == t.id and h.job.plot == i)
-      if r < 30 and cond > 1 then cond = cond - 1
+      -- the town's buildings wear as fast as the money for their upkeep allows: none, twice as fast; half as much
+      -- again, half as fast (86_civic for the hero-mayor's town)
+      local keep = k.pub and S.Civic and S.Civic.keep and S.Civic.keep(t, k)
+      local wear = keep and S.clamp(60 - keep * 30 // 100, 15, 60) or 30
+      if r < wear and cond > 1 then cond = cond - 1
       elseif r < 6 and cond == 1 and not mine and (Town.scan(t).n[p & 63] or 0) > 1 then Town.close(t, i, 'worn'); cond = nil end -- never the last of its kind
-      if cond and own ~= 2 and cond <= 6 then
+      if cond and own ~= 2 and cond <= 6 and not (keep and keep < 100) then
         local who = k.pub and 'gov' or k.cap > 0 and 'folk' or 'biz'
         local step = K.cost(k) // 25
         if t[who] >= step * 6 then S.pay({ t.id, who }, 'world', step * 2, 'repair'); cond = cond + 2 end

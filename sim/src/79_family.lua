@@ -43,6 +43,36 @@ local function workPlot(t, r)
 end
 
 -- Money -----------------------------------------------------------------------------------------------------------
+-- One purse for the family: what the husband or wife and the grown children living at home earn officially comes
+-- into it (the hero's cash) less the town's and the country's taxes; a child who has left home lives on k.cash
+local function netOf(t, gross)
+  local TL = S.Towns
+  if not (TL and TL.ntax) then return gross end
+  return gross - gross * TL.tax(t) // 100 - (TL.stateAcc(t) and gross * TL.ntax(t) // 100 or 0)
+end
+local function earn(t, plot, gross)
+  if gross <= 0 or not Town.isOpen(t, plot) then return 0 end
+  local acc = Town.at(t, plot).pub and 'gov' or 'biz'
+  if t[acc] < gross then return 0 end
+  S.pay({ t.id, acc }, 'hero', gross, 'family')
+  local TL = S.Towns
+  if TL and TL.ntax then
+    S.pay('hero', { t.id, 'gov' }, gross * TL.tax(t) // 100, 'tax')
+    local sa = TL.stateAcc(t)
+    if sa then S.pay('hero', sa, gross * TL.ntax(t) // 100, 'state') end
+  end
+  return netOf(t, gross)
+end
+-- a grown child at home who is not studying works in the home town; the pay of a labourer, of a skilled hand
+-- once the child has learned the trade
+local function kidWork(h, k)
+  local a = kidAge(k)
+  if k.away or a < 16 or k.sch or (k.edu or 1) >= 3 and a <= 21 then k.work = nil; return 0 end
+  local t = S.st.towns[h.home and h.home.town or h.town]
+  if not (k.work and k.wt == t.id and Town.isOpen(t, k.work)) then k.work, k.wt = workPlot(t, k.b + S.st.day // 336), t.id end
+  if k.work == 0 then k.work = nil; return 0 end
+  return Town.wage(t, K.tier[(k.lv or 0) >= 50 and 2 or 1].pay)
+end
 local function short(n) if hero().cash < n then return S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(n)) end end
 local function spend(n, town, gov)
   local no = short(n)
@@ -547,18 +577,17 @@ local function costs(h, f, q)
   local pay = 0
   if tog and not baby and q.work > 0 then
     local t = S.st.towns[q.town]
-    if Town.isOpen(t, q.work) then pay = Town.wage(t, K.tier[tonumber(Town.at(t, q.work).tiers:sub(1, 1))].pay) // 4 end
+    if Town.isOpen(t, q.work) then pay = Town.wage(t, K.tier[tonumber(Town.at(t, q.work).tiers:sub(1, 1))].pay) end
   end
-  return units, cents, pay
+  local kp = 0
+  for _, k in ipairs(f.kids) do kp = kp + kidWork(h, k) end
+  return units, cents, pay, kp
 end
 Fam.costs = costs
 local function household(h, f, q)
   local units, cents, pay = costs(h, f, q)
-  if pay > 0 then
-    local t = S.st.towns[q.town]
-    local acc = Town.at(t, q.work).pub and 'gov' or 'biz'
-    if t[acc] >= pay then S.pay({ t.id, acc }, 'hero', pay, 'family') end
-  end
+  if pay > 0 then earn(S.st.towns[q.town], q.work, pay) end
+  for _, k in ipairs(f.kids) do if k.work then earn(S.st.towns[k.wt], k.work, kidWork(h, k)) end end
   if units == 0 and cents == 0 then f.bad = nil; return end
   local eat = min(units, max(0, h.stock - 2))
   h.stock = h.stock - eat
@@ -908,10 +937,17 @@ scr.family = function()
     for _, p in ipairs(par) do names[#names + 1] = P.name(p) .. ' (' .. p.age .. ')' end
     b[#b + 1] = { 't', L('Родители: ', 'Parents: ') .. table.concat(names, ', ') .. '.' }
   elseif #f.kids == 0 then b[#b + 1] = { 's', L('Родителей уже нет.', 'Your parents are gone.') } end
-  local units, cents, pay = costs(h, f, q)
-  if units + cents + pay > 0 then
-    b[#b + 1] = { 's', S.F(L('На семью уходит {1} в неделю и еды на {2} дн. из запаса.', 'The family costs {1} a week and {2} days of food from the larder.'), S.money(cents), (units + 1) // 2)
-      .. (pay > 0 and ' ' .. S.F(L('{1} приносит в дом {2} в неделю.', '{1} brings home {2} a week.'), first(q), S.money(pay)) or '') }
+  local units, cents, pay, kp = costs(h, f, q)
+  if units + cents + pay + kp > 0 then
+    b[#b + 1] = { 's', S.F(L('На семью уходит {1} в неделю и еды на {2} дн. из запаса.', 'The family costs {1} a week and {2} days of food from the larder.'), S.money(cents), (units + 1) // 2) }
+    if pay + kp > 0 then
+      local parts = {}
+      if pay > 0 then parts[1] = S.F('{1} — {2}', first(q), S.money(netOf(S.st.towns[q.town], pay))) end
+      for _, k in ipairs(f.kids) do if k.work then parts[#parts + 1] = S.F('{1} — {2}', T(kidPair(k)), S.money(netOf(S.st.towns[k.wt], kidWork(h, k)))) end end
+      b[#b + 1] = { 's', L('Кошелёк у семьи общий: всё заработанное складывается в ваши деньги, и тратить их может каждый. В неделю после налогов приносят: ', 'The family has one purse: everything earned goes into your money, and anyone may spend it. A week, after taxes, they bring: ')
+        .. table.concat(parts, ', ') .. '.' }
+    end
+    if f.kids[1] then b[#b + 1] = { 's', L('Дети, которые уехали из дома, живут на свои.', 'Children who have left home live on their own money.') } end
   end
   local t = Hero.town()
   if Town.has(t, 'heal2') and #f.kids < 5 and homeHere() and (h.home.own or q and q.mate >= 2) then

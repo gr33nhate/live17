@@ -611,11 +611,20 @@ end
 -- key, name, per cent of the spending, what the voters feel for it, the buildings it pays for
 local LINES = { { 'care', {'Больницы','Hospitals'}, 24, 3, 'clinic hospital' }, { 'edu', {'Школы и вузы','Schools'}, 20, 2, 'school college university' },
   { 'safe', {'Полиция, пожарные','Police and fire'}, 18, 2, 'police fire' }, { 'clean', {'Вода и уборка','Water and streets'}, 16, 2 },
-  { 'road', {'Дороги','Roads'}, 10, 1 }, { 'social', {'Пособия и приюты','Benefits and shelters'}, 12, 3 } }
+  { 'road', {'Дороги','Roads'}, 10, 1 }, { 'social', {'Пособия и приюты','Benefits and shelters'}, 12, 3 },
+  { 'keep', {'Содержание зданий','Upkeep of buildings'}, 8, 1, 'townhall post court club library stadium park station depot' } }
 local function exists(t, ln)
   if not ln[5] then return true end
   for id in ln[5]:gmatch('%S+') do if Town.count(t, id) > 0 then return true end end
   return false
+end
+-- the hero-mayor's money for the upkeep of a kind of building, per cent of the usual; nil in other towns
+function C.keep(t, k)
+  local of = S.st.civ and S.st.civ.of
+  if not (of and of.c == t.id) then return end
+  for _, ln in ipairs(LINES) do
+    if ln[5] and (' ' .. ln[5] .. ' '):find(' ' .. k.id .. ' ', 1, true) then return of.b[ln[1]] or 100, S.T(ln[2]) end
+  end
 end
 local function lineCost(t, of, ln) return exists(t, ln) and rev(t) * 92 // 100 * ln[3] // 100 * (of.b[ln[1]] or 100) // 100 or 0 end
 -- what the voters think of the budget, in tenths of a per cent a week
@@ -691,7 +700,8 @@ scr.office = function()
       S.note(S.F(L('Городской налог изменён: {1}% (одобрение {2}%).', 'Local tax set to {1}% (approval {2}%).'), v, of.appr))
     end end
     b[#b + 1] = { 'g', { '-2%', tax(-2) }, { '+2%', tax(2) } }
-    local taxes = rev(t) * of.tax // 10
+    if S.Towns and S.Towns.ntax then b[#b + 1] = { 's', S.F(L('Сверх городского берут налог страны — {1}%. Его назначает страна, не мэр.', 'On top of the town tax, the country takes {1}%. The country sets it, not the mayor.'), S.Towns.ntax(t)) } end
+    local taxes = S.Towns and S.Towns.taxes and S.Towns.taxes(t, of.tax) or rev(t) * of.tax // 10
     b[#b + 1] = { 's', S.F(L('по плану: сборы {1} · расходы {2} · итог {3} в неделю', 'planned: taxes {1} · spending {2} · result {3} a week'), S.money(taxes), S.money(sum), S.money(taxes - sum)) }
     if S.Towns then S.Towns.ledger(b, t) end
     local md = budgetMood(t, of)
@@ -1109,7 +1119,7 @@ local function mayorWeek(c, of, h)
   local gov, folk = { t.id, 'gov' }, { t.id, 'folk' }
   for k, a in pairs(of.acts or {}) do a[2] = a[2] - 1; if a[2] <= 0 then of.acts[k] = nil; Town.touch(t) end end
   -- the budget is real money: more service is more pay to the residents, a cut stays in the treasury; so does the tax
-  local d = (t.emp or 0) * 62 * (of.tax - 10) // 10 -- each per cent is a hundredth of the pay
+  local d = 0 -- the tax itself is taken in 30_town money() at the mayor's rate
   for _, ln in ipairs(LINES) do d = d - (lineCost(t, of, ln) - lineCost(t, { b = {} }, ln)) end
   if d > 0 then S.pay(folk, gov, min(d, max(0, t.folk)), 'tax') elseif d < 0 then S.pay(gov, folk, min(-d, max(0, t.gov)), 'services') end
   if of.debt > 0 then
