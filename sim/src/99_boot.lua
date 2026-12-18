@@ -53,9 +53,9 @@ function S.begin(year, place, who, origin, code, nations)
       Hero.new(id, who)
       S.news({ 'Вам семнадцать. Вы живёте с родителями: {1}.', 'You are seventeen. You live with your parents: {1}.' }, id, Town.pair(st.towns[id]))
     end
-    S.save()
     S.TownArt.forget(); S.Map.forget(); S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil
     S.fire('begin')
+    S.save()
     U.home('hero')
     if S.Story then S.Story.tick() end
   end
@@ -119,4 +119,8 @@ function on_input(c, e)
 end
 function on_tick() end
 function on_resume() U.redraw() end
-function on_leave() pcall(S.save); S.Log.leave() end
+function on_leave()
+  local ok = not (S.st and S.st.hero) or S.st.hero.dead or S.save()
+  S.Log.leave()
+  return ok
+end

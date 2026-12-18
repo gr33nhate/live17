@@ -14,13 +14,14 @@ local U = S.U
 local function idle() for _ = 1, 300 do if fake.turn() <= 0 then break end end end
 idle()
 S.Create.reroll(); S.begin(1910, 2, S.Create.p, nil, '777', 1); idle()
-S.save()
-local base0, base
-base = files['sim.sav'] or (function() for k, v in pairs(files) do if type(v) == 'string' and v:sub(1, 3) == 'S1{' then return v, k end end end)()
-local FILE
-for k, v in pairs(files) do if v == base then FILE = k end end
-base0 = base
-
+assert(S.save())
+local base0 = assert(S.saved())
+local base = base0
+local writes, write = {}, fake.storage.write
+fake.storage.write = function(self, k, v)
+  if v:sub(1, 3) == 'S1{' then writes[k] = v end
+  return write(self, k, v)
+end
 local bad, taps, seenErr = 0, 0, {}
 local function fail(where, what)
   local key = where .. ': ' .. tostring(what):gsub('index.lua:%d+', 'idx'):sub(1, 160)
@@ -55,9 +56,9 @@ local function look(tag, quiet)
 end
 -- back to the saved life when this one cannot go on (death, prison, the front, a new life)
 local function fresh()
-  files[FILE] = base
+  files['sim.txt'], files['simb.txt'] = base, nil
   S.st = nil
-  S.load()
+  assert(S.load())
   idle()
 end
 local function topUp()
@@ -96,18 +97,19 @@ local PHASES = {
     local t = st.towns[towns[1]]
     h.town = t.id
     S.pay('world', 'hero', 10000000, 'test')
-    for i = 1, #t.plots do if S.A.can(S.A.by.buy_home, nil, i) == nil and S.A.run(S.A.by.buy_home, nil, i) then break end end
-    if S.Biz and S.Biz.build then S.Biz.build(t, S.K.by.shop) end
-    for _ = 1, 120 do S.Day.one() end   -- the shop is built and opens
+    st.min = 9 * 60
+    local at = assert(S.Town.build(t, S.K.by.house, true, 0), 'no plot for a house')
+    assert(S.A.run(S.A.by.buy_home, nil, at))
+    S.Biz.build(t, S.K.by.shop)
+    for _ = 1, 120 do S.Day.one() end
     print('owner: home', h.home and h.home.own, 'businesses', S.st.biz and next(S.st.biz.f) ~= nil)
+    assert(h.home and h.home.own and st.biz and next(st.biz.f), 'owner fixture failed')
   end },
 }
-local total0 = 0
 for _, ph in ipairs(PHASES) do
-  files[FILE] = base0
-  S.st = nil; S.load(); idle()
+  base = base0; fresh()
   if ph[2] then ph[2](S.st, S.st.hero); idle() end
-  S.save(); base = files[FILE]
+  assert(S.save()); base = assert(S.saved())
   local queue, known = {}, {}
   local function add(stack, town)
     local top = stack[#stack]
@@ -154,6 +156,12 @@ for _, ph in ipairs(PHASES) do
       if not fast then fail(tag, 'tap longer than the reader allows: ' .. steps) end
       if S.err then fail(tag .. ' -> ' .. where(), S.err); S.err = nil end
       idle()
+      if S.saveError then fail(tag, 'save failed') end
+      for name, data in pairs(writes) do
+        local body = data:match('^S1(.*)\n!%d+\n#%d+$')
+        if not body or not pcall(S.parse, body) then fail(tag, 'unreadable ' .. name) end
+        writes[name] = nil
+      end
       local after = total()
       if before and after and S.st and before ~= after then fail(tag .. ' -> ' .. where(), 'money moved ' .. (after - before)) end
       look(tag)
@@ -164,3 +172,4 @@ for _, ph in ipairs(PHASES) do
 end
 print(string.format('%s: taps %d, failures %d', LANG, taps, bad))
 print(bad == 0 and 'crawl OK' or 'crawl FAIL')
+if bad > 0 then os.exit(1) end

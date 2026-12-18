@@ -280,6 +280,46 @@ function C.mayor(t)
 end
 local function unseat(t) local r = rec(t.id); r.e = (r.e or 0) + 1; r.kv, r.no = nil, nil end
 local function law(t) return S.hash(S.st.seed, W.natOf(t), 971) % 10 + 1 end   -- 1 anything goes, 10 strict
+-- Decisions belong to the town, so moving away, an election or a new heir cannot undo them.
+local PROJECTS = {
+  well = { {'Колодец','Well'}, clean = 3, care = 1 },
+  water = { {'Колодцы и вывоз мусора','Wells and refuse collection'}, clean = 4, econ = 6 },
+  clinic = { {'Фельдшерский пункт','Medical post'}, care = 4, econ = 6, build = 'clinic' },
+  patrol = { {'Ночной дозор','Night watch'}, safe = 4, econ = 6 },
+  gift = { {'Помощь больнице','Medical fund'}, care = 3, build = 'clinic' },
+  coop = { {'Артель','Cooperative'}, econ = 8, care = 1, build = 'workshop' },
+}
+function C.project(t, id)
+  local spec = PROJECTS[id]
+  if not spec or t.projects and t.projects[id] then return L('Уже сделано.', 'Already completed.') end
+  if spec.build and not (id == 'gift' and Town.has(t, 'heal1')) then
+    -- Use public land or a ruin. A gift must never evict residents or replace the player's property.
+    local at
+    for i, p in ipairs(t.plots) do
+      if p == 0 or Town.ownerOf(p) ~= 2 and Town.stageOf(p) == 2 and Town.condOf(p) == 0 then at = i; break end
+    end
+    if not at or not Town.build(t, K.by[spec.build], true, id == 'coop' and 0 or 1, at) then
+      return L('В городе нет свободного места для стройки.', 'There is no vacant plot in town.')
+    end
+    t.plots[at] = Town.setCond(t.plots[at], 10)
+    if S.TownArt then S.TownArt.forget() end
+  end
+  t.projects = t.projects or {}
+  t.projects[id] = true
+  Town.touch(t)
+  S.news({ '{1}: сделано с вашей помощью — {2}.', '{1}: completed with your help — {2}.' }, 0, Town.pair(t), spec[1])
+end
+function C.localBonus(t, key)
+  local n = 0
+  for id in pairs(t.projects) do
+    local spec = PROJECTS[id]
+    if spec then n = n + (spec[key] or 0) end
+  end
+  -- The initial damage heals gradually over five years. Permanent projects add to recovery.
+  local days = (t.projects.untilDay or 0) - S.st.day
+  if days > 0 then n = n - (key == 'econ' and 40 or 3) * days // (5 * 336) end
+  return n
+end
 -- the four scales of a town, 1..10, counted from what stands in it; what the hero's hall, a disaster or a great work adds
 local function scales(t)
   local c = Town.scan(t)
@@ -308,6 +348,9 @@ local function scales(t)
     if cv.hits[t.id] then d.care, d.clean, d.safe = d.care - 4, d.clean - 4, d.safe - 3 end
     for _, g in ipairs(cv.gw) do if g.c == t.id and g.e and (g.q or 10) >= 4 then local wk = WORK:get(g.k); if wk[7] then d[wk[7]] = d[wk[7]] + wk[8] end end end
   end
+  if t.projects then
+    for _, k in ipairs({ 'care', 'clean', 'safe' }) do d[k] = d[k] + C.localBonus(t, k) end
+  end
   for k, v in pairs(d) do d[k] = clamp(v, 1, 10) end
   d.un = un
   c.cv, c.cvw = d, week
@@ -327,6 +370,7 @@ local function econ(t)
     if cv.hits and cv.hits[t.id] then s = s - 26 end
     for _, g in ipairs(cv.gw or {}) do if g.c == t.id and (g.q or 10) >= 4 then s = s + (g.e and WORK:get(g.k)[6] or 7) end end
   end
+  if t.projects then s = s + C.localBonus(t, 'econ') end
   c.ec, c.ecw = s >= 66 and 1 or s >= 51 and 2 or s >= 39 and 3 or 4, week
   return c.ec
 end
@@ -1441,6 +1485,12 @@ scr.city = function()
   add[#add + 1] = { 'r', L('Экономика', 'Economy'), S.T(e[1]) }
   add[#add + 1] = { 's', S.T(e[2]) }
   scaleRows(add, t)
+  if t.projects then
+    if (t.projects.untilDay or 0) > S.st.day then add[#add + 1] = { 's', L('Город восстанавливается после бедствия.', 'The town is recovering from a disaster.') } end
+    for id, spec in pairs(PROJECTS) do
+      if t.projects[id] then add[#add + 1] = { 'r', L('С вашей помощью', 'With your help'), S.T(spec[1]) } end
+    end
+  end
   census(add, t)
   local r = c and c.t[t.id]
   if r and r.mon then add[#add + 1] = { 'r', L('Памятник', 'Monument'), S.T(LIST:get('mon')[r.mon]) } end

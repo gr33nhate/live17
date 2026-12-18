@@ -252,6 +252,7 @@ end
 
 -- How many buildings of a kind a town of this size keeps
 local function wanted(t, k, pop)
+  if k.id == 'clinic' and t.projects and (t.projects.clinic or t.projects.gift) then pop = math.max(pop, k.pop) end
   if k.cat == 'home' or k.cat == 'prod' then return nil end
   if k.from > S.year() or pop < k.pop then return 0 end
   if k.need == 'rail' and not Town.rail(t) then return 0 end

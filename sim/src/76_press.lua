@@ -68,7 +68,7 @@ local function fillX(text, x)
   end))
 end
 local pend, pendSt, nextTag = {}, nil, nil
--- The lines that wait are put into the diary in both languages: the other language is read once for all of them
+-- The lines that wait are put into the diary in both languages: the second language is resolved on demand
 local function flush()
   local st = S.st
   if pendSt ~= st then pend, pendSt = {}, st end
@@ -136,15 +136,7 @@ end)
 -- (an heir goes on in the same world: his first lines are written before 'begin' and stay)
 S.on('begin', function() if pendSt ~= S.st then pend, pendSt, nextTag = {}, nil, nil end end)
 S.on('load', function() pend, pendSt, nextTag = {}, nil, nil end)
--- the save is defined after this file, so it is wrapped when the first line is written
-local mySave
-local function ensure()
-  if S.save and S.save ~= mySave then
-    local old = S.save
-    mySave = function(...) pcall(flush); return old(...) end
-    S.save = mySave
-  end
-end
+S.on('beforeSave', flush)
 local oldNews = S.news
 function S.news(pair, town, ...)
   local st = S.st
@@ -156,7 +148,6 @@ function S.news(pair, town, ...)
   if e and e ~= top and st.hero then
     if pendSt ~= st then pend, pendSt = {}, st end
     pend[#pend + 1] = { e, nextTag or false }
-    ensure()
     if #pend >= 40 then pcall(flush) end   -- a long stretch without a save must not pile the lines up
   end
   nextTag = nil
@@ -990,7 +981,6 @@ local function night(where)
   local st, h = S.st, hero()
   if not h or h.dead then return end
   local pr = state()
-  ensure()
   local n = monthNo(st.day)
   if n ~= pr.mon then
     pr.mon = n
@@ -1112,7 +1102,6 @@ local function papers(b)
   b[#b + 1] = { 'b', L('Газета', 'Newspaper'), function() Press.view = nil; U.go('press') end }
 end
 scr.journal = function()
-  ensure()
   flush()
   local names, tabs = { L('Хроника', 'Chronicle'), L('Газеты', 'Papers') }, { chronicle, papers }
   for _, e in ipairs(U.journalTabs) do names[#names + 1] = S.T(e[1]); tabs[#tabs + 1] = e[2] end

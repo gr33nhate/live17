@@ -1,5 +1,6 @@
 -- Bots over whole lives of the built package (SIM_PKG=sim/pkg), for the balance of the game, not a pass/fail test.
 --   SCEN = worker | student | home | mayor | business | crook | best | mix   (best: a careful player; mix: all in turn)
+--   ORIGINS=1 rotates through the story starts, taking the first affordable choice.
 --   LIVES (20), YEARS (40); ONLY=n replays life n with its news; pages are answered at random (best: wisely).
 --   MEMLOG=1 memory and save size every 5 years, REGLOG=1 the town's regard and the money class every 10 years
 --   (both to stderr). MEMLOG=2 adds the game's memory by part, a save and a load in the middle of the life and a
@@ -68,6 +69,12 @@ end
 local function visit(name, arg, pats) U.home(name, arg); local r = press(pats); U.home('hero'); return r end
 local scenes, opts, deaths, ages, rich, summary = {}, {}, {}, {}, {}, {}
 local function answer()
+  if S.st.story and not S.st.hero.dead then
+    S.Story.check()
+    if S.st.story.pend then
+      for k in ipairs(S.Story.chapter().o) do if S.Story.choose(k) then break end end
+    end
+  end
   local q = S.st.scenes
   local n = 0
   while q and q[1] and n < 10 do
@@ -109,7 +116,8 @@ for life = 1, LIVES do
   local year = ({ 1890, 1905, 1925, 1950 })[life % 4 + 1]
   S.st = nil
   fake.seed = life * 7919
-  local ok, err = pcall(function() S.Create.reroll(); S.Create.p.age = 17; S.begin(year, 1 + life % 3, S.Create.p, nil, tostring(life * 7919), 1); turn() end)
+  local origin = os.getenv('ORIGINS') == '1' and (life - 1) % #S.Story.ORIGINS + 1 or nil
+  local ok, err = pcall(function() S.Create.reroll(); S.Create.p.age = 17; S.begin(year, 1 + life % 3, S.Create.p, origin, tostring(life * 7919), 1); turn() end)
   if not ok then ERR('begin: ' .. tostring(err)); goto next end
   do
     local st, h = S.st, S.st.hero
@@ -346,6 +354,7 @@ for life = 1, LIVES do
     if lg.front then d = 'front' end
     deaths[d] = (deaths[d] or 0) + 1
     local m = total() - m0
+    if m ~= 0 then ERR("balance changed by " .. m) end
     summary[#summary + 1] = string.format('%2d %d %-10s age %2d %-14s jail %4d army %4d fights %d ill %4d jobless %5d street %4d lux %3d money %s cash/5y %s tiers %s %s', life, year, Town.name(st.towns[1]):sub(1, 10), age, d, lg.jail, lg.army or 0, lg.fights or 0, lg.ill, lg.jobless, lg.street, lg.lux, m == 0 and 'ok' or 'MOVED ' .. m, table.concat(lg.cash, ','), (lg.tiers[1] or 0) .. '/' .. (lg.tiers[2] or 0) .. '/' .. (lg.tiers[3] or 0) .. '/' .. (lg.tiers[4] or 0), 'edu' .. h.edu .. ' enrol' .. (lg.enrol or 0) .. ' house' .. tostring(lg.house) .. ' ran' .. (lg.ran or 0) .. ' mayor' .. (lg.mayorDays or 0) .. ' biz' .. tostring(lg.own) .. ' rec' .. tostring(h.traits and h.traits.record))
     print(SCEN .. ' ' .. summary[#summary] .. ' exam' .. (lg.exam or 0) .. ' cure' .. (lg.cure or 0) .. ' mort' .. tostring(lg.mort) .. ' mworks' .. (lg.mworks or 0) .. ' mpet' .. (lg.mpet or 0) .. ' bill' .. (S.Money and S.Money.bill and S.Money.bill() or 0) // 100 .. ' wealth ' .. (h.cash + h.bank) // 100); io.flush()
     if os.getenv('ONLY') then for k = #st.news, 1, -1 do local e = st.news[k]; print(e[1] - start, S.newsText(e)) end; print(table.concat(lg.trail or {}, ' ')); print('hurt'); for k, v in pairs(h.hurt or {}) do io.write(k, '=', v, ' ') end; print(); print('body', h.ill and h.ill.sev, h.health, S.Body and S.Body.list and #S.Body.list()) end
@@ -361,3 +370,4 @@ print('-- pages seen', #list)
 local line = {}
 for _, r in ipairs(list) do line[#line + 1] = r[1] .. '=' .. r[2] end
 print(table.concat(line, ' '))
+if errN > 0 then os.exit(1) end

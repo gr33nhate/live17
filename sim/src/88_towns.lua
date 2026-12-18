@@ -397,7 +397,7 @@ function Town.week(t, gen)
   return week0(t, gen)
 end
 -- the reasons, said as a clerk would
-local WHY = S.data({ tax = {'налоги жителей и предприятий','taxes of residents and businesses'}, wages = {'жалованье служащим','pay of the town\'s staff'},
+local WHY = S.data({ project = {'взнос на благоустройство','town improvement donation'}, tax = {'налоги жителей и предприятий','taxes of residents and businesses'}, wages = {'жалованье служащим','pay of the town\'s staff'},
   upkeep = {'содержание зданий','upkeep of buildings'}, state = {'в казну страны','to the country\'s treasury'}, subsidy = {'помощь казны страны','help from the country'},
   remit = {'излишек в казну страны','surplus to the country'}, services = {'службы сверх обычного','services above the usual'}, land = {'продажа земли','land sold'},
   fine = {'штрафы','fines'}, build = {'стройка','building'}, repair = {'ремонт','repairs'}, loan = {'долг','debt'}, rules = {'городские правила','town rules'} })

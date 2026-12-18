@@ -137,20 +137,31 @@ def main():
     # SIM_RAW=1 keeps the code as written: the lines of the built file are the lines of sim/src (for coverage)
     code = "".join(parts) if os.environ.get("SIM_RAW") else compact_lua("".join(parts))
     (PKG / "data").mkdir(parents=True, exist_ok=True)
-    for old in (PKG / "data").glob("*.txt"):
-        old.unlink()
+    banks = {}
     if "--plain" not in sys.argv:
         code, ru, en = bank_texts(code, TOKEN)
         code, decks = shelve_data(code, len(ru))
         ru += decks; en += decks
         print(f"data entries: {len(decks)}")
-        for name, blob in data_files(ru, en).items():
-            (PKG / "data" / name).write_bytes(blob)
+        banks = data_files(ru, en)
         print(f"texts: {len(ru) - 1} lines")
-    (PKG / "index.lua").write_text(code, encoding="utf-8")
-    res = subprocess.run(["luac5.4", "-p", str(PKG / "index.lua")], capture_output=True, text=True)
+    # Check the complete build before replacing any files used by the emulator.
+    if banks and len(code.encode("utf-8")) > 1024 * 1024:
+        sys.exit("the Lua entry exceeds 1 MiB")
+    res = subprocess.run(["luac5.4", "-p", "-"], input=code, capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit("the code does not compile: " + res.stderr)
+    for name, blob in banks.items():
+        target = PKG / "data" / name
+        temp = target.with_suffix(".tmp")
+        temp.write_bytes(blob)
+        temp.replace(target)
+    for old in (PKG / "data").glob("*.txt"):
+        if old.name not in banks:
+            old.unlink()
+    temp = PKG / "index.tmp"
+    temp.write_text(code, encoding="utf-8")
+    temp.replace(PKG / "index.lua")
     manifest = {"app_id": "lifesim", "display_name": "Life17 Sim", "version": version, "author": "Life17",
                 "description": "Life simulator: a world made of buildings. RU / EN", "entry": "index.lua", "api": "2.0", "permissions": []}
     (PKG / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")

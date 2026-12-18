@@ -2,7 +2,7 @@
 """The debug emulator of the simulator: a page with the reader's screen, driven by sim/host.lua.
     python3 sim/web.py --port 8173 [--src]      --src runs sim/src instead of the built package
     python3 sim/web.py --shot out.png CLICK 240 300 ...   draw the screen after the commands into a picture"""
-import argparse, json, pathlib, subprocess, sys, threading
+import argparse, json, os, pathlib, shutil, subprocess, sys, tempfile, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -57,9 +57,10 @@ send('LOOK');
 
 class Host:
     def __init__(self, src):
-        self.sd = pathlib.Path(__import__("os").environ.get("SIM_SD", ROOT / ".sim_sd"))
+        self.sd = pathlib.Path(os.environ.get("SIM_SD", ROOT / ".sim_sd"))
         self.sd.mkdir(exist_ok=True)
         self.src = src
+        self.package = None
         self.start()
         self.lock = threading.Lock()
 
@@ -74,14 +75,24 @@ class Host:
 
     def start(self):
         self.built = self.stamp()
-        self.p = subprocess.Popen([LUA, "sim/host.lua", str(self.sd)] + (["src"] if self.src else []), cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        env = os.environ.copy()
+        if not self.src:
+            # Lazy language reads must use the same build as the running Lua code.
+            if self.package:
+                self.package.cleanup()
+            self.package = tempfile.TemporaryDirectory(prefix="lifesim-")
+            env["SIM_PKG"] = str(shutil.copytree(ROOT / "sim" / "pkg", pathlib.Path(self.package.name) / "pkg"))
+        self.p = subprocess.Popen([LUA, "sim/host.lua", str(self.sd)] + (["src"] if self.src else []), cwd=ROOT, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def cmd(self, line):
         with self.lock:
             # a package rebuilt under a running host would pair old code with new texts: reload once the build settles
             now = self.stamp()
-            if now > self.built and __import__("time").time() - now > 1.5 and line.strip() != "RELOAD":
-                self.reload()
+            if now > self.built and time.time() - now > 1.5 and line.strip() != "RELOAD":
+                result = self.reload()
+                if json.loads(result).get("saveFailed"):
+                    self.built = now  # keep the running host usable until a manual retry
+                    return result
             if line.strip() == "RELOAD":
                 return self.reload()
             self.p.stdin.write(line.strip() + "\n")
@@ -95,9 +106,13 @@ class Host:
         self.p.stdin.write("EVAL local U, S = Sim.U, Sim; local out = {}; for _, e in ipairs(U.stack) do local ok, s = pcall(S.dump, { e[1], e[2] }); if not ok then break end; out[#out + 1] = s end; local f = io.open('" + keep + "', 'w'); if f then f:write(U.page, '\\n', table.concat(out, '\\n')); f:close() end\n")
         self.p.stdin.flush()
         self.p.stdout.readline()
-        self.p.stdin.write("SAVE\nQUIT\n")
+        self.p.stdin.write("SAVE\n")
         self.p.stdin.flush()
-        self.p.stdout.readline()
+        result = self.p.stdout.readline()
+        if json.loads(result).get("saveFailed"):
+            return result
+        self.p.stdin.write("QUIT\n")
+        self.p.stdin.flush()
         self.p.wait(timeout=30)
         self.start()
         self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then local U, S = Sim.U, Sim; U.home(S.st.hero.dead and 'dead' or 'hero'); local f = io.open('" + keep + "'); if f and not S.st.hero.dead then local page = tonumber(f:read('l')) or 1; local list = {}; for line in f:lines() do local ok, e = pcall(S.parse, line); if ok and type(e) == 'table' and U.screens[e[1]] then list[#list + 1] = e end end; f:close(); if #list > 0 then U.stack = {}; for _, e in ipairs(list) do U.go(e[1], e[2]) end; U.page = page end end end\n")

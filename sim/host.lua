@@ -12,7 +12,7 @@ local function boot()
     table.sort(list)
     for _, f in ipairs(list) do dofile(f) end
     ctx = fake
-  else dofile('sim/pkg/index.lua') end
+  else dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua') end
   on_load(fake)
 end
 boot()
@@ -40,8 +40,8 @@ local function screen(work)
       h.skill or 0, h.edu or 0, h.job and 'есть работа' or 'без работы', h.home and 'есть жильё' or 'без жилья')
     if h.dead then who = 'умер' end
   end
-  return string.format('{"screen":"%s","gc":%d,"draws":%d,"work":%d,"paint":%d,"day":%d,"year":%d,"cash":%d,"bank":%d,"who":"%s","err":"%s","ops":[%s]}', top and top[1] or '', collectgarbage('count') // 1,
-    canvas.issued(), work, steps, S.st and S.st.day or 0, S.st and (S.st.y0 or 0) + S.st.day // 336 or 0, h and h.cash or 0, h and h.bank or 0, who, esc(S.err or ''), table.concat(out, ','))
+  return string.format('{"screen":"%s","gc":%d,"draws":%d,"work":%d,"paint":%d,"day":%d,"year":%d,"cash":%d,"bank":%d,"who":"%s","err":"%s","saveFailed":%s,"ops":[%s]}', top and top[1] or '', collectgarbage('count') // 1,
+    canvas.issued(), work, steps, S.st and S.st.day or 0, S.st and (S.st.y0 or 0) + S.st.day // 336 or 0, h and h.cash or 0, h and h.bank or 0, who, esc(S.err or ''), tostring(S.saveError == true), table.concat(out, ','))
 end
 while true do
   local line = read('l')
@@ -54,7 +54,7 @@ while true do
     if tonumber(c) then on_input(fake, { type = 'pointer', phase = 'down', x = tonumber(c), y = tonumber(d) }) end
     on_input(fake, { type = 'pointer', phase = 'up', x = tonumber(a), y = tonumber(b) })
   elseif cmd == 'KEY' then on_input(fake, { type = 'key', key = a, phase = 'down' })
-  elseif cmd == 'RELOAD' then pcall(on_leave); boot()
+  elseif cmd == 'RELOAD' then if on_leave() then boot() end
   elseif cmd == 'EVAL' then local f, e = load(line:sub(6)); if f then local ok, er = pcall(f); if not ok then Sim.err = er end else Sim.err = e end
   elseif Sim.st and Sim.st.hero and not Sim.st.hero.dead then
     local S, h = Sim, Sim.st.hero

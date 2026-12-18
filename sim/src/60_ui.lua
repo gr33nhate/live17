@@ -125,7 +125,7 @@ U.screens.sum = function(a)
   return b
 end
 -- One page for every "sure?": a title, a line, the yes button; the answer's text (if any) becomes the note
-function U.ask(title, text, label, fn, arg) U.go('ask', { title, text, label, fn, arg }) end
+function U.ask(title, text, label, fn, arg, ownSave) U.go('ask', { title, text, label, fn, arg, ownSave }) end
 function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
 function U.back()
   if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end
@@ -366,7 +366,8 @@ function U.draw(canvas)
   if not top then return end
   if U.busy then frame(); mid(0, W, 380, U.busy, 22, true); U.hits = {}; return end
   local blocks = U.screens[top[1]](top[2]) or {}
-  if S.said and not (blocks[1] and blocks[1][1] == 'img') then table.insert(blocks, 2, { 'note', S.said }) end
+  local note = S.saveError and L('Игра не сохранена. Проверьте свободное место.', 'Game not saved. Check free space.') or S.said
+  if note and (top[1] == 'start' or top[1] == 'hero' and (S.saveError or note == S.recovered) or not (blocks[1] and blocks[1][1] == 'img')) then table.insert(blocks, 2, { 'note', note }) end
   local bare = not (S.st and S.st.hero) or U.bare[top[1]]
   -- cut into pages: a title is never left alone at the foot of a page
   -- a bare page starts at 46, not at TOP: its room is the same 46..730, so the foot given is TOP higher

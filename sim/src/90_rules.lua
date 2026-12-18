@@ -83,8 +83,9 @@ end
 -- per cent of the usual: 'sick' epidemics, 'crime' street theft, 'trade' the shops' takings
 local COL = { trade = 7, sick = 11, crime = 12 }
 function R.pct(t, what)
-  if not t.rul then return 100 end
   local n, col = 100, COL[what]
+  if what == 'trade' and t.projects then n = n + S.Civic.localBonus(t, 'econ') end
+  if not t.rul then return n end
   for id in pairs(t.rul) do local e = LIST[BY[id]]; if e then n = n + e[col] end end
   return max(10, n)
 end

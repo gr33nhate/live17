@@ -15,6 +15,8 @@ local function put(v, out)
     for k in pairs(v) do if not (math.type(k) == 'integer' and k >= 1 and k <= n) then keys[#keys + 1] = k end end
     table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
     for _, k in ipairs(keys) do
+      if type(k) == 'string' then assert(k:match('^[%a_][%w_:]*$'), 'invalid save key: ' .. k)
+      else assert(math.type(k) == 'integer', 'invalid save index') end
       out[#out + 1] = type(k) == 'number' and '[' .. k .. ']=' or k .. '='
       put(v[k], out); out[#out + 1] = ','
     end
@@ -34,15 +36,16 @@ local function get(s, i)
       local key
       if c == '[' then
         local j = s:find(']', i, true)
-        key = tonumber(s:sub(i + 1, j - 1)); i = j + 2
+        assert(s:sub(j + 1, j + 1) == '='); key = assert(math.tointeger(s:sub(i + 1, j - 1))); i = j + 2
       else
-        local a, b = s:find('^[%a_][%w_]*=', i)
+        local a, b = s:find('^[%a_][%w_:]*=', i)
         if a then key = s:sub(a, b - 1); i = b + 1 end
       end
       local v
       v, i = get(s, i)
       if key then t[key] = v else n = n + 1; t[n] = v end
-      i = i + 1 -- the comma
+      if s:byte(i) ~= 44 then error('missing comma') end
+      i = i + 1
     end
   elseif c == '"' then
     local j = i + 1
@@ -59,106 +62,215 @@ local function get(s, i)
   elseif c == 'F' then return false, i + 1
   else
     local a, b = s:find('^-?%d+', i)
-    return math.tointeger(tonumber(s:sub(a, b))), b + 1
+    return assert(math.tointeger(s:sub(a, b))), b + 1
   end
 end
-function S.parse(s) return (get(s, 1)) end
+function S.parse(s)
+  local t, i = get(s, 1)
+  assert(i == #s + 1, 'trailing save data')
+  return t
+end
 
--- Two files, written in turn: if the reader dies while one is being written (no memory, no power), the other one
--- is the life of a moment before. Each ends with its number: a file cut short has no end and is not read.
-local FILE, FILE2 = 'sim.txt', 'simb.txt'
-local seq
-local function check(s)
+-- The last known good copy is never the target of the next write.
+local FILE, FILE2, HEAD = 'sim.txt', 'simb.txt', 'simhead.txt'
+local seq, active, header
+local function read(name)
+  local ok, s = pcall(ctx.storage.read, ctx.storage, name)
+  if ok and type(s) == 'string' then return s end
+end
+function S.writeFile(name, data)
+  if not data then return false end
+  local ok, result, err = pcall(ctx.storage.write, ctx.storage, name, data)
+  -- Some hosts return nothing on success. In every case check what actually got stored.
+  return ok and result ~= false and not (result == nil and err) and read(name) == data
+end
+-- A short checksum for accidental corruption, using the same low bits on both Lua builds.
+local function checksum(s, n)
+  local v, i = n, 1
+  while i + 15 <= #s do
+    local a, b, c, d = string.unpack('<i4i4i4i4', s, i)
+    v = ((((v * 33 + a) * 33 + b) * 33 + c) * 33 + d) & 0xffffffff
+    i = i + 16
+  end
+  for j = i, #s do v = (v * 33 + s:byte(j)) & 0xffffffff end
+  return (v ~ (v >> 16)) & 0x7fffffff
+end
+local function number(s)
   if type(s) ~= 'string' or s:sub(1, 3) ~= 'S1{' then return end
-  local n = s:match('\n#(%d+)$')
-  if n then return math.tointeger(tonumber(n)) end
-  return s:sub(-1) == '}' and 0 or nil   -- a save of the older builds, without its number
+  if s:sub(-1) == '}' then return 0 end -- before alternating saves
+  local n = tonumber(s:match('\n#(%d+)$'))
+  if n and math.type(n) == 'integer' and n < 2147483647 then return n end
 end
-local function readOne(name)
-  local ok, s = pcall(function() return ctx.storage:read(name) end)
-  if ok and check(s) then return s, check(s) end
+local function copies()
+  local a, b = read(FILE), read(FILE2)
+  local x, y = number(a) or -1, number(b) or -1
+  seq = math.max(seq or 0, x, y)
+  if y > x then return b, FILE2, a, FILE end
+  return a, FILE, b, FILE2
 end
--- the newer of the two whole files
+local function decode(s)
+  local n = number(s)
+  if not n then return end
+  local endAt, sum = s:match('()\n!(%d+)\n#%d+$')
+  local body = s:sub(3, (endAt or s:find('\n#%d+$') or #s + 1) - 1)
+  if sum and checksum(body, n) ~= tonumber(sum) then return end
+  local st = S.parse(body)
+  local h = type(st) == 'table' and st.hero
+  if type(h) ~= 'table' or st.v ~= 3 or type(st.towns) ~= 'table' or not st.towns[h.town]
+    or type(st.roads) ~= 'table' or type(st.day) ~= 'number' or type(st.y0) ~= 'number'
+    or type(h.pp) ~= 'table' or type(h.cash) ~= 'number' or type(st.land) ~= 'string' then return end
+  if not S.W.sizeOf(st.sz or 3) or type(st.seed) ~= 'number' or type(st.rng) ~= 'number'
+    or type(st.min) ~= 'number' or type(st.world) ~= 'number' or type(h.did) ~= 'table'
+    or type(h.age0) ~= 'number' or type(h.day0) ~= 'number'
+    or type(h.health) ~= 'number' or type(h.bank) ~= 'number' then return end
+  for id, t in ipairs(st.towns) do
+    if t.id ~= id or type(t.cells) ~= 'table' or type(t.plots) ~= 'table' then return end
+  end
+  for _, road in ipairs(st.roads) do
+    if not st.towns[road[1]] or not st.towns[road[2]] then return end
+  end
+  for _, entry in ipairs(st.diary or {}) do if type(entry) ~= 'table' then return end end
+  return st, body
+end
 function S.saved()
   if not (ctx and ctx.storage) then return end
-  local a, na = readOne(FILE)
-  local b, nb = readOne(FILE2)
-  if b and (not a or nb > na) then a, na = b, nb end
-  if a then seq = math.max(seq or 0, na) end
-  return a
+  if active then return read(active) end
+  local a = copies()
+  if number(a) then return a end
 end
-function S.save()
-  if not (S.st and S.st.hero) or not (ctx and ctx.storage) then return end
+-- Store name indices, not two rendered translations. Never open the other language bank to save.
+local function updateHead()
+  local h = S.st.hero
+  header = { name = h.name, n = h.n, s = h.s, sex = h.sex, age = S.Hero.age(), year = S.year() }
+  local data = S.dump(header)
+  if read(HEAD) ~= data and not S.writeFile(HEAD, data) then
+    pcall(ctx.storage.remove, ctx.storage, HEAD)
+    if S.Log then S.Log.err('save', 'header write failed') end
+  end
+end
+function S.saveTitle()
+  if not (ctx and ctx.storage) then return end
+  if header == nil then
+    local s = read(HEAD)
+    local ok, h = pcall(S.parse, s or '')
+    if ok and type(h) == 'table' and type(h.age) == 'number' and type(h.year) == 'number' then header = h
+    elseif s and s:sub(1, 1) ~= '{' then header = s
+    else header = S.saved() and '' or false end
+  end
+  if not header then return end
+  if type(header) == 'table' then
+    local ok, name = pcall(S.Hero.name, header)
+    return ok and type(name) == 'string' and name .. ', ' .. header.age .. ' · ' .. header.year or ''
+  end
+  local ru, en = header:match('^([^\n]*)\n?(.*)$')
+  return not S.ru and en ~= '' and en or ru
+end
+local function commit(body)
+  if not active then
+    local a, f, b, g = copies()
+    if number(a) then
+      local ok, st = pcall(decode, a)
+      active = ok and st and f or g
+    elseif b then active = g end
+  end
+  local dest = active == FILE2 and FILE or FILE2
+  local n = seq + 1
+  local data = 'S1' .. body .. '\n!' .. checksum(body, n) .. '\n#' .. n
+  if not S.writeFile(dest, data) then return false end
+  seq, active = n, dest
+  return true
+end
+local function save()
+  S.fire('beforeSave')
   S.st.build = S.ver
-  if not seq then S.saved(); seq = seq or 0 end
   local body = S.dump(S.st)
   S.collect()
-  local n = seq + 1
-  local ok = pcall(function() assert(ctx.storage:write(n % 2 == 1 and FILE2 or FILE, 'S1' .. body .. '\n#' .. n) ~= false) end)
-  if ok then seq = n end
-  -- who lives in the save, for the start screen: a short line, so that the whole life is not read for a name
-  local h = S.st.hero
-  -- in both languages, a line each: names are spelt by the language of the screen
-  pcall(function()
-    local ru, out = S.ru, {}
-    for k, v in ipairs({ true, false }) do S.ru = v; out[k] = S.Hero.name(h) .. ', ' .. S.Hero.age() .. ' · ' .. S.year() end
-    S.ru = ru
-    ctx.storage:write('simhead.txt', table.concat(out, '\n'))
-  end)
+  return commit(body)
+end
+local function failed(err)
+  S.saveError = true
+  S.note(S.L('Не удалось сохранить игру. Проверьте свободное место и повторите.', 'Save failed. Check free space and try again.'))
+  if S.Log then S.Log.err('save', err or 'write failed') end
+  return false
+end
+function S.save()
+  if not (S.st and S.st.hero) or S.st.hero.dead or not (ctx and ctx.storage) then return false end
+  local ok, result = pcall(save)
+  if not ok or not result then return failed(result) end
+  S.saveError = nil
+  updateHead()
+  S.fire('saved')
   if S.Log then S.Log.keep() end
-  return ok
+  return true
 end
--- Any other file kept outside a life (the hall, the shelf): the same two files in turn, the newer whole one is read.
--- name 'simhall.txt' is kept as 'simhall.txt' and 'simhall.txtb'; a file of the older builds is read as it is
-function S.keepFile(name, body)
-  if not (ctx and ctx.storage) then return false end
-  local n = 0
-  for _, f in ipairs({ name, name .. 'b' }) do
-    local ok, s = pcall(function() return ctx.storage:read(f) end)
-    local k = ok and type(s) == 'string' and tonumber(s:match('\n#(%d+)$'))
-    if k and k > n then n = k end
-  end
-  n = n + 1
-  return pcall(function() assert(ctx.storage:write(n % 2 == 1 and name .. 'b' or name, body .. '\n#' .. n) ~= false) end)
-end
+-- Hall and library also alternate. Leave the newest readable entry alone on failure.
 function S.readFile(name)
   if not (ctx and ctx.storage) then return end
-  local best, bn
+  local best, bn, source
   for _, f in ipairs({ name, name .. 'b' }) do
-    local ok, s = pcall(function() return ctx.storage:read(f) end)
-    if ok and type(s) == 'string' then
-      local k = tonumber(s:match('\n#(%d+)$'))
-      local body = k and s:gsub('\n#%d+$', '') or s
-      local good, t = pcall(S.parse, body)
-      if good and type(t) == 'table' and (not bn or (k or 0) > bn) then best, bn = t, k or 0 end
+    local s = read(f)
+    if s then
+      local k = tonumber(s:match('\n#(%d+)$')) or 0
+      local good, t = pcall(S.parse, (s:gsub('\n#%d+$', '')))
+      if good and type(t) == 'table' and (not bn or k > bn) then best, bn, source = t, k, f end
     end
   end
-  return best
+  return best, bn, source
 end
--- a copy from a slot becomes the life in play: it is written as the newest
-function S.restore(s)
-  if not (ctx and ctx.storage) or not check(s) then return false end
-  local body = s:gsub('\n#%d+$', '')
-  seq = (seq or 0) + 2
-  local ok = pcall(function() assert(ctx.storage:write(seq % 2 == 1 and FILE2 or FILE, body .. '\n#' .. seq) ~= false) end)
-  return ok and S.load()
+function S.keepFile(name, body)
+  if not (ctx and ctx.storage) then return false end
+  local _, n, f = S.readFile(name)
+  local ok = S.writeFile(f == name .. 'b' and name or name .. 'b', body .. '\n#' .. ((n or 0) + 1))
+  if not ok and S.Log then S.Log.err('save', name .. ' write failed') end
+  return ok
 end
-function S.load()
-  local s = S.saved()
-  if not s then return false end
-  local ok, st = pcall(S.parse, (s:sub(3):gsub('\n#%d+$', '')))
-  if not ok or type(st) ~= 'table' or not st.towns or not st.hero or st.v ~= 3 then return false end
-  S.fire('load', st)   -- before the news go: a module may still need them
-  if st.build ~= S.ver then st.news = {} end -- the texts of the news are numbered anew in every build
+local function install(st)
+  S.fire('load', st)
+  if st.build ~= S.ver then st.news = {} end
   S.W.size(st.sz)
   S.st, S.W.own, S.W.graph, S.Town.cache = st, nil, nil, {}
   S.W.riv, S.W.nets = nil, nil
   if S.Map then S.Map.forget(); S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil end
   if S.TownArt then S.TownArt.forget() end
   S.W.reach(-1)
+  S.saveError, S.recovered = nil, nil
   return true
 end
+function S.restore(s)
+  if not (ctx and ctx.storage) then return false end
+  local ok, st, body = pcall(decode, s)
+  if not ok or not st then return false end
+  if not commit(body) then return failed() end
+  install(st)
+  updateHead()
+  return true
+end
+function S.load()
+  if not (ctx and ctx.storage) then return false end
+  local a, f, b, g = copies()
+  for i = 1, 2 do
+    if a then
+      local ok, st = pcall(decode, a)
+      if ok and st then
+        active = f
+        install(st)
+        updateHead()
+        if i == 2 then
+          S.recovered = S.L('Загружена резервная копия.', 'Loaded the backup save.')
+          S.note(S.recovered)
+        end
+        return true
+      end
+      if S.Log then S.Log.err('load', 'invalid ' .. f) end
+    end
+    a, f = b, g
+  end
+  return false
+end
 function S.forget()
-  if ctx and ctx.storage then pcall(function() ctx.storage:remove(FILE) end); pcall(function() ctx.storage:remove(FILE2) end) end
-  seq = nil
+  if ctx and ctx.storage then
+    for _, name in ipairs({ FILE, FILE2, HEAD }) do pcall(ctx.storage.remove, ctx.storage, name) end
+  end
+  seq, active, header = nil, nil, false
+  S.fire('forgot')
 end

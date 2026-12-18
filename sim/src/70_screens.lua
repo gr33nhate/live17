@@ -122,13 +122,6 @@ local function picture(g, ox, oy, s)
   end
   fir(118, 266, 78); fir(170, 298, 52); fir(362, 264, 70); fir(318, 302, 44)
 end
--- the save says who lives in it without being read whole: a line written with every save (80_save)
-local function who()
-  local ok, s = pcall(function() return ctx.storage:read('simhead.txt') end)
-  if not (ok and type(s) == 'string' and s ~= '') then return nil end
-  local ru, en = s:match('^([^\n]*)\n?(.*)$')
-  return not S.ru and en ~= '' and en or ru
-end
 scr.start = function()
   local b = { { 'img', 424, function(g, x, y, w)
     picture(g, 240 - 240 * 98 // 100, y - 36, 98)
@@ -136,8 +129,9 @@ scr.start = function()
     U.mid(0, 480, y + 401, L('Семнадцать путей. Одна жизнь.', 'Seventeen roads. One life.'), 20)
     U.text(12, y - 2, S.ver, 14)
   end } }
-  if S.saved() then
-    local w = who()
+  local w = S.saveTitle()
+  if w then
+    if w == '' then w = nil end
     b[#b + 1] = { 'b', w and L('Продолжить: ', 'Go on: ') .. w or L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(L('Сохранение не читается.', 'The save cannot be read.')) end end }
   end
   b[#b + 1] = { 'g', { L('Новая жизнь', 'A new life'), function() U.go('creator') end }, { L('Случайная судьба', 'Random fate'), function()
@@ -191,7 +185,7 @@ end
 
 scr.ask = function(a)
   if not a then return { { 'h', '' } } end
-  return { { 'h', a[1] }, { 't', a[2] or '' }, { 'gap', 8 }, { 'b', a[3], function() U.back(); local s = a[4](a[5]); if type(s) == 'string' then S.note(s) end; S.save() end },
+  return { { 'h', a[1] }, { 't', a[2] or '' }, { 'gap', 8 }, { 'b', a[3], function() U.back(); local s = a[4](a[5]); if type(s) == 'string' then S.note(s) end; if not a[6] then S.save() end end },
     { 'b', L('Нет', 'No'), function() U.back() end } }
 end
 

@@ -148,7 +148,7 @@ local function warm(p, d)
     d = math.max(1, d + Hero.q(5))
     local h = S.st.hero
     local tr = h.traits
-    if tr and ((tr.deaf and not (h.things and h.things[16])) or (tr.foreign and h.shifts < 156)) then d = math.max(1, d * 6 // 10) end
+    if tr and ((S.BodyParts.works(h, 'ears') >= 2 and not (h.things and h.things[16])) or (tr.foreign and h.shifts < 156)) then d = math.max(1, d * 6 // 10) end
   end
   p.rel = S.clamp(p.rel + d, 0, 100); p.last = S.st.day end
 act('talk', {'Зайти поговорить','Call in for a talk'}, { mins = 45, fx = { mood = 4 },

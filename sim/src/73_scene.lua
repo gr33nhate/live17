@@ -55,10 +55,11 @@ scr.scene = function()
     local no = o.can and o.can(a)
     local label = val(o[1], a)
     b[#b + 1] = { 'b', label, function()
-      if S.Self and S.Self.read then S.Self.read(label) end   -- the trail of deeds remembers what was chosen
+      if e.out or q[1] ~= e or (o.can and o.can(a)) then return end
       local out = o[2] and o[2](a)
       if S.st.hero.dead then S.forget(); U.home('dead'); return end
       if out == false then return end
+      if S.Self then S.Self.read(label) end
       if type(out) == 'string' and out ~= '' then e.out, e.ol = out, S.ru and 1 or 0 else done() end
     end, nil, no }
   end

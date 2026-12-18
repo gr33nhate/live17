@@ -183,13 +183,17 @@ local D = S.data({
 -- The shelf: what is kept outside a life -------------------------------------------------------------------------
 -- the hall and the shelf are written in two files in turn (80_save): a write cut short leaves the one before
 local function rd(name) return S.readFile(name) end
-local function wr(name, s) return pcall(function() assert(ctx.storage:write(name, s) ~= false) end) end
 local keep
 local function K()
-  keep = keep or rd('simkeep.txt') or { stars = {}, slots = {}, worlds = {} }
+  if not keep then
+    keep = rd('simkeep.txt') or {}
+    for _, key in ipairs({ 'stars', 'slots', 'worlds' }) do
+      if type(keep[key]) ~= 'table' then keep[key] = {} end
+    end
+  end
   return keep
 end
-local function keepSave() S.keepFile('simkeep.txt', S.dump(K())) end
+local function keepSave() return S.keepFile('simkeep.txt', S.dump(K())) end
 local function hall() return rd('simhall.txt') or {} end
 -- names are kept as pairs, so that the shelf reads right in either language
 local function nameP(h)
@@ -201,7 +205,7 @@ local function natP(t) return (S.st.nn or 1) > 1 and W.NATIONS[(W.natOf(t) + S.s
 local function dateOf(s) return string.format('%02d.%02d.%d', s.day % 28 + 1, s.day % 336 // 28 + 1, s.y0 + s.day // 336) end
 local function meta()
   local st, h = S.st, hero()
-  return { n = nameP(h), c = Town.pair(Hero.town()), cash = h.cash + h.bank, day = st.day, y0 = st.y0 }
+  return { seed = st.seed, n = nameP(h), c = Town.pair(Hero.town()), cash = h.cash + h.bank, day = st.day, y0 = st.y0 }
 end
 function E.mark(k, v) Z().m[k] = v end
 local function count(t) local n = 0; for _ in pairs(t) do n = n + 1 end return n end
@@ -222,7 +226,7 @@ local function star(g, x, y, r, full)
   end
 end
 -- "Are you sure?": q = { title, text, the word on the button, what to do, with what }
-local function ask(title, text, label, fn, arg) return function() U.ask(title, text, label, fn, arg) end end
+local function ask(title, text, label, fn, arg) return function() U.ask(title, text, label, fn, arg, true) end end
 -- A plate of a list: a title, a line under it, a star (true or false) before them if asked, and a chevron if it opens
 local function plate(title, line, fn, st)
   return { 'img', 62, function(g, x, y, w)
@@ -677,23 +681,36 @@ end
 local function slotDo(a)
   local i, c, k = a[2], ctx.storage, K()
   local f = 'sim' .. i .. '.txt'
+  local old = k.slots[i]
+  local other = old and old.alt
   if a[1] == 1 then
-    if not (S.save() and wr(f, S.saved())) then S.note(L('Не удалось записать на карту памяти', 'SD write failed')); return end
-    k.slots[i] = meta()
+    -- Keep the previous slot untouched until both the new data and its directory entry are verified.
+    local alt = old and not other or nil
+    if not (S.save() and S.writeFile(alt and f .. 'b' or f, S.saved())) then
+      S.note(L('Не удалось записать на карту памяти', 'SD write failed')); return
+    end
+    local entry = meta()
+    entry.alt = alt
+    k.slots[i] = entry
+    if not keepSave() then
+      k.slots[i] = old
+      S.note(L('Не удалось записать список ячеек.', 'Cannot write slot list.')); return
+    end
     S.note(L('Записано в ячейку ', 'Saved to slot ') .. i .. '.')
+    return
   elseif a[1] == 2 then
-    if i == 0 then S.forget() else pcall(c.remove, c, f) end
+    if i == 0 then S.forget() else pcall(c.remove, c, f); pcall(c.remove, c, f .. 'b') end
     k.slots[i] = nil
   else
-    local ok, s = pcall(c.read, c, f)
+    local ok, s = pcall(c.read, c, other and f .. 'b' or f)
     if not (i > 0 and ok and S.restore(s) or i == 0 and S.load()) then
       S.note(L('Сохранение не читается.', 'This save cannot be read.'))
       return
     end
-    k.slots[0] = k.slots[i]
+    k.slots[0] = meta()
     U.home(hero().dead and 'dead' or 'hero')
   end
-  keepSave()
+  if not keepSave() then S.note(L('Не удалось записать список ячеек.', 'Cannot write slot list.')) end
 end
 local function now(a) return function() slotDo(a) end end
 scr.slots = function()
@@ -721,19 +738,18 @@ scr.slots = function()
   return b
 end
 -- the automatic slot is described anew once a month of the game, and forgotten with the life
-local save0 = S.save
-function S.save()
-  local ok, st = save0(), S.st
+S.on('saved', function()
+  local st = S.st
   local m = K().slots[0]
-  if ok and not st.hero.dead and not (m and m.day // 28 == st.day // 28 and m.y0 == st.y0) then keep.slots[0] = meta(); keepSave() end
-  return ok
-end
-local forget0 = S.forget
-function S.forget()
-  forget0()
+  if not m or m.day // 28 ~= st.day // 28 or m.y0 ~= st.y0 or m.seed ~= st.seed then
+    keep.slots[0] = meta()
+    keepSave()
+  end
+end)
+S.on('forgot', function()
   K().slots[0] = nil
   keepSave()
-end
+end)
 
 -- The card file: worlds and finished lives ---------------------------------------------------------------------------
 local function lifeLine(e) return epi(e.ca, e.c, e.l, e.a) end
@@ -817,9 +833,9 @@ scr.menu = function()
     { 'b', L('Язык: русский', 'Language: English'), function() S.setLang(not S.ru) end },
     { 'b', L('Журнал ошибок', 'Error log'), go('log') },
     { 'b', L('Новая жизнь', 'New life'), go('creator') },
-    { 'b', L('Выйти в начало', 'Exit to the start screen'), function() if live then S.save() end; U.home('start') end },
+    { 'b', L('Выйти в начало', 'Exit to the start screen'), function() if not live or S.save() then U.home('start') end end },
     { 'b', L('Выйти из игры', 'Leave the game'), function()
-      if live then S.save() end
+      if live and not S.save() then return end
       S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.'))
       pcall(ctx.quit, ctx)
     end },
@@ -829,7 +845,7 @@ local start0 = scr.start
 scr.start = function()
   local b = start0()
   table.insert(b, { 'g', { L('Сохранения', 'Saves'), go('slots') }, { L('Картотека', 'Library'), library(2) },
-    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end }, { L('Выход', 'Leave'), function() S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
+    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end }, { L('Выход', 'Leave'), function() if S.st and S.st.hero and not S.st.hero.dead and not S.save() then return end; S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
   return b
 end
 local n = #U.dealsMore

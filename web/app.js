@@ -124,8 +124,8 @@ const storage = {
   },
   saved(k, v) {
     if (k === LANG) label(v.startsWith('en') ? 'en' : 'ru');
-    try { localStorage.setItem(SAVE + k, v); }
-    catch { if (!warned) { warned = true; setTimeout(() => alert(t.nosave)); } }
+    try { localStorage.setItem(SAVE + k, v); return true; }
+    catch { if (!warned) { warned = true; setTimeout(() => alert(t.nosave)); } return false; }
   },
   removed(k) { try { localStorage.removeItem(SAVE + k); } catch { /* storage is off */ } },
 };

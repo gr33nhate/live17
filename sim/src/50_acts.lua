@@ -72,7 +72,7 @@ function A.run(a, i, x)
     S.pay('hero', { t.id, k and k.pub and 'gov' or 'biz' }, cost, a.id)
   end
   if a.tire > 0 then h.energy = h.energy - Hero.tire(a.tire, a.id == 'shift' and h.job and h.job.tier == 1) end
-  if a.fx then Hero.fx(a.fx) end
+  if a.fx then S.Self.apply(a.fx, { floor = 0 }) end
   if a.once then h.did[a.id .. (a.tag and plot or '')] = st.day end
   local text = a.run and a.run(h, t, plot, x) or a.done and S.T(a.done) or S.T(a.name)
   if S.People and not h.dead and (a.meet or a.id == 'shift') and plot then

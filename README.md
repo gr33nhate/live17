@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.24.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.27.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -46,9 +46,11 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.24.0.xtapp](LifeSim-0.24.0.xtapp).
+1. Download [LifeSim-0.27.0.xtapp](LifeSim-0.27.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
+
+Version 0.27.0 can open older saves that stopped loading after a search of the ruins. If the latest autosave is damaged, the game tries the previous copy. If writing to the card fails on exit, the game shows a warning and keeps the menu open.
 
 If syncing refuses the file, check whether the reader already has a file with the same name.
 
@@ -98,6 +100,8 @@ Tests:
 
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/logic.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/release.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/origins.lua
 ```
 
 ```bash
@@ -106,6 +110,8 @@ SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua en
 
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/ui.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/memory.lua 25
+SIM_PKG=sim/pkg ORIGINS=1 SCEN=mix LIVES=18 YEARS=60 lua5.4 sim/tests/bots.lua
 ```
 
 Screenshots for both READMEs:

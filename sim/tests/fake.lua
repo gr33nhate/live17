@@ -37,7 +37,9 @@ return function(opt)
     write = function(_, k, v)
       if not dir then files[k] = v; return true end
       local f = io_open(dir .. '/' .. k, 'wb'); if not f then return false end
-      f:write(v); f:close(); return true
+      local written = f:write(v)
+      local closed = f:close()
+      return written ~= nil and closed ~= nil
     end,
     remove = function(_, k) if dir then os_remove(dir .. '/' .. k) else files[k] = nil end; return true end,
   }

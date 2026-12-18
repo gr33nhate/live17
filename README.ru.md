@@ -4,7 +4,7 @@
 
 Симулятор жизни для читалки Xteink X4 Pro (XTOS Licorice, экран 480×800, чёрно-белый). Работает и прямо в браузере. Русский и английский.
 
-**[Играть в браузере](https://gr33nhate.github.io/live17/)** · **[Скачать для читалки](LifeSim-0.24.0.xtapp)**
+**[Играть в браузере](https://gr33nhate.github.io/live17/)** · **[Скачать для читалки](LifeSim-0.27.0.xtapp)**
 
 | Начало | Герой | План города |
 |:---:|:---:|:---:|
@@ -46,9 +46,11 @@
 
 Нужна обычная прошивка XTOS Licorice, без переделок.
 
-1. Скачайте [LifeSim-0.24.0.xtapp](LifeSim-0.24.0.xtapp).
+1. Скачайте [LifeSim-0.27.0.xtapp](LifeSim-0.27.0.xtapp).
 2. Положите файл в корень карты microSD.
 3. Откройте его на читалке во «Всех файлах» с фильтром «Все». После этого игра появится среди приложений.
+
+В версии 0.27.0 можно открыть старую жизнь, которая перестала загружаться после обыска развалин. При повреждении последнего автосохранения игра пробует предыдущую копию. Если запись на карту не удалась, игра показывает предупреждение и оставляет меню открытым.
 
 Если синхронизация не принимает файл, проверьте, нет ли на читалке файла с тем же именем.
 
@@ -98,6 +100,8 @@ python3 tools/build_web.py --serve
 
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/logic.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/release.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/origins.lua
 ```
 
 ```bash
@@ -106,6 +110,8 @@ SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua ru
 
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/ui.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/memory.lua 25
+SIM_PKG=sim/pkg ORIGINS=1 SCEN=mix LIVES=18 YEARS=60 lua5.4 sim/tests/bots.lua
 ```
 
 Скриншоты для обоих README:

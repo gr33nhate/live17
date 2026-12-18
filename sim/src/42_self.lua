@@ -363,6 +363,20 @@ function Self.apply(fx, o)
   local parts = o.parts or {}
   local got = {}
   local function add(k, n) got[k] = n; if n ~= 0 then parts[#parts + 1] = { NAME[k], signed(n) } end end
+  -- Paid choices are all-or-nothing. Validate before changing a plot, the purse or the trail.
+  if x.price and h.cash < x.price then
+    return nil, S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(x.price))
+  end
+  if x.civicWork then
+    local no = S.Civic.project(t, x.civicWork)
+    if no then return nil, no end
+  end
+  if x.price then
+    S.pay('hero', { t.id, 'gov' }, x.price, 'project')
+    got.cash = -x.price
+    parts[#parts + 1] = '-' .. S.money(x.price)
+  end
+  if x.itemId then S.Things.give(x.itemId) end
   local c = x.cash
   if c and c ~= 0 then
     local n = c * (o.unit or (S.Story and S.Story.RATE or 40))
@@ -375,6 +389,7 @@ function Self.apply(fx, o)
       local dst = x.to or o.to or 'folk'
       if n < 0 then S.pay('hero', dst == 'world' and 'world' or { t.id, dst }, -n, x.why or o.pay or 'scene') end
     end
+    got.cash = (got.cash or 0) + n
     if n ~= 0 then parts[#parts + 1] = (n > 0 and '+' or '-') .. S.money(math.abs(n)) end
   end
   -- the body: a page never kills, health and food stop above the line of danger
@@ -394,12 +409,12 @@ function Self.apply(fx, o)
   end
   local r = (x.stock or 0) + (x.rations or 0) * 2
   if r ~= 0 then local n = max(0, h.stock + r) - h.stock; h.stock = h.stock + n; add('stock', n) end
-  if x.fame and x.fame ~= 0 then Self.fame(t.id, x.fame); add('fame', x.fame) end
+  if x.fame and x.fame ~= 0 then local was = h.fame and h.fame[t.id] or 0; add('fame', Self.fame(t.id, x.fame) - was) end
   if x.rec then h.hasRec = true; parts[#parts + 1] = { NAME.rec, '' } end
   if x.trust and x.trust ~= 0 then
     local who = o.who
     if not who then for _, p in ipairs(h.pp) do if p.town == t.id and not p.kin and (not who or p.rel > who.rel) then who = p end end end
-    if who then who.rel = clamp(who.rel + x.trust, 0, 100); who.last = st.day; add('trust', x.trust) end
+    if who then local was = who.rel; who.rel = clamp(was + x.trust, 0, 100); who.last = st.day; add('trust', who.rel - was) end
   end
   if x.meds and h.ill and h.ill.sev == 1 then h.ill.len = h.ill.len - (o.meds or 3) end
   local hm = x.cond and x.cond ~= 0 and h.home

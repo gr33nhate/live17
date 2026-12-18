@@ -26,11 +26,13 @@ end
 -- a plain routine: work if there is work, eat, sleep, answer every page with its first button
 local function live(days)
   local st, A = S.st, S.A
-  local function try(id, x) local a = A.by[id]; if a then pcall(A.run, a, nil, x) end end
+  local function try(id, x) local a = A.by[id]; if a then A.run(a, nil, x) end end
   for d = 1, days do
     local h = st.hero
     h.dead = nil; h.health = math.max(h.health, 60); h.jail = nil; h.army = nil
-    if not h.job and d % 7 == 0 then for i = 1, #S.Hero.town().plots do if pcall(A.run, A.by.apply, i) then break end end end
+    if not h.job and d % 7 == 0 then
+      for _, job in ipairs(S.Hero.vacancies(S.Hero.town())) do if A.run(A.by.apply, nil, job) then break end end
+    end
     if h.food < 40 then try('meal') end
     if d % 5 == 0 then try('drink') end
     if h.job then try('shift') end
@@ -40,9 +42,9 @@ local function live(days)
     turn()
     for _ = 1, 5 do
       if S.Scene.waiting() == 0 then break end
-      S.U.home('scene'); pcall(on_draw, fake, canvas)
+      S.U.home('scene'); on_draw(fake, canvas)
       local hk = S.U.hits[1]
-      if hk then pcall(hk[5], hk[1] + 1, hk[2] + 1) end
+      if hk then hk[5](hk[1] + 1, hk[2] + 1) end
       turn()
       if S.Scene.waiting() > 0 and S.U.stack[#S.U.stack][1] == 'scene' then table.remove(st.scenes, 1) end
     end
@@ -89,9 +91,10 @@ end
 -- screen that fails is told apart (on_draw itself never fails: the shell shows the error instead)
 local function show(nm, arg)
   if arg ~= nil then S.U.go(nm, arg) else S.U.home(nm) end
-  for _ = 1, 50 do pcall(on_draw, fake, canvas); if not S.U.busy then break end; turn() end
+  for _ = 1, 50 do on_draw(fake, canvas); if not S.U.busy then break end; turn() end
   S.err = nil
-  pcall(on_draw, fake, canvas)
+  on_draw(fake, canvas)
+  if arg ~= nil then check(not S.err and not S.U.busy, nm .. ' ' .. tostring(S.err)) end
   return S.err == nil and not S.U.busy, S.err
 end
 -- every screen is opened first, so that every cache that remembers the world is filled

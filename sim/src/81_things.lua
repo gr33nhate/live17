@@ -479,6 +479,7 @@ local function dress(id)
     if id == 4 then S.st.hero.dress = 100 end
   end
 end
+function Th.pack(tier) gear().bag = max(gear().bag, tier) end
 function Th.has(id) return own(id) > 0 end
 Th.worn, Th.give, Th.take, Th.name = worn, give, take, name
 -- what the things carried add up to: 'charm', 'job', 'joke' in per cent; 'safe', 'warmth', 'music' count the things

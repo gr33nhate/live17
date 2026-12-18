@@ -8,9 +8,8 @@ fake.clock.millis = function() return math.floor(os.clock() * 1000) + 1000 * ((o
 -- every save also goes to the browser's storage, with the bytes outside ASCII written as %XX
 local write, remove = fake.storage.write, fake.storage.remove
 fake.storage.write = function(self, k, v)
-  local ok = write(self, k, v)
-  if WEB then WEB.saved(k, (tostring(v or ''):gsub('[%%\128-\255]', function(c) return string.format('%%%02X', c:byte()) end))) end
-  return ok
+  if WEB and not WEB.saved(k, (tostring(v or ''):gsub('[%%\128-\255]', function(c) return string.format('%%%02X', c:byte()) end))) then return false end
+  return write(self, k, v)
 end
 fake.storage.remove = function(self, k) local ok = remove(self, k); if WEB then WEB.removed(k) end; return ok end
 local left = false
