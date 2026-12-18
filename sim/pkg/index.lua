@@ -1,5 +1,5 @@
 do
-Sim={ver='0.22.1',ru=true}local S=Sim
+Sim={ver='0.22.2',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -1427,8 +1427,8 @@ return t
 end
 function Self.is(tag)return Self.tags()[tag]and true or false end
 function Self.touch()cache.day=-1;wc.day=-1 end
-function Self.regardParts(town)
-local h=S.st.hero
+local function forget()cache.day,cache.h,cache.t=-1,nil,nil;wc.day,wc.h=-1,nil end
+S.on('begin',forget);S.on('load',forget)function Self.regardParts(town)local h=S.st.hero
 local t=Self.tags(h)local out={}local function add(n,w)if n~=0 then out[#out+1]={n,w}end end
 local cl=Self.class(h)local young=Hero.age()<25
 add(cl==1 and(young and-1 or-2)or cl==2 and(young and 0 or-1)or cl==4 and 1 or cl==5 and 2 or 0,L(-228))
@@ -11416,6 +11416,8 @@ Town.touch(t)r.razed=y
 news(DECK:get('raze'),t,Town.pair(t))end
 end
 local caps,capsOf={},nil
+local function dropCaps()caps,capsOf={},nil end
+S.on('begin',dropCaps);S.on('load',dropCaps)
 function TL.capital(t)if capsOf~=S.st then caps,capsOf={},S.st end
 local nat=t.nat or 1
 local c=caps[nat]if c==nil then
@@ -11425,7 +11427,8 @@ caps[nat]=c
 end
 return c or nil
 end
-function TL.people(t)local r=rec(t)if not r.np or r.npy~=S.year()then
+function TL.people(t)local r=rec(t)
+if not r.np or r.npy~=S.year()then
 local n,nat=0,t.nat or 1
 for _,x in ipairs(S.st.towns)do if(x.nat or 1)==nat then n=n+Town.pop(x)end end
 r.np,r.npy=n,S.year()end
@@ -11435,8 +11438,7 @@ function TL.market(t)local r=rec(t)local m=S.st.day//28
 if r.mm==m then return r.mr,r.mk and S.st.towns[r.mk],r.mkm,r.mrl end
 local pop,best,bkm,brail=Town.pop(t),nil,0,false
 for _,road in ipairs(W.roadsOf(t.id))do
-local o=S.st.towns[road[1]==t.id and road[2]or road[1]]
-local op=Town.pop(o)if op>pop and(not best or op*100//(road[3]+20)>Town.pop(best)*100//(bkm+20))then best,bkm,brail=o,road[3],road[4]==1 end
+local o=S.st.towns[road[1]==t.id and road[2]or road[1]]local op=Town.pop(o)if op>pop and(not best or op*100//(road[3]+20)>Town.pop(best)*100//(bkm+20))then best,bkm,brail=o,road[3],road[4]==1 end
 end
 local reach
 if not best then
@@ -11449,8 +11451,7 @@ r.mm,r.mr,r.mk,r.mkm,r.mrl=m,reach,best and best.id or nil,bkm,brail
 return reach,best,bkm,brail
 end
 local LG,LGst={},nil
-local function watched(id)
-local st=S.st
+S.on('begin',function()LG,LGst={},nil end);S.on('load',function()LG,LGst={},nil end)local function watched(id)local st=S.st
 if LGst~=st then LG,LGst={},st end
 local h=st and st.hero
 local of=st and st.civ and st.civ.of
@@ -11477,14 +11478,15 @@ function Town.week(t,gen)if not gen then
 if watched(t.id)then local r=LG[t.id]or{};LG[t.id]=r;r.lw,r.lg=r.lg,{}else LG[t.id]=nil end
 end
 return week0(t,gen)end
-local WHY=S.data(11874,0,13,{tax=1,wages=2,upkeep=3,state=4,subsidy=5,remit=6,services=7,land=8,fine=9,build=10,repair=11,loan=12,rules=13})function TL.ledger(b,t)watched(t.id)local r=LG[t.id]local lw=r and r.lw
+local WHY=S.data(11874,0,13,{tax=1,wages=2,upkeep=3,state=4,subsidy=5,remit=6,services=7,land=8,fine=9,build=10,repair=11,loan=12,rules=13})
+function TL.ledger(b,t)watched(t.id)local r=LG[t.id]local lw=r and r.lw
 if not lw then b[#b+1]={'s',L(-7056)};return end
-b[#b+1]={'h',L(-7057)}local inn,out=0,0
+b[#b+1]={'h',L(-7057)}
+local inn,out=0,0
 for _,sign in ipairs{'+','-'}do
 for key,v in pairs(lw)do
 if key:sub(1,1)==sign and not key:find('_c',1,true)and v>0 then
-local w=WHY:get(key:sub(2))b[#b+1]={'r',(sign=='+'and'+ 'or'- ')..(w and S.T(w)or key:sub(2)),S.money(v*100)}
-if sign=='+'then inn=inn+v else out=out+v end
+local w=WHY:get(key:sub(2))b[#b+1]={'r',(sign=='+'and'+ 'or'- ')..(w and S.T(w)or key:sub(2)),S.money(v*100)}if sign=='+'then inn=inn+v else out=out+v end
 end
 end
 end
@@ -11493,7 +11495,8 @@ S.on('week',function()local st=S.st
 if not st or not st.towns then return end
 local h=st.hero
 for _,t in ipairs(st.towns)do
-local r=rec(t)sickWeek(t,r,h)goneWeek(t,r)end
+local r=rec(t)sickWeek(t,r,h)
+goneWeek(t,r)end
 local t=st.towns[h and h.town or 0]if t then crimeWeek(t,h)end
 end)S.on('year',function()local st=S.st
 if not st or not st.towns then return end
@@ -11505,9 +11508,8 @@ for i=#t.plots,1,-1 do
 local k,p=Town.at(t,i)if not pick and k and k.cat=='prod'and Town.stageOf(p)==0 and Town.ownerOf(p)~=2 and not((k.tags or''):find('food',1,true)and#Town.find(t,'food')<2)then pick=i end
 end
 if pick then
-local _,mk=TL.market(t)
-news({'1kI','1kI'},t,Town.pair(t),Town.at(t,pick).name,mk and S.F(L(-7059),Town.name(mk))or'')Town.close(t,pick,'bust')
-end
+local _,mk=TL.market(t)news({'1kI','1kI'},t,Town.pair(t),Town.at(t,pick).name,
+mk and S.F(L(-7059),Town.name(mk))or'')Town.close(t,pick,'bust')end
 end
 t.red=0
 sickYear(t,r)taxYear(t)end
@@ -11516,20 +11518,19 @@ local r=S.st.tl and S.st.tl[t.id]if r and r.sick then pc=pc+20 end
 return pc
 end
 for _,id in ipairs{'buy_food','meal'}do
-local a=A.by[id]
-if a then
+local a=A.by[id]if a then
 local base=a.cost
 a.cost=function(t,i)local c=type(base)=='function'and base(t,i)or base;return c*season(t or Hero.town())//100 end
 end
 end
 local function deserted(t,i)local p=t.plots[i]return p and p>0 and Town.stageOf(p)==2 and Town.ownerOf(p)~=2
 end
-local function caught(t,i,night)
-if TL.gone(t)then return false end
+local function caught(t,i,night)if TL.gone(t)then return false end
 local h=S.st.hero
 local sc=scales(t)local safe=sc and sc.safe or 5
 if S.rnd(100)>clamp(safe*5+(night and-10 or 0),4,45)then return false end
-local fine=min(h.cash,300+safe*120)local own=Town.ownerOf(t.plots[i])if fine>0 then S.pay('hero',{t.id,own==1 and'gov'or'biz'},fine,'fine')end
+local fine=min(h.cash,300+safe*120)local own=Town.ownerOf(t.plots[i])
+if fine>0 then S.pay('hero',{t.id,own==1 and'gov'or'biz'},fine,'fine')end
 return S.F(S.T(DECK:get('caught')[own==1 and 1 or 2]),S.money(fine))end
 local function act(id,name,def)def.id,def.cat,def.name=id,'ruin',name
 def.mins,def.cost,def.tire=def.mins or 0,0,def.tire or 0
@@ -11538,12 +11539,13 @@ A.by[id]=def
 return def
 end
 local function where(t,i)return S.lower(S.T(Town.at(t,i).name))end
-act('ruin_look',{'1kK','1kK'},{mins=120,tire=15,from=60,to=780,test=function(h,t,_,i)if not deserted(t,i)then return L(-7061)end
+act('ruin_look',{'1kK','1kK'},{mins=120,tire=15,from=60,to=780,
+test=function(h,t,_,i)if not deserted(t,i)then return L(-7061)end
 if h.did['ruin'..t.id..':'..i]==S.st.day then return L(-7062)end
-end,run=function(h,t,_,i)h.did['ruin'..t.id..':'..i]=S.st.day
+end,run=function(h,t,_,i)
+h.did['ruin'..t.id..':'..i]=S.st.day
 local no=caught(t,i)if no then return no end
-local r=rec(t)local seen=(r.ex or''):find(','..i..',',1,true)
-if not seen then r.ex=(r.ex or',')..i..',';if#r.ex>200 then r.ex=','..i..','end end
+local r=rec(t)local seen=(r.ex or''):find(','..i..',',1,true)if not seen then r.ex=(r.ex or',')..i..',';if#r.ex>200 then r.ex=','..i..','end end
 local gone,ruin=TL.gone(t),Town.condOf(t.plots[i])==0
 local list,sum=DECK:get('find'),0
 local w={}for k,e in ipairs(list)do
@@ -11554,22 +11556,23 @@ end
 local roll,k=S.rnd(sum),1
 while roll>w[k]do roll=roll-w[k];k=k+1 end
 local e,arg=list[k],''local what=e[1]if what=='coin'then
-local n=(gone and 400 or 150)+S.rnd(gone and 1600 or 500)S.pay('world','hero',n,'find');arg=S.money(n)
-elseif what=='tins'then h.stock=min(21,h.stock+3)elseif what=='letters'then Hero.fx({mood=5});arg=(r.gone or S.year())-5-S.rnd(30)elseif what=='photo'then Hero.fx({mood=2})elseif what=='hurt'then Hero.fx({health=k==8 and-8 or-14,mood=-3},'ruin')elseif what=='tramp'then Hero.fx({mood=-1})end
-return S.F(S.T(e[4]),Town.at(t,i).name and S.T(Town.at(t,i).name)or'',arg)end})act('ruin_sleep',{'1kN','1kN'},{test=function(h,t,_,i)if not deserted(t,i)then return L(-7061)end end,
-run=function(h,t,_,i)local no=caught(t,i,true)if no then Hero.night('street');return no..' '..L(-7064)end
-local name=where(t,i)Hero.night('ruin')h.energy=min(h.energy,S.winter()and 55 or 75)
-Hero.fx({mood=-3,health=S.winter()and-2 or 0},'cold')return S.F(S.T(DECK:get('night')[S.winter()and 2 or 1]),name)end})act('ruin_folk',{'1kP','1kP'},{mins=90,from=180,to=780,test=function(h,t)local r=S.st.tl and S.st.tl[t.id]
-if not(r and r.gone and r.who)then return L(-7066)end
+local n=(gone and 400 or 150)+S.rnd(gone and 1600 or 500)S.pay('world','hero',n,'find');arg=S.money(n)elseif what=='tins'then h.stock=min(21,h.stock+3)elseif what=='letters'then Hero.fx({mood=5});arg=(r.gone or S.year())-5-S.rnd(30)
+elseif what=='photo'then Hero.fx({mood=2})elseif what=='hurt'then Hero.fx({health=k==8 and-8 or-14,mood=-3},'ruin')elseif what=='tramp'then Hero.fx({mood=-1})end
+return S.F(S.T(e[4]),Town.at(t,i).name and S.T(Town.at(t,i).name)or'',arg)end})act('ruin_sleep',{'1kN','1kN'},{
+test=function(h,t,_,i)if not deserted(t,i)then return L(-7061)end end,run=function(h,t,_,i)local no=caught(t,i,true)if no then Hero.night('street');return no..' '..L(-7064)end
+local name=where(t,i)Hero.night('ruin')h.energy=min(h.energy,S.winter()and 55 or 75)Hero.fx({mood=-3,health=S.winter()and-2 or 0},'cold')return S.F(S.T(DECK:get('night')[S.winter()and 2 or 1]),name)end})act('ruin_folk',{'1kP','1kP'},{mins=90,from=180,to=780,
+test=function(h,t)local r=S.st.tl and S.st.tl[t.id]if not(r and r.gone and r.who)then return L(-7066)end
 if(r.vis or-99)>S.st.day-7 then return L(-7067)end
 end,run=function(h,t)local r=rec(t)r.vis=S.st.day
 local ids={}for n in r.who:gmatch('%d+')do ids[#ids+1]=tonumber(n)end
 local k=ids[S.st.day//7%#ids+1]Hero.fx({mood=6})if k==4 or k==2 then h.stock=min(21,h.stock+1)end
-return S.T(DECK:get('folk')[k][2])end})local function press(a,i,after)local no=A.can(a,nil,i)
-return{'b',S.T(a.name),function()local ok=A.run(a,nil,i)if S.st.hero.dead then S.forget();U.home('dead')elseif ok and a.id=='ruin_sleep'then S.save();U.home('hero')end
+return S.T(DECK:get('folk')[k][2])end})
+local function press(a,i,after)local no=A.can(a,nil,i)return{'b',S.T(a.name),function()local ok=A.run(a,nil,i)if S.st.hero.dead then S.forget();U.home('dead')elseif ok and a.id=='ruin_sleep'then S.save();U.home('hero')end
 end,nil,no}end
-local function lines(b,t)local r=S.st.tl and S.st.tl[t.id]if r and r.gone then
-b[#b+1]={'note',S.F(L(-7068),r.gone)..(r.razed and L(-7069)or'')}if r.who then
+local function lines(b,t)
+local r=S.st.tl and S.st.tl[t.id]if r and r.gone then
+b[#b+1]={'note',S.F(L(-7068),r.gone)..(r.razed and L(-7069)or'')}
+if r.who then
 local names={}for n in r.who:gmatch('%d+')do names[#names+1]=S.T(DECK:get('folk')[tonumber(n)][1])end
 b[#b+1]={'s',L(-7070)..table.concat(names,L(-7071))..'.'}b[#b+1]=press(A.by.ruin_folk)end
 b[#b+1]={'s',L(-7072)}
