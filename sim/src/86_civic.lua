@@ -637,6 +637,7 @@ local function budgetMood(t, of)
 end
 local function salary(t) return wage0(t, 1240) end
 local tab = 1
+function C.tab(n) tab = n end -- to open a page of tabs on the one asked for
 local function tabs(names)
   return { 'img', 48, function(g, x, y, w)
     local bw = (w - (#names - 1) * 4) // #names
@@ -1300,7 +1301,11 @@ local function works(c, h)
     if not g.e then
       local t = st.towns[g.c]
       -- the country builds; the town gives a twentieth of its treasury a week while the work goes on
-      if t.gov > 0 then S.pay({ t.id, 'gov' }, 'world', t.gov // 20, 'works') end
+      -- the country pays for the work out of its treasury (97_state); the town adds only when the country cannot
+      local acc = S.Towns.stateAcc and S.Towns.stateAcc(t)
+      local part = big(t, 100) // 20
+      if acc and S.st.towns[acc[1]].state >= part then S.pay(acc, 'world', part, 'works')
+      elseif t.gov > 0 then S.pay({ t.id, 'gov' }, 'world', t.gov // 20, 'works') end
       push(g, (5 + cls(t) * 2) * (c.hits[g.c] and 3 or 10) // 10)
     end
   end
@@ -1370,8 +1375,14 @@ scr.great = function()
     b[#b + 1] = { 'b', L('Все стройки', 'All the works'), function() gsel = nil end }
     return b
   end
-  b[#b + 1] = tabs({ L('Идут и стоят', 'Built and building'), L('Предложить', 'Propose') })
-  if tab > 2 then tab = 1 end
+  -- the works the country and the town pay for out of their treasuries (97_state) are the third tab of the same page
+  b[#b + 1] = tabs({ L('Идут и стоят', 'Built and building'), L('Предложить', 'Propose'), L('Страна и город', 'Country and town') })
+  if tab > 3 then tab = 1 end
+  if tab == 3 then
+    local w = scr.works and scr.works() or {}
+    for k = 2, #w do b[#b + 1] = w[k] end
+    return b
+  end
   if tab == 1 then
     b[#b + 1] = { 's', L('Великая стройка строится раз и навсегда: дорога, плотина, маяк, обсерватория. Платят город и страна, работа идёт год-три. Готовая стройка навсегда делает город богаче, а иная ещё чище, здоровее или спокойнее. Вы можете помочь сменой (платят из казны города, растёт умение) или деньгами: стройка пойдёт быстрее, а самым усердным выбивают имя на плите.', 'A great work is built once and for good: a highway, a dam, a lighthouse, an observatory. The town and the country pay, and the work takes one to three years. A finished work makes the town richer for good, and some also make it cleaner, healthier or safer. You can help with a shift (paid from the town treasury, and your skill grows) or with money: the work goes faster, and the most devoted get their name cut on the plaque.') }
     if #c.gw == 0 then b[#b + 1] = { 't', L('Пока никто ничего великого не строит. Раз в год-два за такое берётся страна, а можно предложить самому.', 'Nobody is building anything great yet. Once in a year or two the country starts, or you may propose it yourself.') } end

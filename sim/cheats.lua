@@ -52,7 +52,7 @@ function M.biz(a)
   local id = a or 'shop'
   local kind = S.K.by[id]
   if not kind then return 'Нет такого здания: ' .. id end
-  give(S.K.cost(S.K.list[kind]) + S.Town.land(here()) + 100000)
+  give(S.Town.cost(here(), S.K.list[kind]) + S.Town.land(here()) + 100000)
   S.Biz.build(here(), kind)
   -- the builders are done at once
   local t = here()

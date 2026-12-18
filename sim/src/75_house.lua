@@ -106,15 +106,16 @@ local CELL, GROUND = 14000, 140 -- cents a cell; per cent for a cell of the grou
 local CLASS = { hut = 80, rows = 120, tenement = 160, block = 180, church = 150, school = 150, college = 150, university = 150,
   hospital = 150, townhall = 150, court = 150, bank = 150, police = 150, post = 130, theatre = 150, station = 150,
   mine = 130, factory = 130, plant = 130, sawmill = 110 }
-local function fitting(code)
+local function fitting(code, k)
   if ROOM[code] then return priceOf(code) end
-  local x = XROOM:get(code)
-  return x and x[3] * 100 or 0
+  local x = code:find('%u') and XROOM:get(code)
+  if x then return x[3] * 100 end
+  return S.Biz and S.Biz.fitting(code, k) or 0 -- a room of a business (85_biz)
 end
 local function cells(rows, k)
   local cls, v = CLASS[k.id] or 100, 0
   for f = 1, #rows do
-    for c in rows[f]:gmatch('.') do v = v + CELL * (f == 1 and GROUND or 100) // 100 * cls // 100 + fitting(c) end
+    for c in rows[f]:gmatch('.') do v = v + CELL * (f == 1 and GROUND or 100) // 100 * cls // 100 + fitting(c, k) end
   end
   return v
 end
@@ -161,6 +162,13 @@ local function ensure(t, i)
   if not rec then
     local k, p = Town.at(t, i)
     rec = plan(t, i)
+    -- a business keeps its rooms and workshops as cells on the plan (85_biz)
+    local more = k.cap == 0 and S.Biz and S.Biz.cells(t, i) or ''
+    for c in more:gmatch('.') do
+      local top = rec.r[#rec.r]
+      if #top < MAX_ROW and (#rec.r == 1 or #top < #rec.r[#rec.r - 1]) then rec.r[#rec.r] = top .. c
+      elseif #rec.r < MAX_FLOORS then rec.r[#rec.r + 1] = c end
+    end
     -- people who lived in a small house when it was bought stay as a family of tenants
     if k.cap <= 8 and Town.numOf(p) > 0 and not lives(t, i) then rec.m, rec.q = 1, min(k.cap, Town.numOf(p)) end
     S.st.houses = S.st.houses or {}
@@ -334,9 +342,10 @@ local function allLet(t, i)
   end
 end
 -- one more room: at the end of a floor, or the first one of a new floor
-local function canAdd(rec, k, f)
+-- a home on land of its own grows up to twelve rooms; a business of the hero's as far as five by five
+local function canAdd(rec, k, f, biz)
   local r = rec.r
-  if not yardOf(k) or total(r) >= MAX_ROOMS then return false end
+  if not (yardOf(k) and total(r) < MAX_ROOMS or biz and total(r) < MAX_ROW * MAX_FLOORS) then return false end
   if f == #r + 1 then return f <= MAX_FLOORS end
   return r[f] ~= nil and #r[f] < (f == 1 and MAX_ROW or #r[f - 1])
 end
@@ -346,7 +355,7 @@ local function addRoom(t, i, f)
   local k = Town.at(t, i)
   local rec = ensure(t, i)
   local sum = addCost(t, k, f)
-  if not canAdd(rec, k, f) or not ready(t, i, sum) then return false end
+  if not canAdd(rec, k, f, k.cap == 0 and S.Biz and S.Biz.of(t, i)) or not ready(t, i, sum) then return false end
   S.pay('hero', { t.id, 'biz' }, sum, 'build')
   rec.r[f] = (rec.r[f] or '') .. 'e'
   rec.inv = rec.inv + sum
@@ -528,7 +537,9 @@ S.on('week', function()
     local t, i = st.towns[key // 1000], key % 1000
     local p = t and t.plots[i] or 0
     local own = p >> 16 & 3 == 2
-    if p & 63 ~= rec.k or Town.condOf(p) == 0 or not own and rec.inv == 0 then st.houses[key] = nil
+    local kk = K.list[p & 63]
+    if p & 63 ~= rec.k or Town.condOf(p) == 0 or not own and rec.inv == 0 or not own and kk and kk.cap == 0 then st.houses[key] = nil
+    elseif kk and kk.cap == 0 then -- the plan of a business: its money is 85_biz's
     elseif not own then rec.own = nil
     else
       rec.own = true
@@ -964,7 +975,7 @@ local function build(rec, k, cond, t, seed)
       local s = seed + f * 5 + c * 3
       if power and kd ~= 'n' and kd ~= 's' and kd ~= 'o' then lamp(x + cw // 2 + (kd == 'l' and 24 or kd == 'f' and 22 or 0), y0 + 4, 3) end
       if cond < 5 then local q = x + 8 + s * 7 % (cw - 24); path({ q, y0 + 4, q + 5, y0 + 12, q + 1, y0 + 18, q + 7, y0 + 27, q + 4, y0 + 34 }); path({ q + 5, y0 + 12, q + 11, y0 + 15 }) end
-      DRAW[kd](x + 5, cw - 9, y0 + 4, y1 - 5, s, modern)
+      ;(DRAW[kd] or DRAW[S.Biz and S.Biz.alias(kd) or 'e'] or DRAW.e)(x + 5, cw - 9, y0 + 4, y1 - 5, s, modern)
       if stove and kd ~= 'k' and kd ~= 'p' and town and cw > 70 then shade(x + cw - 17, y1 - 14, 11, 8, 2); path({ x + cw - 17, y1 - 14, x + cw - 6, y1 - 14, x + cw - 6, y1 - 6, x + cw - 17, y1 - 6, x + cw - 17, y1 - 14 }) end
       -- wallpaper low on the wall, floor boards
       local p = {}
@@ -1054,7 +1065,17 @@ end
 local function condWord(c)
   return c >= 8 and L('как новый', 'as good as new') or c >= 5 and L('крепкий', 'sound') or c >= 3 and L('обветшал', 'shabby') or L('разваливается', 'falling apart')
 end
-local function roomName(code) return code == 'e' and L('Пустая комната', 'Empty room') or ROOM[code] and S.T(ROOM[code][2]) or S.T(XROOM:get(code)[1]) end
+-- what a cell is: its name and a line about it, a home's room, a room of another building or of a business
+local function about(code)
+  if code == 'e' then return L('Пустая комната', 'Empty room'), L('Голые стены и ведро с краской. Решите, что здесь будет.', 'Bare walls and a bucket of paint. Decide what it will be.') end
+  if ROOM[code] then return S.T(ROOM[code][2]), S.cap(S.T(ROOM[code][4])) .. '.' end
+  local x = code:find('%u') and XROOM:get(code)
+  if x then return S.T(x[1]), S.T(x[2]) end
+  local b = S.Biz and S.Biz.room(code)
+  if b then return b[1], b[2] end
+  return '?', ''
+end
+local function roomName(code) return (about(code)) end
 -- one line about what the house does now
 local function status(t, i, rec)
   local k, p = Town.at(t, i)
@@ -1157,7 +1178,7 @@ local function owned()
   local st, out, seen = S.st, {}, {}
   for _, key in ipairs(mine()) do
     local t, i = st.towns[key // 1000], key % 1000
-    if t and t.plots[i] and Town.ownerOf(t.plots[i]) == 2 and st.houses[key].k == t.plots[i] & 63 then out[#out + 1] = { t, i }; seen[key] = true end
+    if t and t.plots[i] and Town.ownerOf(t.plots[i]) == 2 and st.houses[key].k == t.plots[i] & 63 and K.list[t.plots[i] & 63].cap > 0 then out[#out + 1] = { t, i }; seen[key] = true end
   end
   local home = st.hero.home
   if home and home.own and not seen[home.town * 1000 + home.plot] then out[#out + 1] = { st.towns[home.town], home.plot } end
@@ -1181,7 +1202,7 @@ U.dealsMore[#U.dealsMore + 1] = { {'Мои дома','My houses'}, 'estates', fu
   local st = S.st
   local home = st.hero.home
   if home and home.own then return true end
-  if st.houses then for _, rec in pairs(st.houses) do if rec.own then return true end end end
+  if st.houses then for _, rec in pairs(st.houses) do if rec.own and K.list[rec.k] and K.list[rec.k].cap > 0 then return true end end end
   return false
 end }
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
@@ -1218,14 +1239,15 @@ local function page(g, a)
   local rec = view(t, i)
   local r = rec.r
   local own = Town.ownerOf(p) == 2
-  local can = own and h.town == t.id and k.cap > 0
+  local biz = k.cap == 0 and S.Biz and S.Biz.of(t, i)
+  local can = own and h.town == t.id and (k.cap > 0 or biz)
   local key = keyOf(t, i)
   if ui.key ~= key then ui = { key = key, f = 1, c = 1 } end
   ui.f = clamp(ui.f, 1, #r); ui.c = clamp(ui.c, 1, #r[ui.f])
-  local grow = yardOf(k)
+  local grow = yardOf(k) or biz
   local cond = Town.condOf(p)
   U.bold(16, 87, S.T(k.name), 22)
-  U.text(16, 114, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. L('/10 · комнат ', '/10 · rooms ') .. total(r) .. (grow and L(' из 12', ' of 12') or ''), 16)
+  U.text(16, 114, Town.name(t) .. L(' · состояние ', ' · condition ') .. cond .. L('/10 · комнат ', '/10 · rooms ') .. total(r) .. (grow and (biz and L(' из 25', ' of 25') or L(' из 12', ' of 12')) or ''), 16)
   Iso.show(g, drawing(t, i, rec))
   local wide, cw, rh, x0 = layout(r)
   for f = 1, #r do
@@ -1237,7 +1259,7 @@ local function page(g, a)
   end
   if can and grow then
     for f = 1, #r + 1 do
-      if canAdd(rec, k, f) then
+      if canAdd(rec, k, f, biz) then
         local n = r[f] and #r[f] or 0
         local x, y = x0 + n * cw + (f == 1 and 8 or cw // 2 - 18), BASE - f * rh + rh // 2 - 18
         if f == #r + 1 then x, y = x0 - 46 > 4 and x0 - 46 or 6, max(PT, BASE - #r * rh - 38) elseif f == 1 then x = min(438, x) end
@@ -1248,11 +1270,38 @@ local function page(g, a)
   end
   local said = S.said
   if k.cap == 0 then
-    -- a building that is not a home: what the room is, and the building's own business (98_halls)
-    local code = r[ui.f]:sub(ui.c, ui.c)
-    U.bold(16, 454, roomName(code) .. (#r > 1 and L(' · этаж ', ' · floor ') .. ui.f or ''), 20)
-    lines(ROOM[code] and S.cap(S.T(ROOM[code][4])) .. '.' or S.T(XROOM:get(code)[2]), 481, 2)
-    if S.Hall then S.Hall.panel(t, i, k, p, 530) end
+    -- a building that is not a home. A business of the hero's grows like a house: a cell, then what it will be
+    local f = ui.add
+    if f and can and canAdd(rec, k, f, biz) then
+      U.bold(16, 454, f == #r + 1 and L('Новый этаж', 'A new floor') or f == 1 and L('Пристройка сбоку', 'An extension at the side') or L('Помещение на этаже ', 'A room on floor ') .. f, 20)
+      lines(L('Стены и пол; первый этаж дороже из-за фундамента. Что в нём будет, решите потом.', 'Walls and floor; the ground floor costs more for the foundation. You decide later what it will be.'), 481, 2)
+      U.btn(8, 530, 464, 54, L('Пристроить · ', 'Build it · ') .. S.money(addCost(t, k, f)), function()
+        if addRoom(t, i, f) then ui.f, ui.c, ui.add = f, #view(t, i).r[f], nil end
+      end, true)
+    elseif ui.pick and can then
+      local j = 0
+      for _, o in ipairs(S.Biz.rooms(t, i) or {}) do
+        local x, y = 8 + j % 3 * 156, 454 + j // 3 * 40
+        if y < 650 then
+          cell(g, x, y, 152, 38, o[2], o[3], function()
+            if o[4]() then
+              local rc = ensure(t, i)
+              rc.r[ui.f] = rc.r[ui.f]:sub(1, ui.c - 1) .. o[1] .. rc.r[ui.f]:sub(ui.c + 1)
+              H.forget(); ui.pick = false
+            end
+          end)
+          j = j + 1
+        end
+      end
+      cell(g, 8 + j % 3 * 156, 454 + j // 3 * 40, 152, 38, L('Отмена', 'Cancel'), nil, function() ui.pick = false end)
+    else
+      local code = r[ui.f]:sub(ui.c, ui.c)
+      local name, text = about(code)
+      U.bold(16, 454, name .. (#r > 1 and L(' · этаж ', ' · floor ') .. ui.f or ''), 20)
+      lines(text, 481, 2)
+      if code == 'e' and can then U.btn(8, 530, 464, 54, L('Что здесь будет?', 'What will it be?'), function() ui.pick = true end, true)
+      elseif S.Hall then S.Hall.panel(t, i, k, p, 530) end
+    end
     if said then lines(said, 656, 2) end
     return
   end

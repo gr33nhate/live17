@@ -822,6 +822,44 @@ local function grow(key, what)
   if rm then f.rm = f.rm .. rm[1] else f[what] = f[what] + 1 end
   local p = t.plots[i]; t.plots[i] = Town.setCond(p, min(10, Town.condOf(p) + 1)); Town.touch(t)
   S.note(L('Готово. Новое работает с понедельника.', 'Done. The new part works from Monday.'))
+  return true
+end
+-- ---------------------------------------------------------------- the rooms of a business on the building's plan
+-- The rooms of a business are cells of its building, drawn and added like a house's (75_house): a + on the picture
+-- adds a cell, and its purpose is picked from the list below. A room of the list stands in a cell under a code of
+-- its own (CH, by its place in the list), a workshop more under 'Y'; f.rm keeps what they do, as before.
+local CH = '0123456789!#&/:;<=>@_{|}~,'
+-- what each looks like: the house engine's drawing of a room of the same sort
+local LOOK = { s = 'F', o = 'f', n = 'k', x = 'w', p = 'B', l = 'f', d = 'F', w = 's', M = 'A' }
+local BYCH = {}
+for n = 1, #CH do BYCH[CH:sub(n, n)] = n end
+function B.of(t, i) local key = t.id * 1000 + i; return mine(t, i) and st().f[key] and key end
+function B.alias(c) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and (LOOK[rm[1]] or 's') end
+function B.room(c) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and { T(rm[2]), rm[3] and S.cap(T(rm[3])) .. '.' or L('Отдел магазина.', 'A department of the shop.') } end
+-- what the fittings of a cell cost in a building of this kind
+function B.fitting(c, k) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and K.cost(k) * rm[4] // 100 or 0 end
+-- the cells a business has already, for a plan drawn the first time
+function B.cells(t, i)
+  local key = B.of(t, i)
+  if not key then return '' end
+  local f, out = st().f[key], {}
+  for c in f.rm:gmatch('.') do for n, rm in ipairs(D:get(48)) do if rm[1] == c then out[#out + 1] = CH:sub(n, n); break end end end
+  return string.rep(mine(t, i).cat == 'prod' and 'Y' or 'A', (f.lv or 1) - 1) .. table.concat(out)
+end
+-- what an empty cell may become: { code, name, sub, fn }; nil when it is not a business of the hero's
+function B.rooms(t, i)
+  local key = B.of(t, i)
+  if not key then return end
+  local _, _, k, f = at(key)
+  local works, cost, out = k.cat == 'prod', K.cost(k), {}
+  if f.lv < (works and 3 or 4) then out[1] = { works and 'Y' or 'A', works and L('Ещё цех', 'A workshop more') or L('Ещё зал', 'A hall more'), money(cost * 3 // 10 * f.lv), function() return grow(key, 'lv') end } end
+  for n, rm in ipairs(D:get(48)) do
+    local have = select(2, f.rm:gsub(rm[1], ''))
+    if (rm[5] == 3 or rm[5] == (works and 1 or 2)) and Town.pop(t) >= (rm[7] or 0) and S.year() >= (rm[8] or 0) and have < rm[6] and #f.rm < 2 + k.jobs // 10 then
+      out[#out + 1] = { CH:sub(n, n), T(rm[2]), money(cost * rm[4] // 100), function() return grow(key, n) end }
+    end
+  end
+  return out
 end
 local function shut(key, on)
   local t, i, k = at(key)
@@ -949,7 +987,9 @@ scr.biz_one = function(key)
     end
     if f.lv < (k.cat == 'prod' and 3 or 4) then
       local x = f.b and L('Новый цех: ', 'New shop: ') .. T(D:get(49)[f.b][3][f.lv + 1]) or L('Расширить', 'Expand')
-      b[#b + 1] = { 'b', x, sure(L('Расширить дело?', 'Expand?'), x .. L('. Со второго цеха нужен управляющий.', '. From the second shop on you need a manager.'), L('Расширить', 'Expand'), grow, key, 'lv'), money(cost * 3 // 10 * f.lv) }
+      -- a workshop more is a cell more on the plan of the building (75_house), like any other room
+      b[#b + 1] = { 'b', x, function() local t0, i0 = townOf(key); U.go('house', { t = t0.id, i = i0 }) end, money(cost * 3 // 10 * f.lv) }
+      b[#b + 1] = { 's', L('Со второго цеха нужен управляющий. Цех пристраивается на плане здания: знак +.', 'From the second shop on you need a manager. A shop is added on the plan of the building: the + sign.') }
     end
     b[#b + 1] = { 'b', L('Здание: оборудование и помещения', 'The building: equipment and rooms'), cb(U.go, 'biz_gear', key) }
     local r = f.rv
@@ -1018,12 +1058,11 @@ scr.biz_gear = function(key)
   b[#b + 1] = { 's', L('Помещений ', 'Rooms ') .. #f.rm .. L(' из ', ' of ') .. cap .. (works and f.lv > most(f) and L('. Одному не уследить: теряется треть выручки.', '. Too much for one pair of eyes: a third of the takings is lost.') or '') }
   for n, rm in ipairs(D:get(48)) do
     local have = select(2, f.rm:gsub(rm[1], ''))
-    if (rm[5] == 3 or rm[5] == (works and 1 or 2)) and Town.pop(t) >= (rm[7] or 0) and S.year() >= (rm[8] or 0) then
-      local name = T(rm[2]) .. (rm[3] and ': ' .. T(rm[3]) or '')
-      if have > 0 then b[#b + 1] = { 's', name .. (have > 1 and ' x' .. have or '') .. L(' · есть', ' · built') } end
-      if have < rm[6] and #f.rm < cap then b[#b + 1] = { 'b', name, cb(grow, key, n), money(cost * rm[4] // 100) } end
-    end
+    if have > 0 then b[#b + 1] = { 's', T(rm[2]) .. (rm[3] and ': ' .. T(rm[3]) or '') .. (have > 1 and ' x' .. have or '') } end
   end
+  -- rooms and workshops are added on the plan of the building, the same way as a house grows (75_house)
+  local _, i = townOf(key)
+  b[#b + 1] = { 'b', L('План здания: пристроить помещение', 'The plan: add a room'), function() U.go('house', { t = t.id, i = i }) end }
   return b
 end
 local function cycle() B.br = B.br % 5 + 1 end

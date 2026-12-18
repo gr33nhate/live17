@@ -418,12 +418,20 @@ U.screens.street = function()
     local v = s.tf[t.id] or 0
     b[7] = { 'bar', S.Town.name(t), v }
     b[8] = { 't', v >= 100 and L('Город ваш. Пока вы здесь и люди при деле, никто не спорит.', 'The town is yours. While you are here with your people nobody argues.')
-      or F(L('Хозяин улиц: {1}. Его сила {2}, ваша {3}.', 'The street boss: {1}. His strength {2}, yours {3}.'), bs, str, crew() + nerve() // 2 + v // 4) }
+      or F(L('Хозяин улиц: {1}. {2}', 'The street boss: {1}. {2}'), bs, (function()
+        -- strength is told in words, never in numbers: who is stronger, and by how much
+        local mine = crew() + nerve() // 2 + v // 4
+        return mine >= str * 3 // 2 and L('Вы заметно сильнее его.', 'You are clearly stronger.') or mine >= str and L('Силы примерно равны, перевес на вашей стороне.', 'About even, with the edge on your side.')
+          or mine * 3 // 2 >= str and L('Он чуть сильнее вас.', 'He is a little stronger than you.') or L('Он намного сильнее: пока не время.', 'He is far stronger: not yet.')
+      end)()) }
     if v < 100 then
       put(b, 12)
       b[11] = B(L('Убрать хозяина...', 'Remove the boss...'), 19, 1)
     end
-    for id, x in pairs(s.tf) do b[#b + 1] = { 's', S.Town.name(S.st.towns[id]) .. ': ' .. x .. L(' из 100 · сбор ', ' of 100 · income ') .. money(income(id, x)) } end
+    for id, x in pairs(s.tf) do
+      local hold = x >= 100 and L('город ваш', 'the town is yours') or x >= 60 and L('держите крепко', 'a firm hold') or x >= 30 and L('держите половину улиц', 'half the streets') or L('только начало', 'only a foothold')
+      b[#b + 1] = { 's', S.Town.name(S.st.towns[id]) .. ': ' .. hold .. L(' · сбор ', ' · income ') .. money(income(id, x)) }
+    end
     b[#b + 1] = { 's', L('Три города под вами, и вас назовут королём улиц.', 'Three towns, and they will call you king of the streets.') }
   end
   return b
@@ -438,7 +446,7 @@ U.screens.under = function()
     if away then return b end
     if not ban then
       b[4] = { 'g', { sums(L('Ставка $5', 'Bet $5')), cb(10, 5) }, { sums(L('Ставка $20', 'Bet $20')), cb(10, 20) } }
-      b[5] = { 's', L('Победа платит 2,4 к одному, шанс примерно 36 из 100.', 'A win pays 2.4 to 1, the odds are about 36 in 100.') }
+      b[5] = { 's', L('Победа платит 2,4 к одному. Выигрывают реже, чем проигрывают: на долгом счету контора всегда в плюсе.', 'A win pays 2.4 to 1. People win less often than they lose: over time the house always comes out ahead.') }
     end
     b[#b + 1] = B(sums(L('Вечер за кассой конторы · $7, 3 ч, 9 сил', 'Evening at the counter · $7, 3 h, 9 energy')), 11)
     if not ban then b[#b + 1] = B(L('Запретить себе ставки на 28 дней', 'Ban myself from betting for 28 days'), 12) end
