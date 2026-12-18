@@ -64,23 +64,54 @@ local function get(s, i)
 end
 function S.parse(s) return (get(s, 1)) end
 
-local FILE = 'sim.txt'
+-- Two files, written in turn: if the reader dies while one is being written (no memory, no power), the other one
+-- is the life of a moment before. Each ends with its number: a file cut short has no end and is not read.
+local FILE, FILE2 = 'sim.txt', 'simb.txt'
+local seq
+local function check(s)
+  if type(s) ~= 'string' or s:sub(1, 3) ~= 'S1{' then return end
+  local n = s:match('\n#(%d+)$')
+  if n then return math.tointeger(tonumber(n)) end
+  return s:sub(-1) == '}' and 0 or nil   -- a save of the older builds, without its number
+end
+local function readOne(name)
+  local ok, s = pcall(function() return ctx.storage:read(name) end)
+  if ok and check(s) then return s, check(s) end
+end
+-- the newer of the two whole files
+function S.saved()
+  if not (ctx and ctx.storage) then return end
+  local a, na = readOne(FILE)
+  local b, nb = readOne(FILE2)
+  if b and (not a or nb > na) then a, na = b, nb end
+  if a then seq = math.max(seq or 0, na) end
+  return a
+end
 function S.save()
   if not (S.st and S.st.hero) or not (ctx and ctx.storage) then return end
   S.st.build = S.ver
-  local ok = pcall(function() ctx.storage:write(FILE, 'S1' .. S.dump(S.st)) end)
+  if not seq then S.saved(); seq = seq or 0 end
+  local body = S.dump(S.st)
+  S.collect()
+  local n = seq + 1
+  local ok = pcall(function() assert(ctx.storage:write(n % 2 == 1 and FILE2 or FILE, 'S1' .. body .. '\n#' .. n) ~= false) end)
+  if ok then seq = n end
   return ok
 end
-function S.saved()
-  if not (ctx and ctx.storage) then return end
-  local ok, s = pcall(function() return ctx.storage:read(FILE) end)
-  return ok and type(s) == 'string' and s:sub(1, 3) == 'S1{' and s or nil
+-- a copy from a slot becomes the life in play: it is written as the newest
+function S.restore(s)
+  if not (ctx and ctx.storage) or not check(s) then return false end
+  local body = s:gsub('\n#%d+$', '')
+  seq = (seq or 0) + 2
+  local ok = pcall(function() assert(ctx.storage:write(seq % 2 == 1 and FILE2 or FILE, body .. '\n#' .. seq) ~= false) end)
+  return ok and S.load()
 end
 function S.load()
   local s = S.saved()
   if not s then return false end
-  local ok, st = pcall(S.parse, s:sub(3))
+  local ok, st = pcall(S.parse, (s:sub(3):gsub('\n#%d+$', '')))
   if not ok or type(st) ~= 'table' or not st.towns or not st.hero or st.v ~= 3 then return false end
+  S.fire('load', st)   -- before the news go: a module may still need them
   if st.build ~= S.ver then st.news = {} end -- the texts of the news are numbered anew in every build
   S.W.size(st.sz)
   S.st, S.W.own, S.W.graph, S.Town.cache = st, nil, nil, {}
@@ -90,4 +121,7 @@ function S.load()
   S.W.reach(-1)
   return true
 end
-function S.forget() if ctx and ctx.storage then pcall(function() ctx.storage:remove(FILE) end) end end
+function S.forget()
+  if ctx and ctx.storage then pcall(function() ctx.storage:remove(FILE) end); pcall(function() ctx.storage:remove(FILE2) end) end
+  seq = nil
+end

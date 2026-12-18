@@ -54,6 +54,7 @@ local function words(k) return WORDS:get(k) end
 -- The rubric of a line that came without one, by its Russian words: rubric=word, and =1 for what is written every
 -- week and is the first to be forgotten
 local GUESS = 'cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'
+  .. 'cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;'
   .. 'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'
 -- {c}, {f}, {w} of a line: each is a list of pairs joined by a space
 local function fillX(text, x)
@@ -78,17 +79,17 @@ local function flush()
   if not d then d = {}; st.diary = d end
   local cur, other = {}, {}
   for i, p in ipairs(list) do cur[i] = fillX(S.newsText(p[1]), p[1].x) end
+  -- (the other language is not read: it would load a second bank of texts at once, more than the reader has;
+  -- a diary read after a change of language shows these lines as they were written)
   local was = S.ru
-  S.ru = not was
-  pcall(function() for i, p in ipairs(list) do other[i] = fillX(S.newsText(p[1]), p[1].x) end end)
-  S.ru = was
   for i, p in ipairs(list) do
-    local ru, en = was and cur[i] or other[i] or cur[i], was and (other[i] or cur[i]) or cur[i]
+    -- the line in this language is written out; the other one keeps the news itself, to be read when shown
+    local ru, en = was and cur[i] or p[1], was and p[1] or cur[i]
     local tag, dull = p[2], nil
     if not tag then
       tag = p[1][2] ~= 0 and 'town' or 'life'
       for rub, word, often in GUESS:gmatch('(%a+)=([^=;]+)=?(1?);') do
-        if ru:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
+        if cur[i]:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
       end
     end
     d[#d + 1] = { p[1][1], tag, ru, en, dull }
@@ -105,6 +106,32 @@ local function flush()
     st.diary = out
   end
 end
+-- the text of a diary line in one language: a line kept as news is read now, in the language of the screen
+function Press.line(e, ru)
+  local k = ru and 3 or 4
+  local v = e[k]
+  if type(v) == 'table' then
+    local ok, s = false, nil
+    local here = (S.ru and true or false) == (ru and true or false)
+    -- the other language only when texts are read by line: a whole second bank does not fit in the reader's memory
+    if here or S.bankMode == 'line' then
+      local was = S.ru
+      S.ru = ru
+      ok, s = pcall(function() return fillX(S.newsText(v), v.x) end)
+      S.ru = was
+    end
+    v = ok and s or e[7 - k]
+  end
+  return type(v) == 'string' and v or ''
+end
+-- after an update the texts are numbered anew: a line kept as news falls back to the one written out
+S.on('load', function(st)
+  if st.build == S.ver then return end
+  for _, e in ipairs(st.diary or {}) do
+    if type(e[3]) == 'table' then e[3] = type(e[4]) == 'string' and e[4] or '' end
+    if type(e[4]) == 'table' then e[4] = e[3] end
+  end
+end)
 -- the save is defined after this file, so it is wrapped when the first line is written
 local mySave
 local function ensure()
@@ -126,6 +153,7 @@ function S.news(pair, town, ...)
     if pendSt ~= st then pend, pendSt = {}, st end
     pend[#pend + 1] = { e, nextTag or false }
     ensure()
+    if #pend >= 40 then pcall(flush) end   -- a long stretch without a save must not pile the lines up
   end
   nextTag = nil
 end
@@ -1090,7 +1118,7 @@ local function chronicle(b)
     if e[1] // 28 == m then
       local day = e[1]
       local when = string.format('%d.%02d.%d', day % 28 + 1, day % 336 // 28 + 1, S.st.y0 + day // 336) .. ' · ' .. T(rub[e[2]] or rub.life)
-      local lines = U.wrap(S.ru and e[3] or e[4], 20, 446)
+      local lines = U.wrap(Press.line(e, S.ru), 20, 446)
       local tall = 24 + #lines * 26
       b[#b + 1] = { 'img', tall + 12, function(g, x, y, w)
         U.text(x, y, when, 16)

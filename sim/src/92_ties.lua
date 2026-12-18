@@ -865,8 +865,8 @@ function Ties.words()
   for i = 1, 2 do
     if w[i] then
       local pair = {}
-      for k = 1, 2 do S.ru = k == 1; pair[k] = say(w[i], i == 1 and fp or ep) end
-      S.ru = ru
+      -- one language only: reading the other would load its whole bank of texts
+      pair[1] = say(w[i], i == 1 and fp or ep); pair[2] = pair[1]
       list[#list + 1] = pair
     end
   end

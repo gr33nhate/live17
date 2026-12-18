@@ -273,7 +273,10 @@ local function marks(top)
   local d, out = S.st.diary or {}, {}
   for i = #d, 1, -1 do
     local e = d[i]
-    if #out < top and e[2] == 'life' and not e[5] and #e[3] < 170 and not e[3]:find('^Новый год') then table.insert(out, 1, { S.st.y0 + e[1] // 336, e[3], e[4] }) end
+    local ru, en = S.Press.line(e, true), S.Press.line(e, false)
+    -- a language that could not be read keeps an empty line: it is left out there, not shown in the other language
+    if ru == en and type(e[3]) ~= type(e[4]) then if S.ru then en = '' else ru = '' end end
+    if #out < top and e[2] == 'life' and not e[5] and #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en }) end
   end
   return out
 end
@@ -685,7 +688,7 @@ local function slotDo(a)
     k.slots[i] = nil
   else
     local ok, s = pcall(c.read, c, f)
-    if i > 0 and not (ok and type(s) == 'string' and s:sub(1, 3) == 'S1{' and wr('sim.txt', s)) or not S.load() then
+    if not (i > 0 and ok and S.restore(s) or i == 0 and S.load()) then
       S.note(L('Сохранение не читается.', 'This save cannot be read.'))
       return
     end
@@ -760,7 +763,7 @@ scr.bio = function(i)
   if not e then return { { 'h', L('Подробности не сохранились.', 'No details are left.') } } end
   local b = { { 'h', L('Прожитая жизнь', 'A finished life') }, { 't', T(e.n) .. ' (' .. e.b .. ' — ' .. e.d .. '), ' .. T(D:get(23 + e.k)[4]) .. '. ' .. lifeLine(e) .. '.' },
     { 't', verdict(e.sc) .. ': ' .. e.sc .. '/100.' }, { 't', e.w and '«' .. T(e.w) .. '»' or '' } }
-  for _, m in ipairs(e.x) do b[#b + 1] = { 's', m[1] .. ' · ' .. S.L(m[2], m[3]) } end
+  for _, m in ipairs(e.x) do local s = S.L(m[2], m[3]); if s ~= '' then b[#b + 1] = { 's', m[1] .. ' · ' .. s } end end
   return b
 end
 

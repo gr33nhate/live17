@@ -1,5 +1,5 @@
 do
-Sim={ver='0.19.0',ru=true}local S=Sim
+Sim={ver='0.19.1',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -16,22 +16,23 @@ b.all=ctx.package:read(b.name..'.txt')if type(b.all)~='string'then error('no tex
 S.bankMode,S.bankBytes='whole',#b.all
 end
 local function bankOpen(name)
+if bank then if bank.rd then pcall(bank.rd.close,bank.rd)end;bank=nil;S.collect()end
 local p=ctx.package
 local b={name=name,idx=p and p:read(name..'idx.txt'),cache={},n=0}if type(b.idx)~='string'then error('no texts: '..name,0)end
-local ok,rd=pcall(p.open_text,p,name..'.txt')if ok and rd then
-local good,line=pcall(function()rd:seek(0);return rd:read_line()end)
-if good and type(line)=='string'and line:gsub('[\r\n]+$','')=='OK17'then b.rd=rd else pcall(rd.close,rd)end
+local ok,rd=pcall(p.open_text,p,name..'.txt')
+if ok and rd then
+local good,line=pcall(function()rd:seek(0);return rd:read_line()end)if good and type(line)=='string'and line:gsub('[\r\n]+$','')=='OK17'then b.rd=rd else pcall(rd.close,rd)end
 end
 S.bankMode='line'if not b.rd then bankWhole(b)end
-if bank and bank.rd then pcall(bank.rd.close,bank.rd)end
 bank=b
 end
-local function bankGet(n,once)local name=S.ru and'ru'or'en'
-if not bank or bank.name~=name then bankOpen(name)end
+local function bankGet(n,once)
+local name=S.ru and'ru'or'en'if not bank or bank.name~=name then bankOpen(name)end
 local b=bank
 local s=b.cache[n]if s then return s end
 local off,nxt=signs(b.idx,n*4+1,4),signs(b.idx,n*4+5,4)if b.rd then
-local ok,line=pcall(function()b.rd:seek(off);return b.rd:read_line()end)if ok and type(line)=='string'then
+local ok,line=pcall(function()b.rd:seek(off);return b.rd:read_line()end)
+if ok and type(line)=='string'then
 line=line:gsub('[\r\n]+$','')if#line==nxt-off-1 then s=line end
 end
 if not s then bankWhole(b)end
@@ -5364,9 +5365,10 @@ return 1+pr.rng//7%n
 end
 local CAP=200
 local WORDS=S.data(10740,0,5,{rub=1,name=2,far=3,months=4,papers=5})local function words(k)return WORDS:get(k)end
-local GUESS='cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'..'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'
-local function fillX(text,x)if not x then return text end
-return(text:gsub('{(%a)}',function(c)local v=x[c]if not v then return nil end
+local GUESS='cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'..'cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;'
+..'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'local function fillX(text,x)if not x then return text end
+return(text:gsub('{(%a)}',function(c)
+local v=x[c]if not v then return nil end
 local o={}for i,p in ipairs(v)do o[i]=S.T(p)end
 return(table.concat(o,' '):gsub('%s+$',''))end))end
 local pend,pendSt,nextTag={},nil,nil
@@ -5378,13 +5380,11 @@ pend={}local d=st.diary
 if not d then d={};st.diary=d end
 local cur,other={},{}for i,p in ipairs(list)do cur[i]=fillX(S.newsText(p[1]),p[1].x)end
 local was=S.ru
-S.ru=not was
-pcall(function()for i,p in ipairs(list)do other[i]=fillX(S.newsText(p[1]),p[1].x)end end)S.ru=was
 for i,p in ipairs(list)do
-local ru,en=was and cur[i]or other[i]or cur[i],was and(other[i]or cur[i])or cur[i]local tag,dull=p[2],nil
+local ru,en=was and cur[i]or p[1],was and p[1]or cur[i]local tag,dull=p[2],nil
 if not tag then
 tag=p[1][2]~=0 and'town'or'life'for rub,word,often in GUESS:gmatch('(%a+)=([^=;]+)=?(1?);')do
-if ru:find(word,1,true)then tag,dull=rub,often~=''and 1 or nil;break end
+if cur[i]:find(word,1,true)then tag,dull=rub,often~=''and 1 or nil;break end
 end
 end
 d[#d+1]={p[1][1],tag,ru,en,dull}end
@@ -5399,7 +5399,23 @@ end
 st.diary=out
 end
 end
-local mySave
+function Press.line(e,ru)local k=ru and 3 or 4
+local v=e[k]if type(v)=='table'then
+local ok,s=false,nil
+local here=(S.ru and true or false)==(ru and true or false)if here or S.bankMode=='line'then
+local was=S.ru
+S.ru=ru
+ok,s=pcall(function()return fillX(S.newsText(v),v.x)end)S.ru=was
+end
+v=ok and s or e[7-k]end
+return type(v)=='string'and v or''end
+S.on('load',function(st)
+if st.build==S.ver then return end
+for _,e in ipairs(st.diary or{})do
+if type(e[3])=='table'then e[3]=type(e[4])=='string'and e[4]or''end
+if type(e[4])=='table'then e[4]=e[3]end
+end
+end)local mySave
 local function ensure()if S.save and S.save~=mySave then
 local old=S.save
 mySave=function(...)pcall(flush);return old(...)end
@@ -5410,39 +5426,43 @@ local oldNews=S.news
 function S.news(pair,town,...)local st=S.st
 if not st then nextTag=nil;return end
 local n=st.news
-local top=n and n[1]oldNews(pair,town,...)local e=st.news and st.news[1]if e and e~=top and st.hero then
+local top=n and n[1]oldNews(pair,town,...)local e=st.news and st.news[1]
+if e and e~=top and st.hero then
 if pendSt~=st then pend,pendSt={},st end
-pend[#pend+1]={e,nextTag or false}ensure()end
+pend[#pend+1]={e,nextTag or false}ensure()if#pend>=40 then pcall(flush)end
+end
 nextTag=nil
 end
 function Press.note(tag,pair,town,...)nextTag=tag
 S.news(pair,town,...)end
-local function tell(tag,town,texts,parts,x)local fmt,args={},{}for i,p in ipairs(texts)do args[i]=p;fmt[i]='{'..i..'}'end
+local function tell(tag,town,texts,parts,x)
+local fmt,args={},{}for i,p in ipairs(texts)do args[i]=p;fmt[i]='{'..i..'}'end
 local s=table.concat(fmt,' ')if parts and#parts>0 then
 local out={}for _,p in ipairs(parts)do
 if type(p)~='table'then out[#out+1]=p
 elseif#args<9 then args[#args+1]=p[1];out[#out+1]='{'..#args..'}'..p[2]end
 end
 s=s..' ('..table.concat(out,', ')..')'end
-local top=S.st.news[1]
-nextTag=tag
+local top=S.st.news[1]nextTag=tag
 S.news({s,s},town,table.unpack(args))local e=S.st.news[1]if x and e and e~=top then e.x=x end
 local shown={}for i,a in ipairs(args)do shown[i]=S.T(a)end
-return fillX(S.F(s,table.unpack(shown)),x)end
+return fillX(S.F(s,table.unpack(shown)),x)
+end
 local function friendHere(id)local best
 for _,p in ipairs(S.st.hero.pp)do if p.town==id and(not best or p.rel>best.rel)then best=p end end
 return best
 end
 local function gain(t,sum,from,why)local acc={t.id,from or'folk'}if t[acc[2]]<sum then return 0 end
-S.pay(acc,'hero',sum,why or'luck')return sum
+S.pay(acc,'hero',sum,why or'luck')
+return sum
 end
 local function applyFx(fx,t,parts)local h=S.st.hero
 parts=parts or{}if not fx then return parts end
-local function stat(key,d,floor)
-local was=h[key]if key=='health'then
+local function stat(key,d,floor)local was=h[key]if key=='health'then
 if d<0 then d=-min(-d,max(0,was-15))end
 if d~=0 then Hero.fx({health=d},'ill')end
-elseif d<0 then h[key]=max(min(was,floor),was+d)else h[key]=min(100,was+d)end
+elseif d<0 then h[key]=max(min(was,floor),was+d)
+else h[key]=min(100,was+d)end
 local got=h[key]-was
 if got~=0 then parts[#parts+1]={words('name')[key],(got>0 and' +'or' ')..got}end
 end
@@ -5829,7 +5849,7 @@ U.hit(x+w-64,y,64,38,function()jmon=months[at-1];U.page=1 end)end
 end}local rub=words('rub')for i=#d,1,-1 do
 local e=d[i]if e[1]//28==m then
 local day=e[1]local when=string.format('%d.%02d.%d',day%28+1,day%336//28+1,S.st.y0+day//336)..' · '..T(rub[e[2]]or rub.life)
-local lines=U.wrap(S.ru and e[3]or e[4],20,446)local tall=24+#lines*26
+local lines=U.wrap(Press.line(e,S.ru),20,446)local tall=24+#lines*26
 b[#b+1]={'img',tall+12,function(g,x,y,w)U.text(x,y,when,16)for k,l in ipairs(lines)do U.text(x,y+22+(k-1)*26,l,20)end
 g:line(x-2,y+tall+5,x+w+2,y+tall+5)end}elseif e[1]//28<m then break end
 end
@@ -7317,24 +7337,44 @@ local a,b=s:find('^-?%d+',i)return math.tointeger(tonumber(s:sub(a,b))),b+1
 end
 end
 function S.parse(s)return(get(s,1))end
-local FILE='sim.txt'function S.save()
-if not(S.st and S.st.hero)or not(ctx and ctx.storage)then return end
-S.st.build=S.ver
-local ok=pcall(function()ctx.storage:write(FILE,'S1'..S.dump(S.st))end)return ok
+local FILE,FILE2='sim.txt','simb.txt'
+local seq
+local function check(s)if type(s)~='string'or s:sub(1,3)~='S1{'then return end
+local n=s:match('\n#(%d+)$')if n then return math.tointeger(tonumber(n))end
+return s:sub(-1)=='}'and 0 or nil
+end
+local function readOne(name)local ok,s=pcall(function()return ctx.storage:read(name)end)
+if ok and check(s)then return s,check(s)end
 end
 function S.saved()if not(ctx and ctx.storage)then return end
-local ok,s=pcall(function()return ctx.storage:read(FILE)end)
-return ok and type(s)=='string'and s:sub(1,3)=='S1{'and s or nil
+local a,na=readOne(FILE)local b,nb=readOne(FILE2)if b and(not a or nb>na)then a,na=b,nb end
+if a then seq=math.max(seq or 0,na)end
+return a
 end
-function S.load()local s=S.saved()if not s then return false end
-local ok,st=pcall(S.parse,s:sub(3))if not ok or type(st)~='table'or not st.towns or not st.hero or st.v~=3 then return false end
-if st.build~=S.ver then st.news={}end
-S.W.size(st.sz)S.st,S.W.own,S.W.graph,S.Town.cache=st,nil,nil,{}S.W.riv,S.W.nets=nil,nil
+function S.save()if not(S.st and S.st.hero)or not(ctx and ctx.storage)then return end
+S.st.build=S.ver
+if not seq then S.saved();seq=seq or 0 end
+local body=S.dump(S.st)S.collect()local n=seq+1
+local ok=pcall(function()assert(ctx.storage:write(n%2==1 and FILE2 or FILE,'S1'..body..'\n#'..n)~=false)end)if ok then seq=n end
+return ok
+end
+function S.restore(s)
+if not(ctx and ctx.storage)or not check(s)then return false end
+local body=s:gsub('\n#%d+$','')seq=(seq or 0)+2
+local ok=pcall(function()assert(ctx.storage:write(seq%2==1 and FILE2 or FILE,body..'\n#'..seq)~=false)end)return ok and S.load()end
+function S.load()local s=S.saved()
+if not s then return false end
+local ok,st=pcall(S.parse,(s:sub(3):gsub('\n#%d+$','')))if not ok or type(st)~='table'or not st.towns or not st.hero or st.v~=3 then return false end
+S.fire('load',st)if st.build~=S.ver then st.news={}end
+S.W.size(st.sz)S.st,S.W.own,S.W.graph,S.Town.cache=st,nil,nil,{}
+S.W.riv,S.W.nets=nil,nil
 if S.Map then S.Map.forget();S.Map.center,S.Map.sel,S.Map.trace,S.Map.pin=nil,nil,nil,nil end
 if S.TownArt then S.TownArt.forget()end
 S.W.reach(-1)return true
 end
-function S.forget()if ctx and ctx.storage then pcall(function()ctx.storage:remove(FILE)end)end end
+function S.forget()if ctx and ctx.storage then pcall(function()ctx.storage:remove(FILE)end);pcall(function()ctx.storage:remove(FILE2)end)end
+seq=nil
+end
 end
 do
 local S=Sim
@@ -13236,9 +13276,7 @@ local list,ru,f,e,fp,ep={},S.ru,alive(t.f),t.e,tied('f'),tied('e')local w={f and
 e and ep and(e.st and{'206','206'}or{'207','207'})}
 for i=1,2 do
 if w[i]then
-local pair={}for k=1,2 do S.ru=k==1;pair[k]=say(w[i],i==1 and fp or ep)end
-S.ru=ru
-list[#list+1]=pair
+local pair={}pair[1]=say(w[i],i==1 and fp or ep);pair[2]=pair[1]list[#list+1]=pair
 end
 end
 return list[1]and list or nil
@@ -13310,19 +13348,18 @@ or n>=45 and L(-8522)or n>=25 and L(-8523)or L(-8524)end
 local function epi(cause,town,nat,age)return S.cap(T(Hero.CAUSE[cause]or Hero.CAUSE.ill))..', '..T(town)..(nat and' ('..T(nat)..')'or'')..', '..S.years(age)
 end
 local function marks(top)local d,out=S.st.diary or{},{}for i=#d,1,-1 do
-local e=d[i]if#out<top and e[2]=='life'and not e[5]and#e[3]<170 and not e[3]:find('^Новый год')then table.insert(out,1,{S.st.y0+e[1]//336,e[3],e[4]})end
+local e=d[i]local ru,en=S.Press.line(e,true),S.Press.line(e,false)if ru==en and type(e[3])~=type(e[4])then if S.ru then en=''else ru=''end end
+if#out<top and e[2]=='life'and not e[5]and#ru<170 and not ru:find('^Новый год')and not en:find('^New year')then table.insert(out,1,{S.st.y0+e[1]//336,ru,en})end
 end
 return out
 end
-local function bury()
-local st,h,z=S.st,hero(),Z()local d=h.dead
+local function bury()local st,h,z=S.st,hero(),Z()local d=h.dead
 if not d or d.rec then return end
 d.rec,z.k0,d.sc,d.came=true,kind(),score(),1+(st.fam and#st.fam.kids or 0)+max(0,h.fame and h.fame[d.town]or 0)*4
 for _,p in ipairs(h.pp)do if p.rel>=30 then d.came=d.came+1 end end
 if z.dk and not z.ds then z.ds=1 end
 local t,year,l=st.towns[d.town],st.y0+d.day//336,hall()l[#l+1]={n=nameP(h),f=h.sex==2,b=year-d.age,d=year,a=d.age,k=z.k0,ca=d.cause,sc=d.sc,c=Town.pair(t),l=natP(t),w=z.m.opus,x=marks(3)}if#l>24 then table.remove(l,1)end
-wr('simhall.txt',S.dump(l))
-end
+wr('simhall.txt',S.dump(l))end
 local die0=Hero.die
 function Hero.die()die0();pcall(bury)end
 local function measure(k,h,days)if k=='days'then return days elseif k=='mayor'then return h.mayor and 1 or 0 elseif k=='cash'then return h.cash
@@ -13565,23 +13602,23 @@ elseif a[1]==2 then
 if i==0 then S.forget()else pcall(c.remove,c,f)end
 k.slots[i]=nil
 else
-local ok,s=pcall(c.read,c,f)if i>0 and not(ok and type(s)=='string'and s:sub(1,3)=='S1{'and wr('sim.txt',s))or not S.load()then
-S.note(L(-8581))
-return
+local ok,s=pcall(c.read,c,f)if not(i>0 and ok and S.restore(s)or i==0 and S.load())then
+S.note(L(-8581))return
 end
-k.slots[0]=k.slots[i]U.home(hero().dead and'dead'or'hero')end
+k.slots[0]=k.slots[i]
+U.home(hero().dead and'dead'or'hero')end
 keepSave()end
 local function now(a)return function()slotDo(a)end end
 scr.slots=function()local sl=K().slots
 local h=S.st and S.st.hero
 local live=h and not h.dead
-local b={{'h',L(-8582)}}
-for i=0,5 do
-local s=i==0 and live and meta()or sl[i]local what,g=s and T(s.n)..', '..dateOf(s),{'g'}b[#b+1]={'s',(i==0 and L(-8583)or L(-8584)..i)..': '..(s and what..' · '..T(s.c)..' · '..S.money(s.cash)or L(-8585))}if s and not(i==0 and live)then
-g[2]={L(-8586),ask(L(-8587)..i..'?',L(-8588),L(-8586),slotDo,{0,i})}
-end
+local b={{'h',L(-8582)}}for i=0,5 do
+local s=i==0 and live and meta()or sl[i]
+local what,g=s and T(s.n)..', '..dateOf(s),{'g'}b[#b+1]={'s',(i==0 and L(-8583)or L(-8584)..i)..': '..(s and what..' · '..T(s.c)..' · '..S.money(s.cash)or L(-8585))}if s and not(i==0 and live)then
+g[2]={L(-8586),ask(L(-8587)..i..'?',L(-8588),L(-8586),slotDo,{0,i})}end
 if live and i>0 then
-g[#g+1]={L(-8589),s and ask(L(-8590)..i..'?',what..L(-8591),L(-8592),slotDo,{1,i})or now({1,i})}end
+g[#g+1]={L(-8589),s and ask(L(-8590)..i..'?',what..L(-8591),L(-8592),slotDo,{1,i})
+or now({1,i})}end
 if s and(i>0 or not live)then
 g[#g+1]={L(-8593),ask(L(-8594),what..L(-8595),L(-8593),slotDo,{2,i})}end
 if g[2]then b[#b+1]=g end
@@ -13589,64 +13626,69 @@ end
 return b
 end
 local save0=S.save
-function S.save()
-local ok,st=save0(),S.st
+function S.save()local ok,st=save0(),S.st
 local m=K().slots[0]if ok and not st.hero.dead and not(m and m.day//28==st.day//28 and m.y0==st.y0)then keep.slots[0]=meta();keepSave()end
 return ok
 end
 local forget0=S.forget
-function S.forget()forget0()K().slots[0]=nil
+function S.forget()
+forget0()K().slots[0]=nil
 keepSave()end
 local function lifeLine(e)return epi(e.ca,e.c,e.l,e.a)end
 local function useWorld(e)local C=S.Create
 E.world,C.year,C.nations,C.code=e,e.y0,e.nn,''U.home('start');U.go('creator')end
-scr.roster=function()local list=rtab==1 and K().worlds or hall()local b={{'h',L(-8596)},U.tabs({L(-8597),L(-8598)},rtab,function(k)library(k)()end)}
-if not list[1]then
-b[3]={'t',rtab==1 and L(-8599)or L(-8600)}end
+scr.roster=function()local list=rtab==1 and K().worlds or hall()
+local b={{'h',L(-8596)},U.tabs({L(-8597),L(-8598)},rtab,function(k)library(k)()end)}if not list[1]then
+b[3]={'t',rtab==1 and L(-8599)or L(-8600)}
+end
 for i=#list,1,-1 do
-local e=list[i]local s=rtab==1 and L(-8601)..e.nn..' · #'..e.seed or lifeLine(e)
-b[#b+1]=rtab==1 and plate(T(e.n)..'  ·  '..e.y0,s,ask(T(e.n)..'?',s,L(-8602),useWorld,e))or plate(T(e.n)..' ('..e.b..' — '..e.d..')',s,go('bio',i))end
+local e=list[i]local s=rtab==1 and L(-8601)..e.nn..' · #'..e.seed or lifeLine(e)b[#b+1]=rtab==1 and plate(T(e.n)..'  ·  '..e.y0,s,ask(T(e.n)..'?',s,L(-8602),useWorld,e))or plate(T(e.n)..' ('..e.b..' — '..e.d..')',s,go('bio',i))
+end
 return b
 end
 scr.bio=function(i)local e=hall()[i]if not e then return{{'h',L(-8603)}}end
-local b={{'h',L(-8604)},{'t',T(e.n)..' ('..e.b..' — '..e.d..'), '..T(D:get(23+e.k)[4])..'. '..lifeLine(e)..'.'},{'t',verdict(e.sc)..': '..e.sc..'/100.'},{'t',e.w and'«'..T(e.w)..'»'or''}}for _,m in ipairs(e.x)do b[#b+1]={'s',m[1]..' · '..S.L(m[2],m[3])}end
+local b={{'h',L(-8604)},{'t',T(e.n)..' ('..e.b..' — '..e.d..'), '..T(D:get(23+e.k)[4])..'. '..lifeLine(e)..'.'},
+{'t',verdict(e.sc)..': '..e.sc..'/100.'},{'t',e.w and'«'..T(e.w)..'»'or''}}for _,m in ipairs(e.x)do local s=S.L(m[2],m[3]);if s~=''then b[#b+1]={'s',m[1]..' · '..s}end end
 return b
 end
 local function stepDone(k,h)local n=0
 for _,p in ipairs(h.pp)do if p.mate then n=9 elseif not p.kin then n=n+1 end end
-return({h.home,h.job or h.mayor,h.shifts>=6,h.cash+h.bank>=50*RATE,h.edu>=2 or h.learnt>0,n>=2,n>=9 or#Z().al>=3 or h.home and h.home.own})[k]
-end
+return({h.home,h.job or h.mayor,h.shifts>=6,h.cash+h.bank>=50*RATE,h.edu>=2 or h.learnt>0,n>=2,n>=9 or#Z().al>=3 or h.home and h.home.own})[k]end
 local function topic(n)return function()U.stack[#U.stack][2]=n;U.page=1 end end
-scr.help=function(k)local list=D:get(21)if not k then
+scr.help=function(k)local list=D:get(21)
+if not k then
 return{{'h',L(-8605)},{'img',560,function(_,x,y,w)local cw=(w-8)//2
 for i,d in ipairs(list)do
 local bx,by=x+(i-1)%2*(cw+8),y+(i-1)//2*56
-U.round(bx,by,cw,50);U.foot(bx,by,cw,50)U.bold(bx+8,by+3,fit(T(d[1]),17,cw-14),17)U.text(bx+8,by+27,fit(T(d[2]),14,cw-14),14)U.hit(bx,by,cw,50,topic(i))end
+U.round(bx,by,cw,50);U.foot(bx,by,cw,50)U.bold(bx+8,by+3,fit(T(d[1]),17,cw-14),17)
+U.text(bx+8,by+27,fit(T(d[2]),14,cw-14),14)U.hit(bx,by,cw,50,topic(i))end
 end}}end
 local b,h={{'h',T(list[k][1])}},S.st and S.st.hero
 local live,told=h and not h.dead,0
 for i,s in ipairs(D:get(k))do
 if k>1 then b[#b+1]={'t',sums(T(s))};b[#b+1]={'gap',8}else
-local done=live and stepDone(i,h)b[#b+1]={'img',30,function(g,x,y)g:rect(x,y+2,20,20)if done then U.fill(x+4,y+6,12,12)end
+local done=live and stepDone(i,h)
+b[#b+1]={'img',30,function(g,x,y)g:rect(x,y+2,20,20)if done then U.fill(x+4,y+6,12,12)end
 U.bold(x+32,y,sums(T(s[1])),20)end}if not done and told<4 then b[#b+1]={'s',sums(T(s[2]))}end
 if not done then told=told+1 end
 end
 end
-b[#b+1]={'g',{L(-8606),topic(nil)},{L(-8607),topic(k%#list+1)}}return b
+b[#b+1]={'g',{L(-8606),topic(nil)},{L(-8607),topic(k%#list+1)}}
+return b
 end
 scr.menu=function()local st=S.st
 local live=st and st.hero and not st.hero.dead
-return{{'h',L(-8608)},{'b',L(-8582),go('slots')},
-{'b',L(-8609),library(1)},{'b',L(-8605),go('help')},{'b',L(-8610),function()S.setLang(not S.ru)end},{'b',L(-8611),go('creator')},
-{'b',L(-8612),function()if live then S.save()end;U.home('start')end},{'b',L(-8613),function()if live then S.save()end
-S.note(L(-8614))
-pcall(ctx.quit,ctx)end},{'s','Life17 '..S.ver..(st and L(-8615)..st.seed or'')..' · '..S.memKB()..' KB'}}end
+return{{'h',L(-8608)},{'b',L(-8582),go('slots')},{'b',L(-8609),library(1)},{'b',L(-8605),go('help')},
+{'b',L(-8610),function()S.setLang(not S.ru)end},{'b',L(-8611),go('creator')},{'b',L(-8612),function()if live then S.save()end;U.home('start')end},{'b',L(-8613),function()
+if live then S.save()end
+S.note(L(-8614))pcall(ctx.quit,ctx)end},{'s','Life17 '..S.ver..(st and L(-8615)..st.seed or'')..' · '..S.memKB()..' KB'}}
+end
 local start0=scr.start
-scr.start=function()local b=start0()table.insert(b,max(1,#b-1),{'g',{L(-8582),go('slots')},{L(-8596),library(2)},
-{L(-8605),go('help')}})return b
+scr.start=function()local b=start0()table.insert(b,max(1,#b-1),{'g',{L(-8582),go('slots')},{L(-8596),library(2)},{L(-8605),go('help')}})return b
 end
 local n=#U.dealsMore
-U.dealsMore[n+1]={{'25O','25O'},'aims'}U.dealsMore[n+2]={{'25E','25E'},'dares'}U.dealsMore[n+3]={{'26e','26e'},'clan'}end
+U.dealsMore[n+1]={{'25O','25O'},'aims'}
+U.dealsMore[n+2]={{'25E','25E'},'dares'}U.dealsMore[n+3]={{'26e','26e'},'clan'}end
 do
 local S=Sim
 local L,U,Hero,Town,P,Scene,W,rnd=S.L,S.U,S.Hero,S.Town,S.People,S.Scene,S.W,S.rnd
