@@ -296,7 +296,9 @@ local function freeName(fem, from)
   end
   return (from - 1) % 12 + 1
 end
-local function addKid(fem, years, n, adopted)
+local addKid
+function Fam.kid(fem, years, n) return addKid(fem, years, n) end -- for the emulator's test buttons
+addKid = function(fem, years, n, adopted)
   local st, f = S.st, F()
   local k = { n = n, f = fem and true or false, b = st.day - years * 336, bond = years > 0 and 35 or 60, done = years, edu = 1, ad = adopted or nil }
   f.kids[#f.kids + 1] = k

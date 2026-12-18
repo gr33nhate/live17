@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.8.0', ru = true }
+Sim = { ver = '0.9.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -29,7 +29,7 @@ local function bankWhole(b)
   if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
   b.all = ctx.package:read(b.name .. '.txt')
   if type(b.all) ~= 'string' then error('no texts: ' .. b.name, 0) end
-  S.bankMode = 'whole'
+  S.bankMode, S.bankBytes = 'whole', #b.all
 end
 local function bankOpen(name)
   local p = ctx.package

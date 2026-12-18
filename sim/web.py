@@ -19,6 +19,13 @@ button{font:14px inherit;margin:3px 3px 3px 0;padding:6px 10px}pre{white-space:p
 <label><input type=checkbox id=safe> сыт и здоров каждое утро</label></p>
 <p>Деньги: <button onclick="send('CASH 100')">+$100</button><button onclick="send('CASH 1000')">+$1 000</button><button onclick="send('CASH 10000')">+$10 000</button><button onclick="send('CASH -100')">−$100</button></p>
 <p>Герой: <button onclick="send('HEAL')">здоровье и силы 100</button><button onclick="send('SKILL 10')">умение +10</button><button onclick="send('EDU')">образование +1</button><button onclick="send('FAME 10')">слава в городе +10</button></p>
+<p>Работа и власть: <button onclick="cheat('job 1')">рабочий</button><button onclick="cheat('job 2')">мастер</button><button onclick="cheat('job 3')">специалист</button><button onclick="cheat('job 4')">начальник</button><button onclick="cheat('mayor')">стать мэром</button><button onclick="cheat('unmayor')">снять с поста</button><button onclick="cheat('gang')">главарь банды</button><br>
+Своё дело: <button onclick="cheat('biz shop')">лавка</button><button onclick="cheat('biz tavern')">трактир</button><button onclick="cheat('biz workshop')">мастерская</button><button onclick="cheat('biz factory')">фабрика</button></p>
+<p>Жизнь: <button onclick="cheat('home')">купить дом</button><button onclick="cheat('car')">машина</button><button onclick="cheat('spouse')">супруг</button><button onclick="cheat('child 0')">младенец</button><button onclick="cheat('child 17')">ребёнок 17 лет</button><button onclick="cheat('age 10')">+10 лет герою</button><button onclick="cheat('ill')">тяжёлая болезнь</button><button onclick="cheat('die')">умереть</button></p>
+<p>Закон: <button onclick="cheat('court')">суд через 3 дня</button><button onclick="cheat('jail')">в тюрьму</button><button onclick="cheat('free')">чист перед законом</button></p>
+<p>Города: <button onclick="cheat('town big')">самый большой</button><button onclick="cheat('town small')">самый маленький</button><button onclick="cheat('town rich')">богатый</button><button onclick="cheat('town poor')">бедный</button><button onclick="cheat('town gone')">заброшенный</button><button onclick="cheat('town next')">следующий</button><br>
+С этим городом: <button onclick="cheat('abandon')">забросить</button><button onclick="cheat('sick')">эпидемия</button><button onclick="cheat('dry')">запасы на исходе</button></p>
+<p>Сцена: <input id=scene size=14 placeholder="имя сцены"><button onclick="cheat('scene '+document.getElementById('scene').value)">показать</button><button onclick="cheat('list')">список сцен</button></p>
 <p>Экран: <select id=scr></select><button onclick="send('GO '+document.getElementById('scr').value)">открыть</button></p>
 <p><button onclick="send('SAVE')">Сохранить</button><button onclick="send('RELOAD')">Перезагрузить код</button></p>
 <p>Деньги добавляются и отнимаются через счёт «остальной мир», так что касса игры сходится. «Прожить» — обычные дни героя, как кнопки «День» и «Неделя»: смена, еда, ночлег; останавливается только на смерти.</p><pre id=err></pre></div>
@@ -32,6 +39,7 @@ function paint(st){g.fillStyle='#f4f2ea';g.fillRect(0,0,480,800);g.strokeStyle=g
   else if(k=='T'){g.font=o[3]+'px Arial';g.fillText(o[5],o[1],o[2])}}
  document.getElementById('info').innerHTML=[['Экран',st.screen],['Память Lua, КБ',st.gc],['Команд рисования',st.draws+' из 1024'],['Работа нажатия, тыс. инстр.',st.work/1000],['Работа рисования, тыс. инстр.',st.paint/1000],['Год, день',st.year+', '+st.day],['Деньги',(st.cash/100).toFixed(2)+' $, в банке '+(st.bank/100).toFixed(2)+' $'],['Герой',st.who]].map(r=>'<tr><td>'+r[0]+'<td>'+r[1]).join('');
  document.getElementById('err').textContent=st.err}
+function cheat(c){send('CHEAT '+c)}
 function live(n){send('LIVE '+n+(document.getElementById('safe').checked?' safe':''))}
 const SCREENS=['map','place','hero','deals','work','home','people','family','journal','press','events','bag','shop','body','self','law','hall','great','front','ring','band','estates','menu','creator'];
 document.getElementById('scr').innerHTML=SCREENS.map(s=>'<option>'+s).join('');

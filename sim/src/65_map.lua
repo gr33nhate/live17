@@ -27,10 +27,12 @@ local near, ekey = Wd.side, Wd.ekey
 
 local MAP_BUDGET, MAX_PTS = 700, 56
 local thin = false
+-- a stroke is kept as a string, two bytes a coordinate (offset by 1024): a table of numbers would cost the reader
+-- about eight times the memory, and the map holds some four hundred strokes
 local function stroke(pts)
   if #pts < 4 then return end
   spent = spent + 1
-  rec[#rec + 1] = pts
+  rec[#rec + 1] = S.Iso.pack(pts)
 end
 local function ink(x, y, w, h) spent = spent + 1; V.ink(x, y, w, h) end
 -- Cut a segment to the map area; nil when it lies outside
@@ -826,12 +828,14 @@ function M.draw(g)
   local f = S.U.font
   for k = 1, #M.rec do
     local p = M.rec[k]
+    if type(p) == 'string' then g:polyline((S.Iso.unpack(p))); goto next end
     local r = p.r
     if not r then g:polyline(p)
     elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], { fill = true, color = 0 })
     elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], { fill = true })
     elseif r == 3 then g:rect(p[1], p[2], p[3], p[4])
     else g:text(p[1], p[2], p[3], { font = f(p[4]) }) end
+    ::next::
   end
 end
 -- the hex under a point of the screen

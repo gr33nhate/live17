@@ -805,6 +805,7 @@ local function build(t, kind)
   S.note(F(L('Участок ваш. Строят: {1}. Дело откроется через {2} нед.', 'The plot is yours. Builders: {1}. The business opens in {2} weeks.'),
     T(D:get(50)[cost < 30000 and 1 or cost < 150000 and 2 or 3][hash(t.id, i, 86) % 5 + 1]), K.weeks(k)))
 end
+B.build = build -- the emulator's test buttons open a business with it
 local function why(t, k)
   local n = k.need
   return Town.pop(t) < k.pop and L('Здесь слишком мало людей. Нужен город побольше.', 'Too few people here. A bigger town is needed.')

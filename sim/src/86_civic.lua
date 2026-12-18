@@ -184,6 +184,7 @@ local function civ()
   if not c then c = { t = {}, hits = {}, gw = {}, trail = {}, next = st.day + 90, st = 2, dirt = 0, honor = 0 }; st.civ = c end
   return c
 end
+C.civ = civ
 local function rec(id) local c = civ(); local r = c.t[id]; if not r then r = {}; c.t[id] = r end; return r end
 local function note(pair, town, ...) if S.Press then S.Press.note('town', pair, town, ...) else S.news(pair, town, ...) end end
 local function fame(id, n)
@@ -255,6 +256,7 @@ local function scales(t)
   -- police and doctors paid late when the town's trade is down (88_towns)
   local lean = S.Towns and S.Towns.lean(t) or 0
   d.safe, d.care = d.safe - lean, d.care - lean // 2
+  if S.Rules then S.Rules.scales(t, d) end -- the town's rules (90_rules)
   local cv = S.st.civ
   if cv then
     local of = cv.of
@@ -276,6 +278,7 @@ local function econ(t)
   local c = Town.scan(t)
   local week = S.st.day // 7
   if c.ecw == week then return c.ec end
+  if S.Towns and S.Towns.gone(t) then c.ec, c.ecw = 4, week; return 4 end -- an abandoned town has no economy
   local w, e = Town.labour(t)
   local s = 44 + (w > 0 and e * 16 // w or 16) + (Town.rail(t) and 4 or 0) + (c.res >= 1500 and 4 or 0) + (S.st.seed + t.id * 37 + S.year() // 2 * 13) % 41 - 20
   local cv = S.st.civ
@@ -689,7 +692,8 @@ scr.office = function()
     end end
     b[#b + 1] = { 'g', { '-2%', tax(-2) }, { '+2%', tax(2) } }
     local taxes = rev(t) * of.tax // 10
-    b[#b + 1] = { 's', S.F(L('сборы {1} · расходы {2} · итог {3} в неделю', 'taxes {1} · spending {2} · result {3} a week'), S.money(taxes), S.money(sum), S.money(taxes - sum)) }
+    b[#b + 1] = { 's', S.F(L('по плану: сборы {1} · расходы {2} · итог {3} в неделю', 'planned: taxes {1} · spending {2} · result {3} a week'), S.money(taxes), S.money(sum), S.money(taxes - sum)) }
+    if S.Towns then S.Towns.ledger(b, t) end
     local md = budgetMood(t, of)
     b[#b + 1] = { 's', S.F(L('Настроение от бюджета: {1} десятых процента в неделю. Урежете деньги, и служб станет меньше.', 'Mood from the budget: {1} tenths of a per cent a week. Cut the money and there will be less service.'), md) }
   elseif tab == 2 then
@@ -1105,7 +1109,7 @@ local function mayorWeek(c, of, h)
   local gov, folk = { t.id, 'gov' }, { t.id, 'folk' }
   for k, a in pairs(of.acts or {}) do a[2] = a[2] - 1; if a[2] <= 0 then of.acts[k] = nil; Town.touch(t) end end
   -- the budget is real money: more service is more pay to the residents, a cut stays in the treasury; so does the tax
-  local d = (t.emp or 0) * 31 * (of.tax - 10) // 10
+  local d = (t.emp or 0) * 62 * (of.tax - 10) // 10 -- each per cent is a hundredth of the pay
   for _, ln in ipairs(LINES) do d = d - (lineCost(t, of, ln) - lineCost(t, { b = {} }, ln)) end
   if d > 0 then S.pay(folk, gov, min(d, max(0, t.folk)), 'tax') elseif d < 0 then S.pay(gov, folk, min(-d, max(0, t.gov)), 'services') end
   if of.debt > 0 then

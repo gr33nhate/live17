@@ -93,6 +93,11 @@ while true do
     elseif cmd == 'FAME' then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + (tonumber(a) or 10)
     elseif cmd == 'GO' and S.U.screens[a] then S.U.home(a)
     elseif cmd == 'SAVE' then S.save()
+    elseif cmd == 'CHEAT' then
+      -- read anew each time, so the buttons can be changed without a restart
+      local r = dofile('sim/cheats.lua').run(a, b)
+      if S.st and S.st.hero and not S.st.hero.dead then S.save() end
+      S.note('Проверка: ' .. r); io.stderr:write('CHEAT ', a, ': ', r, '\n')
     end
   end
   hook()

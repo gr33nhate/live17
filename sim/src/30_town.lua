@@ -292,24 +292,45 @@ local function money(t, c, e)
   local id, pay = t.id, S.pay
   local folk, biz, gov = { id, 'folk' }, { id, 'biz' }, { id, 'gov' }
   if c.jobs == 0 then return end
+  local TL = S.Towns
   local pubE, prodE, tradeE = c.pub * e // c.jobs, c.prod * e // c.jobs, c.trade * e // c.jobs
-  pay('world', biz, prodE * 1500, 'export')
-  pay(biz, folk, (e - pubE) * 620, 'wages')
-  pay(gov, folk, pubE * 620, 'wages')
-  pay(folk, gov, e * 31, 'tax')
-  pay(biz, gov, prodE * 40 + tradeE * 20, 'tax')
   local budget = e * 500
   if budget > t.folk then budget = t.folk > 0 and t.folk or 0 end
+  -- the town eats its own bread first: what its farms and fishermen bring, as far as the people need it
+  local farmJobs = (c.n[K.by.farm] or 0) * K.list[K.by.farm].jobs + (c.n[K.by.fishery] or 0) * K.list[K.by.fishery].jobs
+  local food = farmJobs * e // c.jobs * 1500
+  local eat = c.res * 80
+  if eat > budget * 2 // 5 then eat = budget * 2 // 5 end
+  if food > eat then food = eat end
+  pay(folk, biz, food, 'food')
+  -- the rest goes to market: the road takes its share
+  local reach = TL and TL.market(t) or 100
+  pay('world', biz, (prodE * 1500 - food) * reach // 100, 'export')
+  pay(biz, folk, (e - pubE) * 620, 'wages')
+  pay(gov, folk, pubE * 620, 'wages')
+  -- the residents' tax is a tenth of the pay; the works pay on what they sell
+  local tax = e * 62 + prodE * 40 + tradeE * 20
+  pay(folk, gov, e * 62, 'tax')
+  pay(biz, gov, prodE * 40 + tradeE * 20, 'tax')
+  -- the country's share of the taxes goes to its capital
+  local cap = TL and TL.capital(t)
+  if cap and cap ~= t then pay(gov, { cap.id, 'gov' }, tax * TL.share(t) // 100, 'state') end
+  budget = budget - food
   local here = budget * 13 // 20
   if here > tradeE * 2000 then here = tradeE * 2000 end
+  here = here * (TL and TL.trade and TL.trade(t) or 100) // 100
   pay(folk, biz, here, 'trade')
   pay(folk, 'world', budget - here, 'import')
   pay(gov, 'world', c.halls * 200, 'upkeep')
   pay(biz, 'world', c.shops * 150, 'upkeep')
-  if t.gov < 0 then pay('world', gov, -t.gov, 'subsidy') end
-  if t.biz < 0 then pay('world', biz, -t.biz, 'credit') end
+  -- an empty treasury is helped by the country's first, by the outside world only when that is empty too
+  if t.gov < 0 then
+    if cap and cap ~= t and cap.gov >= -t.gov * 3 then pay({ cap.id, 'gov' }, gov, -t.gov, 'subsidy') else pay('world', gov, -t.gov, 'subsidy') end
+  end
+  if t.biz < 0 then pay('world', biz, -t.biz, 'credit'); t.red = (t.red or 0) + 1 end
   local top = c.res * 600 + 30000
-  if t.gov > top then pay(gov, 'world', t.gov - top, 'remit') end
+  if cap == t then top = TL.people(t) * 600 + 30000 end
+  if t.gov > top then pay(gov, (cap and cap ~= t) and { cap.id, 'gov' } or 'world', t.gov - top, 'remit') end
   top = c.jobs * 3000 + 50000
   if t.biz > top then pay(biz, 'world', t.biz - top, 'dividend') end
   top = c.res * 1500 + 10000
@@ -353,7 +374,8 @@ end
 -- Answers whether anything changed.
 function Town.week(t, gen)
   local changed = false
-  local lived = Town.scan(t).res > 0
+  -- ruins are cleared only while the town lives: an abandoned one keeps them (88_towns)
+  local lived = Town.scan(t).res > 0 and not (S.Towns and S.Towns.gone(t))
   -- building sites and closed doors
   for i = 1, #t.plots do
     local p = t.plots[i]

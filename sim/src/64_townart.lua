@@ -462,6 +462,8 @@ function Art.ready(t, d)
     c = { key = key, out = out, tall = tall }
     keep(t, d, c)
   end
+  -- held packed while the plan is open (see Iso.pack)
+  for k = 1, #c.out do if type(c.out[k]) == 'table' then c.out[k] = Iso.pack(c.out[k]) end end
   Art.cache = c
   return c
 end

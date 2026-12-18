@@ -399,11 +399,38 @@ function Iso.car(u, v, along)
   path({ x - 3, y - 3 * k - 4, x - 2, y - 2 * k - 6, x + 2, y + 2 * k - 6, x + 3, y + 3 * k - 4 })
   mark({ x - 5, y - 5 * k - 4, x + 5, y + 5 * k - 4, x + 5, y + 5 * k, x - 5, y - 5 * k })
 end
+-- A stroke kept for long is a string, two bytes a coordinate offset by 1024: a table of numbers costs the reader
+-- about eight times the memory. Iso.show fills one table again for each packed stroke
+local byte, spack, unpack = string.byte, string.pack, table.unpack
+local FMT, sc = {}, {}
+function Iso.pack(p)
+  local n = #p
+  local f = FMT[n]
+  if not f then f = '>' .. string.rep('I2', n); FMT[n] = f end
+  for k = 1, n do
+    local v = math.floor(p[k] + 0.5) + 1024
+    sc[k] = v < 0 and 0 or v > 65535 and 65535 or v
+  end
+  return spack(f, unpack(sc, 1, n))
+end
+-- one call unpacks a stroke into a new table (the reader may keep what it is given until the frame is drawn);
+-- the offset of 1024 is taken off in place
+local sunpack, tpack = string.unpack, table.pack
+function Iso.unpack(s)
+  local n = #s // 2
+  local f = FMT[n]
+  if not f then f = '>' .. string.rep('I2', n); FMT[n] = f end
+  local p = tpack(sunpack(f, s))
+  p[n + 1], p.n = nil, nil
+  for j = 1, n do p[j] = p[j] - 1024 end
+  return p, n
+end
 -- The pen lines onto the screen
 function Iso.show(g, out)
   for k = 1, #out do
-    local p = out[k]
-    if #p >= 4 then g:polyline(p) elseif #p == 2 then g:line(p[1], p[2], p[1], p[2]) end
+    local p, n = out[k], nil
+    if type(p) == 'string' then p, n = Iso.unpack(p) else n = #p end
+    if n >= 4 then g:polyline(p) elseif n == 2 then g:line(p[1], p[2], p[1], p[2]) end
   end
 end
 -- The reader obeys about a thousand commands per redraw, so strokes are chained into long ones: from the end of

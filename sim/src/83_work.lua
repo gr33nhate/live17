@@ -1025,19 +1025,23 @@ function D.live(n)
   local r = { n = 0, cash = h.cash + h.bank, hl = h.health, en = h.energy, fd = h.food, md = h.mood, sk = h.skill, sh = h.shifts, day = st.day }
   paid, halt = 0, nil
   local stop
+  -- news that asks for a decision stops the days (82_body); it is told once and then forgotten
+  local B = S.Body
+  if B then B.stop = nil end
   for _ = 1, min(n, 7) do
     local ill, job, home, hl = h.ill, h.job, h.home, h.health
     D.one()
     r.n = r.n + 1
     stop = h.dead and '' or h.ill and not ill and L('Вы заболели.', 'You have fallen ill.') or job and not h.job and L('Вы остались без работы.', 'You are out of work.')
       or home and not h.home and L('Вы остались без жилья.', 'You have lost your home.') or h.food <= 0 and L('Вам нечего есть.', 'You have nothing to eat.')
-      or h.health < 40 and hl >= 40 and L('Здоровье на исходе.', 'Your health is failing.') or halt
+      or h.health < 40 and hl >= 40 and L('Здоровье на исходе.', 'Your health is failing.') or halt or B and B.stop ~= '' and B.stop or nil
     if not stop and not h.job and h.cash < 20 * RATE and st.day >= (w.pd or 0) and not (h.jail or h.army) then
       w.pd = st.day + 14
       stop = L('Деньги на исходе, а работы нет. Загляните: «Дела», «Работа». Простая найдётся всегда, а на доске есть подработки.', 'Money is running out and there is no job. Look into Affairs, Work: simple work is always there, and the board has odd jobs.')
     end
     if stop or Scene.waiting() > 0 then break end
   end
+  if B then B.stop = nil end
   if h.dead then S.forget(); U.home('dead'); return end
   S.save()
   w.rem = n - r.n

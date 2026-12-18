@@ -5894,7 +5894,7 @@ none in town, people travel
 Tax
 Taxes change at most once a day.
 Local tax set to {1}% (approval {2}%).
-taxes {1} · spending {2} · result {3} a week
+planned: taxes {1} · spending {2} · result {3} a week
 Mood from the budget: {1} tenths of a per cent a week. Cut the money and there will be less service.
 There is no free land left: something must go.
 The contract is let: {1}. Approval +3%.
@@ -6583,6 +6583,7 @@ You convicted an innocent person. A week later the real culprit was found.
  h
 A juror cannot have a record.
 You have already sat this week.
+a fall in the ruins
 Coal will last
 {1}: the last shift at the mine. The coal is gone. The miners handed in their lamps without a word.
 {1}: the mine goes deeper and gets poorer. They say there is coal for a couple of years.
@@ -6609,15 +6610,80 @@ Diphtheria
 {1}: diphtheria. The children are ill. The mothers do not sleep, nor do the doctors.
 Influenza
 {1}: a great flu. Half the town is off sick; the trams run half empty.
-{1}: the last resident has left. The town is abandoned: the windows are boarded up, grass grows on the square.
+an old mine watchman
+The watchman shows you a bunch of keys to doors nobody will open again. "They still pay me. Forgot to cross me off, I suppose. I don't remind them."
+an old couple
+The old couple sat you down to tea from the samovar. "The children asked us to the city. But how can we leave the graves? And our apple tree still bears."
+a foreman's widow
+The foreman's widow remembers where every shop stood and who kept it. She tells it as if the street outside were still busy.
+a solitary hunter
+The hunter watched you over the fence for a long time, then opened up after all. "It's quiet here. Quiet is what I want." He gave you some dried game for the road.
+a tramp living in the ruined tavern
+The tramp has made a whole household in the old tavern: a stove from a barrel, an armchair missing a leg. "No rent, quiet neighbours. What more do you want?"
+a painter looking for quiet
+The painter has been painting the empty streets for three years. "In a living town everything fidgets. Here the houses finally keep still."
+{1}: bare walls, broken glass, last year's leaves on the floor. Nothing to take.
+{1}: everything was carried off before you, even the door handles. On the wall, in charcoal: "We were here".
+{1}: a tin of coins under a floorboard, {2}. Somebody saved and never came back.
+{1}: a forgotten cash box in an office desk: {2}.
+{1}: a crate of tins in the cellar. Not all of them have swollen: food for a couple of days.
+{1}: a bundle of letters from {2}, tied with a ribbon. You read till dark: of a wedding, a harvest, and how everyone waited for the railway.
+{1}: a photograph on the wall: a wedding, everyone laughing. You left it hanging.
+{1}: a rotten floorboard gave way underfoot. Scrapes and a twisted ankle.
+{1}: a beam came down from the ceiling and missed you by a miracle. Dust, coughing, a cut elbow.
+{1}: someone asleep on rags in the corner. He woke, looked at you and turned to the wall.
+The town hall's watchman caught you in the abandoned building. A fine for trespassing: {1}.
+The owner of the plot caught you in his ruins. You paid {1} so that he would not call the police.
+A night in the ruins: {1}. The roof leaks and something rustles in the corners, but there is no wind.
+A night in the ruins: {1}. In winter it is almost the street, only without snow on the blanket.
+{1}: the ruins of the abandoned town were taken apart for bricks. Where the streets were there are fields and weeds now.
+{1}: new people have come to the abandoned town: {2}. There is smoke over the roofs again.
+{1}: the last shop has closed and everyone who could has left. The town is abandoned: the windows are boarded up, grass grows on the square.
 {1}: people have come back to the abandoned town. The first thing they unlocked was the tavern.
 In the crush by the market somebody took your purse: {1}. There are hardly any police in town.
 Thieves got into the house at night: {1} gone. The neighbour heard it all and decided it was the cat.
 Two men stopped you in a dark lane and politely asked for {1}. You did not argue.
 You have fallen ill: {1}. You need a doctor.
+taxes of residents and businesses
+pay of the town's staff
+upkeep of buildings
+to the country's treasury
+help from the country
+surplus to the country
+services above the usual
+land sold
+fines
+building
+repairs
+debt
+town rules
+The treasury's ledger comes in a week.
+The treasury last week
+{1}: closed: {2}. The goods did not pay for the road to market{3}.
+ ({1})
+Search the abandoned building
+This is not abandoned.
+You have been all over it today.
+Spend the night in the ruins
+You had to spend the night in the street.
+Call on the last residents
+There is no one to call on here.
+You called on them this week.
 The town has stood abandoned since {1}.
+ The ruins have been taken apart for bricks.
+Still living here: 
+ and 
+You may search the empty houses for what was left and sleep under a roof. There is no one here to catch you.
 There is {1} in the town. Take care: it is catching.
 Local tax
+The capital: {1}% of the taxes of every town in the country come here. From here, towns with an empty treasury are helped.
+{1}% of the taxes go to the country's treasury (the capital is {2}). If the town's treasury runs dry, the country helps.
+There are no roads: goods are sold only to those who come for them.
+Goods are sold here and sent on along the town's own roads.
+The market for the goods made here is {1}, {2} km by rail: the road takes almost nothing.
+The market for the goods made here is {1}, {2} km along the highway: part of the takings goes on the road.
+The market for the goods made here is {1}, {2} km along a poor road: it eats a good part of the takings.
+The spring mud: carts get stuck, trade is half stopped.
 The tax is mild: people are glad to come.
 The tax is heavy: people and businesses leave for easier places.
 The tax is usual.
@@ -6625,6 +6691,9 @@ The treasury is empty: the police are paid late and the streets are not safe.
 The treasury is thin: the police and the doctors are paid now and then.
 Bread is dear now.
 Bread is cheaper after the harvest.
+The town is empty: anyone may walk in.
+The building belongs to the town. Get caught inside and you are fined.
+The ruins have an owner. Get caught inside and you will have to pay.
 private
 sergeant
 lieutenant
@@ -7027,6 +7096,84 @@ Boxing, wrestling, cellar fights
 Music: form a group and tour
 The recruiting office: volunteer
 The recruiting office: join the army
+No drinking in public places
+Drink at home or in the tavern, not in the street, the park or the station.
+Fewer drunken fights and injuries; the streets are calmer.
+The taverns lose takings and people grumble: "can't even have a beer on a bench now".
+{1}: drinking in the street is banned. The constables take the bottles away, and the bottles take offence.
+No smoking in public places
+No smoking on the tram, in offices, in the hospital or in the cinema.
+A healthier town: less coughing, emptier hospitals, cleaner air.
+There are many smokers in town and all of them are cross. The tobacconists lose takings.
+{1}: smoking in public places is banned. There is now a crowd with cigarettes outside every office door.
+Prohibition
+No alcohol sold at all: not in the shop, not in the tavern.
+Less drunkenness and less illness from it.
+The taverns empty, drink is smuggled, bootleggers grow rich, the streets get more dangerous. Very unpopular.
+{1}: prohibition. The chemists report an unheard-of demand for "cough mixture".
+A curfew
+After midnight nobody may be in the streets without a reason.
+Hardly any robberies at night, no hooligans.
+Night trade and amusements have stopped. People do not like it.
+{1}: a curfew is in force. Lovers say goodnight at midnight sharp.
+No trading on Sundays
+The shops are shut on Sundays.
+People rest with their families; the church is pleased.
+The shops lose a day's takings.
+{1}: the shops close on Sundays. The shopkeepers drink tea with their wives and do not know what to talk about.
+Compulsory vaccination
+Children and adults are all vaccinated against smallpox and other catching diseases.
+Epidemics come half as often and take fewer people.
+It costs the treasury, and many fear the needle and argue with the doctors.
+{1}: compulsory vaccination. The queue for the doctor is longer than the one for bread.
+Street lighting
+Lamps in every street until morning.
+Light and safer at night, the shops stay open later. People like it.
+The lamplighters and the oil cost the treasury every week.
+{1}: lamps are lit in every street. You can no longer see the stars, but you can see the puddles.
+Free school dinners
+Every schoolchild gets a hot dinner at the town's expense.
+Healthier children and grateful parents. Very popular.
+Dear: the treasury pays every week.
+{1}: free school dinners. Truancy is down; second helpings are not.
+Allow gambling houses
+Cards, roulette and betting under a town licence.
+The treasury gets a levy from the gambling houses; visitors spend money in town.
+Crime grows and some lose their last coin. The respectable townsfolk are against it.
+{1}: gambling houses have opened. In the evening the square is bright and loud, in the morning quiet and ashamed.
+Allow street trade
+Stalls and barrows in the streets, without a shop or rent.
+More trade, cheaper odds and ends; people like it.
+Dirtier streets, and more pickpockets in the crush.
+{1}: street trade is allowed. Now the pies come after you on their own.
+Catching stray dogs
+The town service catches stray dogs.
+Cleaner streets, fewer bites and less illness.
+It costs money, and many pity the dogs.
+{1}: stray dogs are being caught. The dogs answered by turning nocturnal.
+Quiet after eleven
+No music in taverns and clubs after eleven at night.
+The residents sleep and are content.
+The taverns and clubs lose their evening takings.
+{1}: quiet in town after eleven. The accordion player has gone over to whispering.
+Prohibition: no alcohol is sold in town.
+Town rules
+Rules are made by the mayor, in their own town.
+Bans and permissions. Every rule does some good and some harm: the town becomes healthier or calmer, but somebody is unhappy, and some rules cost the treasury. People get used to a rule: the grumbling over a new one fades within a year.
+Approval {1}% · treasury {2}
+Good: 
+Harm: 
+Costs the treasury
+Brings the treasury
+The rule has only just come in: too soon to drop it.
+The rules were changed today already.
+Drop it
+Bring it in
+The rule is dropped. Approval {1}%.
+The rule is in force. Approval {1}%.
+in force
+Town rules: bans and permissions
+Town rules: 
 the road
 Automobile
 Cart
@@ -8216,6 +8363,1358 @@ Leave the game
 All saved. If the game is still open, press the pad under the screen.
  · world #
 The house
+A theatre of my own
+Two hundred seats, a red curtain and a town that is no longer bored. It takes money, people and a name.
+Rehearse with the company
+Play right in the square
+A barn with a curtain
+The company rehearses in a barn. {n} plays the king, the goat and the weather.
+Permission
+The town hall asks why a town needs a theatre when it has a bath house. People must know you.
+Walls
+The foundation is laid. Now every week eats bricks and money.
+Opening night
+The hall is ready, the tickets are printed. For three days {n} has failed to remember the name of the hero {he|she} plays.
+Find my brother
+You were parted at a station when you were seven. You have half a photograph and a name. It takes travel and patience.
+Write to archives and orphanages
+Ask around at stations
+Half a photograph
+There is a photographer's stamp on the back. The town can be read, the year cannot. Your brother's name is {n}.
+The orphanage book
+A page is torn out of the orphanage book. The watchman remembers where the boys were taken.
+Another surname
+Your brother was adopted and renamed. You are now looking not for a name but for a scar over an eyebrow.
+The last address
+You have a street and a house. For three weeks you have not dared to buy the ticket.
+Become champion
+The belt you saw in a window as a child. The body will not wait: after forty-two it is too late.
+Run in the mornings and hit the bag
+Spar with someone stronger
+A cellar with a bag
+The coach is called {n}. {He|She} looked at your hands and sighed.
+First wins
+Your name is at the bottom of the posters, in small print. It should be at the top.
+The big hall
+A man in an expensive coat has come for you. The opponents are real now.
+The belt
+The fight is set. Twelve rounds, a full house and the belt in a glass case.
+Win back grandfather's house
+The house with a turret was taken for a debt that never existed. It takes papers, money and stubbornness.
+Dig through old papers
+Go to the owner and ask outright
+A key without a door
+You have your grandfather's key. The lock was changed; the owner is called {n}.
+The receipt
+The debt was paid. Two people remember it, and neither likes courts.
+The buyout
+{n} agrees to sell, at a price as if the turret were gold.
+Roof and stove
+The house is yours, and it leaks. The pigeons refuse to leave.
+A name on the map
+There is a blank spot on the map. A mountain stands there that nobody has reached. It takes legs, health and equipment.
+Study maps and walk in the hills
+A winter march travelling light
+A blank spot
+The guide is called {n}. {He|She} has been there and speaks of it unwillingly.
+Equipment
+Tents, ropes, rusks and two violins. Nobody admits to the second violin.
+The first attempt
+The weather will stop you, everybody knows that. The point is to see where.
+The summit
+Six hundred metres are left that are on no map.
+Plant a forest
+Outside the town lies a waste where nothing has grown for forty years. It takes hardly any money, but it takes years.
+Plant and water
+Call the whole town to plant
+A hundred saplings
+The forester, {n}, gave you saplings and advice: "Do not talk to them in front of goats."
+The first winter
+Half of them froze. The other half pretend to have frozen.
+Taller than a man
+The first woodpecker came. It inspected the work, knocked and stayed.
+Shade
+People walk in the forest and call it "ours". At the edge stands a peg with a plot number.
+Visiting players
+A company from the capital is in town. Its director offers to take your actors and pay you off. {n} says nothing and looks at the floor.
+Refuse and play better than they do
+The audience moved to you at the interval, along with their prompter.
+There were eleven people. One slept but applauded.
+Ask for their scenery instead
+You got a forest, a palace and a moon and a half.
+You got a curtain, with a hole through which one sees only you.
+Let those go who wish to
+Two left. {n} stayed and never spoke of it again.
+The censor
+An official read the play and crossed out the word "freedom". Then the word "soup". "To be on the safe side."
+Play it as written
+At the word "soup" the whole house rose.
+You were closed for a month and fined. The queue for tickets grew.
+Replace the word with a pause
+The pause was so long that everybody understood it except the official.
+The audience thought the actor had forgotten the line and prompted in chorus.
+Put on a comedy about a goat
+The goat was a success and wants a dressing room of its own.
+The contractor
+The contractor vanished with the roof beams. It is autumn and the walls stand in the rain. They say in the cafe that he was building a summer house for the prosecutor.
+Find him and bring the beams back
+The beams came back at night, with apologies and a veranda.
+His watchdog was the first to read your intentions.
+Call the town to build
+Two hundred came. Each has a brick of his own now and remembers which.
+Nine came. They did bring an accordion.
+Cover it with canvas and wait for spring
+In spring there were mushrooms in the hall. Edible ones.
+A minute before the curtain
+A full house. {n} sits in the dressing room and will not go on: {he|she} has forgotten everything, the alphabet included.
+Go on yourself instead of {n}
+You played the king, the goat and the weather. The weather was especially good.
+You went on, bowed and forgot what came next. You bowed again.
+Sit down and talk about the barn
+"Remember the goat?" {He|She} laughed and went.
+The curtain was an hour late. The buffet took a year's money.
+Announce another play
+You gave the old comedy. They laughed, but it was not what they had come for.
+The photographer
+The photographer is old and deaf. He remembers two children on a wooden horse and a woman who cried. For the other half of the picture he asks you to tell him how it was.
+Tell everything
+He listened with his eyes. In the other half your brother is holding your sleeve.
+Search his files while he sleeps
+You found the orphanage's address. The old man, it seems, was not asleep.
+The shelf fell. Glass faces lay all over the floor.
+The watchman
+The orphanage watchman wants money for his memory. A former nurse stands by and shakes her head: do not believe him.
+Pay the watchman
+He led you to a ledger hidden in a stove that had not been lit for forty years.
+He named the right town in the wrong country.
+Have tea with the nurse
+She sewed on his button herself. And she remembers the family's name.
+She told you about all the boys, and least about yours: he never spoke.
+The impostor
+A man with a scar over his eyebrow has come. He cries, embraces you and asks for a loan. The scar is fresh.
+Ask about the wooden horse
+"What horse?" He left, and an envelope stayed on the table: the real brother once wrote to him.
+He guessed. In the morning he was gone, and so was some of the money.
+Feed him and let him go
+He finished eating and named a street. "He is kind. He gave me soup too."
+The gate
+A house, a gate, a wooden horse in the yard. A man is mending its leg and does not turn round. You have both halves of the photograph.
+Call him by the childhood name
+The hammer stopped in mid-air.
+Lay the photograph on the fence
+He put his own piece beside it. There was a third part, it turned out: your mother.
+The wind took one half. You chased it together, not yet knowing it was together.
+Stand there and come back tomorrow
+You came the next day. He knew already: the neighbours had described a person who stood at the gate for an hour.
+Somebody else's gloves
+{n} takes an old pair of gloves from the cupboard. "Mine. Take them. One condition: no cellars and no envelopes."
+Give your word
+The gloves are too big. {n} said: "You will grow into them."
+Say honestly that you need money
+{n} found you honest work: bouncer at a library.
+{n} put the gloves away. They came back a month later.
+A broken hand
+A week before an important fight something cracked. The doctor says two months. {n} says: you decide.
+Go out and fight with one hand
+The left turned out no worse. It had long been asking for a turn.
+You lasted until the third round. Only the referee remembers the rest.
+Heal for as long as it takes
+For two months you hit only with words and became more dangerous.
+The man in the coat
+"Go down once, and you shall have your title fight." The envelope on the table is thicker than all your fists have earned. {n} stands behind the door.
+Push the envelope back
+You got the fight all the same: the public demanded it.
+Three men met you that night. In the morning you trained.
+{n} saw it and said nothing, only took the old gloves back.
+Take it and stay on your feet
+You won and left by the night train in somebody else's hat.
+They found you before the train left.
+The twelfth round
+Neither of you can breathe. In the corner {n} says one word, but the hall roars and you do not hear it.
+Go forward until the gong
+He fell first. You helped him up, and the hall rose too.
+You both fell. He got up a second sooner.
+Wait for his mistake
+He dropped his right. You had waited for that since the cellar.
+He made no mistake. That happens too.
+The owner of the turret
+{n} opens a door with your own key: it fits the closet, as it turns out. "Your grandfather's things are in there. Take those at least."
+Take them and say thank you
+In the pocket of his coat was a note: "The receipt is with the watchmaker."
+Look over the whole house "by accident"
+Grandfather's name and a year are carved in a beam. That will be useful in court.
+You were shown out through the kitchen. They did give you some pie.
+The turret case
+The receipt was found, but the ink has faded. The judge holds it over a lamp. The other side offers a settlement.
+Go on to the end
+The signature came up over the lamp, and a stain of grandfather's tea.
+The paper caught fire. The judge apologised on behalf of the lamp.
+Accept the settlement
+You got the right to buy the house first. Grandfather would not have liked it, but he would have signed.
+Another buyer
+A hotel offers more for the house and wants to pull it down. {n} hesitates: there are grandchildren to think of.
+Persuade {n} not to sell for demolition
+{n} ran a hand along the banister and sent the hotel its deposit back.
+You had to pay extra. The banister is worth it.
+Make a noise in the newspaper
+"The turret the town remembers." The hotel found another place.
+The article ran under an advertisement for that very hotel.
+The first night
+The stove smokes, the roof holds, the pigeons have negotiated the top floor. A tin is walled into the chimney. Grandfather's hand on the lid: "For the one who comes back."
+Open it with the family
+Buttons, a caramel and a drawing of the turret signed "by eye".
+Wall it up again for those to come
+You added a note of your own. You will tell nobody what it says.
+The guide's terms
+{n} agrees to lead but asks you to take a nephew. The nephew is afraid of heights and sings.
+Take the nephew
+He was the first to hear the avalanche. Afraid of heights, but a fine ear.
+By the third day he had sung all he knew. Then he began to compose.
+{n} nodded and made no more jokes that day.
+The newspaper pays
+A newspaper will pay for the trip if you name the mountain after its owner, who weighs twenty-two stone and has never been outdoors in winter.
+So the paper wrote that you would never get there. That helped more than money.
+Agree and take the money
+He has already ordered a map and a globe.
+Promise him a brook
+The brook touched him. "I used to sail paper boats."
+He wanted a river at least.
+A storm on the saddle
+For the third day you hold the tent up by hand. Rusks for a week, the summit a day away. {n} looks at the sky and says nothing, which is a bad sign.
+An hour later there was nothing where the tent had stood, not even the slope.
+Make for the summit
+You did not reach the top, but you saw the way. Nobody had seen it before.
+Two people carried you down. One of them was the nephew, and he did not sing.
+Dig into the snow and wait
+The storm left by itself. You heard it slam the door.
+The rusks ran out. The second violin was burned and nobody objected.
+The last metres
+One rope and little air. {n} stops ten steps from the summit and lets you go first.
+Go up together, hand in hand
+There was room at the top for exactly two. And a crow.
+Go first
+You stood above everybody. It was quiet and slightly awkward.
+The cornice broke off. {n} held the rope, and you with it.
+Goats
+Goats came in the night. They ate twenty-seven saplings and the sign "A forest will be here". Their owner shrugs: animals.
+Build a fence together with the owner
+She held the stakes and the goats gave advice.
+It was a handsome fence. The goats come to look at it.
+Keep watch at night
+The goats respect you. So do the saplings, it seems.
+On the fifth night you fell asleep. You woke up without shoelaces.
+Drought
+Not a drop since May. The river is far and there are two buckets. The forester, {n}, counts leaves and stumbles over the word "dry".
+Carry water every day
+You know every tree by name. One is named after you.
+A third was saved. It was that third that became the forest.
+Talk the firemen round
+The firemen watered the forest and wrote it down as a drill.
+They came when the rain started.
+An axe
+A cold winter. You caught a man in the forest with an axe and a sledge. On the sledge sits a girl in two shawls.
+Give him dead wood for a week
+In spring he came with a spade. The girl carried a sapling.
+Drive him away
+The trees are safe. The sledge tracks could be seen until March.
+Fell one pine for him yourself
+You chose the one named after you.
+The peg
+They have decided to build a warehouse here. At the meeting sits a man with a plan on which your forest is painted grey. You are given the floor.
+Invite everybody into the forest and speak there
+There was no need to speak: it was June.
+Half of them got lost. They were found by evening, with mushrooms and doubts.
+Show papers and the law
+By law the forest turned out to be a forest. Nobody had checked before.
+On paper there is no forest. The woodpecker disagreed.
+Give up half
+The warehouse was built. Its windows face the trees, and the storekeeper is silent in the mornings.
+The theatre went under in a season. The building is a salt store now. But the watchman recites monologues in the evenings, and the acoustics are good.
+The theatre plays on Saturdays. The house is half full, always with the same people, and they know all the parts.
+There were seven curtain calls. At the eighth the audience climbed onto the stage. The theatre took your name before you could refuse.
+Your brother listened, gave the photograph back and shut the gate. A year later a card came with no words, only a wooden horse.
+You write to each other once a month. You are learning to be family slowly, like a foreign language.
+He said, "You missed the train," and you both laughed, and then you did not. Now there are not enough chairs at holidays.
+The belt stayed in its case. You took from the ring a broken nose and the habit of rising at six.
+The judges argued for an hour and called it a draw. You held the belt; it is heavier than it looks.
+The belt is yours. Your photograph is in that very window now, and a boy stands before it.
+The turret came down in the first autumn. You live in what is left, and the key fits nothing.
+The house stands. You live in two rooms in winter and in all of them in summer, and the pigeons pay in music.
+A lamp burns in the turret window, and old people greet the house. The key fits the door again: you had the lock made for it.
+The mountain was named, not by you and not for you: you fell short, and the next one got there in your footsteps.
+A brook with your name appeared on the map. It is small, but it flows into a real river.
+On the new maps the mountain bears your name. Schoolchildren misspell it, and that is what fame is.
+The warehouse was built. One tree was left at the gate, and the lorries go round it without knowing why.
+It is a small forest, ten minutes to walk through. Everybody takes an hour.
+The forest was put on the map. There is a bench at its edge with no inscription: everybody knows whose it is.
+Not as it was dreamed
+Almost as it was dreamed
+The dream came true
+It was worth trying all the same
+You said it aloud, and it began to sound true.
+Dream of nothing more
+That night you dreamed that it was not so.
+Celebrate with everybody
+They left towards morning. You stayed and looked for a long time.
+Be alone with it
+Quiet. So that is how it sounds.
+What do you want?
+Evening, a roof, the town below lights its windows. An old neighbour smokes beside you and suddenly asks: "And in general? Not for tomorrow. For life."
+Choose a dream
+You said it aloud. It cannot be taken back.
+"Just to live, for now"
+"That is something too," said the neighbour. You can choose a dream later: Affairs, Dream.
+The dream gathers dust
+You were looking for matches and found a folder. "{m}". You have not opened it for five years. The spiders did not mind.
+Blow off the dust and begin again
+The folder coughed along with you. Progress +25.
+Put it back
+You never did find the matches.
+Saved for the dream
+Fame in 
+Contacts with trust 35+
+Your best craft
+Fighting skill
+Wins in the ring
+Settlements seen
+Be in 
+Days gone by
+journalism
+teaching and science
+A novel about rain
+A book they will read on trains and put under their heads.
+The first sentence
+A hero who will not obey
+The middle, where everybody gets stuck
+Cross out the best parts
+The last full stop
+Eleven people bought it. Nine of them to prop up a wardrobe. Two read it, and come to see you on Thursdays.
+A critic wrote: "One gets wet." It was praise.
+On the day it came out it rained, and nobody opened an umbrella. On trains people miss their stops.
+watchmaker
+metalworker
+A clock with a dancing bear
+A tower clock. At noon a bear comes out and dances; at midnight he only bows.
+A drawing on the tablecloth
+Seven hundred cogs
+The bear
+A chime that startles nobody
+Up the tower
+The bear came out at noon and got stuck. Now the pigeons dance, around him.
+The bear dances, with a slight limp. That is exactly why the town loves him.
+The whole town stood gaping. The bear danced, bowed and, the children swear, winked.
+medicine
+A cure for the fog cough
+Half the country coughs with it. Incurable, they say. So say those who have not tried.
+Forty jars of mould
+The mouse survived
+The mouse bit the professor
+A hundred volunteers
+The factory and the first batch
+The cough stayed, but the hiccups are gone. Grateful hiccuppers write to you.
+It helps seven out of ten. The other three say it tastes good.
+For the first time in a hundred years it is quiet in the fog. People go out at night to listen.
+builder
+carpenter
+The bridge that sings
+Over the river where three bridges have drowned. This one will sing in the wind, if the cables are right.
+Ask the river
+The piers
+The cables
+March an elephant across
+The first note
+The bridge stands and keeps silent. In a strong wind it grumbles a little.
+The bridge sings one note. The piano tuner says it is an A, and comes to listen.
+The wind rose and the bridge began to sing. A cabman stopped his horse, took off his hat and put it on the horse.
+music and stage
+photo and film
+An opera for one saucepan
+All in earnest: love, death, a chorus. The saucepan has the leading part.
+A tune from the kitchen
+Find the right saucepan
+The chorus does not laugh
+Rehearsal with no light
+The audience laughed in the third act, where the death is. The saucepan bore up best of all.
+A standing ovation. There were no seats, to be sure.
+After the last stroke there was a minute of silence. Then the whole house went home and hugged their saucepans.
+farmer
+cook and baker
+An apple tree that blooms in winter
+A variety that does not exist. You saw it in a dream and remember the taste.
+Two hundred grafts
+One blossom
+An apple
+The tree blooms in May, like any other. But you talk to it, and it listens.
+In January a single blossom opened. They guarded it with lanterns.
+Snow, the moon, and a white tree that smelled of summer. People walked to it all night.
+Three in the morning
+You woke up and understood that "{m}" is no good. None at all. Even the cat has left the room.
+Redo half of it
+You redid half of it. The other half took fright and improved by itself.
+Go back to sleep
+In the morning it was splendid. At three at night one should not judge even soup.
+In the morning you found a hole in the middle. The cat was sitting in it.
+Mice and water
+A pipe has burst, and the mice took refuge on what you have been busy with for years. "{m}" is afloat. The mice look guilty.
+Dry it sheet by sheet, screw by screw
+It took a week. It revealed a mistake that nobody would have seen without the water.
+Hire people · {s}
+Six dried, the seventh played them the accordion. Nothing was lost except the accordion.
+Leave it as it is, mice and all
+You called it freedom. The mice agree.
+Somebody was faster
+The paper says {n} has finished almost the same thing. In the photograph there is a smile, and nearly your idea, only made of cardboard.
+Hurry to overtake
+You did not sleep for nine days. You overtook, though afterwards you looked long for what exactly.
+Go and have a look
+Cardboard. But one idea you took away with you, under your hat.
+Send congratulations
+does the same thing
+The answer came: "Yours will be better. I saw you at the window at night." You bought curtains.
+The man with a sack
+A manufacturer offers {s} and asks for a trifle: that "{m}" should advertise his soap. Just a little. At the very end. In large letters.
+Take the money and the soap
+The soap smells of lilac. "Hardly noticeable," said the manufacturer, and paid: {s}.
+He left a bar of soap to remember him by. You washed your hands and sat down to work.
+Hide the soap where nobody finds it
+The manufacturer searched for an hour and paid for not finding it: {s}.
+A critic found the soap. He wrote in foam.
+It is finished
+You took a step back, then two more. "{m}". Nothing depends on you any more. Your hands do not know what to do with themselves.
+Show it to people
+Show it unsigned
+Half a locket
+Since childhood you have worn half a locket. Mother says she bought it at a fair, and drops a cup every time.
+Ask the jewellers
+Somebody else's name
+One letter in your birth certificate has been scraped out. The ink is different, the stamp has slipped. The clerk, they say, was in a great hurry that day.
+Dig in the archive
+Somebody with your face
+In a nearby town people greeted you, paid you back a debt and called you by another name. You had never been there.
+Question the travellers
+An unknown benefactor
+Every autumn a money order comes without a name. The form always says one word: "Live." The hand shakes more each year.
+Watch the post office
+The jeweller squints
+The jeweller looks at your locket, then at you, then locks the door. "The other half was brought to me for repair. The lady wept and paid double."
+Ask her name
+He wrote the name on a bill and ate the bill. But you had time to read it.
+He wrote the name on a bill and ate the bill. You remember only the smell of ink.
+Leave your address
+He put the address in his finest drawer. "One does not hurry such things."
+The house with a turret
+You were brought to a big house. On the wall is a portrait of a child with a whole locket. The maid dropped the tray and said: "The eyes are found."
+Question the maid in the kitchen
+Over a pie everything is simple: there was a nurse, a fire and the wrong train. You both cried, and the pie got too salty.
+Leave before the owners are called
+You left through the garden. At the gate the dog caught up with you and lay down on your shoes. Dogs do not forget.
+Tea with the lady
+The lady of the house talks about the weather for forty minutes. Her hand never leaves the other half of the locket. The cup rattles.
+Put your half on the table
+The halves met with a quiet click. That was the end of the weather.
+Talk about the weather too
+You learned all about clouds. Seeing you out, she straightened your collar, as one does only for one's own.
+Two halves
+A will, a parish book and one old nurse agree: you are the lost child of this house. It remains to decide whether you wish to be found.
+Be found
+your mother by blood
+You were hugged so hard that the locket cracked. You did not ask for the house with the turret, but were given {s}.
+The lady's nephew hired three lawyers, and your papers were not enough. The locket was ruled "similar". She sent you jam all the same.
+Stay who you were
+You went home. The mother who had raised you asked where you had been. "At a fair," you said. The cup stayed whole.
+The letter
+The archivist showed you the register of births. On your day two were entered, and both crossed out. Then one was written in again, in another hand.
+Copy both lines
+You saw what the archive had missed: the fathers' names are swapped.
+You copied them. One of the lines proved to be a soup recipe.
+Treat the archivist
+After the third glass the archive began to talk. The clerk was called to his superior that very night, and came out in new boots.
+The new boots
+The old clerk is alive. He is wearing those very boots. "I swapped your fathers. For the boots. The other child thinks he is you."
+Write it down and have him sign
+He signed with relief and took off the boots. He left barefoot, with a young step.
+Shout at him
+He nodded. Nobody had shouted at him for forty years, and he had been waiting.
+The one who thinks he is you
+{n} is living your life: a rich house, dull guests and your grandfather's portrait in the dining room. The portrait looks past the owner, at you.
+Introduce yourself and tell
+You were heard in silence. Then came the question: "And was it fun, over there, at yours?" You thought and said yes.
+Go away and think
+Grandfather in the portrait followed you with his eyes to the door.
+Whose name
+The court is ready to correct the letter. You would become another person with a good surname, and {n} would become nobody on the same day.
+Correct the letter
+The judge struck his hammer. You got back the name and a part of the house, in money {s}. A person with no name was looking out of the window.
+Without the clerk's word the court spread its hands. The letter stayed, and so did the boots.
+Leave it as it is
+is living your life
+You shook hands. Once a year you now change places for a week. The guests have become livelier.
+You have had your lunch
+The inn refuses to serve you: you have just had lunch and left without paying. The landlord knew you by the mole. You do have that mole.
+Pay and ask which way you went
+"To the station. And you had a better hat." You ran after yourself.
+Prove that you are not you
+It took an hour. Towards the end you began to doubt it yourself.
+A poster
+On the poster is your face and another name: "{n}, the one who vanishes". The show was yesterday.
+Talk to the showman
+"A foundling, like all good artists. Found in a basket; an empty ribbon was tied to the second handle." You remember that ribbon: you have it.
+He offered you a contract. Two vanishing people pay better, he said.
+Take the poster as a keepsake
+The poster hangs in your home. Guests praise the moustache you do not have.
+A letter to yourself
+A letter has come in your own hand, but not from you: "I know that you exist. All my life somebody has been taking up half of my bed. Do not look for me. I will come."
+Answer, to be called for
+You wrote three words. The postman asked why one would write to oneself.
+You now sleep on one half of the bed. Just in case.
+The other half of the bed
+{n} is at the door. You both said "hello" at the same moment and fell silent at the same moment. The guest has a railway ticket and somebody's watch: people are coming after it.
+Hide them and say it was you
+your other half
+You came out to the police twice, from two doors. The sergeant sat down on the step and asked for water. There are two of you now, and nothing better has ever happened to you.
+It did not work: both were arrested, to be on the safe side. You talked all night in the cell and agreed on everything but soup.
+Give money for the road
+You stood on the platform on both sides of the glass. You breathed on it in the same way and drew the same thing.
+Close the door
+Somebody stood behind the door and left with your walk. The bed has been wide ever since.
+The autumn order
+Another money order: {m}. The postmaster swears he does not know the sender, and sweats. There is a stain on the form; it smells of machine oil.
+Take it and smell it again
+Not machine oil. It is the oil they use for artificial limbs.
+You smelled the money before the whole queue. The queue smelled it too.
+Send it back with a question
+It came back in a week: the money, and after "Live" somebody had added "please".
+The man on the platform
+You watched the post. An old man with a wooden leg dropped in an envelope, saw you and took off his hat. The train moved; he had no time either to board it or to run.
+Go up and say hello
+"I am {n}, a friend of your father's," he said. And sat down on your suitcase.
+Pretend not to recognise him
+He stood for a while and left, knocking. You heard the knocking all night.
+A photograph of a platoon
+The old man sent a photograph. Twelve soldiers, one circled: your father. Another crossed out: himself. On the back is the date nobody mentions at home.
+Find the others in the picture
+One was found. "Your father carried him for two days. One of the two came back, and it was not your father."
+The addresses are old, and so are the people. You found only the cook, and he remembers nothing but the porridge.
+Put it on the table
+Your father in it is younger than you. You apologised to him for that.
+The last order
+This time it was not a form that came, but the old man. "I am living his life. He stayed there instead of me. I wanted to pay it back, and it was never enough." On the table lies {m}.
+Hug him and give the money back
+your father's friend
+He wept into your jacket and knocked with his leg. Now he comes on Sundays and mends what is not broken.
+Take it and ask him about your father
+The story took three evenings. Your father, it turned out, could not cook porridge either. The money is yours: {s}.
+Ask him to leave
+He nodded as if he had expected it all these years. In autumn no money came.
+A life's work, a triumph: {1}.
+A life's work completed: {1}.
+A life's work, a modest one: {1}.
+A dream was born: {1}.
+A dream was given up: {1}.
+A life's work begun: {1}.
+A dream came true: {1}.
+A dream almost came true: {1}.
+A dream did not come true: {1}.
+your brother
+A secret: {1}.
+ in the dream fund.
+The work is better for it.
+The work has suffered.
+It is clearer now.
+ They are still looking for the author. You are looking along with everybody.
+Your wallet is empty.
+It moves on: +12.
+It worked! +30.
+It did not work: -4, mood -6.
+You need at least 20 energy.
+The expert was silent for five minutes and asked for water. 
+The expert said: "It lives." And showed where it hurts. 
+The expert praised the weather. Then honestly said the rest. 
+You mended what you could. The quality now is 
+Today everything fell into place by itself. One writes such days down.
+Slow. But there will be nothing to redo.
+Fast. At one point you closed your eyes.
+Fast, and it hardly shows.
+The last chapter is closed.
+The chapter is closed. Next: "
+".
+the dream "{1}"
+the life's work "{1}"
+the secret "{1}"
+Give up the dream?
+The money comes back. No new dream for a year.
+Give up
+ In all it takes about 
+Yes, this is my dream
+The big dream
+one at a time
+Four chapters and a real ending: a triumph, half of one or a bitter lesson. Tap a line.
+The old dream still aches. Days until a new one: 
+about 
+lived
+too late
+You can choose a new dream in days: 
+Dream on
+ of 4
+All quiet: things are ripening. The chapter opens in days: 
+. You can already put money aside.
+yes
+It is time
+The work is done. What is left is unmarked above.
+The next step in days: 
+2 hours, energy -10 · for sure +12
+3 hours, energy -18 · 
+: +30, otherwise -4
+Put aside from your wallet:
+Work on it every week: yes
+Work on it every week: no
+Give up the dream
+Begin
+A life's work
+one, but your own
+Five steps, several years, your own hands. You need 35 of 100 in the craft. The thing will remain when you are gone.
+ or 
+ It brings a week 
+Begin another work
+The step is done. Something will happen within days.
+Next time in days: 
+Work with care
+3 hours, energy -12 · slow but good
+Work fast
+2 hours, energy -14 · twice as fast, sometimes shoddy
+Show it to an expert
+tells the truth and helps
+Dream
+Life's work
+"Do not die poor"
+"Do not end up alone"
+"See the world"
+"Stay decent"
+They gave you a receipt with a flourish. The flourish cost more than the paper. Expect news in half a year or a year.
+You have already put money into one wonder. The second can wait.
+A lorry for two
+You and {n} pooled money and resold an old lorry. It brought twice what you expected, but only you know that yet. {n} waits at the gate warming {his|her} hands.
+Split it evenly
+{n} counted twice, decided you had made a mistake, and then understood you had not.
+Your half: {s}.
+Say you barely broke even
+{n} shrugged: "It happens." A week later {he|she} met the buyer.
+You kept {s}.
+For one night
+{n} stands at the door with a suitcase and looks back. "Keep it until tomorrow. Do not open it. If I do not come, give it to whoever asks about the pigeon."
+Take it and not open it
+Nine days later somebody asked about the pigeon. They took it without even weighing it.
+Open it at night
+Letters and money inside. You took {s} and burned the letters.
+Shut the door
+The steps went down. Then somebody else's did.
+A one-way ticket
+{n} from the next yard got into the university in the capital and cannot go: $14 short for a ticket and a coat. {He|She} does not ask, just tells you, looking at your shoes.
+Give the money
+A postcard came from the station: "I shall get there. I shall pay back."
+"One can study here too"
+{He|She} nodded and went to look for a job at the warehouse.
+The boy from the river
+The doctor reads your card, takes off the glasses and looks at you for a long time. "{m}. The jetty. You pulled me out." {n} is a surgeon now, and his hands do not shake.
+Let him examine you
+Everything they found was cured. From now on he calls you in himself once a year, free of charge.
+Say it was not you
+"You have a rope scar on your palm," he said, and wrote out the medicine anyway.
+A voice from the bank
+A young man at the next table knew your voice. "{m}. I was drowning and you were calling for grown-ups. I heard it all." {n} is not angry, just curious.
+"I was afraid. Forgive me"
+"So was I," he said and passed you the bread.
+Eat up and leave
+The soup was hot. You still remember it.
+That very newcomer
+The new manager walks the shops and stops at your place. {n}. In {m} he wrote down every word you said, including "oops". He still has the notebook.
+Ask for a raise
+He signed without looking at the sum. "You taught me that: count first, argue later."
+Ask for new machines for all
+The machines came in May. One has a plate with your name.
+The square drill
+The new manager called in only you. {n}. In {m} you sent him for a square drill. "Sit down. I have an errand to the warehouse for you."
+Go and bring the drill
+You made it yourself overnight. The manager had it framed.
+You searched till evening while the whole warehouse watched. By night you were both laughing.
+Apologise
+"Never mind. I have since sent ten others for it."
+Take offence
+A pity. The drill he would have forgiven.
+The bridge fell
+The bridge for which an envelope was left on your desk in {m} has lain down in the river. There was nobody under it but a duck. {n} of the newspaper has already dug out the old estimate.
+Build a new one at your own cost
+At the opening nobody asked why you.
+Blame the contractor
+The contractor was taken away. He shouted your name, but the train was louder.
+The contractor had kept a copy of the envelope.
+Confess
+The hall did not expect it. A confession shortens the term.
+A geranium in the window
+There is a geranium on the prosecutor's window sill. "My grandmother's," says {n}. "{m}, a house to be pulled down. She lived one winter after that."
+Name the street after her
+People walk that street more slowly now.
+Signs and a bench: {s}.
+"There was a plan, there were rules"
+Your case is handled in this very office. Its term grows by half.
+A pot and a key
+The old woman with the geranium has died and left a will on a page from a school notebook: "To the one who in {m} did not pull me down with the house." It was brought by {n} from the notary's.
+Take the pot and the envelope
+The envelope held {s}: she had saved for her funeral, and the town paid for it.
+Take only the pot
+The money went on benches. The geranium flowers when it likes.
+The engine driver
+The train stops a minute longer than it should. The driver waves from the cab: "The pie! {m}! My mother in the dining car!" {n} drives express trains and has looked for you at every station for ten years.
+Ride with him in the cab
+You sounded the whistle. Twice.
+Ask him to carry your parcels
+It went on for half a year and brought {s}.
+A dog and a legacy
+{n} from the notary's reads aloud: "To the person who in {m} brought back a purse and stroked the dog." The owner was richer than he looked.
+Accept the legacy
+You were left {s} and a portrait of the dog. It hangs straight.
+Give the money to a dogs' home
+The home took your name. You have got used to dogs answering to it.
+The pigeon saw it all
+You are introduced to someone useful: {n}, who gives out loans and contracts. There is a photograph of a dog on the desk. You have seen it before, in {m}, in somebody else's purse.
+Return the $24 with interest
+You laughed for a long time and got a reference: "a person with a slow conscience".
+Praise the dog
+"Her name was Honesty," you were told, with a look at the window. A pigeon sat there.
+The second round
+{n} holds a tin of film. {m}, the second round, and you go down before the punch lands. "Good camera work. Will you buy it as a keepsake, or shall I give it to the papers?"
+Buy the film
+The film burned beautifully. Let us hope it was the only one.
+Show it in the cinema yourself
+You commented from the stage. The house roared and forgave you.
+The house was silent. Then somebody asked about that old bet.
+The stolen tram
+The new head of the tram depot opens a line and calls you up onto the step. {n}. In {m} he asked to join your gang and got school instead, by the ear.
+Ride to the terminus
+He showed his ear: "The left one is still longer."
+Ask for work or an order
+{s} in advance and a reference. It was number six he stole, by the way.
+The boy with the notes
+A black car pulls up. {n} carried your notes in {m}; now notes are carried to him. "You brought me into the business. What would you like?"
+Money
+The numbers of the notes had been written down.
+You both counted in silence.
+For him to get out of it
+A year later he opened a bakery. The bread is good, the receipts are still in code.
+He laughed and wound up the window. In spring he was found by that very tram.
+Concerto for a tortoise
+A poster the length of the fence: {n}, violin. In small print: "Dedicated to the person at the station, {m}." A seat for you in the front row, and next to it, on a cushion, the tortoise.
+Go to the concert
+The tortoise woke up in the slow movement. For the first time, they say.
+Sell the seat
+The tortoise stared at the stranger all evening.
+Four thousand books
+Three carts drew up at the house. The old lady with the bag, {m}: she left you her books, and a jar of jam. {n}, her {grandson|granddaughter}, helps carry them in.
+Read them
+By spring you had reached the letter K. Wits +1.
+Open a library in the yard
+Children read on the porch. Jam is given out for finished books.
+The one who spoke for all
+They remember the strike of {m} and the one who went out into the yard first. {n} came from the plants: "We need our own person at the town hall. Sign here, and we shall do the rest."
+Speak to them
+Fame +22, votes +12.
+Fame +22. The plants will stand for you at the polls.
+Ask for a better post instead
+They gave it, with a shorter handshake than planned.
+The director's method
+The "director's method" has won a prize. The paper prints the drawing, and in the corner you can see it was made on an electricity bill of {m}. Your bill. {n} of the committee is looking for the author.
+Come with the other half of the bill
+The halves matched. Your share is {s}.
+The half was lost. The director sent apples again.
+Ask the director to share quietly
+{s} and two crates of apples.
+The old man with the newspaper
+The square you called waste land in {m} is wanted again: {n} collects signatures to bring it back. First in line stands the old man with the newspaper. He is still standing.
+Sign and plant the first tree
+A bench was put under the tree. The old man sat down and finished his paper at last.
+Walk by with your collar up
+"That is who put the dot," said the old man. His memory is better than the map.
+The neighbour behind bars
+A man with a bundle stands at your door. {n}, from the next desk. The list, the prosecutor, {m}. "I have not come to quarrel. I just wanted to see how an honest person lives."
+Ask him in to supper
+He ate slowly, down to the last crumb, out of habit.
+Keep the door shut
+The bundle stood by the door until morning.
+Wrong, but beautiful
+A thick book came from the capital. On the first page: "To the teacher who in {m} did not cross it out." The author is {n}. Everybody learns his formula now, and everybody goes wrong at the same place.
+Go to his lecture
+He called you to the board. You solved it. Wrong, but beautifully.
+Ask for money for the school
+The school got a roof and you got a raise.
+A name handed down
+{n} at the door: "The farm, the snow, one horse. {m}. I was named after you, with changes. May I learn from you?"
+Take {him|her} on
+A year later {he|she} rode out to the same farm. It was another horse by then.
+Send {him|her} to the capital to study
+A letter comes every month, already in a doctor's handwriting.
+The honest one
+In {m} you lost a case because you handed a letter to the court. {n} was on the other side. Now {he|she} is a minister and needs somebody who loses honestly.
+Agree to give advice once a year
+The first fee: {s}.
+Refuse, but have tea
+The tea left no stains.
+Half a lorry
+The new judge of {c} bows to you across the street. {n}, {m}, a lorry for two. "That was the first time I believed people split things evenly. If anything happens, you know the door."
+Ask to have an old record cleared
+No old one was found, but there was a fresh case. Term and fine are cut by more than half.
+The folder was written off as worn out. You have no record any more.
+There was nothing to clear. You got a reference with a crest.
+Sell another lorry together
+You counted in turn and aloud.
+Your half is {s}.
+All rise
+You were called to court over a trifle. The judge enters. {n}. {m}, a lorry, "barely broke even". The judge leafs through the file, in no hurry. "I did meet that buyer, you know."
+Pay the debt with interest
+The judge counted it and shrugged: "It happens."
+Say aloud: "I cheated you"
+Silence. Then the file was closed: "I have waited years to hear that aloud. You may go."
+"Put it on record."
+Not recognise the judge
+The trifling case suddenly grew thick.
+About the pigeon
+"Do you remember the pigeon?" {n} from the capital, with a medal. The suitcase, {m}. It held letters over which the government later changed. You did not open it. That is known.
+Accept the thanks
+An envelope: {s} and a front-row ticket to any parade.
+Ask what was in the letters
+You were told. Now you too are keeping a suitcase.
+Ashes
+{n} sits down opposite and lays a burnt corner of paper on the table. "The suitcase, {m}. Without those letters a man spent nine years in prison. I have not come for money. I want you to know his name."
+Listen and ask how to help
+He bought a boat. He fishes and speaks to nobody but the fish.
+"I know of no suitcase"
+The corner of paper stayed on the table.
+A coat repaid
+The postcard of {m} did not lie. {n} is back: a professor, a hat, a case of books. {He|She} came to you first of all. "I promised to pay back."
+{s}, with interest, to the penny.
+"Pay it back to somebody else"
+Five went to the capital that autumn. In coats.
+A warehouse sheet
+{n} fills in your invoice at the warehouse. In {m} there was no money for the ticket. The margins of the sheet are full of formulas, small and neat. "One can study here too," {he|she} says without a smile.
+Pay for the studies now
+The oldest student of the year. {He|She} bought the coat {himself|herself}.
+Take the invoice and go
+At home you saw that a mistake in the invoice had been corrected. In your favour.
+An old affair
+The campaign is on, and {n} of the newspaper lays a yellowed police record before you. Old night affairs, your name, somebody else's purse. "It runs tomorrow. What will you tell the voters?"
+"Yes, I stole. Let me tell you why I stopped"
+The square listened with hats off. Votes +8.
+They remembered only the first word. Votes -7.
+Buy the record
+An article about cabbage ran instead.
+"A namesake"
+They believed it. The namesake is said to be hurt.
+The record bears your signature and a drawing of a tram. Votes -14.
+The second ledger
+In the heat of the campaign {n} from accounts comes with a sack. In it is the second ledger, the one that shows what you took from the town purse. "I kept it, just in case. The case seems to have come."
+Return what was taken
+A gift to the town from an unknown person. Everybody knew which. Votes +4.
+Buy silence
+The sack was burned. Accounts left for the seaside.
+Call it a forgery
+The handwriting was found illegible. The handwriting was hurt.
+The ledger smelled of your cologne. Votes -15, and more suspicion.
+A house on fire
+The house next door is on fire. A child is screaming at a window. And under the stairs, you know it for certain, lies your box: {m}, all you had put aside. There is time for one door.
+For the child
+A child carried out of the fire. The money burned.
+You came out with the child and without eyebrows. The box hummed in the fire like a kettle. {n} is asleep in your arms. The town will not forget.
+For the box
+A fire next door: your own money was saved.
+The money is safe. A fireman carried the child out. Nobody said anything to you, and you can still hear it.
+A cadet with a flower
+Somebody young in a new fireman's uniform is holding a flower pot. "{n}. You carried me out once. Now I carry people out too."
+Sit them down to tea
+You drank tea until night. Your eyebrows grew back slightly different; this was noticed and admired.
+Ask how many so far
+"Eleven. And a cat." You added it up: twelve, and a cat. The best investment of your life.
+The window
+A fire station opens in your street. {n}, that very child, cuts the ribbon, sees you and says aloud: "You were there too, that day."
+Give money for a fire engine: {m}
+They called the engine "The Box". You did not ask whose idea it was.
+Say: "Yes. I was."
+You said it aloud for the first time. The ribbon fell, and {n} nodded. It seems that was what everybody had been waiting for.
+A signature
+There is a paper on the table: {n} supposedly took a bribe. Sign it, and {m} is yours, with a better post. Do not sign, and somebody else will sign one. About you, too.
+A signature under a denunciation.
+The pen was good and the paper thick. You did not count the money, and then you did.
+Tear it up
+Refused to sign a denunciation.
+You were fired before lunch. Your colleagues brought you lunch, one at a time, so that nobody would see.
+The paper tore slowly and with pleasure. You were struck off the list for balls.
+Sharing a compartment
+Across the compartment sits {n}, and has recognised you at once. Out comes a boiled egg; it is cut in half, and one half is offered to you. The journey takes seven hours.
+Take the egg and tell everything
+"I know. I saw the signature. A handsome one." You rode on in silence, but not a heavy one. On the platform they helped you with the suitcase.
+Get off at the next stop
+It was a halt with a goat. The next train was in a day. The goat knew everything too.
+A white envelope
+{n} remembers that you did not sign. Now there is a big office and an envelope from it: "Not a bribe. It is just that I have somebody to thank."
+Inside: {s} and a scrap of that very paper, framed.
+Keep only the scrap
+You returned the money. The scrap hangs above your desk; it shows half a letter of your conscience.
+A red pill
+Doctor {n} wants a volunteer. A medicine for everything, so far tested on a rabbit. The rabbit grew younger and left. The pay is {m}.
+Swallow it
+Swallowed a red pill.
+For three days you saw music. Then you began to get up at five and bend pokers. You are stronger for good.
+An experiment on yourself: a failure.
+The rabbit, it turned out, had not gone far. You are weaker, but you glow in the dark. Only a little.
+Ask where the rabbit is
+The doctor fell silent. You looked for the rabbit together until evening. It was in the cabbages, very pleased and very old.
+A prize rabbit
+{n} is getting a great prize for that very pill. Three came on stage: the doctor, the rabbit and an invitation for you.
+Go and stroke the rabbit
+The rabbit knew you. The three of you were photographed; only you blinked.
+Ask for another pill
+Now it is blue and on prescription. Your health improved; the music can no longer be seen.
+You glow
+A scientific journal asks leave to print your portrait. The night one. {n} promises free treatment for life, without saying whose.
+Allow it for {m}
+The portrait hangs in three universities; no need to turn off the light. The fee: {s}.
+Take the treatment
+After a year you stopped glowing. A slight pity: it was handy for reading.
+One card
+At the table sits {n}; on the table are {m} of yours and three times as much of others'. Everybody has folded; you two are left, and one card face down. You may get up now and take back your own.
+Turn the card
+Won on a single card: {1}.
+A queen. The very one. She looked as if she had waited for you all evening. You win {s}.
+Lost on a single card: {1}.
+A seven. It was not to blame. You lose {s}.
+Get up
+You got up. Nobody turned the card. You still think of it, usually on Wednesdays.
+A return match
+{n} has found you after all these years. No money, no hat, only that very deck. "Not for money. For the truth. The loser answers one question."
+You won and asked whether that card had been marked. "They all were. I lost fairly: I was looking at you, not at the cards."
+You lost. You were asked whether you were happy. You shuffled the deck for a very long time.
+Feed them
+Over soup it turned out that you had both given up cards that same night. You burned the deck in the stove; the queen went last.
+That very card
+A letter has come with no words in it. In the envelope is a card, face down. You know which card it is and where from.
+Turn it over
+On the other side is written: "Does it matter?" You laughed for ten minutes or so. Then you hung it on the wall, face inwards.
+Burn it unseen
+The smoke went up in a ring. Wednesday passed quietly, for the first time in years.
+Two doors
+Two letters came on one day. One calls you on an expedition to the edge of the world, the other to study under a great master. The trains leave at the same hour from different stations.
+To the edge of the world
+An expedition to the edge of the world.
+The edge of the world was a cliff with a gull. The gull asked for bread. You came back tougher, taller and with a frostbitten nose.
+To the master
+An apprenticeship to a great master.
+For three months the master had you sweep the yard. In the fourth you understood why, but cannot explain it.
+Stay at the station
+You bought a pie and watched both trains leave. It was a cabbage pie. You remember every bite.
+The other letter
+You found the other letter. The master died famous. He had one pupil, {n}, who took your place. In the photograph the yard is very clean.
+Write to that person
+The answer came by return of post: "I have envied you all my life. What is the gull like?"
+Sweep your own yard
+In the third hour you understood something. Probably that very thing.
+A postcard with a gull
+The expedition never came back, all but one. {n} sent a postcard: "Your bunk was empty all the way. We kept the guitar on it."
+Buy a guitar
+You play badly, but every evening. The neighbour has learned the words.
+Drink to them in silence
+You put out an extra glass. In the morning it was empty. Probably you.
+A blank sheet. You are writing to the person who will live in your body in twenty years. You want to ask for one thing.
+The envelope is sealed and the address is simple: yourself, in twenty years. The postman asked whether it would not be easier to wait.
+The letter arrived
+The postman brought a letter, as young as he was then: it is his son. Inside is your own hand: {m}. You read it twice and found nothing to blush for.
+Answer: "Done"
+A promise to oneself was kept.
+There is nowhere to send the answer. You put it in the old pocket, the one with a hole. Let it fall where it should.
+Treat the postman
+He said his father had kept the letter in a drawer of its own, and checked every year that it was not in a hurry.
+Inside is your hand, still round: {m}. The person who wrote it looks at you from the mirror in the hall and waits.
+Explain yourself to the mirror
+You told it how everything had been. The mirror listened, misted over and forgave you. It has a crack of its own.
+Write a new one, for twenty more
+"Give me a little more time," you wrote. The hand came out as before, round.
+The age of steam
+Food is 10% cheaper
+The police go on foot: caught less by 4
+Everybody coughs: nerves are strong
+The world hums and smells of coal. Everything has been invented, say the papers; it only remains to wipe the windows. At the station a lady asks whether the speed will blow off her hat.
+Put on your best and go out
+The hat did fly off. A cyclist caught it and asked for your hand, or at least for the hat.
+Sit it out at home, with tea
+The kettle boiled, whistled and almost drove away.
+Jazz and the dry law
+Shadow firms bring in half as much again
+Ordinary trade +8%
+The police are fiercer: caught more by 4
+Wine has been banned, and everybody has started to drink it. Behind a door marked "Coffins" a trumpet is playing. Dresses are shorter, nights are longer.
+Behind the coffins they danced until morning. The police danced best of all.
+The tea came in a teacup. In those days that was suspicious.
+The great crash
+Trade -12%, towns grow poor
+Goods are 15% cheaper
+More robberies in the streets
+On Tuesday everybody was rich. On Wednesday a stockbroker asked you for an apple. He had something to sit on: a sack of shares.
+You gave the broker the apple. He cut it into shares and paid out the interest.
+You brewed yesterday's leaves again. Tomorrow they will be a day older, but they are yours.
+Ration cards and blackout
+Food is 30% dearer, goods 15%
+It is dark: stealth +6
+Strangers are trusted less: persuading -3
+Windows are crossed with tape, the lamps are out. Bread is rationed, and jokes are served in small portions too. Neighbours who have not spoken for ten years are sharing potatoes.
+In the dark everybody greets everybody, just in case. That is how you met the whole town.
+It was carrot tea. With it came real silence.
+The great rebuilding
+Towns grow, trade +10%
+People are kinder: persuading +4
+Fewer attacks
+Scaffolding, mortar and whistling everywhere. A bricklayer gives every brick a name. "This is Zoe. She will hold the window."
+They let you lay one brick. You named it after yourself. Now you are holding up a drainpipe.
+They were building so merrily outside that the tea splashed in time.
+Everybody looks up
+The mood rises by itself
+Trade +6%
+The police have radios: caught more by 3
+A little star beeps on the radio, and the whole street stands on the roofs with binoculars. The sweeper says somebody will have to clean up there, too.
+You made a wish on the satellite. It grants them every hour and a half, on schedule.
+Tea in weightlessness is not served yet. You tried. The tablecloth is in the wash.
+The time of queues
+Goods are 20% dearer
+Trade -6%, shadow trade +25%
+It is all about whom you know: persuading +5
+The queue goes round the corner. In front they do not know what is being sold; behind they do not know it has run out. In the middle two people got married.
+You queued for four hours and were a witness at the wedding. What they were selling, it turned out, was lids.
+It was the last of the tea. You drank it slowly, like a boss.
+Shoulder pads and money
+Trade +15%
+Goods are 10% dearer
+Threats +4: people talk like that now
+Everybody talks on a telephone the size of an iron. A neighbour has bought a pager and waits for it to beep. It does not. The neighbour is happy.
+Your shoulders went through the door one at a time. You were offered three things to buy and two to sell.
+The tea is now "business class": the same, but the cup has a handle.
+The wired world
+Cameras on poles: caught more by 7, stealth -5
+Goods are 10% cheaper
+Fewer attacks, more boredom
+You can write to somebody at the other end of the world. You wrote: "Hello." The answer came in a second: "Who is this?" It made you think.
+There is nobody in the street. Everybody is at home, writing to each other about the fine weather.
+You photographed the tea. It went cold, but six people liked it.
+The steam man
+An inventor has built a steam man. It walks, bows and makes coffee in its chest. He is {m} short of teaching it to stop.
+Put in {m}
+Take a walk arm in arm with it
+You walked to the next town. It could not stop, and you were too shy to say so.
+Make way
+The steam man raised his hat. There was a whistle under it.
+A coffin with music
+The undertaker whispers: "The coffins are double. A cushion above, rum below. Your {m}, my funerals."
+Play in the funeral band
+The deceased sang along. They filled your case with {s}.
+You began with a polka. The widow laughed, then cried, then laughed again.
+Report it
+The police chief thanked you and asked not to be disturbed: he had a funeral to attend.
+A factory for a jacket
+A factory owner is selling his works for {m}, with your jacket thrown in. There are two hundred machines and not a single order. The jacket is warm.
+Give {m} and the jacket
+Give only the jacket
+He put it on and wept. Your sandwich was in the pocket.
+Suggest he become a watchman
+So he did, at his own factory. He says it is the first time anybody has guarded it.
+A cow in the cellar
+The neighbours keep a cow in the cellar. A real one. They call her Aunt Lydia so that nobody guesses. They need {m} for hay, and silence.
+Put {m} into Aunt Lydia
+Carry milk to the children at night
+The patrol asked what was gurgling. "Joy," you said. They let you through.
+Hear nothing
+"Moo," said Aunt Lydia. "She has a cold," said the neighbours.
+A house of crates
+An engineer puts houses together out of ready crates: an empty lot in the morning, smoke from the chimney at night. He wants {m} for the first crane.
+Work the crane yourself
+From above everything looks mendable. One balcony you set down in somebody's kitchen, and they are pleased.
+Stand and watch
+Forty others stood beside you. The engineer took a bow.
+A plot on the Moon
+A gentleman with a globe sells plots on the Moon. A view of the Earth, no neighbours, air to be brought in. Yours costs {m}.
+Buy for {m}
+Build a rocket with the boys
+The rocket rose above the fire tower and came back with somebody's washing. The town applauded.
+The rocket went sideways. Now the chemist has a second entrance.
+Ask about the land tax
+The gentleman folded his globe and left very quickly.
+Jeans
+In a gateway somebody offers a bale of jeans for {m}. One pair has "Motor scooter" written on the back. That, they say, is the brand.
+Take the bale for {m}
+Make a list of the queue and keep it
+In an hour they were calling you sir or madam. In two the warehouse manager came to put his name down.
+Sew a pair from a sofa cover
+They came out splendid, with little flowers. In a month the whole district wore them.
+The pyramid
+A person with white teeth draws a triangle: you on top, everybody else below. Entry is {m}. He seems to be drawn himself.
+Enter for {m}
+Redraw the triangle upside down
+The hall fell silent, did the sum and went to the exit for its money. The teeth went dark.
+They applauded and put you on the board of directors. You escaped through the kitchen.
+Drink the free coffee and leave
+It was the only income anybody ever had there.
+A site about socks
+Two students want to sell socks over the wires. One at a time. "People lose them one at a time!" They are short of {m} and a couple of chairs.
+Give them the chairs
+The chairs later stood in a museum. Under glass, with a plate, and your chewing gum underneath.
+Start a diary on the net
+You wrote about looking for a slipper. Forty thousand people read it. A reader in Peru found the slipper.
+One person reads you. They leave a like at three in the morning. You worry about them.
+The wonder paid off
+"{t}". Remember? The whole street laughed at you. Now the street is standing at your door, and in the envelope is {m}.
+Take the money in silence
+It was a very loud silence.
+Treat the street
+A tenth was eaten and drunk. Those who had laughed sang the loudest.
+The wonder burst
+"{t}". Remember? They sent you the remains: a bolt, an apology and a group photograph. In it everybody still believes.
+Hang the photograph on the wall
+You are in it too, at the edge. And you believe as well. It was a good face.
+Look for somebody to blame
+The one to blame was in the café next door. He gave back {s}.
+Forty people are to blame, and all of them hold the same receipt with a flourish.
+A rise in pay: 
+Your pay is cut by 
+ is now among your contacts.
+There will be a trial.
+You were dismissed for refusing to sign a paper.
+A new age: {1}.
+{1}: back came the year {2}.
+{1} {2} called you in, examined and cured you. Free of charge.
+money in a wonder, 
+a letter to yourself on its way
+The rules of this time
+Put into a wonder: 
+. No news yet.
+They say everything will soon change. They always say so.
+The times
+violence
+Sava
+Foma
+Arkady
+Miron
+Luka
+Klim
+the Tailor
+Crosseye
+the Bookkeeper
+the Quiet
+the Butcher
+the Fiddler
+the Nail
+Awl
+Beard
+Student
+Red Rose
+Sailor
+Vixen
+Brick
+Mute
+Countess
+The jeweller
+The mail car
+At night, by the roof
+By day, masked and fast
+Dressed as cash guards
+Two streets are yours. The lamps there are lit at your word now.
+You fell back through the yards. {2} did not even leave his house.
+{2} gave up the market. The tea was strong and all hands were on the table.
+{2} listened, laughed and poured your tea into the ficus.
+ So did the police.
+{2} no longer rules these streets. There were many flowers at the funeral and everyone watched you.
+{2} was waiting. The chair opposite had been drawn back.
+{2} survived and remembers. You had to be stitched up too.
+ You were detained: a trial is set.
+Settled: half the pay is yours.
+Talks failed. Decide again.
+Done. You were paid.
+The purse held {1} and a stranger's comb.
+You were taken to the station, there will be a trial.
+You broke free and did not look back for two blocks.
+ The owner remembered your face. There will be a trial.
+The things went for {1}, and the sausage stayed with you.
+The station is across the road. There will be a trial.
+You were chased out with a broom. A new one, from the same shop.
+Independent
+Member
+Group Boss
+City Boss
+Country Boss
+A shop
+A lane
+Push his people out
+Agree on a division
+Negotiate
+Do it without blood
+Kill...
+Step back
+Confirm the killing
+Go for a killing?
+You may die yourself. The police will search, and at night there will be dreams.
+Go
+Join the group?
+You will get missions and later a share. Police and neighbours will notice: friends trust you less.
+Join
+king of the streets
+boss of a town
+people step aside
+a known name
+small fry
+clean hands
+He handed the purse over himself. You took {1}. 
+She handed the purse over herself. You took {1}. 
+A policeman stood at the corner.
+The steps died away.
+A patrol with lanterns turned the corner. 
+You left through the yards, empty-handed.
+You did not get away. A trial follows.
+He was the stronger one. You lie in a puddle, and your {1} walk away with him.
+She was the stronger one. You lie in a puddle, and your {1} walk away with her.
+ Then came the police station.
+He pushed you against the wall and ran for the light. The purse ran with him.
+She pushed you against the wall and ran for the light. The purse ran with her.
+ A block away he found a policeman.
+ A block away she found a policeman.
+He threw himself at the knife, fell and did not get up. You have {1} and his watch. It is still ticking.
+She threw herself at the knife, fell and did not get up. You have {1} and her watch. It is still ticking.
+ You were seen.
+The blade caught the light of the lamp. 
+The blade caught the light of the lamp. He looked at it as at a challenge. 
+The lane
+A clerk with a case. He holds it like a child.
+Block the way
+Draw a knife
+Let him pass
+He never learned what kind of evening it was.
+A gentleman in a good coat, tipsy. He sings and greets the lamps.
+A docker after his shift. His shoulders do not fit the lane.
+An old woman with a bundle. She looks straight at you: "Whose boy are you?"
+Carry the bundle home for her
+She fed you at home and hid her purse before your eyes, without shame.
+A retired soldier, marching in step with himself.
+A lane without lamps
+Three men left the wall. "Good evening. What have you in your pockets?" They ask as if they knew the answer.
+Give them the wallet
+They took {1}. One wished you a good evening and seemed to mean it.
+You ran until the town ended. Then you came back.
+They caught you at the second corner. You lost {1}.
+Two are down, the third apologises. They had {1}.
+The wallet should have been given up. It held {1}.
+There were three. They took {1}.
+Talk them out of it
+In ten minutes they were complaining to you about their boss. One asked for advice on marriage.
+"Speaks well. A pity he is rich." They took {1}.
+Say your name
+Silence. Then they walked you home and carried your bag.
+The name told them nothing. The wallet told more: {1}.
+Strange footprints
+The door is open, drawers on the floor. The thief finished your soup and washed the plate.
+Tell the police
+Found in a day: the thief came back for the recipe.
+Stolen: {1}. The station wrote it down and sighed.
+Fit a good lock · $6
+Stolen: {1}. The new lock will guard what is left for a year.
+Ask in the street
+By evening it all lay at the door with a note: "wrong address".
+The street shrugged.
+No sleep
+For the third night you hear a stranger's watch ticking. You sold it a week ago.
+Take money to the family
+You left {1} at the door. The ticking grew softer.
+Drink and forget
+You forgot all but that.
+Give yourself up
+The detective poured tea. You slept at last, on a chair.
+A return visit
+At night a stone came through the window, wrapped in a map of the town. Your house is circled.
+Strike first
+By morning the map had been redrawn.
+They were waiting for just that.
+Pay for peace · $40
+They sent you a new pane. With a letter cut into it.
+Leave for a while
+A suitcase under the bed was always a good idea.
+An apprentice
+A boy of twelve wants to join the gang. He says he has stolen a tram. The tram was returned.
+Lead him to school by the ear
+The teacher asked if you had studied here. You had.
+Let him carry notes
+He read the notes and corrected the spelling.
+Not now.
+No strength for such a job.
+Enough for today. The greedy are caught first.
+The streets of {1} are yours now.
+People needed: 
+After the last job wait days: 
+The watchman remembered your faces. A trial follows.
+You left by the roof with nothing.
+Clean. In all {1}, your share {2}.
+The bell rang. It was a fight to the corner. 
+ did not come back.
+ You were identified, a trial follows.
+Nobody takes the streets alone. Gather people.
+Five is plenty: the table is full.
+"And who are you?" First make a name by deeds.
+An advance: 
+Not enough cash
+Match rained out — {1} stake refunded.
+LOSS 0:2! Lost stake -{1}.
+WIN 2:1! Payout +{1}!
+You already worked there today.
+Evening at the counter: +{1}.
+You refused.
+{1} went to the detective and told everything.
+{1} left without a word.
+A raid. You were dragged out of bed and given three days until the trial.
+The street
+Street name
+Police attention
+Abroad you are wanted less: every country searches for itself.
+Jobs
+Gang
+ · on your conscience 
+Nobody to rob in the woods. Squirrels are poor.
+A big job with the gang
+Change your mind
+ · people 
+ · up to 
+Murder costs up to a hundred days, and the dreams last longer.
+strength 
+ · loyalty 
+Dismiss
+A week gives: {1} after shares
+ · waits in the pub
+Take · 
+The town is yours. While you are here with your people nobody argues.
+The street boss: {1}. His strength {2}, yours {3}.
+Remove the boss...
+ of 100 · income 
+Three towns, and they will call you king of the streets.
+Club and underworld
+Betting
+Syndicate
+Recent weeks: 
+ · ban 
+Bet $5
+Bet $20
+A win pays 2.4 to 1, the odds are about 36 in 100.
+Evening at the counter · $7, 3 h, 9 energy
+Ban myself from betting for 28 days
+ · missions done: 
+Mission: {1}. Pay {2}. You may die here yourself or end up in court.
+This cannot be undone: the person is gone for good.
+No missions, come back in {1} d
+Take a dangerous mission · 4 h, 20 energy
+Join the city group
+Ask for the next rank
+No higher rank.
+Missions needed: {1}, done {2}
+Single-city org: max rank is City Boss
+URGENT: Dangerous mission
 You are seventeen. You live with your parents: {1}.
 {{"08Z""08Z"}{"08a""08a"}{"08b""08b"}}
 {{"08c""08c"}{"08d""08d"}}
@@ -9103,154 +10602,363 @@ You are seventeen. You live with your parents: {1}.
 {{"1Zx""1Zx"}{"1Zy""1Zy"}{"1Zz""1Zz"}}
 {{"1Z+""1Z+"}{"1Z-""1Z-"}{"1a0""1a0"}{"1a1""1a1"}{"1a2""1a2"}{"1a3""1a3"}}
 {{"1a4""1a4"}{"1a5""1a5"}{"1a6""1a6"}{"1a7""1a7"}{"1a8""1a8"}{"1a9""1a9"}}
-{="m"{"mine"{"1cv""1cv"}{"1cw""1cw"}{"1cx""1cx"}}="w"{"sawmill"{"1cy""1cy"}{"1cz""1cz"}{"1c+""1c+"}}="f"{"fishery"{"1c-""1c-"}{"1d0""1d0"}{"1d1""1d1"}}}
-{{"1d2""1d2"}{"1d3""1d3"}{"1d4""1d4"}{"1d5""1d5"}{"1d6""1d6"}}
-{{{"1d7""1d7"}{"1d8""1d8"}30;0;1925;}{{"1d9""1d9"}{"1dA""1dA"}20;0;1950;}{{"1dB""1dB"}{"1dC""1dC"}25;0;1940;}{{"1dD""1dD"}{"1dE""1dE"}35;1918;1920;}{{"1dF""1dF"}{"1dG""1dG"}10;0;1960;}{{"1dH""1dH"}{"1dI""1dI"}4;1930;3000;}}
-{"1dJ""1dJ"}
-{"1dK""1dK"}
-{{"1dL""1dL"}{"1dM""1dM"}{"1dN""1dN"}}
-{{"1dZ""1dZ"}{"1da""1da"}{"1db""1db"}{"1dc""1dc"}{"1dd""1dd"}}
-{{"1de""1de"}{"1df""1df"}{"1dg""1dg"}{"1dh""1dh"}{"1di""1di"}{"1dj""1dj"}{"1dk""1dk"}{"1dl""1dl"}{"1dm""1dm"}}
-{{"1dn""1dn"}{"1do""1do"}{"1dp""1dp"}}
-{{"1dq""1dq"}{"1dr""1dr"}{"1ds""1ds"}{"1ds""1ds"}{"1dt""1dt"}{"1du""1du"}{"1dv""1dv"}{"1dw""1dw"}}
-{="arm"{{"0uw""0uw"}{"1dx""1dx"}{1;2;3;2;}}="leg"{{"0ux""0ux"}{"1dy""1dy"}{3;2;2;1;}}="eye"{{"0uy""0uy"}{"1dz""1dz"}{6;2;}}="blind"{{"1d+""1d+"}{"1d-""1d-"}{6;3;}}}
-{{{"1e0""1e0"}{"1e1""1e1"}}{{"1e2""1e2"}{"1e3""1e3"}}{{"1e4""1e4"}{"1e5""1e5"}}}
-{{{"1e6""1e6"}{"1e7""1e7"}}{{"1e8""1e8"}{"1e9""1e9"}}{{"1eA""1eA"}{"1eB""1eB"}}{{"1eC""1eC"}{"1eD""1eD"}}{{"1eE""1eE"}{"1eF""1eF"}}{{"1eG""1eG"}{"1eH""1eH"}}{{"1eI""1eI"}{"1eJ""1eJ"}}{{"1eK""1eK"}{"1eL""1eL"}}{{"1eM""1eM"}{"1eN""1eN"}}}
-{{{"1eO""1eO"}0;2100;}{{"1eP""1eP"}0;1950;}{{"1eQ""1eQ"}1850;2100;}{{"1eR""1eR"}1917;2100;}{{"1eS""1eS"}1905;2100;}{{"1eT""1eT"}1955;2100;}{{"1eU""1eU"}1955;2100;}{{"1eV""1eV"}1980;2100;}}
-{{"1eW""1eW"}{"1eX""1eX"}{"1eY""1eY"}{"1eZ""1eZ"}{"1ea""1ea"}{"1eb""1eb"}{"1ec""1ec"}}
-{{"1ed""1ed"}{"1ee""1ee"}{"1ef""1ef"}}
-{{"1eg""1eg"}{"1eh""1eh"}{"1ei""1ei"}{"1ej""1ej"}{"1ek""1ek"}{"1el""1el"}{"1em""1em"}{"1en""1en"}{"1eo""1eo"}{"1ep""1ep"}}
-{{"1eq""1eq"}{"1er""1er"}{"1es""1es"}{"1et""1et"}{"1eu""1eu"}{"1ev""1ev"}{"1ew""1ew"}{"1ex""1ex"}{"1ey""1ey"}{"1ez""1ez"}}
-{{"1e+""1e+"}{"1e-""1e-"}{"1f0""1f0"}{"1f1""1f1"}{"1f2""1f2"}{"1f3""1f3"}{"1f4""1f4"}{"1f5""1f5"}{"1f6""1f6"}{"1f7""1f7"}{"1f8""1f8"}{"1f9""1f9"}}
-{{{"1fA""1fA"}40;0;30;""0;2;"folk"}{{"1fB""1fB"}70;3;90;"coffee drink"0;2;"biz"}{{"1fC""1fC"}220;18;75;"dance"18;3;"gov"}{{"1fD""1fD"}700;80;50;"show"40;4;"biz"}{{"1fE""1fE"}4000;350;25;"sport"70;6;"gov"}}
-{{"1fF""1fF"}{"1fG""1fG"}{"1fH""1fH"}{"1fI""1fI"}{"1fJ""1fJ"}}
-{{"1fK""1fK"}{"1fL""1fL"}{"1fM""1fM"}{"1fN""1fN"}{"1fO""1fO"}}
-{="t"{"1fP""1fP"}="x"{"1fQ""1fQ"}="o"{{{"1fR""1fR"}{="mood"8;="stress"-8;="energy"-12;}{"1fS""1fS"}}{{"1fT""1fT"}{="mood"14;="stress"-14;}{"1fU""1fU"}}{{"1fV""1fV"}{="mood"-8;="stress"6;}{"1fW""1fW"}}}}
-{="t"{"1fX""1fX"}="x"{"1fY""1fY"}="o"{{{"1fZ""1fZ"}{="mood"5;}{"1fa""1fa"}}}}
-{="t"{"1fb""1fb"}="x"{"1fc""1fc"}="o"{{{"1fd""1fd"}="sp""go"}{{"1fe""1fe"}{="fame"-8;}{"1ff""1ff"}="sp""quit"}}}
-{="t"{"1fg""1fg"}="x"{"1fh""1fh"}="o"{{{"1fi""1fi"}="sp""go"}{{"1fj""1fj"}{="fame"-6;="mood"-6;}{"1fk""1fk"}="sp""hide"="alt"{"1fl""1fl"}}{{"1BG""1BG"}F{"1fm""1fm"}="sp""run"}}}
-{="t"{"1fn""1fn"}="x"{"1fo""1fo"}="o"{{{"1fp""1fp"}="sp""go"}}}
-{="t"{"1fq""1fq"}="x"{"1fr""1fr"}="o"{{{"1fs""1fs"}{="fame"-6;="mood"-12;}{"1ft""1ft"}="sp""fixtake"}{{"0Tc""0Tc"}{="fame"4;}{"1fu""1fu"}="sp""fixno"="fx2"{="fame"4;="health"-16;}="alt"{"1fv""1fv"}}{{"1fw""1fw"}F{"1fx""1fx"}="sp""fixwin"="fx2"{="health"-18;}="alt"{"1fy""1fy"}}}}
-{="t"{"1fz""1fz"}="x"{"1f+""1f+"}="o"{{{"1f-""1f-"}{="band"10;="mood"-3;}{"1g0""1g0"}}{{"1g1""1g1"}{="band"-8;="pop"2;}{"1g2""1g2"}}}}
-{="t"{"1g3""1g3"}="x"{"1g4""1g4"}="o"{{{"1g5""1g5"}{="pop"3;="energy"8;}{"1g6""1g6"}}{{"1g7""1g7"}{="pop"1;="mood"8;}{"1g8""1g8"}}}}
-{="t"{"1g9""1g9"}="x"{"1gA""1gA"}="o"{{{"1gB""1gB"}{="pop"4;="mood"10;}{"1gC""1gC"}}{{"1gD""1gD"}{="energy"-18;="stress"5;="muz"4;}{"1gE""1gE"}}}}
-{="t"{"1gF""1gF"}="x"{"1gG""1gG"}="o"{{{"1gH""1gH"}{="pop"3;="energy"-12;}{"1gI""1gI"}}{{"1gJ""1gJ"}{="cash"-9;="stress"-3;}{"1gK""1gK"}}}}
-{="t"{"1gL""1gL"}="x"{"1gM""1gM"}="o"{{{"1gN""1gN"}{="pop"9;="mood"10;}{"1gO""1gO"}="sp""radio"="fx2"{="pop"1;="stress"6;}="alt"{"1gP""1gP"}}{{"1gQ""1gQ"}{="pop"5;}{"1gR""1gR"}}}}
-{="t"{"1gS""1gS"}="x"{"1gT""1gT"}="o"{{{"1gU""1gU"}{="pop"7;="energy"-15;="mood"12;}{"1gV""1gV"}}{{"1gW""1gW"}{="cash"-12;="pop"2;}{"1gX""1gX"}}}}
-{="t"{"1gY""1gY"}="x"{"1gZ""1gZ"}="o"{{{"1ga""1ga"}{="cash"-30;="band"14;}{"1gb""1gb"}}{{"1gc""1gc"}F{"1gd""1gd"}="sp""letgo"}}}
-{="t"{"1ge""1ge"}="x"{"1gf""1gf"}="o"{{{"1gg""1gg"}{="pop"4;="mood"10;}{"1gh""1gh"}}{{"1gi""1gi"}{="mood"6;="pop"1;}{"1gj""1gj"}}}}
-{{"1jv""1jv"}{{"1jw""1jw"}{="t"-20;="e"8;="m"5;}{"1jx""1jx"}}{{"1jy""1jy"}{="m"2;}{"1jz""1jz"}}}
-{{"1j+""1j+"}{{"1j-""1j-"}{}{"1k0""1k0"}{3;62;}{="h"-4;="st"5;="t"20;}{"1k1""1k1"}}{{"0gl""0gl"}{="t"40;="e"-5;}{"1k2""1k2"}}}
-{{"1k3""1k3"}{{"1k4""1k4"}{="m"6;}{"1k5""1k5"}{5;50;}{="rob"30;="st"12;}{"1k6""1k6"}}{{"1k7""1k7"}{="e"-10;="t"15;}{"1k8""1k8"}{2;68;}{="rob"30;="h"-5;="e"-10;}{"1k9""1k9"}}}
-{{"1kA""1kA"}{{"1kB""1kB"}{="s"12;="r"1;}{"1kC""1kC"}{3;70;}{="s"6;="h"-3;="m"-3;}{"1kD""1kD"}}{{"1kE""1kE"}{="m"3;}{"1kF""1kF"}}}
-{{"1kG""1kG"}{{"1kH""1kH"}{="t"45;="e"4;}{"1kI""1kI"}}{{"1kJ""1kJ"}{="h"-4;="st"3;}{"1kK""1kK"}}}
-{{"1kL""1kL"}{{"1kM""1kM"}{="t"25;="e"-6;="s"25;="m"8;}{"1kN""1kN"}}{{"1kO""1kO"}{}{"1kP""1kP"}}}
-{{"1kQ""1kQ"}{{"1kR""1kR"}{="m"5;}{"1kS""1kS"}{5;64;}{="h"-10;="st"12;="hurt"1;}{"1kT""1kT"}}{{"1kU""1kU"}{="t"35;="e"-6;}{"1kV""1kV"}}}
-{{"1kW""1kW"}{{"1kX""1kX"}{="r"-1;="m"12;="st"-8;}{"1kY""1kY"}}{{"1kZ""1kZ"}{="m"3;}{"1ka""1ka"}}}
-{{"1kb""1kb"}{{"1kc""1kc"}{="c"4;="m"4;}{"1kd""1kd"}{6;60;}{="c"-3;="st"6;}{"1ke""1ke"}}{{"1kf""1kf"}{="m"2;}{"1kg""1kg"}}}
-{{"1kh""1kh"}{{"1ki""1ki"}{="m"4;}{"1kj""1kj"}{4;66;}{="t"50;="e"-8;}{"1kk""1kk"}}{{"1kl""1kl"}{="t"35;="e"3;}{"1km""1km"}}}
-{{"1kn""1kn"}{{"1ko""1ko"}{="t"5;="fix""wheel"}{"1kp""1kp"}}{{"1kq""1kq"}{="k"-2;}{"1kr""1kr"}}}
-{{"1ks""1ks"}{{"1kt""1kt"}{="t"25;="m"2;}{"1ku""1ku"}}{{"1kv""1kv"}{="t"5;}{"1kw""1kw"}{3;58;}{="k"-1;="t"15;="m"-3;}{"1kx""1kx"}}}
-{{"1ky""1ky"}{{"1kz""1kz"}{="c"2;="m"8;="t"8;}{"1k+""1k+"}{6;78;}{="rob"25;="st"10;}{"1k-""1k-"}}{{"1l0""1l0"}{="m"-2;}{"1l1""1l1"}}}
-{{"1l2""1l2"}{{"1l3""1l3"}{="t"25;="e"-4;}{"1l4""1l4"}}{{"1l5""1l5"}{="m"3;}{"1l6""1l6"}{6;50;}{="k"-2;="t"20;}{"1l7""1l7"}}}
-{{"1l8""1l8"}{{"1l9""1l9"}{="c"-2;="t"10;}{"1lA""1lA"}}{{"1lB""1lB"}{="m"6;}{"1lC""1lC"}{3;48;}{="k"-2;="c"-3;="t"40;}{"1lD""1lD"}}}
-{{"1lE""1lE"}{{"1lF""1lF"}{="st"3;}{"1lG""1lG"}{3;74;}{="k"-2;="h"-8;="hurt"1;}{"1lH""1lH"}}{{"1lI""1lI"}{="t"10;}{"1lJ""1lJ"}}}
-{{"1lK""1lK"}{{"1lL""1lL"}{="c"-1;="m"6;="st"-4;}{"1lM""1lM"}}{{"1lN""1lN"}{="t"5;}{"1lO""1lO"}}}
-{{"1lP""1lP"}{{"1lQ""1lQ"}{="c"-2;}{"1lR""1lR"}}{{"1lS""1lS"}{="m"8;}{"1lT""1lT"}{5;60;}{="c"-4;="st"5;}{"1lU""1lU"}}}
-{="law"{{"1n-""1n-"}{"1o0""1o0"}{"1o1""1o1"}{"1o2""1o2"}}="trade"{{"1o3""1o3"}{"1o4""1o4"}{"1o5""1o5"}{"1o6""1o6"}}="power"{{"1o7""1o7"}{"1o8""1o8"}{"1o9""1o9"}{"1oA""1oA"}}="street"{{"1oB""1oB"}{"1oC""1oC"}{"1oD""1oD"}{"1oE""1oE"}}="doc"{{"1oF""1oF"}{"1oG""1oG"}{"1oH""1oH"}{"1oI""1oI"}}="bar"{{"1oJ""1oJ"}{"1oK""1oK"}{"1oL""1oL"}{"1oM""1oM"}}="sea"{{"1oN""1oN"}{"1oO""1oO"}{"1oP""1oP"}{"1oQ""1oQ"}}="stage"{{"1oR""1oR"}{"1oS""1oS"}{"1oT""1oT"}{"1oU""1oU"}}}
-{="post"{"1oV""1oV"}="till"{"1oW""1oW"}="share"{"1oX""1oX"}="cards"{"1oY""1oY"}="truth"{"1oZ""1oZ"}="lie"{"1oa""1oa"}="shop"{"1ob""1ob"}="love"{"1oc""1oc"}="blood"{"1od""1od"}}
-{="t"{"1oe""1oe"}="x"{"1of""1of"}="o"{{{"1og""1og"}="wk"100;="get""boss"="fame"2;="x"{"1oh""1oh"}="make"{60;"post""power""trade"}}{{"1oi""1oi"}="q"{30;5;6;}="mood"6;="x"{"1oj""1oj"}="pal"1;="no"{="x"{"1ok""1ok"}="make"{45;"post""power"}}}{{"1ol""1ol"}="mood"-8;="x"{"1om""1om"}="pal"1;}}}
-{="t"{"1on""1on"}="x"{"1oo""1oo"}="o"{{{"1op""1op"}="n"10;="get""biz"="fame"3;="x"{"1oq""1oq"}="make"{65;"till""street"}}{{"1or""1or"}="b"{5;20;}="get""biz"="x"{"1os""1os"}="make"{50;"share""trade"}}{{"1ot""1ot"}="st"5;="wait"200;="x"{"1ou""1ou"}}}}
-{="t"{"1ov""1ov"}="x"{"1ow""1ow"}="o"{{{"1ox""1ox"}="b"{6;25;}="get""folk"="x"{"1oy""1oy"}="make"{65;"cards""street""law"}}{{"1oz""1oz"}="mood"8;="x"{"1o+""1o+"}="pal"1;}}}
-{="t"{"1o-""1o-"}="x"{"1p0""1p0"}="o"{{{"0ax""0ax"}="fame"5;="act""nephew"="x"{"1p1""1p1"}="make"{65;"truth""street"}}{{"1p2""1p2"}="b"{15;40;}="get""biz"="st"12;="x"{"1p3""1p3"}="make"{75;"lie""law"}}{{"1p4""1p4"}="mood"-10;="x"{"1p5""1p5"}="make"{45;"lie""law"}}}}
-{="t"{"1p6""1p6"}="x"{"1p7""1p7"}="o"{{{"1p8""1p8"}="deal"{125;12;}="x"{"1p9""1p9"}="make"{65;"shop""trade"}}{{"1pA""1pA"}="q"{35;5;6;}="x"{"1pB""1pB"}="pal"1;="no"{="x"{"1pB""1pB"}="make"{40;"shop""trade"}}}{{"1pC""1pC"}="q"{10;5;6;}="pal"1;="no"{="x"{"1pD""1pD"}="make"{55;"shop""trade"}}}}}
-{="t"{"1pE""1pE"}="x"{"1pF""1pF"}="o"{{{"1pG""1pG"}="mood"4;="x"{"1pH""1pH"}="make"{75;"love""power"}}{{"1pI""1pI"}="q"{25;5;6;}="x"{"1pJ""1pJ"}="pal"1;="no"{="make"{45;"love""law""power"}}}{{"1pK""1pK"}="st"8;="x"{"1pL""1pL"}="make"{35;"love""law"}}}}
-{="t"{"1pM""1pM"}="x"{"1pN""1pN"}="o"{{{"1pO""1pO"}="q"{25;5;6;}="hate"-10;="x"{"1pP""1pP"}="no"{="hate"4;="x"{"1pP""1pP"}}}{{"1pQ""1pQ"}="dirt"8;="x"{"1pR""1pR"}}{{"1pS""1pS"}="mood"6;="x"{"1pT""1pT"}}}}
-{="t"{"1pU""1pU"}="x"{"1pV""1pV"}="o"{{{"1pW""1pW"}="q"{20;5;6;}="fame"6;="hate"4;="x"{"1pX""1pX"}="no"{="fame"-6;="st"8;="x"{"1pY""1pY"}}}{{"1pZ""1pZ"}="fame"-4;="st"3;="x"{"1pa""1pa"}}{{"1pb""1pb"}="q"{30;6;6;}="dirt"10;="hate"10;="x"{"1pc""1pc"}="no"{="fame"-8;="hate"8;="x"{"1pd""1pd"}}}}}
-{="t"{"1pe""1pe"}="x"{"1pf""1pf"}="o"{{{"1pg""1pg"}="q"{25;4;6;}="rec"1;="x"{"1ph""1ph"}="no"{="cut"8;="x"{"1pi""1pi"}}}{{"1pj""1pj"}="q"{30;5;6;}="hate"3;="x"{"1pk""1pk"}="no"{="st"10;="x"{"1pl""1pl"}}}{{"1pm""1pm"}="quit"1;="mood"5;="hate"-6;="x"{"1pn""1pn"}}}}
-{="t"{"1po""1po"}="x"{"1pp""1pp"}="o"{{{"1pq""1pq"}="w""dirty"="ch"55;="case"{"keep"80;60;10;}="x"{"1pr""1pr"}="no"{="mood"-4;="hate"-4;="x"{"1ps""1ps"}}}{{"1pt""1pt"}="b"{4;20;}="pay""folk"="dirt"12;="x"{"1pu""1pu"}}{{"1pv""1pv"}="q"{25;1;6;}="en"-15;="x"{"1pw""1pw"}="no"{="case"{"resist"30;10;7;}="x"{"1px""1px"}}}}}
-{="t"{"1py""1py"}="x"{"1pz""1pz"}="o"{{{"1p+""1p+"}="lose""gov"="hate"-5;="x"{"1p-""1p-"}}{{"1q0""1q0"}="q"{15;4;6;}="fame"5;="hate"6;="x"{"1q1""1q1"}="no"{="k"200;="lose""gov"="x"{"1q2""1q2"}}}}}
-{="t"{"1q3""1q3"}="x"{"1q4""1q4"}="o"{{{"1q5""1q5"}="b"{5;20;}="w""afford"="lose""folk"="rank"-1;="hate"12;="x"{"1q6""1q6"}="no"{="x"{"1q7""1q7"}}}{{"1q8""1q8"}="w""sound"="deal"{92;14;}="x"{"1q9""1q9"}="no"{="deal"{75;14;}="x"{"1qA""1qA"}}}{{"1qB""1qB"}="q"{15;5;6;}="deal"{112;20;}="hate"-18;="x"{"1qC""1qC"}="no"{="deal"{80;12;}="hate"5;="x"{"1qD""1qD"}}}}}
-{="t"{"1qE""1qE"}="x"{"1qF""1qF"}="o"{{{"1qG""1qG"}="pay""folk"="x"{"1qH""1qH"}}{{"1qI""1qI"}="deal"{85;8;}="dirt"15;="x"{"1qJ""1qJ"}}}}
-{="t"{"1qK""1qK"}="x"{"1qL""1qL"}="o"{{{"1qM""1qM"}="en"-20;="st"12;="skill"4;="hate"-8;="x"{"1qN""1qN"}}{{"1qO""1qO"}="quit"1;="fame"4;="mood"10;="x"{"1qP""1qP"}}{{"1qQ""1qQ"}="q"{15;5;6;}="hate"-22;="x"{"1qR""1qR"}="no"{="cut"15;="x"{"1qS""1qS"}}}}}
-{="t"{"1qT""1qT"}="x"{"1qU""1qU"}="o"{{{"1qV""1qV"}="pay""folk"="dirt"16;="x"{"1qW""1qW"}}{{"1qX""1qX"}="q"{35;2;6;}="en"-18;="st"8;="x"{"1qY""1qY"}="no"{="en"-18;="st"8;="b"{3;8;}="lose""gov"="x"{"1qZ""1qZ"}}}{{"1qa""1qa"}="q"{10;4;6;}="rank"-1;="hate"14;="x"{"1qb""1qb"}="no"{="hate"6;="x"{"1qc""1qc"}}}}}
-{="t"{"1qd""1qd"}="x"{"1qe""1qe"}="o"{{{"1qf""1qf"}="q"{28;5;6;}="votes"9;="x"{"1qg""1qg"}="no"{="votes"-5;="x"{"1qh""1qh"}}}{{"1qi""1qi"}="dn"30;="dirt"-30;="rank"-1;="votes"14;="hate"15;="x"{"1qj""1qj"}="no"{="votes"-6;="x"{"1qk""1qk"}}}{{"1ql""1ql"}="votes"3;="en"-8;="x"{"1qm""1qm"}}}}
-{="t"{"1qn""1qn"}="x"{"1qo""1qo"}="o"{{{"1qp""1qp"}="w""took"="susp"22;="x"{"1qq""1qq"}="no"{="appr"6;="hate"-6;="x"{"1qr""1qr"}}}{{"1qs""1qs"}="q"{25;5;6;}="hate"-4;="x"{"1qt""1qt"}="no"{="susp"10;="x"{"1qu""1qu"}}}}}
-{="t"{"1qv""1qv"}="x"{"1qw""1qw"}="o"{{{"1qx""1qx"}="q"{18;1;4;2;4;0;0;6;}="hp"-6;="hate"6;="x"{"1qy""1qy"}="no"{="hurt"{"any"{"1qz""1qz"}}="b"{12;10;}="lose""folk"="x"{"1q+""1q+"}}}{{"1q-""1q-"}="q"{28;1;6;}="en"-20;="x"{"1r0""1r0"}="no"{="hp"-12;="b"{10;8;}="lose""folk"="x"{"1r1""1r1"}}}{{"1r2""1r2"}="b"{15;10;}="lose""folk"="hate"-12;="x"{"1r3""1r3"}}}}
-{="t"{"1r4""1r4"}="x"{"1r5""1r5"}="o"{{{"1r6""1r6"}="q"{12;4;6;}="burn"1;="en"-15;="dirt"40;="x"{"1r7""1r7"}="no"{="burn"1;="en"-15;="x"{"1r8""1r8"}}}{{"1r9""1r9"}="q"{18;3;6;}="burn"1;="rank"-1;="hate"22;="x"{"1rA""1rA"}="no"{="burn"1;="case"{"arson"150;400;7;}="hate"10;="x"{"1rB""1rB"}}}{{"1rC""1rC"}="burn"1;="fame"5;="x"{"1rD""1rD"}}}}
-{="t"{"1rE""1rE"}="x"{"1rF""1rF"}="o"{{{"1rG""1rG"}="pay""folk"="mood"8;="hate"-45;="x"{"1rH""1rH"}}{{"0Em""0Em"}="hate"-6;="x"{"1rI""1rI"}}{{"1rJ""1rJ"}="rank"-1;="fame"-3;="hate"25;="x"{"1rK""1rK"}}}}
-{="t"{"1rL""1rL"}="x"{"1rM""1rM"}="o"{{{"1rN""1rN"}="act""peace"}{{"1rO""1rO"}="hate"40;="x"{"1rP""1rP"}}}}
-{="t"{"1rQ""1rQ"}="x"{"1rR""1rR"}="o"{{{"1rS""1rS"}="kid"25;="x"{"1rT""1rT"}="act""kin"}{{"1rU""1rU"}="kid"-35;="st"12;="hate"18;="x"{"1rV""1rV"}}}}
-{="t"{"1rW""1rW"}="x"{"1rX""1rX"}="o"{{{"1rY""1rY"}="act""ally"="t1"{"1rZ""1rZ"}="t2"{"1ra""1ra"}="t3"{"1rb""1rb"}="t4"{"1rc""1rc"}}{{"1rd""1rd"}="mood"12;="st"-12;="x"{"1re""1re"}}}}
-{="t"{"1rf""1rf"}="x"{"1rg""1rg"}="o"{{{"1rh""1rh"}="q"{35;5;6;}="x"{"1ri""1ri"}="act""peace"="no"{="hurt"{"ribs"{"1rj""1rj"}}="hate"-20;="x"{"1rk""1rk"}}}{{"1rl""1rl"}="act""shoot"="t1"{"1rm""1rm"}="t2"{"1rn""1rn"}="t3"{"1ro""1ro"}="t4"{"1rp""1rp"}="t5"{"1rq""1rq"}}{{"1rr""1rr"}="dn"50;="act""jail4"="x"{"1rs""1rs"}="no"{="hate"8;="x"{"1rt""1rt"}}}}}
-{="t"{"1ru""1ru"}="x"{"1rv""1rv"}="o"{{{"1rw""1rw"}="fame"5;="st"-15;="x"{"1rx""1rx"}}{{"1ry""1ry"}="mood"-4;="st"-8;="x"{"1rz""1rz"}}{{"1r+""1r+"}="mood"-6;="act""heir"="x"{"1r-""1r-"}}}}
-{{{"1s0""1s0"}="q"{38;5;5;0;0;2;}="hate"-16;="x"{"1s1""1s1"}="no"{="hate"5;="x"{"1s2""1s2"}}}{{"1s3""1s3"}="cost"1;="q"{40;4;5;}="dirt"18;="dr"14;="x"{"1s4""1s4"}="no"{="dirt"4;="x"{"1s5""1s5"}}}{{"1s6""1s6"}="need"40;="dirt"-40;="rank"-1;="fame"4;="hate"14;="x"{"1s7""1s7"}}{{"1s8""1s8"}="need"40;="q"{50;0;0;0;0;0;3;}="act""quiet"="x"{"1s9""1s9"}="no"{="dirt"-20;="hate"10;="x"{"1sA""1sA"}}}{{"1sB""1sB"}="need"80;="q"{30;0;0;0;0;0;2;}="act""jail3"="hate"20;="x"{"1sC""1sC"}="no"{="dirt"-100;="hate"15;="x"{"1sD""1sD"}}}{{"1sE""1sE"}="cost"1;="q"{22;3;6;0;0;0;0;4;}="rank"-1;="hate"20;="x"{"1sF""1sF"}="no"{="case"{"threats"80;60;7;}="hate"12;="x"{"1sG""1sG"}}}}
-{="t"{"1sH""1sH"}="x"{"1sI""1sI"}="o"{{{"1sJ""1sJ"}="met"45;="x"{"1sK""1sK"}}{{"1sL""1sL"}="met"38;="x"{"1sM""1sM"}}{{"1sN""1sN"}="later"200;="x"{"1sO""1sO"}}}}
-{="t"{"1sP""1sP"}="x"{"1sQ""1sQ"}="o"{{{"1sR""1sR"}="met"44;="x"{"1sS""1sS"}}{{"1sT""1sT"}="met"50;="x"{"1sU""1sU"}}{{"1sV""1sV"}="later"200;="x"{"1sW""1sW"}}}}
-{="t"{"1sX""1sX"}="x"{"1sY""1sY"}="o"{{{"1sZ""1sZ"}="met"48;="x"{"1sa""1sa"}}{{"1sb""1sb"}="met"52;="x"{"1sc""1sc"}}{{"1sd""1sd"}="later"200;="x"{"1se""1se"}}}}
-{="t"{"1sf""1sf"}="x"{"1sg""1sg"}="o"{{{"1sh""1sh"}="q"{35;5;6;}="up"1;="cl"10;="mood"4;="x"{"1si""1si"}="no"{="cl"10;="mood"4;="x"{"1sj""1sj"}}}{{"1sk""1sk"}="ch"60;="up"1;="cl"8;="mood"2;="x"{"1sl""1sl"}="no"{="cl"8;="mood"2;="x"{"1sm""1sm"}}}{{"1sn""1sn"}="cl"-11;="x"{"1so""1so"}}}}
-{="t"{"1sp""1sp"}="x"{"1sq""1sq"}="o"{{{"1sr""1sr"}="cl"14;="mood"-6;="st"8;="x"{"1ss""1ss"}}{{"1st""1st"}="mate"6;="cl"-8;="mood"4;="st"2;="x"{"1su""1su"}}{{"1sv""1sv"}="cl"-35;="mood"-10;="st"10;="x"{"1sw""1sw"}}}}
-{="t"{"1sx""1sx"}="x"{"1sy""1sy"}="o"{{{"1sz""1sz"}="kid"8;="cl"11;="mood"10;="st"6;="x"{"1s+""1s+"}}{{"1s-""1s-"}="cl"6;="mood"5;="x"{"1t0""1t0"}}{{"1t1""1t1"}="cl"-8;="st"-2;="x"{"1t2""1t2"}}}}
-{="t"{"1t3""1t3"}="x"{"1t4""1t4"}="o"{{{"1t5""1t5"}="q"{25;5;6;}="jail"10;="food"25;="cl"10;="mood"18;="st"-15;="x"{"1t6""1t6"}="no"{="food"25;="cl"10;="mood"18;="st"-15;="x"{"1t7""1t7"}}}{{"1t8""1t8"}="mate"8;="cl"8;="mood"10;="st"-12;="x"{"1t9""1t9"}}{{"1tA""1tA"}="cl"2;="mood"-6;="st"6;="x"{"1tB""1tB"}}}}
-{="t"{"1tC""1tC"}="x"{"1tD""1tD"}="o"{{{"1tE""1tE"}="get""pal"="cl"5;="mood"10;="st"-12;="x"{"1tF""1tF"}}{{"1tG""1tG"}="get""pal"="act""me"="cl"10;="mood"8;="st"-10;="x"{"1tH""1tH"}}{{"1tI""1tI"}="cl"3;="mood"2;="st"4;="x"{"1tJ""1tJ"}}}}
-{="t"{"1tK""1tK"}="x"{"1tL""1tL"}="o"{{{"1tM""1tM"}="hp"16;="cl"8;="mood"10;="st"-10;="x"{"1tN""1tN"}}{{"1tO""1tO"}="hp"5;="cl"5;="mood"6;="st"-4;="x"{"1tP""1tP"}}{{"1tQ""1tQ"}="ch"45;="hp"14;="cl"6;="mood"6;="x"{"1tR""1tR"}="no"{="hp"-8;="cl"6;="mood"6;="x"{"1tS""1tS"}}}}}
-{="t"{"1tT""1tT"}="x"{"1tU""1tU"}="o"{{{"1tV""1tV"}="q"{35;3;6;}="hate"-8;="rank"-1;="cl"13;="mood"4;="st"6;="x"{"1tW""1tW"}="no"{="hp"-10;="cl"13;="mood"4;="st"6;="x"{"1tX""1tX"}}}{{"1tY""1tY"}="hate"-15;="cl"4;="mood"2;="st"-6;="x"{"1tZ""1tZ"}}{{"1ta""1ta"}="cl"9;="mood"8;="x"{"1tb""1tb"}}}}
-{="t"{"1tc""1tc"}="x"{"1td""1td"}="o"{{{"1te""1te"}="pay""pal"="act""paid"="cl"9;="mood"4;="st"-6;="x"{"1tf""1tf"}}{{"1tg""1tg"}="act""year"="cl"-6;="x"{"1th""1th"}}{{"1ti""1ti"}="act""paid"="cl"-26;="mood"-4;="st"4;="x"{"1tj""1tj"}}}}
-{="t"{"1tk""1tk"}="x"{"1tl""1tl"}="o"{{{"1tm""1tm"}="act""back"="cl"6;="mood"14;="st"-10;="x"{"1tn""1tn"}}{{"1to""1to"}="pay""biz"="act""come"="cl"8;="mood"18;="st"-14;="x"{"1tp""1tp"}}{{"1tq""1tq"}="later"2000;="mood"-6;="st"2;="x"{"1tr""1tr"}}}}
-{="t"{"1ts""1ts"}="x"{"1tt""1tt"}="o"{{{"1tu""1tu"}="cl"8;="mood"18;="st"-20;="x"{"1tv""1tv"}}{{"1tw""1tw"}="cl"10;="mood"8;="st"-25;="x"{"1tx""1tx"}}{{"1ty""1ty"}="cl"6;="mood"12;="st"-18;="x"{"1tz""1tz"}}}}
-{="t"{"1t+""1t+"}="x"{"1t-""1t-"}="o"{{{"1u0""1u0"}="act""gone"="mood"-12;="st"6;="x"{"1u1""1u1"}}{{"1u2""1u2"}="act""gone"="en"-30;="mood"-8;="x"{"1u3""1u3"}}{{"1u4""1u4"}="act""gone"="mood"-22;="st"20;="x"{"1u5""1u5"}}}}
-{="t"{"1u6""1u6"}="x"{"1u7""1u7"}="o"{{{"1u8""1u8"}="mood"-10;="st"-5;="x"{"1u9""1u9"}}{{"1uA""1uA"}="mood"-14;="st"4;="x"{"1uB""1uB"}}{{"1uC""1uC"}="st"-10;="mood"-6;="x"{"1uD""1uD"}}}}
-{="t"{"1uE""1uE"}="x"{"1uF""1uF"}="o"{{{"1uG""1uG"}="get""pal"="mood"10;="st"-8;="x"{"1uH""1uH"}}{{"1uI""1uI"}="mood"16;="st"-14;="x"{"1uJ""1uJ"}}{{"1uK""1uK"}="act""near"="mood"10;="st"-6;="x"{"1uL""1uL"}}}}
-{{{"1uM""1uM"}="here"1;="cl"9;="mood"10;="st"-12;="xs"{{"1uN""1uN"}{"1uO""1uO"}{"1uP""1uP"}{"1uQ""1uQ"}}}{{"03u""03u"}="cl"6;="mood"4;="st"-6;="x"{"1uR""1uR"}}{{"1uS""1uS"}="here"1;="b"{2;5;}="pay""biz"="cl"12;="x"{"1uT""1uT"}}{{"1uU""1uU"}="act""loan"="cl"-3;="x"{"1uV""1uV"}}{F="act""fav"="cl"-2;}{{"1uW""1uW"}="pay""pal"="act""paid"="cl"8;="x"{"1uX""1uX"}}}
-{="doc"{{"1uY""1uY"}{"1uZ""1uZ"}{"1ua""1ua"}}="bar"{{"1ub""1ub"}{"1uc""1uc"}{"1ud""1ud"}{"1ue""1ue"}}="sea"{{"1uf""1uf"}{"1ug""1ug"}}="stage"{{"1uh""1uh"}{"1ui""1ui"}{"1uj""1uj"}}}
-{="mood"{{"1uk""1uk"}{"1ul""1ul"}{"1um""1um"}{"1un""1un"}{"1uo""1uo"}{"1up""1up"}{"1uq""1uq"}{"1ur""1ur"}{"1us""1us"}{"1ut""1ut"}{"1uu""1uu"}{"1uv""1uv"}{"1uw""1uw"}{"1ux""1ux"}{"1uy""1uy"}{"1uz""1uz"}}="odds"{{"1L+""1L+"}{"16T""16T"}{"16U""16U"}{"16V""16V"}{"16W""16W"}{"16X""16X"}}}
+{="m"{"mine"{"1cw""1cw"}{"1cx""1cx"}{"1cy""1cy"}}="w"{"sawmill"{"1cz""1cz"}{"1c+""1c+"}{"1c-""1c-"}}="f"{"fishery"{"1d0""1d0"}{"1d1""1d1"}{"1d2""1d2"}}}
+{{"1d3""1d3"}{"1d4""1d4"}{"1d5""1d5"}{"1d6""1d6"}{"1d7""1d7"}}
+{{{"1d8""1d8"}{"1d9""1d9"}30;0;1925;}{{"1dA""1dA"}{"1dB""1dB"}20;0;1950;}{{"1dC""1dC"}{"1dD""1dD"}25;0;1940;}{{"1dE""1dE"}{"1dF""1dF"}35;1918;1920;}{{"1dG""1dG"}{"1dH""1dH"}10;0;1960;}{{"1dI""1dI"}{"1dJ""1dJ"}4;1930;3000;}}
+{{{"1dK""1dK"}{"1dL""1dL"}}{{"1dM""1dM"}{"1dN""1dN"}}{{"1dO""1dO"}{"1dP""1dP"}}{{"1dQ""1dQ"}{"1dR""1dR"}}{{"1dS""1dS"}{"1dT""1dT"}}{{"1dU""1dU"}{"1dV""1dV"}}}
+{{"none"30;34;{"1dW""1dW"}}{"none"14;22;{"1dX""1dX"}}{"coin"14;6;{"1dY""1dY"}}{"coin"7;3;{"1dZ""1dZ"}}{"tins"12;6;{"1da""1da"}}{"letters"12;8;{"1db""1db"}}{"photo"8;7;{"1dc""1dc"}}{"hurt"7;6;{"1dd""1dd"}}{"hurt"4;3;{"1de""1de"}}{"tramp"6;9;{"1df""1df"}}}
+{{"1dg""1dg"}{"1dh""1dh"}}
+{{"1di""1di"}{"1dj""1dj"}}
+{"1dk""1dk"}
+{"1dl""1dl"}
+{"1dm""1dm"}
+{"1dn""1dn"}
+{{"1do""1do"}{"1dp""1dp"}{"1dq""1dq"}}
+{"1ds""1ds"}
+{"1dt""1dt"}
+{"1du""1du"}
+{"1dv""1dv"}
+{"1dw""1dw"}
+{"1dx""1dx"}
+{"1dy""1dy"}
+{"1dz""1dz"}
+{"1d+""1d+"}
+{"1d-""1d-"}
+{"1e0""1e0"}
+{"1e1""1e1"}
+{"1e2""1e2"}
+{{"1ee""1ee"}{"1ef""1ef"}{"1eg""1eg"}{"1eh""1eh"}{"1ei""1ei"}}
+{{"1ej""1ej"}{"1ek""1ek"}{"1el""1el"}{"1em""1em"}{"1en""1en"}{"1eo""1eo"}{"1ep""1ep"}{"1eq""1eq"}{"1er""1er"}}
+{{"1es""1es"}{"1et""1et"}{"1eu""1eu"}}
+{{"1ev""1ev"}{"1ew""1ew"}{"1ex""1ex"}{"1ex""1ex"}{"1ey""1ey"}{"1ez""1ez"}{"1e+""1e+"}{"1e-""1e-"}}
+{="arm"{{"0uw""0uw"}{"1f0""1f0"}{1;2;3;2;}}="leg"{{"0ux""0ux"}{"1f1""1f1"}{3;2;2;1;}}="eye"{{"0uy""0uy"}{"1f2""1f2"}{6;2;}}="blind"{{"1f3""1f3"}{"1f4""1f4"}{6;3;}}}
+{{{"1f5""1f5"}{"1f6""1f6"}}{{"1f7""1f7"}{"1f8""1f8"}}{{"1f9""1f9"}{"1fA""1fA"}}}
+{{{"1fB""1fB"}{"1fC""1fC"}}{{"1fD""1fD"}{"1fE""1fE"}}{{"1fF""1fF"}{"1fG""1fG"}}{{"1fH""1fH"}{"1fI""1fI"}}{{"1fJ""1fJ"}{"1fK""1fK"}}{{"1fL""1fL"}{"1fM""1fM"}}{{"1fN""1fN"}{"1fO""1fO"}}{{"1fP""1fP"}{"1fQ""1fQ"}}{{"1fR""1fR"}{"1fS""1fS"}}}
+{{{"1fT""1fT"}0;2100;}{{"1fU""1fU"}0;1950;}{{"1fV""1fV"}1850;2100;}{{"1fW""1fW"}1917;2100;}{{"1fX""1fX"}1905;2100;}{{"1fY""1fY"}1955;2100;}{{"1fZ""1fZ"}1955;2100;}{{"1fa""1fa"}1980;2100;}}
+{{"1fb""1fb"}{"1fc""1fc"}{"1fd""1fd"}{"1fe""1fe"}{"1ff""1ff"}{"1fg""1fg"}{"1fh""1fh"}}
+{{"1fi""1fi"}{"1fj""1fj"}{"1fk""1fk"}}
+{{"1fl""1fl"}{"1fm""1fm"}{"1fn""1fn"}{"1fo""1fo"}{"1fp""1fp"}{"1fq""1fq"}{"1fr""1fr"}{"1fs""1fs"}{"1ft""1ft"}{"1fu""1fu"}}
+{{"1fv""1fv"}{"1fw""1fw"}{"1fx""1fx"}{"1fy""1fy"}{"1fz""1fz"}{"1f+""1f+"}{"1f-""1f-"}{"1g0""1g0"}{"1g1""1g1"}{"1g2""1g2"}}
+{{"1g3""1g3"}{"1g4""1g4"}{"1g5""1g5"}{"1g6""1g6"}{"1g7""1g7"}{"1g8""1g8"}{"1g9""1g9"}{"1gA""1gA"}{"1gB""1gB"}{"1gC""1gC"}{"1gD""1gD"}{"1gE""1gE"}}
+{{{"1gF""1gF"}40;0;30;""0;2;"folk"}{{"1gG""1gG"}70;3;90;"coffee drink"0;2;"biz"}{{"1gH""1gH"}220;18;75;"dance"18;3;"gov"}{{"1gI""1gI"}700;80;50;"show"40;4;"biz"}{{"1gJ""1gJ"}4000;350;25;"sport"70;6;"gov"}}
+{{"1gK""1gK"}{"1gL""1gL"}{"1gM""1gM"}{"1gN""1gN"}{"1gO""1gO"}}
+{{"1gP""1gP"}{"1gQ""1gQ"}{"1gR""1gR"}{"1gS""1gS"}{"1gT""1gT"}}
+{="t"{"1gU""1gU"}="x"{"1gV""1gV"}="o"{{{"1gW""1gW"}{="mood"8;="stress"-8;="energy"-12;}{"1gX""1gX"}}{{"1gY""1gY"}{="mood"14;="stress"-14;}{"1gZ""1gZ"}}{{"1ga""1ga"}{="mood"-8;="stress"6;}{"1gb""1gb"}}}}
+{="t"{"1gc""1gc"}="x"{"1gd""1gd"}="o"{{{"1ge""1ge"}{="mood"5;}{"1gf""1gf"}}}}
+{="t"{"1gg""1gg"}="x"{"1gh""1gh"}="o"{{{"1gi""1gi"}="sp""go"}{{"1gj""1gj"}{="fame"-8;}{"1gk""1gk"}="sp""quit"}}}
+{="t"{"1gl""1gl"}="x"{"1gm""1gm"}="o"{{{"1gn""1gn"}="sp""go"}{{"1go""1go"}{="fame"-6;="mood"-6;}{"1gp""1gp"}="sp""hide"="alt"{"1gq""1gq"}}{{"1BG""1BG"}F{"1gr""1gr"}="sp""run"}}}
+{="t"{"1gs""1gs"}="x"{"1gt""1gt"}="o"{{{"1gu""1gu"}="sp""go"}}}
+{="t"{"1gv""1gv"}="x"{"1gw""1gw"}="o"{{{"1gx""1gx"}{="fame"-6;="mood"-12;}{"1gy""1gy"}="sp""fixtake"}{{"0Tc""0Tc"}{="fame"4;}{"1gz""1gz"}="sp""fixno"="fx2"{="fame"4;="health"-16;}="alt"{"1g+""1g+"}}{{"1g-""1g-"}F{"1h0""1h0"}="sp""fixwin"="fx2"{="health"-18;}="alt"{"1h1""1h1"}}}}
+{="t"{"1h2""1h2"}="x"{"1h3""1h3"}="o"{{{"1h4""1h4"}{="band"10;="mood"-3;}{"1h5""1h5"}}{{"1h6""1h6"}{="band"-8;="pop"2;}{"1h7""1h7"}}}}
+{="t"{"1h8""1h8"}="x"{"1h9""1h9"}="o"{{{"1hA""1hA"}{="pop"3;="energy"8;}{"1hB""1hB"}}{{"1hC""1hC"}{="pop"1;="mood"8;}{"1hD""1hD"}}}}
+{="t"{"1hE""1hE"}="x"{"1hF""1hF"}="o"{{{"1hG""1hG"}{="pop"4;="mood"10;}{"1hH""1hH"}}{{"1hI""1hI"}{="energy"-18;="stress"5;="muz"4;}{"1hJ""1hJ"}}}}
+{="t"{"1hK""1hK"}="x"{"1hL""1hL"}="o"{{{"1hM""1hM"}{="pop"3;="energy"-12;}{"1hN""1hN"}}{{"1hO""1hO"}{="cash"-9;="stress"-3;}{"1hP""1hP"}}}}
+{="t"{"1hQ""1hQ"}="x"{"1hR""1hR"}="o"{{{"1hS""1hS"}{="pop"9;="mood"10;}{"1hT""1hT"}="sp""radio"="fx2"{="pop"1;="stress"6;}="alt"{"1hU""1hU"}}{{"1hV""1hV"}{="pop"5;}{"1hW""1hW"}}}}
+{="t"{"1hX""1hX"}="x"{"1hY""1hY"}="o"{{{"1hZ""1hZ"}{="pop"7;="energy"-15;="mood"12;}{"1ha""1ha"}}{{"1hb""1hb"}{="cash"-12;="pop"2;}{"1hc""1hc"}}}}
+{="t"{"1hd""1hd"}="x"{"1he""1he"}="o"{{{"1hf""1hf"}{="cash"-30;="band"14;}{"1hg""1hg"}}{{"1hh""1hh"}F{"1hi""1hi"}="sp""letgo"}}}
+{="t"{"1hj""1hj"}="x"{"1hk""1hk"}="o"{{{"1hl""1hl"}{="pop"4;="mood"10;}{"1hm""1hm"}}{{"1hn""1hn"}{="mood"6;="pop"1;}{"1ho""1ho"}}}}
+{{"1kw""1kw"}{"1kx""1kx"}{"1ky""1ky"}{"1kz""1kz"}{"1k+""1k+"}}
+{{"1k-""1k-"}{"1l0""1l0"}{"1l1""1l1"}{"1l2""1l2"}{"1l3""1l3"}}
+{{"1l4""1l4"}{"1l5""1l5"}{"1l6""1l6"}{"1l7""1l7"}{"1l8""1l8"}}
+{{"1l9""1l9"}{"1lA""1lA"}{"1lB""1lB"}{"1lC""1lC"}{"1lD""1lD"}}
+{{"1lE""1lE"}{"1lF""1lF"}{"1lG""1lG"}{"1lH""1lH"}{"1lI""1lI"}}
+{{"1lJ""1lJ"}{"1lK""1lK"}{"1lL""1lL"}{"1lM""1lM"}{"1lN""1lN"}}
+{{"1lO""1lO"}{"1lP""1lP"}{"1lQ""1lQ"}{"1lR""1lR"}{"1lS""1lS"}}
+{{"1lT""1lT"}{"1lU""1lU"}{"1lV""1lV"}{"1lW""1lW"}{"1lX""1lX"}}
+{{"1lY""1lY"}{"1lZ""1lZ"}{"1la""1la"}{"1lb""1lb"}{"1lc""1lc"}}
+{{"1ld""1ld"}{"1le""1le"}{"1lf""1lf"}{"1lg""1lg"}{"1lh""1lh"}}
+{{"1li""1li"}{"1lj""1lj"}{"1lk""1lk"}{"1ll""1ll"}{"1lm""1lm"}}
+{{"1ln""1ln"}{"1lo""1lo"}{"1lp""1lp"}{"1lq""1lq"}{"1lr""1lr"}}
+{{"1mC""1mC"}{{"1mD""1mD"}{="t"-20;="e"8;="m"5;}{"1mE""1mE"}}{{"1mF""1mF"}{="m"2;}{"1mG""1mG"}}}
+{{"1mH""1mH"}{{"1mI""1mI"}{}{"1mJ""1mJ"}{3;62;}{="h"-4;="st"5;="t"20;}{"1mK""1mK"}}{{"0gl""0gl"}{="t"40;="e"-5;}{"1mL""1mL"}}}
+{{"1mM""1mM"}{{"1mN""1mN"}{="m"6;}{"1mO""1mO"}{5;50;}{="rob"30;="st"12;}{"1mP""1mP"}}{{"1mQ""1mQ"}{="e"-10;="t"15;}{"1mR""1mR"}{2;68;}{="rob"30;="h"-5;="e"-10;}{"1mS""1mS"}}}
+{{"1mT""1mT"}{{"1mU""1mU"}{="s"12;="r"1;}{"1mV""1mV"}{3;70;}{="s"6;="h"-3;="m"-3;}{"1mW""1mW"}}{{"1mX""1mX"}{="m"3;}{"1mY""1mY"}}}
+{{"1mZ""1mZ"}{{"1ma""1ma"}{="t"45;="e"4;}{"1mb""1mb"}}{{"1mc""1mc"}{="h"-4;="st"3;}{"1md""1md"}}}
+{{"1me""1me"}{{"1mf""1mf"}{="t"25;="e"-6;="s"25;="m"8;}{"1mg""1mg"}}{{"1mh""1mh"}{}{"1mi""1mi"}}}
+{{"1mj""1mj"}{{"1mk""1mk"}{="m"5;}{"1ml""1ml"}{5;64;}{="h"-10;="st"12;="hurt"1;}{"1mm""1mm"}}{{"1mn""1mn"}{="t"35;="e"-6;}{"1mo""1mo"}}}
+{{"1mp""1mp"}{{"1mq""1mq"}{="r"-1;="m"12;="st"-8;}{"1mr""1mr"}}{{"1ms""1ms"}{="m"3;}{"1mt""1mt"}}}
+{{"1mu""1mu"}{{"1mv""1mv"}{="c"4;="m"4;}{"1mw""1mw"}{6;60;}{="c"-3;="st"6;}{"1mx""1mx"}}{{"1my""1my"}{="m"2;}{"1mz""1mz"}}}
+{{"1m+""1m+"}{{"1m-""1m-"}{="m"4;}{"1n0""1n0"}{4;66;}{="t"50;="e"-8;}{"1n1""1n1"}}{{"1n2""1n2"}{="t"35;="e"3;}{"1n3""1n3"}}}
+{{"1n4""1n4"}{{"1n5""1n5"}{="t"5;="fix""wheel"}{"1n6""1n6"}}{{"1n7""1n7"}{="k"-2;}{"1n8""1n8"}}}
+{{"1n9""1n9"}{{"1nA""1nA"}{="t"25;="m"2;}{"1nB""1nB"}}{{"1nC""1nC"}{="t"5;}{"1nD""1nD"}{3;58;}{="k"-1;="t"15;="m"-3;}{"1nE""1nE"}}}
+{{"1nF""1nF"}{{"1nG""1nG"}{="c"2;="m"8;="t"8;}{"1nH""1nH"}{6;78;}{="rob"25;="st"10;}{"1nI""1nI"}}{{"1nJ""1nJ"}{="m"-2;}{"1nK""1nK"}}}
+{{"1nL""1nL"}{{"1nM""1nM"}{="t"25;="e"-4;}{"1nN""1nN"}}{{"1nO""1nO"}{="m"3;}{"1nP""1nP"}{6;50;}{="k"-2;="t"20;}{"1nQ""1nQ"}}}
+{{"1nR""1nR"}{{"1nS""1nS"}{="c"-2;="t"10;}{"1nT""1nT"}}{{"1nU""1nU"}{="m"6;}{"1nV""1nV"}{3;48;}{="k"-2;="c"-3;="t"40;}{"1nW""1nW"}}}
+{{"1nX""1nX"}{{"1nY""1nY"}{="st"3;}{"1nZ""1nZ"}{3;74;}{="k"-2;="h"-8;="hurt"1;}{"1na""1na"}}{{"1nb""1nb"}{="t"10;}{"1nc""1nc"}}}
+{{"1nd""1nd"}{{"1ne""1ne"}{="c"-1;="m"6;="st"-4;}{"1nf""1nf"}}{{"1ng""1ng"}{="t"5;}{"1nh""1nh"}}}
+{{"1ni""1ni"}{{"1nj""1nj"}{="c"-2;}{"1nk""1nk"}}{{"1nl""1nl"}{="m"8;}{"1nm""1nm"}{5;60;}{="c"-4;="st"5;}{"1nn""1nn"}}}
+{="law"{{"1qI""1qI"}{"1qJ""1qJ"}{"1qK""1qK"}{"1qL""1qL"}}="trade"{{"1qM""1qM"}{"1qN""1qN"}{"1qO""1qO"}{"1qP""1qP"}}="power"{{"1qQ""1qQ"}{"1qR""1qR"}{"1qS""1qS"}{"1qT""1qT"}}="street"{{"1qU""1qU"}{"1qV""1qV"}{"1qW""1qW"}{"1qX""1qX"}}="doc"{{"1qY""1qY"}{"1qZ""1qZ"}{"1qa""1qa"}{"1qb""1qb"}}="bar"{{"1qc""1qc"}{"1qd""1qd"}{"1qe""1qe"}{"1qf""1qf"}}="sea"{{"1qg""1qg"}{"1qh""1qh"}{"1qi""1qi"}{"1qj""1qj"}}="stage"{{"1qk""1qk"}{"1ql""1ql"}{"1qm""1qm"}{"1qn""1qn"}}}
+{="post"{"1qo""1qo"}="till"{"1qp""1qp"}="share"{"1qq""1qq"}="cards"{"1qr""1qr"}="truth"{"1qs""1qs"}="lie"{"1qt""1qt"}="shop"{"1qu""1qu"}="love"{"1qv""1qv"}="blood"{"1qw""1qw"}}
+{="t"{"1qx""1qx"}="x"{"1qy""1qy"}="o"{{{"1qz""1qz"}="wk"100;="get""boss"="fame"2;="x"{"1q+""1q+"}="make"{60;"post""power""trade"}}{{"1q-""1q-"}="q"{30;5;6;}="mood"6;="x"{"1r0""1r0"}="pal"1;="no"{="x"{"1r1""1r1"}="make"{45;"post""power"}}}{{"1r2""1r2"}="mood"-8;="x"{"1r3""1r3"}="pal"1;}}}
+{="t"{"1r4""1r4"}="x"{"1r5""1r5"}="o"{{{"1r6""1r6"}="n"10;="get""biz"="fame"3;="x"{"1r7""1r7"}="make"{65;"till""street"}}{{"1r8""1r8"}="b"{5;20;}="get""biz"="x"{"1r9""1r9"}="make"{50;"share""trade"}}{{"1rA""1rA"}="st"5;="wait"200;="x"{"1rB""1rB"}}}}
+{="t"{"1rC""1rC"}="x"{"1rD""1rD"}="o"{{{"1rE""1rE"}="b"{6;25;}="get""folk"="x"{"1rF""1rF"}="make"{65;"cards""street""law"}}{{"1rG""1rG"}="mood"8;="x"{"1rH""1rH"}="pal"1;}}}
+{="t"{"1rI""1rI"}="x"{"1rJ""1rJ"}="o"{{{"0ax""0ax"}="fame"5;="act""nephew"="x"{"1rK""1rK"}="make"{65;"truth""street"}}{{"1rL""1rL"}="b"{15;40;}="get""biz"="st"12;="x"{"1rM""1rM"}="make"{75;"lie""law"}}{{"1rN""1rN"}="mood"-10;="x"{"1rO""1rO"}="make"{45;"lie""law"}}}}
+{="t"{"1rP""1rP"}="x"{"1rQ""1rQ"}="o"{{{"1rR""1rR"}="deal"{125;12;}="x"{"1rS""1rS"}="make"{65;"shop""trade"}}{{"1rT""1rT"}="q"{35;5;6;}="x"{"1rU""1rU"}="pal"1;="no"{="x"{"1rU""1rU"}="make"{40;"shop""trade"}}}{{"1rV""1rV"}="q"{10;5;6;}="pal"1;="no"{="x"{"1rW""1rW"}="make"{55;"shop""trade"}}}}}
+{="t"{"1rX""1rX"}="x"{"1rY""1rY"}="o"{{{"1rZ""1rZ"}="mood"4;="x"{"1ra""1ra"}="make"{75;"love""power"}}{{"1rb""1rb"}="q"{25;5;6;}="x"{"1rc""1rc"}="pal"1;="no"{="make"{45;"love""law""power"}}}{{"1rd""1rd"}="st"8;="x"{"1re""1re"}="make"{35;"love""law"}}}}
+{="t"{"1rf""1rf"}="x"{"1rg""1rg"}="o"{{{"1rh""1rh"}="q"{25;5;6;}="hate"-10;="x"{"1ri""1ri"}="no"{="hate"4;="x"{"1ri""1ri"}}}{{"1rj""1rj"}="dirt"8;="x"{"1rk""1rk"}}{{"1rl""1rl"}="mood"6;="x"{"1rm""1rm"}}}}
+{="t"{"1rn""1rn"}="x"{"1ro""1ro"}="o"{{{"1rp""1rp"}="q"{20;5;6;}="fame"6;="hate"4;="x"{"1rq""1rq"}="no"{="fame"-6;="st"8;="x"{"1rr""1rr"}}}{{"1rs""1rs"}="fame"-4;="st"3;="x"{"1rt""1rt"}}{{"1ru""1ru"}="q"{30;6;6;}="dirt"10;="hate"10;="x"{"1rv""1rv"}="no"{="fame"-8;="hate"8;="x"{"1rw""1rw"}}}}}
+{="t"{"1rx""1rx"}="x"{"1ry""1ry"}="o"{{{"1rz""1rz"}="q"{25;4;6;}="rec"1;="x"{"1r+""1r+"}="no"{="cut"8;="x"{"1r-""1r-"}}}{{"1s0""1s0"}="q"{30;5;6;}="hate"3;="x"{"1s1""1s1"}="no"{="st"10;="x"{"1s2""1s2"}}}{{"1s3""1s3"}="quit"1;="mood"5;="hate"-6;="x"{"1s4""1s4"}}}}
+{="t"{"1s5""1s5"}="x"{"1s6""1s6"}="o"{{{"1s7""1s7"}="w""dirty"="ch"55;="case"{"keep"80;60;10;}="x"{"1s8""1s8"}="no"{="mood"-4;="hate"-4;="x"{"1s9""1s9"}}}{{"1sA""1sA"}="b"{4;20;}="pay""folk"="dirt"12;="x"{"1sB""1sB"}}{{"1sC""1sC"}="q"{25;1;6;}="en"-15;="x"{"1sD""1sD"}="no"{="case"{"resist"30;10;7;}="x"{"1sE""1sE"}}}}}
+{="t"{"1sF""1sF"}="x"{"1sG""1sG"}="o"{{{"1sH""1sH"}="lose""gov"="hate"-5;="x"{"1sI""1sI"}}{{"1sJ""1sJ"}="q"{15;4;6;}="fame"5;="hate"6;="x"{"1sK""1sK"}="no"{="k"200;="lose""gov"="x"{"1sL""1sL"}}}}}
+{="t"{"1sM""1sM"}="x"{"1sN""1sN"}="o"{{{"1sO""1sO"}="b"{5;20;}="w""afford"="lose""folk"="rank"-1;="hate"12;="x"{"1sP""1sP"}="no"{="x"{"1sQ""1sQ"}}}{{"1sR""1sR"}="w""sound"="deal"{92;14;}="x"{"1sS""1sS"}="no"{="deal"{75;14;}="x"{"1sT""1sT"}}}{{"1sU""1sU"}="q"{15;5;6;}="deal"{112;20;}="hate"-18;="x"{"1sV""1sV"}="no"{="deal"{80;12;}="hate"5;="x"{"1sW""1sW"}}}}}
+{="t"{"1sX""1sX"}="x"{"1sY""1sY"}="o"{{{"1sZ""1sZ"}="pay""folk"="x"{"1sa""1sa"}}{{"1sb""1sb"}="deal"{85;8;}="dirt"15;="x"{"1sc""1sc"}}}}
+{="t"{"1sd""1sd"}="x"{"1se""1se"}="o"{{{"1sf""1sf"}="en"-20;="st"12;="skill"4;="hate"-8;="x"{"1sg""1sg"}}{{"1sh""1sh"}="quit"1;="fame"4;="mood"10;="x"{"1si""1si"}}{{"1sj""1sj"}="q"{15;5;6;}="hate"-22;="x"{"1sk""1sk"}="no"{="cut"15;="x"{"1sl""1sl"}}}}}
+{="t"{"1sm""1sm"}="x"{"1sn""1sn"}="o"{{{"1so""1so"}="pay""folk"="dirt"16;="x"{"1sp""1sp"}}{{"1sq""1sq"}="q"{35;2;6;}="en"-18;="st"8;="x"{"1sr""1sr"}="no"{="en"-18;="st"8;="b"{3;8;}="lose""gov"="x"{"1ss""1ss"}}}{{"1st""1st"}="q"{10;4;6;}="rank"-1;="hate"14;="x"{"1su""1su"}="no"{="hate"6;="x"{"1sv""1sv"}}}}}
+{="t"{"1sw""1sw"}="x"{"1sx""1sx"}="o"{{{"1sy""1sy"}="q"{28;5;6;}="votes"9;="x"{"1sz""1sz"}="no"{="votes"-5;="x"{"1s+""1s+"}}}{{"1s-""1s-"}="dn"30;="dirt"-30;="rank"-1;="votes"14;="hate"15;="x"{"1t0""1t0"}="no"{="votes"-6;="x"{"1t1""1t1"}}}{{"1t2""1t2"}="votes"3;="en"-8;="x"{"1t3""1t3"}}}}
+{="t"{"1t4""1t4"}="x"{"1t5""1t5"}="o"{{{"1t6""1t6"}="w""took"="susp"22;="x"{"1t7""1t7"}="no"{="appr"6;="hate"-6;="x"{"1t8""1t8"}}}{{"1t9""1t9"}="q"{25;5;6;}="hate"-4;="x"{"1tA""1tA"}="no"{="susp"10;="x"{"1tB""1tB"}}}}}
+{="t"{"1tC""1tC"}="x"{"1tD""1tD"}="o"{{{"1tE""1tE"}="q"{18;1;4;2;4;0;0;6;}="hp"-6;="hate"6;="x"{"1tF""1tF"}="no"{="hurt"{"any"{"1tG""1tG"}}="b"{12;10;}="lose""folk"="x"{"1tH""1tH"}}}{{"1tI""1tI"}="q"{28;1;6;}="en"-20;="x"{"1tJ""1tJ"}="no"{="hp"-12;="b"{10;8;}="lose""folk"="x"{"1tK""1tK"}}}{{"1tL""1tL"}="b"{15;10;}="lose""folk"="hate"-12;="x"{"1tM""1tM"}}}}
+{="t"{"1tN""1tN"}="x"{"1tO""1tO"}="o"{{{"1tP""1tP"}="q"{12;4;6;}="burn"1;="en"-15;="dirt"40;="x"{"1tQ""1tQ"}="no"{="burn"1;="en"-15;="x"{"1tR""1tR"}}}{{"1tS""1tS"}="q"{18;3;6;}="burn"1;="rank"-1;="hate"22;="x"{"1tT""1tT"}="no"{="burn"1;="case"{"arson"150;400;7;}="hate"10;="x"{"1tU""1tU"}}}{{"1tV""1tV"}="burn"1;="fame"5;="x"{"1tW""1tW"}}}}
+{="t"{"1tX""1tX"}="x"{"1tY""1tY"}="o"{{{"1tZ""1tZ"}="pay""folk"="mood"8;="hate"-45;="x"{"1ta""1ta"}}{{"0Em""0Em"}="hate"-6;="x"{"1tb""1tb"}}{{"1tc""1tc"}="rank"-1;="fame"-3;="hate"25;="x"{"1td""1td"}}}}
+{="t"{"1te""1te"}="x"{"1tf""1tf"}="o"{{{"1tg""1tg"}="act""peace"}{{"1th""1th"}="hate"40;="x"{"1ti""1ti"}}}}
+{="t"{"1tj""1tj"}="x"{"1tk""1tk"}="o"{{{"1tl""1tl"}="kid"25;="x"{"1tm""1tm"}="act""kin"}{{"1tn""1tn"}="kid"-35;="st"12;="hate"18;="x"{"1to""1to"}}}}
+{="t"{"1tp""1tp"}="x"{"1tq""1tq"}="o"{{{"1tr""1tr"}="act""ally"="t1"{"1ts""1ts"}="t2"{"1tt""1tt"}="t3"{"1tu""1tu"}="t4"{"1tv""1tv"}}{{"1tw""1tw"}="mood"12;="st"-12;="x"{"1tx""1tx"}}}}
+{="t"{"1ty""1ty"}="x"{"1tz""1tz"}="o"{{{"1t+""1t+"}="q"{35;5;6;}="x"{"1t-""1t-"}="act""peace"="no"{="hurt"{"ribs"{"1u0""1u0"}}="hate"-20;="x"{"1u1""1u1"}}}{{"1u2""1u2"}="act""shoot"="t1"{"1u3""1u3"}="t2"{"1u4""1u4"}="t3"{"1u5""1u5"}="t4"{"1u6""1u6"}="t5"{"1u7""1u7"}}{{"1u8""1u8"}="dn"50;="act""jail4"="x"{"1u9""1u9"}="no"{="hate"8;="x"{"1uA""1uA"}}}}}
+{="t"{"1uB""1uB"}="x"{"1uC""1uC"}="o"{{{"1uD""1uD"}="fame"5;="st"-15;="x"{"1uE""1uE"}}{{"1uF""1uF"}="mood"-4;="st"-8;="x"{"1uG""1uG"}}{{"1uH""1uH"}="mood"-6;="act""heir"="x"{"1uI""1uI"}}}}
+{{{"1uJ""1uJ"}="q"{38;5;5;0;0;2;}="hate"-16;="x"{"1uK""1uK"}="no"{="hate"5;="x"{"1uL""1uL"}}}{{"1uM""1uM"}="cost"1;="q"{40;4;5;}="dirt"18;="dr"14;="x"{"1uN""1uN"}="no"{="dirt"4;="x"{"1uO""1uO"}}}{{"1uP""1uP"}="need"40;="dirt"-40;="rank"-1;="fame"4;="hate"14;="x"{"1uQ""1uQ"}}{{"1uR""1uR"}="need"40;="q"{50;0;0;0;0;0;3;}="act""quiet"="x"{"1uS""1uS"}="no"{="dirt"-20;="hate"10;="x"{"1uT""1uT"}}}{{"1uU""1uU"}="need"80;="q"{30;0;0;0;0;0;2;}="act""jail3"="hate"20;="x"{"1uV""1uV"}="no"{="dirt"-100;="hate"15;="x"{"1uW""1uW"}}}{{"1uX""1uX"}="cost"1;="q"{22;3;6;0;0;0;0;4;}="rank"-1;="hate"20;="x"{"1uY""1uY"}="no"{="case"{"threats"80;60;7;}="hate"12;="x"{"1uZ""1uZ"}}}}
+{="t"{"1ua""1ua"}="x"{"1ub""1ub"}="o"{{{"1uc""1uc"}="met"45;="x"{"1ud""1ud"}}{{"1ue""1ue"}="met"38;="x"{"1uf""1uf"}}{{"1ug""1ug"}="later"200;="x"{"1uh""1uh"}}}}
+{="t"{"1ui""1ui"}="x"{"1uj""1uj"}="o"{{{"1uk""1uk"}="met"44;="x"{"1ul""1ul"}}{{"1um""1um"}="met"50;="x"{"1un""1un"}}{{"1uo""1uo"}="later"200;="x"{"1up""1up"}}}}
+{="t"{"1uq""1uq"}="x"{"1ur""1ur"}="o"{{{"1us""1us"}="met"48;="x"{"1ut""1ut"}}{{"1uu""1uu"}="met"52;="x"{"1uv""1uv"}}{{"1uw""1uw"}="later"200;="x"{"1ux""1ux"}}}}
+{="t"{"1uy""1uy"}="x"{"1uz""1uz"}="o"{{{"1u+""1u+"}="q"{35;5;6;}="up"1;="cl"10;="mood"4;="x"{"1u-""1u-"}="no"{="cl"10;="mood"4;="x"{"1v0""1v0"}}}{{"1v1""1v1"}="ch"60;="up"1;="cl"8;="mood"2;="x"{"1v2""1v2"}="no"{="cl"8;="mood"2;="x"{"1v3""1v3"}}}{{"1v4""1v4"}="cl"-11;="x"{"1v5""1v5"}}}}
+{="t"{"1v6""1v6"}="x"{"1v7""1v7"}="o"{{{"1v8""1v8"}="cl"14;="mood"-6;="st"8;="x"{"1v9""1v9"}}{{"1vA""1vA"}="mate"6;="cl"-8;="mood"4;="st"2;="x"{"1vB""1vB"}}{{"1vC""1vC"}="cl"-35;="mood"-10;="st"10;="x"{"1vD""1vD"}}}}
+{="t"{"1vE""1vE"}="x"{"1vF""1vF"}="o"{{{"1vG""1vG"}="kid"8;="cl"11;="mood"10;="st"6;="x"{"1vH""1vH"}}{{"1vI""1vI"}="cl"6;="mood"5;="x"{"1vJ""1vJ"}}{{"1vK""1vK"}="cl"-8;="st"-2;="x"{"1vL""1vL"}}}}
+{="t"{"1vM""1vM"}="x"{"1vN""1vN"}="o"{{{"1vO""1vO"}="q"{25;5;6;}="jail"10;="food"25;="cl"10;="mood"18;="st"-15;="x"{"1vP""1vP"}="no"{="food"25;="cl"10;="mood"18;="st"-15;="x"{"1vQ""1vQ"}}}{{"1vR""1vR"}="mate"8;="cl"8;="mood"10;="st"-12;="x"{"1vS""1vS"}}{{"1vT""1vT"}="cl"2;="mood"-6;="st"6;="x"{"1vU""1vU"}}}}
+{="t"{"1vV""1vV"}="x"{"1vW""1vW"}="o"{{{"1vX""1vX"}="get""pal"="cl"5;="mood"10;="st"-12;="x"{"1vY""1vY"}}{{"1vZ""1vZ"}="get""pal"="act""me"="cl"10;="mood"8;="st"-10;="x"{"1va""1va"}}{{"1vb""1vb"}="cl"3;="mood"2;="st"4;="x"{"1vc""1vc"}}}}
+{="t"{"1vd""1vd"}="x"{"1ve""1ve"}="o"{{{"1vf""1vf"}="hp"16;="cl"8;="mood"10;="st"-10;="x"{"1vg""1vg"}}{{"1vh""1vh"}="hp"5;="cl"5;="mood"6;="st"-4;="x"{"1vi""1vi"}}{{"1vj""1vj"}="ch"45;="hp"14;="cl"6;="mood"6;="x"{"1vk""1vk"}="no"{="hp"-8;="cl"6;="mood"6;="x"{"1vl""1vl"}}}}}
+{="t"{"1vm""1vm"}="x"{"1vn""1vn"}="o"{{{"1vo""1vo"}="q"{35;3;6;}="hate"-8;="rank"-1;="cl"13;="mood"4;="st"6;="x"{"1vp""1vp"}="no"{="hp"-10;="cl"13;="mood"4;="st"6;="x"{"1vq""1vq"}}}{{"1vr""1vr"}="hate"-15;="cl"4;="mood"2;="st"-6;="x"{"1vs""1vs"}}{{"1vt""1vt"}="cl"9;="mood"8;="x"{"1vu""1vu"}}}}
+{="t"{"1vv""1vv"}="x"{"1vw""1vw"}="o"{{{"1vx""1vx"}="pay""pal"="act""paid"="cl"9;="mood"4;="st"-6;="x"{"1vy""1vy"}}{{"1vz""1vz"}="act""year"="cl"-6;="x"{"1v+""1v+"}}{{"1v-""1v-"}="act""paid"="cl"-26;="mood"-4;="st"4;="x"{"1w0""1w0"}}}}
+{="t"{"1w1""1w1"}="x"{"1w2""1w2"}="o"{{{"1w3""1w3"}="act""back"="cl"6;="mood"14;="st"-10;="x"{"1w4""1w4"}}{{"1w5""1w5"}="pay""biz"="act""come"="cl"8;="mood"18;="st"-14;="x"{"1w6""1w6"}}{{"1w7""1w7"}="later"2000;="mood"-6;="st"2;="x"{"1w8""1w8"}}}}
+{="t"{"1w9""1w9"}="x"{"1wA""1wA"}="o"{{{"1wB""1wB"}="cl"8;="mood"18;="st"-20;="x"{"1wC""1wC"}}{{"1wD""1wD"}="cl"10;="mood"8;="st"-25;="x"{"1wE""1wE"}}{{"1wF""1wF"}="cl"6;="mood"12;="st"-18;="x"{"1wG""1wG"}}}}
+{="t"{"1wH""1wH"}="x"{"1wI""1wI"}="o"{{{"1wJ""1wJ"}="act""gone"="mood"-12;="st"6;="x"{"1wK""1wK"}}{{"1wL""1wL"}="act""gone"="en"-30;="mood"-8;="x"{"1wM""1wM"}}{{"1wN""1wN"}="act""gone"="mood"-22;="st"20;="x"{"1wO""1wO"}}}}
+{="t"{"1wP""1wP"}="x"{"1wQ""1wQ"}="o"{{{"1wR""1wR"}="mood"-10;="st"-5;="x"{"1wS""1wS"}}{{"1wT""1wT"}="mood"-14;="st"4;="x"{"1wU""1wU"}}{{"1wV""1wV"}="st"-10;="mood"-6;="x"{"1wW""1wW"}}}}
+{="t"{"1wX""1wX"}="x"{"1wY""1wY"}="o"{{{"1wZ""1wZ"}="get""pal"="mood"10;="st"-8;="x"{"1wa""1wa"}}{{"1wb""1wb"}="mood"16;="st"-14;="x"{"1wc""1wc"}}{{"1wd""1wd"}="act""near"="mood"10;="st"-6;="x"{"1we""1we"}}}}
+{{{"1wf""1wf"}="here"1;="cl"9;="mood"10;="st"-12;="xs"{{"1wg""1wg"}{"1wh""1wh"}{"1wi""1wi"}{"1wj""1wj"}}}{{"03u""03u"}="cl"6;="mood"4;="st"-6;="x"{"1wk""1wk"}}{{"1wl""1wl"}="here"1;="b"{2;5;}="pay""biz"="cl"12;="x"{"1wm""1wm"}}{{"1wn""1wn"}="act""loan"="cl"-3;="x"{"1wo""1wo"}}{F="act""fav"="cl"-2;}{{"1wp""1wp"}="pay""pal"="act""paid"="cl"8;="x"{"1wq""1wq"}}}
+{="doc"{{"1wr""1wr"}{"1ws""1ws"}{"1wt""1wt"}}="bar"{{"1wu""1wu"}{"1wv""1wv"}{"1ww""1ww"}{"1wx""1wx"}}="sea"{{"1wy""1wy"}{"1wz""1wz"}}="stage"{{"1w+""1w+"}{"1w-""1w-"}{"1x0""1x0"}}}
+{="mood"{{"1x1""1x1"}{"1x2""1x2"}{"1x3""1x3"}{"1x4""1x4"}{"1x5""1x5"}{"1x6""1x6"}{"1x7""1x7"}{"1x8""1x8"}{"1x9""1x9"}{"1xA""1xA"}{"1xB""1xB"}{"1xC""1xC"}{"1xD""1xD"}{"1xE""1xE"}{"1xF""1xF"}{"1xG""1xG"}}="odds"{{"1L+""1L+"}{"16T""16T"}{"16U""16U"}{"16V""16V"}{"16W""16W"}{"16X""16X"}}}
 {="law"" police court "="trade"" shop market store factory "="power"" townhall post "="street"" tavern inn market "="doc"" clinic hospital pharmacy "="bar"" court townhall "="sea"" port fishery station "="stage"" theatre cinema club "}
-{{{"1vy""1vy"}{"1vz""1vz"}}{{"1v+""1v+"}{"1v-""1v-"}}{{"1w0""1w0"}{"1w1""1w1"}}{{"1w2""1w2"}{"1w3""1w3"}}{{"1w4""1w4"}{"1w5""1w5"}}{{"1w6""1w6"}{"1w7""1w7"}}{{"1w8""1w8"}{"1w9""1w9"}}}
-{{"1wA""1wA"}{"1wB""1wB"}{"1wC""1wC"}{"1wD""1wD"}}
-{{"1wE""1wE"}{"1wF""1wF"}{"1wG""1wG"}{"1wH""1wH"}}
-{{"1wI""1wI"}{"1wJ""1wJ"}{"1wK""1wK"}{"1wL""1wL"}}
-{{"1wM""1wM"}{"1wN""1wN"}{"1wO""1wO"}{"1wP""1wP"}{"1wQ""1wQ"}{"1wR""1wR"}}
-{{"1wS""1wS"}{"1wT""1wT"}{"1wU""1wU"}{"1wV""1wV"}}
-{{"1wW""1wW"}{"1wX""1wX"}{"1wY""1wY"}{"1wZ""1wZ"}}
-{{"1wa""1wa"}{"1wb""1wb"}{"1wc""1wc"}}
-{{"1wd""1wd"}{"1we""1we"}{"1wf""1wf"}{"1wg""1wg"}}
-{{"1wh""1wh"}{"1wi""1wi"}}
-{{"1wj""1wj"}{"1wk""1wk"}{"1wl""1wl"}}
-{{"1wm""1wm"}{"1wn""1wn"}{"1wo""1wo"}{"1wp""1wp"}{"1wq""1wq"}}
-{{"1wr""1wr"}{"1ws""1ws"}{"1wt""1wt"}}
-{{"1wu""1wu"}{"1wv""1wv"}}
-{{"1ww""1ww"}{"1wx""1wx"}{"1wy""1wy"}}
-{{"1wz""1wz"}{"1w+""1w+"}{"1w-""1w-"}}
-{{"1x0""1x0"}{"1x1""1x1"}{"1x2""1x2"}{"1x3""1x3"}}
-{{"1x4""1x4"}{"1x5""1x5"}{"1x6""1x6"}}
-{{"1x7""1x7"}{"1x8""1x8"}{"1x9""1x9"}{"1xA""1xA"}}
-{{"1xB""1xB"}{"1xC""1xC"}{"1xD""1xD"}}
-{{{"1xE""1xE"}{"1xF""1xF"}}{{"1xG""1xG"}{"1xH""1xH"}}{{"1xI""1xI"}{"1xJ""1xJ"}}{{"1xK""1xK"}{"1xL""1xL"}}{{"1xM""1xM"}{"1xN""1xN"}}{{"1xO""1xO"}{"1xP""1xP"}}{{"1xQ""1xQ"}{"1xR""1xR"}}{{"1jE""1jE"}{"1xS""1xS"}}{{"1xT""1xT"}{"1xU""1xU"}}{{"1xV""1xV"}{"1xW""1xW"}}{{"1xX""1xX"}{"1xY""1xY"}}{{"1xZ""1xZ"}{"1xa""1xa"}}{{"1xb""1xb"}{"1xc""1xc"}}{{"1xd""1xd"}{"1xe""1xe"}}{{"1xf""1xf"}{"1xg""1xg"}}{{"1xh""1xh"}{"1xi""1xi"}}{{"1xj""1xj"}{"1xk""1xk"}}{{"1B5""1B5"}{"1xl""1xl"}}{{"1xm""1xm"}{"1xn""1xn"}}{{"1xo""1xo"}{"1xp""1xp"}}}
-{{"zero"{"1xq""1xq"}{"1xr""1xr"}"money"120000;-1680;}{"pure"{"1xs""1xs"}{"1xt""1xt"}"days"6720;}{"home"{"1xu""1xu"}{"1xv""1xv"}"days"5040;}{"road"{"1xw""1xw"}{"1xx""1xx"}"seen"12;-3360;}{"kids"{"1xy""1xy"}{"1xz""1xz"}"kids"4;61;}{"mayor"{"1x+""1x+"}{"1x-""1x-"}"mayor"1;36;}{"free"{"1y0""1y0"}{"1y1""1y1"}"days"4032;}{"ace"{"1y2""1y2"}{"1y3""1y3"}"skill"100;71;}{"rich"{"1y4""1y4"}{"1y5""1y5"}"cash"10000000;}{"old"{"1y6""1y6"}{"1y7""1y7"}"age"85;}}
-{{"cap"{"1y8""1y8"}{"1y9""1y9"}6;"cash"120000;}{"home"{"1yA""1yA"}{"1yB""1yB"}2;"home"1;}{"uni"{"1yC""1yC"}{"1yD""1yD"}4;"edu"3;}{"kids"{"1yE""1yE"}{"1yF""1yF"}5;"grown"2;}{"ace"{"1yG""1yG"}{"1yH""1yH"}3;"skill"60;}{"boss"{"1yI""1yI"}{"1yJ""1yJ"}5;"tier"4;}{"road"{"1jE""1jE"}{"1yK""1yK"}2;"seen"10;}{"fame"{"0iU""0iU"}{"1yL""1yL"}6;"fame"50;}{"old"{"1yM""1yM"}{"1yN""1yN"}1;"age"70;}{"clean"{"1yO""1yO"}{"1yP""1yP"}4;"age"50;}}
-{{"1yQ""1yQ"}{"1yR""1yR"}{"1yS""1yS"}{"1yT""1yT"}}
-{{"1yU""1yU"}{"1yV""1yV"}{"1yW""1yW"}{"1yX""1yX"}}
-{{"1yY""1yY"}{"1yZ""1yZ"}{"1ya""1ya"}{"1yb""1yb"}}
-{{"1yc""1yc"}{"1yd""1yd"}{"1ye""1ye"}{"1yf""1yf"}}
-{{"1yg""1yg"}{"1yh""1yh"}{"1yi""1yi"}{"1yj""1yj"}}
-{{"1yk""1yk"}{"1yl""1yl"}{"1ym""1ym"}{"1yn""1yn"}}
-{{"1yo""1yo"}{"1yp""1yp"}{"1yq""1yq"}{"1yr""1yr"}}
-{="t"{"1ys""1ys"}="x"{"1yt""1yt"}="o"{{="l"{"1yu""1yu"}="mood"8;="try"{5;25;}="ok"{="fame"6;="x"{"1yv""1yv"}}="no"{="x"{"1yw""1yw"}}}{="l"{"1yx""1yx"}="mood"10;="stress"-8;="x"{"1yy""1yy"}}}}
-{="t"{"1yz""1yz"}="x"{"1y+""1y+"}="o"{{="l"{"1y-""1y-"}="fame"5;="mood"6;="x"{"1z0""1z0"}}{="l"{"1z1""1z1"}="stress"-14;="x"{"1z2""1z2"}}}}
-{="t"{"1z3""1z3"}="x"{"1z4""1z4"}="o"{{="l"{"1z5""1z5"}="try"{4;22;}="ok"{="fame"4;="m"{"g"25;40;}="x"{"1z6""1z6"}}="no"{="x"{"1z7""1z7"}}}{="l"{"1z8""1z8"}="mood"12;="x"{"1z9""1z9"}}}}
-{="t"{"1zA""1zA"}="x"{"1zB""1zB"}="o"{{="l"{"1zC""1zC"}="mood"8;="m"{"v"}="x"{"1zD""1zD"}}{="l"{"1zE""1zE"}="fame"9;="x"{"1zF""1zF"}}{="l"{"1zG""1zG"}="mood"10;="stress"-10;="x"{"1zH""1zH"}}}}
-{="t"{"1zI""1zI"}="x"{"1zJ""1zJ"}="o"{{="l"{"1zK""1zK"}="try"{2;35;}="ok"{="x"{"1zL""1zL"}}="no"{="stress"10;="x"{"1zM""1zM"}}}{="l"{"1zN""1zN"}="fame"3;="mood"6;="x"{"1zO""1zO"}}}}
-{="t"{"1zP""1zP"}="x"{"1zQ""1zQ"}="o"{{="l"{"1zR""1zR"}="pay"T="fame"6;="mood"8;="x"{"1zS""1zS"}}{="l"{"1zT""1zT"}="try"{5;20;}="ok"{="skill"4;="x"{"1zU""1zU"}}="no"{="x"{"1zV""1zV"}}}}}
-{="t"{"1zW""1zW"}="x"{"1zX""1zX"}="o"{{="l"{"1zY""1zY"}="mood"10;="stress"-10;="x"{"1zZ""1zZ"}}{="l"{"1za""1za"}="mood"18;="fame"3;="x"{"1zb""1zb"}}}}
-{="t"{"1zc""1zc"}="x"{"1zd""1zd"}="o"{{="l"{"1ze""1ze"}="mood"8;="try"{5;20;}="ok"{="fame"5;="x"{"1zf""1zf"}}="no"{="x"{"1zg""1zg"}}}{="l"{"1zh""1zh"}="luck"33;="ok"{="m"{"g"80;160;}="x"{"1zi""1zi"}}="no"{="x"{"1zj""1zj"}}}}}
-{="t"{"1zk""1zk"}="x"{"1zl""1zl"}="o"{{="l"{"1zm""1zm"}="mood"14;="skill"4;="x"{"1zn""1zn"}}{="l"{"0+q""0+q"}="stress"-8;="try"{6;15;}="ok"{="x"{"1zo""1zo"}}="no"{="x"{"1zp""1zp"}}}}}
-{="t"{"1zq""1zq"}="x"{"1zr""1zr"}="o"{{="l"{"1zs""1zs"}="mood"9;="x"{"1zt""1zt"}}{="l"{"1zu""1zu"}="stress"-5;="mood"4;="x"{"1zv""1zv"}}}}
-{="t"{"1zw""1zw"}="x"{"1zx""1zx"}="o"{{="l"{"1zy""1zy"}="will""rich"="x"{"1zz""1zz"}}{="l"{"1z+""1z+"}="will""fame"="x"{"1z-""1z-"}}{="l"{"1+0""1+0"}="will""pure"="x"{"1+1""1+1"}}}}
-{="t"{"1+2""1+2"}="x"{"1+3""1+3"}="o"{{="l"{"1+4""1+4"}="relic""watch"="st"5;="x"{"1+5""1+5"}}{="l"{"1+6""1+6"}="relic""ring"="st"1;="x"{"1+7""1+7"}}{="l"{"1+8""1+8"}="relic""boots"="st"3;="x"{"1+9""1+9"}}}}
-{="t"{"1+A""1+A"}="x"{"1+B""1+B"}="o"{{="l"{"1+C""1+C"}="hon"20;="mood"12;="m"{"f"20;10;1500;}="x"{"1+D""1+D"}}{="l"{"1+E""1+E"}="hon"16;="stress"-20;="x"{"1+F""1+F"}}}}
-{="t"{"1+G""1+G"}="x"{"1+H""1+H"}="o"{{="l"{"1+I""1+I"}="hon"-4;="stress"-6;="x"{"1+J""1+J"}}{="l"{"1+K""1+K"}="hon"-12;="mood"-6;="x"{"1+L""1+L"}}}}
-{="t"{"1+M""1+M"}="x"{"1+N""1+N"}="o"{{="l"{"1+O""1+O"}="mood"5;="luck"55;="ok"{="hon"4;="x"{"1+P""1+P"}}="no"{="m"{"l"80;8;3000;}="x"{"1+Q""1+Q"}}}{="l"{"1+R""1+R"}="mood"8;="try"{6;20;}="ok"{="hon"3;="x"{"1+S""1+S"}}="no"{="x"{"1+T""1+T"}}}}}
-{="t"{"1+U""1+U"}="x"{"1+V""1+V"}="o"{{="l"{"1+W""1+W"}="pay"T="luck"60;="ok"{="hon"8;="x"{"1+X""1+X"}}="no"{="hon"-3;="x"{"1+Y""1+Y"}}}{="l"{"1+Z""1+Z"}="pay"T="hon"4;="mood"8;="x"{"1+a""1+a"}}{="l"{"1+b""1+b"}="x"{"1+c""1+c"}}}}
-{="t"{"1+d""1+d"}="x"{"1+e""1+e"}="o"{{="l"{"1+f""1+f"}="hon"5;="mood"8;="x"{"1+g""1+g"}}{="l"{"1+h""1+h"}="mood"16;="x"{"1+i""1+i"}}}}
-{="t"{"1+j""1+j"}="x"{"1+k""1+k"}="o"{{="l"{"1+l""1+l"}="try"{4;25;}="ok"{="hon"-2;="m"{"p"100;150;12000;}="x"{"1+m""1+m"}}="no"{="x"{"1+n""1+n"}}}{="l"{"1+o""1+o"}="hon"8;="x"{"1+p""1+p"}}}}
-{="t"{"1+q""1+q"}="x"{"1+r""1+r"}="o"{{="l"{"1+s""1+s"}="fame"5;="mood"8;="x"{"1+t""1+t"}}{="l"{"1+u""1+u"}="try"{1;30;}="ok"{="hon"7;="x"{"1+v""1+v"}}="no"{="health"-10;="hon"2;="x"{"1+w""1+w"}}}}}
+{{{"1yF""1yF"}{"1yG""1yG"}}{{"1yH""1yH"}{"1yI""1yI"}}{{"1yJ""1yJ"}{"1yK""1yK"}}{{"1yL""1yL"}{"1yM""1yM"}}{{"1yN""1yN"}{"1yO""1yO"}}{{"1yP""1yP"}{"1yQ""1yQ"}}{{"1yR""1yR"}{"1yS""1yS"}}}
+{{"1yT""1yT"}{"1yU""1yU"}{"1yV""1yV"}{"1yW""1yW"}}
+{{"1yX""1yX"}{"1yY""1yY"}{"1yZ""1yZ"}{"1ya""1ya"}}
+{{"1yb""1yb"}{"1yc""1yc"}{"1yd""1yd"}{"1ye""1ye"}}
+{{"1yf""1yf"}{"1yg""1yg"}{"1yh""1yh"}{"1yi""1yi"}{"1yj""1yj"}{"1yk""1yk"}}
+{{"1yl""1yl"}{"1ym""1ym"}{"1yn""1yn"}{"1yo""1yo"}}
+{{"1yp""1yp"}{"1yq""1yq"}{"1yr""1yr"}{"1ys""1ys"}}
+{{"1yt""1yt"}{"1yu""1yu"}{"1yv""1yv"}}
+{{"1yw""1yw"}{"1yx""1yx"}{"1yy""1yy"}{"1yz""1yz"}}
+{{"1y+""1y+"}{"1y-""1y-"}}
+{{"1z0""1z0"}{"1z1""1z1"}{"1z2""1z2"}}
+{{"1z3""1z3"}{"1z4""1z4"}{"1z5""1z5"}{"1z6""1z6"}{"1z7""1z7"}}
+{{"1z8""1z8"}{"1z9""1z9"}{"1zA""1zA"}}
+{{"1zB""1zB"}{"1zC""1zC"}}
+{{"1zD""1zD"}{"1zE""1zE"}{"1zF""1zF"}}
+{{"1zG""1zG"}{"1zH""1zH"}{"1zI""1zI"}}
+{{"1zJ""1zJ"}{"1zK""1zK"}{"1zL""1zL"}{"1zM""1zM"}}
+{{"1zN""1zN"}{"1zO""1zO"}{"1zP""1zP"}}
+{{"1zQ""1zQ"}{"1zR""1zR"}{"1zS""1zS"}{"1zT""1zT"}}
+{{"1zU""1zU"}{"1zV""1zV"}{"1zW""1zW"}}
+{{{"1zX""1zX"}{"1zY""1zY"}}{{"1zZ""1zZ"}{"1za""1za"}}{{"1zb""1zb"}{"1zc""1zc"}}{{"1zd""1zd"}{"1ze""1ze"}}{{"1zf""1zf"}{"1zg""1zg"}}{{"1zh""1zh"}{"1zi""1zi"}}{{"1zj""1zj"}{"1zk""1zk"}}{{"1kJ""1kJ"}{"1zl""1zl"}}{{"1zm""1zm"}{"1zn""1zn"}}{{"1zo""1zo"}{"1zp""1zp"}}{{"1zq""1zq"}{"1zr""1zr"}}{{"1zs""1zs"}{"1zt""1zt"}}{{"1zu""1zu"}{"1zv""1zv"}}{{"1zw""1zw"}{"1zx""1zx"}}{{"1zy""1zy"}{"1zz""1zz"}}{{"1z+""1z+"}{"1z-""1z-"}}{{"1+0""1+0"}{"1+1""1+1"}}{{"1B5""1B5"}{"1+2""1+2"}}{{"1+3""1+3"}{"1+4""1+4"}}{{"1+5""1+5"}{"1+6""1+6"}}}
+{{"zero"{"1+7""1+7"}{"1+8""1+8"}"money"120000;-1680;}{"pure"{"1+9""1+9"}{"1+A""1+A"}"days"6720;}{"home"{"1+B""1+B"}{"1+C""1+C"}"days"5040;}{"road"{"1+D""1+D"}{"1+E""1+E"}"seen"12;-3360;}{"kids"{"1+F""1+F"}{"1+G""1+G"}"kids"4;61;}{"mayor"{"1+H""1+H"}{"1+I""1+I"}"mayor"1;36;}{"free"{"1+J""1+J"}{"1+K""1+K"}"days"4032;}{"ace"{"1+L""1+L"}{"1+M""1+M"}"skill"100;71;}{"rich"{"1+N""1+N"}{"1+O""1+O"}"cash"10000000;}{"old"{"1+P""1+P"}{"1+Q""1+Q"}"age"85;}}
+{{"cap"{"1+R""1+R"}{"1+S""1+S"}6;"cash"120000;}{"home"{"1+T""1+T"}{"1+U""1+U"}2;"home"1;}{"uni"{"1+V""1+V"}{"1+W""1+W"}4;"edu"3;}{"kids"{"1+X""1+X"}{"1+Y""1+Y"}5;"grown"2;}{"ace"{"1+Z""1+Z"}{"1+a""1+a"}3;"skill"60;}{"boss"{"1+b""1+b"}{"1+c""1+c"}5;"tier"4;}{"road"{"1kJ""1kJ"}{"1+d""1+d"}2;"seen"10;}{"fame"{"0iU""0iU"}{"1+e""1+e"}6;"fame"50;}{"old"{"1+f""1+f"}{"1+g""1+g"}1;"age"70;}{"clean"{"1+h""1+h"}{"1+i""1+i"}4;"age"50;}}
+{{"1+j""1+j"}{"1+k""1+k"}{"1+l""1+l"}{"1+m""1+m"}}
+{{"1+n""1+n"}{"1+o""1+o"}{"1+p""1+p"}{"1+q""1+q"}}
+{{"1+r""1+r"}{"1+s""1+s"}{"1+t""1+t"}{"1+u""1+u"}}
+{{"1+v""1+v"}{"1+w""1+w"}{"1+x""1+x"}{"1+y""1+y"}}
+{{"1+z""1+z"}{"1++""1++"}{"1+-""1+-"}{"1-0""1-0"}}
+{{"1-1""1-1"}{"1-2""1-2"}{"1-3""1-3"}{"1-4""1-4"}}
+{{"1-5""1-5"}{"1-6""1-6"}{"1-7""1-7"}{"1-8""1-8"}}
+{="t"{"1-9""1-9"}="x"{"1-A""1-A"}="o"{{="l"{"1-B""1-B"}="mood"8;="try"{5;25;}="ok"{="fame"6;="x"{"1-C""1-C"}}="no"{="x"{"1-D""1-D"}}}{="l"{"1-E""1-E"}="mood"10;="stress"-8;="x"{"1-F""1-F"}}}}
+{="t"{"1-G""1-G"}="x"{"1-H""1-H"}="o"{{="l"{"1-I""1-I"}="fame"5;="mood"6;="x"{"1-J""1-J"}}{="l"{"1-K""1-K"}="stress"-14;="x"{"1-L""1-L"}}}}
+{="t"{"1-M""1-M"}="x"{"1-N""1-N"}="o"{{="l"{"1-O""1-O"}="try"{4;22;}="ok"{="fame"4;="m"{"g"25;40;}="x"{"1-P""1-P"}}="no"{="x"{"1-Q""1-Q"}}}{="l"{"1-R""1-R"}="mood"12;="x"{"1-S""1-S"}}}}
+{="t"{"1-T""1-T"}="x"{"1-U""1-U"}="o"{{="l"{"1-V""1-V"}="mood"8;="m"{"v"}="x"{"1-W""1-W"}}{="l"{"1-X""1-X"}="fame"9;="x"{"1-Y""1-Y"}}{="l"{"1-Z""1-Z"}="mood"10;="stress"-10;="x"{"1-a""1-a"}}}}
+{="t"{"1-b""1-b"}="x"{"1-c""1-c"}="o"{{="l"{"1-d""1-d"}="try"{2;35;}="ok"{="x"{"1-e""1-e"}}="no"{="stress"10;="x"{"1-f""1-f"}}}{="l"{"1-g""1-g"}="fame"3;="mood"6;="x"{"1-h""1-h"}}}}
+{="t"{"1-i""1-i"}="x"{"1-j""1-j"}="o"{{="l"{"1-k""1-k"}="pay"T="fame"6;="mood"8;="x"{"1-l""1-l"}}{="l"{"1-m""1-m"}="try"{5;20;}="ok"{="skill"4;="x"{"1-n""1-n"}}="no"{="x"{"1-o""1-o"}}}}}
+{="t"{"1-p""1-p"}="x"{"1-q""1-q"}="o"{{="l"{"1-r""1-r"}="mood"10;="stress"-10;="x"{"1-s""1-s"}}{="l"{"1-t""1-t"}="mood"18;="fame"3;="x"{"1-u""1-u"}}}}
+{="t"{"1-v""1-v"}="x"{"1-w""1-w"}="o"{{="l"{"1-x""1-x"}="mood"8;="try"{5;20;}="ok"{="fame"5;="x"{"1-y""1-y"}}="no"{="x"{"1-z""1-z"}}}{="l"{"1-+""1-+"}="luck"33;="ok"{="m"{"g"80;160;}="x"{"1--""1--"}}="no"{="x"{"200""200"}}}}}
+{="t"{"201""201"}="x"{"202""202"}="o"{{="l"{"203""203"}="mood"14;="skill"4;="x"{"204""204"}}{="l"{"0+q""0+q"}="stress"-8;="try"{6;15;}="ok"{="x"{"205""205"}}="no"{="x"{"206""206"}}}}}
+{="t"{"207""207"}="x"{"208""208"}="o"{{="l"{"209""209"}="mood"9;="x"{"20A""20A"}}{="l"{"20B""20B"}="stress"-5;="mood"4;="x"{"20C""20C"}}}}
+{="t"{"20D""20D"}="x"{"20E""20E"}="o"{{="l"{"20F""20F"}="will""rich"="x"{"20G""20G"}}{="l"{"20H""20H"}="will""fame"="x"{"20I""20I"}}{="l"{"20J""20J"}="will""pure"="x"{"20K""20K"}}}}
+{="t"{"20L""20L"}="x"{"20M""20M"}="o"{{="l"{"20N""20N"}="relic""watch"="st"5;="x"{"20O""20O"}}{="l"{"20P""20P"}="relic""ring"="st"1;="x"{"20Q""20Q"}}{="l"{"20R""20R"}="relic""boots"="st"3;="x"{"20S""20S"}}}}
+{="t"{"20T""20T"}="x"{"20U""20U"}="o"{{="l"{"20V""20V"}="hon"20;="mood"12;="m"{"f"20;10;1500;}="x"{"20W""20W"}}{="l"{"20X""20X"}="hon"16;="stress"-20;="x"{"20Y""20Y"}}}}
+{="t"{"20Z""20Z"}="x"{"20a""20a"}="o"{{="l"{"20b""20b"}="hon"-4;="stress"-6;="x"{"20c""20c"}}{="l"{"20d""20d"}="hon"-12;="mood"-6;="x"{"20e""20e"}}}}
+{="t"{"20f""20f"}="x"{"20g""20g"}="o"{{="l"{"20h""20h"}="mood"5;="luck"55;="ok"{="hon"4;="x"{"20i""20i"}}="no"{="m"{"l"80;8;3000;}="x"{"20j""20j"}}}{="l"{"20k""20k"}="mood"8;="try"{6;20;}="ok"{="hon"3;="x"{"20l""20l"}}="no"{="x"{"20m""20m"}}}}}
+{="t"{"20n""20n"}="x"{"20o""20o"}="o"{{="l"{"20p""20p"}="pay"T="luck"60;="ok"{="hon"8;="x"{"20q""20q"}}="no"{="hon"-3;="x"{"20r""20r"}}}{="l"{"20s""20s"}="pay"T="hon"4;="mood"8;="x"{"20t""20t"}}{="l"{"20u""20u"}="x"{"20v""20v"}}}}
+{="t"{"20w""20w"}="x"{"20x""20x"}="o"{{="l"{"20y""20y"}="hon"5;="mood"8;="x"{"20z""20z"}}{="l"{"20+""20+"}="mood"16;="x"{"20-""20-"}}}}
+{="t"{"210""210"}="x"{"211""211"}="o"{{="l"{"212""212"}="try"{4;25;}="ok"{="hon"-2;="m"{"p"100;150;12000;}="x"{"213""213"}}="no"{="x"{"214""214"}}}{="l"{"215""215"}="hon"8;="x"{"216""216"}}}}
+{="t"{"217""217"}="x"{"218""218"}="o"{{="l"{"219""219"}="fame"5;="mood"8;="x"{"21A""21A"}}{="l"{"21B""21B"}="try"{1;30;}="ok"{="hon"7;="x"{"21C""21C"}}="no"{="health"-10;="hon"2;="x"{"21D""21D"}}}}}
+{="id""th"="t"{"22j""22j"}="x"{"22k""22k"}="cost"2500;="w"{"22l""22l"}="b"{{"22m""22m"}5;}="ch"{{{"22n""22n"}{"22o""22o"}{{"pals"3;}{"fund"80;}}}{{"22p""22p"}{"22q""22q"}{{"fame"25;}{"fund"220;}}}{{"22r""22r"}{"22s""22s"}{{"fund"1600;}}}{{"22t""22t"}{"22u""22u"}{{"fund"600;}{"home"1;}}}}}
+{="id""br"="t"{"22v""22v"}="x"{"22w""22w"}="cost"190;="w"{"22x""22x"}="b"{{"22y""22y"}5;}="ch"{{{"22z""22z"}{"22+""22+"}{{"here"1;}}}{{"22-""22-"}{"230""230"}{{"fund"40;}{"here"1;}}}{{"231""231"}{"232""232"}{{"pals"4;}{"fund"60;}}}{{"233""233"}{"234""234"}{{"fund"90;}{"here"1;}}}}}
+{="id""ch"="t"{"235""235"}="x"{"236""236"}="cost"330;="last"42;="w"{"237""237"}="b"{{"238""238"}2;}="ch"{{{"239""239"}{"23A""23A"}{{"fight"25;}{"fund"20;}}}{{"23B""23B"}{"23C""23C"}{{"wins"5;}{"fight"40;}}}{{"23D""23D"}{"23E""23E"}{{"wins"14;}{"fund"110;}}}{{"23F""23F"}{"23G""23G"}{{"fight"60;}{"fit"70;}{"fund"200;}}}}}
+{="id""ho"="t"{"23H""23H"}="x"{"23I""23I"}="cost"1350;="w"{"23J""23J"}="b"{{"23K""23K"}5;}="ch"{{{"23L""23L"}{"23M""23M"}{{"fund"50;}{"home"1;}}}{{"23N""23N"}{"23O""23O"}{{"pals"4;}{"fund"150;}}}{{"23P""23P"}{"23Q""23Q"}{{"fund"900;}}}{{"23R""23R"}{"23S""23S"}{{"fund"250;}{"home"1;}}}}}
+{="id""ex"="t"{"23T""23T"}="x"{"23U""23U"}="cost"1250;="w"{"23V""23V"}="b"{{"23W""23W"}2;}="ch"{{{"23X""23X"}{"23Y""23Y"}{{"seen"5;}{"fund"60;}}}{{"23Z""23Z"}{"23a""23a"}{{"fund"390;}{"fit"60;}}}{{"23b""23b"}{"23c""23c"}{{"seen"12;}{"craft"35;}}}{{"23d""23d"}{"23e""23e"}{{"fund"800;}{"fit"75;}}}}}
+{="id""fo"="t"{"23f""23f"}="x"{"23g""23g"}="cost"90;="w"{"23h""23h"}="b"{{"23i""23i"}5;}="ch"{{{"23j""23j"}{"23k""23k"}{{"fund"10;}{"home"1;}}}{{"23l""23l"}{"23m""23m"}{{"days"300;}{"fund"30;}}}{{"23n""23n"}{"23o""23o"}{{"days"900;}{"pals"3;}}}{{"23p""23p"}{"23q""23q"}{{"fame"15;}{"days"900;}{"fund"50;}}}}}
+{="t"{"23r""23r"}="x"{"23s""23s"}="o"{{{"23t""23t"}{5;25;14;-8;{="fame"6;="mood"8;}{="stress"8;}}{"23u""23u"}{"23v""23v"}}{{"23w""23w"}{4;30;8;-3;{="fund"40;}{}}{"23x""23x"}{"23y""23y"}}{{"23z""23z"}{0;0;-6;0;{="fund"90;="mood"-6;}}{"23+""23+"}}}}
+{="t"{"23-""23-"}="x"{"240""240"}="o"{{{"241""241"}{6;20;16;-12;{="fame"10;}{="fame"4;="fund"-60;}}{"242""242"}{"243""243"}}{{"244""244"}{4;30;10;0;{="mood"8;}{}}{"245""245"}{"246""246"}}{{"247""247"}{0;0;-8;0;{="fund"120;}}{"248""248"}}}}
+{="t"{"249""249"}="x"{"24A""24A"}="o"{{{"24B""24B"}{3;25;12;-8;{="fund"150;}{="health"-8;="stress"8;}}{"24C""24C"}{"24D""24D"}}{{"24E""24E"}{5;20;18;-5;{="fame"10;="mood"10;}{="energy"-20;}}{"24F""24F"}{"24G""24G"}}{{"24H""24H"}{0;0;-5;0;{="stress"5;}}{"24I""24I"}}}}
+{="t"{"24J""24J"}="x"{"24K""24K"}="o"{{{"24L""24L"}{5;18;20;-10;{="fame"10;}{="stress"10;}}{"24M""24M"}{"24N""24N"}}{{"24O""24O"}{5;35;16;-4;{="mood"10;}{}}{"24P""24P"}{"24Q""24Q"}}{{"24R""24R"}{0;0;-10;0;{}}{"24S""24S"}}}}
+{="t"{"24T""24T"}="x"{"24U""24U"}="o"{{{"24V""24V"}{0;0;12;0;{="stress"-8;}}{"24W""24W"}}{{"24X""24X"}{3;25;6;-10;{}{="mood"-8;}}{"24Y""24Y"}{"24Z""24Z"}}}}
+{="t"{"24a""24a"}="x"{"24b""24b"}="o"{{{"24c""24c"}{6;15;8;-10;{}{="fund"-15;}}{"24d""24d"}{"24e""24e"}}{{"24f""24f"}{5;30;14;0;{="mood"6;}{}}{"24g""24g"}{"24h""24h"}}}}
+{="t"{"24i""24i"}="x"{"24j""24j"}="o"{{{"24k""24k"}{4;35;14;-8;{="mood"-4;}{="fund"-40;}}{"24l""24l"}{"24m""24m"}}{{"24n""24n"}{0;0;8;0;{="mood"6;="fund"-10;}}{"24o""24o"}}}}
+{="t"{"24p""24p"}="x"{"24q""24q"}="o"{{{"24r""24r"}{0;0;14;0;{="stress"-10;}}{"24s""24s"}}{{"24t""24t"}{6;40;18;2;{}{}}{"24u""24u"}{"24v""24v"}}{{"24w""24w"}{0;0;-12;0;{="stress"10;}}{"24x""24x"}}}}
+{="t"{"24y""24y"}="x"{"24z""24z"}="o"{{{"24+""24+"}{0;0;12;0;{="mood"8;}}{"24-""24-"}}{{"250""250"}{5;25;8;-6;{="fund"40;}{}}{"251""251"}{"252""252"}}}}
+{="t"{"253""253"}="x"{"254""254"}="o"{{{"255""255"}{2;5;20;-14;{="fame"12;="health"-10;}{="health"-20;}}{"256""256"}{"257""257"}}{{"258""258"}{0;0;8;0;{="health"10;="stress"-4;}}{"259""259"}}}}
+{="t"{"25A""25A"}="x"{"25B""25B"}="o"{{{"25C""25C"}{2;35;18;4;{="fame"8;="mood"8;}{="health"-12;}}{"25D""25D"}{"25E""25E"}}{{"1gx""1gx"}{0;0;-25;0;{="fund"250;="mood"-12;}}{"25F""25F"}}{{"25G""25G"}{3;10;6;-18;{="fund"250;}{="health"-25;="fund"-100;}}{"25H""25H"}{"25I""25I"}}}}
+{="t"{"25J""25J"}="x"{"25K""25K"}="o"{{{"25L""25L"}{2;20;22;-8;{="health"-12;}{="health"-18;}}{"25M""25M"}{"25N""25N"}}{{"25O""25O"}{4;22;20;-6;{="health"-6;}{="health"-10;}}{"25P""25P"}{"25Q""25Q"}}}}
+{="t"{"25R""25R"}="x"{"25S""25S"}="o"{{{"25T""25T"}{0;0;10;0;{="mood"8;}}{"25U""25U"}}{{"25V""25V"}{3;25;12;-8;{}{="fame"-4;}}{"25W""25W"}{"25X""25X"}}}}
+{="t"{"25Y""25Y"}="x"{"25Z""25Z"}="o"{{{"25a""25a"}{4;20;18;-10;{="fund"150;="fame"6;}{="fund"-80;}}{"25b""25b"}{"25c""25c"}}{{"25d""25d"}{0;0;4;0;{="fund"60;}}{"25e""25e"}}}}
+{="t"{"25f""25f"}="x"{"25g""25g"}="o"{{{"25h""25h"}{5;28;16;-8;{="mood"8;}{="fund"-100;}}{"25i""25i"}{"25j""25j"}}{{"25k""25k"}{6;25;12;-4;{="fame"10;}{="fame"3;}}{"25l""25l"}{"25m""25m"}}}}
+{="t"{"25n""25n"}="x"{"25o""25o"}="o"{{{"25p""25p"}{0;0;16;0;{="mood"12;="stress"-10;}}{"25q""25q"}}{{"25r""25r"}{0;0;20;0;{="mood"10;}}{"25s""25s"}}}}
+{="t"{"25t""25t"}="x"{"25u""25u"}="o"{{{"25v""25v"}{6;35;14;-4;{="mood"8;}{="stress"6;}}{"25w""25w"}{"25x""25x"}}{{"0E1""0E1"}{0;0;-4;0;{}}{"25y""25y"}}}}
+{="t"{"25z""25z"}="x"{"25+""25+"}="o"{{{"0Tc""0Tc"}{0;0;12;0;{="mood"6;}}{"25-""25-"}}{{"260""260"}{0;0;-14;0;{="fund"400;}}{"261""261"}}{{"262""262"}{5;20;8;-4;{="fund"180;}{}}{"263""263"}{"264""264"}}}}
+{="t"{"265""265"}="x"{"266""266"}="o"{{{"1pG""1pG"}{0;0;10;0;{="stress"-4;}}{"267""267"}}{{"268""268"}{2;0;18;-20;{="fame"10;="health"-15;}{="health"-30;}}{"269""269"}{"26A""26A"}}{{"26B""26B"}{1;22;14;-8;{="health"-5;}{="health"-15;}}{"26C""26C"}{"26D""26D"}}}}
+{="t"{"26E""26E"}="x"{"26F""26F"}="o"{{{"26G""26G"}{0;0;20;0;{="mood"14;}}{"26H""26H"}}{{"26I""26I"}{2;40;10;-6;{="fame"10;}{="health"-12;}}{"26J""26J"}{"26K""26K"}}}}
+{="t"{"26L""26L"}="x"{"26M""26M"}="o"{{{"26N""26N"}{5;35;14;0;{="trust"4;}{="energy"-12;}}{"26O""26O"}{"26P""26P"}}{{"26Q""26Q"}{2;30;10;-4;{="energy"-10;}{="energy"-20;="stress"5;}}{"26R""26R"}{"26S""26S"}}}}
+{="t"{"26T""26T"}="x"{"26U""26U"}="o"{{{"26V""26V"}{2;28;18;-2;{="energy"-20;}{="energy"-25;="health"-5;}}{"26W""26W"}{"26X""26X"}}{{"26Y""26Y"}{5;22;14;-6;{="mood"8;}{}}{"26Z""26Z"}{"26a""26a"}}}}
+{="t"{"26b""26b"}="x"{"26c""26c"}="o"{{{"26d""26d"}{0;0;16;0;{="fame"5;="mood"8;}}{"26e""26e"}}{{"26f""26f"}{0;0;-10;0;{="mood"-8;}}{"26g""26g"}}{{"26h""26h"}{0;0;8;0;{="energy"-12;="mood"2;}}{"26i""26i"}}}}
+{="t"{"26j""26j"}="x"{"26k""26k"}="o"{{{"26l""26l"}{5;25;22;-8;{="fame"12;}{}}{"26m""26m"}{"26n""26n"}}{{"26o""26o"}{4;25;16;-10;{="fame"5;}{}}{"26p""26p"}{"26q""26q"}}{{"26r""26r"}{0;0;-8;0;{}}{"26s""26s"}}}}
+{{"26t""26t"}{"26u""26u"}{"26v""26v"}}
+{{"26w""26w"}{"26x""26x"}{"26y""26y"}}
+{{"26z""26z"}{"26+""26+"}{"26-""26-"}}
+{{"270""270"}{"271""271"}{"272""272"}}
+{{"273""273"}{"274""274"}{"275""275"}}
+{{"276""276"}{"277""277"}{"278""278"}}
+{="t"{{"279""279"}{"27A""27A"}{"27B""27B"}}}
+{="o"{{{"27C""27C"}="y"{="stress"-10;="mood"4;="x"{"27D""27D"}}}{{"27E""27E"}="y"{="mood"-15;="stress"-15;="x"{"27F""27F"}}}}}
+{="o"{{{"27G""27G"}="y"{="mood"20;="stress"-20;="trust"8;="satiety"20;="x"{"27H""27H"}}}{{"27I""27I"}="y"{="mood"14;="stress"-30;="x"{"27J""27J"}}}}}
+{="t"{"27K""27K"}="x"{"27L""27L"}="o"{{{"27M""27M"}="y"{="ask"1;="x"{"27N""27N"}}}{{"27O""27O"}="y"{="mood"5;="x"{"27P""27P"}}}}}
+{="t"{"27Q""27Q"}="x"{"27R""27R"}="o"{{{"27S""27S"}="y"{="dust"25;="q"-6;="stress"5;="x"{"27T""27T"}}}{{"27U""27U"}="y"{="dust"0;="q"-18;="mood"-6;="x"{"27V""27V"}}}}}
+{="fund"{"27W""27W"}="fame"{"27X""27X"}="pals"{"27Y""27Y"}="craft"{"27Z""27Z"}="fight"{"27a""27a"}="wins"{"27b""27b"}="seen"{"27c""27c"}="here"{"27d""27d"}="home"{"27d""27d"}="fit"{"02g""02g"}="days"{"27e""27e"}="odds"{{"16T""16T"}{"16U""16U"}{"16V""16V"}{"16W""16W"}{"16X""16X"}}}
+{="id""book"="c"{15;13;}="cn"{{"27f""27f"}{"27g""27g"}}="t"{"27h""27h"}="x"{"27i""27i"}="s"{{"27j""27j"}{"27k""27k"}{"27l""27l"}{"27m""27m"}{"27n""27n"}}="r"{{"27o""27o"}{"27p""27p"}{"27q""27q"}}}
+{="id""clock"="c"{7;3;}="cn"{{"27r""27r"}{"27s""27s"}}="t"{"27t""27t"}="x"{"27u""27u"}="s"{{"27v""27v"}{"27w""27w"}{"27x""27x"}{"27y""27y"}{"27z""27z"}}="r"{{"27+""27+"}{"27-""27-"}{"280""280"}}}
+{="id""cure"="c"{12;13;}="cn"{{"281""281"}{"27g""27g"}}="t"{"282""282"}="x"{"283""283"}="s"{{"284""284"}{"285""285"}{"286""286"}{"287""287"}{"288""288"}}="r"{{"289""289"}{"28A""28A"}{"28B""28B"}}}
+{="id""bridge"="c"{21;4;}="cn"{{"28C""28C"}{"28D""28D"}}="t"{"28E""28E"}="x"{"28F""28F"}="s"{{"28G""28G"}{"28H""28H"}{"28I""28I"}{"28J""28J"}{"28K""28K"}}="r"{{"28L""28L"}{"28M""28M"}{"28N""28N"}}}
+{="id""song"="c"{25;23;}="cn"{{"28O""28O"}{"28P""28P"}}="t"{"28Q""28Q"}="x"{"28R""28R"}="s"{{"28S""28S"}{"28T""28T"}{"28U""28U"}{"28V""28V"}{"22t""22t"}}="r"{{"28W""28W"}{"28X""28X"}{"28Y""28Y"}}}
+{="id""tree"="c"{8;20;}="cn"{{"28Z""28Z"}{"28a""28a"}}="t"{"28b""28b"}="x"{"28c""28c"}="s"{{"28d""28d"}{"23l""23l"}{"26L""26L"}{"28e""28e"}{"28f""28f"}}="r"{{"28g""28g"}{"28h""28h"}{"28i""28i"}}}
+{="t"{"28j""28j"}="x"{"28k""28k"}="o"{{{"28l""28l"}="y"{="pr"-30;="q"14;="energy"-15;="stress"6;="x"{"28m""28m"}}}{{"28n""28n"}="c"{0;50;}="y"{="q"3;="stress"-8;="x"{"28o""28o"}}="n"{="q"-6;="stress"-8;="x"{"28p""28p"}}}}}
+{="t"{"28q""28q"}="x"{"28r""28r"}="o"{{{"28s""28s"}="y"{="energy"-25;="q"8;="x"{"28t""28t"}}}{{"28u""28u"}="y"{="cost"1;="q"2;="x"{"28v""28v"}}}{{"28w""28w"}="y"{="q"-10;="stress"-10;="mood"5;="x"{"28x""28x"}}}}}
+{="t"{"28y""28y"}="x"{"28z""28z"}="o"{{{"28+""28+"}="y"{="pr"25;="q"-9;="energy"-25;="stress"10;="x"{"28-""28-"}}}{{"290""290"}="y"{="q"9;="stress"4;="x"{"291""291"}}}{{"292""292"}="y"{="mood"10;="kin"{"293""293"}="rel"40;="x"{"294""294"}}}}}
+{="t"{"295""295"}="x"{"296""296"}="o"{{{"297""297"}="y"{="gain"1;="q"-14;="x"{"298""298"}}}{{"0E1""0E1"}="y"{="q"6;="mood"8;="x"{"299""299"}}}{{"29A""29A"}="c"{4;18;}="y"{="gain"1;="x"{"29B""29B"}}="n"{="q"-8;="x"{"29C""29C"}}}}}
+{="t"{"29D""29D"}="x"{"29E""29E"}="o"{{{"29F""29F"}="y"{="finish"1;}}{{"29G""29G"}="y"{="finish"2;="stress"-12;}}}}
+{="t"{"29H""29H"}="x"{"29I""29I"}="s"{"29J""29J"}}
+{="t"{"29K""29K"}="x"{"29L""29L"}="s"{"29M""29M"}}
+{="t"{"29N""29N"}="x"{"29O""29O"}="s"{"29P""29P"}}
+{="t"{"29Q""29Q"}="x"{"29R""29R"}="s"{"29S""29S"}}
+{}
+{="t"{"29T""29T"}="x"{"29U""29U"}="o"{{{"29V""29V"}="c"{5;25;}="y"{="q"30;="x"{"29W""29W"}}="n"{="q"10;="x"{"29X""29X"}}}{{"29Y""29Y"}="y"{="q"16;="stress"-4;="x"{"29Z""29Z"}}}}}
+{="t"{"29a""29a"}="x"{"29b""29b"}="o"{{{"29c""29c"}="y"{="q"32;="mood"6;="x"{"29d""29d"}}}{{"29e""29e"}="y"{="q"12;="stress"4;="x"{"29f""29f"}}}}}
+{="t"{"29g""29g"}="x"{"29h""29h"}="o"{{{"29i""29i"}="y"{="q"30;="mood"10;="x"{"29j""29j"}}}{{"29k""29k"}="y"{="q"16;="x"{"29l""29l"}}}}}
+{="t"{"29m""29m"}="x"{"29n""29n"}="o"{{{"29o""29o"}="c"{0;100;1;}="y"{="fin"3;="mood"25;="kin"{"29p""29p"}="rel"80;="gain"{4000;40;}="x"{"29q""29q"}}="n"{="fin"1;="x"{"29r""29r"}}}{{"29s""29s"}="y"{="fin"2;="stress"-30;="mood"15;="x"{"29t""29t"}}}}}
+{="t"{"29u""29u"}="x"{"29v""29v"}="o"{{{"29w""29w"}="c"{6;25;}="y"{="q"30;="x"{"29x""29x"}}="n"{="q"12;="x"{"29y""29y"}}}{{"29z""29z"}="y"{="q"22;="health"-2;="x"{"29+""29+"}}}}}
+{="t"{"29-""29-"}="x"{"2A0""2A0"}="o"{{{"2A1""2A1"}="y"{="q"32;="x"{"2A2""2A2"}}}{{"2A3""2A3"}="y"{="q"16;="stress"-10;="x"{"2A4""2A4"}}}}}
+{="t"{"2A5""2A5"}="x"{"2A6""2A6"}="o"{{{"2A7""2A7"}="y"{="q"26;="mood"6;="x"{"2A8""2A8"}}}{{"2A9""2A9"}="y"{="q"14;="x"{"2AA""2AA"}}}}}
+{="t"{"2AB""2AB"}="x"{"2AC""2AC"}="o"{{{"2AD""2AD"}="c"{0;100;1;}="y"{="fin"3;="fame"12;="gain"{3500;35;}="x"{"2AE""2AE"}}="n"{="fin"1;="x"{"2AF""2AF"}}}{{"2AG""2AG"}="y"{="fin"2;="mood"18;="stress"-10;="kin"{"2AH""2AH"}="rel"70;="x"{"2AI""2AI"}}}}}
+{="t"{"2AJ""2AJ"}="x"{"2AK""2AK"}="o"{{{"2AL""2AL"}="y"{="cost"2;="q"28;="x"{"2AM""2AM"}}}{{"2AN""2AN"}="y"{="q"12;="stress"5;="x"{"2AO""2AO"}}}}}
+{="t"{"2AP""2AP"}="x"{"2AQ""2AQ"}="o"{{{"2AR""2AR"}="c"{5;25;}="y"{="q"32;="x"{"2AS""2AS"}}="n"{="q"14;="x"{"2AT""2AT"}}}{{"2AU""2AU"}="y"{="q"14;="mood"6;="x"{"2AV""2AV"}}}}}
+{="t"{"2AW""2AW"}="x"{"2AX""2AX"}="o"{{{"2AY""2AY"}="y"{="q"28;="mood"8;="x"{"2AZ""2AZ"}}}{{"1nA""1nA"}="y"{="q"16;="x"{"2Aa""2Aa"}}}}}
+{="t"{"2Ab""2Ab"}="x"{"2Ac""2Ac"}="o"{{{"2Ad""2Ad"}="c"{4;30;1;}="y"{="fin"3;="mood"20;="kin"{"2Ae""2Ae"}="rel"95;="x"{"2Af""2Af"}}="n"{="fin"2;="mood"20;="case"{"resist"80;10;}="kin"{"2Ae""2Ae"}="rel"90;="x"{"2Ag""2Ag"}}}{{"2Ah""2Ah"}="y"{="fin"2;="part"1;="mood"6;="stress"-6;="x"{"2Ai""2Ai"}}}{{"2Aj""2Aj"}="y"{="fin"1;="mood"-20;="stress"15;="x"{"2Ak""2Ak"}}}}}
+{="t"{"2Al""2Al"}="x"{"2Am""2Am"}="o"{{{"2An""2An"}="c"{6;25;}="y"{="gain"1;="q"30;="x"{"2Ao""2Ao"}}="n"{="gain"1;="q"12;="x"{"2Ap""2Ap"}}}{{"2Aq""2Aq"}="y"{="q"24;="x"{"2Ar""2Ar"}}}}}
+{="t"{"2As""2As"}="x"{"2At""2At"}="o"{{{"2Au""2Au"}="y"{="q"30;="mood"4;="x"{"2Av""2Av"}}}{{"2Aw""2Aw"}="y"{="q"14;="stress"4;="x"{"2Ax""2Ax"}}}}}
+{="t"{"2Ay""2Ay"}="x"{"2Az""2Az"}="o"{{{"2A+""2A+"}="c"{4;25;}="y"{="q"34;="x"{"2A-""2A-"}}="n"{="q"14;="x"{"2B0""2B0"}}}{{"2B1""2B1"}="y"{="q"18;="mood"6;="stress"-6;="x"{"2B2""2B2"}}}}}
+{="t"{"2B3""2B3"}="x"{"2B4""2B4"}="o"{{{"2B5""2B5"}="y"{="fin"3;="mood"25;="stress"-20;="kin"{"2B6""2B6"}="rel"95;="x"{"2B7""2B7"}}}{{"2B8""2B8"}="c"{0;100;1;}="y"{="fin"3;="gain"1;="mood"15;="kin"{"2B6""2B6"}="rel"80;="x"{"2B9""2B9"}}="n"{="fin"2;="gain"1;="mood"15;="kin"{"2B6""2B6"}="rel"80;="x"{"2B9""2B9"}}}{{"2BA""2BA"}="y"{="fin"1;="mood"-15;="stress"10;="x"{"2BB""2BB"}}}}}
+{{"Ивана""Петра""Фёдора""Степана""Григория""Захара""Николая""Матвея""Осипа""Саввы""Тимофея""Якова""Анны""Марии""Веры""Ольги""Дарьи""Зои""Нины""Татьяны""Глафиры""Ксении""Раисы""Софьи"}{"Ивана""Петра""Фёдора""Степана""Григория""Захара""Николая""Матвея""Осипа""Савву""Тимофея""Якова""Анну""Марию""Веру""Ольгу""Дарью""Зою""Нину""Татьяну""Глафиру""Ксению""Раису""Софью"}}
+{{"2BC""2BC"}{"2BD""2BD"}{"2BE""2BE"}{"2BF""2BF"}{"2BG""2BG"}{"2BH""2BH"}{"2BI""2BI"}{"2BJ""2BJ"}{"2BK""2BK"}{"2BL""2BL"}{"2BM""2BM"}}
+{="rich"{"2CS""2CS"}="love"{"2CT""2CT"}="road"{"2CU""2CU"}="pure"{"2CV""2CV"}}
+{{"2CW""2CW"}{"2CX""2CX"}}
+{="t"{"2CY""2CY"}="x"{"2CZ""2CZ"}="o"{{{"2Ca""2Ca"}="g"{14;8;}="x"{"2Cb""2Cb"}="y"{"2Cc""2Cc"}}{{"2Cd""2Cd"}="g"{34;12;}="x"{"2Ce""2Ce"}="y"{"2Cf""2Cf"}}}}
+{="t"{"2Cg""2Cg"}="x"{"2Ch""2Ch"}="o"{{{"2Ci""2Ci"}="stress"6;="x"{"2Cj""2Cj"}}{{"2Ck""2Ck"}="g"{30;20;}="y"{"2Cl""2Cl"}}{{"2Cm""2Cm"}="mood"-4;="x"{"2Cn""2Cn"}}}}
+{="t"{"2Co""2Co"}="x"{"2Cp""2Cp"}="o"{{{"2Cq""2Cq"}="pn"14;="mood"8;="x"{"2Cr""2Cr"}}{{"2Cs""2Cs"}="stress"2;="x"{"2Ct""2Ct"}}}}
+{="t"{"2Cu""2Cu"}="x"{"2Cv""2Cv"}="o"{{{"2Cw""2Cw"}="heal"35;="doc"1;="pal"80;="y"{"2Cx""2Cx"}}{{"2Cy""2Cy"}="mood"10;="stress"-15;="x"{"2Cz""2Cz"}}}}
+{="t"{"2C+""2C+"}="x"{"2C-""2C-"}="o"{{{"2D0""2D0"}="mood"6;="stress"-14;="x"{"2D1""2D1"}}{{"2D2""2D2"}="stress"10;="mood"-8;="x"{"2D3""2D3"}}}}
+{="t"{"2D4""2D4"}="x"{"2D5""2D5"}="o"{{{"2D6""2D6"}="raise"30;="x"{"2D7""2D7"}}{{"2D8""2D8"}="fame"10;="rec"1;="raise"8;="x"{"2D9""2D9"}}}}
+{="t"{"2DA""2DA"}="x"{"2DB""2DB"}="o"{{{"2DC""2DC"}="try"{4;15;}="ok"{="raise"20;="x"{"2DD""2DD"}}="no"{="energy"-20;="x"{"2DE""2DE"}}}{{"2DF""2DF"}="stress"-6;="mood"4;="x"{"2DG""2DG"}}{{"2DH""2DH"}="raise"-12;="x"{"2DI""2DI"}}}}
+{="t"{"2DJ""2DJ"}="x"{"2DK""2DK"}="o"{{{"2DL""2DL"}="p"{30;120;}="to""gov"="fame"15;="y"{"2DM""2DM"}}{{"2DN""2DN"}="try"{5;10;}="ok"{="x"{"2DO""2DO"}}="no"{="case"{"bribe"300;336;}="x"{"2DP""2DP"}}}{{"2DQ""2DQ"}="fame"6;="stress"-20;="case"{"bribe"150;150;}="x"{"2DR""2DR"}}}}
+{="t"{"2DS""2DS"}="x"{"2DT""2DT"}="o"{{{"2DU""2DU"}="p"{5;25;}="to""gov"="fame"6;="x"{"2DV""2DV"}="y"{"2DW""2DW"}}{{"2DX""2DX"}="stress"8;="iff""case"="ok"{="grow"150;="x"{"2DY""2DY"}}="no"{="case"{"bribe_try"120;20;}}}}}
+{="t"{"2DZ""2DZ"}="x"{"2Da""2Da"}="o"{{{"2Db""2Db"}="g"{120;160;}="y"{"2Dc""2Dc"}}{{"2Dd""2Dd"}="mood"14;="fame"8;="stress"-10;="x"{"2De""2De"}}}}
+{="t"{"2Df""2Df"}="x"{"2Dg""2Dg"}="o"{{{"2Dh""2Dh"}="mood"18;="stress"-20;="pal"60;="y"{"2Di""2Di"}}{{"2Dj""2Dj"}="g"{60;80;}="src""biz"="y"{"2Dk""2Dk"}}}}
+{="t"{"2Dl""2Dl"}="x"{"2Dm""2Dm"}="o"{{{"2Dn""2Dn"}="g"{200;300;}="y"{"2Do""2Do"}}{{"2Dp""2Dp"}="fame"16;="mood"12;="x"{"2Dq""2Dq"}}}}
+{="t"{"2Dr""2Dr"}="x"{"2Ds""2Ds"}="o"{{{"2Dt""2Dt"}="p"{2;48;}="rec"1;="y"{"2Du""2Du"}}{{"2Dv""2Dv"}="stress"12;="mood"-4;="x"{"2Dw""2Dw"}}}}
+{="t"{"2Dx""2Dx"}="x"{"2Dy""2Dy"}="o"{{{"2Dz""2Dz"}="p"{10;40;}="y"{"2D+""2D+"}}{{"2D-""2D-"}="try"{5;20;}="ok"{="fame"10;="x"{"2E0""2E0"}}="no"{="fame"-15;="x"{"2E1""2E1"}}}}}
+{="t"{"2E2""2E2"}="x"{"2E3""2E3"}="o"{{{"2E4""2E4"}="mood"16;="stress"-14;="fame"6;="x"{"2E5""2E5"}}{{"2E6""2E6"}="rec"1;="g"{50;70;}="src""gov"="y"{"2E7""2E7"}}}}
+{="t"{"2E8""2E8"}="x"{"2E9""2E9"}="o"{{{"2EA""2EA"}="g"{150;200;}="src""biz"="luck"30;="ok"{="case"{"illegal"120;120;}="x"{"2EB""2EB"}}="no"{="x"{"2EC""2EC"}}}{{"2ED""2ED"}="try"{5;12;}="ok"{="mood"15;="fame"6;="x"{"2EE""2EE"}}="no"{="x"{"2EF""2EF"}}}}}
+{="t"{"2EG""2EG"}="x"{"2EH""2EH"}="o"{{{"2EI""2EI"}="mood"22;="stress"-25;="fame"6;="x"{"2EJ""2EJ"}}{{"2EK""2EK"}="g"{25;15;}="x"{"2EL""2EL"}}}}
+{="t"{"2EM""2EM"}="x"{"2EN""2EN"}="o"{{{"2EO""2EO"}="skill"8;="st"{4;1;}="stress"-10;="y"{"2EP""2EP"}}{{"2EQ""2EQ"}="fame"18;="mood"12;="trust"8;="x"{"2ER""2ER"}}}}
+{="t"{"2ES""2ES"}="x"{"2ET""2ET"}="o"{{{"2EU""2EU"}="fame"22;="iff""camp"="ok"{="votes"12;="x"{"2EV""2EV"}}="no"{="x"{"2EW""2EW"}}}{{"2EX""2EX"}="rec"1;="raise"15;="x"{"2EY""2EY"}}}}
+{="t"{"2EZ""2EZ"}="x"{"2Ea""2Ea"}="o"{{{"2Eb""2Eb"}="try"{4;20;}="ok"{="fame"14;="g"{250;350;}="src""biz"="x"{"2Ec""2Ec"}}="no"{="x"{"2Ed""2Ed"}}}{{"2Ee""2Ee"}="g"{80;60;}="src""biz"="y"{"2Ef""2Ef"}}}}
+{="t"{"2Eg""2Eg"}="x"{"2Eh""2Eh"}="o"{{{"2Ei""2Ei"}="p"{4;20;}="to""gov"="fame"8;="y"{"2Ej""2Ej"}}{{"2Ek""2Ek"}="fame"-8;="x"{"2El""2El"}}}}
+{="t"{"2Em""2Em"}="x"{"2En""2En"}="o"{{{"2Eo""2Eo"}="stress"-8;="pal"45;="x"{"2Ep""2Ep"}}{{"2Eq""2Eq"}="stress"8;="x"{"2Er""2Er"}}}}
+{="t"{"2Es""2Es"}="x"{"2Et""2Et"}="o"{{{"2Eu""2Eu"}="mood"18;="fame"12;="stress"-10;="x"{"2Ev""2Ev"}}{{"2Ew""2Ew"}="fame"20;="raise"15;="x"{"2Ex""2Ex"}}}}
+{="t"{"2Ey""2Ey"}="x"{"2Ez""2Ez"}="o"{{{"2E+""2E+"}="fame"8;="mood"12;="pal"75;="x"{"2E-""2E-"}}{{"2F0""2F0"}="p"{4;20;}="to""gov"="fame"14;="x"{"2F1""2F1"}}}}
+{="t"{"2F2""2F2"}="x"{"2F3""2F3"}="o"{{{"2F4""2F4"}="fame"16;="rec"1;="g"{150;150;}="src""gov"="y"{"2F5""2F5"}}{{"2F6""2F6"}="mood"12;="stress"-10;="x"{"2F7""2F7"}}}}
+{="t"{"2F8""2F8"}="x"{"2F9""2F9"}="o"{{{"2FA""2FA"}="iff""case"="ok"{="cut"40;="x"{"2FB""2FB"}}="no"{="iff""rec"="ok"{="clear"1;="x"{"2FC""2FC"}}="no"{="rec"1;="x"{"2FD""2FD"}}}}{{"2FE""2FE"}="g"{120;120;}="x"{"2FF""2FF"}="y"{"2FG""2FG"}}}}
+{="t"{"2FH""2FH"}="x"{"2FI""2FI"}="o"{{{"2FJ""2FJ"}="p"{12;60;}="x"{"2FK""2FK"}}{{"2FL""2FL"}="fame"-4;="stress"-15;="try"{5;25;}="ok"{="x"{"2FM""2FM"}}="no"{="case"{"theft"120;60;}="x"{"2FN""2FN"}}}{{"2FO""2FO"}="case"{"theft"180;180;}="x"{"2FP""2FP"}}}}
+{="t"{"2FQ""2FQ"}="x"{"2FR""2FR"}="o"{{{"2FS""2FS"}="fame"12;="rec"1;="g"{200;200;}="src""gov"="y"{"2FT""2FT"}}{{"2FU""2FU"}="stress"4;="mood"12;="x"{"2FV""2FV"}}}}
+{="t"{"2FW""2FW"}="x"{"2FX""2FX"}="o"{{{"2FY""2FY"}="p"{12;40;}="stress"-10;="y"{"2FZ""2FZ"}}{{"2Fa""2Fa"}="stress"15;="mood"-12;="x"{"2Fb""2Fb"}}}}
+{="t"{"2Fc""2Fc"}="x"{"2Fd""2Fd"}="o"{{{"0a7""0a7"}="g"{180;220;}="src""world"="y"{"2Fe""2Fe"}}{{"2Ff""2Ff"}="fame"14;="mood"16;="x"{"2Fg""2Fg"}}}}
+{="t"{"2Fh""2Fh"}="x"{"2Fi""2Fi"}="o"{{{"2Fj""2Fj"}="p"{8;40;}="to""gov"="mood"12;="fame"8;="x"{"2Fk""2Fk"}}{{"2Fl""2Fl"}="mood"-10;="stress"6;="x"{"2Fm""2Fm"}}}}
+{="t"{"2Fn""2Fn"}="x"{"2Fo""2Fo"}="o"{{{"2Fp""2Fp"}="try"{5;25;}="ok"{="votes"8;="x"{"2Fq""2Fq"}}="no"{="votes"-7;="x"{"2Fr""2Fr"}}}{{"2Fs""2Fs"}="p"{12;50;}="y"{"2Ft""2Ft"}}{{"2Fu""2Fu"}="try"{6;10;}="ok"{="x"{"2Fv""2Fv"}}="no"{="votes"-14;="x"{"2Fw""2Fw"}}}}}
+{="t"{"2Fx""2Fx"}="x"{"2Fy""2Fy"}="o"{{{"2Fz""2Fz"}="back"1;="votes"4;="y"{"2F+""2F+"}}{{"2F-""2F-"}="p"{15;60;}="y"{"2G0""2G0"}}{{"2G1""2G1"}="luck"45;="ok"{="x"{"2G2""2G2"}}="no"{="susp"25;="votes"-15;="x"{"2G3""2G3"}}}}}
+{="t"{"2G4""2G4"}="x"{"2G5""2G5"}="o"{{{"2G6""2G6"}="burn"1;="health"-20;="fame"30;="mood"10;="ec""fk_fire1"="ey"12;="mark"{"2G7""2G7"}="x"{"2G8""2G8"}}{{"2G9""2G9"}="stress"30;="fame"-20;="hard"1;="ec""fk_fire2"="ey"10;="mark"{"2GA""2GA"}="x"{"2GB""2GB"}}}}
+{="t"{"2GC""2GC"}="x"{"2GD""2GD"}="o"{{{"2GE""2GE"}="pal"90;="mood"25;="stress"-15;="fame"6;="x"{"2GF""2GF"}}{{"2GG""2GG"}="mood"28;="stress"-15;="x"{"2GH""2GH"}}}}
+{="t"{"2GI""2GI"}="x"{"2GJ""2GJ"}="o"{{{"2GK""2GK"}="pv"1;="to""gov"="fame"18;="stress"-25;="mood"10;="x"{"2GL""2GL"}}{{"2GM""2GM"}="stress"-18;="x"{"2GN""2GN"}}}}
+{="t"{"2GO""2GO"}="x"{"2GP""2GP"}="o"{{{"1Tc""1Tc"}="gv"10;="src""gov"="stress"20;="ec""fk_sign1"="ey"9;="mark"{"2GQ""2GQ"}="x"{"2GR""2GR"}}{{"2GS""2GS"}="ec""fk_sign2"="ey"9;="fame"6;="mood"8;="mark"{"2GT""2GT"}="iff""job"="ok"{="quit"1;="x"{"2GU""2GU"}}="no"{="x"{"2GV""2GV"}}}}}
+{="t"{"2GW""2GW"}="x"{"2GX""2GX"}="o"{{{"2GY""2GY"}="stress"-30;="mood"6;="x"{"2GZ""2GZ"}}{{"2Ga""2Ga"}="stress"12;="energy"-20;="x"{"2Gb""2Gb"}}}}
+{="t"{"2Gc""2Gc"}="x"{"2Gd""2Gd"}="o"{{{"0jr""0jr"}="gp"{30;300;9000;}="src""gov"="mood"18;="x"{"2Ge""2Ge"}}{{"2Gf""2Gf"}="fame"12;="mood"22;="stress"-12;="x"{"2Gg""2Gg"}}}}
+{="t"{"2Gh""2Gh"}="x"{"2Gi""2Gi"}="o"{{{"2Gj""2Gj"}="gv"10;="src""biz"="luck"60;="ok"{="st"{2;2;6;1;}="top"1;="ec""fk_med1"="ey"11;="mark"{"2Gk""2Gk"}="x"{"2Gl""2Gl"}}="no"{="st"{1;-1;2;-1;}="health"-30;="ec""fk_med2"="ey"8;="mark"{"2Gm""2Gm"}="x"{"2Gn""2Gn"}}}{{"2Go""2Go"}="ec""fk_med1"="ey"11;="mood"5;="x"{"2Gp""2Gp"}}}}
+{="t"{"2Gq""2Gq"}="x"{"2Gr""2Gr"}="o"{{{"2Gs""2Gs"}="mood"16;="fame"8;="x"{"2Gt""2Gt"}}{{"2Gu""2Gu"}="health"25;="x"{"2Gv""2Gv"}}}}
+{="t"{"2Gw""2Gw"}="x"{"2Gx""2Gx"}="o"{{{"2Gy""2Gy"}="gv"10;="src""biz"="fame"8;="x"{"2Gz""2Gz"}}{{"2G+""2G+"}="st"{2;1;}="health"20;="x"{"2G-""2G-"}}}}
+{="t"{"2H0""2H0"}="x"{"2H1""2H1"}="o"{{{"2H2""2H2"}="ec""fk_card1"="ec2""fk_card2"="ey"7;="luck"34;="ok"{="gv"30;="mark"{"2H3""2H3"}="x"{"2H4""2H4"}}="no"{="lose"1;="mark"{"2H5""2H5"}="x"{"2H6""2H6"}}}{{"2H7""2H7"}="ec""fk_card2"="ey"7;="stress"-6;="x"{"2H8""2H8"}}}}
+{="t"{"2H9""2H9"}="x"{"2HA""2HA"}="o"{{{"120""120"}="mood"12;="luck"50;="ok"{="x"{"2HB""2HB"}}="no"{="x"{"2HC""2HC"}}}{{"2HD""2HD"}="mood"14;="stress"-10;="x"{"2HE""2HE"}}}}
+{="t"{"2HF""2HF"}="x"{"2HG""2HG"}="o"{{{"2HH""2HH"}="mood"14;="stress"-8;="x"{"2HI""2HI"}}{{"2HJ""2HJ"}="stress"-18;="x"{"2HK""2HK"}}}}
+{="t"{"2HL""2HL"}="x"{"2HM""2HM"}="o"{{{"2HN""2HN"}="st"{2;1;1;1;4;-1;}="ec""fk_door1"="ey"10;="mood"14;="energy"-20;="mark"{"2HO""2HO"}="x"{"2HP""2HP"}}{{"2HQ""2HQ"}="st"{4;1;5;1;1;-1;}="skill"6;="ec""fk_door2"="ey"10;="mood"8;="mark"{"2HR""2HR"}="x"{"2HS""2HS"}}{{"2HT""2HT"}="ec""fk_door1"="ey"10;="stress"10;="x"{"2HU""2HU"}}}}
+{="t"{"2HV""2HV"}="x"{"2HW""2HW"}="o"{{{"2HX""2HX"}="pal"55;="mood"16;="x"{"2HY""2HY"}}{{"2HZ""2HZ"}="stress"-20;="x"{"2Ha""2Ha"}}}}
+{="t"{"2Hb""2Hb"}="x"{"2Hc""2Hc"}="o"{{{"2Hd""2Hd"}="pn"6;="mood"14;="x"{"2He""2He"}}{{"2Hf""2Hf"}="stress"-12;="mood"4;="x"{"2Hg""2Hg"}}}}
+{="t"{"2AW""2AW"}="x"{"2Hh""2Hh"}="o"{{{"2CS""2CS"}="write""rich"="mood"4;}{{"2CT""2CT"}="write""love"="mood"4;}{{"2CU""2CU"}="write""road"="mood"4;}{{"2CV""2CV"}="write""pure"="mood"4;}}="w"{"2Hi""2Hi"}}
+{="t"{"2Hj""2Hj"}="x"{"2Hk""2Hk"}="o"{{{"2Hl""2Hl"}="mood"25;="stress"-20;="mark"{"2Hm""2Hm"}="x"{"2Hn""2Hn"}}{{"2Ho""2Ho"}="pn"2;="mood"20;="fame"4;="x"{"2Hp""2Hp"}}}}
+{="t"{"2Hj""2Hj"}="x"{"2Hq""2Hq"}="o"{{{"2Hr""2Hr"}="stress"-14;="mood"-4;="x"{"2Hs""2Hs"}}{{"2Ht""2Ht"}="rew"1;="mood"8;="x"{"2Hu""2Hu"}}}}
+{="t"{"2Hv""2Hv"}="r"{{"2Hw""2Hw"}{"2Hx""2Hx"}{"2Hy""2Hy"}}="x"{"2Hz""2Hz"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2H-""2H-"}}{{"2I0""2I0"}="stress"-10;="x"{"2I1""2I1"}}}}
+{="t"{"2I2""2I2"}="r"{{"2I3""2I3"}{"2I4""2I4"}{"2I5""2I5"}}="x"{"2I6""2I6"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2I7""2I7"}}{{"2I0""2I0"}="stress"-10;="x"{"2I8""2I8"}}}}
+{="t"{"2I9""2I9"}="r"{{"2IA""2IA"}{"2IB""2IB"}{"2IC""2IC"}}="x"{"2ID""2ID"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2IE""2IE"}}{{"2I0""2I0"}="stress"-10;="x"{"2IF""2IF"}}}}
+{="t"{"2IG""2IG"}="r"{{"2IH""2IH"}{"2II""2II"}{"2IJ""2IJ"}}="x"{"2IK""2IK"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2IL""2IL"}}{{"2I0""2I0"}="stress"-10;="x"{"2IM""2IM"}}}}
+{="t"{"2IN""2IN"}="r"{{"2IO""2IO"}{"2IP""2IP"}{"2IQ""2IQ"}}="x"{"2IR""2IR"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2IS""2IS"}}{{"2I0""2I0"}="stress"-10;="x"{"2IT""2IT"}}}}
+{="t"{"2IU""2IU"}="r"{{"2IV""2IV"}{"2IW""2IW"}{"2IX""2IX"}}="x"{"2IY""2IY"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2IZ""2IZ"}}{{"2I0""2I0"}="stress"-10;="x"{"2Ia""2Ia"}}}}
+{="t"{"2Ib""2Ib"}="r"{{"2Ic""2Ic"}{"2Id""2Id"}{"2Ie""2Ie"}}="x"{"2If""2If"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2Ig""2Ig"}}{{"2I0""2I0"}="stress"-10;="x"{"2Ih""2Ih"}}}}
+{="t"{"2Ii""2Ii"}="r"{{"2Ij""2Ij"}{"2Ik""2Ik"}{"2Il""2Il"}}="x"{"2Im""2Im"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2In""2In"}}{{"2I0""2I0"}="stress"-10;="x"{"2Io""2Io"}}}}
+{="t"{"2Ip""2Ip"}="r"{{"2Iq""2Iq"}{"2Ir""2Ir"}{"2Is""2Is"}}="x"{"2It""2It"}="o"{{{"2H+""2H+"}="mood"8;="fame"1;="x"{"2Iu""2Iu"}}{{"2I0""2I0"}="stress"-10;="x"{"2Iv""2Iv"}}}}
+{="t"{"2Iw""2Iw"}="x"{"2Ix""2Ix"}="o"{{{"2Iy""2Iy"}="put"1;}{{"2Iz""2Iz"}="mood"12;="energy"-15;="fame"3;="x"{"2I+""2I+"}}{{"2I-""2I-"}="mood"3;="x"{"2J0""2J0"}}}}
+{="t"{"2J1""2J1"}="x"{"2J2""2J2"}="o"{{{"2Iy""2Iy"}="put"1;}{{"2J3""2J3"}="mood"8;="try"{5;25;}="ok"{="fame"4;="g"{20;40;}="x"{"2J4""2J4"}}="no"{="x"{"2J5""2J5"}}}{{"2J6""2J6"}="fame"-3;="x"{"2J7""2J7"}}}}
+{="t"{"2J8""2J8"}="x"{"2J9""2J9"}="o"{{{"2JA""2JA"}="put"1;}{{"2JB""2JB"}="fame"5;="mood"8;="x"{"2JC""2JC"}}{{"2JD""2JD"}="mood"3;="x"{"2JE""2JE"}}}}
+{="t"{"2JF""2JF"}="x"{"2JG""2JG"}="o"{{{"2JH""2JH"}="put"1;}{{"2JI""2JI"}="fame"12;="mood"15;="energy"-10;="x"{"2JJ""2JJ"}}{{"2JK""2JK"}="stress"-4;="x"{"2JL""2JL"}}}}
+{="t"{"2JM""2JM"}="x"{"2JN""2JN"}="o"{{{"2Iy""2Iy"}="put"1;}{{"2JO""2JO"}="skill"8;="mood"10;="energy"-12;="x"{"2JP""2JP"}}{{"2JQ""2JQ"}="mood"5;="x"{"2JR""2JR"}}}}
+{="t"{"2JS""2JS"}="x"{"2JT""2JT"}="o"{{{"2JU""2JU"}="put"1;}{{"2JV""2JV"}="mood"14;="try"{4;20;}="ok"{="fame"7;="x"{"2JW""2JW"}}="no"{="x"{"2JX""2JX"}}}{{"2JY""2JY"}="mood"4;="x"{"2JZ""2JZ"}}}}
+{="t"{"2Ja""2Ja"}="x"{"2Jb""2Jb"}="o"{{{"2Jc""2Jc"}="put"1;}{{"2Jd""2Jd"}="fame"8;="stress"8;="x"{"2Je""2Je"}}{{"2Jf""2Jf"}="skill"6;="mood"12;="x"{"2Jg""2Jg"}}}}
+{="t"{"2Jh""2Jh"}="x"{"2Ji""2Ji"}="o"{{{"2Jj""2Jj"}="put"1;}{{"2Jk""2Jk"}="mood"8;="try"{4;25;}="ok"{="fame"8;="x"{"2Jl""2Jl"}}="no"{="x"{"2Jm""2Jm"}}}{{"2Jn""2Jn"}="mood"5;="energy"5;="x"{"2Jo""2Jo"}}}}
+{="t"{"2Jp""2Jp"}="x"{"2Jq""2Jq"}="o"{{{"2Iy""2Iy"}="put"1;}{{"2Jr""2Jr"}="fame"4;="mood"8;="x"{"2Js""2Js"}}{{"2Jt""2Jt"}="stress"-5;="luck"33;="ok"{="fame"15;="x"{"2Ju""2Ju"}}="no"{="x"{"2Jv""2Jv"}}}}}
+{="t"{"2Jw""2Jw"}="x"{"2Jx""2Jx"}="o"{{{"2Jy""2Jy"}="gv"10;="src""world"="mood"16;="x"{"2Jz""2Jz"}}{{"2J+""2J+"}="gv"9;="src""world"="fame"8;="mood"20;="x"{"2J-""2J-"}}}}
+{="t"{"2K0""2K0"}="x"{"2K1""2K1"}="o"{{{"2K2""2K2"}="mood"4;="x"{"2K3""2K3"}}{{"2K4""2K4"}="stress"8;="try"{4;10;}="ok"{="gv"4;="src""biz"="x"{"2K5""2K5"}}="no"{="x"{"2K6""2K6"}}}}}
+{{"2KN""2KN"}{"2KO""2KO"}{"2KP""2KP"}{"2KQ""2KQ"}{"2KR""2KR"}{"2KS""2KS"}}
+{{"2KT""2KT"}{"2KU""2KU"}{"2KV""2KV"}{"2KW""2KW"}{"2KX""2KX"}{"2KY""2KY"}{"2KZ""2KZ"}}
+{{"2Ka""2Ka"}{"2Kb""2Kb"}{"2Kc""2Kc"}{"2Kd""2Kd"}{"2Ke""2Ke"}{"2Kf""2Kf"}{"2Kg""2Kg"}{"2Kh""2Kh"}{"2Ki""2Ki"}{"0zF""0zF"}}
+{{{"2Kj""2Kj"}90;25;}{{"2Kk""2Kk"}220;45;}{{"18D""18D"}520;70;}}
+{{{"2Kl""2Kl"}5;1;240;-10;80;}{{"2Km""2Km"}5;2;240;12;115;}{{"2Kn""2Kn"}5;3;240;0;100;}}
+{{="ht"12;="try"{50;"f"}="ok"{="tf"18;="tr"14;="nm"4;="s"{"2Ko""2Ko"}}="bad"{="hurt"10;="hr"12;="tf"-10;="gl"-8;="s"{"2Kp""2Kp"}}}{="try"{34;"t"}="ok"{="tf"12;="tr"10;="cap"90;="s"{"2Kq""2Kq"}}="bad"{="nm"-2;="s"{"2Kr""2Kr"}}}{="ht"35;="try"{22;"f"}="ok"{="kl"1;="tf"45;="nm"14;="fx"{="mood"-30;}="set""gh"="days"8;="rd"20;="cr""murder"="ca"15;="ls"{"2Ks""2Ks"}="s"{"2Kt""2Kt"}}="bad"{="try"{22;"p"}="ok"{="die"{"2Ku""2Ku"}}="bad"{="hurt"35;="nm"-3;="set""vd"="days"5;="rd"12;="s"{"2Kv""2Kv"}}}}}
+{F{="try"{60;"p"}="ok"{="rw"50;="cr""raid"="ca"40;="ls"{"2Kw""2Kw"}="s"{"2Kx""2Kx"}}="bad"{="ms"1;="s"{"2Ky""2Ky"}}}{="try"{15;"p"}="ok"{="die"1;}="bad"{="rw"100;="hurt"12;="cr""raid"="ca"40;="ls"{"2Kw""2Kw"}="s"{"2Kz""2Kz"}}}F{="try"{18;"p"}="ok"{="die"1;}="bad"{="rw"100;="kl"1;="fx"{="mood"-25;}="cr""felony"="ca"40;="ls"{"2Kw""2Kw"}="s"{"2Kz""2Kz"}}}}
+{="ht"3;="try"{50;"k"}="ok"{="nm"1;="gt"{3;5;4;}="s"{"2K+""2K+"}}="bad"{="s"{""""}="cr""theft"="ca"22;="ls"{"2K-""2K-"}="lt"{"2L0""2L0"}}}
+{="ht"4;="try"{50;"k"}="ok"{="nm"1;="gt"{5;5;5;"biz"}="stock"1;="cr""theft"="ca"-40;="ls"{"2L1""2L1"}="s"{"2L2""2L2"}}="bad"{="s"{""""}="cr""theft"="ca"24;="ls"{"2L3""2L3"}="lt"{"2L4""2L4"}}}
+{{"2L5""2L5"}{"2L6""2L6"}{"2L7""2L7"}{"2L8""2L8"}{"2L9""2L9"}}
+{{{"0qH""0qH"}3;0;60;}{{"2LA""2LA"}3;1;60;}{{"2LB""2LB"}4;0;90;}}
+{{{"2LC""2LC"}6;1;180;}{{"2LD""2LD"}6;2;180;}}
+{{{"0Tc""0Tc"}16;1;}{{"2LE""2LE"}16;2;}{{"2LF""2LF"}16;3;}{{"2LG""2LG"}16;4;}}
+{{{"2LH""2LH"}16;6;}{{"2LI""2LI"}16;5;}}
+{{{"2LJ""2LJ"}{"2LK""2LK"}{"2LL""2LL"}6;3;}{{"2LM""2LM"}{"2LN""2LN"}{"2LO""2LO"}17;}}
+{{"2LP""2LP"}{"2LQ""2LQ"}{"2LR""2LR"}{"2LS""2LS"}{"2LT""2LT"}{"2LU""2LU"}}
+{="try"{62;"u"}="ok"{="ht"16;="nm"2;="fx"{="mood"-11;}="gm"1;="s"{"2LV""2LV"}="sf"{"2LW""2LW"}="cr""robbery"="ca"0;="ls"{"2LX""2LX"}="lt"{"2LY""2LY"}}="bad"{="try"{35;"p"}="ok"{="ht"8;="try"{50;"l"}="ok"{="s"{"2LZ""2LZ"}="lt"{"2La""2La"}}="bad"{="s"{"2LZ""2LZ"}="cr""robbery_try"="ca"40;="ls"{"2Lb""2Lb"}="lt"{"2La""2La"}}}="bad"{="ht"14;="nm"-1;="try"{40;"b"}="ok"{="lp"15;="hurt"12;="hr"15;="fx"{="mood"-12;}="s"{"2Lc""2Lc"}="sf"{"2Ld""2Ld"}="cr""robbery_try"="ca"10;="ls"{"2Le""2Le"}}="bad"{="hurt"5;="s"{"2Lf""2Lf"}="sf"{"2Lg""2Lg"}="cr""robbery_try"="ca"0;="ls"{"2Lh""2Lh"}="lf"{"2Li""2Li"}}}}}
+{="try"{62;"u"}="ok"{="ht"24;="nm"3;="fx"{="mood"-16;}="gm"1;="s"{"2LV""2LV"}="sf"{"2LW""2LW"}="cr""robbery"="ca"0;="ls"{"2LX""2LX"}="lt"{"2LY""2LY"}}="bad"{="try"{35;"p"}="ok"{="ht"8;="try"{50;"l"}="ok"{="s"{"2LZ""2LZ"}="lt"{"2La""2La"}}="bad"{="s"{"2LZ""2LZ"}="cr""robbery_try"="ca"40;="ls"{"2Lb""2Lb"}="lt"{"2La""2La"}}}="bad"{="ht"20;="try"{22;"p"}="ok"{="kl"1;="nm"8;="ht"30;="fx"{="mood"-65;}="set""gh"="days"10;="rd"20;="gm"1;="s"{"2Lj""2Lj"}="sf"{"2Lk""2Lk"}="cr""murder"="ca"25;="ls"{"2Ll""2Ll"}}="bad"{="nm"-1;="try"{40;"b"}="ok"{="lp"15;="hurt"12;="hr"15;="fx"{="mood"-12;}="s"{"2Lc""2Lc"}="sf"{"2Ld""2Ld"}="cr""robbery_try"="ca"10;="ls"{"2Le""2Le"}}="bad"{="hurt"5;="s"{"2Lf""2Lf"}="sf"{"2Lg""2Lg"}="cr""robbery_try"="ca"0;="ls"{"2Lh""2Lh"}="lf"{"2Li""2Li"}}}}}}
+{{"2Lm""2Lm"}{"2Ln""2Ln"}}
+{="t"{"2Lo""2Lo"}="x"{"2Lp""2Lp"}="o"{{{"2Lq""2Lq"}{="mug"1;}}{{"2Lr""2Lr"}{="mug"2;}}{{"2Ls""2Ls"}{="fx"{="mood"2;}="s"{"2Lt""2Lt"}}}}}
+{="t"{"2Lo""2Lo"}="x"{"2Lu""2Lu"}="o"{{{"2Lq""2Lq"}{="mug"1;}}{{"2Lr""2Lr"}{="mug"2;}}{{"2Ls""2Ls"}{="fx"{="mood"2;}="s"{"2Lt""2Lt"}}}}}
+{="t"{"2Lo""2Lo"}="x"{"2Lv""2Lv"}="o"{{{"2Lq""2Lq"}{="mug"1;}}{{"2Lr""2Lr"}{="mug"2;}}{{"2Ls""2Ls"}{="fx"{="mood"2;}="s"{"2Lt""2Lt"}}}}}
+{="t"{"2Lo""2Lo"}="x"{"2Lw""2Lw"}="o"{{{"2Lq""2Lq"}{="mug"1;}}{{"2Lr""2Lr"}{="mug"2;}}{{"2Lx""2Lx"}{="fx"{="mood"14;="food"25;}="s"{"2Ly""2Ly"}}}}}
+{="t"{"2Lo""2Lo"}="x"{"2Lz""2Lz"}="o"{{{"2Lq""2Lq"}{="mug"1;}}{{"2Lr""2Lr"}{="mug"2;}}{{"2Ls""2Ls"}{="fx"{="mood"2;}="s"{"2Lt""2Lt"}}}}}
+{="t"{"2L+""2L+"}="x"{"2L-""2L-"}="o"{{{"2M0""2M0"}{="lose""m"="fx"{="mood"-10;}="s"{"2M1""2M1"}}}{{"1tI""1tI"}{="try"{62;"l"}="ok"{="s"{"2M2""2M2"}}="bad"{="lose""m"="hurt"12;="s"{"2M3""2M3"}}}}{{"1tE""1tE"}{="try"{22;"n"}="ok"{="nm"2;="get"9;="s"{"2M4""2M4"}}="bad"{="try"{4;"p"}="ok"{="lose""m"="die"{"2M5""2M5"}}="bad"{="lose""m"="hurt"10;="s"{"2M6""2M6"}}}}}{{"2M7""2M7"}{="try"{45;"c"}="ok"{="s"{"2M8""2M8"}}="bad"{="lose""m"="fx"{="mood"-6;}="s"{"2M9""2M9"}}}}{{"2MA""2MA"}{="try"{20;"r"}="ok"{="nm"1;="s"{"2MB""2MB"}}="bad"{="lose""m"="s"{"2MC""2MC"}}}}}}
+{="t"{"2MD""2MD"}="x"{"2ME""2ME"}="o"{{{"2MF""2MF"}{="lose""m"="try"{25;"p"}="ok"{="get""m"="s"{"2MG""2MG"}}="bad"{="s"{"2MH""2MH"}}}}{{"2MI""2MI"}{="lose""m"="buy"6;="set""lk"="days"336;="s"{"2MJ""2MJ"}}}{{"2MK""2MK"}{="try"{15;"r"}="ok"{="s"{"2ML""2ML"}}="bad"{="lose""m"="s"{"2MM""2MM"}}}}}}
+{="t"{"2MN""2MN"}="x"{"2MO""2MO"}="o"{{{"2MP""2MP"}{="lose"40;="fx"{="mood"27;}="s"{"2MQ""2MQ"}}}{{"2MR""2MR"}{="hurt"6;="buy"4;="fx"{="mood"4;}="s"{"2MS""2MS"}}}{{"2MT""2MT"}{="law""confess"="fx"{="mood"40;}="s"{"2MU""2MU"}}}}}
+{="t"{"2MV""2MV"}="x"{"2MW""2MW"}="o"{{{"2MX""2MX"}{="try"{35;"g"}="ok"{="nm"6;="s"{"2MY""2MY"}}="bad"{="hurt"22;="s"{"2MZ""2MZ"}}}}{{"2Ma""2Ma"}{="lose"40;="fx"{="mood"6;}="s"{"2Mb""2Mb"}}}{{"2Mc""2Mc"}{="fx"{="mood"-6;}="s"{"2Md""2Md"}}}}}
+{="t"{"2Me""2Me"}="x"{"2Mf""2Mf"}="o"{{{"2Mg""2Mg"}{="fx"{="mood"10;}="s"{"2Mh""2Mh"}}}{{"2Mi""2Mi"}{="nm"2;="s"{"2Mj""2Mj"}}}}}

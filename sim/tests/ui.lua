@@ -1,5 +1,6 @@
 -- The package itself, driven by random taps on both languages: nothing may fail, nothing may leave the screen, and
 -- no call may work longer than the reader allows.   lua5.4 sim/tests/ui.lua [taps] [seed]
+local TYPED = {} -- every name the walk typed (see the Russian check)
 local TAPS, SEED = tonumber(arg and arg[1]) or 3000, tonumber(arg and arg[2]) or 1
 local hook, cgc = debug.sethook, collectgarbage
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage, only ctx.gc: the game must do without it
@@ -61,7 +62,11 @@ for _, lang in ipairs{ 'ru', 'en' } do
           local w = fake.fonts:size(op[4]):measure(s)
           check(op[2] >= 0 and op[2] + w <= 482 and op[3] >= 0 and op[3] <= 790, string.format('%s: text off the screen at %d,%d width %d: %s', top and top[1], op[2], op[3], w, s))
           local typed = S.Create and (S.Create.edit or '') .. ((S.Create.p or {}).name or '') .. (S.st and S.st.hero and S.st.hero.name or '') or ''
-          if not S.ru and s ~= 'Русский' and not (top and top[1] == 'letter') and not typed:find('[\208\209]') then check(not (s:find('\208[\144-\191]') or s:find('\209[\128-\143]')), 'Russian on the English screen: ' .. s) end
+          -- a name the walk typed stays in the hall of lives after the hero is gone: every one typed is remembered
+          if typed ~= '' and not TYPED[typed] then TYPED[typed] = true; TYPED[#TYPED + 1] = typed end
+          local known = false
+          for _, n in ipairs(TYPED) do if n ~= '' and s:find(n, 1, true) then known = true end end
+          if not S.ru and s ~= 'Русский' and not (top and top[1] == 'letter') and not typed:find('[\208\209]') and not known then check(not (s:find('\208[\144-\191]') or s:find('\209[\128-\143]')), 'Russian on the English screen: ' .. s) end
         elseif op[1] == 'R' then
           check(op[2] >= -4 and op[2] + op[4] <= 484 and op[3] >= 0 and op[3] + op[5] <= 800, (top and top[1] or '') .. ': a box off the screen')
         end
@@ -101,7 +106,8 @@ for _, lang in ipairs{ 'ru', 'en' } do
       if tap % 5 == 0 then -- what stays in memory once the garbage is gone, with the screen just drawn
         -- the test's canvas keeps a copy of every command of the frame; the reader's screen holds them outside Lua
         canvas:clear()
-        cgc('collect'); local k = cgc('count') // 1
+        -- the reader does not count a string read whole from a file (probe 1.2): the text bank in 'whole' mode is left out
+        cgc('collect'); local k = cgc('count') // 1 - (S.bankMode == 'whole' and (S.bankBytes or 0) // 1024 or 0)
         if k > memTop then memTop, memWhere = k, S.U.stack[#S.U.stack][1] end
       end
       if top == 'dead' then lives = lives + 1 end
