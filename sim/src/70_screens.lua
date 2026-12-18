@@ -151,13 +151,22 @@ scr.home = function()
     b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
       or home.own and L('Это ваш дом.', 'The house is yours.') or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
+  -- straight to one's own: the house one lives in, and everything one owns
+  if home and home.own and scr.estate then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() U.go('estate', { t = home.town, i = home.plot }) end } end
+  if scr.estates then b[#b + 1] = { 'b', L('Вся моя собственность', 'Everything I own'), function() U.go('estates') end } end
   b[#b + 1] = { 's', L('Ночь заканчивает день. Перед сном вы ужинаете из запаса, если он есть.', 'The night ends the day. You sup from your store before bed, if there is any.') }
   if home and home.town == t.id then b[#b + 1] = button('sleep_home') end
-  if Town.has(t, 'bed') then b[#b + 1] = button('sleep_inn') end
-  for _, p in ipairs(h.pp) do if not A.can(A.by.stay, nil, p) and not (home and home.town == t.id) then b[#b + 1] = button('stay', nil, p, S.F(L('Переночевать: {1}', 'Stay the night with {1}'), P.name(p))) end end
-  if not (home and home.town == t.id) then b[#b + 1] = button('sleep_out') end
+  if Town.has(t, 'bed') then b[#b + 1] = button('sleep_inn', nil, nil, nil, S.T(Town.at(t, Town.find(t, 'bed')[1]).name))
+  else b[#b + 1] = { 's', L('Комнат на ночь здесь не сдают: ни постоялого двора, ни трактира.', 'Nobody lets a room for the night here: no inn, no tavern.') } end
+  for _, p in ipairs(h.pp) do if not A.can(A.by.stay, nil, p) then b[#b + 1] = button('stay', nil, p, S.F(L('Переночевать: {1}', 'Stay the night with {1}'), P.name(p))) end end
+  b[#b + 1] = button('sleep_out')
   b[#b + 1] = { 'gap', 8 }
-  if A.ownHome(t) then b[#b + 1] = button('move_in') end
+  for i = 1, #t.plots do
+    local k, p = Town.at(t, i)
+    if k and k.cap > 0 and Town.ownerOf(p) == 2 and Town.isOpen(t, i) and not (home and home.town == t.id and home.plot == i) then
+      b[#b + 1] = button('move_in', nil, i, S.F(L('Въехать в свой дом: {1}', 'Move into your house: {1}'), S.lower(S.T(k.name))))
+    end
+  end
   -- rooms to let: the cheapest house of every kind that has room
   local best = {}
   for i = 1, #t.plots do
@@ -177,9 +186,9 @@ scr.home = function()
   if not any then b[#b + 1] = { 't', L('На этой неделе жильё в городе никто не сдаёт. Спросите через неделю.', 'Nobody in the town has a room to let this week. Ask again in a week.') } end
   if home and (home.rent or home.kin) then b[#b + 1] = button('leave_home', nil, nil, home.town ~= t.id and S.F(L('Отказаться от жилья: {1}', 'Give up the room in {1}'), Town.name(st.towns[home.town])) or nil) end
   if home and home.town == t.id and home.own then b[#b + 1] = button('sell_home', nil, nil, nil, S.money(K.cost((Town.at(t, home.plot))) * 4 // 5)) end
-  if not (home and home.own) then
+  do
     b[#b + 1] = { 'gap', 8 }
-    b[#b + 1] = { 't', L('Свой дом:', 'A house of your own:') }
+    b[#b + 1] = { 't', (A.ownHome(t) or home and home.own) and L('Ещё один дом: жить или сдавать', 'One more house: to live in or to let') or L('Свой дом:', 'A house of your own:') }
     for _, id in ipairs{ 'hut', 'house' } do
       local k = K.list[K.by[id]]
       b[#b + 1] = button('build_home', nil, id, L('Построить: ', 'Build: ') .. S.T(k.name), S.money(K.cost(k)))
@@ -363,6 +372,63 @@ local COND = { [0] = {'руины','ruins'}, {'всё убито','wrecked'}, {'
   {'сносное','fair'}, {'сносное','fair'}, {'хорошее','good'}, {'хорошее','good'}, {'как новое','as new'} }
 local WARD = { {'Центр','Centre'}, {'Посад','Suburb'}, {'Слобода','Quarter'}, {'Выселки','Outskirts'} }
 local function condLine(p) local c = Town.condOf(p); return S.F(L('Состояние {1}/10, {2}.', 'Condition {1}/10, {2}.'), c, S.T(COND[c])) end
+-- What a ruin was: who built it and when, what befell it, what is left. Told the same way every time from the town
+-- and the plot, so nothing is kept in the save. {1} the year it was built, {2} {3} the builder, {4} what it was, {5} the
+-- year it fell
+local RUIN = S.data({
+  home = {
+    {'Этот дом в {1} году поставила семья {3}. Строили всей роднёй, по воскресеньям.', 'The {3} family put up this house in {1}. All the relations built it, on Sundays.'},
+    {'Дом построил {2} {3} в {1} году для большой семьи: восемь детей и тёща.', '{2} {3} built this house in {1} for a big family: eight children and a mother-in-law.'},
+    {'В {1} году {2} {3} привёз сюда молодую жену и поставил дом с резными наличниками. Наличники пережили всех.', 'In {1} {2} {3} brought a young wife here and built a house with carved window frames. The frames outlived everyone.'} },
+  prod = {
+    {'В {1} году {2} {3} завёл здесь своё дело: {4}. При нём кормилась вся улица.', 'In {1} {2} {3} started his own business here, the {4}. The whole street lived off it.'},
+    {'{2} {3} открыл здесь своё дело в {1} году: {4}. Первый год работал сам, второй нанял двоих, третий купил шляпу.', '{2} {3} opened his business here in {1}, the {4}. The first year he worked alone, the second he hired two, the third he bought a hat.'} },
+  trade = {
+    {'В {1} году {2} {3} открыл здесь своё заведение: {4}. Вывеску писал сам, с ошибкой.', 'In {1} {2} {3} opened his own place here, the {4}. He painted the sign himself, with a spelling mistake.'},
+    {'С {1} года здесь торговал {2} {3}: {4}, лучшее на этой улице, по его словам.', 'From {1} {2} {3} traded here: the {4}, the best on the street, in his own words.'} },
+  other = {
+    {'Здание поставил город в {1} году: {4}. На открытии играл оркестр, а речь мэра забыли к вечеру.', 'The town put this building up in {1}, the {4}. A band played at the opening; the mayor\'s speech was forgotten by evening.'},
+    {'Деньги дал купец {2} {3}, и в {1} году здесь построили здание для всех: {4}.', 'The merchant {2} {3} gave the money, and in {1} a building for everyone went up here, the {4}.'} },
+  fall = {
+    {'В {5} году ночью загорелась крыша. Пожарная бочка была пуста: её взяли на свадьбу.', 'In {5} the roof caught fire one night. The fire barrel was empty: it had been borrowed for a wedding.'},
+    {'{2} {3} умер в {5} году. Три наследника судились одиннадцать лет, пока крыша не решила за них.', '{2} {3} died in {5}. Three heirs went to law for eleven years, until the roof settled it for them.'},
+    {'В {5} году хозяева уехали в столицу за лучшей жизнью. Ключ оставили соседу, сосед ключ потерял.', 'In {5} the owners left for the capital and a better life. They left the key with a neighbour, and the neighbour lost it.'},
+    {'В {5} году {3} продали что смогли и уехали за границу. Письмо пришло одно, без обратного адреса.', 'In {5} the {3}s sold what they could and went abroad. One letter came, with no return address.'},
+    {'Снежной зимой {5} года рухнула крыша. Чинить было не на что, а потом и некому.', 'In the snowy winter of {5} the roof fell in. There was no money to mend it, and later nobody to.'},
+    {'Летом {5} года в трубу ударила молния. Говорят, дважды.', 'In the summer of {5} lightning struck the chimney. Twice, they say.'},
+    {'Холерный {5} год унёс хозяев, а с ними и охоту здесь жить.', 'The cholera year of {5} took the owners, and with them anyone\'s wish to live here.'},
+    {'Весной {5} года пришла большая вода. Вода ушла, а стены так и не просохли.', 'In the spring of {5} the great water came. The water went, and the walls never dried.'},
+    {'В {5} году его подожгли. Кто, так и не нашли, хотя весь город знает.', 'In {5} somebody set it alight. Who was never found, though the whole town knows.'},
+    {'В {5} году город забрал здание за долги, а потом забыл, что забрал.', 'In {5} the town took the building for debts, and then forgot it had.'} },
+  biz = {
+    {'В {5} году всё прогорело. Банк забрал всё, что можно унести, а стены оставил: их не унесёшь.', 'In {5} it all went bust. The bank took everything that could be carried and left the walls: those cannot.'},
+    {'В {5} году {2} {3} проиграл всё в карты. Выигравший приехал посмотреть, плюнул и уехал.', 'In {5} {2} {3} lost it all at cards. The winner came to have a look, spat and left.'} },
+  left = {
+    {'Теперь сквозь пол растёт берёза, ей уже лет двадцать.', 'Now a birch grows through the floor; it is twenty years old already.'},
+    {'Над входом ещё держится кусок вывески: «…{3} и сыновья».', 'Over the door a piece of the sign still holds: "...{3} and Sons".'},
+    {'Мальчишки ищут в подвале клад. Пока нашли кошку.', 'Boys look for treasure in the cellar. So far they have found a cat.'},
+    {'Соседи потихоньку разбирают кирпич на свои печи.', 'The neighbours quietly take the bricks for their own stoves.'},
+    {'Говорят, по ночам здесь кто-то зажигает свечу.', 'They say somebody lights a candle here at night.'},
+    {'Летом тут пасётся коза. Хозяина у неё тоже нет.', 'In summer a goat grazes here. It has no owner either.'},
+    {'Крапива по пояс, а на крыльце всё ещё стоят чьи-то калоши.', 'Nettles to the waist, and somebody\'s galoshes still stand on the porch.'},
+    {'Старики помнят, как здесь было шумно по субботам.', 'The old people remember how loud it was here on Saturdays.'},
+    {'На уцелевшей стене углём: «{2} + Глафира». Кто такая Глафира, город спорит до сих пор.', 'On the wall that still stands, in charcoal: "{2} + Glafira". Who Glafira was, the town still argues.'},
+    {'Голуби считают это место своим и правы.', 'The pigeons think the place is theirs, and they are right.'} } })
+local function ruinTale(t, i, k)
+  local h = S.hash(t.id, i, 77, S.st.seed or 0)
+  local y0 = S.st.y0
+  local built = y0 - 15 - h % 50
+  local fell = built + 4 + h // 7 % math.max(1, y0 - built - 5)
+  local who = { n = 1 + h // 13 % 12, s = 1 + h // 31 % 16 }
+  local n, f = P.pairs(who)
+  local args = { built, S.T(n), S.T(f), S.lower(S.T(k.name)), fell }
+  local function one(key, salt) local list = RUIN:get(key); return S.F(S.T(list[1 + h // salt % #list]), table.unpack(args)) end
+  local cat = (k.cat == 'home' or k.cat == 'prod' or k.cat == 'trade') and k.cat or 'other'
+  local s = one(cat, 3) .. ' ' .. one((cat == 'prod' or cat == 'trade') and h % 3 == 0 and 'biz' or 'fall', 5)
+  local a = S.Civic and S.Civic.ruin and S.Civic.ruin(t)
+  if a and h % 2 == 0 then s = one(cat, 3) .. ' ' .. S.F(L('Здание не пережило беды: {1}.', 'The building did not survive the disaster: {1}.'), a) end
+  return s .. ' ' .. one('left', 11)
+end
 local function plotLine(t, i)
   local h = S.st.hero
   local k, p = Town.at(t, i)
@@ -426,11 +492,12 @@ scr.place = function()
       local lines = U.wrap(line, 17, 448)
       for k = 1, math.min(#lines, 3) do U.text(16, 566 + (k - 1) * 21, lines[k], 17) end
       local k, p = Town.at(t, sel)
+      local at = sel -- the buttons keep the plot they were drawn for
       local open = k and Town.isOpen(t, sel)
-      push(g, 12, 644, 224, 52, open and L('Войти', 'Go in') or L('Подробнее', 'More'), function() U.go('spot', sel) end, true)
+      push(g, 12, 644, 224, 52, open and L('Войти', 'Go in') or L('Подробнее', 'More'), function() U.go('spot', at) end, true)
       if open and k.jobs > 0 then push(g, 244, 644, 224, 52, L('Работа здесь', 'Work here'), function() U.go('work') end)
       elseif open and k.cap > 0 then push(g, 244, 644, 224, 52, L('Жильё', 'Homes'), function() U.go('home') end)
-      elseif not k or Town.condOf(p) == 0 then push(g, 244, 644, 224, 52, L('Строить здесь', 'Build here'), function() U.go('spot', sel) end) end
+      elseif not k or Town.condOf(p) == 0 then push(g, 244, 644, 224, 52, L('Строить здесь', 'Build here'), function() U.go('spot', at) end) end
     else
       U.bold(16, 536, Town.name(t) .. ', ' .. Town.class(t), 22)
       U.text(16, 566, W.natName(W.natOf(t)) .. (t.cap and L(', столица', ', the capital') or '') .. S.F(L('. Жителей {1}.', '. {1} people.'), Town.pop(t)), 17)
@@ -470,7 +537,7 @@ local function deeds(b, t, i)
     b[#b + 1] = { 'r', L('Доход', 'Income'), live and L('вы живёте здесь сами', 'you live here yourself') or S.money(Town.yield(t, i)) .. L(' в нед.', ' a week') }
     if Town.condOf(p) < 10 then b[#b + 1] = button('repair', nil, i, nil, S.money(Town.fix(t, i)) .. L(' за шаг', ' a step')) end
     if not live then b[#b + 1] = button('sell', nil, i, nil, S.money(Town.price(t, i) * 4 // 5)) end
-    if k.cap > 0 and not live and Town.isOpen(t, i) then b[#b + 1] = button('move_in') end
+    if k.cap > 0 and not live and Town.isOpen(t, i) then b[#b + 1] = button('move_in', nil, i) end
   elseif own == 0 and Town.stageOf(p) ~= 1 then
     b[#b + 1] = { 'r', L('Цена', 'Price'), S.money(Town.price(t, i)) }
     if k.cap > 0 and Town.isOpen(t, i) then
@@ -485,7 +552,8 @@ scr.spot = function(i)
   local st, h, t = S.st, S.st.hero, Hero.town()
   local name, line = plotLine(t, i)
   local b = { { 'h', name }, { 't', WARD[(i - 1) // 36 + 1] and S.T(WARD[(i - 1) // 36 + 1]) .. '. ' .. line or line } }
-  local k = Town.at(t, i)
+  local k, p = Town.at(t, i)
+  if k and Town.condOf(p) == 0 then b[#b + 1] = { 'note', ruinTale(t, i, k) } end
   local n = #b
   if k and Town.isOpen(t, i) then
     for _, a in ipairs(A.list) do
@@ -632,7 +700,7 @@ end
 
 -- Affairs: everything to do, by kind
 -- Where a button that a later module adds to Affairs stands (U.dealsMore): by the screen it opens
-local DEAL_GROUP = { estates = 2, family = 2, self = 2, body = 2, bag = 2, aims = 2, clan = 2,
+local DEAL_GROUP = { estates = 2, biz = 2, friend = 2, foe = 2, family = 2, self = 2, body = 2, bag = 2, aims = 2, clan = 2,
   press = 3, events = 3, shop = 3, law = 3, hall = 3, great = 3 }
 scr.deals = function()
   local b = { { 'h', L('Дела', 'Affairs') } }

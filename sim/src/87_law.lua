@@ -19,6 +19,7 @@ local function T(p) if type(p) ~= 'table' then return p end return L(p[1], p[2])
 
 -- the articles: the name, the usual term in days, 1 = a life was taken, 2 = not forgiven in a war
 local KIND = S.data({
+  resist = { {'Неподчинение полиции','Resisting the police'}, 10, 0 }, arson = { {'Поджог','Arson'}, 400, 0 },
   murder = { {'Убийство','Murder'}, 5040, 1 }, felony = { {'Тяжкое преступление','Violent felony'}, 5040, 1 },
   armed = { {'Вооружённый налёт','Armed raid'}, 2016, 0 }, raid = { {'Налёт','Assault & raid'}, 672, 0 },
   raid_try = { {'Попытка налёта','An attempted raid'}, 300, 0 }, robbery = { {'Грабёж','Robbery'}, 500, 0 },

@@ -687,6 +687,20 @@ function Th.ride(road)
   end
   return { id = 'own', name = c[1], per = c.per, add = 10, fare = c.fare, tire = c.tire, own = g.car }
 end
+-- the vehicle as the road sees it (91_road: kind, cond 0..10, fuel, tank, name): a view of the same record, so wear
+-- and fuel on the way land on the car that was bought
+local VIEW = { cond = 'c', fuel = 'fuel', town = 't' }
+function Th.vehicle()
+  local v = carNow()
+  if not v then return end
+  local c = CARS:get(v.m)
+  return setmetatable({}, {
+    __index = function(_, k)
+      if k == 'cond' then return v.c elseif k == 'town' then return v.t elseif k == 'kind' then return c.k elseif k == 'name' then return c[1]
+      elseif k == 'tank' then return c.k == 'car' and 20 or nil elseif k == 'fuel' then return c.k == 'car' and (v.fuel or 20) or nil end
+    end,
+    __newindex = function(_, k, x) if VIEW[k] then v[VIEW[k]] = x end end })
+end
 local function rideBtn(b, road, to, label, at)
   local m = Th.ride(road)
   if not m then return end

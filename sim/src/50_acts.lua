@@ -275,7 +275,6 @@ act('rent', 'home', {'Снять жильё','Rent a room'}, { mins = 60,
     if not Town.roomAt(t, x) then return L('В этом доме нет места.', 'There is no room in this house.') end
     if h.home and h.home.town == t.id and h.home.plot == x then return L('Вы здесь и живёте.', 'This is where you live.') end
     if h.cash < Town.rent(t, k, x) then return S.F(L('Плата за первую неделю — {1}.', 'The first week costs {1}.'), S.money(Town.rent(t, k, x))) end
-    if h.home and h.home.own then return L('У вас свой дом. Сначала продайте его.', 'You own a home. Sell it first.') end
   end,
   run = function(h, t, i, x)
     local k = Town.at(t, x)
@@ -336,7 +335,6 @@ act('build_home', 'home', {'Построить свой дом','Build a house o
   test = function(h, t, i, x)
     local k, at = site(t, x)
     if not k or k.cap == 0 or k.cap > 8 then return L('Такой дом самому не построить.', 'Such a house cannot be built by one man.') end
-    if h.home and h.home.own or A.ownHome(t) then return L('У вас уже есть свой дом.', 'You have a house of your own already.') end
     if at then
       local p = t.plots[at]
       if not p or not (p == 0 or Town.condOf(p) == 0 and Town.ownerOf(p) ~= 1) then return L('Этот участок занят.', 'This plot is taken.') end
@@ -403,16 +401,26 @@ act('repair', 'own', {'Ремонт','Repairs'}, { mins = 60, week = true, to = 
     return S.F(opened and L('Состояние {1} из 10. Здание снова открыто.', 'Condition {1} of 10. The building is open again.') or L('Состояние {1} из 10.', 'Condition {1} of 10.'), cond)
   end })
 act('move_in', 'home', {'Въехать в свой дом','Move into your own house'}, { mins = 60,
-  test = function(h, t)
-    local i, open = A.ownHome(t)
-    if not i then return L('У вас нет здесь своего дома.', 'You have no house of your own here.') end
-    if not open then return L('Дом ещё строится.', 'The house is still being built.') end
+  -- x: the plot of the house; without it the first house of one's own here
+  test = function(h, t, i, x)
+    local k, p
+    if x then k, p = Town.at(t, x) end
+    if not (k and k.cap > 0 and Town.ownerOf(p) == 2) then x = A.ownHome(t) end
+    if not x then return L('У вас нет здесь своего дома.', 'You have no house of your own here.') end
+    if h.home and h.home.town == t.id and h.home.plot == x then return L('Вы здесь и живёте.', 'This is where you live.') end
+    if not Town.isOpen(t, x) then return L('Дом ещё строится.', 'The house is still being built.') end
   end,
-  run = function(h, t) h.home = { town = t.id, plot = (A.ownHome(t)), own = true }; return L('Вы дома. Свой дом!', 'You are home. A house of your own!') end })
+  run = function(h, t, i, x)
+    local k, p
+    if x then k, p = Town.at(t, x) end
+    if not (k and k.cap > 0 and Town.ownerOf(p) == 2) then x = A.ownHome(t) end
+    h.home = { town = t.id, plot = x, own = true }
+    return L('Вы дома. Свой дом!', 'You are home. A house of your own!')
+  end })
 
 -- The night: where the hero can sleep here and now
 act('sleep_home', 'sleep', {'Лечь спать дома','Go to bed at home'}, { home = true, run = function() Hero.night('home'); return L('Утро.', 'Morning.') end })
-act('sleep_inn', 'sleep', {'Ночь на постоялом дворе','A night at the inn'}, { tag = 'bed', cost = 20, run = function() Hero.night('inn'); return L('Утро на постоялом дворе.', 'Morning at the inn.') end })
+act('sleep_inn', 'sleep', {'Снять комнату на ночь','A room for the night'}, { tag = 'bed', cost = 20, run = function() Hero.night('inn'); return L('Утро в чужой комнате: чистые простыни и чей-то кашель за стеной.', 'Morning in a hired room: clean sheets and somebody coughing behind the wall.') end })
 act('sleep_out', 'sleep', {'Ночевать на улице','Sleep in the street'}, { run = function() Hero.night('street'); return L('Утро. Ночь на улице не прошла даром.', 'Morning. The night in the street has left its mark.') end })
 
 -- The road: x = { to = town, mode = one of W.MODES }

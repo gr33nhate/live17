@@ -99,6 +99,8 @@ for _, lang in ipairs{ 'ru', 'en' } do
       end
       look()
       if tap % 5 == 0 then -- what stays in memory once the garbage is gone, with the screen just drawn
+        -- the test's canvas keeps a copy of every command of the frame; the reader's screen holds them outside Lua
+        canvas:clear()
         cgc('collect'); local k = cgc('count') // 1
         if k > memTop then memTop, memWhere = k, S.U.stack[#S.U.stack][1] end
       end

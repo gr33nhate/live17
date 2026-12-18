@@ -65,22 +65,27 @@ while true do
     elseif cmd == 'LIVE' then
       -- ordinary days, as the "Day" button lives them (work, food, a bed); "safe": fed and healthy every morning
       -- pages that wait for a choice would stop the days: they are passed over and counted
-      local safe, skipped, d0 = b == 'safe', 0, S.st.day
+      local safe, skipped, d0, stopped = b == 'safe', 0, S.st.day, nil
       for _ = 1, tonumber(a) or 7 do
         if h.dead then break end
         local q = S.st.scenes
         if q and q[1] then skipped = skipped + #q; S.st.scenes = {} end
         if S.Body then S.Body.stop = nil end
-        if safe then h.food = math.max(h.food, 70); h.health = S.Hero.top(); h.ill = nil; h.mood = math.max(h.mood, 50) end
+        if safe then h.food = math.max(h.food, 70); h.health = S.Hero.top(); h.ill = nil; h.ail = nil; h.inj = nil; h.mood = math.max(h.mood, 50) end
         local day = S.st.day
         S.Day.one()
         if S.st.day == day and not h.dead then S.A.run(S.A.by.sleep_out) end -- the day must end, whatever held it
+        -- without the safety net the days stop at news the player has to act on, as the Week button does
+        local why = S.Body and S.Body.stop
+        if not safe and why and why ~= '' and not h.dead then stopped = why; break end
       end
       if h.dead then S.forget(); S.U.home('dead')
       else
+        -- the screens under the top one stay, with what they were opened for (a plot, a person)
+        S.save()
         local top = (S.U.stack[#S.U.stack] or { 'hero' })[1]
-        S.save(); S.U.home((top == 'scene' or top == 'dead' or top == 'start') and 'hero' or top)
-        S.note(string.format('Проверка: прожито дней %d, пропущено сцен %d.', S.st.day - d0, skipped))
+        if top == 'scene' or top == 'dead' or top == 'start' or #S.U.stack == 0 then S.U.home('hero') else S.U.page = 1 end
+        S.note(string.format('Проверка: прожито дней %d, пропущено сцен %d.', S.st.day - d0, skipped) .. (stopped and ' Остановка: ' .. stopped or ''))
       end
     elseif cmd == 'HEAL' then h.health, h.energy, h.food, h.mood, h.clean, h.ill = S.Hero.top(), 100, 100, 100, 100, nil
     elseif cmd == 'SKILL' then h.skill = math.min(100, h.skill + (tonumber(a) or 10))

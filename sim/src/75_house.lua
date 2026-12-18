@@ -356,7 +356,7 @@ local function after(id, fn)
   if not a then return end
   local run = a.run
   a.run = function(h, t, i, x)
-    local plot = (id == 'sell_home' or id == 'move_in') and (id == 'sell_home' and h.home.plot or (A.ownHome(t))) or x
+    local plot = (id == 'sell_home' or id == 'move_in') and (id == 'sell_home' and h.home.plot or x or (A.ownHome(t))) or x
     local out = run(h, t, i, x)
     fn(t, plot)
     return out

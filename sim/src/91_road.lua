@@ -33,7 +33,7 @@ local function game(id, args, done)
 end
 function R.wheels()
   local h = S.st.hero
-  local v = S.Things and S.Things.ride and S.Things.ride() or h.ride
+  local v = S.Things and S.Things.vehicle and S.Things.vehicle() or h.ride
   if type(v) == 'table' and (v.town == nil or v.town == h.town) then return v end
 end
 local ride = R.wheels

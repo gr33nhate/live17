@@ -47,13 +47,27 @@ send('LOOK');
 
 class Host:
     def __init__(self, src):
-        sd = pathlib.Path(__import__("os").environ.get("SIM_SD", ROOT / ".sim_sd"))
-        sd.mkdir(exist_ok=True)
-        self.p = subprocess.Popen([LUA, "sim/host.lua", str(sd)] + (["src"] if src else []), cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.sd = pathlib.Path(__import__("os").environ.get("SIM_SD", ROOT / ".sim_sd"))
+        self.sd.mkdir(exist_ok=True)
+        self.src = src
+        self.start()
         self.lock = threading.Lock()
+
+    def start(self):
+        self.p = subprocess.Popen([LUA, "sim/host.lua", str(self.sd)] + (["src"] if self.src else []), cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
 
     def cmd(self, line):
         with self.lock:
+            if line.strip() == "RELOAD":
+                # the life is saved by the old host as it leaves; a new host reads the new code, its own included
+                self.p.stdin.write("SAVE\nQUIT\n")
+                self.p.stdin.flush()
+                self.p.stdout.readline()
+                self.p.wait(timeout=30)
+                self.start()
+                self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then Sim.U.home(Sim.st.hero.dead and 'dead' or 'hero') end\n")
+                self.p.stdin.flush()
+                return self.p.stdout.readline()
             self.p.stdin.write(line.strip() + "\n")
             self.p.stdin.flush()
             return self.p.stdout.readline()

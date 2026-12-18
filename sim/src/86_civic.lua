@@ -285,7 +285,7 @@ local function econ(t)
 end
 C.econ = econ
 local wage0 = Town.wage
-function Town.wage(t, base) return wage0(t, base) * (econ(t) == 1 and 118 or c == 2 and 100 or econ(t) == 3 and 88 or econ(t) == 4 and 75 or 100) // 100 end
+function Town.wage(t, base) local e = econ(t); return wage0(t, base) * (e == 1 and 118 or e == 3 and 88 or e == 4 and 75 or 100) // 100 end
 -- does this mayor take: the country's order, the town's order and the man himself
 local function takes(t)
   local lw, safe = law(t), scales(t).safe
@@ -1308,6 +1308,15 @@ local function sign(g, k, x, y)
   end
   for _, q in ipairs(w.solid) do U.fill(x + q[1], y + q[2], q[3], q[4]) end
 end
+local SCALE = { care = {'медицина','health care'}, clean = {'чистота','cleanliness'}, safe = {'порядок','safety'}, road = {'дороги','roads'} }
+-- what a finished work changes, told plainly: the town's trade, one of its scales, the railway
+local function gives(k)
+  local w = WORK:get(k)
+  local s = S.T(w[3]) .. '. ' .. S.F(L('Хозяйство города пойдёт лучше, заработки в нём вырастут ({1} к хозяйству).', 'The town\'s trade will do better and its wages will rise ({1} to the economy).'), '+' .. w[6])
+  if w[7] then s = s .. ' ' .. S.F(L('Город: {1} {2} из 10.', 'The town: {1} {2} of 10.'), S.T(SCALE[w[7]]), (w[8] > 0 and '+' or '') .. w[8]) end
+  if k == 'rail' then s = s .. ' ' .. L('Дорога к соседнему городу на железной дороге станет рельсами: поезд, вокзал, дешёвый путь.', 'The road to the next town on the railway becomes rails: a train, a station, cheap travel.') end
+  return s
+end
 local gsel
 scr.great = function()
   local st, h, c = S.st, hero(), civ()
@@ -1324,8 +1333,11 @@ scr.great = function()
     local gt = st.towns[g.c]
     b[#b + 1] = { 't', S.T(w[1]) .. (g.nm and ' «' .. Hero.name() .. '»' or '') .. ' · ' .. Town.name(gt) .. (g.e and L(' · открыто в ', ' · opened in ') .. g.e or L(' · начато в ', ' · begun in ') .. g.y) }
     b[#b + 1] = { 'bar', L('Готово', 'Ready'), g.e and 100 or min(99, g.p * 10 // w[2]) }
-    b[#b + 1] = { 't', S.F(L('Даёт: {1}. Вся стройка: {2}. Ваш вклад {3}', 'Gives: {1}. The whole work: {2}. Your part: {3}'), S.T(w[3]), S.money(w[2] * big(gt, 100)), g.me)
-      .. (g.me >= 25 and L('. Имя будет на плите.', '. Your name will be on the plaque.') or L(' из 25, чтобы имя попало на плиту.', ' of 25 to have your name on the plaque.')) }
+    b[#b + 1] = { 't', L('Когда достроят: ', 'When it is done: ') .. gives(g.k) }
+    b[#b + 1] = { 'r', L('Вся стройка стоит', 'The whole work costs'), S.money(w[2] * big(gt, 100)) }
+    b[#b + 1] = { 'r', L('Ваших смен и вкладов', 'Your shifts and gifts'), g.me .. L(' из 25', ' of 25') }
+    b[#b + 1] = { 's', g.me >= 25 and L('Ваше имя выбьют на плите: известность в городе и гордость на всю жизнь.', 'Your name will be cut on the plaque: fame in the town and pride for life.')
+      or S.F(L('Каждая смена и каждые {1} пожертвований считаются за одно. Наберётся 25, и ваше имя выбьют на плите: известность в городе и гордость на всю жизнь.', 'Every shift and every {1} given count as one. At 25 your name is cut on the plaque: fame in the town and pride for life.'), S.money(40 * RATE)) }
     if not g.e then
       local pay = (6 + cls(gt)) * RATE
       b[#b + 1] = { 'b', L('Отработать смену', 'Work a shift'), function()
@@ -1344,6 +1356,7 @@ scr.great = function()
   b[#b + 1] = tabs({ L('Идут и стоят', 'Built and building'), L('Предложить', 'Propose') })
   if tab > 2 then tab = 1 end
   if tab == 1 then
+    b[#b + 1] = { 's', L('Великая стройка строится раз и навсегда: дорога, плотина, маяк, обсерватория. Платят город и страна, работа идёт год-три. Готовая стройка навсегда делает город богаче, а иная ещё чище, здоровее или спокойнее. Вы можете помочь сменой (платят из казны города, растёт умение) или деньгами: стройка пойдёт быстрее, а самым усердным выбивают имя на плите.', 'A great work is built once and for good: a highway, a dam, a lighthouse, an observatory. The town and the country pay, and the work takes one to three years. A finished work makes the town richer for good, and some also make it cleaner, healthier or safer. You can help with a shift (paid from the town treasury, and your skill grows) or with money: the work goes faster, and the most devoted get their name cut on the plaque.') }
     if #c.gw == 0 then b[#b + 1] = { 't', L('Пока никто ничего великого не строит. Раз в год-два за такое берётся страна, а можно предложить самому.', 'Nobody is building anything great yet. Once in a year or two the country starts, or you may propose it yourself.') } end
     for k = #c.gw, 1, -1 do
       local q = c.gw[k]
@@ -1359,7 +1372,7 @@ scr.great = function()
       if fits(t, k) then
         local w = WORK:get(k)
         b[#b + 1] = { 'b', S.T(w[1]), function()
-          sure(S.T(w[1]) .. '?', S.F(L('Городу это даст: {1}. Вся стройка стоит {2}. С вас за чертежи {3}.', 'The town gets: {1}. The whole work costs {2}. You pay for the drawings {3}.'), S.T(w[3]), S.money(w[2] * big(t, 100)), S.money(cost)), L('Предложить', 'Propose'), function()
+          sure(S.T(w[1]) .. '?', S.F(L('Городу это даст: {1} Вся стройка стоит {2}. С вас за чертежи {3}.', 'The town gets: {1} The whole work costs {2}. You pay for the drawings {3}.'), gives(k), S.money(w[2] * big(t, 100)), S.money(cost)), L('Предложить', 'Propose'), function()
             lose(t, cost, 'plans', 'biz')
             local q = start(t, k)
             q.me = 15; push(q, 120); fame(t.id, 8)
