@@ -1,5 +1,5 @@
 do
-Sim={ver='0.21.1',ru=true}local S=Sim
+Sim={ver='0.21.2',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -7337,21 +7337,39 @@ local body=S.dump(S.st)S.collect()local n=seq+1
 local ok=pcall(function()assert(ctx.storage:write(n%2==1 and FILE2 or FILE,'S1'..body..'\n#'..n)~=false)end)if ok then seq=n end
 return ok
 end
-function S.restore(s)
-if not(ctx and ctx.storage)or not check(s)then return false end
+function S.keepFile(name,body)
+if not(ctx and ctx.storage)then return false end
+local n=0
+for _,f in ipairs({name,name..'b'})do
+local ok,s=pcall(function()return ctx.storage:read(f)end)local k=ok and type(s)=='string'and tonumber(s:match('\n#(%d+)$'))if k and k>n then n=k end
+end
+n=n+1
+return pcall(function()assert(ctx.storage:write(n%2==1 and name..'b'or name,body..'\n#'..n)~=false)end)
+end
+function S.readFile(name)if not(ctx and ctx.storage)then return end
+local best,bn
+for _,f in ipairs({name,name..'b'})do
+local ok,s=pcall(function()return ctx.storage:read(f)end)if ok and type(s)=='string'then
+local k=tonumber(s:match('\n#(%d+)$'))local body=k and s:gsub('\n#%d+$','')or s
+local good,t=pcall(S.parse,body)if good and type(t)=='table'and(not bn or(k or 0)>bn)then best,bn=t,k or 0 end
+end
+end
+return best
+end
+function S.restore(s)if not(ctx and ctx.storage)or not check(s)then return false end
 local body=s:gsub('\n#%d+$','')seq=(seq or 0)+2
-local ok=pcall(function()assert(ctx.storage:write(seq%2==1 and FILE2 or FILE,body..'\n#'..seq)~=false)end)return ok and S.load()end
-function S.load()local s=S.saved()
-if not s then return false end
+local ok=pcall(function()assert(ctx.storage:write(seq%2==1 and FILE2 or FILE,body..'\n#'..seq)~=false)end)
+return ok and S.load()end
+function S.load()local s=S.saved()if not s then return false end
 local ok,st=pcall(S.parse,(s:sub(3):gsub('\n#%d+$','')))if not ok or type(st)~='table'or not st.towns or not st.hero or st.v~=3 then return false end
 S.fire('load',st)if st.build~=S.ver then st.news={}end
-S.W.size(st.sz)S.st,S.W.own,S.W.graph,S.Town.cache=st,nil,nil,{}
-S.W.riv,S.W.nets=nil,nil
+S.W.size(st.sz)S.st,S.W.own,S.W.graph,S.Town.cache=st,nil,nil,{}S.W.riv,S.W.nets=nil,nil
 if S.Map then S.Map.forget();S.Map.center,S.Map.sel,S.Map.trace,S.Map.pin=nil,nil,nil,nil end
 if S.TownArt then S.TownArt.forget()end
 S.W.reach(-1)return true
 end
-function S.forget()if ctx and ctx.storage then pcall(function()ctx.storage:remove(FILE)end);pcall(function()ctx.storage:remove(FILE2)end)end
+function S.forget()
+if ctx and ctx.storage then pcall(function()ctx.storage:remove(FILE)end);pcall(function()ctx.storage:remove(FILE2)end)end
 seq=nil
 end
 end
@@ -7361,17 +7379,17 @@ local L,K,W,Town,Hero,A,U,Scene=S.L,S.K,S.W,S.Town,S.Hero,S.A,S.U,S.Scene
 local scr=U.screens
 local min,max,clamp=math.min,math.max,S.clamp
 local Th={}S.Things=Th
-local IDX={'1 1 100 1850 9999 24 5 7 0 x','5 2 100 1850 9999 30 1 2 0 x','2 1 100 1850 9999 440 12 25 0 xo1','2 2 100 1850 9999 1120 14 30 0 xo1',
-'3 1 100 1850 9999 720 25 30 0 x','4 2 100 1850 9999 360 8 10 0 x','6 2 100 1850 9999 960 28 60 0 x','6 3 100 1925 9999 2200 65 120 0 x','6 2 100 1910 9999 880 32 40 0 x','3 3 100 2000 9999 2600 2 3 0 x','6 1 100 1850 9999 320 4 0 0 xb1','6 2 100 1910 9999 640 8 0 0 xb2',
-'6 2 100 1920 9999 1360 16 0 0 xb3','6 3 100 1955 9999 2480 26 0 0 xb4','5 1 100 1850 9999 240 7 10 0 xo3','5 3 100 1930 9999 1920 4 4 0 xo4','2 1 100 1850 9999 880 18 35 0 xo2','1 1 95 0 9999 40 4 5 0 n','1 1 55 0 9999 80 7 8 0 nE','1 2 45 1870 9999 160 10 14 0 ngS',
-'1 2 70 0 9999 120 2 3 0 ng','1 1 70 0 9999 80 1 2 0 ng','1 2 75 1860 9999 160 4 8 0 ng','1 1 50 0 9999 160 9 7 0 ng','1 2 65 0 9999 200 12 10 0 ng','1 1 70 0 9999 120 8 7 0 ng','1 1 80 0 9999 120 2 3 0 ng','2 1 70 0 9999 560 16 30 45 kMo5',
-'2 1 60 0 9999 240 5 12 30 kMo6','2 2 55 0 9999 360 3 40 40 kgMo7','2 2 45 0 9999 320 1 2 50 kgMo8','2 1 75 0 9999 160 6 15 50 k','2 1 55 0 9999 120 1 8 24 kZo7','2 2 60 1860 9999 280 2 2 10 kg','2 1 65 0 9999 200 3 4 35 k','3 2 45 0 9999 640 18 80 200 kM',
-'3 2 45 1898 1965 1360 70 200 250 kH','3 1 55 1926 9999 1200 50 140 250 kHM','3 2 60 1951 9999 3400 140 600 300 kH','3 1 50 1870 9999 1520 90 250 260 kHM','3 1 55 0 9999 240 8 15 150 kgM','3 2 40 1895 9999 1280 11 16 180 k','3 1 65 1893 1975 320 20 50 120 kHM','3 1 55 0 9999 160 30 100 120 kgH',
-'3 1 40 0 9999 80 32 90 500 kg','3 2 50 1905 9999 960 1 1 220 kgMo0','3 1 65 0 9999 200 10 30 70 k','4 1 70 0 9999 200 15 20 3 kgM','4 1 60 0 9999 120 3 3 12 kgM','4 1 55 0 9999 280 6 8 12 kM','4 1 55 0 9999 320 9 10 12 kM','4 2 45 0 9999 480 14 15 14 kM',
-'4 1 60 0 9999 200 7 9 14 kg','4 2 45 1895 9999 360 8 10 12 kM','4 1 65 1850 9999 120 3 4 0 n','5 1 70 0 1962 160 3 3 0 n','5 1 70 1936 9999 240 1 1 6 k','5 1 65 1840 9999 120 4 4 5 kE','5 1 70 1860 9999 200 1 1 0 n','5 2 45 1890 9999 240 1 1 0 n',
-'5 1 80 1865 9999 160 3 6 0 nM','6 1 80 0 9999 80 2 3 12 ko9','6 1 60 1900 9999 240 4 4 60 kM','6 1 60 1907 9999 280 8 13 80 kM','7 1 70 0 9999 80 3 20 1 fgW','7 1 60 0 9999 160 5 12 0 ngM','7 2 45 0 9999 280 3 6 150 fgM','7 2 40 0 9999 1200 1 1 400 kgMoa',
-'7 1 80 1860 9999 80 0 0 0 n','7 1 100 0 9999 120 5 6 0 ngh0','7 1 100 0 9999 80 2 3 200 fgh1','7 1 100 0 9999 200 15 16 0 ngh2','7 1 100 0 9999 360 1 2 60 kgh3o8','7 1 100 0 9999 320 6 10 300 fgh4','7 1 100 0 9999 240 4 4 0 ngh5','7 1 100 0 9999 400 5 12 80 kgh6o8',
-'7 1 100 0 9999 280 2 2 200 kgh7','7 1 100 0 9999 160 8 8 0 ngh8','7 1 100 0 9999 480 11 10 300 kgh9',}local GOODS=S.data(11236,79,79,nil)local CARS=S.data(11315,18,18,nil)local LINES=S.data(11333,20,20,nil)local DEP={{'03z','03z'},{'08h','08h'},{'0BC','0BC'},{'0uU','0uU'},{'0uV','0uV'},{'0uW','0uW'},{'0uX','0uX'},{'0uY','0uY'}}
+local IDX={'1 1 100 1850 9999 24 5 7 0 x','5 2 100 1850 9999 30 1 2 0 x','2 1 100 1850 9999 440 12 25 0 xo1','2 2 100 1850 9999 1120 14 30 0 xo1','3 1 100 1850 9999 720 25 30 0 x','4 2 100 1850 9999 360 8 10 0 x','6 2 100 1850 9999 960 28 60 0 x','6 3 100 1925 9999 2200 65 120 0 x',
+'6 2 100 1910 9999 880 32 40 0 x','3 3 100 2000 9999 2600 2 3 0 x','6 1 100 1850 9999 320 4 0 0 xb1','6 2 100 1910 9999 640 8 0 0 xb2','6 2 100 1920 9999 1360 16 0 0 xb3','6 3 100 1955 9999 2480 26 0 0 xb4','5 1 100 1850 9999 240 7 10 0 xo3','5 3 100 1930 9999 1920 4 4 0 xo4',
+'2 1 100 1850 9999 880 18 35 0 xo2','1 1 95 0 9999 40 4 5 0 n','1 1 55 0 9999 80 7 8 0 nE','1 2 45 1870 9999 160 10 14 0 ngS','1 2 70 0 9999 120 2 3 0 ng','1 1 70 0 9999 80 1 2 0 ng','1 2 75 1860 9999 160 4 8 0 ng','1 1 50 0 9999 160 9 7 0 ng',
+'1 2 65 0 9999 200 12 10 0 ng','1 1 70 0 9999 120 8 7 0 ng','1 1 80 0 9999 120 2 3 0 ng','2 1 70 0 9999 560 16 30 45 kMo5','2 1 60 0 9999 240 5 12 30 kMo6','2 2 55 0 9999 360 3 40 40 kgMo7','2 2 45 0 9999 320 1 2 50 kgMo8','2 1 75 0 9999 160 6 15 50 k',
+'2 1 55 0 9999 120 1 8 24 kZo7','2 2 60 1860 9999 280 2 2 10 kg','2 1 65 0 9999 200 3 4 35 k','3 2 45 0 9999 640 18 80 200 kM','3 2 45 1898 1965 1360 70 200 250 kH','3 1 55 1926 9999 1200 50 140 250 kHM','3 2 60 1951 9999 3400 140 600 300 kH','3 1 50 1870 9999 1520 90 250 260 kHM',
+'3 1 55 0 9999 240 8 15 150 kgM','3 2 40 1895 9999 1280 11 16 180 k','3 1 65 1893 1975 320 20 50 120 kHM','3 1 55 0 9999 160 30 100 120 kgH','3 1 40 0 9999 80 32 90 500 kg','3 2 50 1905 9999 960 1 1 220 kgMo0','3 1 65 0 9999 200 10 30 70 k','4 1 70 0 9999 200 15 20 3 kgM',
+'4 1 60 0 9999 120 3 3 12 kgM','4 1 55 0 9999 280 6 8 12 kM','4 1 55 0 9999 320 9 10 12 kM','4 2 45 0 9999 480 14 15 14 kM','4 1 60 0 9999 200 7 9 14 kg','4 2 45 1895 9999 360 8 10 12 kM','4 1 65 1850 9999 120 3 4 0 n','5 1 70 0 1962 160 3 3 0 n',
+'5 1 70 1936 9999 240 1 1 6 k','5 1 65 1840 9999 120 4 4 5 kE','5 1 70 1860 9999 200 1 1 0 n','5 2 45 1890 9999 240 1 1 0 n','5 1 80 1865 9999 160 3 6 0 nM','6 1 80 0 9999 80 2 3 12 ko9','6 1 60 1900 9999 240 4 4 60 kM','6 1 60 1907 9999 280 8 13 80 kM',
+'7 1 70 0 9999 80 3 20 1 fgW','7 1 60 0 9999 160 5 12 0 ngM','7 2 45 0 9999 280 3 6 150 fgM','7 2 40 0 9999 1200 1 1 400 kgMoa','7 1 80 1860 9999 80 0 0 0 n','7 1 100 0 9999 120 5 6 0 ngh0','7 1 100 0 9999 80 2 3 200 fgh1','7 1 100 0 9999 200 15 16 0 ngh2',
+'7 1 100 0 9999 360 1 2 60 kgh3o8','7 1 100 0 9999 320 6 10 300 fgh4','7 1 100 0 9999 240 4 4 0 ngh5','7 1 100 0 9999 400 5 12 80 kgh6o8','7 1 100 0 9999 280 2 2 200 kgh7','7 1 100 0 9999 160 8 8 0 ngh8','7 1 100 0 9999 480 11 10 300 kgh9',}
+local GOODS=S.data(11236,79,79,nil)local CARS=S.data(11315,18,18,nil)local LINES=S.data(11333,20,20,nil)local DEP={{'03z','03z'},{'08h','08h'},{'0BC','0BC'},{'0uU','0uU'},{'0uV','0uV'},{'0uW','0uW'},{'0uX','0uX'},{'0uY','0uY'}}
 local ILL={'02f','02f'}local WARM={'0uZ','0uZ'}local LIT={[0]=0,8,18,40,65}local N=#IDX
 local dep=1
 local function gear()local st=S.st
@@ -13239,14 +13257,12 @@ local z=st.fin
 if not z then z={m={},heads={},hon=0,used={},al={},ad={}};st.fin=z end
 return z
 end
-local D=S.data(11899,49,49,nil)local function rd(name)local ok,t=pcall(function()return S.parse(ctx.storage:read(name))end)return ok and type(t)=='table'and t or nil
-end
+local D=S.data(11899,49,49,nil)local function rd(name)return S.readFile(name)end
 local function wr(name,s)return pcall(function()assert(ctx.storage:write(name,s)~=false)end)end
 local keep
-local function K()
-keep=keep or rd('simkeep.txt')or{stars={},slots={},worlds={}}return keep
+local function K()keep=keep or rd('simkeep.txt')or{stars={},slots={},worlds={}}return keep
 end
-local function keepSave()wr('simkeep.txt',S.dump(K()))end
+local function keepSave()S.keepFile('simkeep.txt',S.dump(K()))end
 local function hall()return rd('simhall.txt')or{}end
 local function nameP(h)if h.name or not h.n then return h.name or{'02L','02L'}end
 local a,b=P.pairs({f=h.sex==2,n=h.n,s=h.s})return{a[1]..' '..b[1],a[2]..' '..b[2]}end
@@ -13259,16 +13275,15 @@ local function fit(s,size,w)return U.wrap(s,size,w)[1]or''end
 local function para(s,x,y,w,size,top)for i,l in ipairs(U.wrap(s,size,w))do if i<=top then U.text(x,y,l,size);y=y+size+4 end end
 return y
 end
-local STAR={0,-100,25,-34,95,-31,40,13,59,81,0,42,-59,81,-40,13,-95,-31,-25,-34,0,-100}local function star(g,x,y,r,full)
-for f=full and 1 or 4,4 do
+local STAR={0,-100,25,-34,95,-31,40,13,59,81,0,42,-59,81,-40,13,-95,-31,-25,-34,0,-100}local function star(g,x,y,r,full)for f=full and 1 or 4,4 do
 local p={}for i=1,22 do p[i]=(i%2==1 and x or y)+STAR[i]*r*f//400 end
 g:polyline(p)end
 end
 local function ask(title,text,label,fn,arg)return function()U.ask(title,text,label,fn,arg)end end
-local function plate(title,line,fn,st)return{'img',62,function(g,x,y,w)
-U.round(x,y,w,56)if fn then U.foot(x,y,w,56);U.hit(x,y,w,56,fn);U.chevron(x+w-14,y+28)end
+local function plate(title,line,fn,st)return{'img',62,function(g,x,y,w)U.round(x,y,w,56)if fn then U.foot(x,y,w,56);U.hit(x,y,w,56,fn);U.chevron(x+w-14,y+28)end
 if st~=nil then star(g,x+22,y+28,13,st);x,w=x+36,w-36 end
-U.bold(x+10,y+5,fit(title,18,w-36),18)U.text(x+10,y+30,fit(line,15,w-36),15)end}end
+U.bold(x+10,y+5,fit(title,18,w-36),18)
+U.text(x+10,y+30,fit(line,15,w-36),15)end}end
 for k in('end_ask slots roster bio help obit '):gmatch('%S+')do U.bare[k]=true end
 local function fameTop(h)local b=0;for _,v in pairs(h.fame or{})do b=max(b,v)end return b end
 local function kind()local h=hero()local m=Z().m
@@ -13278,8 +13293,7 @@ end
 local function score()local st,h,z=S.st,hero(),Z()local m=z.m
 local top,n=max(1,max(m.top or 0,h.cash+h.bank)//RATE),0
 while top>1 do top=top//2;n=n+1 end
-n=min(20,h.dead.age//4)+min(15,n*9//10)+min(12,max(m.fame or 0,fameTop(h))//8)+(m.opus and 10 or 0)+(m.mayor and 8 or 0)
-+min(9,(st.fam and#st.fam.kids or 0)*3)+(z.ds==2 and 6 or 0)+count(z.ad)*2-min(15,(m.cell or 0)//26)top=0
+n=min(20,h.dead.age//4)+min(15,n*9//10)+min(12,max(m.fame or 0,fameTop(h))//8)+(m.opus and 10 or 0)+(m.mayor and 8 or 0)+min(9,(st.fam and#st.fam.kids or 0)*3)+(z.ds==2 and 6 or 0)+count(z.ad)*2-min(15,(m.cell or 0)//26)top=0
 for _,p in ipairs(h.pp)do
 if p.mate and p.mate>=2 then n=n+5 elseif not p.kin and p.rel>=70 then top=6 end
 end
@@ -13300,7 +13314,7 @@ d.rec,z.k0,d.sc,d.came=true,kind(),score(),1+(st.fam and#st.fam.kids or 0)+max(0
 for _,p in ipairs(h.pp)do if p.rel>=30 then d.came=d.came+1 end end
 if z.dk and not z.ds then z.ds=1 end
 local t,year,l=st.towns[d.town],st.y0+d.day//336,hall()l[#l+1]={n=nameP(h),f=h.sex==2,b=year-d.age,d=year,a=d.age,k=z.k0,ca=d.cause,sc=d.sc,c=Town.pair(t),l=natP(t),w=z.m.opus,x=marks(3)}if#l>24 then table.remove(l,1)end
-wr('simhall.txt',S.dump(l))end
+S.keepFile('simhall.txt',S.dump(l))end
 local die0=Hero.die
 function Hero.die()die0();pcall(bury)end
 local function measure(k,h,days)if k=='days'then return days elseif k=='mayor'then return h.mayor and 1 or 0 elseif k=='cash'then return h.cash

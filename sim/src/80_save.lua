@@ -98,6 +98,33 @@ function S.save()
   if ok then seq = n end
   return ok
 end
+-- Any other file kept outside a life (the hall, the shelf): the same two files in turn, the newer whole one is read.
+-- name 'simhall.txt' is kept as 'simhall.txt' and 'simhall.txtb'; a file of the older builds is read as it is
+function S.keepFile(name, body)
+  if not (ctx and ctx.storage) then return false end
+  local n = 0
+  for _, f in ipairs({ name, name .. 'b' }) do
+    local ok, s = pcall(function() return ctx.storage:read(f) end)
+    local k = ok and type(s) == 'string' and tonumber(s:match('\n#(%d+)$'))
+    if k and k > n then n = k end
+  end
+  n = n + 1
+  return pcall(function() assert(ctx.storage:write(n % 2 == 1 and name .. 'b' or name, body .. '\n#' .. n) ~= false) end)
+end
+function S.readFile(name)
+  if not (ctx and ctx.storage) then return end
+  local best, bn
+  for _, f in ipairs({ name, name .. 'b' }) do
+    local ok, s = pcall(function() return ctx.storage:read(f) end)
+    if ok and type(s) == 'string' then
+      local k = tonumber(s:match('\n#(%d+)$'))
+      local body = k and s:gsub('\n#%d+$', '') or s
+      local good, t = pcall(S.parse, body)
+      if good and type(t) == 'table' and (not bn or (k or 0) > bn) then best, bn = t, k or 0 end
+    end
+  end
+  return best
+end
 -- a copy from a slot becomes the life in play: it is written as the newest
 function S.restore(s)
   if not (ctx and ctx.storage) or not check(s) then return false end

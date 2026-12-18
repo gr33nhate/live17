@@ -181,17 +181,15 @@ local D = S.data({
 })
 
 -- The shelf: what is kept outside a life -------------------------------------------------------------------------
-local function rd(name)
-  local ok, t = pcall(function() return S.parse(ctx.storage:read(name)) end)
-  return ok and type(t) == 'table' and t or nil
-end
+-- the hall and the shelf are written in two files in turn (80_save): a write cut short leaves the one before
+local function rd(name) return S.readFile(name) end
 local function wr(name, s) return pcall(function() assert(ctx.storage:write(name, s) ~= false) end) end
 local keep
 local function K()
   keep = keep or rd('simkeep.txt') or { stars = {}, slots = {}, worlds = {} }
   return keep
 end
-local function keepSave() wr('simkeep.txt', S.dump(K())) end
+local function keepSave() S.keepFile('simkeep.txt', S.dump(K())) end
 local function hall() return rd('simhall.txt') or {} end
 -- names are kept as pairs, so that the shelf reads right in either language
 local function nameP(h)
@@ -292,7 +290,7 @@ local function bury()
   l[#l + 1] = { n = nameP(h), f = h.sex == 2, b = year - d.age, d = year, a = d.age, k = z.k0, ca = d.cause, sc = d.sc, c = Town.pair(t),
     l = natP(t), w = z.m.opus, x = marks(3) }
   if #l > 24 then table.remove(l, 1) end
-  wr('simhall.txt', S.dump(l))
+  S.keepFile('simhall.txt', S.dump(l))
 end
 local die0 = Hero.die
 function Hero.die() die0(); pcall(bury) end
