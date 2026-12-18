@@ -613,10 +613,14 @@ local function choose(a, n)
   local out = {}
   return apply(D:get(a.k).o[n][2], a, c, out) and table.concat(out, ' ')
 end
+-- an answer that can end in court says so on its face: the player is told the risk in words, never hidden
+local function lawful(x) return type(x) ~= 'table' or not x.law and lawful(x.ok) and lawful(x.bad) end
 local function label(a, n)
   local o = D:get(a.k).o[n]
   if o[2].pay then a.c = o[2].pay * baseOf(o[2].of, a, ctx(a)) // 100 end
-  return fill(T(o[1]), a)
+  local s = fill(T(o[1]), a)
+  if not lawful(o[2]) and not s:find(L('суд', 'court'), 1, true) then s = s .. L(' (риск суда)', ' (risk of court)') end
+  return s
 end
 local OPT = {}
 for n = 1, 4 do OPT[n] = { function(a) return label(a, n) end, function(a) return choose(a, n) end } end

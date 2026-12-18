@@ -562,7 +562,13 @@ local function page(a) return D:get(a.key) end
 -- a page of the deck: its title, its text, the person, two or three answers
 local o, fo = {}, nil
 for i = 1, 3 do
-  o[i] = { function(a) return say(page(a).o[i][1], a) end,
+  o[i] = { function(a)
+      -- an answer that can end in court (a case on failure, the shot on the bridge) says so in words
+      local q = page(a).o[i]
+      local s = say(q[1], a)
+      if (q.act == 'shoot' or q.case or type(q.no) == 'table' and q.no.case) and not s:find(L('суд', 'court'), 1, true) then s = s .. L(' (риск суда)', ' (risk of court)') end
+      return s
+    end,
     function(a) fo = a.key < 28; local r = apply(page(a).o[i], a, fo); local x = r and ties()[fo and 'e' or 'f']; if x and x.hist then x.last = a.key end; return r end,
     can = function(a) local q = page(a).o[i]; local s = q.pay and sumOf(q, a); if s and hero().cash < s then return short(s) end end }
 end

@@ -17,12 +17,12 @@ local function hero() return S.st.hero end
 -- alt = { chance, another outcome, another line }, need = a place that must stand here, soft = pays what there is }
 local PAGES = S.data({
   b_side = { t = {'Колет справа', 'A stitch in the side'}, x = {'Ночью проснулись: справа внизу живота будто гвоздь. К утру гвоздь стал больше.', 'You woke at night: low on the right it feels like a nail. By morning the nail is bigger.'}, o = {
-    { {'В больницу, сейчас же · $30', 'To hospital at once · $30'}, { cash = -30, who = 'gov', health = -6, mood = -6, energy = -40 }, {'Аппендицит. Хирург показал его в банке и предложил забрать.', 'Appendicitis. The surgeon showed it in a jar and offered it to you.'}, soft = true,
+    { soft = true, {'В больницу, сейчас же · $30', 'To hospital at once · $30'}, { cash = -30, who = 'gov', health = -6, mood = -6, energy = -40 }, {'Аппендицит. Хирург показал его в банке и предложил забрать.', 'Appendicitis. The surgeon showed it in a jar and offered it to you.'}, soft = true,
       die = { 'side', 'side', {'До операции не хватило часа.', 'The operation was an hour too late.'} }, alt = { 'noclinic', false, {'Больницы рядом нет, резал фельдшер на кухонном столе. Повезло.', 'With no hospital near, a medic cut on a kitchen table. You were lucky.'} } },
     { {'Грелка и терпение', 'A hot-water bottle and patience'}, { health = -20, mood = -8 }, {'Отпустило. Врачи потом назвали это чудом и попросили больше так не делать.', 'It let go. Doctors later called it a miracle and asked you not to repeat it.'},
       die = { 20, 'side', {'Грелку на аппендицит не кладут. Это знают все, кто пробовал, кроме тех, кто пробовал.', 'A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.'} } } } },
   b_heart = { t = {'Тяжесть в груди', 'A weight on the chest'}, x = {'На лестнице вдруг стало нечем дышать. Левая рука чужая, перила уходят вниз.', 'On the stairs there is suddenly no air. Your left arm is not yours, the rail is sinking.'}, o = {
-    { {'Сесть и звать на помощь · $20', 'Sit down and call for help · $20'}, { cash = -20, who = 'gov', health = -18, mood = -5, ail = 'heart' }, {'Откачали. Сердце теперь надо беречь и лечить.', 'They brought you round. The heart now needs care and treatment.'}, soft = true,
+    { soft = true, {'Сесть и звать на помощь · $20', 'Sit down and call for help · $20'}, { cash = -20, who = 'gov', health = -18, mood = -5, ail = 'heart' }, {'Откачали. Сердце теперь надо беречь и лечить.', 'They brought you round. The heart now needs care and treatment.'}, soft = true,
       die = { 'heart', 'heart', {'Помощь бежала по лестнице. Не добежала один этаж.', 'Help was running up the stairs. One floor short.'} } },
     { {'Дойти до квартиры', 'Walk on to your room'}, { health = -25, ail = 'heart' }, {'Дошли и легли. Утром всё было серым, но было.', 'You got there and lay down. In the morning everything was grey, but it was there.'},
       die = { 28, 'heart', {'Ключ нашли в замке, уже повёрнутый.', 'They found the key in the lock, already turned.'} } } } },
@@ -39,7 +39,7 @@ local PAGES = S.data({
       die = { 5, 'food', {'Соседа откачали: ему красивый гриб не достался.', 'The neighbour was saved: the pretty one was not his.'} }, alt = { 33, { ill = 2, food = -20 } } },
     { {'Красивый выбросить', 'Throw the pretty one away'}, { food = 22, mood = 5 }, {'Сосед уважительно покрутил пальцем у виска.', 'The neighbour respectfully tapped his temple.'} } } },
   b_dog = { t = {'Чужая собака', 'A strange dog'}, x = {'Собака с пеной на морде укусила вас за ногу и ушла по делам. Рана маленькая.', 'A dog with foam on its muzzle bit your leg and went about its business. The wound is small.'}, o = {
-    { {'Уколы в живот · $15', 'The injections · $15'}, { cash = -15, who = 'gov', energy = -10, mood = -5 }, {'Сорок уколов. Собаку вы теперь узнаёте издалека и первым переходите улицу.', 'Forty injections. Now you spot that dog from afar and cross the road first.'} },
+    { soft = true, {'Уколы в живот · $15', 'The injections · $15'}, { cash = -15, who = 'gov', energy = -10, mood = -5 }, {'Сорок уколов. Собаку вы теперь узнаёте издалека и первым переходите улицу.', 'Forty injections. Now you spot that dog from afar and cross the road first.'} },
     { {'Промыть и забыть', 'Wash it and forget'}, { hurt = 'cut' }, {'Собака просто ела мыло. Бывает.', 'The dog had simply been eating soap. It happens.'},
       die = { 5, 'rabies', {'Через месяц вы испугались стакана воды. Было поздно.', 'A month later a glass of water frightened you. It was too late.'} } } } },
   b_roof = { t = {'Крыша течёт', 'The roof leaks'}, x = {'Капает ровно на подушку. Лестница есть, дождь ещё идёт, мастер придёт в четверг.', 'It drips right on the pillow. There is a ladder, the rain goes on, the roofer comes on Thursday.'}, o = {
@@ -1021,7 +1021,7 @@ S.on('week', function()
     local l = {}
     for id in ('b_side b_gas b_river b_mush b_dog b_roof b_bone'):gmatch('%S+') do
       local at = bd.seen[id]
-      if id == 'b_side' and not at and rnd(4) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
+      if id == 'b_side' and not at and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
     end
     local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and l[rnd(#l)]
     if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 300 + rnd(400) end   -- a few times in a life, not every season
