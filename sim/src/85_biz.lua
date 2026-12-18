@@ -955,10 +955,11 @@ scr.biz = function()
   local b, w = { { 'h', L('Своё дело', 'My business') } }, 0
   local ks = keys()
   if not ks[1] then b[2] = { 't', L('Своего дела пока нет. Его можно построить на свободной земле или купить готовое здание на плане города. Доход приходит по понедельникам из кассы владельцев города.', 'You own no business yet. You can build one on free land or buy a standing building on the town plan. The income comes on Mondays from the till of the town\'s owners.') } end
-  for _, key in ipairs(ks) do
-    local t, i = townOf(key)
-    local stage = Town.stageOf(t.plots[i])
-    b[#b + 1] = { 'b', title(key) .. ', ' .. Town.name(t), cb(U.go, 'biz_one', key), stage == 1 and L('строится', 'building') or stage == 2 and L('закрыто', 'closed') or money(Town.yield(t, i))  .. L('/нед', '/wk') }
+  -- the businesses themselves are rows of the one list of property (75_house), each with its own "Business" button
+  if ks[1] then
+    local sum = 0
+    for _, key in ipairs(ks) do local t, i = townOf(key); sum = sum + Town.yield(t, i) end
+    b[#b + 1] = { 'b', L('Мои дела: ', 'My businesses: ') .. #ks, cb(U.go, 'estates'), money(sum) .. L('/нед', '/wk') }
   end
   for _, q in ipairs(s.sk) do w = w + q.v end
   b[#b + 1] = { 'b', L('Открыть новое дело', 'Open a new business'), cb(U.go, 'biz_open') }

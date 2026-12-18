@@ -998,7 +998,8 @@ scr.job_leave = function(to)
   local goal = st.towns[to]
   local b = { { 'h', L('Работа держит в городе!', 'Active Job in Town!') } }
   local function leave() U.back(); oldGo('trip', to) end
-  if not job or not goal then b[2] = { 'b', L('Дальше', 'Go on'), leave }; return b end
+  if not goal then b[2] = { 'b', L('Назад', 'Back'), U.back }; return b end
+  if not job then b[2] = { 'b', L('Дальше', 'Go on'), leave }; return b end
   local jt = st.towns[job.town]
   b[2] = { 't', M.title(jt, job.plot, job.tier) .. ' (' .. T(Town.at(jt, job.plot).name) .. ')' }
   b[3] = { 't', F(L('Вы числитесь на работе в этом городе ({1} в неделю). Нельзя просто бросить смены и уехать ({2}) без решения:', 'You are employed in this town ({1} a week). Choose how to handle your job before leaving for {2}:'), money(weekPay(h, job)), Town.name(goal)) }

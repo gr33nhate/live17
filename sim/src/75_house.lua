@@ -1271,6 +1271,9 @@ scr.estates = function(a)
         if M then M.sel = t.cells[1]; M.center = M.sel; M.big = false end
         U.home('map')
       end } }
+      -- a business that runs here has its page from the same row of the one list of property
+      local key = S.Biz and S.Biz.of and S.Biz.of(t, i)
+      if key then b[#b][4] = { L('Дело', 'Business'), function() U.go('biz_one', key) end } end
       b[#b + 1] = { 's', k.cap > 0 and Town.condOf(p) > 0 and status(t, i, view(t, i)) .. '.' or Town.condOf(p) == 0 and L('Руины.', 'A ruin.')
         or S.F(L('Состояние {1}/10.', 'Condition {1}/10.'), Town.condOf(p)) }
     end

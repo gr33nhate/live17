@@ -813,6 +813,52 @@ do
   scr.cat = function(c) if c == 'study' then return scr.study() elseif c == 'care' then return scr.body() end return cat(c) end
 end
 
+-- ================================================================ paying for care
+-- A doctor never sends a sick person away for want of cash in hand: what is short is taken from the account (the
+-- hospital takes a cheque), and what the account lacks goes on the hospital's bill (84_money), paid off week by week
+local CARE = { doctor = true, ward = true, medicine = true, exam = true, cast = true, cure = true }
+local function room()
+  local h, M = hero(), S.Money
+  return h.bank + (M and M.medical and math.max(0, M.BILL - M.bill()) or 0)
+end
+function B.cover(cost)
+  local h, M = hero(), S.Money
+  local short = cost - h.cash
+  if short <= 0 then return '' end
+  local out = ''
+  local b = math.min(short, h.bank)
+  if b > 0 then S.pay('bank', 'hero', b, 'deposit'); short = short - b; out = F(L(' Со счёта списано {1}.', ' {1} was taken from the account.'), S.money(b)) end
+  if short > 0 and M and M.medical then
+    M.medical(short)
+    out = out .. F(L(' В долг больнице: {1}, гасится частями каждую неделю.', ' On the hospital bill: {1}, paid off a little every week.'), S.money(short))
+  end
+  return out
+end
+do
+  local can0, run0 = A.can, A.run
+  -- the check sees the account and the bill as money in hand; nothing else about it changes
+  A.can = function(a, i, x)
+    if not CARE[a.id] then return can0(a, i, x) end
+    local h = hero()
+    local n = room()
+    h.cash = h.cash + n
+    local no, kind = can0(a, i, x)
+    h.cash = h.cash - n
+    return no, kind
+  end
+  A.run = function(a, i, x)
+    if not CARE[a.id] or A.can(a, i, x) then return run0(a, i, x) end
+    local h = hero()
+    local cost
+    if a.id == 'cure' then local e = h.ail and h.ail[x]; cost = e and price(x, e.s) or 0
+    else cost = A.costOf(a, Hero.town(), A.place(a, i)) or 0 end
+    local said = B.cover(cost)
+    local ok, text, kind = run0(a, i, x)
+    if ok and said ~= '' then text = (text or '') .. said; S.note(text) end
+    return ok, text, kind
+  end
+end
+
 -- ================================================================ screens of the body
 -- the three pages of health are tabs of one: what hurts, where to be treated, how to put oneself right
 local HT = { 'body', 'clinic', 'care' }
@@ -827,6 +873,10 @@ scr.clinic = function()
     { 't', (ill and (ill.sev == 2 and L('Тяжёлая болезнь', 'Severe illness') or L('Лёгкое недомогание', 'Mild illness') .. F(L(' · на поправку ещё {1} дн.', ' · recovering, {1} d'), math.max(1, ill.len - ill.days))) or L('Вы не больны', 'You are not ill')) },
     { 's', Town.name(t) .. ': ' .. (shut() or L('Приём открыт (врач дежурит)', 'Admissions open (doctor on duty)')) } }
   local function home() S.save(); U.home('hero') end
+  -- the patient is told how a doctor is paid when the purse is thin
+  local bill = S.Money and S.Money.bill and S.Money.bill() or 0
+  b[#b + 1] = { 's', (bill > 0 and F(L('Долг больнице: {1}. ', 'Hospital bill: {1}. '), S.money(bill)) or '')
+    .. L('Не хватит на руках: доплатят со счёта, остальное запишут в долг больнице.', 'Short of cash: the rest comes from the account, then goes on the hospital bill.') }
   if Town.has(t, 'heal1') then
     b[#b + 1] = btn('doctor', nil, L('К врачу', 'See a doctor'))
     b[#b + 1] = btn('queue')
@@ -873,7 +923,7 @@ scr.body = function()
           local O = DATA:get('odds')
           local function w(v) return T(O[v >= 80 and 1 or v >= 50 and 2 or v >= 20 and 3 or v > 0 and 4 or 5]) end
           U.go('ask', { name, S.cap(T(d.c)) .. ', ' .. S.money(price(k, e.s)) .. L('. Вылечит совсем: ', '. Cures it: ') .. w(cure) .. L('; утихнет на полгода: ', '; quiet for half a year: ') .. w(math.min(100 - cure, hold))
-            .. (die > 0 and L('. На столе умирают: ', '. Deaths on the table: ') .. (die >= 5 and L('бывает', 'it happens') or L('редко', 'seldom')) or '') .. '.', L('Лечиться', 'Treat it'),
+            .. (die > 0 and L('. На столе умирают: ', '. Deaths on the table: ') .. (die >= 5 and L('бывает', 'it happens') or L('редко', 'seldom')) or '') .. '.' .. (h.cash < price(k, e.s) and L(' На руках не хватает: доплатят со счёта, остальное запишут в долг больнице.', ' Short of cash: the account pays the rest, then the hospital bill.') or ''), L('Лечиться', 'Treat it'),
             function() A.run(A.by.cure, nil, k); if h.dead then S.forget(); U.home('dead') end end })
         end, S.money(price(k, e.s)), no })
       end
@@ -967,8 +1017,8 @@ local function yearly(h, k)
   local a, low = Hero.age(), h.mood < 35
   if k == 'heart' then return (a < 40 and 10 or a < 55 and 90 or a < 70 and 280 or 500) * (200 - h.mood) // 100
   elseif k == 'tb' then return (S.year() < 1950 and 110 or 25) * (h.clean < 20 and 16 or 10) // 10 * (h.home and 1 or 3) * (h.traits.lungs and 2 or 1) * (h.food < 35 and 16 or 10) // 10
-  elseif k == 'ulcer' then return 90 * (low and 5 or 2) // 2 * (h.food < 40 and 2 or 1)
-  elseif k == 'tumor' then return a < 40 and 10 or a < 60 and 90 or 260
+  elseif k == 'ulcer' then return 30 * (low and 5 or 2) // 2 * (h.food < 40 and 2 or 1)   -- about one in ten over a life, more for the hungry and the gloomy
+  elseif k == 'tumor' then return a < 40 and 4 or a < 60 and 90 or 260
   elseif k == 'sugar' then return a < 40 and 12 or 110 end
   return (a >= 50 and 300 or 40) + (h.job and h.job.tier == 1 and 250 or 0)
 end

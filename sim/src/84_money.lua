@@ -88,7 +88,7 @@ local TX = S.data({
 })
 
 -- ------------------------------------------------------------------------------------------------ the bank
-local KIND = { g = {'Кредит','Loan'}, s = {'Учебный заём','Student loan'}, b = {'Кредит на дело','Business loan'}, h = {'Ипотека','Mortgage'} }
+local KIND = { g = {'Кредит','Loan'}, s = {'Учебный заём','Student loan'}, b = {'Кредит на дело','Business loan'}, h = {'Ипотека','Mortgage'}, m = {'Долг больнице','Hospital bill'} }
 local function loanOf(k) for _, l in ipairs(mon().ln) do if l.k == k then return l end end end
 -- How much the bank trusts this person with: eight weekly incomes, more against property
 function M.limit()
@@ -104,6 +104,16 @@ local function borrow(k, sum, rate, wk, at)
   local m = mon()
   pay('world', 'hero', sum, 'loan')
   m.ln[#m.ln + 1] = { k = k, p = sum, r = rate, w = wk, s = 0, t = hero().town, at = at }
+end
+-- A hospital bill (82_body): what the patient could not pay is lent by the hospital, without interest, and is paid off
+-- at a twentieth a week like any loan; one bill grows rather than a second one opening
+M.BILL = 400 * RATE   -- the most a hospital will put on the bill
+function M.bill() for _, l in ipairs(mon().ln) do if l.k == 'm' then return l.p end end return 0 end
+function M.medical(sum)
+  local m = mon()
+  pay('world', 'hero', sum, 'loan')
+  for _, l in ipairs(m.ln) do if l.k == 'm' then l.p = l.p + sum; l.w = max(l.w, l.p // 20); return end end
+  m.ln[#m.ln + 1] = { k = 'm', p = sum, r = 0, w = max(2 * RATE, sum // 20), s = 0, t = hero().town }
 end
 local function closed(m, n)
   table.remove(m.ln, n)
@@ -193,9 +203,10 @@ scr.bank = function()
   -- any sum up to the limit, on the keypad; the weekly payment is a fortieth of it (a hundredth of a large one)
   if loanOf('g') then b[#b + 1] = { 's', L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.') }
   elseif lim > 0 then
+    -- the sum on the keypad, then the one contract page (scr.loan) with the years, the rate and the bank's answer
     b[#b + 1] = { 'b', L('Взять кредит', 'Take a loan'), function()
-      U.sum(L('Кредит', 'A loan'), L('10,4% годовых. Платёж в неделю: сороковая часть суммы, у большого кредита сотая. После трёх просрочек банк удерживает четверть получки.', '10.4% a year. A fortieth of the sum a week, a hundredth for a large one. After three missed payments the bank keeps a quarter of the wage.'), lim, L('Взять', 'Take'), function(amt)
-        borrow('g', amt, 104, (amt * (amt > 4000 * RATE and 10 or 25) + 999) // 1000)
+      U.sum(L('Кредит', 'A loan'), L('Сколько взять? Срок и платёж — на следующей странице.', 'How much? The years and the payment are on the next page.'), lim, L('Дальше:', 'Next:'), function(amt)
+        U.go('loan', { k = 'g', c = amt, fn = function() return true end, d = 1, y = 2 })
       end)
     end, L('до ', 'up to ') .. money(lim) }
   end
@@ -664,9 +675,13 @@ end
 -- was bought stands as the pledge. kind 'h' or 'b'
 -- A loan for a purchase: the buyer picks the first payment and the years; the bank looks at the wages and says yes or
 -- no. Rate in tenths of a per cent a year: dearer with a small first payment and with long years
-local DOWN = { h = { 20, 30, 50 }, b = { 40, 50, 60 } }
-local YEARS = { h = { 5, 10, 15, 20 }, b = { 3, 5, 10 } }
-local function rate(kind, d, y) return (kind == 'h' and 60 or 80) + (d == 1 and 10 or d == 3 and -5 or 0) + (y - 1) * 5 end
+-- g is the plain bank loan: no first payment, the sum itself is what is bought
+local DOWN = { h = { 20, 30, 50 }, b = { 40, 50, 60 }, g = { 0 } }
+local YEARS = { h = { 5, 10, 15, 20 }, b = { 3, 5, 10 }, g = { 1, 2, 3, 5 } }
+local function rate(kind, d, y)
+  if kind == 'g' then return 104 + (y - 1) * 4 end
+  return (kind == 'h' and 60 or 80) + (d == 1 and 10 or d == 3 and -5 or 0) + (y - 1) * 5
+end
 -- the weekly payment: the debt spread over the weeks plus the average interest
 local function weekly(n, r, years)
   local N = years * 48
@@ -679,6 +694,8 @@ local function income(h) return h.job and Hero.pay(S.st.towns[h.job.town], h.job
 local function refuse(kind, h, t, w, cost)
   if not Town.has(t, 'bank') then return L('В городе нет банка.', 'There is no bank in the town.') end
   if loanOf(kind) then return kind == 'h' and L('Ипотека уже есть: сначала погасите её.', 'You have a mortgage already: pay it off first.') or L('Сначала погасите прежний кредит на дело.', 'Pay off the old business loan first.') end
+  -- the plain loan is bounded by what the bank thinks the hero is worth (M.limit: wage, buildings, a record halves it)
+  if kind == 'g' then if cost > M.limit() then return F(L('Банк даёт не больше {1}.', 'The bank lends no more than {1}.'), money(max(0, M.limit()))) end return end
   if h.traits and h.traits.record then return L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.') end
   local inc = income(h) + (kind == 'b' and cost // 150 or 0)
   if kind == 'h' and inc == 0 then return L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.') end
@@ -694,7 +711,7 @@ function M.credit(kind, cost, fn, key, d, y)
   pay('world', 'hero', n, 'loan')
   local ok = fn()
   -- it went through when the price has left the purse
-  if ok == false or h.cash > before + n - cost // 2 then pay('hero', 'world', min(n, h.cash), 'loan'); return false end
+  if ok == false or kind ~= 'g' and h.cash > before + n - cost // 2 then pay('hero', 'world', min(n, h.cash), 'loan'); return false end
   local m = mon()
   m.ln[#m.ln + 1] = { k = kind, p = n, r = r, w = w, s = 0, t = h.town, at = key }
   S.news({ 'Банк дал {1}: {2}, {3} в неделю.', 'The bank lent {1}: {2}, {3} a week.' }, 0, KIND[kind], money(n), money(w))
@@ -713,15 +730,19 @@ scr.loan = function(a)
   local own = cost * DOWN[kind][a.d] // 100
   local n, r, years = cost - own, rate(kind, a.d, a.y), YEARS[kind][a.y]
   local w = weekly(n, r, years)
-  local b = { { 'h', T(KIND[kind]) }, { 'r', L('Цена', 'Price'), money(cost) }, { 't', L('Первый взнос', 'First payment') } }
-  local g = { 'g' }
-  for d, v in ipairs(DOWN[kind]) do g[#g + 1] = { v .. '%', function() a.d = d end, a.d == d } end
-  b[#b + 1] = g
+  local plain = #DOWN[kind] == 1
+  local b = { { 'h', T(KIND[kind]) }, { 'r', plain and L('Сумма', 'Sum') or L('Цена', 'Price'), money(cost) } }
+  if not plain then
+    b[#b + 1] = { 't', L('Первый взнос', 'First payment') }
+    local g = { 'g' }
+    for d, v in ipairs(DOWN[kind]) do g[#g + 1] = { v .. '%', function() a.d = d end, a.d == d } end
+    b[#b + 1] = g
+  end
   b[#b + 1] = { 't', L('Срок', 'Years') }
-  g = { 'g' }
+  local g = { 'g' }
   for y, v in ipairs(YEARS[kind]) do g[#g + 1] = { F(L('{1} лет', '{1} yrs'), v), function() a.y = y end, a.y == y } end
   b[#b + 1] = g
-  b[#b + 1] = { 'r', L('Своих сейчас', 'Your own now'), money(own) }
+  if not plain then b[#b + 1] = { 'r', L('Своих сейчас', 'Your own now'), money(own) } end
   b[#b + 1] = { 'r', L('Банк даёт', 'The bank lends'), money(n) }
   b[#b + 1] = { 'r', L('Ставка', 'Rate'), pct(r) .. L(' в год', ' a year') }
   b[#b + 1] = { 'r', L('Платёж', 'Payment'), money(w) .. L(' в нед.', ' a week') }

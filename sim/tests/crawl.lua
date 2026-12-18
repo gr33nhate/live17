@@ -1,0 +1,165 @@
+-- The crawler: every screen and every kind of building, every button on it pressed, and every screen a button opens
+-- crawled the same way. After each tap: no swallowed error (S.err), at most 1024 drawing commands, no call longer
+-- than the reader allows, and not a cent appeared or vanished.
+--   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en] [most taps]
+local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 6000
+local files = {}
+local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
+files['simlang.txt'] = LANG
+dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
+on_load(fake)
+local S = Sim
+local U = S.U
+local function idle() for _ = 1, 300 do if fake.turn() <= 0 then break end end end
+idle()
+S.Create.reroll(); S.begin(1910, 2, S.Create.p, nil, '777', 1); idle()
+S.save()
+local base0, base
+base = files['sim.sav'] or (function() for k, v in pairs(files) do if type(v) == 'string' and v:sub(1, 3) == 'S1{' then return v, k end end end)()
+local FILE
+for k, v in pairs(files) do if v == base then FILE = k end end
+base0 = base
+
+local bad, taps, seenErr = 0, 0, {}
+local function fail(where, what)
+  local key = where .. ': ' .. tostring(what):gsub('index.lua:%d+', 'idx'):sub(1, 160)
+  if not seenErr[key] then seenErr[key] = true; bad = bad + 1; print('FAIL ' .. key) end
+end
+local function total()
+  local st = S.st
+  if not (st and st.towns and st.world) then return end
+  local h = st.hero
+  local s = st.world + (st.worldBig or 0) * 1000000000 + (h and (h.cash or 0) + (h.bank or 0) or 0)
+  for _, t in ipairs(st.towns) do s = s + t.folk + t.biz + t.gov + (t.state or 0) end
+  return s
+end
+-- a call is measured in instructions, as the reader counts them
+local steps
+local function timed(fn, ...)
+  steps, fake.extended = 0, 0
+  debug.sethook(function() steps = steps + 1000 end, '', 1000)
+  local ok, err = pcall(fn, ...)
+  debug.sethook()
+  return ok, err, steps <= (fake.extended >= 20000 and 8000000 or 1500000)
+end
+local function where() local top = U.stack[#U.stack]; return top and top[1] or '?' end
+local function look(tag, quiet)
+  local ok, err, fast = timed(on_draw, fake, canvas)
+  if quiet and (not ok or S.err) then S.err = nil; return false end
+  if not ok then fail(tag .. ' draw ' .. where(), err) end
+  if not fast then fail(tag .. ' draw ' .. where(), 'longer than the reader allows: ' .. steps) end
+  if S.err then fail(tag .. ' ' .. where(), S.err); S.err = nil end
+  if canvas.issued() > 1024 then fail(tag .. ' ' .. where(), 'drawing commands ' .. canvas.issued()) end
+  return ok
+end
+-- back to the saved life when this one cannot go on (death, prison, the front, a new life)
+local function fresh()
+  files[FILE] = base
+  S.st = nil
+  S.load()
+  idle()
+end
+local function topUp()
+  local h = S.st and S.st.hero
+  if not h or h.dead or h.jail or h.army then fresh(); h = S.st.hero end
+  h.health, h.energy, h.food, h.mood = 100, 100, 80, 70
+  if h.cash < 200000 then S.pay('world', 'hero', 200000 - h.cash, 'test') end
+  S.st.min = 9 * 60
+  if S.st.scenes then for k = #S.st.scenes, 1, -1 do S.st.scenes[k] = nil end end
+end
+local function copy(stack) local c = {}; for k, e in ipairs(stack) do c[k] = { e[1], e[2] } end; return c end
+local function open(stack, town)
+  topUp()
+  if town then S.st.hero.town = town end
+  U.stack = copy(stack); U.page = 1
+  -- a screen the game only opens with an argument is not reached without one: it is skipped, not failed
+  return look('open', #stack == 1 and stack[1][2] == nil)
+end
+
+-- the hero in three states, each crawled anew: as born; the mayor of the biggest town; the owner of a house and a shop
+local st0 = S.st
+local towns = {}
+for _, t in ipairs(st0.towns) do towns[#towns + 1] = t.id end
+table.sort(towns, function(a, b) return S.Town.pop(st0.towns[a]) > S.Town.pop(st0.towns[b]) end)
+local PHASES = {
+  { 'plain' },
+  { 'mayor', function(st, h)
+    local t = st.towns[towns[1]]
+    h.town = t.id
+    S.Civic.civ()
+    h.mayor = t.id
+    st.civ.of = { c = t.id, left = 48, appr = 60, susp = 0, took = 0, terms = 0, next = st.day + 10, tax = 10, b = {}, away = 0, acc = 0, debt = 0 }
+    S.pay('world', { t.id, 'gov' }, 5000000, 'test')
+  end },
+  { 'owner', function(st, h)
+    local t = st.towns[towns[1]]
+    h.town = t.id
+    S.pay('world', 'hero', 10000000, 'test')
+    for i = 1, #t.plots do if S.A.can(S.A.by.buy_home, nil, i) == nil and S.A.run(S.A.by.buy_home, nil, i) then break end end
+    if S.Biz and S.Biz.build then S.Biz.build(t, S.K.by.shop) end
+    for _ = 1, 120 do S.Day.one() end   -- the shop is built and opens
+    print('owner: home', h.home and h.home.own, 'businesses', S.st.biz and next(S.st.biz.f) ~= nil)
+  end },
+}
+local total0 = 0
+for _, ph in ipairs(PHASES) do
+  files[FILE] = base0
+  S.st = nil; S.load(); idle()
+  if ph[2] then ph[2](S.st, S.st.hero); idle() end
+  S.save(); base = files[FILE]
+  local queue, known = {}, {}
+  local function add(stack, town)
+    local top = stack[#stack]
+    -- a screen is crawled once for each simple argument it is opened with (up to eight), once for any table argument
+    local a = type(top[2]) ~= 'table' and top[2] ~= nil and tostring(top[2]) or ''
+    local key = top[1] .. (top[1] == 'spot' and ('/' .. tostring(town) .. '/' .. a) or '/' .. a)
+    if known[key] then return end
+    known[top[1]] = (known[top[1]] or 0) + 1
+    if known[top[1]] > 8 and top[1] ~= 'spot' then return end
+    known[key] = true
+    queue[#queue + 1] = { stack = copy(stack), town = town }
+  end
+  -- every screen that opens without an argument
+  local names = {}
+  for name in pairs(U.screens) do names[#names + 1] = name end
+  table.sort(names)
+  local SKIP = { gen = true, creator = true, start = true, dead = true, heir = true }
+  for _, name in ipairs(names) do if not SKIP[name] then add({ { name } }) end end
+  -- one building of every kind, in three towns of different size
+  local st = S.st
+  for _, id in ipairs({ towns[1], towns[#towns // 2], towns[#towns] }) do
+    local t, kinds = st.towns[id], {}
+    for i = 1, #t.plots do
+      local k = S.Town.at(t, i)
+      local kid = k and k.id or 'empty'
+      if not kinds[kid] then kinds[kid] = true; add({ { 'town' }, { 'spot', i } }, t.id) end
+    end
+  end
+  local taps0, bad0 = taps, bad
+  local q = 1
+  while q <= #queue and taps < MOST do
+    local item = queue[q]; q = q + 1
+    local n = open(item.stack, item.town) and #U.hits or 0
+    for k = 1, n do
+      if taps >= MOST then break end
+      open(item.stack, item.town)
+      local hk = U.hits[k]
+      if not hk then break end
+      local before = total()
+      local ok, err, fast = timed(on_input, fake, { type = 'touch', x = hk[1] + hk[3] // 2, y = hk[2] + hk[4] // 2 })
+      taps = taps + 1
+      local tag = ph[1] .. ' ' .. item.stack[#item.stack][1] .. '#' .. k
+      if not ok then fail(tag, err) end
+      if not fast then fail(tag, 'tap longer than the reader allows: ' .. steps) end
+      if S.err then fail(tag .. ' -> ' .. where(), S.err); S.err = nil end
+      idle()
+      local after = total()
+      if before and after and S.st and before ~= after then fail(tag .. ' -> ' .. where(), 'money moved ' .. (after - before)) end
+      look(tag)
+      if S.st and S.st.hero and not S.st.hero.dead and U.stack[1] then add(U.stack, S.st.hero.town) end
+    end
+  end
+  print(string.format('%s %s: taps %d, screens %d, failures %d', LANG, ph[1], taps - taps0, q - 1, bad - bad0))
+end
+print(string.format('%s: taps %d, failures %d', LANG, taps, bad))
+print(bad == 0 and 'crawl OK' or 'crawl FAIL')
