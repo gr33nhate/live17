@@ -337,7 +337,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     job.tier = nxt
     return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt)))
   end })
-act('quit', 'work', {'Уволиться','Leave the job'}, { job = true,
+act('quit', 'work', {'Уволиться','Leave the job'}, { job = true, sure = true,
   run = function() Hero.lose({ 'Вы уволились.', 'You have left your job.' }); return L('Вы уволились.', 'You have left your job.') end })
 
 -- Home ----------------------------------------------------------------------------------------------------------
@@ -390,7 +390,7 @@ act('buy_home', 'home', {'Купить дом','Buy a house'}, { mins = 120, wee
     h.home = { town = t.id, plot = x, own = true }
     return S.F(L('Теперь это ваш дом: {1}. Платить за жильё больше не нужно.', 'This house is yours now: {1}. No more rent to pay.'), S.T(k.name))
   end })
-act('sell_home', 'home', {'Продать дом','Sell the house'}, { home = true, mins = 120, week = true, to = 660,
+act('sell_home', 'home', {'Продать дом','Sell the house'}, { home = true, sure = true, mins = 120, week = true, to = 660,
   test = function(h) if not h.home.own then return L('Дом не ваш.', 'The house is not yours.') end end,
   run = function(h, t)
     local k, p = Town.at(t, h.home.plot)
@@ -401,7 +401,7 @@ act('sell_home', 'home', {'Продать дом','Sell the house'}, { home = tr
     h.home = nil
     return S.F(L('Дом продан за {1}.', 'The house is sold for {1}.'), S.money(sum))
   end })
-act('leave_home', 'home', {'Съехать','Move out'}, {
+act('leave_home', 'home', {'Съехать','Move out'}, { sure = true,
   test = function(h)
     if not h.home then return L('У вас нет жилья.', 'You have no home.') end
     if h.home.own then return L('Свой дом можно только продать.', 'A house of your own can only be sold.') end end,
@@ -436,7 +436,7 @@ act('buy', 'own', {'Купить здание','Buy the building'}, { mins = 120
     Town.touch(t)
     return S.F(L('Куплено: {1}. Доход приходит по понедельникам, за состоянием следите сами.', 'Bought: {1}. The income comes on Mondays; the upkeep is yours.'), S.T(k.name))
   end })
-act('sell', 'own', {'Продать здание','Sell the building'}, { mins = 120, week = true, to = 660,
+act('sell', 'own', {'Продать здание','Sell the building'}, { sure = true, mins = 120, week = true, to = 660,
   test = function(h, t, i, x)
     local k, p = Town.at(t, x or 0)
     if not k or Town.ownerOf(p) ~= 2 then return L('Это не ваше.', 'It is not yours.') end

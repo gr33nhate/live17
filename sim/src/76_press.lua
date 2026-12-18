@@ -377,7 +377,8 @@ local function rollEvent()
   local pool = { 'epidemic', 'building', 'fair', 'fair', 'harvest' }
   if jobHere(id) and Town.pop(t) >= 150 then pool[#pool + 1] = 'strike' end
   if W.around(t, 'w') > 0 then pool[#pool + 1] = 'flood' end
-  if dice(9) == 1 and not (pr.war and st.day - pr.war < 12 * 336) then pool = { 'war' } end
+  -- a war: never in the first three years of a world, then at most once in fifteen
+  if dice(12) == 1 and st.day >= 3 * 336 and not (pr.war and st.day - pr.war < 15 * 336) then pool = { 'war' } end
   if #pool > 1 and dice(4) == 1 then pool[#pool + 1] = 'crisis'; pool[#pool + 1] = 'boom' end
   for _ = 1, 4 do
     local kind = pool[dice(#pool)]

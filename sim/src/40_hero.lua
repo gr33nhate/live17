@@ -289,7 +289,12 @@ function Hero.night(where)
         S.news({ 'Болезнь перешла в тяжёлую. Нужна больница.', 'The illness has turned grave. You need a hospital.' }, h.town)
       end
     else
-      Hero.fx({ health = -5 }, 'ill')
+      Hero.fx({ health = -4 }, 'ill')
+      -- the body fights too: warm, fed and in bed, a grave illness sometimes turns back to a mild one
+      if indoors and h.food >= 40 and S.rnd(100) <= 3 then
+        ill.sev, ill.len = 1, ill.days + 5
+        S.news({ 'Жар спал. Болезнь отступила, но ещё не ушла.', 'The fever broke. The illness has eased, but is not gone.' }, h.town)
+      end
     end
     if h.energy > 60 then h.energy = 60 end
   else

@@ -1436,13 +1436,18 @@ local function page(g, a)
     local sum = Town.price(t, i) * 4 // 5
     if S.Hall.razing(t, i) then lines(S.F(L('Дом сносят: осталось около {1} нед.', 'The house is being pulled down: about {1} weeks left.'), t.rz[i][1]), y + 116, 2); return end
     U.btn(8, y + 118, 112, 48, L('Ремонт', 'Repair'), function() if cond < 10 then U.go('repair', { t = a.t, i = i }) else S.note(L('Чинить нечего.', 'Nothing to mend.')) end end)
-    U.btn(124, y + 118, 112, 48, L('Снести', 'Pull down'), function() U.go('hall_raze', { t = a.t, i = i }) end)
-    U.btn(240, y + 118, 232, 48, (ui.sell and L('Точно продать? ', 'Sell, sure? ') or L('Продать · ', 'Sell · ')) .. S.money(sum), function()
+    -- the same rules as under the plan of any building (Hall.canRaze), and the one page of "sure?" for a sale
+    U.btn(124, y + 118, 112, 48, L('Снести', 'Pull down'), function()
+      if S.Hall.canRaze(t, k, p, i) then U.go('hall_raze', { t = a.t, i = i }) else S.note(L('Это здание сейчас снести нельзя.', 'This building cannot be pulled down now.')) end
+    end)
+    U.btn(240, y + 118, 232, 48, L('Продать · ', 'Sell · ') .. S.money(sum), function()
       if away then S.note(away); return end
-      if not ui.sell then ui.sell = true; return end
-      local act = A.by[live and 'sell_home' or 'sell']
-      if A.run(act, nil, not live and i or nil) then ui = {}; U.back() end
-    end, ui.sell)
+      U.ask(L('Продать дом?', 'Sell the house?'), S.money(sum), L('Продать', 'Sell'), function()
+        local ok, no = A.run(A.by[live and 'sell_home' or 'sell'], nil, not live and i or nil)
+        if ok then ui = {}; U.back() end
+        return not ok and no or nil
+      end)
+    end)
   elseif ui.up then
     local u = UPBY[ui.up]
     U.bold(16, y, upName(u, t), 20)

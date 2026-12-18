@@ -581,8 +581,10 @@ Scene.def('lawsaid', { t = {'Приговор', 'The sentence'},
 -- a day behind bars: the prison feeds and keeps; nothing else can be done
 local function jailDay()
   local h = hero()
-  if h.food < 76 then h.food = 76 end
+  -- enough for the body to mend at night (a night takes 40), and the prison infirmary takes a grave illness
+  if h.food < 85 then h.food = 85 end
   if h.clean < 50 then h.clean = 50 end
+  if h.ill and h.ill.sev == 2 then h.ill.sev, h.ill.len = 1, h.ill.days + 5 end
   Hero.night('jail')
 end
 local one = S.Day.one

@@ -657,12 +657,14 @@ local function budgetMood(t, of)
 end
 local function salary(t) return wage0(t, 1240) end
 C.salary = salary
-local tab = 1
-function C.tab(n) tab = n end -- to open a page of tabs on the one asked for
+-- every page of tabs keeps its own open tab: the town hall and the great works do not share one
+local tab, tabKey, TABS = 1, 'office', { office = 1, great = 1 }
+local function useTab(key) tabKey, tab = key, TABS[key] or 1 end
+function C.tab(n, key) TABS[key or 'great'] = n end -- to open a page of tabs on the one asked for
 local function tabs(names)
   return { 'img', 48, function(g, x, y, w)
     local bw = (w - (#names - 1) * 4) // #names
-    for k, s in ipairs(names) do U.btn(x + (k - 1) * (bw + 4), y, bw, 40, s, function() tab = k; U.page = 1 end, false, tab == k) end
+    for k, s in ipairs(names) do U.btn(x + (k - 1) * (bw + 4), y, bw, 40, s, function() tab = k; TABS[tabKey] = k; U.page = 1 end, false, tab == k) end
   end }
 end
 local function scaleRows(b, t)
@@ -689,6 +691,7 @@ local function census(b, t)
 end
 local DECREE = { { 'care', {'Больницы: медицина','Hospitals: care'}, 220 }, { 'clean', {'Вода и уборка: чистота','Water and streets'}, 190 }, { 'safe', {'Патрули: безопасность','Patrols: safety'}, 190 } }
 scr.office = function()
+  useTab('office')
   local st, h, c = S.st, hero(), civ()
   local of = c.of
   local t = of and st.towns[of.c]
@@ -1243,6 +1246,7 @@ local function gives(k)
 end
 local gsel
 scr.great = function()
+  useTab('great')
   local st, h, c = S.st, hero(), civ()
   local t = Hero.town()
   local b = { { 'h', L('Великие стройки', 'Great works') }, { 's', L('то, что остаётся на карте', 'what stays on the map') },

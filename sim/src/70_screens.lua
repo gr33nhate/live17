@@ -17,12 +17,15 @@ end
 local function button(a, i, x, label, sub, after)
   if type(a) == 'string' then a = A.by[a] end
   local no = A.can(a, i, x)
-  return { 'b', label or S.T(a.name), function()
+  local function run()
     local ok = A.run(a, i, x)
     if S.st.hero.dead then S.forget(); U.home('dead') elseif ok then
       if a.cat == 'sleep' or a.id == 'ward' or a.id == 'stay' then S.save(); U.home('hero') elseif after then after() end
     end
-  end, sub or terms(a, i, x), no }
+  end
+  -- what cannot be taken back is asked once more, on the one page of "sure?"
+  local go = a.sure and function() U.ask(S.T(a.name) .. '?', sub or terms(a, i, x) or '', L('Да', 'Yes'), run) end or run
+  return { 'b', label or S.T(a.name), go, sub or terms(a, i, x), no }
 end
 -- the same purchase on credit, right under it (84_money): a home on a mortgage, anything else on a business loan
 local function onCredit(b, kind, cost, id, x, key)
@@ -109,9 +112,6 @@ scr.ask = function(a)
   return { { 'h', a[1] }, { 't', a[2] or '' }, { 'gap', 8 }, { 'b', a[3], function() U.back(); local s = a[4](a[5]); if type(s) == 'string' then S.note(s) end; S.save() end },
     { 'b', L('Нет', 'No'), function() U.back() end } }
 end
-scr.sure = function(id)
-  return { { 'h', S.T(A.by[id].name) .. '?' }, button(id, nil, nil, L('Да', 'Yes'), nil, function() U.back() end), { 'b', L('Нет', 'No'), function() U.back() end } }
-end
 
 scr.home = function()
   local st, h, t = S.st, S.st.hero, Hero.town()
@@ -168,7 +168,7 @@ scr.home = function()
     end
   end
   if home and home.flat and home.town == t.id then
-    b[#b + 1] = { 'b', L('Продать квартиру', 'Sell the flat'), function() S.note(S.F(L('Квартира продана: {1}.', 'The flat is sold: {1}.'), S.money(A.sellFlat(h)))) end, S.money(A.flatPrice(t, home.plot, home.flat) * 4 // 5) }
+    b[#b + 1] = { 'b', L('Продать квартиру', 'Sell the flat'), function() U.ask(L('Продать квартиру?', 'Sell the flat?'), S.money(A.flatPrice(t, home.plot, home.flat) * 4 // 5), L('Продать', 'Sell'), function() return S.F(L('Квартира продана: {1}.', 'The flat is sold: {1}.'), S.money(A.sellFlat(h))) end) end, S.money(A.flatPrice(t, home.plot, home.flat) * 4 // 5) }
   end
   if not any then b[#b + 1] = { 't', L('На этой неделе жильё в городе никто не сдаёт. Спросите через неделю.', 'Nobody in the town has a room to let this week. Ask again in a week.') } end
   if home and (home.rent or home.kin) then b[#b + 1] = button('leave_home', nil, nil, home.town ~= t.id and S.F(L('Отказаться от жилья: {1}', 'Give up the room in {1}'), Town.name(st.towns[home.town])) or nil) end
@@ -466,8 +466,11 @@ local function deeds(b, t, i)
       local sum = Town.land(t) * 4 // 5
       b[#b + 1] = { 'b', L('Открыть здесь дело', 'Open a business here'), function() U.go('biz_open', { at = i }) end }
       b[#b + 1] = { 'b', L('Продать землю городу', 'Sell the land to the town'), function()
-        if t.gov < sum then S.note(L('В казне города нет денег на выкуп.', 'The town has no money to buy it.')); return end
-        S.pay({ t.id, 'gov' }, 'hero', sum, 'sale'); t.plots[i] = 0; Town.touch(t); S.note(S.F(L('Земля продана: {1}.', 'The land is sold: {1}.'), S.money(sum))); U.back()
+        U.ask(L('Продать землю городу?', 'Sell the land to the town?'), S.money(sum), L('Продать', 'Sell'), function()
+          if t.gov < sum then return L('В казне города нет денег на выкуп.', 'The town has no money to buy it.') end
+          S.pay({ t.id, 'gov' }, 'hero', sum, 'sale'); t.plots[i] = 0; Town.touch(t); U.back()
+          return S.F(L('Земля продана: {1}.', 'The land is sold: {1}.'), S.money(sum))
+        end)
       end, S.money(sum), h.town ~= t.id and L('Вы не в этом городе.', 'You are not in this town.') or nil }
     end
     return

@@ -641,7 +641,8 @@ local function box(g, x, y, on, s, bold)
   ;(bold and U.bold or U.text)(x + 26, y, s, 19)
 end
 -- "are you sure": the title, the text, yes (act op a, then back) and back
-local function sure(t, x, yes, op, a) return { { 'h', t }, { 't', x }, { 'b', yes, function() act(op, a); U.back() end }, { 'b', L('Назад', 'Back'), U.back } } end
+-- the one page of "sure?" (U.ask), drawn in place
+local function sure(t, x, yes, op, a) return U.screens.ask({ t, x, yes, function() act(op, a) end }) end
 U.screens.dream = function(arg)
   local z, now = Z(), day()
   local d = z.d

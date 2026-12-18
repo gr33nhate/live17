@@ -877,9 +877,8 @@ scr.band = function()
         S.Face.who(g, x, y, 0.5, m)
         U.bold(x + 66, y + 6, S.People.name(m), 20)
         U.text(x + 66, y + 32, T(inst[m.i]) .. ' ' .. m.sk .. L(' · настрой ', ' · spirits ') .. m.h, 16)
-        U.btn(x + 336, y + 8, 112, 44, ask == k and L('Точно?', 'Sure?') or L('Проститься', 'Part'), function()
-          if ask ~= k then ask = k; return end
-          ask = nil; part(b, k); moods(b, -6)
+        U.btn(x + 336, y + 8, 112, 44, L('Проститься', 'Part'), function()
+          U.ask(L('Проститься?', 'Part ways?'), S.People.name(m) .. L(' уйдёт из труппы. Остальные расстроятся.', ' leaves the band. The rest will be upset.'), L('Проститься', 'Part'), function() part(b, k); moods(b, -6) end)
         end)
       end })
     end
@@ -1056,7 +1055,8 @@ S.on('week', function()
       end
     elseif w.gone then
       if nat == w.side and rnd(3) == 1 then w.gone = nil; crime('dodge'); push('patrol') end
-    elseif not w.called and not h.jail and not h.mayor and Hero.age() >= 18 and Hero.age() <= 50 and Scene.waiting() == 0 and rnd(4) == 1 then
+    -- the call-up comes to men of eighteen to forty; women may still volunteer from the recruiting office
+    elseif not w.called and h.sex ~= 2 and not h.jail and not h.mayor and Hero.age() >= 18 and Hero.age() <= 40 and Scene.waiting() == 0 and rnd(8) == 1 then
       Scene.push('draft', {})
     end
   elseif m.w and not war() then

@@ -157,11 +157,14 @@ local LO, HI = 1900, 1960
 local BUMP = { 94, 100, 88, 97, 82, 92, 100, 90, 96, 84, 93, 100, 87, 95, 90, 98, 83, 92, 99, 88 }
 local function sketch(x, y, w, h)
   g:rect(x, y, w, h); g:rect(x + 3, y + 3, w - 6, h - 6)
-  local cx, cy = x + w // 2, y + h // 2
-  local rx, ry = (w // 2 - 14) * 0.6, (h // 2 - 12) * 0.6
-  local function rim(a, k)
+  -- the island grows with the size of the world; the countries share it, each with a capital; a ruler of 50 km
+  local z, nn = S.W.sizeOf(C.size), C.nations
+  local k = ({ 0.55, 0.75, 0.95 })[C.size]
+  local cx, cy = x + w // 2, y + h // 2 - 6
+  local rx, ry = (w // 2 - 14) * k, (h // 2 - 18) * k
+  local function rim(a, r0)
     local n = math.floor(a) % 20
-    local r = (BUMP[n + 1] + (BUMP[(n + 1) % 20 + 1] - BUMP[n + 1]) * (a - math.floor(a))) / 100 * k
+    local r = (BUMP[n + 1] + (BUMP[(n + 1) % 20 + 1] - BUMP[n + 1]) * (a - math.floor(a))) / 100 * r0
     local t = a * math.pi / 10
     return math.floor(cx + rx * r * math.cos(t) + 0.5), math.floor(cy + ry * r * math.sin(t) + 0.5)
   end
@@ -170,10 +173,27 @@ local function sketch(x, y, w, h)
     for a = 0, 20 do local u, v = rim(a, 1 + (e - 1) * 4 / rx); pts[#pts + 1], pts[#pts + 2] = u, v end
     if e == 1 then g:polyline(pts) else for a = e, 19, 2 do g:line(pts[a * 2 - 1], pts[a * 2], pts[a * 2 + 1], pts[a * 2 + 2]) end end
   end
-  for t = 1, S.W.sizeOf(C.size)[3] do
-    local u, v = rim(20 * ((t * 0.618) % 1), 0.25 + 0.6 * ((t * 0.414 + 0.1) % 1))
-    if t == 1 then U.fill(u - 3, v - 3, 7, 7); U.paper(u - 1, v - 1, 3, 3) else U.fill(u - 1, v - 1, 3, 3) end
+  -- borders: dotted lines from the middle to the shore
+  if nn > 1 then
+    for j = 1, nn do
+      local a = (j - 0.5) * 20 / nn
+      for q = 1, 9, 2 do
+        local u1, v1 = rim(a, 0.1 + q * 0.09); local u2, v2 = rim(a, 0.1 + (q + 1) * 0.09)
+        g:line(u1, v1, u2, v2)
+      end
+    end
   end
+  -- towns: each country gets its share, its first town is its capital
+  for t = 1, z[3] do
+    local c = (t - 1) % nn
+    local f = ((t - 1) // nn * 0.618 + 0.21) % 1
+    local u, v = rim((c - 0.5 + 0.15 + f * 0.7) * 20 / nn, 0.3 + 0.55 * ((t * 0.414 + 0.1) % 1))
+    if t <= nn then U.fill(u - 3, v - 3, 7, 7); U.paper(u - 1, v - 1, 3, 3) else U.fill(u - 1, v - 1, 3, 3) end
+  end
+  local km = z[1] * S.W.KM
+  local bar = math.floor(50 * rx * 2 / km + 0.5)
+  U.fill(x + 10, y + h - 14, bar, 3); g:line(x + 10, y + h - 18, x + 10, y + h - 11); g:line(x + 10 + bar, y + h - 18, x + 10 + bar, y + h - 11)
+  U.text(x + 16 + bar, y + h - 24, L('50 км', '50 km'), 14)
 end
 scr.world = function()
   return page(function()

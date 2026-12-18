@@ -20,14 +20,14 @@ local PAGES = S.data({
     { {'В больницу, сейчас же · $30', 'To hospital at once · $30'}, { cash = -30, who = 'gov', health = -6, mood = -6, energy = -40 }, {'Аппендицит. Хирург показал его в банке и предложил забрать.', 'Appendicitis. The surgeon showed it in a jar and offered it to you.'}, soft = true,
       die = { 'side', 'side', {'До операции не хватило часа.', 'The operation was an hour too late.'} }, alt = { 'noclinic', false, {'Больницы рядом нет, резал фельдшер на кухонном столе. Повезло.', 'With no hospital near, a medic cut on a kitchen table. You were lucky.'} } },
     { {'Грелка и терпение', 'A hot-water bottle and patience'}, { health = -20, mood = -8 }, {'Отпустило. Врачи потом назвали это чудом и попросили больше так не делать.', 'It let go. Doctors later called it a miracle and asked you not to repeat it.'},
-      die = { 30, 'side', {'Грелку на аппендицит не кладут. Это знают все, кто пробовал, кроме тех, кто пробовал.', 'A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.'} } } } },
+      die = { 20, 'side', {'Грелку на аппендицит не кладут. Это знают все, кто пробовал, кроме тех, кто пробовал.', 'A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.'} } } } },
   b_heart = { t = {'Тяжесть в груди', 'A weight on the chest'}, x = {'На лестнице вдруг стало нечем дышать. Левая рука чужая, перила уходят вниз.', 'On the stairs there is suddenly no air. Your left arm is not yours, the rail is sinking.'}, o = {
     { {'Сесть и звать на помощь · $20', 'Sit down and call for help · $20'}, { cash = -20, who = 'gov', health = -18, mood = -5, ail = 'heart' }, {'Откачали. Сердце теперь надо беречь и лечить.', 'They brought you round. The heart now needs care and treatment.'}, soft = true,
       die = { 'heart', 'heart', {'Помощь бежала по лестнице. Не добежала один этаж.', 'Help was running up the stairs. One floor short.'} } },
     { {'Дойти до квартиры', 'Walk on to your room'}, { health = -25, ail = 'heart' }, {'Дошли и легли. Утром всё было серым, но было.', 'You got there and lay down. In the morning everything was grey, but it was there.'},
       die = { 28, 'heart', {'Ключ нашли в замке, уже повёрнутый.', 'They found the key in the lock, already turned.'} } } } },
   b_gas = { t = {'Странный запах', 'A strange smell'}, x = {'В кухне пахнет то ли газом, то ли соседским супом. Темно, под рукой спички.', 'The kitchen smells of gas, or of the neighbour\'s soup. It is dark, the matches are at hand.'}, o = {
-    { {'Посветить спичкой', 'Strike a match'}, { hurt = 'burn', mood = -8 }, {'Это был не совсем суп. Бровей пока нет.', 'It was not quite soup. No eyebrows for now.'}, die = { 14, 'fire', {'Это был не суп.', 'It was not the soup.'} } },
+    { {'Посветить спичкой', 'Strike a match'}, { hurt = 'burn', mood = -8 }, {'Это был не совсем суп. Бровей пока нет.', 'It was not quite soup. No eyebrows for now.'}, die = { 8, 'fire', {'Это был не суп.', 'It was not the soup.'} } },
     { {'Открыть окно и выйти', 'Open the window and leave'}, { mood = -3, fame = 2 }, {'Оказалось, суп. Сосед обиделся, но лучше так.', 'It was soup. The neighbour took offence, but better so.'} } } },
   b_river = { t = {'Крик с реки', 'A cry from the river'}, x = {'Мальчишка провалился под лодочный мостик. Народ стоит и советует. Вода холодная.', 'A boy has fallen through the jetty. People stand about and advise. The water is cold.'}, o = {
     { {'Прыгнуть', 'Jump in'}, { fame = 15, mood = 14, energy = -25, health = -5 }, {'Мать мальчишки неделю носила вам пироги.', 'For a week the boy\'s mother brought you pies.'},
@@ -36,12 +36,12 @@ local PAGES = S.data({
     { {'Позвать взрослых', 'Call for grown-ups'}, { fame = -3, mood = -8 }, {'Вы и есть взрослый. Вытащил рыбак.', 'You are the grown-up. A fisherman pulled him out.'} } } },
   b_mush = { t = {'Белый, крепкий', 'White and firm'}, x = {'Сосед принёс корзину грибов. Один подозрительно красивый. «Я такие всю жизнь ем», сказал сосед, которому двадцать.', 'A neighbour brought a basket of mushrooms. One is suspiciously pretty. "I have eaten these all my life," says the neighbour, aged twenty.'}, o = {
     { {'Пожарить всё', 'Fry them all'}, { food = 30, mood = 8 }, {'С картошкой вышло замечательно. Почти со всей.', 'With potatoes it was splendid. Nearly all of it.'},
-      die = { 7, 'food', {'Соседа откачали: ему красивый гриб не достался.', 'The neighbour was saved: the pretty one was not his.'} }, alt = { 33, { ill = 2, food = -20 } } },
+      die = { 5, 'food', {'Соседа откачали: ему красивый гриб не достался.', 'The neighbour was saved: the pretty one was not his.'} }, alt = { 33, { ill = 2, food = -20 } } },
     { {'Красивый выбросить', 'Throw the pretty one away'}, { food = 22, mood = 5 }, {'Сосед уважительно покрутил пальцем у виска.', 'The neighbour respectfully tapped his temple.'} } } },
   b_dog = { t = {'Чужая собака', 'A strange dog'}, x = {'Собака с пеной на морде укусила вас за ногу и ушла по делам. Рана маленькая.', 'A dog with foam on its muzzle bit your leg and went about its business. The wound is small.'}, o = {
     { {'Уколы в живот · $15', 'The injections · $15'}, { cash = -15, who = 'gov', energy = -10, mood = -5 }, {'Сорок уколов. Собаку вы теперь узнаёте издалека и первым переходите улицу.', 'Forty injections. Now you spot that dog from afar and cross the road first.'} },
     { {'Промыть и забыть', 'Wash it and forget'}, { hurt = 'cut' }, {'Собака просто ела мыло. Бывает.', 'The dog had simply been eating soap. It happens.'},
-      die = { 9, 'rabies', {'Через месяц вы испугались стакана воды. Было поздно.', 'A month later a glass of water frightened you. It was too late.'} } } } },
+      die = { 5, 'rabies', {'Через месяц вы испугались стакана воды. Было поздно.', 'A month later a glass of water frightened you. It was too late.'} } } } },
   b_roof = { t = {'Крыша течёт', 'The roof leaks'}, x = {'Капает ровно на подушку. Лестница есть, дождь ещё идёт, мастер придёт в четверг.', 'It drips right on the pillow. There is a ladder, the rain goes on, the roofer comes on Thursday.'}, o = {
     { {'Залезть самому', 'Climb up yourself'}, { mood = 10, energy = -15 }, {'Крыша больше не течёт.', 'The roof leaks no more.'}, alt = { 'slip', { hurt = 'leg' }, {'Крышу вы починили. Спускались быстрее, чем хотели.', 'You fixed the roof. You came down faster than you meant to.'} },
       die = { 'roof', 'fall', {'Крышу вы починили. Спуск вышел короче подъёма.', 'You fixed the roof. The way down was shorter than the way up.'} } },
@@ -49,7 +49,7 @@ local PAGES = S.data({
   b_bone = { t = {'Рыбная кость', 'A fish bone'}, x = {'Обед, щука, и вдруг ни вдохнуть, ни сказать. Соседи по столу продолжают спорить о погоде.', 'Lunch, pike, and suddenly no breath and no words. The others go on arguing about the weather.'}, o = {
     { {'Стучать по столу', 'Bang on the table'}, { health = -5, mood = -6 }, {'Повар обнял вас сзади так, что кость улетела в графин.', 'The cook hugged you from behind so hard that the bone flew into the jug.'} },
     { {'Заесть хлебом', 'Swallow some bread'}, { health = -9, food = 5 }, {'Прошло. Щуку вы с тех пор не уважаете.', 'It went down. You have had no respect for pike since.'},
-      die = { 5, 'bone', {'Хлеб кости не помог, вам тоже.', 'The bread helped neither the bone nor you.'} } } } },
+      die = { 3, 'bone', {'Хлеб кости не помог, вам тоже.', 'The bread helped neither the bone nor you.'} } } } },
   care_4 = { t = {'Нервы на пределе', 'Nerves at the limit'}, x = {'Чайник свистнул, и вы подпрыгнули. Ложка звенит о стакан сама. Пора что-то делать, пока не сделалось само.', 'The kettle whistled and you jumped. The spoon rattles in the glass by itself. Something must be done before it does itself.'}, o = {
     { {'В бар, к людям · $4', 'To the bar, among people · $4'}, { cash = -4, mood = 22, food = 8 }, {'Третий тост был за тишину. Его кричали.', 'The third toast was to silence. It was shouted.'}, need = 'drink' },
     { {'Баня и веник · $3', 'The bath house · $3'}, { cash = -3, mood = 18, energy = 4 }, {'Вы вышли красный, лёгкий и никому ничего не должный.', 'You came out red, light and owing nothing to anyone.'}, need = 'wash' },
@@ -927,7 +927,7 @@ table.insert(U.dealsMore, { {'Самочувствие','How you feel'}, 'body' 
 -- ================================================================ the days and the weeks
 function B.clocks()
   local h = hero()
-  h.bd = h.bd or { next = S.st.day + 40, seen = {}, care = {} }
+  h.bd = h.bd or { next = S.st.day + 200 + rnd(300), seen = {}, care = {} }
   return h.bd
 end
 -- An evening class before the night; after it, what the body has to say. The first trouble stops the run of days
@@ -948,7 +948,7 @@ function Hero.night(where)
   if S.winter() and rnd(100000) <= 30 * (tired < 30 and 16 or 10) // 10 * (Hero.age() > 60 and 5 or 2) // 2 then
     B.stop = B.hurt(rnd(2) == 1 and 'leg' or 'arm', { 'Гололёд, крыльцо, три ступеньки.', 'Ice, a porch, three steps.' }, 'cold')
   end
-  if rnd(1000000) <= 6 then return B.kill('luck', DATA:get('luck')[rnd(4)]) end
+  if rnd(1000000) <= 2 then return B.kill('luck', DATA:get('luck')[rnd(4)]) end
   -- a gauge at the edge: the game speaks first
   if h.jail or h.army or Scene.waiting() > 0 or day - (bd.any or -99) < 4 then return end
   for _, k in ipairs{ 1, 4, 3, 2 } do
@@ -1021,7 +1021,7 @@ S.on('week', function()
       if id == 'b_side' and not at and rnd(4) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
     end
     local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and l[rnd(#l)]
-    if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 80 + rnd(110) end
+    if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 300 + rnd(400) end   -- a few times in a life, not every season
   end
   temperWeek(h)
   -- the employer who paid for the course is owed eight weeks of work

@@ -400,7 +400,7 @@ local office0 = U.screens.office
 U.screens.office = function()
   local b = office0()
   local of = S.st.civ and S.st.civ.of
-  if of and S.st.hero.town == of.c then table.insert(b, 5, { 'b', L('Большие стройки и налог страны', 'Great works and the country tax'), function() S.Civic.tab(3); U.go('great') end }) end
+  -- the great works are reached from the office's own row of buttons (86_civic); no second button here
   return b
 end
 local city0 = U.screens.city
@@ -410,6 +410,5 @@ U.screens.city = function()
   local done = {}
   if t.big then for _, e in ipairs(TOWNW) do if t.big[e[1]] then done[#done + 1] = S.lower(T(DECK:get('t_' .. e[1])[1])) end end end
   if done[1] then b[#b + 1] = { 's', L('Построено городом: ', 'Built by the town: ') .. table.concat(done, ', ') .. '.' } end
-  b[#b + 1] = { 'b', L('Великие стройки, налог страны', 'Great works, the country tax'), function() S.Civic.tab(3); U.go('great') end }
   return b
 end

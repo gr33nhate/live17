@@ -967,7 +967,7 @@ scr.work = function()
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(Hero.pay(jt, nxt)) .. L(' в нед.', ' a week')) end
     if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), function() U.go('mission') end } end
-    b[#b + 1] = { 'g', { L('План недели', 'Week plan'), function() U.go('week_plan') end }, { L('Уволиться', 'Resign'), function() U.go('sure', 'quit') end } }
+    b[#b + 1] = { 'g', { L('План недели', 'Week plan'), function() U.go('week_plan') end }, { L('Уволиться', 'Resign'), function() U.ask(L('Уволиться?', 'Leave the job?'), L('Место займут сразу.', 'The post will be filled at once.'), L('Уволиться', 'Leave'), function() return (select(2, A.run(A.by.quit))) end) end } }
   elseif st.civ and st.civ.of and st.towns[st.civ.of.c] then
     -- the mayor's office is the hero's post: its pay and its work are in the town hall
     local of = st.civ.of
@@ -1086,14 +1086,9 @@ scr.week_plan = function()
     { 's', L('Ночлег: ', 'Bed: ') .. (here and L('дом', 'home') or L('улица', 'the street')) .. L(', сон даёт ', ', sleep gives ') .. gain .. (cost > 0 and L(', смена забирает ', ', a shift takes ') .. cost or '') .. '. '
       .. (gain - cost < 20 and (here and L('Сбавьте темп.', 'Slow down.') or L('Сначала найдите крышу над головой.', 'Find a roof first.')) or '') }, { 'gap', 6 } }
   if w.rem > 0 then b[#b + 1] = { 'b', L('Дожить прерванные дни: ', 'Live the paused days: ') .. w.rem, function() D.live(w.rem) end } end
-  b[#b + 1] = { 'g', { L('Неделя', 'One week'), function() D.live(7) end }, { L('Месяц', 'One month'), function() U.go('month') end } }
+  b[#b + 1] = { 'g', { L('Неделя', 'One week'), function() D.live(7) end }, { L('Месяц', 'One month'), function() U.ask(L('Прожить месяц подряд?', 'Live a month in a row?'), L('Время остановится само, если случится важное: болезнь, долг, письмо.', 'Time stops by itself if something important happens: illness, a debt, a letter.'), L('Прожить месяц', 'Live a month'), function() D.live(28) end) end } }
   if rep then b[#b + 1] = { 'b', L('Последний итог', 'Last result'), function() U.go('week_report') end } end
   return b
-end
-scr.month = function()
-  return { { 'h', L('Прожить месяц подряд?', 'Live a month in a row?') },
-    { 't', L('Вы будете жить по этому плану. Время остановится само, если случится важное: болезнь, долг, письмо, решение на работе.', 'You will live by this plan. Time stops by itself when something important happens: illness, debt, a letter, a decision at work.') },
-    { 'b', L('Прожить месяц', 'Live a month'), function() U.back(); D.live(28) end }, { 'b', L('Нет', 'No'), function() U.back() end } }
 end
 scr.week_report = function()
   local r, h, w = rep, S.st.hero, wk()
