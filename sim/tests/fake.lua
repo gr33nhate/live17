@@ -39,13 +39,14 @@ return function(opt)
     remove = function(_, k) if dir then os_remove(dir .. '/' .. k) else files[k] = nil end; return true end,
   }
   local later = {}
+  local cg = collectgarbage or _G.__cg -- the walk hides collectgarbage from the game: the reader has none
   local clock = 1000
   local ctx = {
     storage = storage, files = files,
     package = dofile('tests/pkg.lua')(os.getenv('SIM_PKG') or 'sim/pkg'),
     fonts = { size = function(_, n) return font(n) end, small = font(20) },
     clock = { millis = function() clock = clock + 17; return opt.seed or clock end },
-    gc = { count = function() return collectgarbage('count') * 1024 end, collect = function() collectgarbage('collect') end },
+    gc = { count = function() return cg('count') * 1024 end, collect = function() cg('collect') end },
     extended = 0,
     budget = {},
     invalidate = function() end,

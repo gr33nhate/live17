@@ -71,12 +71,14 @@ U.wrap = wrap
 -- when the pool gets tight: the reader gives Lua one pool for everything and closes the app when it runs out.
 U.TIGHT = 3000 -- KB counted by Lua; the reader's pool ends near 3900
 function U.lean(name)
-  if collectgarbage('count') < U.TIGHT then return end
-  collectgarbage()
-  if collectgarbage('count') < U.TIGHT - 150 then return end
+  -- the two big pictures are never kept together: the plan of a district waits on the card and comes back cheaply
+  if name == 'map' and S.TownArt then S.TownArt.forget() elseif name == 'place' and S.Map then S.Map.forget() end
+  if S.memKB() < U.TIGHT then return end
+  S.collect()
+  if S.memKB() < U.TIGHT - 150 then return end
   if name ~= 'map' and S.Map then S.Map.forget() end
   if name ~= 'place' and S.TownArt then S.TownArt.forget() end
-  collectgarbage()
+  S.collect()
 end
 function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
 function U.back()

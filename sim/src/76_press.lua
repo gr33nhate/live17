@@ -42,7 +42,7 @@ local CAP = 200
 local WORDS = S.data({
   rub = { work = {'Работа','Work'}, home = {'Дом','Home'}, body = {'Здоровье','Health'}, town = {'Город','Town'},
   world = {'Мир','The world'}, event = {'Событие','Event'}, case = {'Случай','Incident'}, ad = {'Объявление','Small ad'},
-  life = {'Жизнь','Life'}, cash = {'Деньги','Money'} },
+  life = {'Жизнь','Life'}, cash = {'Деньги','Money'}, law = {'Суд','Court'} },
   name = { health = {'здоровье','health'}, energy = {'бодрость','energy'}, food = {'сытость','food'}, mood = {'настроение','mood'},
   stock = {'еда в запасе','food in store'}, med = {'лекарство','medicine'}, skill = {'умение','skill'}, trust = {'доверие','trust'},
   fame = {'доброе имя','good name'} },
@@ -1169,7 +1169,7 @@ scr.press = function()
     Press.view = nil
     local b = { { 'h', paperName(t) }, { 's', L('Выходит раз в месяц', 'Comes out once a month') } }
     if n then
-      if cover.n ~= n or cover.t ~= t.id or cover.st ~= st then cover = { n = n, t = t.id, st = st, s = (article(compose(n, t)[1])) } end
+      if cover.n ~= n or cover.t ~= t.id or cover.st ~= st or cover.ru ~= S.ru then cover = { n = n, t = t.id, st = st, ru = S.ru, s = (article(compose(n, t)[1])) } end
       b[#b + 1] = head(monthName(n))
       b[#b + 1] = { 't', L('На первой полосе: ', 'On the front page: ') .. '«' .. cover.s .. '».' }
       b[#b + 1] = { 't', L('Внутри новости мира, работа в округе, политика и всякая всячина. Объявление внизу последней полосы иногда приносит деньги.', 'Inside: world news, jobs nearby, politics and oddities. The small ad on the last page sometimes pays.') }

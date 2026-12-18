@@ -631,15 +631,23 @@ scr.hero = function()
 end
 
 -- Affairs: everything to do, by kind
+-- Where a button that a later module adds to Affairs stands (U.dealsMore): by the screen it opens
+local DEAL_GROUP = { estates = 2, family = 2, self = 2, body = 2, bag = 2, aims = 2, clan = 2,
+  press = 3, events = 3, shop = 3, law = 3, hall = 3, great = 3 }
 scr.deals = function()
   local b = { { 'h', L('Дела', 'Affairs') } }
-  local g = { 'g', { L('Работа', 'Work'), function() U.go('work') end } }
-  for _, c in ipairs(A.CATS) do g[#g + 1] = { S.T(c[2]), function() U.go('cat', c[1]) end } end
-  g[#g + 1] = { L('Дом и ночлег', 'Home and bed'), function() U.go('home') end }
-  g[#g + 1] = { L('Люди', 'People'), function() U.go('people') end }
-  g[#g + 1] = { L('Город', 'The town'), function() U.go('city') end }
-  for _, e in ipairs(U.dealsMore) do if not e[3] or e[3]() then g[#g + 1] = { S.T(e[1]), function() U.go(e[2]) end } end end
-  b[#b + 1] = g
+  -- three grids under small headings: a page break may fall between them, so the list never runs off the screen
+  local g1 = { 'g', { L('Работа', 'Work'), function() U.go('work') end } }
+  for _, c in ipairs(A.CATS) do g1[#g1 + 1] = { S.T(c[2]), function() U.go('cat', c[1]) end } end
+  local g2 = { 'g', { L('Дом и ночлег', 'Home and bed'), function() U.go('home') end }, { L('Люди', 'People'), function() U.go('people') end } }
+  local g3 = { 'g', { L('Город', 'The town'), function() U.go('city') end } }
+  local gs = { g1, g2, g3 }
+  for _, e in ipairs(U.dealsMore) do
+    if not e[3] or e[3]() then local g = gs[DEAL_GROUP[e[2]] or 3]; g[#g + 1] = { S.T(e[1]), function() U.go(e[2]) end } end
+  end
+  b[#b + 1] = { 's', L('Каждый день', 'Every day') }; b[#b + 1] = g1
+  b[#b + 1] = { 's', L('Дом и люди', 'Home and people') }; b[#b + 1] = g2
+  b[#b + 1] = { 's', L('Город и остальное', 'The town and the rest') }; b[#b + 1] = g3
   local h = S.st.hero
   local far = Hero.rumour(Hero.town())
   if not h.job and far then b[#b + 1] = { 's', S.F(L('Говорят, люди нужны в соседнем месте: {1}.', 'They say hands are wanted nearby: {1}.'), Town.name(far)) } end
@@ -658,8 +666,7 @@ scr.journal = function()
 end
 
 scr.menu = function()
-  local mem = ctx and ctx.gc and ctx.gc.count and ctx.gc:count() or 0
-  if mem < 100000 then mem = mem * 1024 end
+  local mem = S.memKB() * 1024
   return { { 'h', L('Меню', 'Menu') },
     { 'b', S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end },
     { 'b', L('Сохранить', 'Save'), function() S.note(S.save() and L('Сохранено.', 'Saved.') or L('Не удалось сохранить.', 'Could not save.')) end },

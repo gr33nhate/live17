@@ -2,7 +2,9 @@
 -- no call may work longer than the reader allows.   lua5.4 sim/tests/ui.lua [taps] [seed]
 local TAPS, SEED = tonumber(arg and arg[1]) or 3000, tonumber(arg and arg[2]) or 1
 local hook, cgc = debug.sethook, collectgarbage
+_G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage, only ctx.gc: the game must do without it
 local fails = 0
+local MEM_MAX = tonumber(os.getenv('MEM_MAX')) or 3800 -- KB of live memory on the reader's Lua, measured on a computer (provisional until the reader's own figure)
 local function check(ok, text) if not ok then fails = fails + 1; if fails < 3000 then print('FAIL ' .. text) end end end
 for _, lang in ipairs{ 'ru', 'en' } do
   for _, bank in ipairs{ 'line', 'whole' } do
@@ -27,7 +29,23 @@ for _, lang in ipairs{ 'ru', 'en' } do
     end
     timed('on_load', on_load, fake)
     local seen, draws, most = {}, 0, 0
+    -- every cent moves from one account to another (S.pay): between two looks at the same life the sum stays
+    local lastSt, lastLo, lastHi
+    local function cash()
+      local st = S.st
+      local top = S.U.stack[#S.U.stack]
+      if not (st and st.towns and st.world) or (top and top[1] == 'gen') then lastSt = nil; return end -- the world is still being made
+      local h = st.hero
+      local sum = st.world + (h and (h.cash or 0) + (h.bank or 0) or 0)
+      for _, t in ipairs(st.towns) do sum = sum + t.folk + t.biz + t.gov end
+      local lo, hi = sum % 1000000000, (st.worldBig or 0) + sum // 1000000000
+      if lastSt == st and (lo ~= lastLo or hi ~= lastHi) then
+        check(false, string.format('%s: money appeared or vanished: %d cents', top and top[1], (hi - lastHi) * 1000000000 + lo - lastLo))
+      end
+      lastSt, lastLo, lastHi = st, lo, hi
+    end
     local function look()
+      cash()
       timed('on_draw', on_draw, fake, canvas)
       check(not S.err, lang .. ' ' .. tostring(S.U.stack[#S.U.stack] and S.U.stack[#S.U.stack][1]) .. ': ' .. tostring(S.err)); S.err = nil
       draws = draws + 1
@@ -48,7 +66,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
           check(op[2] >= -4 and op[2] + op[4] <= 484 and op[3] >= 0 and op[3] + op[5] <= 800, (top and top[1] or '') .. ': a box off the screen')
         end
       end
-      for _, h in ipairs(S.U.hits) do check(h[1] >= 0 and h[2] >= 0 and h[1] + h[3] <= 480 and h[2] + h[4] <= 800, 'a button off the screen') end
+      for _, h in ipairs(S.U.hits) do check(h[1] >= 0 and h[2] >= 0 and h[1] + h[3] <= 480 and h[2] + h[4] <= 800, string.format('%s: a button off the screen at %d,%d size %dx%d', top and top[1], h[1], h[2], h[3], h[4])) end
     end
     look()
     local r = SEED * 1000 + #lang + #bank
@@ -62,6 +80,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
       for k = 1, #S.U.hits, 3 do local h = S.U.hits[k]; if h and name ~= 'origin' and name ~= 'creator' and name ~= 'world' then timed('tap', on_input, fake, { type = 'touch', x = h[1] + 2, y = h[2] + 2 }); if S.U.stack[#S.U.stack][1] ~= name then break end; look() end end
     end
     S.U.home('start'); look()
+    local memTop, memWhere = 0, '?'
     for tap = 1, TAPS do
       while true do local n = 0; timed('timer', function() n = fake.turn() end); if n == 0 then break end; look() end
       local hits = S.U.hits
@@ -79,6 +98,10 @@ for _, lang in ipairs{ 'ru', 'en' } do
         timed('tap on ' .. top, on_input, fake, { type = 'pointer', phase = 'up', x = h[1] + rnd(h[3]) - 1, y = h[2] + rnd(h[4]) - 1 })
       end
       look()
+      if tap % 5 == 0 then -- what stays in memory once the garbage is gone, with the screen just drawn
+        cgc('collect'); local k = cgc('count') // 1
+        if k > memTop then memTop, memWhere = k, S.U.stack[#S.U.stack][1] end
+      end
       if top == 'dead' then lives = lives + 1 end
       -- the rare screens are opened by hand: the way to another town, and the inside of a building
       if S.st and S.st.hero and not S.st.hero.dead and tap % 25 == 5 then
@@ -104,7 +127,9 @@ for _, lang in ipairs{ 'ru', 'en' } do
     table.sort(names)
     for _, need in ipairs{ 'start', 'creator', 'letter', 'face', 'world', 'code', 'origin', 'story', 'hero', 'cat', 'work', 'home', 'people', 'trip', 'place', 'spot', 'map', 'deals', 'journal', 'menu', 'family', 'house' } do check(seen[need], lang .. ': the walk never saw the screen ' .. need) end
     check(S.bankMode == bank, 'texts were read as ' .. tostring(S.bankMode) .. ', wanted ' .. bank)
-    print(string.format('%s %s: %d taps, screens %s; most drawing commands %d; longest call %d thousand (%s); day %d', lang, bank, TAPS, #names, most, longest // 1000, where, S.st and S.st.day or 0))
+    print(string.format('%s %s: %d taps, screens %s; most drawing commands %d; longest call %d thousand (%s); day %d; most memory %d KB (%s)', lang, bank, TAPS, #names, most, longest // 1000, where, S.st and S.st.day or 0, memTop, memWhere))
+    -- the budget holds on the reader's Lua (32-bit numbers): see docs/arch/95-simulator.md, "Память"
+    if math.maxinteger == 0x7fffffff then check(memTop <= MEM_MAX, string.format('%s: memory %d KB over the budget of %d KB (%s)', lang, memTop, MEM_MAX, memWhere)) end
   end
 end
 print(fails == 0 and 'ui OK' or 'ui FAILED: ' .. fails)

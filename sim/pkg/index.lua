@@ -1,6 +1,11 @@
 do
-Sim={ver='0.5.0',ru=true}local S=Sim
+Sim={ver='0.6.0',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
+function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
+return collectgarbage and collectgarbage('count')//1 or 0
+end
+function S.collect()if not pcall(function()ctx.gc:collect()end)and collectgarbage then collectgarbage()end
+end
 local SIGNS,bank='0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-',nil
 local function signs(s,i,n)local v=0
 for k=i,i+n-1 do v=v*64+SIGNS:find(s:sub(k,k),1,true)-1 end
@@ -1787,11 +1792,12 @@ return out
 end
 U.wrap=wrap
 U.TIGHT=3000
-function U.lean(name)if collectgarbage('count')<U.TIGHT then return end
-collectgarbage()if collectgarbage('count')<U.TIGHT-150 then return end
+function U.lean(name)if name=='map'and S.TownArt then S.TownArt.forget()elseif name=='place'and S.Map then S.Map.forget()end
+if S.memKB()<U.TIGHT then return end
+S.collect()if S.memKB()<U.TIGHT-150 then return end
 if name~='map'and S.Map then S.Map.forget()end
 if name~='place'and S.TownArt then S.TownArt.forget()end
-collectgarbage()end
+S.collect()end
 function U.go(name,arg)U.stack[#U.stack+1]={name,arg};U.page=1;wrapped={};U.lean(name)end
 function U.back()if#U.stack>1 then U.stack[#U.stack]=nil;U.page=1;wrapped={};U.lean(U.stack[#U.stack][1]);return true end
 return false
@@ -3547,30 +3553,30 @@ if h.clean<30 then b[#b+1]={'s',L(-617)}end
 b[#b+1]={'gap',4}if home and home.town==t.id then b[#b+1]=button('sleep_home')else b[#b+1]={'b',L(-618),function()U.go('home')end}end
 return b
 end
-scr.deals=function()local b={{'h',L(-439)}}local g={'g',{L(-465),function()U.go('work')end}}for _,c in ipairs(A.CATS)do g[#g+1]={S.T(c[2]),function()U.go('cat',c[1])end}end
-g[#g+1]={L(-480),function()U.go('home')end}
-g[#g+1]={L(-492),function()U.go('people')end}g[#g+1]={L(-581),function()U.go('city')end}for _,e in ipairs(U.dealsMore)do if not e[3]or e[3]()then g[#g+1]={S.T(e[1]),function()U.go(e[2])end}end end
-b[#b+1]=g
+local DEAL_GROUP={estates=2,family=2,self=2,body=2,bag=2,aims=2,clan=2,press=3,events=3,shop=3,law=3,hall=3,great=3}scr.deals=function()local b={{'h',L(-439)}}local g1={'g',{L(-465),function()U.go('work')end}}for _,c in ipairs(A.CATS)do g1[#g1+1]={S.T(c[2]),function()U.go('cat',c[1])end}end
+local g2={'g',{L(-480),function()U.go('home')end},{L(-492),function()U.go('people')end}}local g3={'g',{L(-581),function()U.go('city')end}}local gs={g1,g2,g3}for _,e in ipairs(U.dealsMore)do
+if not e[3]or e[3]()then local g=gs[DEAL_GROUP[e[2]]or 3];g[#g+1]={S.T(e[1]),function()U.go(e[2])end}end
+end
+b[#b+1]={'s',L(-619)};b[#b+1]=g1
+b[#b+1]={'s',L(-620)};b[#b+1]=g2
+b[#b+1]={'s',L(-621)};b[#b+1]=g3
 local h=S.st.hero
-local far=Hero.rumour(Hero.town())
-if not h.job and far then b[#b+1]={'s',S.F(L(-475),Town.name(far))}end
+local far=Hero.rumour(Hero.town())if not h.job and far then b[#b+1]={'s',S.F(L(-475),Town.name(far))}end
 return b
 end
 scr.journal=function()local b={{'h',L(-440)}}for _,n in ipairs(S.st.news)do
 local d=n[1]b[#b+1]={'s',(d%28+1)..'.'..string.format('%02d',d%336//28+1)..'.'..(S.st.y0+d//336)}b[#b+1]={'t',S.newsText(n)}end
-if#S.st.news==0 then b[#b+1]={'t',L(-619)}end
+if#S.st.news==0 then b[#b+1]={'t',L(-622)}end
 return b
 end
-scr.menu=function()
-local mem=ctx and ctx.gc and ctx.gc.count and ctx.gc:count()or 0
-if mem<100000 then mem=mem*1024 end
-return{{'h',L(-620)},{'b',S.ru and'English'or'Русский',function()S.setLang(not S.ru)end},{'b',L(-621),function()S.note(S.save()and L(-622)or L(-623))end},
-{'b',L(-624),function()U.go('creator')end},{'gap',10},{'r',L(-625),S.ver},{'r',L(-626),string.format('%d',mem//1024)..L(-627)},{'r',L(-628),tostring(S.bankMode or'-')},{'r',L(-629),tostring(Hero.age())}}
+scr.menu=function()local mem=S.memKB()*1024
+return{{'h',L(-623)},{'b',S.ru and'English'or'Русский',function()S.setLang(not S.ru)end},{'b',L(-624),function()S.note(S.save()and L(-625)or L(-626))end},
+{'b',L(-627),function()U.go('creator')end},{'gap',10},{'r',L(-628),S.ver},{'r',L(-629),string.format('%d',mem//1024)..L(-630)},{'r',L(-631),tostring(S.bankMode or'-')},{'r',L(-632),tostring(Hero.age())}}
 end
 scr.dead=function()local h=S.st.hero
 local d=h.dead
-return{{'h',L(-630)},{'t',S.F(L(-631),d.age,S.T(Hero.CAUSE[d.cause]or Hero.CAUSE.ill),Town.name(S.st.towns[d.town]))},
-{'r',L(-599),S.T(K.edu[h.edu+1])},{'r',L(-632),tostring(h.shifts)},{'r',L(-633),S.money(h.cash+h.bank)},{'gap',10},{'b',L(-457),function()U.home('start')end}}
+return{{'h',L(-633)},{'t',S.F(L(-634),d.age,S.T(Hero.CAUSE[d.cause]or Hero.CAUSE.ill),Town.name(S.st.towns[d.town]))},
+{'r',L(-599),S.T(K.edu[h.edu+1])},{'r',L(-635),tostring(h.shifts)},{'r',L(-636),S.money(h.cash+h.bank)},{'gap',10},{'b',L(-457),function()U.home('start')end}}
 end
 end
 do
@@ -3606,25 +3612,25 @@ local d,dd=n%10,n%100
 return n..((d==1 and dd~=11)and' год'or(d>=2 and d<=4 and(dd<12 or dd>14))and' года'or' лет')end
 S.years=years
 scr.creator=function()local p=C.p or C.reroll()return page(function()
-local left=free(p)head(L(-438))card(8,66,464,114)Face.draw(g,18,70,0.95,p.look,p.age)U.bold(130,74,Hero.name(p),22)U.text(130,104,(p.sex==1 and L(-634)or L(-635))..' · '..years(p.age),18)btn(130,132,165,44,L(-636),function()C.edit=Hero.name(p);C.lat=not S.ru;C.cap=false;U.go('letter')end)
-btn(300,132,164,44,L(-600),function()U.go('face')end)U.hit(12,68,112,108,function()U.go('face')end)btn(8,186,148,48,L(-637),C.reroll)btn(160,186,148,48,L(-638),function()p.sex=3-p.sex;p.look=Face.random(p.sex);if not p.name then rollName(p)end end)
-btn(312,186,78,48,L(-639),function()p.age=clamp(p.age-1,17,65)end)btn(394,186,78,48,L(-640),function()p.age=clamp(p.age+1,17,65)end)for i=1,6 do
+local left=free(p)head(L(-438))card(8,66,464,114)Face.draw(g,18,70,0.95,p.look,p.age)U.bold(130,74,Hero.name(p),22)U.text(130,104,(p.sex==1 and L(-637)or L(-638))..' · '..years(p.age),18)btn(130,132,165,44,L(-639),function()C.edit=Hero.name(p);C.lat=not S.ru;C.cap=false;U.go('letter')end)
+btn(300,132,164,44,L(-600),function()U.go('face')end)U.hit(12,68,112,108,function()U.go('face')end)btn(8,186,148,48,L(-640),C.reroll)btn(160,186,148,48,L(-641),function()p.sex=3-p.sex;p.look=Face.random(p.sex);if not p.name then rollName(p)end end)
+btn(312,186,78,48,L(-642),function()p.age=clamp(p.age-1,17,65)end)btn(394,186,78,48,L(-643),function()p.age=clamp(p.age+1,17,65)end)for i=1,6 do
 local y=246+(i-1)*66
 U.bold(14,y+6,S.T(Hero.STATS[i][1]),20)U.bold(186,y+5,tostring(p.stats[i]),22)
 U.text(14,y+32,S.T(Hero.STATS[i][2]),16)btn(224,y,60,56,'-',function()p.stats[i]=math.max(1,p.stats[i]-1)end)for k=1,Hero.TOP do local x=278+k*15;if k<=p.stats[i]then U.fill(x,y+18,9,20)else g:rect(x,y+18,9,20)end end
-btn(410,y,60,56,'+',function()if left<=0 then S.note(L(-641))
+btn(410,y,60,56,'+',function()if left<=0 then S.note(L(-644))
 elseif p.stats[i]<Hero.TOP then p.stats[i]=p.stats[i]+1
-else S.note(L(-642))end
+else S.note(L(-645))end
 end)end
 if S.said then
 U.paper(8,644,464,64);g:rect(8,644,464,64);U.fill(8,644,5,64)
 for k,line in ipairs(U.wrap(S.said,18,440))do if k<=2 then U.text(22,650+(k-1)*26,line,18)end end
 else
-U.mid(0,480,650,L(-643)..left,21,true)U.mid(0,480,680,L(-644),16)
+U.mid(0,480,650,L(-646)..left,21,true)U.mid(0,480,680,L(-647),16)
 end
-btn(8,722,148,66,L(-441),function()U.back()end)btn(164,722,308,66,L(-645),function()if left>0 and not p.warned then p.warned=true;S.note(L(-646));return end
+btn(8,722,148,66,L(-441),function()U.back()end)btn(164,722,308,66,L(-648),function()if left>0 and not p.warned then p.warned=true;S.note(L(-649));return end
 U.go('world')end,true)end)end
-scr.letter=function()return page(function()head(L(-647))card(10,74,460,66)U.mid(10,460,94,C.edit..'_',24,true)local lo=C.lat and'abcdefghijklmnopqrstuvwxyz'or'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
+scr.letter=function()return page(function()head(L(-650))card(10,74,460,66)U.mid(10,460,94,C.edit..'_',24,true)local lo=C.lat and'abcdefghijklmnopqrstuvwxyz'or'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
 local up=C.lat and'ABCDEFGHIJKLMNOPQRSTUVWXYZ'or'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'local alpha=C.cap and up or lo
 local step=C.lat and 1 or 2
 local function add(ch)local _,len=C.edit:gsub('[^\128-\191]','')if len<24 then C.edit=C.edit..ch;C.cap=(ch==' 'or ch=='-')end
@@ -3632,24 +3638,24 @@ end
 for j=1,#alpha//step do
 local ch=alpha:sub(1+(j-1)*step,j*step)btn(6+((j-1)%7)*67,156+(j-1)//7*68,66,66,ch,function()add(ch)end)end
 btn(8,510,102,60,C.lat and'АБВ'or'ABC',function()C.lat=not C.lat end)btn(114,510,96,60,C.cap and'abc'or'ABC',function()C.cap=not C.cap end)
-btn(214,510,168,60,L(-648),function()add(' ')end)btn(386,510,86,60,'-',function()add('-')end)btn(8,576,224,60,L(-649),function()C.edit='';C.cap=true end)btn(238,576,234,60,L(-650),function()C.edit=C.edit:gsub('[^\128-\191][\128-\191]*$','');if C.edit==''then C.cap=true end end)
-btn(8,646,168,68,L(-651),function()U.back()end)btn(182,646,290,68,L(-652),function()local s=C.edit:match('^%s*(.-)%s*$')local p=C.who or C.p
+btn(214,510,168,60,L(-651),function()add(' ')end)btn(386,510,86,60,'-',function()add('-')end)btn(8,576,224,60,L(-652),function()C.edit='';C.cap=true end)btn(238,576,234,60,L(-653),function()C.edit=C.edit:gsub('[^\128-\191][\128-\191]*$','');if C.edit==''then C.cap=true end end)
+btn(8,646,168,68,L(-654),function()U.back()end)btn(182,646,290,68,L(-655),function()local s=C.edit:match('^%s*(.-)%s*$')local p=C.who or C.p
 if s~=''and p then p.name=s end
 C.who=nil
 U.back()end,true)end)end
 scr.face=function()local live=S.st and S.st.hero and not C.p
 local p=live and S.st.hero or C.p
 if not p then return{{'t',''}}end
-return page(function()local f=Face.parse(p.look)local age=C.old and 70 or p.age or Hero.age()head(L(-653))g:rect(144,62,192,206);Face.draw(g,160,84,1.6,p.look,age)btn(8,84,128,60,L(-637),function()p.look=Face.random(p.sex or 1)end)
-btn(344,84,128,60,C.old and L(-595)or L(-654),function()C.old=not C.old end)for k,d in ipairs(Face.PARTS)do
+return page(function()local f=Face.parse(p.look)local age=C.old and 70 or p.age or Hero.age()head(L(-656))g:rect(144,62,192,206);Face.draw(g,160,84,1.6,p.look,age)btn(8,84,128,60,L(-640),function()p.look=Face.random(p.sex or 1)end)
+btn(344,84,128,60,C.old and L(-595)or L(-657),function()C.old=not C.old end)for k,d in ipairs(Face.PARTS)do
 local x,y=8+(k-1)%2*236,278+(k-1)//2*72
 local function by(n)f[k]=(f[k]-1+n)%d[2]+1;p.look=table.concat(f,'.')end
 U.mid(x,228,y,S.T(d[1]),16)
 turn(x,y+20,72,46,true,function()by(-1)end)U.mid(x+72,84,y+33,f[k]..' / '..d[2],18,true)turn(x+156,y+20,72,46,false,function()by(1)end)end
-btn(8,724,464,64,L(-652),function()C.old=nil;if live then S.save()end;U.back()end,true)end)end
+btn(8,724,464,64,L(-655),function()C.old=nil;if live then S.save()end;U.back()end,true)end)end
 local ERA={
-{1925,{'0AF','0AF'}},{1945,{'0AG','0AG'}},{1970,{'0AH','0AH'}},
-{9999,{'0AI','0AI'}},}local LO,HI=1900,1960
+{1925,{'0AI','0AI'}},{1945,{'0AJ','0AJ'}},{1970,{'0AK','0AK'}},
+{9999,{'0AL','0AL'}},}local LO,HI=1900,1960
 local BUMP={94,100,88,97,82,92,100,90,96,84,93,100,87,95,90,98,83,92,99,88}local function sketch(x,y,w,h)g:rect(x,y,w,h);g:rect(x+3,y+3,w-6,h-6)
 local cx,cy=x+w//2,y+h//2
 local rx,ry=(w//2-14)*0.6,(h//2-12)*0.6
@@ -3667,21 +3673,21 @@ local u,v=rim(20*((t*0.618)%1),0.25+0.6*((t*0.414+0.1)%1))
 if t==1 then U.fill(u-3,v-3,7,7);U.paper(u-1,v-1,3,3)else U.fill(u-1,v-1,3,3)end
 end
 end
-scr.world=function()return page(function()C.year=clamp(C.year,LO,HI)head(L(-659))sketch(8,68,184,124)local era;for _,e in ipairs(ERA)do if C.year<e[1]then era=S.T(e[2]);break end end
+scr.world=function()return page(function()C.year=clamp(C.year,LO,HI)head(L(-662))sketch(8,68,184,124)local era;for _,e in ipairs(ERA)do if C.year<e[1]then era=S.T(e[2]);break end end
 for k,line in ipairs(U.wrap(era,18,264))do if k<=3 then U.text(204,74+(k-1)*24,line,18)end end
-U.text(204,150,S.F(L(-660),S.W.TOWNS,S.W.w*S.W.KM,S.W.h*S.W.KM),16)U.text(204,172,L(-661),16)
-U.text(14,206,L(-662),19);U.bold(168,205,tostring(C.year),20)scale(92,236,296,C.year-LO+1,HI-LO+1,tostring(LO),tostring(HI),function(k)C.year=LO+k-1 end)btn(8,226,60,50,'-1',function()C.year=math.max(LO,C.year-1)end)btn(412,226,60,50,'+1',function()C.year=math.min(HI,C.year+1)end)
-U.text(14,300,L(-663),19);U.bold(168,299,tostring(C.nations),20)scale(26,330,428,C.nations,6,'1','6',function(k)C.nations=k end)U.text(14,388,L(-664),16)
-card(8,420,464,62,function()U.go('code')end)U.text(22,309+120,L(-665),19);U.bold(168,428,C.code==''and L(-666)or C.code,20)U.text(22,454,L(-667),16)
-U.chevron(452,451)btn(8,722,148,66,L(-441),function()U.back()end)btn(164,722,308,66,L(-668),function()U.go('origin')end,true)end)end
-scr.code=function()return page(function()head(L(-665))for k,line in ipairs(U.wrap(L(-669),20,444))do U.text(17,68+(k-1)*26,line,20)end
-card(8,190,464,78)U.mid(8,464,212,C.code==''and L(-666)or C.code..(#C.code<6 and'_'or''),30,true)for k=1,12 do
+U.text(204,150,S.F(L(-663),S.W.TOWNS,S.W.w*S.W.KM,S.W.h*S.W.KM),16)U.text(204,172,L(-664),16)
+U.text(14,206,L(-665),19);U.bold(168,205,tostring(C.year),20)scale(92,236,296,C.year-LO+1,HI-LO+1,tostring(LO),tostring(HI),function(k)C.year=LO+k-1 end)btn(8,226,60,50,'-1',function()C.year=math.max(LO,C.year-1)end)btn(412,226,60,50,'+1',function()C.year=math.min(HI,C.year+1)end)
+U.text(14,300,L(-666),19);U.bold(168,299,tostring(C.nations),20)scale(26,330,428,C.nations,6,'1','6',function(k)C.nations=k end)U.text(14,388,L(-667),16)
+card(8,420,464,62,function()U.go('code')end)U.text(22,309+120,L(-668),19);U.bold(168,428,C.code==''and L(-669)or C.code,20)U.text(22,454,L(-670),16)
+U.chevron(452,451)btn(8,722,148,66,L(-441),function()U.back()end)btn(164,722,308,66,L(-671),function()U.go('origin')end,true)end)end
+scr.code=function()return page(function()head(L(-668))for k,line in ipairs(U.wrap(L(-672),20,444))do U.text(17,68+(k-1)*26,line,20)end
+card(8,190,464,78)U.mid(8,464,212,C.code==''and L(-669)or C.code..(#C.code<6 and'_'or''),30,true)for k=1,12 do
 local x,y=8+(k-1)%3*157,292+(k-1)//3*88
 if k==12 then turn(x,y,150,80,true,function()C.code=C.code:sub(1,-2)end)else
-local s=k==10 and L(-670)or k==11 and'0'or tostring(k)
+local s=k==10 and L(-673)or k==11 and'0'or tostring(k)
 btn(x,y,150,80,s,function()if k==10 then C.code=''elseif#C.code<6 then C.code=C.code..s end end)end
 end
-btn(8,722,464,66,L(-652),function()U.back()end,true)end)end
+btn(8,722,464,66,L(-655),function()U.back()end,true)end)end
 end
 do
 local S=Sim
@@ -3706,18 +3712,18 @@ end
 local function done()table.remove(S.st.scenes,1)S.save()U.back()end
 scr.scene=function()
 local q=S.st.scenes
-local e=q and q[1]local d=e and Scene.defs[e.id]if not d then return{{'h',L(-671)},{'b',L(-672),function()U.back()end}}end
+local e=q and q[1]local d=e and Scene.defs[e.id]if not d then return{{'h',L(-674)},{'b',L(-675),function()U.back()end}}end
 local a=e.a
 local b={{'h',val(d.t,a)}}local who=d.who and d.who(a)
 if who and S.Face then b[#b+1]={'img',96,function(g,x,y)S.Face.who(g,x,y,0.8,who);U.bold(x+96,y+30,S.People.name(who),20)end}end
 if e.out then
-b[#b+1]={'t',e.out}b[#b+1]={'gap',10}b[#b+1]={'b',L(-672),done}return b
+if e.ol==(S.ru and 1 or 0)then b[#b+1]={'t',e.out}end
+b[#b+1]={'gap',10}b[#b+1]={'b',L(-675),done}return b
 end
-b[#b+1]={'t',val(d.x,a)}
-b[#b+1]={'gap',10}for _,o in ipairs(d.o or{{{'0AW','0AW'}}})do
+b[#b+1]={'t',val(d.x,a)}b[#b+1]={'gap',10}for _,o in ipairs(d.o or{{{'0AZ','0AZ'}}})do
 local no=o.can and o.can(a)b[#b+1]={'b',val(o[1],a),function()local out=o[2]and o[2](a)if S.st.hero.dead then S.forget();U.home('dead');return end
 if out==false then return end
-if type(out)=='string'and out~=''then e.out=out else done()end
+if type(out)=='string'and out~=''then e.out,e.ol=out,S.ru and 1 or 0 else done()end
 end,nil,no}end
 return b
 end
@@ -3732,7 +3738,8 @@ local RATE=40
 Story.RATE=RATE
 local function T(v)return v and L(v[1],v[2])or''end
 local function hero()return S.st.hero end
-local OWN={energy=1,mood=1,health=1,traits=1,stats=1,hasRec=1,tent=1,noKin=1,outcast=1}local p=setmetatable({},{__index=function(_,k)local h=hero()if k=='cash'then return h.cash//RATE
+local OWN={energy=1,mood=1,health=1,traits=1,stats=1,hasRec=1,tent=1,noKin=1,outcast=1}local p=setmetatable({},{__index=function(_,k)
+local h=hero()if k=='cash'then return h.cash//RATE
 elseif k=='debt'then return(h.debt or 0)//RATE
 elseif k=='stress'then return 100-h.mood
 elseif k=='weeksExp'then return h.shifts//6
@@ -3740,14 +3747,13 @@ elseif k=='home'or k=='startCid'then return h.born or h.town
 elseif k=='edu'then return h.edu+1
 elseif k=='rations'then return h.stock//2
 elseif OWN[k]then return h[k]end
-return h.old and h.old[k]
-end,__newindex=function(_,k,v)local h=hero()if k=='cash'then
+return h.old and h.old[k]end,__newindex=function(_,k,v)local h=hero()if k=='cash'then
 local d=v*RATE-h.cash//RATE*RATE
 if d>0 then S.pay('world','hero',d,'story')elseif d<0 then S.pay('hero','world',min(h.cash,-d),'story')end
 elseif k=='debt'then h.debt=v>0 and v*RATE or nil
-elseif k=='stress'then h.mood=clamp(100-v,0,100)
-elseif k=='energy'or k=='mood'then h[k]=clamp(v,0,100)elseif k=='health'then h.health=clamp(v,1,Hero.top())elseif k=='home'then h.born=v
-elseif k=='edu'then h.edu=clamp(max(h.edu,v-1),0,3)elseif k=='rations'then h.stock=v*2
+elseif k=='stress'then h.mood=clamp(100-v,0,100)elseif k=='energy'or k=='mood'then h[k]=clamp(v,0,100)elseif k=='health'then h.health=clamp(v,1,Hero.top())elseif k=='home'then h.born=v
+elseif k=='edu'then h.edu=clamp(max(h.edu,v-1),0,3)
+elseif k=='rations'then h.stock=v*2
 elseif k=='housing'then if v=='none'then Story.homeless(h)end
 elseif k=='noKin'then h.noKin=v;if v then Story.alone(h)end
 elseif OWN[k]then h[k]=v
@@ -3758,16 +3764,14 @@ end
 function Story.homeless(h)if h.home and not h.home.own then h.home=nil end end
 local function at(cid)return hero().town==cid end
 local function pay(_,n)local h=hero()if h.cash<n*RATE then S.note(S.F(L(-180),S.money(n*RATE)));return false end
-S.pay('hero','world',n*RATE,'story')
-return true
+S.pay('hero','world',n*RATE,'story')return true
 end
 local function giveHome(cid,cond)local h,t=hero(),S.st.towns[cid]local best
 for i=1,#t.plots do
 local k,q=Town.at(t,i)if k and k.cap>0 and k.cap<=8 and Town.isOpen(t,i)and Town.ownerOf(q)==0 then best=i;break end
 end
 if not best then return end
-local q=t.plots[best]
-S.st.outside=S.st.outside+Town.numOf(q)t.plots[best]=Town.setCond((q&~(255<<8))|2<<16,cond)Town.touch(t)h.home={town=cid,plot=best,own=true}end
+local q=t.plots[best]S.st.outside=S.st.outside+Town.numOf(q)t.plots[best]=Town.setCond((q&~(255<<8))|2<<16,cond)Town.touch(t)h.home={town=cid,plot=best,own=true}end
 local function owned(cid)local h=hero()local home=h.home
 if home and home.own and home.town==cid then return{cond=Town.condOf(S.st.towns[cid].plots[home.plot])}end
 end
@@ -3795,16 +3799,16 @@ h.pp[#h.pp+1]=q
 return q
 end
 local function kinRoom(cid)local h,t=hero(),S.st.towns[cid]h.noKin=nil;h.born=cid
-local q=befriend('Сестра','Your sister',L(-673),cid,85)q.f,q.kin=true,3
+local q=befriend('Сестра','Your sister',L(-676),cid,85)q.f,q.kin=true,3
 for i=1,#t.plots do
 local k=Town.at(t,i)if k and k.cap>0 and Town.isOpen(t,i)then q.home=i;h.home={town=cid,plot=i,kin=true};break end
 end
 end
 local function say(tag,ru,en)S.news({ru,en},0)end
-local THINGS={[4]={'0AY','0AY'},[15]={'0AZ','0AZ'},[16]={'0Aa','0Aa'},[17]={'0Ab','0Ab'}}local Items=setmetatable({def=function(id)local t=THINGS[id];return{id,t[1],t[2]}end,syncHousing=function()end,
+local THINGS={[4]={'0Ab','0Ab'},[15]={'0Ac','0Ac'},[16]={'0Ad','0Ad'},[17]={'0Ae','0Ae'}}local Items=setmetatable({def=function(id)local t=THINGS[id];return{id,t[1],t[2]}end,syncHousing=function()end,
 bag=setmetatable({},{__newindex=function(_,id,n)local h=hero();h.things=h.things or{};h.things[id]=n end,__index=function(_,id)local h=hero();return h.things and h.things[id]end})},{__index=function(_,k)local h=hero();if k=='lease'then return h.home and h.home.rent and h.home.town==h.town and h.home or nil end end})
 local function openCase(cid,title,sum)local h=hero()local fine=min(h.cash,sum*RATE)if fine>0 then S.pay('hero',{cid,'gov'},fine,'fine')end
-Hero.fx({mood=-20})S.news({'0Ac','0Ac'},0,title,S.money(fine))end
+Hero.fx({mood=-20})S.news({'0Af','0Af'},0,title,S.money(fine))end
 local V=setmetatable({EduLaw={openCase=openCase},rollHero=function(n)return S.rnd(n)end},
 {__index=function(_,k)local h=hero();if k=='elapsed'then return S.st.day elseif k=='hero'then return h.town elseif k=='Jobs'then return{current=h.job}end end,__newindex=function(_,k,v)if k=='err'then S.note(v)end end})local WS={S=function(id)return id end,Cities=function()return S.st.towns end}
 local Wold=W
@@ -3814,151 +3818,151 @@ local function village()local o=ranked();return o[1+S.rnd(max(1,#o//5))][1]end
 local function richTown()return 1 end
 local function poorTown()local o=ranked();return o[#o//3+S.rnd(max(1,#o//5))][1]end
 local function millTown()local o=ranked();return o[#o-S.rnd(3)][1]end
-local ORIGINS={{id='plain',story='letter',t={'0Ad','0Ad'},d={'0Ae','0Ae'}},{id='village',story='road',native=true,pick=village,t={'0Af','0Af'},
-d={'0Ag','0Ag'},go=function(p)p.cash,p.bagType,p.rations,p.edu,p.familyTier,p.meds=6,0,4,1,1,0
+local ORIGINS={{id='plain',story='letter',t={'0Ag','0Ag'},d={'0Ah','0Ah'}},{id='village',story='road',native=true,pick=village,t={'0Ai','0Ai'},
+d={'0Aj','0Aj'},go=function(p)p.cash,p.bagType,p.rations,p.edu,p.familyTier,p.meds=6,0,4,1,1,0
 Hero.gainCraft(p,8,14);p.housing,p.homeCid='relatives',p.home
-end},{id='ruins',story='rebuild',native=true,pick=poorTown,t={'0Ah','0Ah'},
-d={'0Ai','0Ai'},go=function(p,cid)p.cash,p.rations,p.noKin=16,3,true
+end},{id='ruins',story='rebuild',native=true,pick=poorTown,t={'0Ak','0Ak'},
+d={'0Al','0Al'},go=function(p,cid)p.cash,p.rations,p.noKin=16,3,true
 addMod(cid,{clean=-7,care=-7,safe=-5,econ=-40,left=260,total=260,ruin=1})giveHome(cid,2)Hero.gainCraft(p,4,8)
-end},{id='lame',story='own_way',pick=richTown,t={'0Aj','0Aj'},d={'0Ak','0Ak'},go=function(p)p.cash=110;p.traits.lame=true;Items.bag[15]=1;p.stats[6]=min(10,p.stats[6]+1)end},
-{id='face',story='own_way',pick=richTown,t={'0Al','0Al'},d={'0Am','0Am'},go=function(p)p.cash=95;p.traits.scar=true;p.stats[2]=min(10,p.stats[2]+1)end},
-{id='lungs',story='own_way',pick=millTown,t={'0An','0An'},d={'0Ao','0Ao'},go=function(p)p.cash=58;p.traits.lungs=true;p.meds=2;p.health=78;p.chronic=1 end},
-{id='deaf',story='own_way',native=true,t={'0Ap','0Ap'},d={'0Aq','0Aq'},go=function(p,cid)p.cash=40;p.traits.deaf=true;Hero.gainCraft(p,7,26)befriend('Мастер Аким','Master Akim',L(-693),cid,48)
-end},{id='debt',story='debt',native=true,t={'0As','0As'},d={'0At','0At'},go=function(p,cid)p.cash=24;p.familyTier=1
+end},{id='lame',story='own_way',pick=richTown,t={'0Am','0Am'},d={'0An','0An'},go=function(p)p.cash=110;p.traits.lame=true;Items.bag[15]=1;p.stats[6]=min(10,p.stats[6]+1)end},
+{id='face',story='own_way',pick=richTown,t={'0Ao','0Ao'},d={'0Ap','0Ap'},go=function(p)p.cash=95;p.traits.scar=true;p.stats[2]=min(10,p.stats[2]+1)end},
+{id='lungs',story='own_way',pick=millTown,t={'0Aq','0Aq'},d={'0Ar','0Ar'},go=function(p)p.cash=58;p.traits.lungs=true;p.meds=2;p.health=78;p.chronic=1 end},
+{id='deaf',story='own_way',native=true,t={'0As','0As'},d={'0At','0At'},go=function(p,cid)p.cash=40;p.traits.deaf=true;Hero.gainCraft(p,7,26)befriend('Мастер Аким','Master Akim',L(-696),cid,48)
+end},{id='debt',story='debt',native=true,t={'0Av','0Av'},d={'0Aw','0Aw'},go=function(p,cid)p.cash=24;p.familyTier=1
 p.debt=180
-end},{id='prison',story='second',t={'0Au','0Au'},
-d={'0Av','0Av'},go=function(p,cid)p.cash,p.traits.record,p.noKin,p.housing,p.homeCid=11,true,true,'none',0
+end},{id='prison',story='second',t={'0Ax','0Ax'},
+d={'0Ay','0Ay'},go=function(p,cid)p.cash,p.traits.record,p.noKin,p.housing,p.homeCid=11,true,true,'none',0
 p.stats[1]=min(10,p.stats[1]+1);p.tent=true;p.rations=3
-befriend('Гриша Сиплый','Hoarse Gregory',L(-698),cid,40)
-end},{id='heir',story='house',t={'0Ax','0Ax'},d={'0Ay','0Ay'},go=function(p,cid)p.cash,p.noKin=20,true
-giveHome(cid,1)end},{id='refugee',story='stranger',foreign=true,t={'0Az','0Az'},
-d={'0A+','0A+'},go=function(p)p.cash,p.traits.foreign,p.noKin,p.housing,p.homeCid=9,true,true,'none',0
-p.tent,p.rations=true,4;p.stats[2]=min(10,p.stats[2]+1)end},{id='orphan',story='sibling',t={'0A-','0A-'},
-d={'0B0','0B0'},go=function(p)p.cash,p.noKin,p.familyTier,p.housing,p.homeCid=19,true,1,'none',0 end},{id='soldier',story='comrade',t={'0B1','0B1'},
-d={'0B2','0B2'},go=function(p,cid)p.cash,p.bagType,p.rations,p.chronic,p.stress,p.health=22,3,5,1,38,80
+befriend('Гриша Сиплый','Hoarse Gregory',L(-701),cid,40)
+end},{id='heir',story='house',t={'0A+','0A+'},d={'0A-','0A-'},go=function(p,cid)p.cash,p.noKin=20,true
+giveHome(cid,1)end},{id='refugee',story='stranger',foreign=true,t={'0B0','0B0'},
+d={'0B1','0B1'},go=function(p)p.cash,p.traits.foreign,p.noKin,p.housing,p.homeCid=9,true,true,'none',0
+p.tent,p.rations=true,4;p.stats[2]=min(10,p.stats[2]+1)end},{id='orphan',story='sibling',t={'0B2','0B2'},
+d={'0B3','0B3'},go=function(p)p.cash,p.noKin,p.familyTier,p.housing,p.homeCid=19,true,1,'none',0 end},{id='soldier',story='comrade',t={'0B4','0B4'},
+d={'0B5','0B5'},go=function(p,cid)p.cash,p.bagType,p.rations,p.chronic,p.stress,p.health=22,3,5,1,38,80
 p.stats[1],p.stats[2]=min(10,p.stats[1]+1),min(10,p.stats[2]+1);p.tent=true;p.traits.shell=true
-end},{id='sailor',story='shore',t={'0B3','0B3'},d={'0B4','0B4'},go=function(p,cid)p.cash,p.noKin,p.housing,p.homeCid,p.bagType=46,true,'none',0,2
-Hero.gainCraft(p,6,16);Hero.gainCraft(p,4,8)befriend('Боцман Рябой','Pockmarked Boatswain',L(-709),cid,42)end},{id='outcast',story='will',native=true,pick=richTown,t={'0B6','0B6'},d={'0B7','0B7'},
-go=function(p)p.cash,p.familyTier,p.noKin,p.outcast,p.edu=14,3,true,true,max(3,p.edu or 1);p.housing,p.homeCid='none',0;p.stats[5]=min(10,p.stats[5]+1)end},{id='artist',story='canvas',t={'0B8','0B8'},d={'0B9','0B9'},
-go=function(p)p.cash,p.familyTier,p.rations=12,1,1;p.stats[6]=min(10,p.stats[6]+2);p.mood=60;Hero.gainCraft(p,5,18)end},{id='exile',story='exile',foreign=true,t={'0BA','0BA'},d={'0BB','0BB'},
+end},{id='sailor',story='shore',t={'0B6','0B6'},d={'0B7','0B7'},go=function(p,cid)p.cash,p.noKin,p.housing,p.homeCid,p.bagType=46,true,'none',0,2
+Hero.gainCraft(p,6,16);Hero.gainCraft(p,4,8)befriend('Боцман Рябой','Pockmarked Boatswain',L(-712),cid,42)end},{id='outcast',story='will',native=true,pick=richTown,t={'0B9','0B9'},d={'0BA','0BA'},
+go=function(p)p.cash,p.familyTier,p.noKin,p.outcast,p.edu=14,3,true,true,max(3,p.edu or 1);p.housing,p.homeCid='none',0;p.stats[5]=min(10,p.stats[5]+1)end},{id='artist',story='canvas',t={'0BB','0BB'},d={'0BC','0BC'},
+go=function(p)p.cash,p.familyTier,p.rations=12,1,1;p.stats[6]=min(10,p.stats[6]+2);p.mood=60;Hero.gainCraft(p,5,18)end},{id='exile',story='exile',foreign=true,t={'0BD','0BD'},d={'0BE','0BE'},
 go=function(p)p.cash,p.traits.foreign,p.traits.record,p.noKin,p.housing,p.homeCid=30,true,true,true,'none',0
 p.edu=max(3,p.edu or 1);Hero.gainCraft(p,15,20);p.rations=3
-end},{id='farmer',story='land',native=true,pick=village,t={'0BC','0BC'},
-d={'0BD','0BD'},go=function(p,cid)p.cash,p.rations,p.familyTier,p.noKin=18,6,1,true
+end},{id='farmer',story='land',native=true,pick=village,t={'0BF','0BF'},
+d={'0BG','0BG'},go=function(p,cid)p.cash,p.rations,p.familyTier,p.noKin=18,6,1,true
 Hero.gainCraft(p,8,24)giveHome(cid,5)p.debt=140
 end},}Story.ORIGINS=ORIGINS
-local TRAITS={lame={{'0BE','0BE'},{'0BF','0BF'}},
-scar={{'0BG','0BG'},{'0BH','0BH'}},lungs={{'0An','0An'},{'0BI','0BI'}},
-deaf={{'0Ap','0Ap'},{'0BJ','0BJ'}},shell={{'0BK','0BK'},{'0BL','0BL'}},
-record={{'0BM','0BM'},{'0BN','0BN'}},foreign={{'0BO','0BO'},{'0BP','0BP'}},
+local TRAITS={lame={{'0BH','0BH'},{'0BI','0BI'}},
+scar={{'0BJ','0BJ'},{'0BK','0BK'}},lungs={{'0Aq','0Aq'},{'0BL','0BL'}},
+deaf={{'0As','0As'},{'0BM','0BM'}},shell={{'0BN','0BN'},{'0BO','0BO'}},
+record={{'0BP','0BP'},{'0BQ','0BQ'}},foreign={{'0BR','0BR'},{'0BS','0BS'}},
 }Story.TRAITS=TRAITS
-local NEXT={{{'0AW','0AW'}}}local STORIES={letter={t={'0BQ','0BQ'},{x={'0BR',
-'0BR'},o={{{'0BS','0BS'}}},aim={'0BT','0BT'},
-start=function(s,cid)s.cid=nearTown(cid,2)end,done=function(p,s)return at(s.cid)end},{x={'0BU','0BU'},
-o={{{'0BV','0BV'},function(p)p.cash=p.cash+30 end},{{'0BW','0BW'},function(p,s)befriend('Савва','Savva',L(-737),s.cid,62);p.hasRec=true;calm(p,10);s.n=1 end},{{'0BY','0BY'},function(p,s)befriend('Савва','Savva',L(-737),s.cid,45);Hero.gainCraft(p,9,10);Hero.gainCraft(p,8,6);s.n=2 end}},
-aim={'0BZ','0BZ'},done=function(p,s)return V.elapsed-s.day>=60 end},{x={'0Ba',
-'0Ba'},o={{{'0Bb','0Bb'},function(p,s)p.cash=p.cash+(s.n==1 and 70 or s.n==2 and 45 or 12);calm(p,15)end}}}},
-road={t={'0Bc','0Bc'},{x={'0Bd','0Bd'},
-o=NEXT,aim={'0Be','0Be'},start=function(s,cid)s.home=cid;s.cid=nearTown(cid,1,function(t)return t.class>=2 end)end,done=function(p)return p.cash>=25 end},{x={'0Bf',
-'0Bf'},o={{{'0Bg','0Bg'},function(p,s)if not pay(p,20)then return false end
-addMod(s.home,{clean=3,care=1,left=1,total=0});Civic.refresh();fame(s.home,20);p.energy=max(5,p.energy-20);s.n=1;calm(p,10)say(L(-747),'Деревня получила чистую воду.','The village has clean water now.')end},{{'0Bi','0Bi'}}},
-aim={'0Bj','0Bj'},done=function(p,s)return at(s.cid)end},{x={'0Bk',
-'0Bk'},o=NEXT,aim={'0Bl','0Bl'},done=function(p,s)return Items.lease~=nil and worked(p,s,4)end},
-{x={'0Bm','0Bm'},
-o={{{'0Bn','0Bn'},function(p,s)befriend('Земляк Тихон','Tikhon from home',L(-754),s.cid,58);calm(p,12)end},{{'0Bp','0Bp'},function(p,s)if not pay(p,15)then return false end;fame(s.home,15);calm(p,18)end}}}},
-rebuild={t={'0Bq','0Bq'},{x={'0Br','0Br'},
-o={{{'0Bs','0Bs'},function(p,s)p.energy=max(5,p.energy-25);fame(s.home,8)end}},start=function(s,cid)s.home=cid;s.cid=cid end,aim={'0Bt','0Bt'},
-done=function(p,s)local h=owned(s.home);return worked(p,s,3)or(h and h.cond>=4)end},{x={'0Bu','0Bu'},
-o={{{'0Bv','0Bv'},function(p,s)if not pay(p,15)then return false end;addMod(s.home,{clean=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,15)end},{{'0Bw','0Bw'},function(p,s)if not pay(p,15)then return false end;addMod(s.home,{care=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,15)end},
-{{'0Bx','0Bx'},function(p,s)if not pay(p,5)then return false end;addMod(s.home,{safe=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,12);p.stress=clamp(p.stress+8,0,100)end}},aim={'0By','0By'},done=function(p,s)return V.elapsed-s.day>=150 and at(s.home)end},
-{x={'0Bz','0Bz'},
-o={{{'0B+','0B+'},function(p,s)fame(s.home,35);p.hasRec=true end},{{'0B-','0B-'},function(p)calm(p,20)end}}}},own_way={t={'0C0','0C0'},
-{x={'0C1','0C1'},
-o={{{'0C2','0C2'}}},aim={'0BT','0BT'},start=function(s,cid)s.cid=nearTown(cid,1,function(t)return t.class>=2 or(t.now or 0)>0 end)end,done=function(p,s)return at(s.cid)end},{x={'0C3',
-'0C3'},o={{{'0C4','0C4'},function(p)Hero.gainCraft(p,7,14);Hero.gainCraft(p,11,10)end},
-{{'0C5','0C5'},function(p)if not pay(p,10)then return false end
+local NEXT={{{'0AZ','0AZ'}}}local STORIES={letter={t={'0BT','0BT'},{x={'0BU',
+'0BU'},o={{{'0BV','0BV'}}},aim={'0BW','0BW'},
+start=function(s,cid)s.cid=nearTown(cid,2)end,done=function(p,s)return at(s.cid)end},{x={'0BX','0BX'},
+o={{{'0BY','0BY'},function(p)p.cash=p.cash+30 end},{{'0BZ','0BZ'},function(p,s)befriend('Савва','Savva',L(-740),s.cid,62);p.hasRec=true;calm(p,10);s.n=1 end},{{'0Bb','0Bb'},function(p,s)befriend('Савва','Savva',L(-740),s.cid,45);Hero.gainCraft(p,9,10);Hero.gainCraft(p,8,6);s.n=2 end}},
+aim={'0Bc','0Bc'},done=function(p,s)return V.elapsed-s.day>=60 end},{x={'0Bd',
+'0Bd'},o={{{'0Be','0Be'},function(p,s)p.cash=p.cash+(s.n==1 and 70 or s.n==2 and 45 or 12);calm(p,15)end}}}},
+road={t={'0Bf','0Bf'},{x={'0Bg','0Bg'},
+o=NEXT,aim={'0Bh','0Bh'},start=function(s,cid)s.home=cid;s.cid=nearTown(cid,1,function(t)return t.class>=2 end)end,done=function(p)return p.cash>=25 end},{x={'0Bi',
+'0Bi'},o={{{'0Bj','0Bj'},function(p,s)if not pay(p,20)then return false end
+addMod(s.home,{clean=3,care=1,left=1,total=0});Civic.refresh();fame(s.home,20);p.energy=max(5,p.energy-20);s.n=1;calm(p,10)say(L(-750),'Деревня получила чистую воду.','The village has clean water now.')end},{{'0Bl','0Bl'}}},
+aim={'0Bm','0Bm'},done=function(p,s)return at(s.cid)end},{x={'0Bn',
+'0Bn'},o=NEXT,aim={'0Bo','0Bo'},done=function(p,s)return Items.lease~=nil and worked(p,s,4)end},
+{x={'0Bp','0Bp'},
+o={{{'0Bq','0Bq'},function(p,s)befriend('Земляк Тихон','Tikhon from home',L(-757),s.cid,58);calm(p,12)end},{{'0Bs','0Bs'},function(p,s)if not pay(p,15)then return false end;fame(s.home,15);calm(p,18)end}}}},
+rebuild={t={'0Bt','0Bt'},{x={'0Bu','0Bu'},
+o={{{'0Bv','0Bv'},function(p,s)p.energy=max(5,p.energy-25);fame(s.home,8)end}},start=function(s,cid)s.home=cid;s.cid=cid end,aim={'0Bw','0Bw'},
+done=function(p,s)local h=owned(s.home);return worked(p,s,3)or(h and h.cond>=4)end},{x={'0Bx','0Bx'},
+o={{{'0By','0By'},function(p,s)if not pay(p,15)then return false end;addMod(s.home,{clean=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,15)end},{{'0Bz','0Bz'},function(p,s)if not pay(p,15)then return false end;addMod(s.home,{care=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,15)end},
+{{'0B+','0B+'},function(p,s)if not pay(p,5)then return false end;addMod(s.home,{safe=4,econ=6,left=1,total=0});Civic.refresh();fame(s.home,12);p.stress=clamp(p.stress+8,0,100)end}},aim={'0B-','0B-'},done=function(p,s)return V.elapsed-s.day>=150 and at(s.home)end},
+{x={'0C0','0C0'},
+o={{{'0C1','0C1'},function(p,s)fame(s.home,35);p.hasRec=true end},{{'0C2','0C2'},function(p)calm(p,20)end}}}},own_way={t={'0C3','0C3'},
+{x={'0C4','0C4'},
+o={{{'0C5','0C5'}}},aim={'0BW','0BW'},start=function(s,cid)s.cid=nearTown(cid,1,function(t)return t.class>=2 or(t.now or 0)>0 end)end,done=function(p,s)return at(s.cid)end},{x={'0C6',
+'0C6'},o={{{'0C7','0C7'},function(p)Hero.gainCraft(p,7,14);Hero.gainCraft(p,11,10)end},
+{{'0C8','0C8'},function(p)if not pay(p,10)then return false end
 local id=p.traits.lame and 15 or p.traits.deaf and 16 or p.traits.lungs and 17 or 4
 Items.bag[id]=1
-say(L(-774),'Вам сделали: '..Items.def(id)[2]..'.','They made you: '..Items.def(id)[3]..'.')
-end},{{'0C7','0C7'},function(p,s)befriend('Вера из артели','Vera of the workshop',L(-776),s.cid,64);p.hasRec=true;calm(p,10)end}},aim={'0C9','0C9'},done=function(p,s)return worked(p,s,12)end},
-{x={'0CA','0CA'},
-o={{{'0CB','0CB'},function(p)local c=W.S(V.hero)or p.startCid;befriend('Ученик Мишка','Misha the pupil',L(-780),c,60);fame(c,12);calm(p,20)end},{{'0CD','0CD'},function(p)calm(p,10)end}}}},
-debt={t={'0CE','0CE'},{x={'0CF','0CF'},
-o=NEXT,aim={'0CG','0CG'},start=function(s,cid)s.cid=cid end,done=function()return familyDebt()<=90 end},{x={'0CH',
-'0CH'},o={{{'0CI','0CI'},function(p,s)p.debt=0
-if V.rollHero(100)<=40 then V.EduLaw.openCase(s.cid,L(-787),70,14,3);V.err=L(-788)
-else V.err=L(-789)end
-end},{{'0CM','0CM'},function(p)calm(p,5);p.hasRec=true end}},aim={'0CN','0CN'},done=function()return familyDebt()<=0 end},
-{x={'0CO','0CO'},
-o={{{'0CP','0CP'},function(p,s)calm(p,30);befriend('Лазарь','Lazar',L(-794),s.cid,60)end}}}},comrade={t={'0CR','0CR'},{x={'0CS',
-'0CS'},o={{{'0CT','0CT'}},{{'0CU','0CU'},function(p,s)s.n=1;p.stress=clamp(p.stress+8,0,100)end}},
-start=function(s,cid)s.cid=nearTown(cid,2)end,aim={'0BT','0BT'},done=function(p,s)return at(s.cid)end},{x={'0CV',
-'0CV'},o={{{'0CW','0CW'},function(p,s)befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-801),s.cid,58);calm(p,12);s.n=2 end},
-{{'0CY','0CY'},function(p,s)befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-801),s.cid,48);p.stress=clamp(p.stress+6,0,100)end},{{'0CZ','0CZ'},function(p,s)if not pay(p,15)then return false end;befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-801),s.cid,52);calm(p,6)end}},
-aim={'0Ca','0Ca'},done=function(p,s)return worked(p,s,8)end},{x={'0Cb',
-'0Cb'},o={{{'0Cc','0Cc'},function(p)p.traits.shell=nil;p.chronic=0;calm(p,25)end},
-{{'0Cd','0Cd'},function(p)if not pay(p,8)then return false end;p.traits.shell=nil;calm(p,22);p.hasRec=true end}}}},shore={t={'0Ce','0Ce'},{x={'0Cf',
-'0Cf'},o=NEXT,start=function(s,cid)s.cid=nearTown(cid,2)end,aim={'0Cg','0Cg'},done=function(p,s)return Items.lease~=nil and worked(p,s,4)end},
-{x={'0Ch','0Ch'},
-o={{{'0Ci','0Ci'}},{{'0Cj','0Cj'},function(p)p.stress=clamp(p.stress+5,0,100)end}},aim={'0BT','0BT'},done=function(p,s)return at(s.cid)end},{x={'0Ck',
-'0Ck'},o={{{'0Cl','0Cl'},function(p)p.cash=p.cash+65;calm(p,10)end},
-{{'0Cm','0Cm'},function(p,s)befriend('Боцман Рябой','Pockmarked Boatswain',L(-817),s.cid,72);fame(s.cid,25);p.cash=p.cash+20;calm(p,20)end}}}},will={t={'0Co','0Co'},
-{x={'0Cp','0Cp'},
-o=NEXT,start=function(s,cid)s.cid=cid end,aim={'0Cq','0Cq'},done=function(p,s)return worked(p,s,10)end},{x={'0Cr',
-'0Cr'},o={{{'0Cs','0Cs'},function(p,s)s.n=1;calm(p,6)end},{{'03u','03u'},function(p,s)s.n=2 end},{{'0Ct','0Ct'},function(p,s)s.n=3;p.stress=clamp(p.stress+10,0,100)end}},
-aim={'0Cu','0Cu'},done=function(p,s)return V.elapsed-s.day>=60 end},{x={'0Cv',
-'0Cv'},
-o={{{'0Cw','0Cw'},function(p)p.cash=p.cash+150;calm(p,10)end},{{'0Cx','0Cx'},function(p,s)addMod(s.cid,{care=3,left=1,total=0});Civic.refresh();fame(s.cid,35);p.hasRec=true;calm(p,22)end}}}},
-canvas={t={'0Cy','0Cy'},{x={'0Cz','0Cz'},
-o={{{'0C+','0C+'}}},start=function(s,cid)s.cid=nearTown(cid,2,function(t)return t.class>=2 end)end,aim={'0BT','0BT'},done=function(p,s)return at(s.cid)end},{x={'0C-',
-'0C-'},o={{{'0D0','0D0'},function(p,s)p.cash=p.cash+28;p.energy=max(5,p.energy-20);fame(s.cid,8);s.n=1 end},
-{{'0D1','0D1'},function(p,s)Hero.gainCraft(p,13,15);p.hasRec=true;s.n=2;calm(p,8)end},{{'0D2','0D2'},function(p,s)if not pay(p,30)then return false end;s.n=3;calm(p,18)end}},
-aim={'0D3','0D3'},done=function(p,s)return V.elapsed-s.day>=150 end},{x={'0D4',
-'0D4'},o={{{'0D5','0D5'},function(p)p.cash=p.cash+120;fame(W.S(V.hero)or p.startCid,20);calm(p,10)end},
-{{'0D6','0D6'},function(p)fame(W.S(V.hero)or p.startCid,35);calm(p,28)end}}}},exile={t={'0D7','0D7'},{x={'0D8',
-'0D8'},o={{{'0D9','0D9'}},{{'0DA','0DA'},function(p)calm(p,6)end}},start=function(s,cid)s.cid=cid end,
-aim={'0DB','0DB'},done=function(p,s)return worked(p,s,12)end},{x={'0DC',
-'0DC'},o={{{'0DD','0DD'},function(p,s)s.n=1;fame(s.cid,25);p.traits.record=nil;Hero.gainCraft(p,15,8)end},
-{{'0DE','0DE'},function(p,s)s.n=2;p.traits.record=nil;p.cash=p.cash+25;p.mood=max(0,p.mood-25)end},{{'0DF','0DF'},function(p,s)s.n=3;p.stress=clamp(p.stress+8,0,100)end}},aim={'0DG','0DG'},done=function(p,s)return V.elapsed-s.day>=150 end},
-{x={'0DH','0DH'},
-o={{{'0DI','0DI'},function(p,s)p.traits.foreign,p.traits.record=nil,nil;p.home=s.cid;befriend('Пристав Ганс','Officer Hans',L(-851),s.cid,60);calm(p,22)end},{{'0DK','0DK'},function(p)p.traits.record=nil;p.cash=p.cash+40;calm(p,10)end}}}},
-land={t={'0DL','0DL'},{x={'0DM','0DM'},
-o=NEXT,start=function(s,cid)s.home=cid;s.cid=nearTown(cid,1,function(t)return t.class>=2 end)end,aim={'0DN','0DN'},done=function()return familyDebt()<=70 end},{x={'0DO',
-'0DO'},o={{{'0DP','0DP'},function(p,s)p.cash=p.cash+60;s.n=1;fame(s.home,-8)end},
-{{'0DQ','0DQ'},function(p,s)s.n=2;p.energy=max(5,p.energy-15);fame(s.home,20);p.cash=p.cash+25 end},{{'0DR','0DR'},function(p,s)s.n=3;calm(p,6)end}},aim={'0CN','0CN'},done=function()return familyDebt()<=0 end},
-{x={'0DS','0DS'},
-o={{{'0DT','0DT'},function(p,s)befriend('Сашка с межи','Sasha from next door',L(-780),s.home,60);Hero.gainCraft(p,8,10);calm(p,22)end},{{'0DU','0DU'},function(p,s)addMod(s.home,{econ=8,care=1,left=1,total=0});Civic.refresh();fame(s.home,30);p.hasRec=true end}}}},
-legacy={t={'0DV','0DV'},{x={'0DW','0DW'},
-o={{{'0DX','0DX'},function(p)calm(p,8)end},{{'0DY','0DY'},function(p,s)s.n=1 end}},start=function(s,cid)s.cid=cid end,aim={'0DZ','0DZ'},done=function(p,s)return worked(p,s,10)end},
-{x={'0Da','0Da'},
-o={{{'0Db','0Db'},function(p)p.cash=p.cash+22 end},{{'0Dc','0Dc'},function(p)calm(p,16);p.hasRec=true end}},aim={'0Dd','0Dd'},done=function(p,s)return V.elapsed-s.day>=150 end},
-{x={'0De','0De'},
-o={{{'0Df','0Df'},function(p,s)fame(s.cid,12);calm(p,25)end},{{'0Dg','0Dg'},function(p)calm(p,14);Hero.gainCraft(p,16,6)end},{{'0Dh','0Dh'},function(p)calm(p,18)end}}}},second={t={'0Di','0Di'},
-{x={'0Dj','0Dj'},
-o={{{'0Dk','0Dk'}}},start=function(s,cid)s.cid=cid end,aim={'0Dl','0Dl'},done=function(p,s)return worked(p,s,4)end},{x={'0Dm',
-'0Dm'},o={{{'0Dn','0Dn'},function(p,s)p.cash=p.cash+30;s.n=1
-if V.rollHero(100)<=40 then V.EduLaw.openCase(s.cid,L(-882),60,21,3);V.err=L(-883)end
-end},{{'0DR','0DR'},function(p)p.stress=clamp(p.stress+10,0,100)end},{{'0Dq','0Dq'},function(p,s)local c=befriend('Гриша Сиплый','Hoarse Gregory',L(-885),s.cid,70);c.role=L(-885);p.energy=max(5,p.energy-15);s.n=2 end}},
-aim={'0Ds','0Ds'},done=function(p)return(p.weeksExp or 0)>=26 end},{x={'0Dt',
-'0Dt'},o={{{'0Du','0Du'},function(p,s)p.traits.record=nil;calm(p,s.n==2 and 30 or 20);p.hasRec=true end}}}},
-house={t={'0Dv','0Dv'},{x={'0Dw','0Dw'},
-o=NEXT,start=function(s,cid)s.home=cid;s.cid=cid end,aim={'0Dx','0Dx'},done=function(p,s)local h=owned(s.home);return not h or h.cond>=4 end},{x={'0Dy',
-'0Dy'},o={{{'0Dz','0Dz'},function(p)p.cash=p.cash+35 end},
-{{'0D+','0D+'},function(p,s)s.n=1;calm(p,8)end}},aim={'0D-','0D-'},done=function(p,s)local h=owned(s.home);return not h or h.cond>=8 end},{x={'0E0',
-'0E0'},o={{{'0E1','0E1'},function(p,s)calm(p,25);if s.n==1 then befriend('Господин Н.','Mr N.',L(-898),s.home,75);p.cash=p.cash+60 else befriend('Господин Н.','Mr N.',L(-898),s.home,45)end end}}}},
-stranger={t={'0E3','0E3'},{x={'0E4','0E4'},
-o=NEXT,start=function(s,cid)s.cid=cid end,aim={'0E5','0E5'},done=function(p)return Items.lease~=nil and V.Jobs and V.Jobs.current~=nil end},{x={'0E6',
-'0E6'},o={{{'0E7','0E7'},function(p,s)if not pay(p,10)then return false end;befriend('Мария с рынка','Maria from the market',L(-904),s.cid,66);calm(p,12)end},
-{{'0E9','0E9'},function(p,s)befriend('Мария с рынка','Maria from the market',L(-904),s.cid,35)end},{{'0EA','0EA'},function(p)p.mood=max(0,p.mood-10)end}},aim={'0EB','0EB'},done=function(p)return(p.weeksExp or 0)>=26 end},
-{x={'0EC','0EC'},
-o={{{'0ED','0ED'},function(p)p.traits.foreign=nil;calm(p,25)end}}}},sibling={t={'0EE','0EE'},{x={'0EF',
-'0EF'},o=NEXT,start=function(s,cid)s.cid=nearTown(cid,2);s.cid2=nearTown(s.cid,3)end,aim={'0EG','0EG'},done=function(p,s)return at(s.cid)end},
-{x={'0EH','0EH'},o={{{'0EI','0EI'},function(p,s)if not pay(p,10)then return false end;s.cid=s.cid2 end},
-{{'0EJ','0EJ'},function(p,s)p.energy=max(5,p.energy-35);Hero.gainCraft(p,11,4);s.cid=s.cid2 end},{{'0EK','0EK'},function(p,s)s.cid=s.cid2
-if(p.stats[5]or 5)<6 then p.stress=clamp(p.stress+12,0,100);V.err=L(-917)end
-end}},aim={'0EM','0EM'},done=function(p,s)return at(s.cid)end},{x={'0EN',
-'0EN'},o={{{'0EO','0EO'},function(p,s)befriend('Сестра Нина','Sister Nina',L(-673),s.cid,90);calm(p,35)
-kinRoom(s.cid)V.err=L(-921)end},{{'0EQ','0EQ'},function(p,s)befriend('Сестра Нина','Sister Nina',L(-673),s.cid,85);calm(p,25);p.cash=p.cash+25 end}}}},
+say(L(-777),'Вам сделали: '..Items.def(id)[2]..'.','They made you: '..Items.def(id)[3]..'.')
+end},{{'0CA','0CA'},function(p,s)befriend('Вера из артели','Vera of the workshop',L(-779),s.cid,64);p.hasRec=true;calm(p,10)end}},aim={'0CC','0CC'},done=function(p,s)return worked(p,s,12)end},
+{x={'0CD','0CD'},
+o={{{'0CE','0CE'},function(p)local c=W.S(V.hero)or p.startCid;befriend('Ученик Мишка','Misha the pupil',L(-783),c,60);fame(c,12);calm(p,20)end},{{'0CG','0CG'},function(p)calm(p,10)end}}}},
+debt={t={'0CH','0CH'},{x={'0CI','0CI'},
+o=NEXT,aim={'0CJ','0CJ'},start=function(s,cid)s.cid=cid end,done=function()return familyDebt()<=90 end},{x={'0CK',
+'0CK'},o={{{'0CL','0CL'},function(p,s)p.debt=0
+if V.rollHero(100)<=40 then V.EduLaw.openCase(s.cid,L(-790),70,14,3);V.err=L(-791)
+else V.err=L(-792)end
+end},{{'0CP','0CP'},function(p)calm(p,5);p.hasRec=true end}},aim={'0CQ','0CQ'},done=function()return familyDebt()<=0 end},
+{x={'0CR','0CR'},
+o={{{'0CS','0CS'},function(p,s)calm(p,30);befriend('Лазарь','Lazar',L(-797),s.cid,60)end}}}},comrade={t={'0CU','0CU'},{x={'0CV',
+'0CV'},o={{{'0CW','0CW'}},{{'0CX','0CX'},function(p,s)s.n=1;p.stress=clamp(p.stress+8,0,100)end}},
+start=function(s,cid)s.cid=nearTown(cid,2)end,aim={'0BW','0BW'},done=function(p,s)return at(s.cid)end},{x={'0CY',
+'0CY'},o={{{'0CZ','0CZ'},function(p,s)befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-804),s.cid,58);calm(p,12);s.n=2 end},
+{{'0Cb','0Cb'},function(p,s)befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-804),s.cid,48);p.stress=clamp(p.stress+6,0,100)end},{{'0Cc','0Cc'},function(p,s)if not pay(p,15)then return false end;befriend('Марфа, вдова Андрея','Martha, Andrew\'s widow',L(-804),s.cid,52);calm(p,6)end}},
+aim={'0Cd','0Cd'},done=function(p,s)return worked(p,s,8)end},{x={'0Ce',
+'0Ce'},o={{{'0Cf','0Cf'},function(p)p.traits.shell=nil;p.chronic=0;calm(p,25)end},
+{{'0Cg','0Cg'},function(p)if not pay(p,8)then return false end;p.traits.shell=nil;calm(p,22);p.hasRec=true end}}}},shore={t={'0Ch','0Ch'},{x={'0Ci',
+'0Ci'},o=NEXT,start=function(s,cid)s.cid=nearTown(cid,2)end,aim={'0Cj','0Cj'},done=function(p,s)return Items.lease~=nil and worked(p,s,4)end},
+{x={'0Ck','0Ck'},
+o={{{'0Cl','0Cl'}},{{'0Cm','0Cm'},function(p)p.stress=clamp(p.stress+5,0,100)end}},aim={'0BW','0BW'},done=function(p,s)return at(s.cid)end},{x={'0Cn',
+'0Cn'},o={{{'0Co','0Co'},function(p)p.cash=p.cash+65;calm(p,10)end},
+{{'0Cp','0Cp'},function(p,s)befriend('Боцман Рябой','Pockmarked Boatswain',L(-820),s.cid,72);fame(s.cid,25);p.cash=p.cash+20;calm(p,20)end}}}},will={t={'0Cr','0Cr'},
+{x={'0Cs','0Cs'},
+o=NEXT,start=function(s,cid)s.cid=cid end,aim={'0Ct','0Ct'},done=function(p,s)return worked(p,s,10)end},{x={'0Cu',
+'0Cu'},o={{{'0Cv','0Cv'},function(p,s)s.n=1;calm(p,6)end},{{'03u','03u'},function(p,s)s.n=2 end},{{'0Cw','0Cw'},function(p,s)s.n=3;p.stress=clamp(p.stress+10,0,100)end}},
+aim={'0Cx','0Cx'},done=function(p,s)return V.elapsed-s.day>=60 end},{x={'0Cy',
+'0Cy'},
+o={{{'0Cz','0Cz'},function(p)p.cash=p.cash+150;calm(p,10)end},{{'0C+','0C+'},function(p,s)addMod(s.cid,{care=3,left=1,total=0});Civic.refresh();fame(s.cid,35);p.hasRec=true;calm(p,22)end}}}},
+canvas={t={'0C-','0C-'},{x={'0D0','0D0'},
+o={{{'0D1','0D1'}}},start=function(s,cid)s.cid=nearTown(cid,2,function(t)return t.class>=2 end)end,aim={'0BW','0BW'},done=function(p,s)return at(s.cid)end},{x={'0D2',
+'0D2'},o={{{'0D3','0D3'},function(p,s)p.cash=p.cash+28;p.energy=max(5,p.energy-20);fame(s.cid,8);s.n=1 end},
+{{'0D4','0D4'},function(p,s)Hero.gainCraft(p,13,15);p.hasRec=true;s.n=2;calm(p,8)end},{{'0D5','0D5'},function(p,s)if not pay(p,30)then return false end;s.n=3;calm(p,18)end}},
+aim={'0D6','0D6'},done=function(p,s)return V.elapsed-s.day>=150 end},{x={'0D7',
+'0D7'},o={{{'0D8','0D8'},function(p)p.cash=p.cash+120;fame(W.S(V.hero)or p.startCid,20);calm(p,10)end},
+{{'0D9','0D9'},function(p)fame(W.S(V.hero)or p.startCid,35);calm(p,28)end}}}},exile={t={'0DA','0DA'},{x={'0DB',
+'0DB'},o={{{'0DC','0DC'}},{{'0DD','0DD'},function(p)calm(p,6)end}},start=function(s,cid)s.cid=cid end,
+aim={'0DE','0DE'},done=function(p,s)return worked(p,s,12)end},{x={'0DF',
+'0DF'},o={{{'0DG','0DG'},function(p,s)s.n=1;fame(s.cid,25);p.traits.record=nil;Hero.gainCraft(p,15,8)end},
+{{'0DH','0DH'},function(p,s)s.n=2;p.traits.record=nil;p.cash=p.cash+25;p.mood=max(0,p.mood-25)end},{{'0DI','0DI'},function(p,s)s.n=3;p.stress=clamp(p.stress+8,0,100)end}},aim={'0DJ','0DJ'},done=function(p,s)return V.elapsed-s.day>=150 end},
+{x={'0DK','0DK'},
+o={{{'0DL','0DL'},function(p,s)p.traits.foreign,p.traits.record=nil,nil;p.home=s.cid;befriend('Пристав Ганс','Officer Hans',L(-854),s.cid,60);calm(p,22)end},{{'0DN','0DN'},function(p)p.traits.record=nil;p.cash=p.cash+40;calm(p,10)end}}}},
+land={t={'0DO','0DO'},{x={'0DP','0DP'},
+o=NEXT,start=function(s,cid)s.home=cid;s.cid=nearTown(cid,1,function(t)return t.class>=2 end)end,aim={'0DQ','0DQ'},done=function()return familyDebt()<=70 end},{x={'0DR',
+'0DR'},o={{{'0DS','0DS'},function(p,s)p.cash=p.cash+60;s.n=1;fame(s.home,-8)end},
+{{'0DT','0DT'},function(p,s)s.n=2;p.energy=max(5,p.energy-15);fame(s.home,20);p.cash=p.cash+25 end},{{'0DU','0DU'},function(p,s)s.n=3;calm(p,6)end}},aim={'0CQ','0CQ'},done=function()return familyDebt()<=0 end},
+{x={'0DV','0DV'},
+o={{{'0DW','0DW'},function(p,s)befriend('Сашка с межи','Sasha from next door',L(-783),s.home,60);Hero.gainCraft(p,8,10);calm(p,22)end},{{'0DX','0DX'},function(p,s)addMod(s.home,{econ=8,care=1,left=1,total=0});Civic.refresh();fame(s.home,30);p.hasRec=true end}}}},
+legacy={t={'0DY','0DY'},{x={'0DZ','0DZ'},
+o={{{'0Da','0Da'},function(p)calm(p,8)end},{{'0Db','0Db'},function(p,s)s.n=1 end}},start=function(s,cid)s.cid=cid end,aim={'0Dc','0Dc'},done=function(p,s)return worked(p,s,10)end},
+{x={'0Dd','0Dd'},
+o={{{'0De','0De'},function(p)p.cash=p.cash+22 end},{{'0Df','0Df'},function(p)calm(p,16);p.hasRec=true end}},aim={'0Dg','0Dg'},done=function(p,s)return V.elapsed-s.day>=150 end},
+{x={'0Dh','0Dh'},
+o={{{'0Di','0Di'},function(p,s)fame(s.cid,12);calm(p,25)end},{{'0Dj','0Dj'},function(p)calm(p,14);Hero.gainCraft(p,16,6)end},{{'0Dk','0Dk'},function(p)calm(p,18)end}}}},second={t={'0Dl','0Dl'},
+{x={'0Dm','0Dm'},
+o={{{'0Dn','0Dn'}}},start=function(s,cid)s.cid=cid end,aim={'0Do','0Do'},done=function(p,s)return worked(p,s,4)end},{x={'0Dp',
+'0Dp'},o={{{'0Dq','0Dq'},function(p,s)p.cash=p.cash+30;s.n=1
+if V.rollHero(100)<=40 then V.EduLaw.openCase(s.cid,L(-885),60,21,3);V.err=L(-886)end
+end},{{'0DU','0DU'},function(p)p.stress=clamp(p.stress+10,0,100)end},{{'0Dt','0Dt'},function(p,s)local c=befriend('Гриша Сиплый','Hoarse Gregory',L(-888),s.cid,70);c.role=L(-888);p.energy=max(5,p.energy-15);s.n=2 end}},
+aim={'0Dv','0Dv'},done=function(p)return(p.weeksExp or 0)>=26 end},{x={'0Dw',
+'0Dw'},o={{{'0Dx','0Dx'},function(p,s)p.traits.record=nil;calm(p,s.n==2 and 30 or 20);p.hasRec=true end}}}},
+house={t={'0Dy','0Dy'},{x={'0Dz','0Dz'},
+o=NEXT,start=function(s,cid)s.home=cid;s.cid=cid end,aim={'0D+','0D+'},done=function(p,s)local h=owned(s.home);return not h or h.cond>=4 end},{x={'0D-',
+'0D-'},o={{{'0E0','0E0'},function(p)p.cash=p.cash+35 end},
+{{'0E1','0E1'},function(p,s)s.n=1;calm(p,8)end}},aim={'0E2','0E2'},done=function(p,s)local h=owned(s.home);return not h or h.cond>=8 end},{x={'0E3',
+'0E3'},o={{{'0E4','0E4'},function(p,s)calm(p,25);if s.n==1 then befriend('Господин Н.','Mr N.',L(-901),s.home,75);p.cash=p.cash+60 else befriend('Господин Н.','Mr N.',L(-901),s.home,45)end end}}}},
+stranger={t={'0E6','0E6'},{x={'0E7','0E7'},
+o=NEXT,start=function(s,cid)s.cid=cid end,aim={'0E8','0E8'},done=function(p)return Items.lease~=nil and V.Jobs and V.Jobs.current~=nil end},{x={'0E9',
+'0E9'},o={{{'0EA','0EA'},function(p,s)if not pay(p,10)then return false end;befriend('Мария с рынка','Maria from the market',L(-907),s.cid,66);calm(p,12)end},
+{{'0EC','0EC'},function(p,s)befriend('Мария с рынка','Maria from the market',L(-907),s.cid,35)end},{{'0ED','0ED'},function(p)p.mood=max(0,p.mood-10)end}},aim={'0EE','0EE'},done=function(p)return(p.weeksExp or 0)>=26 end},
+{x={'0EF','0EF'},
+o={{{'0EG','0EG'},function(p)p.traits.foreign=nil;calm(p,25)end}}}},sibling={t={'0EH','0EH'},{x={'0EI',
+'0EI'},o=NEXT,start=function(s,cid)s.cid=nearTown(cid,2);s.cid2=nearTown(s.cid,3)end,aim={'0EJ','0EJ'},done=function(p,s)return at(s.cid)end},
+{x={'0EK','0EK'},o={{{'0EL','0EL'},function(p,s)if not pay(p,10)then return false end;s.cid=s.cid2 end},
+{{'0EM','0EM'},function(p,s)p.energy=max(5,p.energy-35);Hero.gainCraft(p,11,4);s.cid=s.cid2 end},{{'0EN','0EN'},function(p,s)s.cid=s.cid2
+if(p.stats[5]or 5)<6 then p.stress=clamp(p.stress+12,0,100);V.err=L(-920)end
+end}},aim={'0EP','0EP'},done=function(p,s)return at(s.cid)end},{x={'0EQ',
+'0EQ'},o={{{'0ER','0ER'},function(p,s)befriend('Сестра Нина','Sister Nina',L(-676),s.cid,90);calm(p,35)
+kinRoom(s.cid)V.err=L(-924)end},{{'0ET','0ET'},function(p,s)befriend('Сестра Нина','Sister Nina',L(-676),s.cid,85);calm(p,25);p.cash=p.cash+25 end}}}},
 }Story.STORIES=STORIES
 local function sums(s)return(s:gsub('%$(%d+)',function(n)return S.money(tonumber(n)*RATE)end))end
 Story.sums=sums
@@ -3987,13 +3991,13 @@ s.pend=false
 s.day,s.wk=S.st.day,hero().shifts
 S.news({'{1}: {2}.','{1}: {2}.'},0,Story.def().t,o[1])if not c.done then
 s.ended=true
-S.news({'0ER','0ER'},0,Story.def().t)end
+S.news({'0EU','0EU'},0,Story.def().t)end
 return true
 end
 function Story.aimText()
 local s,c=S.st.story,Story.chapter()if not s or not c then return nil end
-if s.ended then return L(-924)end
-if s.pend then return L(-925)end
+if s.ended then return L(-927)end
+if s.pend then return L(-928)end
 return c.aim and fill(c.aim)or''end
 function Story.traitLines(h)
 local out={}for _,k in ipairs({'lame','scar','lungs','deaf','shell','record','foreign'})do
@@ -4010,16 +4014,16 @@ h.born=nearTown(cid,99)local here=Wold.natOf(S.st.towns[cid])
 for id,t in ipairs(S.st.towns)do if Wold.natOf(t)~=here then h.born=id;break end end
 end
 if o.go then o.go(p,cid)end
-Story.start(o.story,cid)S.news({'0EU','0EU'},0,o.t,Town.pair(S.st.towns[cid]))return h
+Story.start(o.story,cid)S.news({'0EX','0EX'},0,o.t,Town.pair(S.st.towns[cid]))return h
 end
 function Story.repay()
-local h=hero()local sum=min(h.debt or 0,h.cash,10*RATE)if sum<=0 then return S.note(L(-927))end
+local h=hero()local sum=min(h.debt or 0,h.cash,10*RATE)if sum<=0 then return S.note(L(-930))end
 S.pay('hero','world',sum,'debt')h.debt=h.debt-sum
-if h.debt<=0 then h.debt=nil;S.news({'0EW','0EW'},0)end
+if h.debt<=0 then h.debt=nil;S.news({'0EZ','0EZ'},0)end
 end
 local C=S.Create
 U.bare.origin,U.plain.origin=true,true
-scr.origin=function()return{{'img',10,function(g)U.bold(16,12,L(-598),24);g:line(0,50,480,50);g:line(0,51,480,51)U.text(16,62,L(-929),18)
+scr.origin=function()return{{'img',10,function(g)U.bold(16,12,L(-598),24);g:line(0,50,480,50);g:line(0,51,480,51)U.text(16,62,L(-932),18)
 local per=7
 local pages=(#ORIGINS+per-1)//per
 C.opage=clamp(C.opage or 1,1,pages)local a=(C.opage-1)*per+1
@@ -4031,35 +4035,35 @@ if on then g:rect(11,y+3,458,68);g:rect(12,y+4,456,66);U.fill(18,y+14,10,10)end
 U.bold(on and 36 or 20,y+8,T(o.t),21)U.text(20,y+42,sums(T(o.d)),17)end
 U.round(8,662,150,46);U.chevron(30,685,true);U.mid(28,130,674,L(-449),20)U.hit(8,662,150,48,function()C.opage=(C.opage-2)%pages+1 end)
 U.mid(0,480,674,C.opage..' / '..pages,20)U.round(322,662,150,46);U.foot(322,662,150,46);U.chevron(450,685);U.mid(322,130,674,L(-450),20)U.hit(322,662,150,48,function()C.opage=C.opage%pages+1 end)U.btn(8,722,146,63,L(-441),function()U.back()end)
-U.btn(164,722,306,63,L(-930),function()S.begin(C.year,nil,C.p,C.origin,C.code,C.nations)end,true)end}}end
-scr.story=function()local s,c=S.st.story,Story.chapter()if not s or not s.pend or not c then return{{'h',L(-931)},{'t',Story.aimText()or''}}end
-local d=Story.def()local b={{'h',T(d.t)},{'s',L(-932)..s.ch..L(-933)..#d},{'gap',6},{'t',fill(c.x)},{'gap',10}}for k,o in ipairs(c.o)do
+U.btn(164,722,306,63,L(-933),function()S.begin(C.year,nil,C.p,C.origin,C.code,C.nations)end,true)end}}end
+scr.story=function()local s,c=S.st.story,Story.chapter()if not s or not s.pend or not c then return{{'h',L(-934)},{'t',Story.aimText()or''}}end
+local d=Story.def()local b={{'h',T(d.t)},{'s',L(-935)..s.ch..L(-936)..#d},{'gap',6},{'t',fill(c.x)},{'gap',10}}for k,o in ipairs(c.o)do
 b[#b+1]={'b',sums(T(o[1])),function()if Story.choose(k)then S.save();U.back()end end}end
 b[#b+1]={'gap',10}
 if s.ch==1 and not(c.done and#c.o>1)then
-b[#b+1]={'b',L(-934),function()s.off=true;s.pend=false;U.back()end}elseif c.done then
-b[#b+1]={'b',L(-935),function()s.off=true;U.back()end}
+b[#b+1]={'b',L(-937),function()s.off=true;s.pend=false;U.back()end}elseif c.done then
+b[#b+1]={'b',L(-938),function()s.off=true;U.back()end}
 end
 return b
 end
-scr.fate=function()local h=hero()local s,c=S.st.story,Story.chapter()local b={{'h',L(-936)},{'s',Story.originTitle()or''}}if s and c then
+scr.fate=function()local h=hero()local s,c=S.st.story,Story.chapter()local b={{'h',L(-939)},{'s',Story.originTitle()or''}}if s and c then
 b[#b+1]={'gap',6}b[#b+1]={'t',T(Story.def().t)}b[#b+1]={'s',fill(c.x)}
-if not s.pend then b[#b+1]={'note',L(-937)..Story.aimText()}end
+if not s.pend then b[#b+1]={'note',L(-940)..Story.aimText()}end
 if s.off then
-b[#b+1]={'b',L(-938),function()s.off=false;if s.ch==1 and not s.pend and not s.wk then s.pend=true end;Story.tick()end}elseif not s.ended then
-if s.pend then b[#b+1]={'b',L(-939),function()U.go('story')end}end
+b[#b+1]={'b',L(-941),function()s.off=false;if s.ch==1 and not s.pend and not s.wk then s.pend=true end;Story.tick()end}elseif not s.ended then
+if s.pend then b[#b+1]={'b',L(-942),function()U.go('story')end}end
 if s.cid and s.cid~=h.town and c.aim and T(c.aim):find('{c}',1,true)then
-b[#b+1]={'b',L(-940),function()local t=S.st.towns[s.cid]
+b[#b+1]={'b',L(-943),function()local t=S.st.towns[s.cid]
 S.Map.center,S.Map.sel=t.cells[1],t.cells[1]U.home('map')end}end
-b[#b+1]={'b',L(-941),function()s.off=true end}end
+b[#b+1]={'b',L(-944),function()s.off=true end}end
 end
 if h.debt then
-b[#b+1]={'gap',6}b[#b+1]={'r',L(-942),S.money(h.debt)}b[#b+1]={'b',S.F(L(-943),S.money(min(h.debt,10*RATE))),Story.repay,nil,h.cash<=0 and L(-944)or nil}
+b[#b+1]={'gap',6}b[#b+1]={'r',L(-945),S.money(h.debt)}b[#b+1]={'b',S.F(L(-946),S.money(min(h.debt,10*RATE))),Story.repay,nil,h.cash<=0 and L(-947)or nil}
 end
 for _,tr in ipairs(Story.traitLines(h))do
 b[#b+1]={'gap',6};b[#b+1]={'t',tr[1]};b[#b+1]={'s',sums(tr[2])}end
 if h.things then
-for id,n in pairs(h.things)do if n and THINGS[id]then b[#b+1]={'r',L(-945),S.cap(T(THINGS[id]))}end end
+for id,n in pairs(h.things)do if n and THINGS[id]then b[#b+1]={'r',L(-948),S.cap(T(THINGS[id]))}end end
 end
 return b
 end
@@ -4072,16 +4076,16 @@ local fl,min,max,clamp=math.floor,math.min,math.max,S.clamp
 local RATE=40
 local H={}S.House=H
 local function sums(s)return(s:gsub('%$(%d+)',function(n)return S.money(tonumber(n)*RATE)end))end
-local ROOMS={{'b',{'0Eo','0Eo'},14,{'0Ep','0Ep'}},{'k',{'0Eq','0Eq'},20,{'0Er','0Er'}},
-{'l',{'0Es','0Es'},18,{'0Et','0Et'}},{'o',{'00j','00j'},28,{'0Eu','0Eu'}},{'w',{'00T','00T'},48,{'0Ev','0Ev'}},
-{'n',{'0Ew','0Ew'},30,{'0Ex','0Ex'}},{'g',{'0Ey','0Ey'},30,{'0Ez','0Ez'}},{'f',{'0E+','0E+'},36,{'0E-','0E-'}},
-{'r',{'0F0','0F0'},26,{'0F1','0F1'}},{'d',{'0F2','0F2'},34,{'0F3','0F3'}},
-{'s',{'0F4','0F4'},70,{'0F5','0F5'},true},{'p',{'0F6','0F6'},95,{'0F7','0F7'},true},
-{'a',{'00e','00e'},36,{'0F8','0F8'},true,nil,true},{'c',{'0F9','0F9'},55,{'0FA','0FA'},true,1905,true},
+local ROOMS={{'b',{'0Er','0Er'},14,{'0Es','0Es'}},{'k',{'0Et','0Et'},20,{'0Eu','0Eu'}},
+{'l',{'0Ev','0Ev'},18,{'0Ew','0Ew'}},{'o',{'00j','00j'},28,{'0Ex','0Ex'}},{'w',{'00T','00T'},48,{'0Ey','0Ey'}},
+{'n',{'0Ez','0Ez'},30,{'0E+','0E+'}},{'g',{'0E-','0E-'},30,{'0F0','0F0'}},{'f',{'0F1','0F1'},36,{'0F2','0F2'}},
+{'r',{'0F3','0F3'},26,{'0F4','0F4'}},{'d',{'0F5','0F5'},34,{'0F6','0F6'}},
+{'s',{'0F7','0F7'},70,{'0F8','0F8'},true},{'p',{'0F9','0F9'},95,{'0FA','0FA'},true},
+{'a',{'00e','00e'},36,{'0FB','0FB'},true,nil,true},{'c',{'0FC','0FC'},55,{'0FD','0FD'},true,1905,true},
 }local ROOM={}for _,d in ipairs(ROOMS)do ROOM[d[1]]=d end
-local UP={{'s',{'0FB','0FB'},24,{'0FC','0FC'},nil,{'0FD','0FD'}},{'g',{'0FE','0FE'},16,{'0FF','0FF'},nil,{'0FG','0FG'}},
-{'f',{'0FH','0FH'},22,{'0FI','0FI'},nil,{'0FJ','0FJ'}},{'p',{'0FK','0FK'},40,{'0FL','0FL'},1900,{'0FM','0FM'}},
-{'w',{'0FN','0FN'},46,{'0FO','0FO'},1885,{'0FP','0FP'}},}local UPBY={}for _,u in ipairs(UP)do UPBY[u[1]]=u end
+local UP={{'s',{'0FE','0FE'},24,{'0FF','0FF'},nil,{'0FG','0FG'}},{'g',{'0FH','0FH'},16,{'0FI','0FI'},nil,{'0FJ','0FJ'}},
+{'f',{'0FK','0FK'},22,{'0FL','0FL'},nil,{'0FM','0FM'}},{'p',{'0FN','0FN'},40,{'0FO','0FO'},1900,{'0FP','0FP'}},
+{'w',{'0FQ','0FQ'},46,{'0FR','0FR'},1885,{'0FS','0FS'}},}local UPBY={}for _,u in ipairs(UP)do UPBY[u[1]]=u end
 local MAX_ROOMS,MAX_ROW,MAX_FLOORS=12,6,4
 local PLAN={hut={{'kb'},{'kb',up='g'},{'kbw'},{'b'},{'klb'}},house={{'kl','b'},{'kl','bb',up='s'},{'kl','b','e'},{'kb','kb'}},rows={{'rrrr','rrrr'},{'dddddd'},{'rrrrr','rrrrr',up='s'},{'srrr','rrrr'}},tenement={{'rrrr','rrrr','rrrr'},{'rrr','rrr','rrr','rrr',up='w'},{'rrrr','rrrr','rrrr',up='g'},{'rrr','rrr','rrr','rrr'}},
 block={{'rrrr','rrrr','rrrr',up='spw'},{'rr','rr','rr','rr',up='spw'},{'rrrrrr','rrrrrr',up='spw'}},}local function keyOf(t,i)return t.id*1000+i end
@@ -4180,20 +4184,20 @@ end
 local function yardOf(k)return k.cap<=30 end
 local function ready(t,i,sum)
 local h=S.st.hero
-if h.town~=t.id then S.note(L(-986));return false end
+if h.town~=t.id then S.note(L(-989));return false end
 if Town.ownerOf(t.plots[i])~=2 then S.note(L(-316));return false end
-if Town.condOf(t.plots[i])<4 then S.note(L(-987));return false end
-if h.cash<sum then S.note(L(-988)..S.money(sum-h.cash)..'.');return false end
+if Town.condOf(t.plots[i])<4 then S.note(L(-990));return false end
+if h.cash<sum then S.note(L(-991)..S.money(sum-h.cash)..'.');return false end
 return true
 end
 local function ownRooms(rec)return total(rec.r)-lets(rec.r)end
 local function setRoom(t,i,f,c,code)local rec=ensure(t,i)local k=Town.at(t,i)
 local row,d=rec.r[f],ROOM[code]local old=row and row:sub(c,c)if not d or not old or old==''or old==code then return false end
-if d[7]and not yardOf(k)then S.note(L(-989));return false end
-if d[6]and S.year()<d[6]then S.note(L(-990)..d[6]..L(-991));return false end
-if d[5]and f>1 then S.note(L(-992));return false end
+if d[7]and not yardOf(k)then S.note(L(-992));return false end
+if d[6]and S.year()<d[6]then S.note(L(-993)..d[6]..L(-994));return false end
+if d[5]and f>1 then S.note(L(-995));return false end
 local let,was=code:find('[rdsp]')~=nil,old:find('[rdsp]')~=nil
-if let and not was and lives(t,i)and ownRooms(rec)<=1 then S.note(L(-993));return false end
+if let and not was and lives(t,i)and ownRooms(rec)<=1 then S.note(L(-996));return false end
 local sum=d[3]*RATE
 if not ready(t,i,sum)then return false end
 S.pay('hero',{t.id,'biz'},sum,'build')rec.r[f]=row:sub(1,c-1)..code..row:sub(c+1)rec.inv=max(0,rec.inv+sum-priceOf(old))Hero.fx({mood=3})sync(t,i,rec)return true
@@ -4215,51 +4219,51 @@ end
 local function addCost(k,f)return max(16*RATE,K.cost(k)*(f>1 and 19 or 22)//100//(k.cap>8 and k.cap//8 or 1))end
 local function addRoom(t,i,f)local k=Town.at(t,i)local rec=ensure(t,i)local sum=addCost(k,f)if not canAdd(rec,k,f)or not ready(t,i,sum)then return false end
 S.pay('hero',{t.id,'biz'},sum,'build')rec.r[f]=(rec.r[f]or'')..'e'rec.inv=rec.inv+sum
-S.note((f>1 and L(-994)or L(-995))..total(rec.r)..'.')
+S.note((f>1 and L(-997)or L(-998))..total(rec.r)..'.')
 return true
 end
 local function modernTown(t)return Town.pop(t)>=600 end
-local function upName(u,t)if u[1]=='s'then return modernTown(t)and S.year()>=1950 and L(-996)or L(-997)end
-if u[1]=='g'and modernTown(t)and S.year()>=1950 then return L(-998)end
-if u[1]=='p'and S.year()>=1945 then return L(-999)end
+local function upName(u,t)if u[1]=='s'then return modernTown(t)and S.year()>=1950 and L(-999)or L(-1000)end
+if u[1]=='g'and modernTown(t)and S.year()>=1950 then return L(-1001)end
+if u[1]=='p'and S.year()>=1945 then return L(-1002)end
 return S.T(u[2])end
 local function comfort(t,i,code)local u=UPBY[code]local rec=ensure(t,i)if has(rec,code)then return false end
-if u[5]and S.year()<u[5]then S.note(L(-990)..u[5]..L(-991));return false end
+if u[5]and S.year()<u[5]then S.note(L(-993)..u[5]..L(-994));return false end
 if not ready(t,i,u[3]*RATE)then return false end
 S.pay('hero',{t.id,'biz'},u[3]*RATE,'build')rec.up=rec.up..code
 rec.inv=rec.inv+u[3]*RATE
-Hero.fx({mood=8})S.note(upName(u,t)..L(-1000))return true
+Hero.fx({mood=8})S.note(upName(u,t)..L(-1003))return true
 end
 local function evening(t,i)local st,h=S.st,S.st.hero
 local rec=view(t,i)if not(lives(t,i)and h.town==t.id and count(rec.r,'w')>0)then return false end
-if h.did.bench==st.day then S.note(L(-1001));return false end
+if h.did.bench==st.day then S.note(L(-1004));return false end
 local tire=Hero.tire(15)
-if h.energy<tire+5 then S.note(L(-1002));return false end
+if h.energy<tire+5 then S.note(L(-1005));return false end
 if st.min+180>S.DAY then S.note(L(-179));return false end
-local sum=16+h.skill//4+S.rnd(8)if t.folk<sum then S.note(L(-1003));return false end
+local sum=16+h.skill//4+S.rnd(8)if t.folk<sum then S.note(L(-1006));return false end
 st.min=st.min+180
 h.energy=h.energy-tire
 h.did.bench=st.day
 S.pay({t.id,'folk'},'hero',sum,'wages')h.bench=(h.bench or 0)+1
 local grew=h.bench%4==0 and h.skill<60
 if grew then h.skill=h.skill+1 end
-S.note(L(-1004)..S.money(sum)..(grew and L(-1005)or''))
+S.note(L(-1007)..S.money(sum)..(grew and L(-1008)or''))
 return true
 end
 local function useLive(t,i)local h=S.st.hero
-if h.town~=t.id then S.note(L(-986));return end
-if not Town.isOpen(t,i)then S.note(L(-1006));return end
+if h.town~=t.id then S.note(L(-989));return end
+if not Town.isOpen(t,i)then S.note(L(-1009));return end
 local rec=ensure(t,i)if lives(t,i)then return end
-if ownRooms(rec)==0 then S.note(L(-1007));return end
+if ownRooms(rec)==0 then S.note(L(-1010));return end
 rec.m=0
 h.home={town=t.id,plot=i,own=true}
 sync(t,i,rec)S.note(L(-329))end
 local function useLet(t,i,mode)local h=S.st.hero
-if h.town~=t.id then S.note(L(-986));return end
-if Town.condOf(t.plots[i])<3 or not Town.isOpen(t,i)then S.note(L(-1008));return end
+if h.town~=t.id then S.note(L(-989));return end
+if Town.condOf(t.plots[i])<3 or not Town.isOpen(t,i)then S.note(L(-1011));return end
 local rec=ensure(t,i)local live=lives(t,i)if live then h.home=nil end
 rec.m=mode
-sync(t,i,rec)S.note(live and L(-1009)or mode==1 and L(-1010)or L(-1011))
+sync(t,i,rec)S.note(live and L(-1012)or mode==1 and L(-1013)or L(-1014))
 end
 local function after(id,fn)local a=A.by[id]if not a then return end
 local run=a.run
@@ -4286,31 +4290,31 @@ elseif k=='fame'then h.fame=h.fame or{};h.fame[t.id]=(h.fame[t.id]or 0)+v
 elseif k=='health'then Hero.fx({health=v},'tired')else Hero.fx({[k]=v})end
 end
 end
-local function short(n)return function()if S.st.hero.cash<n*RATE then return S.F(L(-1012),S.money(n*RATE))end end end
+local function short(n)return function()if S.st.hero.cash<n*RATE then return S.F(L(-1015),S.money(n*RATE))end end end
 if Scene then
-Scene.def('house_leak',{t={'0Fr','0Fr'},x={'0Fs','0Fs'},
-o={{function()return sums(L(-1015))end,function()fx({cash=-14,cond=1});return L(-1016)end,can=short(14)},
-{{'0Fv','0Fv'},function()local ok=S.rnd(100)<=45+S.st.hero.skill//2+Hero.q(3)*5
-fx(ok and{energy=-20,skill=1}or{energy=-20,health=-8,cond=-1})return ok and L(-1018)or L(-1019)
-end},{{'0Fy','0Fy'},function()fx({cond=-1,mood=-4});return L(-1021)end}}})Scene.def('house_mice',{t={'0F+','0F+'},x={'0F-','0F-'},
-o={{{'0G0','0G0'},function()fx({mood=12,cash=-2});return L(-1025)end},{{'0G2','0G2'},function()fx({energy=-12,skill=1});return L(-1027)end}}})
-Scene.def('house_wall',{t={'0G4','0G4'},x={'0G5','0G5'},
-o={{{'0G6','0G6'},function()local r=S.rnd(3)fx(r==1 and{cash=18,mood=8}or r==2 and{mood=10}or{cond=-1})return r==1 and L(-1031)or r==2 and L(-1032)or L(-1033)
-end},{{'0GA','0GA'},function()fx({mood=13});return L(-1035)end}}})
-Scene.def('house_lodger',{t={'0GC','0GC'},x={'0GD','0GD'},
-o={{{'0GE','0GE'},function()fx({mood=20,fame=2});return L(-1039)end},{function()return sums(L(-1040))end,function()
+Scene.def('house_leak',{t={'0Fu','0Fu'},x={'0Fv','0Fv'},
+o={{function()return sums(L(-1018))end,function()fx({cash=-14,cond=1});return L(-1019)end,can=short(14)},
+{{'0Fy','0Fy'},function()local ok=S.rnd(100)<=45+S.st.hero.skill//2+Hero.q(3)*5
+fx(ok and{energy=-20,skill=1}or{energy=-20,health=-8,cond=-1})return ok and L(-1021)or L(-1022)
+end},{{'0F-','0F-'},function()fx({cond=-1,mood=-4});return L(-1024)end}}})Scene.def('house_mice',{t={'0G1','0G1'},x={'0G2','0G2'},
+o={{{'0G3','0G3'},function()fx({mood=12,cash=-2});return L(-1028)end},{{'0G5','0G5'},function()fx({energy=-12,skill=1});return L(-1030)end}}})
+Scene.def('house_wall',{t={'0G7','0G7'},x={'0G8','0G8'},
+o={{{'0G9','0G9'},function()local r=S.rnd(3)fx(r==1 and{cash=18,mood=8}or r==2 and{mood=10}or{cond=-1})return r==1 and L(-1034)or r==2 and L(-1035)or L(-1036)
+end},{{'0GD','0GD'},function()fx({mood=13});return L(-1038)end}}})
+Scene.def('house_lodger',{t={'0GF','0GF'},x={'0GG','0GG'},
+o={{{'0GH','0GH'},function()fx({mood=20,fame=2});return L(-1042)end},{function()return sums(L(-1043))end,function()
 local t=Hero.town()if t.folk>=6*RATE then S.pay({t.id,'folk'},'hero',6*RATE,'profit')end
-fx({mood=4});return L(-1041)end},{{'0GI','0GI'},function()fx({mood=-4});return L(-1043)end}}})
-Scene.def('house_orchard',{t={'0GK','0GK'},x={'0GL','0GL'},
-o={{{'0GM','0GM'},function()fx({fame=4,mood=8});return L(-1047)end},{{'0GO','0GO'},function()
+fx({mood=4});return L(-1044)end},{{'0GL','0GL'},function()fx({mood=-4});return L(-1046)end}}})
+Scene.def('house_orchard',{t={'0GN','0GN'},x={'0GO','0GO'},
+o={{{'0GP','0GP'},function()fx({fame=4,mood=8});return L(-1050)end},{{'0GR','0GR'},function()
 local t=Hero.town()if t.folk>=11*RATE then S.pay({t.id,'folk'},'hero',11*RATE,'trade')end
-fx({energy=-14});return L(-1049)end},{{'0GQ','0GQ'},function()fx({stock=4,energy=-10});return L(-1051)end}}})
-Scene.def('house_guests',{t={'0GS','0GS'},x={'0GT','0GT'},
-o={{function()return sums(L(-1054))end,function()fx({cash=-25,fame=14,mood=8});return L(-1055)end,can=short(25)},
-{function()return sums(L(-1056))end,function()local ok=S.rnd(5)<=2
+fx({energy=-14});return L(-1052)end},{{'0GT','0GT'},function()fx({stock=4,energy=-10});return L(-1054)end}}})
+Scene.def('house_guests',{t={'0GV','0GV'},x={'0GW','0GW'},
+o={{function()return sums(L(-1057))end,function()fx({cash=-25,fame=14,mood=8});return L(-1058)end,can=short(25)},
+{function()return sums(L(-1059))end,function()local ok=S.rnd(5)<=2
 if ok then S.pay('world','hero',45*RATE,'story')else S.pay('hero','world',min(S.st.hero.cash,30*RATE),'story')end
-fx({mood=4})return ok and L(-1057)or L(-1058)
-end,can=short(30)},{{'0GZ','0GZ'},function()fx({fame=-4,mood=2});return L(-1060)end}}})end
+fx({mood=4})return ok and L(-1060)or L(-1061)
+end,can=short(30)},{{'0Gc','0Gc'},function()fx({fame=-4,mood=2});return L(-1063)end}}})end
 S.on('week',function()local st,h=S.st,S.st.hero
 if not h or h.dead then return end
 local week=st.day//7
@@ -4331,24 +4335,24 @@ local k=Town.at(t,i)
 local live=lives(t,i)if live and rec.m~=0 then rec.m=0 end
 local cond=Town.condOf(p)local w=Town.isOpen(t,i)and want(t,i,rec,live,k)if w then
 local n=Town.numOf(p)if cond<3 and n>0 then
-setNum(t,i,0)S.news({'0Gb','0Gb'},0,Town.pair(t))
+setNum(t,i,0)S.news({'0Ge','0Ge'},0,Town.pair(t))
 elseif n>w then setNum(t,i,w)elseif n<w then
 local c=Town.scan(t)local odds=35+cond*5+(has(rec,'f')and 10 or 0)-(c.cap-c.res>c.cap//4 and 20 or 0)if S.hash(st.seed,week,key,78)%100<odds then
-setNum(t,i,w)S.news({'0Gc','0Gc'},0,Town.pair(t))
+setNum(t,i,w)S.news({'0Gf','0Gf'},0,Town.pair(t))
 end
 end
 if rec.m~=1 and Town.numOf(t.plots[i])>0 then
 rec.w=(rec.w or 0)+(count(rec.r,'d')>0 and 3 or 2)if rec.w>=288 then
 rec.w=0
 if cond>1 then
-t.plots[i]=Town.setCond(t.plots[i],cond-1);Town.touch(t)S.news({'0Gd','0Gd'},0,Town.pair(t),cond-1)
+t.plots[i]=Town.setCond(t.plots[i],cond-1);Town.touch(t)S.news({'0Gg','0Gg'},0,Town.pair(t),cond-1)
 end
 end
 end
 end
 if live then
 local y=income(t,i,true)if y>0 and t.folk>=y then
-S.pay({t.id,'folk'},'hero',y,'profit')S.news({'0Ge','0Ge'},0,S.money(y))end
+S.pay({t.id,'folk'},'hero',y,'profit')S.news({'0Gh','0Gh'},0,S.money(y))end
 end
 if week%4==0 and owned>1 then
 local tax=min(h.cash,4*RATE)
@@ -4565,16 +4569,16 @@ if#p>=4 then g:polyline(p)end
 end
 end
 g:line(x,y,x+84,y)end
-local function condWord(c)return c>=8 and L(-1065)or c>=5 and L(-1066)or c>=3 and L(-1067)or L(-1068)end
-local function roomName(code)return code=='e'and L(-1069)or S.T(ROOM[code][2])end
-local function status(t,i,rec)local k,p=Town.at(t,i)if Town.stageOf(p)==1 then return L(-1070)end
-if Town.stageOf(p)==2 then return L(-1071)end
+local function condWord(c)return c>=8 and L(-1068)or c>=5 and L(-1069)or c>=3 and L(-1070)or L(-1071)end
+local function roomName(code)return code=='e'and L(-1072)or S.T(ROOM[code][2])end
+local function status(t,i,rec)local k,p=Town.at(t,i)if Town.stageOf(p)==1 then return L(-1073)end
+if Town.stageOf(p)==2 then return L(-1074)end
 local live=lives(t,i)local y=income(t,i,live)
-if live then return y>0 and L(-1072)..S.money(y)..L(-472)or L(-1073)end
-if Town.condOf(p)<3 then return L(-1074)end
-if y>0 then return L(-1075)..S.money(y)..L(-1076)end
-local w=want(t,i,rec,false,k)if w and w>0 then return L(-1077)end
-return L(-1078)end
+if live then return y>0 and L(-1075)..S.money(y)..L(-472)or L(-1076)end
+if Town.condOf(p)<3 then return L(-1077)end
+if y>0 then return L(-1078)..S.money(y)..L(-1079)end
+local w=want(t,i,rec,false,k)if w and w>0 then return L(-1080)end
+return L(-1081)end
 local function wouldPay(t,i,rec,mode)
 local k,p=Town.at(t,i)local cond=Town.condOf(p)if cond<3 then return 0 end
 local full=(K.cost(k)+rec.inv)//500
@@ -4590,37 +4594,37 @@ end
 scr.estate=function(a)local st,h=S.st,S.st.hero
 local t,i=st.towns[a.t],a.i
 local k,p=Town.at(t,i)if not k or k.cap==0 or Town.ownerOf(p)~=2 then
-return{{'h',L(-1079)},{'t',L(-1080)},{'b',L(-441),function()U.back()end}}end
+return{{'h',L(-1082)},{'t',L(-1083)},{'b',L(-441),function()U.back()end}}end
 local rec=view(t,i)local here,live,cond=h.town==t.id,lives(t,i),Town.condOf(p)
-local away=not here and L(-986)or nil
-local b={{'h',S.T(k.name)}}b[#b+1]={'img',92,function(g,x,y)U.round(x-8,y,464,86)facade(g,x,y+78,rec.r)U.text(x+100,y+6,Town.name(t)..L(-1081)..cond..'/10 · '..condWord(cond),16)
-U.text(x+100,y+30,L(-1082)..S.money(Town.price(t,i)*4//5),17)local s=status(t,i,rec)U.bold(x+100,y+56,s,U.width(s,18)>340 and 15 or 18)end}if k.cap<=8 then
-b[#b+1]={'t',L(-1083)}local by=wouldPay(t,i,rec,2)
-b[#b+1]={'g',{L(-1084),function()useLive(t,i)end,live},{L(-1085),function()useLet(t,i,1)end,not live and rec.m==1},{L(-1086),function()if away then S.note(away);return end
+local away=not here and L(-989)or nil
+local b={{'h',S.T(k.name)}}b[#b+1]={'img',92,function(g,x,y)U.round(x-8,y,464,86)facade(g,x,y+78,rec.r)U.text(x+100,y+6,Town.name(t)..L(-1084)..cond..'/10 · '..condWord(cond),16)
+U.text(x+100,y+30,L(-1085)..S.money(Town.price(t,i)*4//5),17)local s=status(t,i,rec)U.bold(x+100,y+56,s,U.width(s,18)>340 and 15 or 18)end}if k.cap<=8 then
+b[#b+1]={'t',L(-1086)}local by=wouldPay(t,i,rec,2)
+b[#b+1]={'g',{L(-1087),function()useLive(t,i)end,live},{L(-1088),function()useLet(t,i,1)end,not live and rec.m==1},{L(-1089),function()if away then S.note(away);return end
 if by>0 then useLet(t,i,2)else U.go('estate_sure',{t=a.t,i=i,what='all'})end
-end,not live and rec.m~=1 and lets(rec.r)>0}}b[#b+1]={'s',L(-1087)..S.money(wouldPay(t,i,rec,1))..L(-1088)}b[#b+1]={'s',by>0 and L(-1089)..S.money(by)..L(-1090)..lets(rec.r)..L(-1091)
-or L(-1092)}else
-b[#b+1]={'s',S.F(L(-1093),Town.numOf(p),k.cap)}
+end,not live and rec.m~=1 and lets(rec.r)>0}}b[#b+1]={'s',L(-1090)..S.money(wouldPay(t,i,rec,1))..L(-1091)}b[#b+1]={'s',by>0 and L(-1092)..S.money(by)..L(-1093)..lets(rec.r)..L(-1094)
+or L(-1095)}else
+b[#b+1]={'s',S.F(L(-1096),Town.numOf(p),k.cap)}
 end
-b[#b+1]={'b',L(-1094)..': '..total(rec.r),function()U.go('house',{t=a.t,i=i})end}local fix=A.by.repair
+b[#b+1]={'b',L(-1097)..': '..total(rec.r),function()U.go('house',{t=a.t,i=i})end}local fix=A.by.repair
 if cond<10 then
-b[#b+1]={'b',L(-1095)..' (+1)',function()A.run(fix,nil,i)end,S.money(Town.fix(t,i)),away or A.can(fix,nil,i)}
-else b[#b+1]={'s',L(-1096)}end
+b[#b+1]={'b',L(-1098)..' (+1)',function()A.run(fix,nil,i)end,S.money(Town.fix(t,i)),away or A.can(fix,nil,i)}
+else b[#b+1]={'s',L(-1099)}end
 if not has(rec,'f')then
-b[#b+1]={'b',sums(L(-1097)),function()comfort(t,i,'f')end,nil,away}
-else b[#b+1]={'s',L(-1098)}end
-b[#b+1]={'b',L(-1099)..S.money(Town.price(t,i)*4//5),function()U.go('estate_sure',{t=a.t,i=i,what='sell'})end,nil,away}b[#b+1]={'s',sums(L(-1100))}
+b[#b+1]={'b',sums(L(-1100)),function()comfort(t,i,'f')end,nil,away}
+else b[#b+1]={'s',L(-1101)}end
+b[#b+1]={'b',L(-1102)..S.money(Town.price(t,i)*4//5),function()U.go('estate_sure',{t=a.t,i=i,what='sell'})end,nil,away}b[#b+1]={'s',sums(L(-1103))}
 return b
 end
 scr.estate_sure=function(a)local st,h=S.st,S.st.hero
 local t,i=st.towns[a.t],a.i
-local k,p=Town.at(t,i)local no={'b',L(-479),function()U.back()end}if not k or Town.ownerOf(p)~=2 then return{{'h',L(-1080)},no}end
+local k,p=Town.at(t,i)local no={'b',L(-479),function()U.back()end}if not k or Town.ownerOf(p)~=2 then return{{'h',L(-1083)},no}end
 if a.what=='all'then
-local n,sum,go=allLet(t,i)return{{'h',L(-1101)},{'t',L(-1102)..n..L(-1103)..S.money(sum)..L(-1104)},
-{'b',L(-1105),function()if go()then useLet(t,i,2)end;U.back()end},no}end
+local n,sum,go=allLet(t,i)return{{'h',L(-1104)},{'t',L(-1105)..n..L(-1106)..S.money(sum)..L(-1107)},
+{'b',L(-1108),function()if go()then useLet(t,i,2)end;U.back()end},no}end
 local live=lives(t,i)local act=A.by[live and'sell_home'or'sell']local x=not live and i or nil
-return{{'h',L(-1106)},{'t',S.T(k.name)..L(-1107)..S.money(Town.price(t,i)*4//5)..L(-1108)},
-{'b',L(-1109),function()if A.run(act,nil,x)then U.back();U.back()end end,nil,h.town~=t.id and L(-986)or A.can(act,nil,x)},no}end
+return{{'h',L(-1109)},{'t',S.T(k.name)..L(-1110)..S.money(Town.price(t,i)*4//5)..L(-1111)},
+{'b',L(-1112),function()if A.run(act,nil,x)then U.back();U.back()end end,nil,h.town~=t.id and L(-989)or A.can(act,nil,x)},no}end
 local function owned()local st,out,seen=S.st,{},{}for _,key in ipairs(mine())do
 local t,i=st.towns[key//1000],key%1000
 if t and t.plots[i]and Town.ownerOf(t.plots[i])==2 and st.houses[key].k==t.plots[i]&63 then out[#out+1]={t,i};seen[key]=true end
@@ -4629,15 +4633,15 @@ local home=st.hero.home
 if home and home.own and not seen[home.town*1000+home.plot]then out[#out+1]={st.towns[home.town],home.plot}end
 return out
 end
-scr.estates=function()local b={{'h',L(-1110)}}local list=owned()for _,e in ipairs(list)do
+scr.estates=function()local b={{'h',L(-1113)}}local list=owned()for _,e in ipairs(list)do
 local t,i=e[1],e[2]local k=Town.at(t,i)if k then
 b[#b+1]={'b',S.T(k.name)..', '..Town.name(t),function()if S.st.hero.town==t.id then ensure(t,i)end;U.go('estate',{t=t.id,i=i})end}
 b[#b+1]={'s',status(t,i,view(t,i))..'.'}end
 end
-if#list==0 then b[#b+1]={'t',L(-1111)}end
+if#list==0 then b[#b+1]={'t',L(-1114)}end
 return b
 end
-U.dealsMore[#U.dealsMore+1]={{'0HM','0HM'},'estates',function()
+U.dealsMore[#U.dealsMore+1]={{'0HP','0HP'},'estates',function()
 local st=S.st
 local home=st.hero.home
 if home and home.own then return true end
@@ -4645,8 +4649,8 @@ if st.houses then for _,rec in pairs(st.houses)do if rec.own then return true en
 return false
 end}U.spotMore[#U.spotMore+1]=function(b,t,i)local k,p=Town.at(t,i)if not k or k.cap==0 or Town.condOf(p)==0 or Town.stageOf(p)==1 then return end
 if Town.ownerOf(p)==2 then
-b[#b+1]={'b',L(-1112),function()ensure(t,i);U.go('estate',{t=t.id,i=i})end}else
-b[#b+1]={'b',L(-1113),function()U.go('house',{t=t.id,i=i})end}end
+b[#b+1]={'b',L(-1115),function()ensure(t,i);U.go('estate',{t=t.id,i=i})end}else
+b[#b+1]={'b',L(-1116),function()U.go('house',{t=t.id,i=i})end}end
 end
 local ui={}local function cell(g,x,y,w,h,top,sub,fn,on)g:rect(x,y,w,h)if on then g:rect(x+1,y+1,w-2,h-2);g:rect(x+2,y+2,w-4,h-4)end
 U.bold(x+5,y+3,top,U.width(top,16)>w-10 and 13 or 16)if sub then U.text(x+5,y+22,sub,14)end
@@ -4657,13 +4661,13 @@ end
 local function page(g,a)local st,h=S.st,S.st.hero
 local t,i=st.towns[a.t],a.i
 local k,p=Town.at(t,i)if not k or k.cap==0 or Town.condOf(p)==0 then
-U.bold(16,92,L(-1114),22)U.btn(16,140,200,50,L(-441),function()U.back()end)return
+U.bold(16,92,L(-1117),22)U.btn(16,140,200,50,L(-441),function()U.back()end)return
 end
 local rec=view(t,i)local r=rec.r
 local own=Town.ownerOf(p)==2
 local can=own and h.town==t.id
 local key=keyOf(t,i)if ui.key~=key then ui={key=key,f=1,c=1}end
-ui.f=clamp(ui.f,1,#r);ui.c=clamp(ui.c,1,#r[ui.f])local grow=yardOf(k)local cond=Town.condOf(p)U.bold(16,87,S.T(k.name),22)U.text(16,114,Town.name(t)..L(-1081)..cond..L(-1115)..total(r)..(grow and L(-1116)or''),16)
+ui.f=clamp(ui.f,1,#r);ui.c=clamp(ui.c,1,#r[ui.f])local grow=yardOf(k)local cond=Town.condOf(p)U.bold(16,87,S.T(k.name),22)U.text(16,114,Town.name(t)..L(-1084)..cond..L(-1118)..total(r)..(grow and L(-1119)or''),16)
 Iso.show(g,drawing(t,i,rec))local wide,cw,rh,x0=layout(r)for f=1,#r do
 for c=1,#r[f]do
 local x,y=x0+(c-1)*cw,BASE-f*rh
@@ -4691,7 +4695,7 @@ cell(g,x,y,152,38,S.T(d[2]),S.money(d[3]*RATE),function()if setRoom(t,i,ui.f,ui.
 j=j+1
 end
 end
-cell(g,8+j%3*156,454+j//3*40,152,38,L(-651),nil,function()ui.pick=false end)if said then lines(said,656,2)end
+cell(g,8+j%3*156,454+j//3*40,152,38,L(-654),nil,function()ui.pick=false end)if said then lines(said,656,2)end
 return
 end
 local n=0
@@ -4699,28 +4703,28 @@ for _,u in ipairs(UP)do
 if grow or u[1]~='g'or has(rec,'g')then
 local x=8+n*93
 local got=has(rec,u[1])cell(g,x,454,90,40,S.T(u[6]),not got and S.money(u[3]*RATE)or nil,function()ui.up,ui.add=u[1],nil end,ui.up==u[1])
-if got then U.fill(x+6,481,30,4);U.text(x+42,474,L(-1117),14)end
+if got then U.fill(x+6,481,30,4);U.text(x+42,474,L(-1120),14)end
 n=n+1
 end
 end
 local y=502
 local f=ui.add
 if f and can and canAdd(rec,k,f)then
-U.bold(16,y,f==#r+1 and L(-1118)or f==1 and L(-1119)or L(-1120)..f,20)
-lines(L(-1121),y+27,2)U.btn(8,y+76,464,54,L(-1122)..S.money(addCost(k,f)),function()
+U.bold(16,y,f==#r+1 and L(-1121)or f==1 and L(-1122)or L(-1123)..f,20)
+lines(L(-1124),y+27,2)U.btn(8,y+76,464,54,L(-1125)..S.money(addCost(k,f)),function()
 if addRoom(t,i,f)then ui.f,ui.c,ui.add=f,#view(t,i).r[f],nil end
 end,true)elseif ui.up then
-local u=UPBY[ui.up]U.bold(16,y,upName(u,t),20)lines(S.cap(S.T(u[4]))..(u[5]and S.year()<u[5]and L(-1123)..u[5]..L(-1124)or'')..'.',y+27,2)
-if has(rec,u[1])then U.text(16,y+90,L(-1125),18)elseif can then U.btn(8,y+76,464,54,L(-1126)..S.money(u[3]*RATE),function()comfort(t,i,u[1])end,true)end
+local u=UPBY[ui.up]U.bold(16,y,upName(u,t),20)lines(S.cap(S.T(u[4]))..(u[5]and S.year()<u[5]and L(-1126)..u[5]..L(-1127)or'')..'.',y+27,2)
+if has(rec,u[1])then U.text(16,y+90,L(-1128),18)elseif can then U.btn(8,y+76,464,54,L(-1129)..S.money(u[3]*RATE),function()comfort(t,i,u[1])end,true)end
 else
 local kind=r[ui.f]:sub(ui.c,ui.c)local d=ROOM[kind]
-U.bold(16,y,roomName(kind)..(#r>1 and L(-1127)..ui.f or''),20)lines(d and S.cap(S.T(d[4]))..'.'or L(-1128),y+27,2)if can then
-local bench=kind=='w'and lives(t,i)U.btn(8,y+76,bench and 228 or 464,54,d and L(-1129)or L(-1130),function()ui.pick=true end,true)if bench then U.btn(244,y+76,228,54,L(-1131),function()evening(t,i)end)end
+U.bold(16,y,roomName(kind)..(#r>1 and L(-1130)..ui.f or''),20)lines(d and S.cap(S.T(d[4]))..'.'or L(-1131),y+27,2)if can then
+local bench=kind=='w'and lives(t,i)U.btn(8,y+76,bench and 228 or 464,54,d and L(-1132)or L(-1133),function()ui.pick=true end,true)if bench then U.btn(244,y+76,228,54,L(-1134),function()evening(t,i)end)end
 end
 end
-if said then lines(said,642,2)elseif not own then U.text(16,646,L(-1132),16)elseif not can then U.text(16,646,L(-1133),16)
+if said then lines(said,642,2)elseif not own then U.text(16,646,L(-1135),16)elseif not can then U.text(16,646,L(-1136),16)
 else
-local inc=income(t,i,lives(t,i))local s=inc>0 and L(-1134)..S.money(inc)..L(-1135)or grow and L(-1136)or L(-1137)
+local inc=income(t,i,lives(t,i))local s=inc>0 and L(-1137)..S.money(inc)..L(-1138)or grow and L(-1139)or L(-1140)
 U.text(16,646,s,16)end
 end
 scr.house=function(a)return{{'img',0,function(g)page(g,a)end}}end
@@ -4728,7 +4732,7 @@ U.heavy.house=function()local a=U.stack[#U.stack][2]local st=S.st
 local t=st and a and st.towns[a.t]if not t then return end
 local k,p=Town.at(t,a.i)if not k or k.cap==0 or Town.condOf(p)==0 then return end
 local rec=view(t,a.i)if cache and cache.key==stamp(t,a.i,rec,Town.condOf(p))then return end
-return function()drawing(t,a.i,rec)end,L(-1138)end
+return function()drawing(t,a.i,rec)end,L(-1141)end
 S.on('begin',function()cache=nil;ui={}end)end
 do
 local S=Sim
@@ -4750,7 +4754,7 @@ local function dice(n)local pr=state()pr.rng=(pr.rng*16807+11)%100003
 return 1+pr.rng//7%n
 end
 local CAP=200
-local WORDS=S.data(3091,0,5,{rub=1,name=2,far=3,months=4,papers=5})local function words(k)return WORDS:get(k)end
+local WORDS=S.data(6560,0,5,{rub=1,name=2,far=3,months=4,papers=5})local function words(k)return WORDS:get(k)end
 local GUESS='cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'..'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'
 local function fillX(text,x)if not x then return text end
 return(text:gsub('{(%a)}',function(c)local v=x[c]if not v then return nil end
@@ -4862,7 +4866,7 @@ return natPair(k)end
 local function hero()return S.st.hero end
 local function jobHere(id)local j=hero().job;return j and j.town==id and j or nil end
 local function fallIll(h)h.ill={sev=1,days=0,len=4+dice(4)}end
-local KINDS=S.data(3096,0,9,{epidemic=1,harvest=2,strike=3,building=4,fair=5,flood=6,crisis=7,boom=8,war=9})Press.KINDS=KINDS
+local KINDS=S.data(6565,0,9,{epidemic=1,harvest=2,strike=3,building=4,fair=5,flood=6,crisis=7,boom=8,war=9})Press.KINDS=KINDS
 local FLOW={epidemic='folk gov 4',flood='gov biz 5',building='gov folk 6',fair='world biz 3',
 harvest='folk world 2',crisis='biz world 2',boom='world biz 2',war='gov world 3'}local ILL={epidemic=10,flood=4}local WAGE={crisis=95,boom=105,war=97,building=105}local FOOD={harvest={150,125},war={125,125}}local CUT={crisis=3,war=4}local function hits(ev,id)
 if ev.town~=0 then return ev.town==id end
@@ -4883,10 +4887,10 @@ local function optCan(o,h,t)
 local c=o.fx and o.fx.cash
 if o.sp=='site'then
 if h.did.site==S.st.day then return L(-182)end
-if t.gov<c*RATE then return L(-1222)end
+if t.gov<c*RATE then return L(-1225)end
 c=nil
 end
-if o.need and h.energy<o.need then return L(-1223)end
+if o.need and h.energy<o.need then return L(-1226)end
 if c and c<0 and h.cash<-c*RATE then return L(-416)end
 end
 local function optRun(o,h,t,ev)local sp=o.sp
@@ -4901,11 +4905,11 @@ local j=jobHere(t.id)if not j then return end
 j.due,j.out=0,S.st.day+7
 if dice(100)<=60 and(j.plus or 0)<9*RATE then
 j.plus=(j.plus or 0)+3*RATE
-return sums(L(-1224))end
-return L(-1225)elseif sp=='wait'or sp=='vol'then
-if Hero.age()>50 then return sp=='vol'and L(-1226)or nil end
+return sums(L(-1227))end
+return L(-1228)elseif sp=='wait'or sp=='vol'then
+if Hero.age()>50 then return sp=='vol'and L(-1229)or nil end
 if Scene.defs.draft then Scene.push('draft',{});return end
-if sp=='vol'then return L(-1227)end
+if sp=='vol'then return L(-1230)end
 end
 end
 do
@@ -4976,7 +4980,7 @@ return out
 end
 if A.by.apply then
 local oldTest=A.by.apply.test
-A.by.apply.test=function(h,t,i,x)if events()and Press.active('strike',t.id)then return L(-1228)end
+A.by.apply.test=function(h,t,i,x)if events()and Press.active('strike',t.id)then return L(-1231)end
 return oldTest and oldTest(h,t,i,x)end
 end
 local function weekEvents()local st,pr,h=S.st,state(),hero()for n=#pr.ev,1,-1 do
@@ -4988,7 +4992,7 @@ if sum>0 then S.pay(from=='world'and'world'or{id,from},to=='world'and'world'or{i
 end
 end
 if ev.left<=0 then
-table.remove(pr.ev,n)if hits(ev,h.town)then Press.note('event',{'0JD','0JD'},0,KINDS:get(ev.k).t)end
+table.remove(pr.ev,n)if hits(ev,h.town)then Press.note('event',{'0JG','0JG'},0,KINDS:get(ev.k).t)end
 end
 end
 local j=h.job
@@ -5003,13 +5007,13 @@ if not dup and st.towns[pl.town]then Press.spawn(pl.k,pl.town)end
 elseif st.day>=pr.next then
 pr.next=st.day+18+dice(24)rollEvent()end
 end
-local YEAR=S.data(3105,39,39,nil)local FACT=S.data(3144,44,44,nil)local YEARS='182618441846186318691876187918851886189519011903191119121922192719281930193719381947195319571961196719691971197319801986198919901991199720012004201220152019'
+local YEAR=S.data(6574,39,39,nil)local FACT=S.data(6613,44,44,nil)local YEARS='182618441846186318691876187918851886189519011903191119121922192719281930193719381947195319571961196719691971197319801986198919901991199720012004201220152019'
 local function yearNews(y)y=tostring(y);for i=1,#YEARS//4 do if YEARS:sub(i*4-3,i*4)==y then return i end end end
 local KEEP=6
 local function monthName(n)return S.cap(T(words('months')[(n-1)%12+1]))..' '..(n-1)//12 end
 local function monthNo(day)return(S.st.y0+day//336)*12+day%336//28+1 end
 local function paperName(t)return T(words('papers')[S.hash(S.st.seed,t.id,13)%6+1])end
-local TPL=S.data(3188,52,52,nil)local OFF,CNT={0,0,18,32},{18,0,14,20}local SPAN={[6]=19101960,[7]=19221950,[8]=19501970,[9]=19571985,[10]=19651999,[11]=19952100,[18]=19001975,[26]=19001965,[50]=19552100}local ADS=S.data(3240,8,8,nil)local DONE={'0MT','0MT'}local function currentNo(t)local d=S.st.day
+local TPL=S.data(6657,52,52,nil)local OFF,CNT={0,0,18,32},{18,0,14,20}local SPAN={[6]=19101960,[7]=19221950,[8]=19501970,[9]=19571985,[10]=19651999,[11]=19952100,[18]=19001975,[26]=19001965,[50]=19552100}local ADS=S.data(6709,8,8,nil)local DONE={'0MW','0MW'}local function currentNo(t)local d=S.st.day
 local n=monthNo(d)if Town.has(t,'ads')then return n end
 if Town.has(t,'mail')then return d%28>=(Town.pop(t)<150 and 4 or 1)and n or n-1 end
 end
@@ -5070,17 +5074,17 @@ end
 end
 end
 for id,tag in('issue ads issue2 mail'):gmatch('(%w+) (%a+)')do
-local a={id=id,cat='press',tag=tag,mins=10,cost=RATE,tire=0,from=0,to=S.DAY+1,name=tag=='ads'and{'0MU','0MU'}or{'0MV','0MV'},
-test=function(h,t)local n=currentNo(t)if not n then return L(-1440)end
+local a={id=id,cat='press',tag=tag,mins=10,cost=RATE,tire=0,from=0,to=S.DAY+1,name=tag=='ads'and{'0MX','0MX'}or{'0MY','0MY'},
+test=function(h,t)local n=currentNo(t)if not n then return L(-1443)end
 if issue(n)then
-if n<monthNo(S.st.day)then return L(-1441)end
-return L(-1442)
+if n<monthNo(S.st.day)then return L(-1444)end
+return L(-1445)
 end
 end,run=function(h,t)local pr,n=state(),currentNo(t)local it={n=n,a=compose(n,t),ad=(S.hash(S.st.seed,7,3)%ADS.n+n)%ADS.n+1,c=t.id}addJobs(it.a,t)pr.iss[#pr.iss+1]=it
 table.sort(pr.iss,function(x,y)return x.n<y.n end)while#pr.iss>KEEP do table.remove(pr.iss,1)end
 Press.view=n
 h.paper=S.st.day//7
-return L(-1443)end}A.list[#A.list+1]=a;A.by[id]=a
+return L(-1446)end}A.list[#A.list+1]=a;A.by[id]=a
 end
 local function article(e)local st=S.st
 local function nm(id)local t=st.towns[id or 0];return t and Town.name(t)or'?'end
@@ -5090,28 +5094,28 @@ local ta,tb=st.towns[e[4]],st.towns[e[5]]local na,nb=ta and S.W.natOf(ta)or ownN
 k=T(nb and nb~=na and(S.st.nn or 1)>1 and natPair(nb)or LAND(e[4]+e[6],na))}return(T(it[1]):gsub('{(%a)}',rep)),(T(it[2]):gsub('{(%a)}',rep))elseif kind=='E'or kind=='F'then
 local k=KINDS:get(e[3])if not k then return'?',''end
 local town=(e[4]or 0)>0 and e[4]or nil
-local where=town and nm(town)or T(natPair(e[6]or ownNat()))if kind=='E'then return T(k.t)..' · '..where,T(k.e)..S.F(L(-1444),e[5]),town end
-return L(-1445)..T(k.t)..' · '..where,L(-1446)..T(k.e),town
+local where=town and nm(town)or T(natPair(e[6]or ownNat()))if kind=='E'then return T(k.t)..' · '..where,T(k.e)..S.F(L(-1447),e[5]),town end
+return L(-1448)..T(k.t)..' · '..where,L(-1449)..T(k.e),town
 elseif kind=='Y'then
-local y=YEAR:get(e[3])return L(-1447),y and T(y[2])or''elseif kind=='J'then
-local k=K.list[e[4]]return nm(e[3])..' · '..S.money(e[6])..L(-472),S.F(L(-1448),k and S.T(k.name)or'?',S.T(K.tier[e[5]].name),e[7],e[8]),e[3]
+local y=YEAR:get(e[3])return L(-1450),y and T(y[2])or''elseif kind=='J'then
+local k=K.list[e[4]]return nm(e[3])..' · '..S.money(e[6])..L(-472),S.F(L(-1451),k and S.T(k.name)or'?',S.T(K.tier[e[5]].name),e[7],e[8]),e[3]
 elseif kind=='D'then
-return nm(e[3])..L(-1449),L(-1450)elseif kind=='U'then
-return L(-1451),S.F(L(-1452),nm(e[3]),S.span(e[4])),e[3]
+return nm(e[3])..L(-1452),L(-1453)elseif kind=='U'then
+return L(-1454),S.F(L(-1455),nm(e[3]),S.span(e[4])),e[3]
 elseif kind=='M'then
-local t=st.towns[e[3]]local s=e[4]return L(-1453)..(t and mayorOf(t)or'?'),nm(e[3])..L(-1454)..clamp((s+5)//10,1,9)..L(-1455)..(s>=60 and L(-1456)or s>=45 and L(-1457)or L(-1458))
+local t=st.towns[e[3]]local s=e[4]return L(-1456)..(t and mayorOf(t)or'?'),nm(e[3])..L(-1457)..clamp((s+5)//10,1,9)..L(-1458)..(s>=60 and L(-1459)or s>=45 and L(-1460)or L(-1461))
 elseif kind=='H'then
-return L(-1459),Hero.name()..L(-1460)..nm(e[3])..L(-1461)
+return L(-1462),Hero.name()..L(-1463)..nm(e[3])..L(-1464)
 elseif kind=='K'then
-return L(-1462),T(FACT:get(e[3])or FACT:get(1))elseif kind=='G'then
+return L(-1465),T(FACT:get(e[3])or FACT:get(1))elseif kind=='G'then
 local q=e[3]local s
-if q==1 and e[4]>0 then s=S.F(L(-1463),nm(e[4]),e[5])
-elseif q==2 and e[4]>0 then s=S.F(L(-1464),nm(e[4]),e[5])elseif q==3 and e[5]>0 then s=S.F(L(-1465),e[5])
-else s=L(-1466)end
-return L(-1462),s
+if q==1 and e[4]>0 then s=S.F(L(-1466),nm(e[4]),e[5])
+elseif q==2 and e[4]>0 then s=S.F(L(-1467),nm(e[4]),e[5])elseif q==3 and e[5]>0 then s=S.F(L(-1468),e[5])
+else s=L(-1469)end
+return L(-1465),s
 end
 return'?',''end
-local DAILY=S.data(3248,72,72,nil)local NEED='town;town c2;town;town tire;town;town;town;town tire;town;town;town c1;town;town c1;city c4;city tire;city;small;small tire;small tire;job;job;'..'job tire;job c2;job;street;street;street;home;home c2;home;friend;friend;friend;friend ill;firm;firm;mayor tire;poor;rich c6;rich;winter old;'
+local DAILY=S.data(6717,72,72,nil)local NEED='town;town c2;town;town tire;town;town;town;town tire;town;town;town c1;town;town c1;city c4;city tire;city;small;small tire;small tire;job;job;'..'job tire;job c2;job;street;street;street;home;home c2;home;friend;friend;friend;friend ill;firm;firm;mayor tire;poor;rich c6;rich;winter old;'
 ..'winter town;spring town;summer tire;autumn;road;road tire;road;prison;prison;prison;prison;prison tire;prison;prison;prison;modern home;'..'modern home tire;modern home tire;modern home;modern home winter;modern town;modern city;modern city;tv home tire;tv home c2;net town;net home;'
 ..'old home;old town;prison;prison tire;'Press.DAILY,Press.ADS=DAILY,ADS
 local WORK={'07H','07H'}local function lifeTags(h,t,where,pr)local s={tire=not(h.ill and h.ill.sev>=2)}for n=1,6 do if h.cash>=n*RATE then s['c'..n]=true end end
@@ -5157,7 +5161,7 @@ local d=DAILY:get(i)if not d then return end
 pr.recent[#pr.recent+1]=i
 if#pr.recent>16 then table.remove(pr.recent,1)end
 local f,j=friendHere(t.id),h.job
-local jk=j and Town.at(S.st.towns[j.town],j.plot)local x={c={Town.pair(t)},f=f and{P.pairs(f)}or{{'0O3','0O3'}},w={jk and jk.name or WORK}}
+local jk=j and Town.at(S.st.towns[j.town],j.plot)local x={c={Town.pair(t)},f=f and{P.pairs(f)}or{{'0O6','0O6'}},w={jk and jk.name or WORK}}
 return tell('case',h.town,{d[2]},applyFx(d[3],t),x)end
 local function night(where)local st,h=S.st,hero()if not h or h.dead then return end
 local pr=state()ensure()local n=monthNo(st.day)if n~=pr.mon then
@@ -5182,7 +5186,7 @@ if h.food<30 then odds=odds*2 end
 if h.clean<20 then odds=odds*2 end
 odds=odds*(8-Hero.q(6))//8
 if dice(1000)<=odds then
-fallIll(h)Press.note('body',{'0O4','0O4'},h.town)
+fallIll(h)Press.note('body',{'0O7','0O7'},h.town)
 end
 end
 end
@@ -5211,7 +5215,7 @@ end}end
 local function head(s)local lines=U.wrap(s,20,446)return{'img',#lines*26+2,function(g,x,y)for i,l in ipairs(lines)do U.bold(x,y+(i-1)*26,l,20)end end}end
 local function rule()return{'img',14,function(g,x,y,w)g:line(x-2,y+6,x+w+2,y+6)end}end
 local jtab,jmon=1,nil
-U.journalTabs=U.journalTabs or{}local function chronicle(b)local d=S.st.diary or{}if#d==0 then b[#b+1]={'t',L(-619)};return end
+U.journalTabs=U.journalTabs or{}local function chronicle(b)local d=S.st.diary or{}if#d==0 then b[#b+1]={'t',L(-622)};return end
 local months,at={},1
 for i=#d,1,-1 do
 local m=d[i][1]//28
@@ -5231,72 +5235,72 @@ g:line(x-2,y+tall+5,x+w+2,y+tall+5)end}elseif e[1]//28<m then break end
 end
 end
 local function papers(b)local iss=state().iss
-if#iss==0 then b[#b+1]={'t',L(-1541)}end
+if#iss==0 then b[#b+1]={'t',L(-1544)}end
 for i=#iss,1,-1 do
 local n=iss[i].n
 b[#b+1]={'b',monthName(n),function()Press.view=n;U.go('press')end}b[#b+1]={'s',(article(iss[i].a[1]))}b[#b+1]={'gap',6}end
-b[#b+1]={'b',L(-1542),function()Press.view=nil;U.go('press')end}end
+b[#b+1]={'b',L(-1545),function()Press.view=nil;U.go('press')end}end
 scr.journal=function()
-ensure()flush()local names,tabs={L(-1543),L(-1544)},{chronicle,papers}for _,e in ipairs(U.journalTabs)do names[#names+1]=S.T(e[1]);tabs[#tabs+1]=e[2]end
+ensure()flush()local names,tabs={L(-1546),L(-1547)},{chronicle,papers}for _,e in ipairs(U.journalTabs)do names[#names+1]=S.T(e[1]);tabs[#tabs+1]=e[2]end
 if jtab>#tabs then jtab=1 end
 local b={{'h',L(-440)},tabRow(names,jtab,function(d)jtab=d end)}
 tabs[jtab](b)return b
 end
-scr.events=function()local pr,h,t=state(),hero(),Hero.town()local b={{'h',L(-1545)}}for _,ev in ipairs(pr.ev)do
+scr.events=function()local pr,h,t=state(),hero(),Hero.town()local b={{'h',L(-1548)}}for _,ev in ipairs(pr.ev)do
 local k=KINDS:get(ev.k)local here=hits(ev,t.id)b[#b+1]=head(T(k.t)..' · '..T(whereOf(ev)))b[#b+1]={'t',T(k.e)}
-b[#b+1]={'s',S.F(L(-1546),ev.left)..(here and''or' '..L(-1547))}if ev.k=='building'and here then
-b[#b+1]={'b',sums(T(k.o[1][1])),function()optRun(k.o[1],h,t);S.note(L(-1548));S.save()end,nil,optCan(k.o[1],h,t)}
+b[#b+1]={'s',S.F(L(-1549),ev.left)..(here and''or' '..L(-1550))}if ev.k=='building'and here then
+b[#b+1]={'b',sums(T(k.o[1][1])),function()optRun(k.o[1],h,t);S.note(L(-1551));S.save()end,nil,optCan(k.o[1],h,t)}
 elseif not here and ev.town>0 then
-b[#b+1]={'b',L(-1549),function()U.go('trip',ev.town)end}end
+b[#b+1]={'b',L(-1552),function()U.go('trip',ev.town)end}end
 b[#b+1]=rule()end
-if#pr.ev==0 then b[#b+1]={'t',L(-1550)}end
+if#pr.ev==0 then b[#b+1]={'t',L(-1553)}end
 return b
 end
-U.dealsMore[#U.dealsMore+1]={{'0O9','0O9'},'events',function()local l=events();return l and l[1]~=nil end}
+U.dealsMore[#U.dealsMore+1]={{'0OC','0OC'},'events',function()local l=events();return l and l[1]~=nil end}
 local ptab=1
 local cover={}scr.press=function()local st,pr,h,t=S.st,state(),hero(),Hero.town()local n=currentNo(t)local it=issue(Press.view or n or 0)if not it then
 Press.view=nil
-local b={{'h',paperName(t)},{'s',L(-1551)}}
+local b={{'h',paperName(t)},{'s',L(-1554)}}
 if n then
-if cover.n~=n or cover.t~=t.id or cover.st~=st then cover={n=n,t=t.id,st=st,s=(article(compose(n,t)[1]))}end
-b[#b+1]=head(monthName(n))b[#b+1]={'t',L(-1552)..'«'..cover.s..'».'}b[#b+1]={'t',L(-1553)}
-local a=A.by[Town.has(t,'ads')and'issue'or'issue2']b[#b+1]={'b',sums(L(-1554)),function()A.run(a)if h.dead then S.forget();U.home('dead')else ptab=1;S.save()end
+if cover.n~=n or cover.t~=t.id or cover.st~=st or cover.ru~=S.ru then cover={n=n,t=t.id,st=st,ru=S.ru,s=(article(compose(n,t)[1]))}end
+b[#b+1]=head(monthName(n))b[#b+1]={'t',L(-1555)..'«'..cover.s..'».'}b[#b+1]={'t',L(-1556)}
+local a=A.by[Town.has(t,'ads')and'issue'or'issue2']b[#b+1]={'b',sums(L(-1557)),function()A.run(a)if h.dead then S.forget();U.home('dead')else ptab=1;S.save()end
 end,S.span(a.mins),A.can(a)}else
-b[#b+1]={'t',L(-1555)}
+b[#b+1]={'t',L(-1558)}
 end
 if#pr.iss>0 then
-b[#b+1]={'b',L(-1556),function()Press.view=pr.iss[#pr.iss].n;ptab=1 end}end
+b[#b+1]={'b',L(-1559),function()Press.view=pr.iss[#pr.iss].n;ptab=1 end}end
 return b
 end
-local b={{'h',paperName(st.towns[it.c]or t)..' · '..monthName(it.n)},tabRow({L(-1557),L(-1558),L(-1559),L(-1560)},ptab,function(d)ptab=d end)}
+local b={{'h',paperName(st.towns[it.c]or t)..' · '..monthName(it.n)},tabRow({L(-1560),L(-1561),L(-1562),L(-1563)},ptab,function(d)ptab=d end)}
 local any
 for _,e in ipairs(it.a)do
 if e[1]==ptab then
 local title,body,go=article(e)any=true
-b[#b+1]=head(title)b[#b+1]={'t',body}if go and go~=t.id and st.towns[go]then b[#b+1]={'b',L(-1549)..': '..Town.name(st.towns[go]),function()U.go('trip',go)end}end
+b[#b+1]=head(title)b[#b+1]={'t',body}if go and go~=t.id and st.towns[go]then b[#b+1]={'b',L(-1552)..': '..Town.name(st.towns[go]),function()U.go('trip',go)end}end
 b[#b+1]=rule()end
 end
 if ptab==4 then
-local ad=ADS:get(it.ad)or ADS:get(1)b[#b+1]=head(L(-1142))b[#b+1]={'t',T(ad[1])}if it.done then b[#b+1]={'s',L(-1561)}elseif it.n~=n or it.c~=t.id then b[#b+1]={'s',L(-1562)}
+local ad=ADS:get(it.ad)or ADS:get(1)b[#b+1]=head(L(-1145))b[#b+1]={'t',T(ad[1])}if it.done then b[#b+1]={'s',L(-1564)}elseif it.n~=n or it.c~=t.id then b[#b+1]={'s',L(-1565)}
 else
 b[#b+1]={'b',sums(T(ad[2])),function()st.min=st.min+ad[3]h.energy=max(0,h.energy-Hero.tire(ad[4]))it.done=true
 local lucky=not ad[7]or dice(100)<=60
 local fx=lucky and ad[5]or{cash=(ad[5].cash or 0)<0 and ad[5].cash or nil}S.note(tell('ad',h.town,{ad[1],ad[6]and(lucky and ad[6]or ad[7])or DONE},applyFx(fx,t)))
-S.save()end,nil,h.energy<Hero.tire(ad[4])+5 and L(-1223)or(ad[5].cash or 0)<0 and h.cash<-ad[5].cash*RATE and L(-416)or st.min+ad[3]>S.DAY and L(-179)or nil}
+S.save()end,nil,h.energy<Hero.tire(ad[4])+5 and L(-1226)or(ad[5].cash or 0)<0 and h.cash<-ad[5].cash*RATE and L(-416)or st.min+ad[3]>S.DAY and L(-179)or nil}
 end
-elseif ptab==2 and not any then b[#b+1]={'t',L(-1563)}end
+elseif ptab==2 and not any then b[#b+1]={'t',L(-1566)}end
 b[#b+1]={'gap',8}local at=1
 for i,x in ipairs(pr.iss)do if x==it then at=i end end
 local g={'g'}local function to(m,label)g[#g+1]={label or monthName(m),function()Press.view=m;U.page=1 end}end
 if at>1 then to(pr.iss[at-1].n)end
-if at<#pr.iss then to(pr.iss[at+1].n)elseif n and it.n<n then to(n,L(-1564))end
+if at<#pr.iss then to(pr.iss[at+1].n)elseif n and it.n<n then to(n,L(-1567))end
 if#g>1 then b[#b+1]=g end
 return b
 end
-U.dealsMore[#U.dealsMore+1]={{'0O6','0O6'},'press'}U.spotMore[#U.spotMore+1]=function(b,t,i)
+U.dealsMore[#U.dealsMore+1]={{'0O9','0O9'},'press'}U.spotMore[#U.spotMore+1]=function(b,t,i)
 if not Town.isOpen(t,i)then return end
 local tags=Town.at(t,i).tags or''if tags:find('ads',1,true)or tags:find('mail',1,true)then
-b[#b+1]={'b',L(-1565),function()Press.view=nil;U.go('press')end}end
+b[#b+1]={'b',L(-1568),function()Press.view=nil;U.go('press')end}end
 end
 end
 do
@@ -5312,9 +5316,9 @@ local C={}local function mem()local st=S.st
 if not st.talk then st.talk={seen={},owed={},used={},reqDay=-40,reqTpl=0,palNext=st.day+90}end
 return st.talk
 end
-local D=S.data(3320,0,61,{hello=1,work=2,town=3,gossip=4,complain=5,praise=6,bad=7,joke=8,laugh=9,silence=10,life1=11,life2=12,life3=13,life4=14,life5=15,ask1=16,ask2=17,ask3=18,ask4=19,ask5=20,ask6=21,ask7=22,ask8=23,ask9=24,ask10=25,ask11=26,ask12=27,ask13=28,ask14=29,ask15=30,ask16=31,ask17=32,ask18=33,ask19=34,ask20=35,ask21=36,ask22=37,req1=38,req2=39,req3=40,req4=41,req5=42,req6=43,trait=44,lesson=45,lunch=46,gave=47,gifts=48,topic=49,mood=50,p_money=51,p_home=52,p_alibi=53,p_wed=54,p_drink=55,p_blood=56,p_bet=57,p_fish=58,p_word=59,p_repay=60,p_late=61})local ASKC={[11]='alone',[12]='boss',[16]='autumn',[21]='poor',[22]='kids'}local LIKE={work='232212',town='213123',life='323022',joke='212132',gossip='103023',complain='322201',advice='232213',praise='212031'}local STEP={0,18,32,46,60}local ID={work=2,town=3,gossip=4,complain=5,praise=6,life=7}
-function Tk.tier(rel)if rel>=80 then return L(-2035)elseif rel>=55 then return L(-2036)elseif rel>=30 then return L(-2037)elseif rel>=12 then return L(-2038)end
-return L(-2039)
+local D=S.data(6789,0,61,{hello=1,work=2,town=3,gossip=4,complain=5,praise=6,bad=7,joke=8,laugh=9,silence=10,life1=11,life2=12,life3=13,life4=14,life5=15,ask1=16,ask2=17,ask3=18,ask4=19,ask5=20,ask6=21,ask7=22,ask8=23,ask9=24,ask10=25,ask11=26,ask12=27,ask13=28,ask14=29,ask15=30,ask16=31,ask17=32,ask18=33,ask19=34,ask20=35,ask21=36,ask22=37,req1=38,req2=39,req3=40,req4=41,req5=42,req6=43,trait=44,lesson=45,lunch=46,gave=47,gifts=48,topic=49,mood=50,p_money=51,p_home=52,p_alibi=53,p_wed=54,p_drink=55,p_blood=56,p_bet=57,p_fish=58,p_word=59,p_repay=60,p_late=61})local ASKC={[11]='alone',[12]='boss',[16]='autumn',[21]='poor',[22]='kids'}local LIKE={work='232212',town='213123',life='323022',joke='212132',gossip='103023',complain='322201',advice='232213',praise='212031'}local STEP={0,18,32,46,60}local ID={work=2,town=3,gossip=4,complain=5,praise=6,life=7}
+function Tk.tier(rel)if rel>=80 then return L(-2038)elseif rel>=55 then return L(-2039)elseif rel>=30 then return L(-2040)elseif rel>=12 then return L(-2041)end
+return L(-2042)
 end
 local function temper(p)return p.tr or S.hash(p.n or 1,p.s or 1,(p.f and 1 or 2)+(p.name and#p.name[1]or 0),29)%6+1 end
 local function moodOf(p)local r=S.hash(S.st.seed,S.st.day,(p.n or 1)*31+(p.s or 1),77)%10+1;return r<=3 and 1 or r<=7 and 2 or r<=8 and 3 or 4 end
@@ -5351,12 +5355,12 @@ local function fill(v,p)local s=type(v)=='table'and sums(T(v))or v
 local h,t=S.st.hero,S.st.towns[p.town]if s:find('{o}',1,true)then
 local list={}for _,q in ipairs(h.pp)do if q~=p and q.town==p.town then list[#list+1]=q end end
 local o=list[1]and list[S.hash(S.st.day,#s,p.n or 1)%#list+1]C.other=o
-local name=o and firstName(o)or L(-2040)
+local name=o and firstName(o)or L(-2043)
 s=s:gsub('{o} {([^{}|]*)|([^{}|]*)}',function(a,b)return'{o} '..(o and o.f and b or a)end):gsub('{o}',function()return name end)end
 s=s:gsub('{(%a)}',function(c)if c=='h'then return(Hero.name():match('^%S+'))elseif c=='n'then return P.name(p)elseif c=='c'then return Town.name(t)
 elseif c=='m'then return mayor(t)elseif c=='r'then return p.work>0 and Town.isOpen(t,p.work)and S.T(Town.at(t,p.work).name)or L(-465)elseif c=='p'then return works(t,'plant factory mine')or''elseif c=='w'then
 local r=W.roadsOf(t.id)local q=r[1]and r[S.hash(S.st.day,p.s or 1,3)%#r+1]
-return q and Town.name(S.st.towns[q[1]==t.id and q[2]or q[1]])or L(-2041)end
+return q and Town.name(S.st.towns[q[1]==t.id and q[2]or q[1]])or L(-2044)end
 end)return(s:gsub('{([^{}|]*)|([^{}|]*)}',p.f and'%2'or'%1'):gsub('<([^<>|]*)|([^<>|]*)>',h.sex==2 and'%2'or'%1'))end
 Tk.fill=fill
 local function pick(pool,id,p,x,tr)
@@ -5377,49 +5381,49 @@ if#seen>60 then table.remove(seen,1)end
 end
 local q=pool[i]return fill(type(q[1])=='table'and q[1]or q,p)end
 local function advice(p,x)local h,t=x.h,x.t
-local l={}if h.ill then l[#l+1]=L(-2042)end
-if h.mood<40 then l[#l+1]=L(-2043)end
-if h.energy<30 then l[#l+1]=L(-2044)end
-if not h.job then l[#l+1]=L(-2045)end
-if x.m>=9 and(h.dress or 0)==0 then l[#l+1]=L(-2046)end
-if not h.home then l[#l+1]=L(-2047)end
-if h.cash>600*RATE and not x.boss then l[#l+1]=L(-2048)end
-if h.job and not h.hasRec then l[#l+1]=L(-2049)end
+local l={}if h.ill then l[#l+1]=L(-2045)end
+if h.mood<40 then l[#l+1]=L(-2046)end
+if h.energy<30 then l[#l+1]=L(-2047)end
+if not h.job then l[#l+1]=L(-2048)end
+if x.m>=9 and(h.dress or 0)==0 then l[#l+1]=L(-2049)end
+if not h.home then l[#l+1]=L(-2050)end
+if h.cash>600*RATE and not x.boss then l[#l+1]=L(-2051)end
+if h.job and not h.hasRec then l[#l+1]=L(-2052)end
 local far=Hero.rumour(t)if not far then local r=W.roadsOf(t.id)[1];far=r and S.st.towns[r[1]==t.id and r[2]or r[1]]end
 if far then
-local pay,made=S.money(Hero.pay(far,1)),works(far,'plant factory mine sawmill workshop')l[#l+1]=made and S.F(L(-2050),Town.name(far),pay,S.lower(made))
-or S.F(L(-2051),Town.name(far),pay)end
-if#l==0 then return L(-1650)end
+local pay,made=S.money(Hero.pay(far,1)),works(far,'plant factory mine sawmill workshop')l[#l+1]=made and S.F(L(-2053),Town.name(far),pay,S.lower(made))
+or S.F(L(-2054),Town.name(far),pay)end
+if#l==0 then return L(-1653)end
 return l[S.rnd(#l)]end
 local function teachTop(p)return 35+(p.rel>=55 and 10 or 0)+(temper(p)==2 and 10 or 0)end
 local function giftOf()local g=D:get('gifts');return g[C.gift or 1]or g[1]end
-local function test(id)return function(h,t,i,p)if not p or not p.rel then return L(-2052)end
+local function test(id)return function(h,t,i,p)if not p or not p.rel then return L(-2055)end
 local no=here(p)if no then return no end
 if id=='lesson'then
 if p.work==0 or not Town.isOpen(t,p.work)then return L(-406)end
 if p.rel<12 then return L(-403)end
-if h.learnDay==S.st.day then return L(-2053)end
-if h.skill>=teachTop(p)then return L(-2054)end
-elseif id=='present'and S.st.day-(p.giftDay or-99)<7 then return L(-2055)end
+if h.learnDay==S.st.day then return L(-2056)end
+if h.skill>=teachTop(p)then return L(-2057)end
+elseif id=='present'and S.st.day-(p.giftDay or-99)<7 then return L(-2058)end
 end
 end
 local function run(id)return function(h,t,i,p)local day=S.st.day
 if id=='lesson'then
 h.learnDay=day
 h.skill=min(teachTop(p),h.skill+(p.rel>=55 and 2 or 1))if p.last~=day then p.rel=clamp(p.rel+5,0,100);p.last=day end
-return S.F(L(-2056),h.skill)..fill(D:get('lesson')[day%4+1],p)
+return S.F(L(-2059),h.skill)..fill(D:get('lesson')[day%4+1],p)
 elseif id=='present'then
 local g,tr=giftOf(),temper(p)local like=g[3]:find(tostring(tr),1,true)and 2 or((C.gift or 1)+tr)%5==0 and 0 or 1
 local n=like==0 and-2 or g[like==2 and 4 or 5]p.giftDay=day
 p.rel=clamp(p.rel+n,0,100)if p.mate and p.love and n>0 then p.love=clamp(p.love+n//2,0,100)end
-return fill(D:get('gave')[like+1],p)..' '..S.F(L(-2057),(n>0 and'+'or'')..n)end
+return fill(D:get('gave')[like+1],p)..' '..S.F(L(-2060),(n>0 and'+'or'')..n)end
 return S.F(L(-398),P.name(p))end
 end
 local function act(id,name,t)t.id,t.cat,t.name,t.test,t.run=id,'people',name,test(id),run(id)
 t.mins,t.cost,t.tire,t.from,t.to=t.mins or 0,t.cost or 0,t.tire or 0,0,S.DAY+1
 A.list[#A.list+1]=t;A.by[id]=t
 end
-act('chat',{'0WA','0WA'},{mins=30,tire=3})act('lesson',{'0WB','0WB'},{mins=60,tire=7})act('present',{'0WC','0WC'},{tag='goods',mins=30,cost=function()return giftOf()[2]*RATE end})
+act('chat',{'0WD','0WD'},{mins=30,tire=3})act('lesson',{'0WE','0WE'},{mins=60,tire=7})act('present',{'0WF','0WF'},{tag='goods',mins=30,cost=function()return giftOf()[2]*RATE end})
 function Tk.open(p)C.p,C.ru,C.said,C.note,C.ask,C.mode,C.other=p,S.ru,nil,nil,nil,nil,nil
 C.line=pick(D:get('hello'),nil,p,around(p))end
 local function effects(fx,p)local h,t=S.st.hero,S.st.towns[p.town]local body={}local mood=(fx.mood or 0)-(fx.stress or 0)
@@ -5467,7 +5471,7 @@ local n=p.known or 0
 if n<5 and before>=STEP[n+1]and(like>0 or before>=25)then
 local set=D:get('life'..n+1)p.known=n+1
 C.line=fill(set[S.hash(p.n or 1,p.s or 1,40+n)%#set+1],p)base=9
-elseif n>=5 then C.line=L(-2061);base=4
+elseif n>=5 then C.line=L(-2064);base=4
 else C.line=pick(D:get('bad').life,15,p,x);base=n==0 and 1 or 2 end
 mood=4
 elseif topic=='advice'then C.line=advice(p,x);mood=3
@@ -5475,10 +5479,10 @@ elseif like==0 then C.line=pick(D:get('bad')[topic],ID[topic]+8,p,x);mood=-1
 else
 C.line=pick(D:get(topic),ID[topic],p,x,tr)if topic=='complain'then mood=6 end
 end
-Hero.fx({mood=first and mood-4 or mood>0 and mood//2 or mood})if base<0 then p.rel=clamp(before+base,0,100)elseif first then p.rel=clamp(before+max(1,base+got-4),0,100)else C.note=L(-2062)end
+Hero.fx({mood=first and mood-4 or mood>0 and mood//2 or mood})if base<0 then p.rel=clamp(before+base,0,100)elseif first then p.rel=clamp(before+max(1,base+got-4),0,100)else C.note=L(-2065)end
 if topic=='gossip'and like>0 and C.other and S.rnd(8)==1 then
 local o=C.other
-o.rel=max(0,o.rel-3)C.said=S.F(L(-2063),firstName(o))end
+o.rel=max(0,o.rel-3)C.said=S.F(L(-2066),firstName(o))end
 C.other=nil
 if S.rnd(5)<=2 and p.askDay~=st.day then p.askDay=st.day;question(p,x)end
 return true
@@ -5489,7 +5493,7 @@ local n,tr=a[2],tostring(temper(p))if a[5]and a[5]:find(tr,1,true)then n=n+3 end
 if a[6]and a[6]:find(tr,1,true)then n=n-4 end
 p.rel=clamp(p.rel+n,0,100)if fx then effects(fx,p)end
 C.said,C.note,C.ask=nil,nil,nil
-C.line=fill(a[3],p)..' '..S.F(L(-2057),(n>0 and'+'or'')..n)
+C.line=fill(a[3],p)..' '..S.F(L(-2060),(n>0 and'+'or'')..n)
 return true
 end
 local function deed(id,p,lunch)local ok,text=A.run(A.by[id],nil,p)S.said=nil
@@ -5503,8 +5507,8 @@ local function card(p)return{'img',142,function(g,x,y)local md=moodOf(p)U.round(
 local cx,cw=x+118,330
 local name=P.name(p)if U.width(name,22)<=cw then U.bold(cx,y-2,name,22)else U.bold(cx,y,U.wrap(name,18,cw)[1],18)end
 U.text(cx,y+28,Tk.tier(p.rel),18)local n=p.rel..'/100'U.text(cx+cw-U.width(n,17),y+29,n,17)g:rect(cx,y+54,cw,12)if p.rel>0 then U.fill(cx+2,y+56,(cw-4)*clamp(p.rel,0,100)//100,8)end
-local who=(p.kin==1 and L(-2064)or p.kin==2 and L(-2065)or T(D:get('trait')[temper(p)]))..S.F(L(-2066),p.age)
-U.text(cx,y+72,U.wrap(who,17,cw)[1],17)U.text(cx,y+95,L(-2067)..T(D:get('mood')[md]),17)U.text(cx,y+117,S.F(L(-2068),p.known or 0),16)end}end
+local who=(p.kin==1 and L(-2067)or p.kin==2 and L(-2068)or T(D:get('trait')[temper(p)]))..S.F(L(-2069),p.age)
+U.text(cx,y+72,U.wrap(who,17,cw)[1],17)U.text(cx,y+95,L(-2070)..T(D:get('mood')[md]),17)U.text(cx,y+117,S.F(L(-2071),p.known or 0),16)end}end
 local function terms(a)local out={}local cost=A.costOf(a,Hero.town(),0)
 if A.start(a)>S.st.min then out[#out+1]=L(-452)..S.clock(A.start(a))end
 if a.mins>0 then out[#out+1]=S.span(a.mins)end
@@ -5512,21 +5516,21 @@ if cost>0 then out[#out+1]=S.money(cost)end
 return#out>0 and table.concat(out,' · ')or nil
 end
 local function gone(p)if type(p)=='table'and p.rel then for _,q in ipairs(S.st.hero.pp)do if q==p then return end end end
-return{{'h',L(-492)},{'t',L(-2069)},{'b',L(-441),function()U.back()end}}end
-local function notNow(b)b[#b+1]={'b',L(-2070),function()C.mode=nil end};return b end
+return{{'h',L(-492)},{'t',L(-2072)},{'b',L(-441),function()U.back()end}}end
+local function notNow(b)b[#b+1]={'b',L(-2073),function()C.mode=nil end};return b end
 scr.people=function()local h,t=S.st.hero,Hero.town()local b={{'h',L(-492)}}if#h.pp==0 then b[#b+1]={'t',L(-493)}end
 for _,p in ipairs(h.pp)do
 b[#b+1]={'b',P.name(p),function()U.go('person',p)end,(p.town~=t.id and Town.name(S.st.towns[p.town])..' · 'or'')..Tk.tier(p.rel)..' · '..p.rel}end
 local m=S.st.talk
 if m and#m.owed>0 then
-b[#b+1]={'gap',6}for _,o in ipairs(m.owed)do b[#b+1]={'r',L(-2071),nameOf(o)..': '..S.money(o.full)}end
+b[#b+1]={'gap',6}for _,o in ipairs(m.owed)do b[#b+1]={'r',L(-2074),nameOf(o)..': '..S.money(o.full)}end
 end
 b[#b+1]={'s',L(-494)}return b
 end
 scr.person=function(p)local b=gone(p)if b then return b end
 b={card(p)}if S.said then b[#b+1]={'note',S.said}end
 b[#b+1]={'t',P.about(p)}
-b[#b+1]={'b',L(-2072),function()Tk.open(p);U.go('talk',p)end,nil,here(p)}for id in('treat stay repay letter'):gmatch('%a+')do
+b[#b+1]={'b',L(-2075),function()Tk.open(p);U.go('talk',p)end,nil,here(p)}for id in('treat stay repay letter'):gmatch('%a+')do
 local a=A.by[id]local no,kind=A.can(a,nil,p)if not no or kind~='other'then
 b[#b+1]={'b',S.T(a.name),function()
 local ok=A.run(a,nil,p)if S.st.hero.dead then S.forget();U.home('dead')elseif ok and id=='stay'then S.save();U.home('hero')end
@@ -5543,11 +5547,11 @@ if C.line and C.line~=''then b[#b+1]={'t',C.line}end
 if C.note then b[#b+1]={'s',C.note}end
 if C.ask then
 b[#b+1]={'gap',6}b[#b+1]={'t',C.askText}for k,a in ipairs(D:get('ask'..C.ask)[2])do b[#b+1]={'b',sums(T(a[1])),function()Tk.answer(p,k)end}end
-b[#b+1]={'b',L(-2073),function()C.ask,C.note=nil,nil end}return b
+b[#b+1]={'b',L(-2076),function()C.ask,C.note=nil,nil end}return b
 end
 if C.mode=='gift'then
-b[#b+1]={'s',L(-2074)}if not Town.has(Hero.town(),'goods')then
-b[#b+1]={'t',L(-2075)}
+b[#b+1]={'s',L(-2077)}if not Town.has(Hero.town(),'goods')then
+b[#b+1]={'t',L(-2078)}
 else
 for k,g in ipairs(D:get('gifts'))do
 C.gift=k
@@ -5555,21 +5559,21 @@ b[#b+1]={'b',T(g[1]),function()C.gift=k;if deed('present',p)then C.mode=nil end 
 end
 return notNow(b)end
 if C.mode=='help'then
-b[#b+1]={'s',L(-2076)}
+b[#b+1]={'s',L(-2079)}
 for id in('tip stay borrow'):gmatch('%a+')do
 local a=A.by[id]b[#b+1]={'b',S.T(a.name),function()deed(id,p)end,terms(a),(A.can(a,nil,p))}end
-local no=S.st.day-(p.helpDay or-99)<14 and L(-2077)
-or h.hasRec and L(-2078)or nil
-b[#b+1]={'b',L(-2079),function()p.helpDay=S.st.day;h.hasRec=true
-S.news({'0WW','0WW'},0,P.pairs(p))
+local no=S.st.day-(p.helpDay or-99)<14 and L(-2080)
+or h.hasRec and L(-2081)or nil
+b[#b+1]={'b',L(-2082),function()p.helpDay=S.st.day;h.hasRec=true
+S.news({'0WZ','0WZ'},0,P.pairs(p))
 C.said,C.note=nil,nil
-C.line=L(-2081)end,nil,no}return notNow(b)end
-b[#b+1]={'s',S.F(L(-2082),S.span(A.by[p.last~=S.st.day and'talk'or'chat'].mins))}
+C.line=L(-2084)end,nil,no}return notNow(b)end
+b[#b+1]={'s',S.F(L(-2085),S.span(A.by[p.last~=S.st.day and'talk'or'chat'].mins))}
 local g={'g'}for _,q in ipairs(D:get('topic'))do g[#g+1]={T(q[2]),function()Tk.say(p,q[1])end}end
 b[#b+1]=g
 local function mode(m)return function()C.mode,C.said,C.note=m,nil,nil end end
-g={'g',{L(-2059),function()deed('lesson',p)end},
-{L(-2083),function()deed('treat',p,true)end},{L(-2084),mode('gift')}}if p.rel>=55 then g[#g+1]={L(-2085),mode('help')}end
+g={'g',{L(-2062),function()deed('lesson',p)end},
+{L(-2086),function()deed('treat',p,true)end},{L(-2087),mode('gift')}}if p.rel>=55 then g[#g+1]={L(-2088),mode('help')}end
 b[#b+1]=g
 return b
 end
@@ -5582,7 +5586,7 @@ if not p then return end
 local t,n=a.tpl,a.amt
 local x,y=P.pairs(p)
 if i==3 then
-p.rel=max(0,p.rel-(t==6 and 20 or 18))S.news({'0Wc','0Wc'},0,x,y)return
+p.rel=max(0,p.rel-(t==6 and 20 or 18))S.news({'0Wf','0Wf'},0,x,y)return
 elseif i==2 then
 if t==4 then Hero.fx({energy=-16,mood=-3})elseif t==5 then Hero.fx({mood=-4})else S.pay('hero',{p.town,'folk'},half(a),'gift')end
 p.rel=clamp(p.rel+PART[t],0,100)return
@@ -5599,15 +5603,15 @@ local function reqCan(a,i)local h,n,t=S.st.hero,a.amt,a.tpl
 if i==1 then
 if not(t<=2 and h.cash>=n or t==3 and h.cash>=n and h.energy>=30 and h.health>25 or t==4 and h.cash>=n and h.energy>=26
 or t==5 and h.energy>=24 and(h.cash>=n or h.job and h.job.due>=n)or t==6)then
-return L(-2087)end
+return L(-2090)end
 elseif i==2 and not(t==4 and h.energy>=18 or t==5 or t~=4 and h.cash>=half(a))then
-return L(-2088)
+return L(-2091)
 end
 end
 local function palText(v,a)local s=sums(T(v))s=s:gsub('{n}',function()return nameOf(a)end):gsub('{m}',function()return S.money(a.v or 0)end)return(s:gsub('{([^{}|]*)|([^{}|]*)}',a.pf and'%2'or'%1'):gsub('<([^<>|]*)|([^<>|]*)>',S.st.hero.sex==2 and'%2'or'%1'))
 end
 local function nearer(p,n)p.rel=clamp(p.rel+(n>0 and p.rel>60 and max(1,n*(105-p.rel)//45)or n),0,100)if n>0 then p.last=S.st.day end
-return n>=8 and L(-2089)or n<=-8 and L(-2090)or''
+return n>=8 and L(-2092)or n<=-8 and L(-2093)or''
 end
 local function receive(town,n)n=min(n,max(0,S.st.towns[town].folk))if n>0 then S.pay({town,'folk'},'hero',n,'loan')end
 return n
@@ -5632,7 +5636,7 @@ end
 if q.get then n=receive(town,a.v*q.get//100)end
 if q.late then n=receive(town,a.v*(S.rnd(100)<=55 and 7 or 2)//10)end
 if q.fine and not good then
-local fine=min(h.cash,clamp(h.cash//50,20*RATE,3000*RATE))if fine>0 then S.pay('hero',{town,'gov'},fine,'fine');tail=' '..S.F(L(-2091),S.money(fine))end
+local fine=min(h.cash,clamp(h.cash//50,20*RATE,3000*RATE))if fine>0 then S.pay('hero',{town,'gov'},fine,'fine');tail=' '..S.F(L(-2094),S.money(fine))end
 end
 if q.energy or q.health then Hero.fx({energy=q.energy,health=q.health and-min(-q.health,max(0,h.health-10))},'tired')end
 if q.stock and good then h.stock=h.stock+q.stock end
@@ -5648,12 +5652,12 @@ return text..(q.cl and nearer(p,q.cl)or'')end
 local function three(label,can,go)local o={}for i=1,3 do o[i]={function(a)return label(a,i)end,function(a)return go(a,i)end,can=can and function(a)return can(a,i)end}end
 return o
 end
-Scene.def('tk_req',{t={'0Wi','0Wi'},who=find,
-x=function(a)local p=find(a)if not p then return L(-2093)end
+Scene.def('tk_req',{t={'0Wl','0Wl'},who=find,
+x=function(a)local p=find(a)if not p then return L(-2096)end
 local r=D:get('req'..a.tpl)return Tk.tier(p.rel)..', '..p.rel..'/100. '..reqText(r[5][a.v or 0]or r[1],a)
-end,o=three(function(a,i)if i==3 then return S.F(L(-2094),a.tpl==6 and 20 or 18)end
+end,o=three(function(a,i)if i==3 then return S.F(L(-2097),a.tpl==6 and 20 or 18)end
 return reqText(D:get('req'..a.tpl)[i+1],a)end,reqCan,reqDo)})Scene.def('tk_pal',{who=find,t=function(a)local page=D:get('p_'..tostring(a.k));return page and T(page[1])or''end,
-x=function(a)local page=D:get('p_'..tostring(a.k));return page and palText(page[2],a)or''end,o=three(function(a,i)local page=D:get('p_'..tostring(a.k));return page and palText(page[i+2][1],a)or L(-672)end,nil,palDo)})local function palPage(p,m)
+x=function(a)local page=D:get('p_'..tostring(a.k));return page and palText(page[2],a)or''end,o=three(function(a,i)local page=D:get('p_'..tostring(a.k));return page and palText(page[i+2][1],a)or L(-675)end,nil,palDo)})local function palPage(p,m)
 local h,can=S.st.hero,{}local age=Hero.age()local function add(k,n,top)if k~=m.palLast and(m.used[k]or 0)<(top or 2)then for _=1,n do can[#can+1]=k end end end
 add('fish',2,3);add('drink',1);add('blood',1,1);add('alibi',age<50 and 2 or 1,1)if h.home and h.home.town==h.town then add('home',1,1)end
 local owes=false
@@ -5697,7 +5701,7 @@ if not h or h.dead then return end
 for _,p in ipairs(h.pp)do
 if p.rel>=55 and not p.fr then
 p.fr=true
-if not p.kin then S.news({'0Wl','0Wl'},0,P.pairs(p))end
+if not p.kin then S.news({'0Wo','0Wo'},0,P.pairs(p))end
 elseif p.fr and p.rel<45 then p.fr=nil end
 end
 local m=st.talk
@@ -5707,7 +5711,7 @@ local o=m.owed[i]if st.day>=o.due then
 local p=find(o)if not p then table.remove(m.owed,i)elseif o.k==2 then
 if Scene.push('tk_pal',ref(p,{k=S.rnd(100)<=61+p.rel//5 and'repay'or'late',v=o.amt}))then table.remove(m.owed,i)end
 else
-local x,y=P.pairs(p)local n=receive(o.town,o.amt)if n<o.full then S.news({'0Wm','0Wm'},0,x,y,S.money(n),S.money(o.full))else S.news({'0Wn','0Wn'},0,x,y,S.money(n))end
+local x,y=P.pairs(p)local n=receive(o.town,o.amt)if n<o.full then S.news({'0Wp','0Wp'},0,x,y,S.money(n),S.money(o.full))else S.news({'0Wq','0Wq'},0,x,y,S.money(n))end
 table.remove(m.owed,i)end
 end
 end
@@ -5767,7 +5771,7 @@ return n
 end
 local function signed(v)return(v>0 and'+'or'')..v end
 local atWork=false
-local BODY={{'health',{'0Hu','0Hu'}},{'energy',{'0Hv','0Hv'}},{'satiety',{'0Hw','0Hw'}},{'mood',{'0Hx','0Hx'}}}local function fxs(fx,a)local h,st=hero(),S.st
+local BODY={{'health',{'0Hx','0Hx'}},{'energy',{'0Hy','0Hy'}},{'satiety',{'0Hz','0Hz'}},{'mood',{'0H+','0H+'}}}local function fxs(fx,a)local h,st=hero(),S.st
 local out,tail={},{}if fx.cash then
 local c=cash(fx.cash)
 if c~=0 then out[#out+1]=(c>0 and'+'or'-')..S.money(c>0 and c or-c)end
@@ -5785,26 +5789,26 @@ if d~=0 then out[#out+1]=S.T(b[2])..' '..signed(d)end
 end
 end
 if fx.mins then st.min=min(S.DAY,st.min+fx.mins);out[#out+1]=S.span(fx.mins)end
-if fx.rations then h.stock=h.stock+fx.rations*2;out[#out+1]=L(-2098)..fx.rations..L(-2099)end
+if fx.rations then h.stock=h.stock+fx.rations*2;out[#out+1]=L(-2101)..fx.rations..L(-2102)end
 if fx.bonus then
-local n=bonus(fx.bonus)if n>0 then tail[#tail+1]=L(-2100)..S.money(n)..'.'end
+local n=bonus(fx.bonus)if n>0 then tail[#tail+1]=L(-2103)..S.money(n)..'.'end
 end
 if fx.raise then
-local n=bonus(fx.raise*12)if n>0 then tail[#tail+1]=L(-2101)..S.money(n)..'.'end
+local n=bonus(fx.raise*12)if n>0 then tail[#tail+1]=L(-2104)..S.money(n)..'.'end
 end
 if fx.fine then
-local n=fine(fx.fine)if n>0 then tail[#tail+1]=L(-2102)..S.money(n)..'.'end
+local n=fine(fx.fine)if n>0 then tail[#tail+1]=L(-2105)..S.money(n)..'.'end
 end
 local skl=fx.skl or fx.craft and fx.craft[2]
 if skl then
 local top=h.job and fx.skl and max(h.skill,K.tier[h.job.tier].top)or 100
 local n=min(top,h.skill+(skl+1)//2)-h.skill
-if n>0 then h.skill=h.skill+n;tail[#tail+1]=L(-2103)..n..'.'end
+if n>0 then h.skill=h.skill+n;tail[#tail+1]=L(-2106)..n..'.'end
 end
 if fx.fame then
 h.fame=h.fame or{}h.fame[h.town]=(h.fame[h.town]or 0)+fx.fame
-tail[#tail+1]=L(-2104)..signed(fx.fame)..'.'end
-if fx.rec then h.hasRec=true;tail[#tail+1]=L(-2105)end
+tail[#tail+1]=L(-2107)..signed(fx.fame)..'.'end
+if fx.rec then h.hasRec=true;tail[#tail+1]=L(-2108)end
 local who,d=fx.tr and person(a),fx.tr
 if fx.trust then
 d=fx.trust
@@ -5812,23 +5816,23 @@ for _,p in ipairs(h.pp)do if p.town==h.town and not p.kin and(not who or p.rel>w
 end
 if who then
 who.rel=clamp(who.rel+d,0,100)who.last=st.day
-tail[#tail+1]=P.name(who)..L(-2106)..signed(d)..'.'end
-if fx.meds and h.ill and h.ill.sev==1 then h.ill.len=h.ill.len-1;tail[#tail+1]=L(-2107)end
+tail[#tail+1]=P.name(who)..L(-2109)..signed(d)..'.'end
+if fx.meds and h.ill and h.ill.sev==1 then h.ill.len=h.ill.len-1;tail[#tail+1]=L(-2110)end
 if fx.cond then
 local home=h.home
 if home then
 local t=st.towns[home.town]local p=t.plots[home.plot]local c=clamp(Town.condOf(p)+fx.cond,1,10)if c~=Town.condOf(p)then
-t.plots[home.plot]=Town.setCond(p,c);Town.touch(t)tail[#tail+1]=L(-2108)..signed(fx.cond)..'.'
+t.plots[home.plot]=Town.setCond(p,c);Town.touch(t)tail[#tail+1]=L(-2111)..signed(fx.cond)..'.'
 end
 end
 end
 if fx.hurt then
 Hero.fx({health=-min(10,max(0,h.health-15))},'work')if not h.ill then h.ill={sev=1,days=0,len=5}end
-tail[#tail+1]=L(-2109)end
+tail[#tail+1]=L(-2112)end
 if fx.cold then cold(a)end
-if fx.miss and h.job then h.job.miss=h.job.miss+fx.miss;tail[#tail+1]=L(-2110)end
+if fx.miss and h.job then h.job.miss=h.job.miss+fx.miss;tail[#tail+1]=L(-2113)end
 if fx.sack and h.job then
-Hero.lose({'0W-','0W-'})tail[#tail+1]=L(-2111)end
+Hero.lose({'0X2','0X2'})tail[#tail+1]=L(-2114)end
 local s=#out>0 and'('..table.concat(out,', ')..')'or''
 if#tail>0 then s=s..(s~=''and' 'or'')..table.concat(tail,' ')end
 return s
@@ -5838,13 +5842,13 @@ return(text:gsub('^ ',''))..(s~=''and'\n'..s or'')end
 local function short(n)n=n*RATE
 if hero().cash<n then return S.F(L(-180),S.money(n))end
 end
-local PAGES=S.data(3381,0,66,{d_cow=1,d_hail=2,d_change=3,d_queue=4,d_press=5,d_plan=6,d_night=7,d_hen=8,d_dunce=9,d_mother=10,d_case=11,d_rumor=12,d_penny=13,d_rider=14,d_road=15,d_salt=16,d_wire=17,d_sweep=18,d_cut=19,d_strike=20,d_invent=21,d_cat=22,d_wallet=23,d_lot=24,d_photo=25,d_noise=26,d_old=27,d_class=28,q_circus=29,q_petard=30,q_twin=31,q_flat=32,q_bees=33,q_piano=34,q_chess=35,q_ring=36,q_vote=37,q_ladder=38,q_film=39,q_swap=40,q_frost=41,q_heat=42,q_goat=43,q_ghost=44,q_match=45,q_debtor=46,q_lamp=47,q_lost=48,q_stamp=49,q_guard=50,q_string=51,q_find=52,q_defend=53,hd_newyear=54,hd_thaw=55,hd_labour=56,hd_fires=57,hd_fair=58,hd_memory=59,v_quarrel=60,v_peace=61,h_leak=62,h_mice=63,h_wall=64,h_orchard=65,h_guests=66})local VIL=S.data(3447,10,10,nil)local ROAD=S.data(3457,7,7,nil)local SPECIAL={function(a)S.pay('hero','world',25*RATE,'scene')if pct(42+Hero.q(4)*8)then
-S.pay('world','hero',160*RATE,'scene')return say(L(-2709),a)..'\n'..fxs({fame=5},a)
+local PAGES=S.data(6850,0,66,{d_cow=1,d_hail=2,d_change=3,d_queue=4,d_press=5,d_plan=6,d_night=7,d_hen=8,d_dunce=9,d_mother=10,d_case=11,d_rumor=12,d_penny=13,d_rider=14,d_road=15,d_salt=16,d_wire=17,d_sweep=18,d_cut=19,d_strike=20,d_invent=21,d_cat=22,d_wallet=23,d_lot=24,d_photo=25,d_noise=26,d_old=27,d_class=28,q_circus=29,q_petard=30,q_twin=31,q_flat=32,q_bees=33,q_piano=34,q_chess=35,q_ring=36,q_vote=37,q_ladder=38,q_film=39,q_swap=40,q_frost=41,q_heat=42,q_goat=43,q_ghost=44,q_match=45,q_debtor=46,q_lamp=47,q_lost=48,q_stamp=49,q_guard=50,q_string=51,q_find=52,q_defend=53,hd_newyear=54,hd_thaw=55,hd_labour=56,hd_fires=57,hd_fair=58,hd_memory=59,v_quarrel=60,v_peace=61,h_leak=62,h_mice=63,h_wall=64,h_orchard=65,h_guests=66})local VIL=S.data(6916,10,10,nil)local ROAD=S.data(6926,7,7,nil)local SPECIAL={function(a)S.pay('hero','world',25*RATE,'scene')if pct(42+Hero.q(4)*8)then
+S.pay('world','hero',160*RATE,'scene')return say(L(-2712),a)..'\n'..fxs({fame=5},a)
 end
-return L(-2710)end,function()S.pay('hero','world',2*RATE,'scene')local r=S.rnd(1000)local n=r<=2 and 1000 or r<=30 and 60 or r<=180 and 5 or 0
+return L(-2713)end,function()S.pay('hero','world',2*RATE,'scene')local r=S.rnd(1000)local n=r<=2 and 1000 or r<=30 and 60 or r<=180 and 5 or 0
 if n>0 then S.pay('world','hero',n*RATE,'scene')end
-return n==0 and L(-2711)or n>=1000 and L(-2712)..' (+'..S.money(n*RATE)..')'or L(-2713)..S.money(n*RATE)..'.'
-end,function(a)return tell({cash=3+hero().skill//5+S.rnd(4),energy=-16,fame=3},a,L(-2714))end,}local function outcome(e,a)if e.special then return SPECIAL[e.special](a)end
+return n==0 and L(-2714)or n>=1000 and L(-2715)..' (+'..S.money(n*RATE)..')'or L(-2716)..S.money(n*RATE)..'.'
+end,function(a)return tell({cash=3+hero().skill//5+S.rnd(4),energy=-16,fame=3},a,L(-2717))end,}local function outcome(e,a)if e.special then return SPECIAL[e.special](a)end
 if e.pick then local c=e[S.rnd(e.pick)];return tell(c[1],a,say(c[2],a))end
 local ok
 if e.luck then ok=pct(e.luck+Hero.q(6)*4)elseif e.try==0 then ok=pct(36+hero().skill*3//4)elseif e.also then ok=pct(55+(Hero.q(e.try)+Hero.q(e.also))*5)elseif e.try then ok=pct(55+Hero.q(e.try)*10)else return fxs(e,a)end
@@ -5853,12 +5857,12 @@ end
 local function pageOf(id)local c,n=id:byte(1),tonumber(id:match('%d+'))if c==118 and n then
 local v=VIL:get(n)if not v then return end
 local b=id:sub(-1)=='b'return{t=v[1],x=v[b and 4 or 2],o=v[b and 5 or 3]}elseif c==114 and n then
-local e=ROAD:get(n)return e and{t={'0gR','0gR'},x=e[1],o={e[2],e[3]}}
+local e=ROAD:get(n)return e and{t={'0gU','0gU'},x=e[1],o={e[2],e[3]}}
 end
 return PAGES:get(id)end
 local function run(d,o,a)local fx=o[2]atWork=a.w or false
 local tail=fx and outcome(fx,a)or''local said=o[3]and say(o[3],a)or''local text=said..(said~=''and tail~=''and'\n'or'')..tail
-if text==''then text=L(-2716)end
+if text==''then text=L(-2719)end
 local t,label=d.t,o[1]if a.n or a.name or S.T(label):find('[{<$]')then S.news({'{1}.','{1}.'},hero().town,{t[1],t[2]})else S.news({'{1}: {2}.','{1}: {2}.'},hero().town,{t[1],t[2]},{label[1],label[2]})end
 return text
 end
@@ -6062,8 +6066,8 @@ end
 local function mateStats(p)local out={}for j=1,6 do out[j]=2+S.hash(p.n or 1,p.s or 1,j,5)%5 end
 return out
 end
-local CHS={{'0gT','0gT'},{'0gU','0gU'},{'0gV','0gV'},
-{'0gW','0gW'},{'0gX','0gX'},{'0gY','0gY'}}local function fit(k)if not k.st then
+local CHS={{'0gW','0gW'},{'0gX','0gX'},{'0gY','0gY'},
+{'0gZ','0gZ'},{'0ga','0ga'},{'0gb','0gb'}}local function fit(k)if not k.st then
 local a=hero().stats or{}
 local q=not k.ad and mate()local b=q and mateStats(q)local seed=k.n*31+k.b%997
 k.st={}for j=1,6 do
@@ -6091,7 +6095,7 @@ end
 local function nameOf(a)if a.who then return first(a.who)end
 if a.k then local k=kidOf(a);return k and kidName(k)or''end
 if a.nm then tmp.f,tmp.n=a.f,a.nm;return first(tmp)end
-if a.kin then return a.kin==1 and L(-2723)or L(-2065)end
+if a.kin then return a.kin==1 and L(-2726)or L(-2068)end
 if a.p then local q=mate();return q and first(q)or''end
 return''end
 local function raw(x)return(tostring(x or''):gsub('%%','%%%%'))end
@@ -6108,10 +6112,10 @@ local e={}local mood=(fx.mood or 0)-(fx.stress or 0)//2
 if mood~=0 then e.mood=mood end
 if fx.energy then e.energy=fx.energy end
 Hero.fx(e)if fx.love then
-local q=mate()if q then q.love=clamp(q.love+fx.love,0,100);notes[#notes+1]=L(-2724)..signed(fx.love)..'.'end
+local q=mate()if q then q.love=clamp(q.love+fx.love,0,100);notes[#notes+1]=L(-2727)..signed(fx.love)..'.'end
 end
 local k=kidOf(a)if k then
-if fx.bond then k.bond=clamp(k.bond+fx.bond,0,100);notes[#notes+1]=kidName(k)..L(-2106)..signed(fx.bond)..'.'end
+if fx.bond then k.bond=clamp(k.bond+fx.bond,0,100);notes[#notes+1]=kidName(k)..L(-2109)..signed(fx.bond)..'.'end
 if fx.kidedu then k.edu=max(k.edu or 1,fx.kidedu)end
 if fx.away then k.away,k.sch,k.tut=true,nil,nil end
 end
@@ -6166,19 +6170,19 @@ local function court(p)local st,h=S.st,hero()if not Fam.canCourt(p)or not spend(
 st.min=st.min+120
 p.last=st.day
 if S.rnd(100)>courtOdds(p)then
-p.rel=clamp(p.rel-4,0,100)Hero.fx({mood=-6})S.note(say({'0gb','0gb'},{who=p,f=p.f}))
+p.rel=clamp(p.rel-4,0,100)Hero.fx({mood=-6})S.note(say({'0ge','0ge'},{who=p,f=p.f}))
 return
 end
 p.mate,p.love,p.seen=1,35,st.day
 if p.rel<50 then p.rel=50 end
 lookOfPerson(p)F().m=true
-S.news({'0gc','0gc'},0,P.pairs(p))push('love_first',{p=1,f=p.f})S.save()end
+S.news({'0gf','0gf'},0,P.pairs(p))push('love_first',{p=1,f=p.f})S.save()end
 U.personMore[#U.personMore+1]=function(b,p)
 if p.mate then b[#b+1]={'b',L(-597),function()U.go('family')end};return end
 if not Fam.canCourt(p)then return end
 local h=hero()local no=p.town~=h.town and L(-395)or p.last==S.st.day and L(-397)
-or spendTime(120)or short(4*RATE)local odds=courtOdds(p)b[#b+1]={'s',odds>=85 and L(-2727)or odds>=65 and L(-2728)
-or L(-2729)}b[#b+1]={'b',L(-2730),function()court(p)end,S.span(120)..' · '..S.money(4*RATE),no or nil}
+or spendTime(120)or short(4*RATE)local odds=courtOdds(p)b[#b+1]={'s',odds>=85 and L(-2730)or odds>=65 and L(-2731)
+or L(-2732)}b[#b+1]={'b',L(-2733),function()court(p)end,S.span(120)..' · '..S.money(4*RATE),no or nil}
 end
 local function freeName(fem,from)local f=F()for i=0,11 do
 local n,used=(from+i-1)%12+1,false
@@ -6190,7 +6194,7 @@ end
 local function addKid(fem,years,n,adopted)
 local st,f=S.st,F()local k={n=n,f=fem and true or false,b=st.day-years*336,bond=years>0 and 35 or 60,done=years,edu=1,ad=adopted or nil}f.kids[#f.kids+1]=k
 f.due,f.want=nil,nil
-lookOf(k);fit(k)S.news({'0gh','0gh'},0,kidPair(k))
+lookOf(k);fit(k)S.news({'0gk','0gk'},0,kidPair(k))
 return k
 end
 local function cure(a,chance)local p=kin(a.kin)if p then p.sick=S.rnd(100)>chance or nil end
@@ -6198,117 +6202,117 @@ end
 local function noMeds()if not Town.has(Hero.town(),'medicine')then return L(-174)end
 end
 local MATE={who=whoMate}
-page('love_first',{'0gi','0gi'},{'0gj','0gj'},{
-{{'0gk','0gk'},{love=8,mood=14,stress=-10},{'0gl','0gl'}},{{'0gm','0gm'},{love=12,stress=-6},{'0gn','0gn'}},
-{{'0go','0go'},{love=10,mood=16},{'0gp','0gp'}}},MATE)local function wed(feast)return function(h,a,notes)local q=mate()
+page('love_first',{'0gl','0gl'},{'0gm','0gm'},{
+{{'0gn','0gn'},{love=8,mood=14,stress=-10},{'0go','0go'}},{{'0gp','0gp'},{love=12,stress=-6},{'0gq','0gq'}},
+{{'0gr','0gr'},{love=10,mood=16},{'0gs','0gs'}}},MATE)local function wed(feast)return function(h,a,notes)local q=mate()
 if not q then return end
 q.mate=3
-S.news({'0gq','0gq'},0,P.pairs(q))if feast then
+S.news({'0gt','0gt'},0,P.pairs(q))if feast then
 for _,c in ipairs(h.pp)do if c.town==h.town and c~=q then c.rel=clamp(c.rel+6,0,100)end end
 apply({mood=25,stress=-20,fame=10,love=18},a,notes)else apply({mood=18,stress=-12,love=14},a,notes)end
 end
 end
-page('wedding',{'0gr','0gr'},{'0gs','0gs'},{
-{{'0gt','0gt'},wed(true),{'0gu','0gu'},cost=40*RATE},
-{{'0gv','0gv'},wed(false),{'0gw','0gw'},cost=5*RATE,gov=true},
-{{'0gx','0gx'},{love=-8},{'0gy','0gy'}}},{who=whoMate,quiet=true})page('quarrel_money',{'0gz','0gz'},{'0g+','0g+'},{
-{{'0g-','0g-'},{love=7,stress=4,craft={11,1}},{'0h0','0h0'}},{{'0h1','0h1'},{cash=-10,love=10},{'0h2','0h2'}},
-{{'0h3','0h3'},{love=-14,stress=-4,mood=-8},{'0h4','0h4'}}},MATE)page('quarrel_time',{'0h5','0h5'},{'0h6','0h6'},{
-{{'0h7','0h7'},{love=14,stress=-10,energy=10},{'0h8','0h8'}},{{'0h9','0h9'},{love=2,stress=3},{'0hA','0hA'}},
-{{'0hB','0hB'},{love=-12,mood=-5},{'0hC','0hC'}}},MATE)page('partner_ill',{'0hD','0hD'},{'0hE','0hE'},{
-{{'0hF','0hF'},{love=12},{'0hG','0hG'},cost=9*RATE,gov=true},{{'0hH','0hH'},{energy=-28,stress=8,love=15,craft={12,1}},{'0hI','0hI'}},
-{{'0hJ','0hJ'},{love=-15,mood=-6},{'0hK','0hK'}}},MATE)page('partner_offer',{'0hL','0hL'},{'0hM','0hM'},{
-{{'0hN','0hN'},function(h,a,notes)S.pay('world','hero',26*RATE,'family');apply({love=4,stress=8},a,notes)end,{'0hO','0hO'}},
-{{'0hP','0hP'},{love=8,mood=6},{'0hQ','0hQ'}},{{'0hR','0hR'},function(h,a,notes)S.pay('world','hero',14*RATE,'family');apply({love=-7},a,notes)end,{'0hS','0hS'}}},MATE)
-page('partner_day',{'0hT','0hT'},{'0hU','0hU'},{
-{{'0hV','0hV'},{cash=-7,love=14,mood=10},{'0hW','0hW'}},{{'0hX','0hX'},{love=5,mood=4},{'0hY','0hY'}},
-{{'0hZ','0hZ'},{love=-6,mood=3},{'0ha','0ha'}}},MATE)page('leaving',{'0hb','0hb'},{'0hc','0hc'},{
-{{'0hd','0hd'},function(h,a)local q=mate()if q and S.rnd(100)<=60+Hero.q(5)*8 then q.love=32;q.seen=S.st.day;return{'0he','0he'}end
-local s=say({'0hf','0hf'},a)leave({'0hg','0hg'});Hero.fx({mood=-34})
+page('wedding',{'0gu','0gu'},{'0gv','0gv'},{
+{{'0gw','0gw'},wed(true),{'0gx','0gx'},cost=40*RATE},
+{{'0gy','0gy'},wed(false),{'0gz','0gz'},cost=5*RATE,gov=true},
+{{'0g+','0g+'},{love=-8},{'0g-','0g-'}}},{who=whoMate,quiet=true})page('quarrel_money',{'0h0','0h0'},{'0h1','0h1'},{
+{{'0h2','0h2'},{love=7,stress=4,craft={11,1}},{'0h3','0h3'}},{{'0h4','0h4'},{cash=-10,love=10},{'0h5','0h5'}},
+{{'0h6','0h6'},{love=-14,stress=-4,mood=-8},{'0h7','0h7'}}},MATE)page('quarrel_time',{'0h8','0h8'},{'0h9','0h9'},{
+{{'0hA','0hA'},{love=14,stress=-10,energy=10},{'0hB','0hB'}},{{'0hC','0hC'},{love=2,stress=3},{'0hD','0hD'}},
+{{'0hE','0hE'},{love=-12,mood=-5},{'0hF','0hF'}}},MATE)page('partner_ill',{'0hG','0hG'},{'0hH','0hH'},{
+{{'0hI','0hI'},{love=12},{'0hJ','0hJ'},cost=9*RATE,gov=true},{{'0hK','0hK'},{energy=-28,stress=8,love=15,craft={12,1}},{'0hL','0hL'}},
+{{'0hM','0hM'},{love=-15,mood=-6},{'0hN','0hN'}}},MATE)page('partner_offer',{'0hO','0hO'},{'0hP','0hP'},{
+{{'0hQ','0hQ'},function(h,a,notes)S.pay('world','hero',26*RATE,'family');apply({love=4,stress=8},a,notes)end,{'0hR','0hR'}},
+{{'0hS','0hS'},{love=8,mood=6},{'0hT','0hT'}},{{'0hU','0hU'},function(h,a,notes)S.pay('world','hero',14*RATE,'family');apply({love=-7},a,notes)end,{'0hV','0hV'}}},MATE)
+page('partner_day',{'0hW','0hW'},{'0hX','0hX'},{
+{{'0hY','0hY'},{cash=-7,love=14,mood=10},{'0hZ','0hZ'}},{{'0ha','0ha'},{love=5,mood=4},{'0hb','0hb'}},
+{{'0hc','0hc'},{love=-6,mood=3},{'0hd','0hd'}}},MATE)page('leaving',{'0he','0he'},{'0hf','0hf'},{
+{{'0hg','0hg'},function(h,a)local q=mate()if q and S.rnd(100)<=60+Hero.q(5)*8 then q.love=32;q.seen=S.st.day;return{'0hh','0hh'}end
+local s=say({'0hi','0hi'},a)leave({'0hj','0hj'});Hero.fx({mood=-34})
 return s
-end},{{'0hh','0hh'},function(h,a)leave({'0hi','0hi'});Hero.fx({mood=-15})return{'0hj','0hj'}
-end}},{who=whoMate,quiet=true})page('expecting',{'0hk','0hk'},{'0hl','0hl'},{
-{{'0hm','0hm'},{love=14,mood=22,stress=-8},{'0hn','0hn'}},{{'0ho','0ho'},{love=10,energy=-12,craft={4,4}},{'0hp','0hp'}},
-{{'0hq','0hq'},{love=12,stress=-6},{'0hr','0hr'}}},MATE)local function bornAs(d)return{function(a)tmp.f,tmp.n=a.f,freeName(a.f,a.i+d);return first(tmp)end,function(h,a)
+end},{{'0hk','0hk'},function(h,a)leave({'0hl','0hl'});Hero.fx({mood=-15})return{'0hm','0hm'}
+end}},{who=whoMate,quiet=true})page('expecting',{'0hn','0hn'},{'0ho','0ho'},{
+{{'0hp','0hp'},{love=14,mood=22,stress=-8},{'0hq','0hq'}},{{'0hr','0hr'},{love=10,energy=-12,craft={4,4}},{'0hs','0hs'}},
+{{'0ht','0ht'},{love=12,stress=-6},{'0hu','0hu'}}},MATE)local function bornAs(d)return{function(a)tmp.f,tmp.n=a.f,freeName(a.f,a.i+d);return first(tmp)end,function(h,a)
 local k=addKid(a.f,0,freeName(a.f,a.i+d))Hero.fx({mood=25})local q=mate()if q then q.love=clamp(q.love+10,0,100)end
-return L(-2806)..kidName(k)..L(-2807)
+return L(-2809)..kidName(k)..L(-2810)
 end}end
-page('born',{'0hu','0hu'},{'0hv','0hv'},
-{bornAs(0),bornAs(3)},{quiet=true})page('adopt',{'0hw','0hw'},{'0hx','0hx'},{
-{{'0hy','0hy'},function(h,a)local s=say({'0hz','0hz'},a)
+page('born',{'0hx','0hx'},{'0hy','0hy'},
+{bornAs(0),bornAs(3)},{quiet=true})page('adopt',{'0hz','0hz'},{'0h+','0h+'},{
+{{'0h-','0h-'},function(h,a)local s=say({'0i0','0i0'},a)
 addKid(a.f,a.m,a.nm,true);Hero.fx({mood=18})return s
-end,cost=25*RATE,gov=true},{{'0h+','0h+'},{stress=5},{'0h-','0h-'}}},{quiet=true})
-local KID={who=whoKid}page('k1',{'0i0','0i0'},{'0i1','0i1'},{{{'0i2','0i2'},{bond=8,mood=12},{'0i3','0i3'}},
-{{'0i4','0i4'},{bond=5,mood=12},{'0i5','0i5'}}},KID)page('k3',{'0i6','0i6'},{'0i7','0i7'},{
-{{'0i8','0i8'},{bond=8,energy=-14},{'0i9','0i9'},cost=10*RATE,gov=true},{{'0iA','0iA'},{bond=8,stress=6},{'0iB','0iB'},cost=25,shown=true,can=noMeds},
-{{'0iC','0iC'},{energy=-30,stress=14,bond=10},{'0iD','0iD'}}},KID)
-page('k5',{'0iE','0iE'},{'0iF','0iF'},{
-{{'0iG','0iG'},{bond=10,energy=-8,kidedu=1},{'0iH','0iH'}},{{'0iI','0iI'},{bond=9,mood=8},{'0iJ','0iJ'}},
-{{'0iK','0iK'},{bond=-5},{'0iL','0iL'}}},KID)page('k7',{'00m','00m'},{'0iM','0iM'},{
-{{'0iN','0iN'},{cash=-8,bond=6,kidedu=2},{'0iO','0iO'}},
-{{'0iP','0iP'},{energy=-16,bond=12,kidedu=2},{'0iQ','0iQ'}},{{'0iR','0iR'},{bond=-4,cash=4},{'0iS','0iS'}}},KID)
-page('k9',{'0iT','0iT'},{'0iU','0iU'},{
-{{'0iV','0iV'},{bond=14,mood=10,cash=-3},{'0iW','0iW'}},{{'0iX','0iX'},{bond=2,energy=-5},{'0iY','0iY'}},
-{{'0iZ','0iZ'},{bond=-14,stress=3},{'0ia','0ia'}}},KID)page('k11',{'0ib','0ib'},{'0ic','0ic'},{
-{{'0id','0id'},{bond=12,energy=-14,fame=1},{'0ie','0ie'}},{{'0if','0if'},{cash=-4,bond=6},{'0ig','0ig'}},
-{{'0ih','0ih'},{bond=-10,stress=4},{'0ii','0ii'}}},KID)page('k13',{'0ij','0ij'},{'0ik','0ik'},{
-{{'0il','0il'},{bond=10,mood=8},{'0im','0im'}},{{'0in','0in'},{bond=4},{'0io','0io'}},
-{{'0ip','0ip'},{bond=-12,craft={4,1}},{'0iq','0iq'}}},KID)page('k15',{'0ir','0ir'},{'0is','0is'},{
-{{'0it','0it'},{cash=-45,bond=10,kidedu=3},{'0iu','0iu'}},{{'0iv','0iv'},function(h,a,notes)
+end,cost=25*RATE,gov=true},{{'0i1','0i1'},{stress=5},{'0i2','0i2'}}},{quiet=true})
+local KID={who=whoKid}page('k1',{'0i3','0i3'},{'0i4','0i4'},{{{'0i5','0i5'},{bond=8,mood=12},{'0i6','0i6'}},
+{{'0i7','0i7'},{bond=5,mood=12},{'0i8','0i8'}}},KID)page('k3',{'0i9','0i9'},{'0iA','0iA'},{
+{{'0iB','0iB'},{bond=8,energy=-14},{'0iC','0iC'},cost=10*RATE,gov=true},{{'0iD','0iD'},{bond=8,stress=6},{'0iE','0iE'},cost=25,shown=true,can=noMeds},
+{{'0iF','0iF'},{energy=-30,stress=14,bond=10},{'0iG','0iG'}}},KID)
+page('k5',{'0iH','0iH'},{'0iI','0iI'},{
+{{'0iJ','0iJ'},{bond=10,energy=-8,kidedu=1},{'0iK','0iK'}},{{'0iL','0iL'},{bond=9,mood=8},{'0iM','0iM'}},
+{{'0iN','0iN'},{bond=-5},{'0iO','0iO'}}},KID)page('k7',{'00m','00m'},{'0iP','0iP'},{
+{{'0iQ','0iQ'},{cash=-8,bond=6,kidedu=2},{'0iR','0iR'}},
+{{'0iS','0iS'},{energy=-16,bond=12,kidedu=2},{'0iT','0iT'}},{{'0iU','0iU'},{bond=-4,cash=4},{'0iV','0iV'}}},KID)
+page('k9',{'0iW','0iW'},{'0iX','0iX'},{
+{{'0iY','0iY'},{bond=14,mood=10,cash=-3},{'0iZ','0iZ'}},{{'0ia','0ia'},{bond=2,energy=-5},{'0ib','0ib'}},
+{{'0ic','0ic'},{bond=-14,stress=3},{'0id','0id'}}},KID)page('k11',{'0ie','0ie'},{'0if','0if'},{
+{{'0ig','0ig'},{bond=12,energy=-14,fame=1},{'0ih','0ih'}},{{'0ii','0ii'},{cash=-4,bond=6},{'0ij','0ij'}},
+{{'0ik','0ik'},{bond=-10,stress=4},{'0il','0il'}}},KID)page('k13',{'0im','0im'},{'0in','0in'},{
+{{'0io','0io'},{bond=10,mood=8},{'0ip','0ip'}},{{'0iq','0iq'},{bond=4},{'0ir','0ir'}},
+{{'0is','0is'},{bond=-12,craft={4,1}},{'0it','0it'}}},KID)page('k15',{'0iu','0iu'},{'0iv','0iv'},{
+{{'0iw','0iw'},{cash=-45,bond=10,kidedu=3},{'0ix','0ix'}},{{'0iy','0iy'},function(h,a,notes)
 local k=kidOf(a)if k then k.lv=max(k.lv or 0,12,h.skill//2)end
-apply({bond=12,energy=-8},a,notes)end,{'0iw','0iw'}},{{'0ix','0ix'},{bond=8},{'0iy','0iy'}}},KID)
+apply({bond=12,energy=-8},a,notes)end,{'0iz','0iz'}},{{'0i+','0i+'},{bond=8},{'0i-','0i-'}}},KID)
 local function toKid(n,fx)return function(h,a,notes)local k=kidOf(a)S.pay('hero','world',n,'family')if k then k.cash=(k.cash or 0)+n end
 apply(fx,a,notes)end
 end
-page('k18',{'0iz','0iz'},{'0i+','0i+'},{
-{{'0i-','0i-'},toKid(30*RATE,{bond=14,away=1,mood=-4}),{'0j0','0j0'},can=function()return short(30*RATE)end},
-{{'0j1','0j1'},{bond=8,away=1,mood=-6},{'0j2','0j2'}},{{'0j3','0j3'},{bond=-2,mood=4},{'0j4','0j4'}}},KID)
-page('k_letter',{'0j5','0j5'},{'0j6','0j6'},{
-{{'0j7','0j7'},{bond=8,stress=-8},{'0j8','0j8'}},{{'0j9','0j9'},toKid(10*RATE,{bond=7}),{'0jA','0jA'},can=function()return short(10*RATE)end},
-{{'0jB','0jB'},{bond=10,mood=14,energy=-5},{'0jC','0jC'}}},KID)local function fromKid(n)return function(h,a,notes)
+page('k18',{'0j0','0j0'},{'0j1','0j1'},{
+{{'0j2','0j2'},toKid(30*RATE,{bond=14,away=1,mood=-4}),{'0j3','0j3'},can=function()return short(30*RATE)end},
+{{'0j4','0j4'},{bond=8,away=1,mood=-6},{'0j5','0j5'}},{{'0j6','0j6'},{bond=-2,mood=4},{'0j7','0j7'}}},KID)
+page('k_letter',{'0j8','0j8'},{'0j9','0j9'},{
+{{'0jA','0jA'},{bond=8,stress=-8},{'0jB','0jB'}},{{'0jC','0jC'},toKid(10*RATE,{bond=7}),{'0jD','0jD'},can=function()return short(10*RATE)end},
+{{'0jE','0jE'},{bond=10,mood=14,energy=-5},{'0jF','0jF'}}},KID)local function fromKid(n)return function(h,a,notes)
 local k=kidOf(a)local own=k and min(k.cash or 0,n)or 0
 if own>0 then k.cash=k.cash-own end
 S.pay('world','hero',n,'family')end
 end
-page('k_help',{'0jD','0jD'},{'0jE','0jE'},{
-{{'0jF','0jF'},fromKid(24*RATE),{'0jG','0jG'},{bond=4,mood=8}},{{'0jH','0jH'},fromKid(4*RATE),{'0jI','0jI'},{bond=9,mood=10}}},KID)
-local KIN={who=whoKin}page('kin_ill',{'0jJ','0jJ'},{'0jK','0jK'},{
-{{'0jL','0jL'},function(h,a)cure(a,92);Hero.fx({mood=4})end,{'0jM','0jM'},cost=20*RATE,gov=true},
-{{'0jN','0jN'},function(h,a)cure(a,80)end,{'0jO','0jO'},cost=25,shown=true,can=noMeds},{{'0jP','0jP'},function(h,a)cure(a,55);Hero.fx({mood=-5})end,{'0jQ','0jQ'}}},KIN)
-page('kin_parcel',{'0jR','0jR'},{'0jS','0jS'},{
-{{'0jT','0jT'},{rations=2,mood=14,stress=-8},{'0jU','0jU'}},{{'0jV','0jV'},{rations=2,cash=-8,mood=16,stress=-10},{'0jW','0jW'}}},KIN)
-page('kin_help',{'0jX','0jX'},{'0jY','0jY'},{
-{{'0jZ','0jZ'},{cash=-12,mood=10},{'0ja','0ja'}},{{'0jb','0jb'},{energy=-5,stress=3},{'0jc','0jc'}}},KIN)
-page('kin_dead',{'0jd','0jd'},{'0je','0je'},{
-{{'0jf','0jf'},{cash=-10,stress=6,mood=-14,energy=-10},{'0jg','0jg'}},
-{{'0jh','0jh'},{mood=-16,stress=4},{'0ji','0ji'}}},{quiet=true})page('kin_house',{'0jj','0jj'},{'0jk','0jk'},{
-{{'0jl','0jl'},{},{'0jm','0jm'}},{{'0jn','0jn'},function(h,a)local home=h.home
-if not(home and home.own and home.town==a.c)then return L(-2930)end
-local s=A.by.sell_home.run(h,S.st.towns[home.town])Hero.fx({mood=-8})return s..' '..L(-2931)
+page('k_help',{'0jG','0jG'},{'0jH','0jH'},{
+{{'0jI','0jI'},fromKid(24*RATE),{'0jJ','0jJ'},{bond=4,mood=8}},{{'0jK','0jK'},fromKid(4*RATE),{'0jL','0jL'},{bond=9,mood=10}}},KID)
+local KIN={who=whoKin}page('kin_ill',{'0jM','0jM'},{'0jN','0jN'},{
+{{'0jO','0jO'},function(h,a)cure(a,92);Hero.fx({mood=4})end,{'0jP','0jP'},cost=20*RATE,gov=true},
+{{'0jQ','0jQ'},function(h,a)cure(a,80)end,{'0jR','0jR'},cost=25,shown=true,can=noMeds},{{'0jS','0jS'},function(h,a)cure(a,55);Hero.fx({mood=-5})end,{'0jT','0jT'}}},KIN)
+page('kin_parcel',{'0jU','0jU'},{'0jV','0jV'},{
+{{'0jW','0jW'},{rations=2,mood=14,stress=-8},{'0jX','0jX'}},{{'0jY','0jY'},{rations=2,cash=-8,mood=16,stress=-10},{'0jZ','0jZ'}}},KIN)
+page('kin_help',{'0ja','0ja'},{'0jb','0jb'},{
+{{'0jc','0jc'},{cash=-12,mood=10},{'0jd','0jd'}},{{'0je','0je'},{energy=-5,stress=3},{'0jf','0jf'}}},KIN)
+page('kin_dead',{'0jg','0jg'},{'0jh','0jh'},{
+{{'0ji','0ji'},{cash=-10,stress=6,mood=-14,energy=-10},{'0jj','0jj'}},
+{{'0jk','0jk'},{mood=-16,stress=4},{'0jl','0jl'}}},{quiet=true})page('kin_house',{'0jm','0jm'},{'0jn','0jn'},{
+{{'0jo','0jo'},{},{'0jp','0jp'}},{{'0jq','0jq'},function(h,a)local home=h.home
+if not(home and home.own and home.town==a.c)then return L(-2933)end
+local s=A.by.sell_home.run(h,S.st.towns[home.town])Hero.fx({mood=-8})return s..' '..L(-2934)
 end}},{quiet=true})local PRICE={priv=14*RATE,board=24*RATE,tut=8*RATE}local function price(a)return a.v end
-page('kn_snob',{'0jq','0jq'},{'0jr','0jr'},{
-{{'0js','0js'},function(h,a)if try(5,30)then near(a,10);lift(kidOf(a),2);return{'0jt','0jt'}end
-near(a,-8);return{'0ju','0ju'}end},{{'0jv','0jv'},function(h,a)near(a,3);lift(kidOf(a),5);return{'0jw','0jw'}end,cost=price},
-{{'0jx','0jx'},function(h,a)near(a,-6);return{'0jy','0jy'}end,{mood=-6}}},KID)
-page('kn_night',{'0jz','0jz'},{'0j+','0j+'},{
-{{'0j-','0j-'},function(h,a)local k=kidOf(a);k.sch=nil;near(a,18);return{'0k0','0k0'}end,{mood=12}},
-{{'0k1','0k1'},function(h,a)near(a,-5);lift(kidOf(a),2);return{'0k2','0k2'}end,{stress=6}}},KID)
-page('kn_gift',{'0k3','0k3'},{'0k4','0k4'},{
-{{'0k5','0k5'},function(h,a)local k=fit(kidOf(a));local j=1
+page('kn_snob',{'0jt','0jt'},{'0ju','0ju'},{
+{{'0jv','0jv'},function(h,a)if try(5,30)then near(a,10);lift(kidOf(a),2);return{'0jw','0jw'}end
+near(a,-8);return{'0jx','0jx'}end},{{'0jy','0jy'},function(h,a)near(a,3);lift(kidOf(a),5);return{'0jz','0jz'}end,cost=price},
+{{'0j+','0j+'},function(h,a)near(a,-6);return{'0j-','0j-'}end,{mood=-6}}},KID)
+page('kn_night',{'0k0','0k0'},{'0k1','0k1'},{
+{{'0k2','0k2'},function(h,a)local k=kidOf(a);k.sch=nil;near(a,18);return{'0k3','0k3'}end,{mood=12}},
+{{'0k4','0k4'},function(h,a)near(a,-5);lift(kidOf(a),2);return{'0k5','0k5'}end,{stress=6}}},KID)
+page('kn_gift',{'0k6','0k6'},{'0k7','0k7'},{
+{{'0k8','0k8'},function(h,a)local k=fit(kidOf(a));local j=1
 for i=2,6 do if k.st[i]>k.st[j]then j=i end end
-lift(k,j);lift(k,j)return{'0k6','0k6'}
-end,cost=price},{{'0k7','0k7'},function(h,a)local k=fit(kidOf(a));local j=1
+lift(k,j);lift(k,j)return{'0k9','0k9'}
+end,cost=price},{{'0kA','0kA'},function(h,a)local k=fit(kidOf(a));local j=1
 for i=2,6 do if k.st[i]>k.st[j]then j=i end end
-lift(k,j);near(a,6)return{'0k8','0k8'}
-end,{energy=-16}},{{'0k9','0k9'},function(h,a)near(a,3);return{'0kA','0kA'}end}},KID)page('kn_fight',{'0kB','0kB'},{'0kC','0kC'},{
-{{'0kD','0kD'},function(h,a)near(a,12);lift(kidOf(a),1);return{'0kE','0kE'}end,{mood=10}},
-{{'0kF','0kF'},function(h,a)near(a,-6);lift(kidOf(a),5);return{'0kG','0kG'}end,{fame=3}}},KID)
-page('kn_talk',{'0kH','0kH'},{'0kI','0kI'},{
-{{'0kJ','0kJ'},function(h,a)lift(kidOf(a),4);near(a,4);return{'0kK','0kK'}end},
-{{'0kL','0kL'},function(h,a)near(a,8);return{'0kM','0kM'}end,{mood=8}}},KID)page('kn_widow',{'0kN','0kN'},{'0kO','0kO'},{
-{{'0kP','0kP'},{'0kQ','0kQ'},{stress=-10,energy=10}},{{'0kR','0kR'},{'0kS','0kS'},{mood=6}}},{quiet=true})
-page('kn_far',{'0kT','0kT'},{'0kU','0kU'},{
-{{'0kV','0kV'},{'0kW','0kW'},{mood=14}},{{'0kX','0kX'},{'0kY','0kY'},{mood=6}}},{quiet=true})
+lift(k,j);near(a,6)return{'0kB','0kB'}
+end,{energy=-16}},{{'0kC','0kC'},function(h,a)near(a,3);return{'0kD','0kD'}end}},KID)page('kn_fight',{'0kE','0kE'},{'0kF','0kF'},{
+{{'0kG','0kG'},function(h,a)near(a,12);lift(kidOf(a),1);return{'0kH','0kH'}end,{mood=10}},
+{{'0kI','0kI'},function(h,a)near(a,-6);lift(kidOf(a),5);return{'0kJ','0kJ'}end,{fame=3}}},KID)
+page('kn_talk',{'0kK','0kK'},{'0kL','0kL'},{
+{{'0kM','0kM'},function(h,a)lift(kidOf(a),4);near(a,4);return{'0kN','0kN'}end},
+{{'0kO','0kO'},function(h,a)near(a,8);return{'0kP','0kP'}end,{mood=8}}},KID)page('kn_widow',{'0kQ','0kQ'},{'0kR','0kR'},{
+{{'0kS','0kS'},{'0kT','0kT'},{stress=-10,energy=10}},{{'0kU','0kU'},{'0kV','0kV'},{mood=6}}},{quiet=true})
+page('kn_far',{'0kW','0kW'},{'0kX','0kX'},{
+{{'0kY','0kY'},{'0kZ','0kZ'},{mood=14}},{{'0ka','0ka'},{'0kb','0kb'},{mood=6}}},{quiet=true})
 local function costs(h,f,q)local units,cents,heads,baby=0,0,0,false
 local tog=together(q)if tog then units,heads=7,1 end
 for _,k in ipairs(f.kids)do
@@ -6345,11 +6349,11 @@ local kids=false
 for _,k in ipairs(f.kids)do if not k.away then k.bond=max(0,k.bond-3);kids=true end end
 if q then q.love=max(0,q.love-3)end
 Hero.fx({mood=-6})f.bad=(f.bad or 0)+1
-if kids then S.news({'0kZ','0kZ'},0)end
+if kids then S.news({'0kc','0kc'},0)end
 if f.bad>=3 then
 local any=false
 for _,k in ipairs(f.kids)do if k.sch or k.tut then k.sch,k.tut,any=nil,nil,true end end
-if any then S.news({'0ka','0ka'},0)end
+if any then S.news({'0kd','0kd'},0)end
 f.bad=nil
 end
 end
@@ -6501,122 +6505,122 @@ if h.health>Hero.top()then h.health=Hero.top()end
 local duty=k and 20 or far and 50 or 10
 S.pay('hero',{town,'gov'},h.cash//100*duty,'estate')S.pay('bank',{town,'gov'},h.bank//100*duty,'estate')
 if k and(k.cash or 0)>0 then S.pay('world','hero',k.cash,'estate')end
-st.fam={kids=i=='sp'and f.kids or{},gap=st.day+30,gen=f.gen+(i=='sp'and 0 or 1)}st.scenes={}S.news({'0kb','0kb'},0,age)
-if years>0 then S.news({'0kc','0kc'},0,years)end
+st.fam={kids=i=='sp'and f.kids or{},gap=st.day+30,gen=f.gen+(i=='sp'and 0 or 1)}st.scenes={}S.news({'0ke','0ke'},0,age)
+if years>0 then S.news({'0kf','0kf'},0,years)end
 if S.Story then S.Story.start('legacy',town)end
 if i=='sp'then push('kn_widow',{})elseif far then push('kn_far',{})end
 if S.Map then S.Map.center,S.Map.sel,S.Map.trace,S.Map.pin=nil,nil,nil,nil end
 S.fire('begin')S.save()U.home('hero')return true
 end
-local ST={{'0kd','0kd'},{'0ke','0ke'},{'0kf','0kf'}}local EDU={{'0kg','0kg'},{'0kh','0kh'},{'015','015'},{'016','016'}}
-local GROWN={{'0ki','0ki'},{'014','014'},{'015','015'},{'016','016'}}local function learning(k)if k.sch and kidAge(k)<=17 and not k.away then return k.sch==2 and L(-2989)or L(-2990)end
+local ST={{'0kg','0kg'},{'0kh','0kh'},{'0ki','0ki'}}local EDU={{'0kj','0kj'},{'0kk','0kk'},{'015','015'},{'016','016'}}
+local GROWN={{'0kl','0kl'},{'014','014'},{'015','015'},{'016','016'}}local function learning(k)if k.sch and kidAge(k)<=17 and not k.away then return k.sch==2 and L(-2992)or L(-2993)end
 return T((k.away or kidAge(k)>=18)and GROWN[k.edu or 1]or EDU[k.edu or 1])end
 local function bar(g,x,y,w,v)g:rect(x,y,w,12)v=(w-4)*clamp(v,0,100)//100
 if v>0 then U.fill(x+2,y+2,v,8)end
 end
-local function years(n)return S.F(L(-2991),n)end
+local function years(n)return S.F(L(-2994),n)end
 local function wkly(c)return S.money(c)..L(-472)end
 local function mateButtons(b,h,f,q)local st=S.st
 local here=q.town==h.town
-local far=not here and P.name(q)..L(-2992)..Town.name(st.towns[q.town])..'.'b[#b+1]={'b',L(-2993),function()S.pay('hero',{h.town,'biz'},3*RATE,'family')
+local far=not here and P.name(q)..L(-2995)..Town.name(st.towns[q.town])..'.'b[#b+1]={'b',L(-2996),function()S.pay('hero',{h.town,'biz'},3*RATE,'family')
 st.min=st.min+120
 q.eve,q.seen,q.last=st.day,st.day,st.day
-q.love=clamp(q.love+5,0,100)Hero.fx({mood=13})S.note(L(-2994))end,S.span(120)..' · '..S.money(3*RATE),far or q.eve==st.day and L(-2995)or spendTime(120)or short(3*RATE)or nil}
-local t=Hero.town()b[#b+1]={'b',here and L(-2996)or L(-2997),function()S.pay('hero',{h.town,'biz'},8*RATE,'family')q.gift,q.seen=st.day,st.day
-q.love=clamp(q.love+8,0,100)S.note(L(-2998))
-end,S.money(8*RATE),(q.gift or-9)>st.day-7 and L(-2999)or not(Town.has(t,'goods')or Town.has(t,'food'))and L(-174)or short(8*RATE)or nil}
+q.love=clamp(q.love+5,0,100)Hero.fx({mood=13})S.note(L(-2997))end,S.span(120)..' · '..S.money(3*RATE),far or q.eve==st.day and L(-2998)or spendTime(120)or short(3*RATE)or nil}
+local t=Hero.town()b[#b+1]={'b',here and L(-2999)or L(-3000),function()S.pay('hero',{h.town,'biz'},8*RATE,'family')q.gift,q.seen=st.day,st.day
+q.love=clamp(q.love+8,0,100)S.note(L(-3001))
+end,S.money(8*RATE),(q.gift or-9)>st.day-7 and L(-3002)or not(Town.has(t,'goods')or Town.has(t,'food'))and L(-174)or short(8*RATE)or nil}
 if q.mate==1 then
-b[#b+1]={'b',L(-3000),function()q.mate,q.love,q.home=2,clamp(q.love+6,0,100),h.home.plot
-S.news({'0kv','0kv'},0,P.pairs(q))end,nil,not(here and homeHere())and L(-3002)or q.love<60 and L(-3003)or nil}
+b[#b+1]={'b',L(-3003),function()q.mate,q.love,q.home=2,clamp(q.love+6,0,100),h.home.plot
+S.news({'0ky','0ky'},0,P.pairs(q))end,nil,not(here and homeHere())and L(-3005)or q.love<60 and L(-3006)or nil}
 else
 if not here and homeHere()then
-b[#b+1]={'b',L(-3004),function()S.pay('hero',{h.town,'biz'},15*RATE,'family')q.town,q.home,q.work=h.town,h.home.plot,workPlot(t,q.n+st.day)q.love,q.seen=q.love-5,st.day
-S.news({'0kz','0kz'},0,Town.pair(t))
-end,S.money(15*RATE),q.love<50 and L(-3006)or short(15*RATE)or nil}end
+b[#b+1]={'b',L(-3007),function()S.pay('hero',{h.town,'biz'},15*RATE,'family')q.town,q.home,q.work=h.town,h.home.plot,workPlot(t,q.n+st.day)q.love,q.seen=q.love-5,st.day
+S.news({'0l0','0l0'},0,Town.pair(t))
+end,S.money(15*RATE),q.love<50 and L(-3009)or short(15*RATE)or nil}end
 if q.f~=(h.sex==2)then
-b[#b+1]={'b',f.due and L(-3007)or f.want and L(-3008)or L(-3009),function()
-if f.due then S.note(L(-3010)..max(1,(f.due-st.day)//7))else f.want=not f.want or nil end
+b[#b+1]={'b',f.due and L(-3010)or f.want and L(-3011)or L(-3012),function()
+if f.due then S.note(L(-3013)..max(1,(f.due-st.day)//7))else f.want=not f.want or nil end
 end}end
 end
-b[#b+1]={'b',L(-3011),function()U.go('famsure')end}end
+b[#b+1]={'b',L(-3014),function()U.go('famsure')end}end
 scr.family=function()local st,h,f=S.st,hero(),F()local q=mate()
-local b={{'h',L(-597)..(f.gen>1 and' · '..L(-3012)..f.gen or'')}}if q then
+local b={{'h',L(-597)..(f.gen>1 and' · '..L(-3015)..f.gen or'')}}if q then
 b[#b+1]={'img',100,function(g,x,y)U.round(x,y,88,94)S.Face.who(g,x+3,y+5,0.8,q,q.love>=70 and 1 or q.love<30 and 2 or nil)U.bold(x+100,y+4,P.name(q)..', '..q.age,22)
-U.text(x+100,y+34,T(ST[q.mate]),17)U.text(x+100,y+60,L(-2724)..q.love,17)bar(g,x+236,y+64,212,q.love)end}mateButtons(b,h,f,q)else
-b[#b+1]={'t',L(-3013)}
+U.text(x+100,y+34,T(ST[q.mate]),17)U.text(x+100,y+60,L(-2727)..q.love,17)bar(g,x+236,y+64,212,q.love)end}mateButtons(b,h,f,q)else
+b[#b+1]={'t',L(-3016)}
 b[#b+1]={'b',L(-492),function()U.go('people')end}end
 b[#b+1]={'img',10,function(g,x,y)g:line(x,y+4,x+448,y+4)end}for i,k in ipairs(f.kids)do
 b[#b+1]={'img',56,function(g,x,y)local a=kidAge(k)U.round(x,y,448,50)U.hit(x,y,448,50,function()U.go('kid',i)end)
-S.Face.draw(g,x+4,y+2,0.41,lookOf(k),a)U.bold(x+54,y+13,kidName(k)..', '..a,20)U.text(x+200,y+15,k.away and L(-3014)or k.sch==3 and L(-2990)or L(-3015),16)bar(g,x+326,y+19,90,k.bond)U.chevron(x+434,y+25)
+S.Face.draw(g,x+4,y+2,0.41,lookOf(k),a)U.bold(x+54,y+13,kidName(k)..', '..a,20)U.text(x+200,y+15,k.away and L(-3017)or k.sch==3 and L(-2993)or L(-3018),16)bar(g,x+326,y+19,90,k.bond)U.chevron(x+434,y+25)
 end}end
 local par={}for n=1,2 do par[#par+1]=kin(n)end
 if#par>0 and#f.kids<=3 then
 b[#b+1]={'img',56,function(g,x,y)for n,p in ipairs(par)do
 local px=x+(n-1)*228
 U.round(px,y,220,50)U.hit(px,y,220,50,function()U.go('person',p)end)S.Face.who(g,px+4,y+2,0.41,p)
-U.bold(px+54,y+5,P.name(p),17)U.text(px+54,y+27,(p.kin==1 and L(-3016)or L(-3017))..', '..p.age,16)end
+U.bold(px+54,y+5,P.name(p),17)U.text(px+54,y+27,(p.kin==1 and L(-3019)or L(-3020))..', '..p.age,16)end
 end}elseif#par>0 then
 local names={}for _,p in ipairs(par)do names[#names+1]=P.name(p)..' ('..p.age..')'end
-b[#b+1]={'t',L(-3018)..table.concat(names,', ')..'.'}
-elseif#f.kids==0 then b[#b+1]={'s',L(-3019)}end
+b[#b+1]={'t',L(-3021)..table.concat(names,', ')..'.'}
+elseif#f.kids==0 then b[#b+1]={'s',L(-3022)}end
 local units,cents,pay=costs(h,f,q)if units+cents+pay>0 then
-b[#b+1]={'s',S.F(L(-3020),S.money(cents),(units+1)//2)
-..(pay>0 and' '..S.F(L(-3021),first(q),S.money(pay))or'')}end
+b[#b+1]={'s',S.F(L(-3023),S.money(cents),(units+1)//2)
+..(pay>0 and' '..S.F(L(-3024),first(q),S.money(pay))or'')}end
 local t=Hero.town()if Town.has(t,'heal2')and#f.kids<5 and homeHere()and(h.home.own or q and q.mate>=2)then
-b[#b+1]={'b',L(-3022),function()
+b[#b+1]={'b',L(-3025),function()
 f.adopt=st.day
 local fem=S.rnd(2)==1
-push('adopt',{nm=freeName(fem,S.rnd(12)),f=fem,m=3+S.rnd(6)})end,S.money(25*RATE),f.adopt and st.day-f.adopt<30 and L(-3023)or nil}end
-b[#b+1]={'b',L(-3024),function()U.go('tree')end}
+push('adopt',{nm=freeName(fem,S.rnd(12)),f=fem,m=3+S.rnd(6)})end,S.money(25*RATE),f.adopt and st.day-f.adopt<30 and L(-3026)or nil}end
+b[#b+1]={'b',L(-3027),function()U.go('tree')end}
 return b
 end
-U.dealsMore[#U.dealsMore+1]={{'09L','09L'},'family'}scr.famsure=function()return{{'h',L(-3025)},{'t',L(-3026)},{'b',L(-3011),function()leave({'0lJ','0lJ'});S.save();U.back()end},
+U.dealsMore[#U.dealsMore+1]={{'09L','09L'},'family'}scr.famsure=function()return{{'h',L(-3028)},{'t',L(-3029)},{'b',L(-3014),function()leave({'0lM','0lM'});S.save();U.back()end},
 {'b',L(-479),function()U.back()end}}end
 scr.kid=function(i)local st,h,f=S.st,hero(),F()local k=f.kids[i]if not k then return{{'h',L(-597)}}end
-fit(k)local a=kidAge(k)local b={{'h',kidName(k)..', '..a},{'s',(k.f and L(-3028)or L(-3029))..string.format('%02d.%02d.%d',k.b%28+1,k.b%336//28+1,st.y0+k.b//336)},
-{'img',134,function(g,x,y)U.round(x,y,116,128)S.Face.draw(g,x+4,y+6,1.08,lookOf(k),a,k.bond>=60 and 1 or k.bond<25 and 2 or nil)U.text(x+128,y+4,L(-2724)..k.bond..'/100',18)bar(g,x+128,y+28,320,k.bond)local s=a<7 and L(-3030)or L(-3031)..learning(k)..'.'
-if k.lv then s=s..' '..L(-3032)..k.lv..'/100.'end
+fit(k)local a=kidAge(k)local b={{'h',kidName(k)..', '..a},{'s',(k.f and L(-3031)or L(-3032))..string.format('%02d.%02d.%d',k.b%28+1,k.b%336//28+1,st.y0+k.b//336)},
+{'img',134,function(g,x,y)U.round(x,y,116,128)S.Face.draw(g,x+4,y+6,1.08,lookOf(k),a,k.bond>=60 and 1 or k.bond<25 and 2 or nil)U.text(x+128,y+4,L(-2727)..k.bond..'/100',18)bar(g,x+128,y+28,320,k.bond)local s=a<7 and L(-3033)or L(-3034)..learning(k)..'.'
+if k.lv then s=s..' '..L(-3035)..k.lv..'/100.'end
 local lines=U.wrap(s,17,318)for n=1,min(#lines,4)do U.text(x+128,y+48+(n-1)*21,lines[n],17)end
-end},{'s',L(-3033)..T(CHS[k.ch])},{'img',84,function(g,x,y)
+end},{'s',L(-3036)..T(CHS[k.ch])},{'img',84,function(g,x,y)
 for j=1,6 do
 local sx,sy=x+(j-1)%2*232,y+(j-1)//2*26
 U.text(sx,sy,T(Hero.STATS[j][1]),16)g:rect(sx+138,sy+5,62,10)U.fill(sx+140,sy+7,58*k.st[j]//7,6)U.bold(sx+206,sy,tostring(k.st[j]),16)end
 end}}if k.away then
 b[#b+1]={'b',L(-248),function()
 S.pay('hero',{h.town,'gov'},3,'family')st.min=st.min+30
-k.mail,k.bond=st.day,clamp(k.bond+4,0,100)S.note(L(-3034))end,S.span(30)..' · '..S.money(3),(k.mail or-9)>st.day-7 and L(-3035)
+k.mail,k.bond=st.day,clamp(k.bond+4,0,100)S.note(L(-3037))end,S.span(30)..' · '..S.money(3),(k.mail or-9)>st.day-7 and L(-3038)
 or not Town.has(Hero.town(),'mail')and L(-174)or spendTime(30)or short(3)or nil}if a>=18 then
-local sum=clamp(h.cash//10,10*RATE,50000*RATE)b[#b+1]={'b',L(-3036),function()
-S.pay('hero','world',sum,'family')k.cash,k.sent,k.bond=(k.cash or 0)+sum,st.day,min(100,k.bond+7)S.note(kidName(k)..': '..L(-3037)..S.money(sum)..L(-3038))
-end,S.money(sum),(k.sent or-99)>st.day-60 and kidName(k)..': '..L(-3039)or short(sum)or nil}b[#b+1]={'r',L(-3040),S.money(k.cash or 0)}end
+local sum=clamp(h.cash//10,10*RATE,50000*RATE)b[#b+1]={'b',L(-3039),function()
+S.pay('hero','world',sum,'family')k.cash,k.sent,k.bond=(k.cash or 0)+sum,st.day,min(100,k.bond+7)S.note(kidName(k)..': '..L(-3040)..S.money(sum)..L(-3041))
+end,S.money(sum),(k.sent or-99)>st.day-60 and kidName(k)..': '..L(-3042)or short(sum)or nil}b[#b+1]={'r',L(-3043),S.money(k.cash or 0)}end
 elseif k.sch~=3 then
-local function with(mins,en,fn)return function()st.min=st.min+mins;k.day=st.day;Hero.fx({energy=-en});fn()end,not(homeHere()or not h.home)and L(-3041)or k.day==st.day and L(-3042)
-or h.energy<en+5 and L(-1002)or spendTime(mins)or nil
+local function with(mins,en,fn)return function()st.min=st.min+mins;k.day=st.day;Hero.fx({energy=-en});fn()end,not(homeHere()or not h.home)and L(-3044)or k.day==st.day and L(-3045)
+or h.energy<en+5 and L(-1005)or spendTime(mins)or nil
 end
-local fn,no=with(60,4,function()k.bond=clamp(k.bond+4,0,100)Hero.fx({mood=10})local j=S.rnd(6)local up=S.rnd(14)==1 and lift(k,j)S.note(L(-3034)..(up and' '..T(Hero.STATS[j][1])..' +1.'or''))
-end)b[#b+1]={'b',a<10 and L(-3043)or L(-3044),fn,S.span(60),no}if a>=8 then
+local fn,no=with(60,4,function()k.bond=clamp(k.bond+4,0,100)Hero.fx({mood=10})local j=S.rnd(6)local up=S.rnd(14)==1 and lift(k,j)S.note(L(-3037)..(up and' '..T(Hero.STATS[j][1])..' +1.'or''))
+end)b[#b+1]={'b',a<10 and L(-3046)or L(-3047),fn,S.span(60),no}if a>=8 then
 fn,no=with(120,10,function()k.lv=min(max(5,h.skill*7//10),(k.lv or 0)+1)k.bond=clamp(k.bond+2,0,100)S.note(L(-467)..': '..k.lv..'/100')
-end)b[#b+1]={'b',L(-3045),fn,S.span(120),no}end
+end)b[#b+1]={'b',L(-3048),fn,S.span(120),no}end
 end
-if not k.away then b[#b+1]={'b',L(-3046),function()U.go('upbring',i)end}end
-b[#b+1]={'s',L(-3047)}
+if not k.away then b[#b+1]={'b',L(-3049),function()U.go('upbring',i)end}end
+b[#b+1]={'s',L(-3050)}
 return b
 end
 scr.upbring=function(i)local h,f=hero(),F()local k=f.kids[i]if not k then return{{'h',L(-597)}}end
 local a=kidAge(k)local _,cents=costs(h,f,mate())local name=kidName(k)local function school(s)return function()local t=h.home and S.st.towns[h.home.town]or Hero.town()
 local cost=s==2 and PRICE.priv or s==3 and PRICE.board or 0
-local no=(a<7 and L(-3048))or(a>17 and L(-3049))or(s<3 and not Town.has(t,'study1')and L(-3050))
+local no=(a<7 and L(-3051))or(a>17 and L(-3052))or(s<3 and not Town.has(t,'study1')and L(-3053))
 if no then S.note(name..': '..no);return end
 if cost>0 and h.cash<cost*4 then S.note(short(cost*4));return end
-k.sch,k.edu=s>1 and s or nil,max(k.edu or 1,2)S.note(name..': '..(s==3 and L(-3051)
-or s==2 and L(-3052)or L(-3053)))end
+k.sch,k.edu=s>1 and s or nil,max(k.edu or 1,2)S.note(name..': '..(s==3 and L(-3054)
+or s==2 and L(-3055)or L(-3056)))end
 end
-local b={{'h',L(-3054)..name},{'s',L(-3055)..wkly(cents)},
-{'gap',6},{'t',L(-3056)},{'b',L(-3057),school(1),L(-3058)},{'b',L(-3059),school(2),wkly(PRICE.priv)},{'b',L(-3060),school(3),wkly(PRICE.board)},{'s',S.F(L(-3061),a<7 and L(-3062)or learning(k))..' '..L(-3063)},
-{'gap',6},{'t',L(-3064)},{'b',k.tut and L(-3065)or L(-3066),function()if not k.tut and(a<6 or a>18)then S.note(name..': '..L(-3067));return end
+local b={{'h',L(-3057)..name},{'s',L(-3058)..wkly(cents)},
+{'gap',6},{'t',L(-3059)},{'b',L(-3060),school(1),L(-3061)},{'b',L(-3062),school(2),wkly(PRICE.priv)},{'b',L(-3063),school(3),wkly(PRICE.board)},{'s',S.F(L(-3064),a<7 and L(-3065)or learning(k))..' '..L(-3066)},
+{'gap',6},{'t',L(-3067)},{'b',k.tut and L(-3068)or L(-3069),function()if not k.tut and(a<6 or a>18)then S.note(name..': '..L(-3070));return end
 if not k.tut and h.cash<PRICE.tut*2 then S.note(short(PRICE.tut*2));return end
 k.tut=not k.tut or nil
-S.note(name..': '..(k.tut and L(-3068)or L(-3069)))
+S.note(name..': '..(k.tut and L(-3071)or L(-3072)))
 end,wkly(PRICE.tut)}}return b
 end
 local function cell(g,x,y,w,h,a,b,fn)if fn then U.round(x,y,w,h);U.hit(x,y,w,h,fn)else g:rect(x,y,w,h)end
@@ -6625,10 +6629,10 @@ end
 scr.tree=function()local h,f=hero(),F()local q=mate()local up={}
 for n=1,2 do up[#up+1]=kin(n)end
 local kids=f.kids
-local n=min(5,#kids)local b={{'h',L(-3024)..(f.gen>1 and' · '..L(-3012)..f.gen or'')},{'img',(up[1]and 80 or 0)+56+(n>0 and 100 or 0),function(g,_,y)local mid=118
+local n=min(5,#kids)local b={{'h',L(-3027)..(f.gen>1 and' · '..L(-3015)..f.gen or'')},{'img',(up[1]and 80 or 0)+56+(n>0 and 100 or 0),function(g,_,y)local mid=118
 if up[1]then
 local w=464//#up
-U.text(14,y,L(-3070),16);y=y+22
+U.text(14,y,L(-3073),16);y=y+22
 for i,p in ipairs(up)do
 local x=8+(i-1)*w
 cell(g,x,y,w-18,46,P.name(p),years(p.age))if i<#up then g:line(x+w-18,y+23,x+w,y+23)end
@@ -6637,9 +6641,9 @@ mid=8+(#up-1)*w+(w-18)//2
 g:line(mid,y+46,mid,y+58);y=y+58
 end
 g:line(mid,y,118,y);g:line(118,y,118,y+4);y=y+4
-cell(g,8,y,220,48,Hero.name(h),years(Hero.age())..L(-3071),function()U.back()end)if q then
-cell(g,252,y,220,48,P.name(q),years(q.age)..' · '..(q.mate<3 and T(ST[q.mate])or q.f and L(-3072)or L(-3073)),function()U.back()end)
-g:line(228,y+21,252,y+21);g:line(228,y+27,252,y+27)else U.text(256,y+14,L(-3074),17)end
+cell(g,8,y,220,48,Hero.name(h),years(Hero.age())..L(-3074),function()U.back()end)if q then
+cell(g,252,y,220,48,P.name(q),years(q.age)..' · '..(q.mate<3 and T(ST[q.mate])or q.f and L(-3075)or L(-3076)),function()U.back()end)
+g:line(228,y+21,252,y+21);g:line(228,y+27,252,y+27)else U.text(256,y+14,L(-3077),17)end
 y=y+48
 if n==0 then return end
 local w=464//n
@@ -6648,16 +6652,16 @@ g:line(from,y,from,y+12);g:line(8+w//2-4,y+12,8+(n-1)*w+w//2-4,y+12)y=y+12
 for i=1,n do
 local k,x=kids[i],8+(i-1)*w
 local cx=x+w//2-4
-g:line(cx,y,cx,y+8)cell(g,x,y+8,w-8,n<=3 and 66 or 48,kidName(k),years(kidAge(k)),function()U.go('kid',i)end)if n<=3 then U.text(x+5,y+52,kidAge(k)<7 and L(-3015)or learning(k),14)end
+g:line(cx,y,cx,y+8)cell(g,x,y+8,w-8,n<=3 and 66 or 48,kidName(k),years(kidAge(k)),function()U.go('kid',i)end)if n<=3 then U.text(x+5,y+52,kidAge(k)<7 and L(-3018)or learning(k),14)end
 end
-end}}if#kids>5 then b[#b+1]={'s',L(-3075)..(#kids-5)..L(-3076)}end
+end}}if#kids>5 then b[#b+1]={'s',L(-3078)..(#kids-5)..L(-3079)}end
 if n==0 then
-b[#b+1]={'t',q and L(-3077)or L(-3078)}
+b[#b+1]={'t',q and L(-3080)or L(-3081)}
 end
 return b
 end
 U.bare.heir=true
-scr.heir=function()local st,h,f=S.st,hero(),F()local b={{'h',L(-3079)},{'t',L(-3080)},{'gap',6}}if not h.dead then return b end
+scr.heir=function()local st,h,f=S.st,hero(),F()local b={{'h',L(-3082)},{'t',L(-3083)},{'gap',6}}if not h.dead then return b end
 local q=mate()for _,i in ipairs(Fam.heirs())do
 local k=type(i)=='number'and f.kids[i]or nil
 local far=i=='far'and distant()or nil
@@ -6667,14 +6671,14 @@ if k then name=kidName(k)elseif far then tmp.f,tmp.n=far.f,far.n;name=first(tmp)
 local o={1,2,3,4,5,6}
 table.sort(o,function(x,z)if stt[x]==stt[z]then return x<z end return stt[x]>stt[z]end)local function sn(j)return T(Hero.STATS[j][1])end
 b[#b+1]={'img',116,function(g,x,y)U.round(x,y,448,108)U.hit(x,y,448,108,function()Fam.continueAs(i)end)U.bold(x+12,y+7,name..', '..age,21)
-U.text(x+290,y+10,k and(k.f and L(-3081)or L(-3082))or far and L(-3083)or q.f and L(-3072)or L(-3073),17)U.text(x+12,y+35,k and(age<7 and L(-3015)or learning(k))or far and L(-3084)or L(-3085),17)
-U.text(x+12,y+58,sn(o[1])..' '..stt[o[1]]..' · '..sn(o[2])..' '..stt[o[2]]..' · '..L(-3086)..S.lower(sn(o[6]))..' '..stt[o[6]],16)U.text(x+12,y+81,k and T(CHS[k.ch])..((k.cash or 0)>0 and L(-3087)..S.money(k.cash)or'')or far and L(-3088)or L(-3089),16)
+U.text(x+290,y+10,k and(k.f and L(-3084)or L(-3085))or far and L(-3086)or q.f and L(-3075)or L(-3076),17)U.text(x+12,y+35,k and(age<7 and L(-3018)or learning(k))or far and L(-3087)or L(-3088),17)
+U.text(x+12,y+58,sn(o[1])..' '..stt[o[1]]..' · '..sn(o[2])..' '..stt[o[2]]..' · '..L(-3089)..S.lower(sn(o[6]))..' '..stt[o[6]],16)U.text(x+12,y+81,k and T(CHS[k.ch])..((k.cash or 0)>0 and L(-3090)..S.money(k.cash)or'')or far and L(-3091)or L(-3092),16)
 U.chevron(x+432,y+46)end}end
 return b
 end
 local dead0=scr.dead
 scr.dead=function()local b=dead0()if S.st and S.st.hero and S.st.hero.dead then
-table.insert(b,#b,{'b',L(-3079),function()U.go('heir')end})end
+table.insert(b,#b,{'b',L(-3082),function()U.go('heir')end})end
 return b
 end
 end
@@ -6746,6 +6750,4701 @@ function S.forget()if ctx and ctx.storage then pcall(function()ctx.storage:remov
 end
 do
 local S=Sim
+local L,K,W,Town,Hero,A,U,Scene=S.L,S.K,S.W,S.Town,S.Hero,S.A,S.U,S.Scene
+local scr=U.screens
+local min,max,clamp=math.min,math.max,S.clamp
+local Th={}S.Things=Th
+local IDX={'1 1 100 1850 9999 24 5 7 0 x','5 2 100 1850 9999 30 1 2 0 x','2 1 100 1850 9999 440 12 25 0 xo1','2 2 100 1850 9999 1120 14 30 0 xo1',
+'3 1 100 1850 9999 720 25 30 0 x','4 2 100 1850 9999 360 8 10 0 x','6 2 100 1850 9999 960 28 60 0 x','6 3 100 1925 9999 2200 65 120 0 x','6 2 100 1910 9999 880 32 40 0 x','3 3 100 2000 9999 2600 2 3 0 x','6 1 100 1850 9999 320 4 0 0 xb1','6 2 100 1910 9999 640 8 0 0 xb2',
+'6 2 100 1920 9999 1360 16 0 0 xb3','6 3 100 1955 9999 2480 26 0 0 xb4','5 1 100 1850 9999 240 7 10 0 xo3','5 3 100 1930 9999 1920 4 4 0 xo4','2 1 100 1850 9999 880 18 35 0 xo2','1 1 95 0 9999 40 4 5 0 n','1 1 55 0 9999 80 7 8 0 nE','1 2 45 1870 9999 160 10 14 0 ngS',
+'1 2 70 0 9999 120 2 3 0 ng','1 1 70 0 9999 80 1 2 0 ng','1 2 75 1860 9999 160 4 8 0 ng','1 1 50 0 9999 160 9 7 0 ng','1 2 65 0 9999 200 12 10 0 ng','1 1 70 0 9999 120 8 7 0 ng','1 1 80 0 9999 120 2 3 0 ng','2 1 70 0 9999 560 16 30 45 kMo5',
+'2 1 60 0 9999 240 5 12 30 kMo6','2 2 55 0 9999 360 3 40 40 kgMo7','2 2 45 0 9999 320 1 2 50 kgMo8','2 1 75 0 9999 160 6 15 50 k','2 1 55 0 9999 120 1 8 24 kZo7','2 2 60 1860 9999 280 2 2 10 kg','2 1 65 0 9999 200 3 4 35 k','3 2 45 0 9999 640 18 80 200 kM',
+'3 2 45 1898 1965 1360 70 200 250 kH','3 1 55 1926 9999 1200 50 140 250 kHM','3 2 60 1951 9999 3400 140 600 300 kH','3 1 50 1870 9999 1520 90 250 260 kHM','3 1 55 0 9999 240 8 15 150 kgM','3 2 40 1895 9999 1280 11 16 180 k','3 1 65 1893 1975 320 20 50 120 kHM','3 1 55 0 9999 160 30 100 120 kgH',
+'3 1 40 0 9999 80 32 90 500 kg','3 2 50 1905 9999 960 1 1 220 kgMo0','3 1 65 0 9999 200 10 30 70 k','4 1 70 0 9999 200 15 20 3 kgM','4 1 60 0 9999 120 3 3 12 kgM','4 1 55 0 9999 280 6 8 12 kM','4 1 55 0 9999 320 9 10 12 kM','4 2 45 0 9999 480 14 15 14 kM',
+'4 1 60 0 9999 200 7 9 14 kg','4 2 45 1895 9999 360 8 10 12 kM','4 1 65 1850 9999 120 3 4 0 n','5 1 70 0 1962 160 3 3 0 n','5 1 70 1936 9999 240 1 1 6 k','5 1 65 1840 9999 120 4 4 5 kE','5 1 70 1860 9999 200 1 1 0 n','5 2 45 1890 9999 240 1 1 0 n',
+'5 1 80 1865 9999 160 3 6 0 nM','6 1 80 0 9999 80 2 3 12 ko9','6 1 60 1900 9999 240 4 4 60 kM','6 1 60 1907 9999 280 8 13 80 kM','7 1 70 0 9999 80 3 20 1 fgW','7 1 60 0 9999 160 5 12 0 ngM','7 2 45 0 9999 280 3 6 150 fgM','7 2 40 0 9999 1200 1 1 400 kgMoa',
+'7 1 80 1860 9999 80 0 0 0 n','7 1 100 0 9999 120 5 6 0 ngh0','7 1 100 0 9999 80 2 3 200 fgh1','7 1 100 0 9999 200 15 16 0 ngh2','7 1 100 0 9999 360 1 2 60 kgh3o8','7 1 100 0 9999 320 6 10 300 fgh4','7 1 100 0 9999 240 4 4 0 ngh5','7 1 100 0 9999 400 5 12 80 kgh6o8',
+'7 1 100 0 9999 280 2 2 200 kgh7','7 1 100 0 9999 160 8 8 0 ngh8','7 1 100 0 9999 480 11 10 300 kgh9',}local GOODS=S.data(6933,79,79,nil)local CARS=S.data(7012,17,17,nil)local LINES=S.data(7029,20,20,nil)local DEP={{'02e','02e'},{'06m','06m'},{'08j','08j'},{'0pp','0pp'},{'0pq','0pq'},{'0pr','0pr'},{'0ps','0ps'},{'0pt','0pt'}}
+local ILL={'02c','02c'}local WARM={'0pu','0pu'}local LIT={[0]=0,8,18,40,65}local N=#IDX
+local dep=1
+local function gear()local st=S.st
+local g=st.gear
+if not g then g={w={},off={},loc={},b={},used={},cars={},cs={},bag=0,mech=0,mon=0};st.gear=g end
+return g
+end
+local function bagOf()local h=S.st.hero;local b=h.things;if not b then b={};h.things=b end;return b end
+local function line(i)return S.T(LINES:get(i))end
+local function ix(id)local d,c,s,y,z,p,kg,l,n,f=IDX[id]:match('(%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%d+) (%S+)')return tonumber(d),tonumber(c),tonumber(s),tonumber(y),tonumber(z),tonumber(p),tonumber(kg),tonumber(l),tonumber(n),f
+end
+local function flag(id,f)return IDX[id]:find(f,-9)~=nil end
+local function slotOf(id)return IDX[id]and IDX[id]:match('o(%w)')end
+local function name(id)return S.T(GOODS:get(id)[1])end
+local function dec(n)return n%10==0 and tostring(n//10)or n//10 ..'.'..n%10 end
+local function own(id)local n=S.st.hero.things;n=n and n[id];return type(n)=='number'and n or 0 end
+local function worn(id)local b,g,s=bagOf(),gear(),slotOf(id)if not s or own(id)<=0 or g.off[id]then return false end
+for k in pairs(b)do if k<id and own(k)>0 and not g.off[k]and slotOf(k)==s then return false end end
+return true
+end
+local function load()local kg,l=0,0
+for id in pairs(bagOf())do
+local n=own(id)if IDX[id]and n>0 then
+local _,_,_,_,_,_,w,v=ix(id)if worn(id)then n=n-1 end
+kg,l=kg+w*n,l+v*n
+end
+end
+return kg,l
+end
+local function carNow()local g,h=gear(),S.st.hero;local v=g.cars[g.car or 0];if v and v.t==h.town then return v end end
+local function room()
+local h,g=S.st.hero,gear()local kg=80+20*(h.stats and h.stats[1]or 4)-(h.traits and h.traits.lame and 40 or 0)local l=40+LIT[g.bag]*10
+local v=carNow()if v then local c=CARS:get(v.m);kg,l=kg+c.kg*10,l+c.l*10 end
+return kg,l
+end
+local function full(id)local s=slotOf(id)
+if s and own(id)==0 then
+local free=true
+for k in pairs(bagOf())do if worn(k)and slotOf(k)==s then free=false end end
+if free then return end
+end
+local _,_,_,_,_,_,w,v=ix(id)local kg,l=load()local mk,ml=room()if kg+w>mk then return L(-3321)end
+if l+v>ml then return L(-3322)end
+end
+local function give(id,weeks)local b,g=bagOf(),gear()local n=own(id)b[id]=n+1
+if n==0 then
+local _,_,_,_,_,_,_,_,life=ix(id)if life>0 then g.w[id]=weeks or life end
+if id==4 then S.st.hero.dress=100 end
+end
+end
+local function take(id)local b,g=bagOf(),gear()local n=own(id)if n<=0 then return false end
+local _,_,_,_,_,_,_,_,life=ix(id)b[id]=n>1 and n-1 or nil
+g.w[id]=n>1 and life>0 and life or nil
+if n==1 then g.off[id]=nil end
+return true
+end
+local function homeHere(t)local home=S.st.hero.home;return home~=nil and home.town==t.id end
+local function note(pair,a)S.news(pair,0,a)end
+local F0
+local function facts(t)local st=S.st
+if F0 and F0.t==t.id and F0.day==st.day and F0.seed==st.seed then return F0 end
+local pop=Town.pop(t)local _,y=W.xy(t.cells[1])local works=Town.count(t,'factory')+Town.count(t,'plant')+Town.count(t,'workshop')>0
+F0={t=t.id,day=st.day,seed=st.seed,cls=pop<150 and 1 or pop<1500 and 2 or 3,food=Town.has(t,'food'),goods=Town.has(t,'goods'),med=Town.has(t,'medicine')or Town.has(t,'heal1'),z=min(3,y*3//W.h+1),sea=Town.count(t,'fishery')+Town.count(t,'port')>0,made=works,mart=Town.count(t,'market')>0 or Town.has(t,'ads'),pay=Town.wage(t,100)}
+return F0
+end
+local function month()return S.year()*12+S.month()end
+local function makes(t,id,F)return F.made and flag(id,'M')and S.hash(t.id,id,7)%3==0 end
+local function stock(t,id,F,mon)local d,cls,seen,from,to,_,_,_,_,fl=ix(id)local y=S.year()if y<from or y>to then return 0 end
+if d==1 then if not F.food then return 0 end elseif d==5 then if not F.med then return 0 end elseif not F.goods then return 0 end
+if id<18 then return F.cls>=cls and 3+(t.id+id)%6 or 0 end
+local here=fl:match('h(%d)')if here then return t.id%10==tonumber(here)and 4 or 0 end
+if makes(t,id,F)then return 6+t.id%4 end
+if F.cls<cls or F.cls==1 and d==4 then return 0 end
+local ch=seen-(F.cls==1 and 22 or F.cls==2 and 6 or 0)if fl:find('S',1,true)then ch=ch+(F.z==3 and 45 or F.z==1 and-22 or 0)end
+if fl:find('Z',1,true)and F.z~=3 then ch=ch-40 end
+if fl:find('E',1,true)then ch=ch+(F.sea and 45 or-35)end
+if fl:find('W',1,true)then local m=S.month();ch=ch+(m>=4 and m<=9 and 25 or-35)end
+if(S.hash(t.id*97+id*13,5)%100+S.hash(t.id*89+id*7,mon)%100)//2>=ch then return 0 end
+return 2+S.hash(t.id+id,mon+9)%4+(F.cls>=3 and 2 or 0)end
+local function left(t,id)local F,g=facts(t),gear()
+local q=F.q
+if not q then
+q={}local mon=month()for k=1,N do q[k]=stock(t,k,F,mon)end
+F.q=q
+end
+return q[id]-(g.b[t.id*100+id]or 0)end
+local function price(t,id)local F=facts(t)local _,_,_,_,_,p,_,_,_,fl=ix(id)local m=100
+if id>=18 then
+local here=fl:match('h(%d)')if here then m=t.id%10==tonumber(here)and 80 or 145
+else
+local made=makes(t,id,F)m=made and 65 or 85+S.hash(t.id*53+id,8)%31
+if F.cls==1 and not made then m=m*112//100 end
+if fl:find('S',1,true)then m=m*(F.z==3 and 60 or F.z==1 and 160 or 100)//100 end
+end
+end
+return max(1,p*m//100*F.pay//100),p
+end
+local function payout(t,id)
+local p=price(t,id)local _,_,_,_,_,_,_,_,life,fl=ix(id)if id<18 then return max(1,p*55//100)end
+if fl:find('h%d')then return max(1,p*8//10)end
+if id==68 then return p*3//4 end
+local w=gear().w[id]return max(1,p*(life>0 and w and clamp(w*100//life,20,100)or 100)//200)
+end
+local function shut()local h=S.st.hero
+if h.jail or h.army or h.dead then return L(-3323)end
+if S.st.min>=720 then return S.F(L(-178),S.clock(720))end
+end
+local function has(id)
+if id==1 then return S.st.hero.stock>=2 end
+local tier=IDX[id]:match('b(%d)')if tier then return gear().bag==tonumber(tier)end
+return own(id)>0
+end
+local function buy(t,id,away)local h,g=S.st.hero,gear()local no=shut()if no then return no end
+if left(t,id)<=0 then return L(-3324)end
+local p=price(t,id)if h.cash<p then return L(-3325)end
+local tier=IDX[id]:match('b(%d)')if tier then
+if tonumber(tier)<=g.bag then return L(-3326)end
+elseif id==1 then
+if h.stock>18 then return L(-185)end
+elseif not away then
+if id==7 and own(7)>0 then return L(-3327)end
+no=full(id)if no then return no end
+end
+local put=not away and slotOf(id)and own(id)==0
+S.pay('hero',{t.id,'biz'},p,'goods')g.b[t.id*100+id]=(g.b[t.id*100+id]or 0)+1
+if tier then g.bag=tonumber(tier)elseif id==1 then h.stock=h.stock+2
+elseif away then g.loc[t.id*100+id]=(g.loc[t.id*100+id]or 0)+1;return L(-3328)else
+local first=own(id)==0
+give(id)
+local e=GOODS:get(id)if first and e.start then Th.fx(e.start,t)end
+if put and worn(id)then return S.T(e[1])..L(-3329)end
+end
+end
+local function sell(t,id)local h,g=S.st.hero,gear()
+local no=shut()if no then return no end
+if not has(id)or IDX[id]:find('b%d')then return L(-3330)end
+local pay=payout(t,id)if t.biz<pay then return L(-3331)end
+if id==1 then h.stock=h.stock-2 else take(id)end
+S.pay({t.id,'biz'},'hero',pay,'goods')g.b[t.id*100+id]=(g.b[t.id*100+id]or 0)-1
+end
+local function used(t)local g,out,F=gear(),{},facts(t)if Town.count(t,'market')==0 then return out end
+local mon,y=month(),S.year()for k=1,F.cls+1 do
+local id=18+S.hash(t.id*41+k*17,mon+3)%(N-17)
+for _=18,N do
+local _,_,_,from,to,p,_,_,life,fl=ix(id)if fl:sub(1,1)=='k'and life>=30 and not fl:find('h%d')and p>=200 and y>=from and y<=to+25 then break end
+id=id>=N and 18 or id+1
+end
+local dup=g.used[t.id*100+id]for _,o in ipairs(out)do dup=dup or o==id end
+if not dup then out[#out+1]=id end
+end
+return out
+end
+local function usedPrice(t,id)local _,_,_,_,_,p=ix(id);return max(1,p*(30+S.hash(id+t.id,month())%20)//100)end
+local function buyUsed(t,id)local h,g=S.st.hero,gear()local no=shut()if no then return no end
+local p=usedPrice(t,id)if h.cash<p then return L(-3325)end
+if own(id)>0 then return L(-3332)end
+local home=flag(id,'H')and homeHere(t)if not home and full(id)then return L(-3333)end
+local dud=S.hash(id*3+t.id,month()+1)%100<22
+S.pay('hero',{t.id,'folk'},p,'goods')g.used[t.id*100+id]=true
+if dud then return L(-3334)end
+if home then g.loc[t.id*100+id]=(g.loc[t.id*100+id]or 0)+1;return L(-3328)end
+local _,_,_,_,_,_,_,_,life=ix(id)give(id,max(4,life//2))return L(-3335)end
+function Th.fx(fx,t)local h=S.st.hero
+local mood=fx.mood or 0
+if fx.stress then
+if h.stress then h.stress=clamp(h.stress+fx.stress,0,100)else mood=(mood-fx.stress)*(fx.mood and 2 or 3)//3 end
+end
+Hero.fx({food=fx.food,mood=mood~=0 and mood or nil,energy=fx.energy,health=fx.health},'ill')local c=fx.cash
+if c and c<0 then S.pay('hero',{t.id,'biz'},min(h.cash,-c),'goods')elseif c and t.folk>=c then S.pay({t.id,'folk'},'hero',c,'goods')end
+end
+local function use(id)
+local h,t=S.st.hero,Hero.town()if own(id)<=0 then return end
+local e=GOODS:get(id)local text=S.T(e[1])..'. 'if id==2 then
+if not h.ill then return L(-226)end
+if h.ill.sev==2 then return L(-227)end
+h.ill.len=h.ill.len-3
+take(id)return L(-228)end
+if not flag(id,'n')then return end
+local fx=e.fx or{}if fx.food and h.food>=96 and not fx.mood then return L(-3336)end
+take(id)
+if e.lottery then
+local r=S.rnd(1000)local win=(r<=2 and 250 or r<=12 and 40 or r<=50 and 10 or r<=143 and 3 or 0)*40
+if win==0 then Hero.fx({mood=-1});return text..line(12+S.rnd(3))end
+S.pay('world','hero',win,'lottery')Hero.fx({mood=win>=400 and 12 or 5})return text..S.money(win)..L(-3337)
+end
+Th.fx(fx,t)text=text..S.T(e[2])..'.'if e.risk and S.rnd(100)<=e.risk[1]then Th.fx(e.risk[2],t);text=text..' '..S.T(e.risk[3])end
+local kids=e.kids and S.st.fam and S.st.fam.kids
+if kids and kids[1]then
+for _,k in ipairs(kids)do if k.bond then k.bond=clamp(k.bond+e.kids,0,100)end end
+text=text..L(-3338)end
+if e.guide then
+local far,a,b=W.reach(h.town)for id,d in pairs(far)do
+if id~=h.town and not h.seen[id]then
+if not a or d<far[a]then a,b=id,a elseif not b or d<far[b]then b=id end
+end
+end
+for k=1,2 do
+local c=S.st.towns[k==1 and a or b or 0]
+if c then
+local s=S.F(L(-3339),Town.name(c),S.money(Hero.pay(c,1)),S.money(Town.rent(c,K.list[K.by.house])))note({'0qC','0qC'},s)
+text=text..(k==1 and L(-3341)or'; ')..s
+end
+end
+end
+return text
+end
+local function dress(id)local g,s=gear(),slotOf(id)if not s or own(id)<=0 then return end
+if worn(id)then
+g.off[id]=true
+local kg,l=load()local mk,ml=room()if kg>mk or l>ml then g.off[id]=nil;return L(-3342)end
+else
+g.off[id]=nil
+for k in pairs(bagOf())do if k~=id and slotOf(k)==s then g.off[k]=true end end
+if id==4 then S.st.hero.dress=100 end
+end
+end
+function Th.has(id)return own(id)>0 end
+Th.worn,Th.give,Th.take,Th.name=worn,give,take,name
+function Th.bonus(kind)local n=0
+for id in pairs(bagOf())do
+if id>=18 and own(id)>0 then local v=GOODS:get(id)[kind];n=n+(v==true and 1 or v or 0)end
+end
+return min(n,30)end
+function Th.mech()return gear().mech end
+S.on('week',function()local st=S.st
+local h=st.hero
+if not h or h.dead then return end
+local g,b,t=gear(),bagOf(),Hero.town()
+local mon=month()if g.mon~=mon then g.mon,g.b,g.used=mon,{},{}end
+if g.cb~=st.day//14 then g.cb,g.cs=st.day//14,{}end
+local F,home=facts(t),homeHere(t)local sum={mood=0,stress=0,health=0,energy=0,cash=0,food=0}local craft,m=0,S.month()local function work(id,carried)
+local e=GOODS:get(id)local on=not(e.hot and(m<6 or m>8))and not(e.cold and not S.winter())and not(e.hands and not(h.job and h.job.tier==1))and not(e.water and not(F.sea or W.around(t,'w')>0))and not(flag(id,'H')and not home)if on then
+for k,v in pairs(e.wk or sum)do if e.wk then sum[k]=sum[k]+v end end
+if e.craft and(st.day//7)%e.craft==0 then craft=craft+1 end
+if e.bad and S.rnd(100)<=e.bad[1]then Th.fx(e.bad[2],t);note(e.bad[3])end
+end
+if not carried then return end
+local lose=e.lose
+if lose and S.rnd(100)<=lose[1]and not(lose[3]and F.cls<lose[3])and not h.jail then take(id);note(lose[2]);return end
+local _,d,_,_,_,_,_,_,life=ix(id)local w=(g.w[id]or(life>0 and life or 50))-1
+g.w[id]=w
+if w<=0 then
+take(id)note(d==4 and{'0qF','0qF'}or id==65 and{'0qG','0qG'}or d==5 and{'0qH','0qH'}or{'0qI','0qI'},{e[1][1],e[1][2]})
+end
+end
+local ids={}for id in pairs(b)do if id>=18 and own(id)>0 and not flag(id,'n')then ids[#ids+1]=id end end
+table.sort(ids)for _,id in ipairs(ids)do work(id,true)end
+if home then
+ids={}for key,n in pairs(g.loc)do if key//100==t.id and n>0 and key%100>=18 and flag(key%100,'H')and own(key%100)==0 then ids[#ids+1]=key%100 end end
+table.sort(ids)for _,id in ipairs(ids)do work(id)end
+end
+Th.fx({mood=clamp(sum.mood,-5,7),stress=clamp(sum.stress,-7,5),health=sum.health>0 and min(2,sum.health)or nil,energy=clamp(sum.energy,-8,8),food=clamp(sum.food,0,14),cash=sum.cash~=0 and sum.cash or nil},t)
+if craft>0 and h.skill<45 then h.skill=h.skill+min(2,craft)end
+if worn(4)then h.dress=100 end
+for _,v in ipairs(g.cars)do
+if not(h.home and h.home.town==v.t and S.House and S.House.has('garage'))then
+v.w=v.w+1
+if v.w>=20 then v.w=0;v.c=max(1,v.c-1)end
+end
+end
+end)S.on('night',function(where)
+local st=S.st
+local h=st.hero
+if not h or h.dead then return end
+if where=='street'and own(7)>0 then Hero.fx({health=S.winter()and 3 or 1,mood=3,energy=15})end
+local ill=h.ill
+if ill and ill.days==0 and ill.sev==1 and S.winter()and(worn(17)or own(29)>0 or own(76)>0)and S.rnd(100)<=40 then
+h.ill=nil
+local n=st.news[1]if n and n[3]==ILL[1]then n[3],n[4]=WARM[1],WARM[2]end
+end
+end)local shift0=A.by.shift.run
+A.by.shift.run=function(h,t,i,x)local out=shift0(h,t,i,x)local job=h.job
+if job and job.tier==1 and worn(3)then h.energy=min(100,h.energy+4)end
+if job and own(5)>0 and h.shifts%12==0 and h.skill<K.tier[job.tier].top then h.skill=h.skill+1 end
+if own(6)>0 and h.shifts%3==0 then local g=gear();if g.mech<45 then g.mech=g.mech+1 end end
+return out
+end
+local apply0=A.by.apply.run
+A.by.apply.run=function(h,t,i,x)local out=apply0(h,t,i,x)
+if h.tried[x.plot*10+x.tier]and S.rnd(100)<=Th.bonus('job')*3 then
+h.tried[x.plot*10+x.tier]=nil
+out=out..' '..L(-3347)end
+return out
+end
+local function fixCost(v)return max(160,CARS:get(v.m).cost*45//1000//((homeHere(Hero.town())and S.House and S.House.has('garage'))and 2 or 1))end
+local function value(v)return max(120,CARS:get(v.m).cost*(100+55*v.c)//1000)end
+local function sharp()return gear().mech>=20 end
+local function game(id,args,done)if S.Games and S.Games[id]then return S.Games[id](args,done)end
+done(clamp(10+gear().mech+Hero.q(3)*8+Hero.q(4)*4+S.rnd(50),0,100))
+end
+local function stars(score)return score<30 and 0 or score<55 and 1 or score<80 and 2 or 3 end
+local function pass(n)local st=S.st;st.min=min(S.DAY,st.min+n)end
+local offer
+local function offers(t)local b,g=S.st.day//14,gear()if not(offer and offer.t==t.id and offer.b==b and offer.seed==S.st.seed)then
+local F,y,can,seen=facts(t),S.year(),{},{}offer={t=t.id,b=b,seed=S.st.seed}for m=1,CARS.n do
+local c=CARS:get(m)if y>=c.from and y<=c.to+22 and(c.k~='boat'or F.sea or W.around(t,'w')>0)then can[#can+1]=m end
+end
+for k=1,F.mart and#can>0 and 3+F.cls or 0 do
+local m=can[S.hash(t.id*71+k,b+91)%#can+1]
+if not seen[m]then
+seen[m]=true
+local c=CARS:get(m)local new=y<=c.to and S.hash(t.id*73+k,b+92)%3==0 and(c.k~='car'or F.cls>=2)local cond=new and 10 or 2+S.hash(t.id*79+k,b+93)%8
+local said=new and 10 or min(9,cond+S.hash(t.id*83+k,b+94)%3)offer[#offer+1]={m=m,new=new,cond=cond,said=said,who=S.hash(t.id+k*7,b+96)%8+1,
+price=max(160,c.cost*(new and 1000 or 160+65*said)//1000*(y>c.to and 80 or 100)//100*(89+S.hash(t.id*89+k,b+95)%27)//100)}end
+end
+end
+local out={}for _,o in ipairs(offer)do if g.cs[t.id*100+o.m]~=2 then out[#out+1]=o end end
+return out
+end
+local function buyCar(t,o)local h,g=S.st.hero,gear()
+if h.cash<o.price then return S.F(L(-3348),S.money(o.price-h.cash))end
+if#g.cars>=4 then return L(-3349)end
+S.pay('hero',{t.id,o.new and'biz'or'folk'},o.price,'vehicle')g.cs[t.id*100+o.m]=2
+g.cars[#g.cars+1]={m=o.m,c=o.cond,t=t.id,w=0}g.car=#g.cars
+note({'0qM','0qM'},S.T(CARS:get(o.m)[1])..', '..S.money(o.price))if o.said>o.cond then return S.F(L(-3351),o.said,o.cond)end
+end
+local function sellCar(i)local g,t=gear(),Hero.town()local v=g.cars[i]if not v or v.t~=t.id then return end
+local got=value(v)local who=t.biz>=got and'biz'or t.folk>=got and'folk'if not who then return L(-3352)end
+S.pay({t.id,who},'hero',got,'vehicle')table.remove(g.cars,i)g.car=g.cars[1]and 1 or nil
+return S.F(L(-318),S.money(got))end
+local function service(v)local h,t=S.st.hero,Hero.town()local n=fixCost(v)if v.c>=9 then return L(-322)end
+if h.cash<n then return S.F(L(-1015),S.money(n))end
+S.pay('hero',{t.id,'biz'},n,'repair')v.c=min(10,v.c+4)return L(-3353)end
+local function selfFix(v)
+local st,h,g=S.st,S.st.hero,gear()if v.c>=9 then return L(-322)end
+if g.fix==st.day then return L(-3354)end
+if h.energy<22 then return L(-3355)end
+if st.min+120>S.DAY then return L(-179)end
+g.fix=st.day
+pass(120)h.energy=h.energy-12
+game(CARS:get(v.m).k=='car'and S.rnd(3)>1 and'motor'or'wheel',{id='fix_home',lv=g.mech},function(score)local n=stars(score)
+v.c=clamp(v.c+({-1,2,4,6})[n+1],1,10)g.mech=min(100,g.mech+n)S.note(n==0 and L(-3356)or S.F(L(-3357),n,v.c))
+end)end
+function Th.ride(road)local g,v=gear(),carNow()if not v then return end
+local c=CARS:get(v.m)if c.k=='boat'and road then
+for k=1,2 do local q=S.st.towns[road[k]];if Town.count(q,'fishery')+Town.count(q,'port')==0 and W.around(q,'w')==0 then return end end
+end
+return{id='own',name=c[1],per=c.per,add=10,fare=c.fare,tire=c.tire,own=g.car}end
+local function rideBtn(b,road,to,label,at)local m=Th.ride(road)if not m then return end
+local a,x=A.by.go,{to=to,mode=m}local mins,fare=W.leg(road,m)table.insert(b,at or#b+1,{'b',label..S.T(m.name),function()
+local ok=A.run(a,nil,x)if S.st.hero.dead then S.forget();U.home('dead')elseif ok then
+local c=Hero.town().cells[1]if S.Map then S.Map.pin,S.Map.center=c,c end
+U.home('map')end
+end,S.span(mins)..(fare>0 and' · '..S.money(fare)or''),A.can(a,nil,x)})end
+local go0=A.by.go.run
+A.by.go.run=function(h,t,i,x)local e0=h.energy
+local out=go0(h,t,i,x)local m=x.mode
+if m.id=='foot'and own(28)>0 then h.energy=h.energy+(e0-h.energy)*15//100 end
+local v=m.own and gear().cars[m.own]if v then
+v.t,v.w=h.town,v.w+1
+local c=CARS:get(v.m)local cart=c.brk==0 and c.k=='cart'
+if S.rnd(100)<=(cart and 12-v.c or c.brk*(13-v.c)//10)then Scene.push('th_break',{s=S.rnd(cart and 2 or 4),p=fixCost(v)})end
+end
+return out
+end
+local trip0=scr.trip
+scr.trip=function(to)local b=trip0(to)local t=Hero.town()if to~=t.id and carNow()then
+local path=W.route(t.id,to)
+if path then rideBtn(b,path.legs[1],path.first,L(-3358),#b)end
+end
+return b
+end
+Scene.def('th_break',{t={'0qV','0qV'},x=function(a)return line(8+a.s)..(a.tried and' '..L(-3360)or'')end,
+o={{function(a)return a.s<=2 and L(-3361)or L(-3362)end,function(a)local g=gear()game(a.s<=2 and'wheel'or'motor',{id='fix_way',lv=g.mech},function(score)
+local n=stars(score)local text
+if n==0 and a.s>2 and take(9)then n=1;text=L(-3363)end
+local mins=({40,35,25,15})[n+1]pass(mins)Hero.fx({energy=-5})if n>0 then
+g.mech=min(100,g.mech+n)
+text=(text or'')..S.F(L(-3364),n,mins)else
+text=L(-3365)Scene.push('th_break',{s=a.s,p=a.p,tried=true})
+end
+local e=S.st.scenes and S.st.scenes[1]if e and e.id=='th_break'then e.out=text else S.note(text)end
+end)return false
+end,can=function(a)if a.tried then return L(-3360)end end},
+{function(a)return S.F(L(-3366),S.money(a.p))end,function(a)S.pay('hero',{S.st.hero.town,'biz'},a.p,'repair')pass(50)return L(-3367)
+end,can=function(a)if S.st.hero.cash<a.p then return S.F(L(-3368),S.money(a.p))end end},{{'0qf','0qf'},function()
+pass(150)return L(-3370)
+end}}})local function said(text)if text then S.note(text)end end
+local function plate(y,h)U.round(8,y,464,h,10)end
+local function right(y,s,n,heavy)local x=464-U.width(s,n);if heavy then U.bold(x,y,s,n)else U.text(x,y,s,n)end end
+local function small(x,y,s,w)U.text(x,y,s,U.width(s,16)>w and 14 or 16)end
+local function shelfCard(t,id,y,closed)local e=GOODS:get(id)local pr,base=price(t,id)local _,_,_,_,_,_,kg,l,life,fl=ix(id)local qty,mine=left(t,id),has(id)local now,tier=fl:sub(1,1)=='n',fl:find('b%d')plate(y,88)U.bold(16,y+5,S.T(e[1]),20)right(y+7,dec(kg)..L(-3371)..dec(l)..L(-3372)..(id>=18 and(pr*5<=base*4 and L(-3373)or pr*4>=base*5 and L(-3374))or''),16)
+if e[2]then small(16,y+30,S.T(e[2]),446)end
+local w=mine and life>0 and gear().w[id]U.text(16,y+58,(qty>0 and qty..L(-3375)or'')..(w and L(-3376)..w or mine and(worn(id)and L(-3377)or L(-3378))or''),16)if mine and(now or id==2)then U.btn(138,y+44,100,40,L(-3379),function()said(use(id))end)
+elseif qty>0 and not tier and not now and id>1 and not closed and homeHere(t)then U.btn(138,y+44,100,40,L(-3380),function()said(buy(t,id,true))end)end
+if closed then return end
+if mine and not tier then U.btn(241,y+44,114,40,L(-3381)..S.money(payout(t,id)),function()said(sell(t,id))end)end
+if qty>0 then U.btn(358,y+44,112,40,L(-3382)..S.money(pr),function()said(buy(t,id))end,true)end
+end
+local function usedCard(t,id,y,closed)local e=GOODS:get(id)plate(y,88)U.bold(16,y+5,S.T(e[1]),20)right(y+7,L(-3383)..S.money((price(t,id))),16)
+small(16,y+30,S.T(e[2]),446)U.text(16,y+58,L(-3384),16)if not closed then U.btn(344,y+44,126,40,L(-3382)..S.money(usedPrice(t,id)),function()said(buyUsed(t,id))end,true)end
+end
+scr.shop=function()
+local t=Hero.town()local F,g=facts(t),gear()local list,n={},{0,0,0,0,0,0,0,0}for id=1,N do
+if left(t,id)>0 or has(id)then
+local d=IDX[id]:byte(1)-48
+n[d]=n[d]+1
+if d==dep then list[#list+1]=id end
+end
+end
+local second=used(t)n[8]=#second
+if dep==8 then list=second end
+local kg,l=load()local mk,ml=room()local closed=shut()local b={{'h',F.goods and L(-3385)or L(-3386)},{'s',L(-3387)..dec(kg)..'/'..dec(mk)..L(-3388)..dec(l)..'/'..dec(ml)..L(-3389)..S.money(t.biz)},
+{'img',94,function(_,_,y)for k=1,8 do U.btn(8+(k-1)%4*117,y+(k-1)//4*45,113,41,S.T(DEP[k])..' '..n[k],function()dep=k;U.page=1 end,nil,k==dep)end
+end}}if closed then b[#b+1]={'s',closed}end
+if#list==0 then
+b[#b+1]={'t',L(-3390)}
+end
+for _,id in ipairs(list)do
+b[#b+1]={'img',93,function(_,_,y)if dep==8 then usedCard(t,id,y,closed)else shelfCard(t,id,y,closed)end end}end
+return b
+end
+scr.bag=function()local t=Hero.town()local g,things,F=gear(),bagOf(),facts(t)local kg,l=load()local mk,ml=room()
+local b={{'h',line(16+g.bag)},{'bar',L(-3391)..dec(mk)..L(-3392),kg*100//mk,dec(kg)},{'bar',L(-3393)..dec(ml)..L(-3394),l*100//ml,dec(l)},{'gap',6}}local ids={}for id in pairs(things)do if IDX[id]and own(id)>0 then ids[#ids+1]=id end end
+table.sort(ids,function(x,y)local p,q=worn(x),worn(y);if p~=q then return p end;return x<y end)if#ids==0 then b[#b+1]={'t',L(-3395)}end
+for _,id in ipairs(ids)do
+b[#b+1]={'img',72,function(_,_,y)
+local e,on,q=GOODS:get(id),worn(id),own(id)local w=g.w[id]local act=(flag(id,'n')or id==2)and L(-3379)or slotOf(id)and(on and L(-3396)or L(-3397))plate(y,66)U.bold(18,y+6,(on and L(-3398)or'')..S.T(e[1])..(q>1 and' x'..q or''),20)
+local s=(w and L(-3399)..w..(e[2]and' · 'or'')or'')..(e[2]and S.T(e[2])or'')for k,row in ipairs(U.wrap(s,14,act and 312 or 440))do if k<=2 then U.text(18,y+14+k*16,row,14)end end
+if act then U.btn(338,y+9,128,48,act,function()if slotOf(id)then said(dress(id))else said(use(id))end end)end
+end}end
+b[#b+1]={'gap',6}if F.food or F.goods then b[#b+1]={'b',F.goods and L(-3385)or L(-3386),function()U.go('shop')end}end
+b[#b+1]={'b',L(-3400),function()U.go('th_store')end,nil,not homeHere(t)and L(-175)or nil}
+b[#b+1]={'b',L(-3401),function()U.go('garage')end}return b
+end
+scr.th_store=function()local t=Hero.town()local g,things=gear(),bagOf()local b={{'h',L(-3400)}}if not homeHere(t)then b[#b+1]={'t',L(-175)};return b end
+local ids={}for key,n in pairs(g.loc)do if key//100==t.id and n>0 then ids[#ids+1]=key%100 end end
+table.sort(ids)for _,id in ipairs(ids)do
+local key=t.id*100+id
+b[#b+1]={'b',L(-3402)..name(id)..' x'..g.loc[key],function()if id==7 and own(7)>0 then return said(L(-3327))end
+if full(id)then return said(L(-3333))end
+g.loc[key]=g.loc[key]>1 and g.loc[key]-1 or nil
+give(id)end}end
+ids={}for id in pairs(things)do if IDX[id]and own(id)>(worn(id)and 1 or 0)then ids[#ids+1]=id end end
+table.sort(ids)
+if#ids>0 then b[#b+1]={'gap',8}end
+for _,id in ipairs(ids)do
+b[#b+1]={'b',L(-3403)..name(id),function()local w=g.w[id]if take(id)then g.loc[t.id*100+id]=(g.loc[t.id*100+id]or 0)+1;if own(id)==0 then g.w[id]=nil elseif w then g.w[id]=w end end
+end}end
+if#b==1 then b[#b+1]={'t',L(-3395)}end
+return b
+end
+scr.th_sure=function(a)return{{'h',a[1]},{'t',a[2]},{'gap',10},{'b',a[3],function()U.back();said(a[4]())end},{'b',L(-654),function()U.back()end}}
+end
+local function icon(gr,c,x,y)local w,i=c.w,c.i
+for k=1,#w,2 do
+local cx,r=x+w[k],w[k+1]local q=r*7//10
+gr:polyline({cx-r,y,cx-q,y-q,cx,y-r,cx+q,y-q,cx+r,y,cx+q,y+q,cx,y+r,cx-q,y+q,cx-r,y})U.fill(cx-1,y-1,3,3)end
+for _,s in ipairs(c.s)do
+local p={}for k=1,#s,2 do p[k],p[k+1]=x+s[k],y+s[k+1]end
+gr:polyline(p)end
+for k=1,#i,4 do U.fill(x+i[k],y+i[k+1],i[k+2],i[k+3])end
+end
+scr.cars=function()local t,h=Hero.town(),S.st.hero
+local g,list=gear(),offers(t)local b={{'h',L(-3404)},{'s',L(-3405)}}
+if#list==0 then b[#b+1]={'t',L(-3406)}end
+for _,o in ipairs(list)do
+b[#b+1]={'img',138,function(gr,_,y)local c=CARS:get(o.m)local key=t.id*100+o.m
+local known=o.new or sharp()or g.cs[key]==1
+plate(y,132)icon(gr,c,20,y+56)U.bold(108,y+8,S.T(c[1]),20)right(y+8,S.money(o.price),20,true)U.text(108,y+34,o.new and L(-3407)or known and L(-3408)..o.cond..'/10'or L(-3409)..o.said..'/10',17)
+small(108,y+56,S.T(c[2])..(o.new and''or' · '..line(o.who)),356)U.text(18,y+80,L(-3410)..c.kg..L(-3392),16)U.text(18,y+102,L(-3411).. 60//c.per..L(-3412),16)if not known then
+U.btn(236,y+80,112,46,L(-3413)..S.money(120),function()
+if h.cash<120 then return said(S.F(L(-1015),S.money(120)))end
+S.pay('hero',{t.id,'biz'},120,'repair')g.cs[key]=1
+said(o.cond<o.said and S.F(L(-3414),o.cond)or L(-3415))
+end)end
+U.btn(352,y+80,112,46,L(-3416),function()U.go('th_sure',{L(-3417)..S.T(c[1])..'?',S.F(L(-3418),S.money(o.price),known and o.cond or o.said,known and''or L(-3419),S.money(h.cash)),
+L(-3416),function()local no=buyCar(t,o);if g.cs[key]==2 then U.go('garage')end;return no end})end,true)end}end
+return b
+end
+scr.garage=function()local t,h=Hero.town(),S.st.hero
+local g,F=gear(),facts(t)local b={{'h',L(-3401)}}if g.mech>0 then b[#b+1]={'r',L(-3420),g.mech}end
+local here
+for i,v in ipairs(g.cars)do
+local at=v.t==t.id
+here=here or at
+b[#b+1]={'img',at and 168 or 70,function(_,_,y)local c=CARS:get(v.m)plate(y,at and 162 or 64)U.bold(16,y+7,S.T(c[1])..(i==g.car and L(-3421)or''),20)U.text(16,y+33,L(-3422)..v.c..'/10'..L(-3423)..c.kg..L(-3392)..(at and''or' · '..Town.name(S.st.towns[v.t])),17)
+if not at then return end
+local x,yy=14,y+56
+local function btn(label,fn)U.btn(x,yy,148,46,label,fn);x=x+152;if x>400 then x,yy=14,yy+52 end end
+if v.c<9 then
+if F.made then btn(L(-3424)..S.money(fixCost(v)),function()said(service(v))end)end
+if c.k~='boat'then btn(L(-3425),function()said(selfFix(v))end)
+elseif own(9)>0 then btn(L(-3426),function()take(9);v.c=min(10,v.c+3)end)end
+end
+if i~=g.car then btn(L(-3427),function()g.car=i end)end
+btn(L(-3381)..S.money(value(v)),function()U.go('th_sure',{L(-3428)..S.T(c[1])..'?',S.F(L(-3429),S.money(value(v))),L(-1112),function()return sellCar(i)end})
+end)end}end
+if not here then b[#b+1]={'t',L(-3430)}end
+if here then
+for _,r in ipairs(W.roadsOf(t.id))do
+local to=r[1]==t.id and r[2]or r[1]
+rideBtn(b,r,to,Town.name(S.st.towns[to])..': ')end
+end
+b[#b+1]={'b',L(-3404),function()U.go('cars')end,nil,not F.mart and L(-174)or nil}return b
+end
+U.dealsMore[#U.dealsMore+1]={{'0rd','0rd'},'bag'}
+U.dealsMore[#U.dealsMore+1]={{'0qv','0qv'},'shop',function()local F=facts(Hero.town());return F.food or F.goods end}U.spotMore[#U.spotMore+1]=function(b,t,i)local k=Town.at(t,i)if not k or not Town.isOpen(t,i)or t.id~=S.st.hero.town then return end
+local tags=k.tags or''
+local d=tags:find('goods',1,true)and 2 or tags:find('food',1,true)and 1 or(tags:find('medicine',1,true)or tags:find('heal1',1,true))and 5
+if d then b[#b+1]={'b',S.T(DEP[d])..L(-3432),function()dep=d;U.go('shop')end}end
+if k.id=='market'or k.id=='paper'then b[#b+1]={'b',L(-3404),function()U.go('cars')end}end
+if k.id=='workshop'and gear().cars[1]then b[#b+1]={'b',L(-3401),function()U.go('garage')end}end
+end
+U.personMore[#U.personMore+1]=function(b,p)local h=S.st.hero
+if not p.rel or p.town~=h.town or h.things==nil then return end
+local n=0
+for id in pairs(h.things)do
+if n<4 and IDX[id]and own(id)>(worn(id)and 1 or 0)and flag(id,'g')then
+n=n+1
+b[#b+1]={'b',L(-3433)..name(id),function()local e=GOODS:get(id)local tr=p.tr or S.Talk and S.Talk.temper(p)or 1
+local _,_,_,_,_,cost=ix(id)local like=e.like and e.like:find(tostring(tr),1,true)and 2 or(id+tr)%5==0 and 0 or 1
+local d=like==0 and-2 or(like==2 and 10 or 5)+min(like*3,cost//80)take(id)p.giftDay=S.st.day
+p.rel=clamp(p.rel+d,0,100)if p.mate and p.love and d>0 then p.love=clamp(p.love+d//2,0,100)end
+said(S.F(L(-3434),S.T(e[1]),(d>0 and'+'or'')..d))
+end,nil,S.st.day-(p.giftDay or-99)<7 and L(-2058)or nil}end
+end
+end
+end
+do
+local S=Sim
+local L,K,W,Town,Hero,A,U,Scene=S.L,S.K,S.W,S.Town,S.Hero,S.A,S.U,S.Scene
+local scr,clamp,rnd,T,F=U.screens,S.clamp,S.rnd,S.T,S.F
+local RATE=S.Story and S.Story.RATE or 40
+local B={}S.Body=B
+local function hero()return S.st.hero end
+local PAGES=S.data(7049,0,31,{b_side=1,b_heart=2,b_gas=3,b_river=4,b_mush=5,b_dog=6,b_roof=7,b_bone=8,care_4=9,care_3=10,care_2=11,care_1=12,te_o=13,te_thrift=14,te_brave=15,te_kind=16,te_hard=17,te_jail=18,te_road=19,te_wary=20,te_merry=21,te_grump=22,te_hands=23,te_work=24,te_lone=25,te_light=26,te_ill=27,te_star=28,te_risk=29,te_urge=30,te_idle=31})local DATA=S.data(7080,0,23,{heart=1,tb=2,ulcer=3,tumor=4,sugar=5,back=6,leg=7,arm=8,head=9,burn=10,cut=11,ribs=12,stage=13,maim=14,cause=15,luck=16,names=17,risk=18,odds=19,care=20,course=21,rank=22,craft=23})local KIND=S.data(7103,0,16,{thrift=1,brave=2,kind=3,hard=4,jail=5,road=6,wary=7,merry=8,grump=9,hands=10,work=11,lone=12,light=13,ill=14,star=15,risk=16})local AILS={'heart','tb','ulcer','tumor','sugar','back'}local TRAITS={'thrift','brave','kind','hard','jail','road','wary','merry','grump','hands','work','lone','light','ill','star','risk'}local TRADES=' farm=8 fishery=26 sawmill=4 mine=26 workshop=3 factory=6 plant=6 market=9 shop=9 store=9 tavern=20 cafe=20 restaurant=20 bank=11 club=25 cinema=23 theatre=25 library=13 school=13 college=13 university=13 clinic=12 hospital=12 pharmacy=12 townhall=16 post=17 police=14 court=14 paper=15 station=19 depot=19 port=26 '
+local gained=0
+local function say(p,a)local s=T(p):gsub('%$(%d+)',function(n)return S.money(tonumber(n)*RATE)end)return(s:gsub('{(%a)}',function(k)return k=='g'and S.money(gained)or k=='m'and a and a.v and S.money(a.v)or nil end))end
+local function pay(n,who,why)
+local h=hero()local t=S.st.towns[h.town]local acc={t.id,who or(n>0 and'folk'or'biz')}if n>0 then
+n=math.max(0,math.min(n,t[acc[2]]))S.pay(acc,'hero',n,why or'luck')else
+n=-math.max(0,math.min(-n,h.cash))S.pay('hero',acc,-n,why or'cure')end
+return n
+end
+local function boss(h)
+local job=h.job
+local t=S.st.towns[job.town]local k=Town.at(t,job.plot)return{t.id,k and k.pub and'gov'or'biz'},k,t
+end
+local function shut(tag)local t=Hero.town()if not Town.has(t,tag or'heal1')then return L(-3722)end
+if S.Press and S.Press.active and S.Press.active('epidemic',t.id)and S.hash(S.st.seed,S.st.day,t.id,77)%100<45 then
+return L(-3723)end
+end
+local function tell(pair,...)S.news(pair,0,...);B.stop=S.newsText(S.st.news[1])end
+local function act(id,cat,name,t)t.id,t.cat,t.name=id,cat,name
+t.mins,t.cost,t.tire,t.from,t.to=t.mins or 0,t.cost or 0,t.tire or 0,0,t.to or S.DAY+1
+A.list[#A.list+1]=t
+A.by[id]=t
+end
+local function btn(id,x,label,after)local a=A.by[id]local cost=A.costOf(a,Hero.town(),0)return{'b',label or T(a.name),function()local ok=A.run(a,nil,x)if hero().dead then S.forget();U.home('dead')elseif ok and after then after()end
+end,(a.mins>0 and S.span(a.mins)or'')..(cost>0 and' · '..S.money(cost)or''),(A.can(a,nil,x))}end
+local function link(label,name,arg)return{'b',label,function()U.go(name,arg)end}end
+scr.ask=function(x)return{{'h',x[1]},{'t',x[2]},{'gap',10},{'b',x[3],function()U.back();x[4]()end},{'b',L(-479),function()U.back()end}}
+end
+setmetatable(Hero.CAUSE,{__index=function(_,k)return DATA:get('cause')[k]end})function B.kill(cause,note)local h=hero()h.health,h.hurt=0,{[cause]=100}Hero.die()if h.dead then h.dead.note=note end
+end
+local function held(e)return(e.h or 0)>S.st.day end
+function B.catch(k,seen)
+local h=hero()h.ail=h.ail or{}local e=h.ail[k]or{s=1}h.ail[k]=e
+if seen then e.v=true end
+return e
+end
+local function odds(k,s)local y=S.year()if k=='heart'then return 0,y<1950 and 65 or y<1980 and 80 or 93,0
+elseif k=='tb'then if y<1946 then return 34-s*6,45,0 end return 96-s*4,4,0
+elseif k=='ulcer'then return y<1945 and 80 or 93,10,y<1930 and 6 or y<1945 and 3 or 1
+elseif k=='tumor'then return clamp(50+(y-1930)//2-s*14,8,85),12,(y<1945 and 6 or 2)+s
+elseif k=='sugar'then return 0,y<1923 and 35 or 95,0 end
+return 10,80,0
+end
+local function price(k,s)return DATA:get(k).p*RATE*(7+s*3)//10 end
+function B.hurt(k,why,cause)local h,d=hero(),DATA:get(k)if h.inj and h.inj.w>=d.w then return''end
+h.inj={k=k,w=d.w,g=d.g}Hero.fx({health=-math.min(8*d.g,math.max(0,h.health-8)),energy=-20},cause or'work')S.news({'0wC','0wC'},0,d.n,why or'')
+return T(d.n)..'. '..(why and T(why)or'')end
+function B.maim(k,why)local h,d=hero(),DATA:get('maim')[k]if not d or h.traits[d[2]]then return''end
+h.traits[d[2]]=true
+for i=3,#d do h.stats[d[i]]=math.max(1,h.stats[d[i]]-1)end
+Hero.fx({health=-math.min(15,math.max(0,h.health-8)),mood=-25},'work')
+tell({'0wD','0wD'},d[1],why or'')return B.stop
+end
+function B.road(mins)if rnd(1000000)>mins*(S.year()<1960 and 26 or 20)//10 then return end
+if rnd(100)<=14 then
+return B.kill('crash',DATA:get('cause').crash)or''
+end
+local why={'0wE','0wE'}local s=B.hurt(({'ribs','head','leg','arm'})[rnd(4)],why,'crash')if rnd(100)<=7 then s=B.maim(({'leg','lame','eye','arm'})[rnd(4)],why)end
+return s
+end
+local function ageRisk()local a=Hero.age()
+if a<50 then return 0 end
+return((a>=60 and(a-58)*(a-58)//4 or 0)+(a-48)//2)*(170-hero().health*10//13)//100
+end
+local function risk()local h,R,sum,why=hero(),DATA:get('risk'),0,{}local function w(n,name)if n>0 then sum=sum+n;why[#why+1]={n,name}end end
+w(ageRisk(),R.age)
+for _,k in ipairs(AILS)do
+local e=h.ail and h.ail[k]if e and(e.v or e.s>=2)and not held(e)then
+local d=DATA:get(k)w(e.s==3 and math.min(900,d.d*40)or e.s==2 and d.d*9 or d.d*5//2,d.n)end
+end
+if h.job then local _,k=boss(h);w(k and k.risk and h.job.tier<=2 and k.risk*4 or 0,R.work)end
+w(h.health<40 and(40-h.health)*8 or 0,R.weak)w(h.ill and h.ill.sev==2 and 240 or 0,R.ill)w(h.food<20 and 150 or 0,R.hunger)w(h.home and 0 or 40,R.street)w(6,R.chance)table.sort(why,function(x,y)return x[1]>y[1]end)local s=''for i=1,math.min(4,#why)do s=s..(i>1 and', 'or'')..S.lower(T(why[i][2]))end
+return T(R[sum<10 and 1 or sum<50 and 2 or sum<150 and 3 or 4]),s
+end
+act('exam','care',{'0wF','0wF'},{tag='heal1',mins=120,cost=8*RATE,week=true,to=720,test=function()return shut()end,run=function(h)local n=0
+h.exam=S.st.day
+for _,e in pairs(h.ail or{})do if not e.v then n=n+1;e.v=true end end
+return n>0 and L(-3728)or L(-3729)
+end})act('cast','care',{'0wI','0wI'},{tag='heal1',mins=120,cost=12*RATE,week=true,to=720,test=function(h)if not h.inj then return L(-3731)end
+if h.inj.c then return L(-3732)end
+return shut()end,run=function(h)h.inj.c,h.inj.w=true,math.max(1,(h.inj.w*6+9)//10)return L(-3733)end})act('queue','care',{'0wM','0wM'},{tag='heal1',mins=300,week=true,to=480,
+test=function(h)if S.st.day-(h.bd and h.bd.free or-9)<7 then return L(-3735)end
+if not h.ill and h.health>=Hero.top()-10 then return L(-219)end
+if h.ill and h.ill.sev==2 and not Town.has(Hero.town(),'heal2')then return L(-218)end
+return shut()end,run=function(h)B.clocks().free=S.st.day
+local ill=h.ill
+if ill then ill.sev,ill.len=1,ill.days+(ill.sev==2 and 6 or 4)end
+Hero.fx({health=5})return L(-3736)
+end})act('cure',nil,{'0wP','0wP'},{mins=240,week=true,to=720,test=function(h,t,i,k)local e=h.ail and h.ail[k]if not e then return L(-3738)end
+if held(e)then return L(-3739)end
+local no=shut(DATA:get(k).op and'heal2'or'heal1')if no then return no end
+if h.cash<price(k,e.s)then return F(L(-180),S.money(price(k,e.s)))end
+end,run=function(h,t,i,k)local e,d=h.ail[k],DATA:get(k)
+pay(-price(k,e.s),'gov')local cure,hold,die=odds(k,e.s)if rnd(100)<=die then
+B.kill('table',{'0wS','0wS'})return''end
+if d.op then h.energy=math.max(5,h.energy-40)end
+local q,s=rnd(100)if q<=cure then h.ail[k]=nil;s=L(-3741)elseif q<=cure+hold then e.h,e.s=S.st.day+168,math.max(1,e.s-1);s=L(-3742)
+else s=L(-3743)end
+S.news({'{1}{2}','{1}{2}'},0,d.n,s)return T(d.n)..s
+end})act('nap','rest',{'0wW','0wW'},{mins=120,once=true,fx={energy=12},done={'0wX','0wX'}})
+act('bedday','rest',{'0wY','0wY'},{home=true,once=true,test=function()if S.st.min>240 then return L(-3747)end end,run=function()S.st.min=S.DAY-120;Hero.fx({health=3,energy=30,mood=10});return L(-3748)end})
+act('guest','food',{'0wb','0wb'},{mins=120,test=function(h)for _,p in ipairs(h.pp)do if p.town==h.town and(p.rel or 0)>=30 then return end end
+return L(-3750)
+end,run=function(h)local c=B.clocks()local late=S.st.day-(c.guest or-9)<6
+c.guest=S.st.day
+if late then return L(-3751)end
+Hero.fx({food=25,mood=-3})return L(-3752)end})do
+local a=A.by.doctor
+local test=a.test
+a.test=function(h,...)return test(h,...)or shut()end
+end
+local function num(c)
+if type(c)=='number'then return c end
+local h,y,ok=hero(),S.year(),not shut()if c=='side'then return ok and(y<1945 and 3 or 1)or 12
+elseif c=='heart'then return ok and(y<1960 and 8 or 4)or 18
+elseif c=='noclinic'then return ok and 0 or 100
+elseif c=='river'then return math.max(2,7-Hero.q(2)-h.energy//20)
+elseif c=='roof'then return math.max(1,3-Hero.q(3)//2)elseif c=='slip'then return(4-Hero.q(3))*8 end
+return B.odds(c=='wits'and 4 or 6,c=='wits'and 12 or 8)end
+local function fx(f,a)local h,N,out=hero(),DATA:get('names'),''local function add(name,d)out=out..(out==''and'\n'or', ')..name..(type(d)=='number'and d>0 and' +'or' ')..d end
+for i,k in ipairs{'health','energy','food','mood'}do
+local d=f[k]if d then
+if k=='health'and d<0 then d=-math.min(-d,math.max(0,h.health-5))end
+Hero.fx({[k]=d},'ill')add(S.cap(T(N[i])),d)end
+end
+local c=f.cash and pay(f.cash*RATE,f.who)or f.bet and pay(-a.v,'folk')or 0
+if f.gain then gained=pay((f.gain[1]+rnd(f.gain[2]))*RATE);c=gained end
+if f.bet==3 then gained=pay(a.v*3);c=c+gained end
+if c~=0 then out=out..(out==''and'\n'or', ')..(c>0 and'+'or'')..S.money(c)end
+if f.fame then h.fame=h.fame or{};h.fame[h.town]=(h.fame[h.town]or 0)+f.fame;add(S.cap(T(N[5])),f.fame)end
+if f.hurt then out=out..'\n'..B.hurt(f.hurt,nil,'ill')end
+if f.ail then B.catch(f.ail,true)end
+if f.ill then h.ill={sev=f.ill,days=0,len=6}end
+if f.trait then B.give(a.q)end
+if f.shun then B.temper().no[a.q]=true end
+return out
+end
+local function cannot(o,a)local f=o[2]
+if o.need and not Town.has(Hero.town(),o.need)then return L(-174)end
+local c=f.bet and a.v or f.cash and f.cash<0 and not o.soft and-f.cash*RATE
+if c and hero().cash<c then return F(L(-180),S.money(c))end
+end
+local function run(o,a)local die,alt,f,text=o.die,o.alt,o[2],o[3]if die and rnd(100)<=num(die[1])then B.kill(die[2],die[3]);return T(die[3])end
+if alt and rnd(100)<=num(alt[1])then f,text=alt[2]or f,alt[3]or text end
+if f.open then
+table.remove(S.st.scenes,1)
+U.stack[#U.stack]={'care',f.open}S.note(T(text))return false
+end
+local tail=fx(f,a)return say(text,a)..tail
+end
+local PAGE={__index=function(d,k)local p=PAGES:get(d.id)if k=='t'then return p.t
+elseif k=='x'then return function(a)return say(p.x,a)end
+elseif k=='o'then
+local out={}for i,o in ipairs(p.o or PAGES:get('te_o').o)do
+out[i]={function(a)return say(o[1],a)end,function(a)return run(o,a)end,can=function(a)return cannot(o,a)end}end
+return out
+end
+end}for id in('b_side b_heart b_gas b_river b_mush b_dog b_roof b_bone care_1 care_2 care_3 care_4 te_urge te_idle'):gmatch('%S+')do Scene.def(id,setmetatable({id=id},PAGE))end
+for _,k in ipairs(TRAITS)do Scene.def('te_'..k,setmetatable({id='te_'..k},PAGE))end
+function B.temper()local h=hero()h.tm=h.tm or{c={},have={},no={}}return h.tm
+end
+function B.lived(k,n)local c=B.temper().c;c[k]=(c[k]or 0)+(n or 1)end
+function B.has(k)local h=S.st and S.st.hero;return h and h.tm and h.tm.have[k]end
+function B.give(k)local have,d=B.temper().have,KIND:get(k)have[k]=S.year()if d.op then have[d.op]=nil end
+S.news({'0wf','0wf'},0,d.n)end
+function B.points(what)local n=0
+for k in pairs(B.temper().have)do n=n+(KIND:get(k).p[what]or 0)end
+return n
+end
+function B.odds(i,base,what)return clamp(base+(Hero.q(i)+5)*6+(what and B.points(what)or 0),8,93)end
+function B.try(i,base,what)return rnd(100)<=B.odds(i,base,what)end
+local function fame(h)return h.fame and h.fame[h.town]or 0 end
+local function count(h)
+local s=B.temper()local w,cell,wealth,top,n=s.was,h.jail,h.cash+h.bank,0,0
+local function add(k,yes)if yes then B.lived(k)end end
+add('poor',wealth<15*RATE);add('cell',cell);add('glad',h.mood>=78 and not cell);add('sad',h.mood<35);add('sick',h.ill or h.inj)
+local alone=not cell
+for _,p in ipairs(h.pp)do if p.mate or not p.kin and(p.rel or 0)>=55 then alone=false end end
+add('alone',alone);add('fame',fame(h)>=50)if w then
+add('toil',h.job and h.shifts-w.s>=6)add('hurt',h.health<=w.h-14 and h.health<70)add('swing',w.c>=100*RATE and(wealth>w.c*8//5 or wealth<w.c//2))
+end
+for _ in pairs(h.seen)do n=n+1 end
+for _,v in pairs(h.crafts or{})do if v>top then top=v end end
+s.c.towns,s.c.craft=n,top//100
+s.was={h=h.health,c=wealth,s=h.shifts}end
+local function ripe(s)local n,l=0,{}for _ in pairs(s.have)do n=n+1 end
+if n>=5 then return end
+for _,k in ipairs(TRAITS)do
+local d=KIND:get(k)local got=s.c[d.need[1]]or 0
+if not s.have[k]and not s.no[k]and got>=d.need[2]and not(d.op and s.have[d.op]and got*10<(s.c[KIND:get(d.op).need[1]]or 0)*13)then l[#l+1]=k end
+end
+return l[1]and l[rnd(#l)]end
+local function temperWeek(h)local s,day=B.temper(),S.st.day
+count(h)for k in pairs(s.have)do local w=KIND:get(k).w;if w then Hero.fx(w,'gloom')end end
+if s.have.thrift and rnd(4)==1 and h.stock<20 then h.stock=h.stock+1 end
+if not h.jail and not h.army then
+if s.have.hands then pay((2+rnd(5))*RATE,'folk','wages')end
+if s.have.work and h.job and h.job.town==h.town then pay(Hero.pay(Hero.town(),h.job.tier)*6//100,boss(h)[2],'wages')end
+end
+if s.have.road then
+if s.at==h.town then s.stay=(s.stay or 0)+1;if s.stay>45 then Hero.fx({mood=-2})end else s.at,s.stay=h.town,0 end
+end
+if Scene.waiting()>0 or h.jail or h.army or rnd(3)>1 then return end
+local k=day-(s.d or-999)>=120 and ripe(s)if k then s.d=day;Scene.push('te_'..k,{q=k})
+elseif s.have.light and not s.u1 and rnd(30)==1 then s.u1=true;Scene.push('te_urge',{})elseif s.have.risk and rnd(40)==1 and h.cash>=10*RATE and day-(s.u2 or-999)>900 then
+s.u2=day
+Scene.push('te_idle',{v=clamp(h.cash//10,5*RATE,2000*RATE)})end
+end
+local function habits()
+local st=S.st
+st.habit=st.habit or{on={},seen={},no={}}return st.habit
+end
+local function routine(id)if id:find('^hd_')or id:find('^wev_')or id:find('^care_')or id=='tk_req'then return 3 end
+if id:find('^[dq]_')or id:find('^r%d')or id:find('^house_')or id=='v_quarrel'or id=='v_peace'then return 2 end
+end
+local function key(id,a)return id=='tk_req'and a and a.tpl and id..':'..a.tpl or id end
+local function val(v,a)if type(v)=='function'then return v(a)end return T(v)end
+local NOTE={'0wg','0wg'}
+local function usable(e)return routine(e.id)and not(e.id:find('^care_')and e.i==4)end
+local scene0=scr.scene
+scr.scene=function()local b=scene0()local e=S.st.scenes and S.st.scenes[1]if not e or not Scene.defs[e.id]then return b end
+local H,k,n=habits(),key(e.id,e.a),0
+if e.out then
+if e.i and usable(e)and not H.off and not H.on[k]then
+table.insert(b,#b,{'b',L(-3755),function()H.no[k],H.seen[k],H.on[k]=nil,nil,{i=e.i,id=e.id,a=e.a}e.out=e.out..'\n'..T(NOTE)
+end})end
+return b
+end
+for j=1,#b do
+local blk=b[j]local fn=blk[1]=='b'and blk[3]if fn then
+n=n+1
+local i=n
+blk[3]=function()local h=hero()local cash,name=h.cash,fame(h)e.i=i
+fn()if h.dead or S.st.scenes[1]==e and not e.out then e.i=nil;return end
+local dc,df=h.cash-cash,fame(h)-name
+if df>=3 and dc<=0 then B.lived('good')elseif df<=-3 and dc>=0 then B.lived('bad')end
+if not usable(e)or H.off or H.no[k]or H.on[k]then return end
+local s=H.seen[k]if s and s[1]==i then s[2]=s[2]+1 else s={i,1};H.seen[k]=s end
+if s[2]>=routine(e.id)then
+H.on[k],H.seen[k]={i=i,id=e.id,a=e.a},nil
+if e.out then e.out=e.out..'\n'..T(NOTE)end
+end
+end
+end
+end
+return b
+end
+local push0=Scene.push
+function Scene.push(id,a)local st=S.st
+local H,d=st and st.habit,Scene.defs[id]local e=H and not H.off and d and st.hero and not st.hero.dead and not B.busy and H.on[key(id,a)]if e then
+a=a or{}local o=d.o and d.o[e.i]local label=o and val(o[1],a)or''local whole,cents=label:match('%$(%d+)%.?(%d*)')local sum=whole and tonumber(whole)*100+(tonumber(cents)or 0)or 0
+if(o or not d.o)and not(o and o.can and o.can(a))and sum*4<=st.hero.cash then
+B.busy=true
+local out=o and o[2]and o[2](a)B.busy=nil
+if out~=false then
+S.news({'0wi','0wi'},0,type(d.t)=='table'and d.t or{'0wj','0wj'},o and type(o[1])=='table'and o[1]or{'0wk','0wk'})return true
+end
+end
+end
+return push0(id,a)end
+scr.habits=function()local H=habits()local b={{'h',L(-3759)},{'t',L(-3760)}}
+local keys={}for k in pairs(H.on)do keys[#keys+1]=k end
+table.sort(keys)for _,k in ipairs(keys)do
+local e=H.on[k]local d=Scene.defs[e.id]local ok,title=pcall(val,d and d.t,e.a)local o=d and d.o and d.o[e.i]local ok2,label=pcall(val,o and o[1]or'',e.a)b[#b+1]={'b',ok and title or e.id,function()H.on[k]=nil;H.no[k]=true end,nil}
+b[#b+1]={'s',ok2 and label or''}end
+if#keys==0 then b[#b+1]={'t',L(-3761)}end
+b[#b+1]={'gap',8}b[#b+1]={'b',H.off and L(-3762)or L(-3763),function()H.off=not H.off or nil end}return b
+end
+local function craftOf(k)return tonumber(TRADES:match(' '..(k and k.id or'')..'=(%d+)'))or 10 end
+function B.craft(id)local c=hero().crafts;return(c and c[id]or 0)//100 end
+local function rank(lv)return T(DATA:get('rank')[lv>=90 and 5 or lv>=70 and 4 or lv>=45 and 3 or lv>=20 and 2 or 1])end
+function B.gain(id,pts)local h=hero()h.crafts=h.crafts or{}h.crafts[id]=math.min(10000,(h.crafts[id]or 0)+pts)
+end
+do
+local a=A.by.shift
+local run0=a.run
+a.run=function(h,t,i,x)local acc,k=boss(h)local job,harm=h.job,h.hurt.work or 0
+local text=run0(h,t,i,x)if h.dead or h.job~=job then return text end
+local id=craftOf(k)local lv=B.craft(id)B.gain(id,math.max(10,40-lv//3+Hero.q(3)*4)//(h.mood<30 and 2 or 1))
+job.due=job.due+Hero.pay(t,job.tier)//6*lv*((id>=11 and id<=16 or id==22)and 40 or 25)//10000
+if(h.hurt.work or 0)>harm then
+if rnd(100)<=1 then
+B.kill('work',{'0wq','0wq'})
+return text
+end
+local sum=math.min(Hero.pay(t,job.tier),t[acc[2]])if sum>0 then S.pay(acc,'hero',sum,'wages')end
+text=B.hurt(({'arm','cut','burn','leg','ribs'})[rnd(5)],nil,'work')..F(L(-3765),S.money(sum))
+if rnd(100)<=(job.tier==1 and 7 or 4)then
+local kind=h.inj and h.inj.k
+text=B.maim(kind=='burn'and'eye'or kind=='leg'and'leg'or'arm',{'0ws','0ws'})end
+end
+return text
+end
+local go=A.by.go
+local go0=go.run
+go.run=function(h,...)local m=S.st.min
+local text=go0(h,...)local bad=B.road(S.st.min-m)return bad and bad~=''and text..' '..bad or text
+end
+end
+scr.crafts=function()local h=hero()local b={{'h',L(-3767)},{'s',L(-3768)}}
+local C=DATA:get('craft')for id=1,#C do
+local lv=B.craft(id)if lv>0 then
+b[#b+1]={'bar',T(C[id]),lv}b[#b+1]={'s',rank(lv)}end
+end
+if#b==2 then b[#b+1]={'t',L(-3769)}end
+return b
+end
+local NEED,FEE={8,12,18,14,20},{18*RATE,42*RATE,95*RATE,46*RATE,85*RATE}local function offer(t,lv)if Town.has(t,'study'..lv)then return lv end
+if lv==2 and S.year()>=1978 and Town.has(t,'mail')then return 4 end
+if lv==3 and S.year()>=1998 and Town.has(t,'mail')and Town.has(t,'bank')then return 5 end
+end
+local function lesson(h)local c=h.course
+c.done=c.done+1
+if c.done<c.need then return F(L(-236),c.done,c.need)end
+h.edu,h.learnt,h.course=c.lv,0,nil
+h.stats[4]=math.min(10,h.stats[4]+1)tell({'0ww','0ww'},DATA:get('course')[c.kind],h.stats[4])
+return B.stop
+end
+act('enrol',nil,{'0wx','0wx'},{mins=60,test=function(h,t,i,x)local kind=h.edu<3 and offer(t,h.edu+1)if h.course or not kind then return L(-3772)end
+if x then
+if not(h.job and h.job.town==t.id)then return L(-3773)end
+if t[boss(h)[2]]<FEE[kind]then return L(-3774)end
+elseif h.cash<FEE[kind]then return F(L(-180),S.money(FEE[kind]))end
+end,run=function(h,t,i,x)local kind=offer(t,h.edu+1)S.pay(x and boss(h)or'hero',{t.id,'gov'},FEE[kind],'study')h.course={lv=h.edu+1,kind=kind,town=t.id,need=math.max(4,NEED[kind]-math.max(0,Hero.q(4))),done=0,miss=0}if x then h.bond={w=8,fee=FEE[kind],town=t.id,plot=h.job.plot}end
+return L(-3775)end})act('seminar','study',{'0x0','0x0'},{tag='study3',mins=180,cost=35*RATE,tire=16,once=true,week=true,
+test=function(h)if h.edu<3 then return L(-3777)end end,run=function()B.gain(13,500);B.gain(14,300);return L(-3778)end})
+for lv=1,3 do
+local a=A.by['study'..lv]a.name,a.mins,a.cost,a.tire,a.from,a.week={'0x3','0x3'},120,0,16,0,nil
+a.test=function(h)local c=h.course
+if not c or c.lv~=lv then return L(-3780)end
+if c.town~=h.town then return L(-3781)end
+end
+a.run=lesson
+end
+scr.study=function()local h,t,C=hero(),Hero.town(),DATA:get('course')local b={{'h',L(-171)},{'r',L(-599),S.cap(T(K.edu[h.edu+1]))..F(L(-3782),h.edu+1,h.stats[4])}}
+local c=h.course
+local function add(x)b[#b+1]=x end
+if c then
+local q=S.st.towns[c.town]add({'t',T(C[c.kind])..' · '..Town.name(q)})add({'bar',L(-3783),c.done*100//c.need,c.done..'/'..c.need})if c.town==t.id or c.kind>3 then
+add({'t',F(L(-3784),c.miss)})
+if c.kind<=3 then add(btn('study'..c.lv,nil,L(-3785)))end
+else
+add({'t',F(L(-3786),c.miss)})
+local no=not offer(t,c.lv)and L(-3772)or h.cash<12*RATE and F(L(-180),S.money(12*RATE))or nil
+add({'b',L(-3787),function()pay(-12*RATE,'gov','study');c.town,c.kind=t.id,offer(t,c.lv)end,S.money(12*RATE),no})
+add(link(L(-3788)..Town.name(q),'trip',c.town))end
+add(link(L(-3789),'ask',{L(-3790),L(-3791),L(-3792),function()h.course=nil end}))
+if h.bond then add({'s',F(L(-3793),h.bond.w)})end
+return b
+end
+if h.edu>=3 then
+add({'t',L(-3794)})
+if Town.has(t,'study3')then add(btn('seminar'))end
+return b
+end
+local lv=h.edu+1
+local kind=offer(t,lv)if kind then
+add({'t',T(C[kind])})add({'s',F(L(-3795),NEED[kind])})
+add(btn('enrol',nil,L(-3796)..' · '..S.money(FEE[kind])))if h.job then add(btn('enrol',true,L(-3797)))end
+else
+add({'t',(lv==3 and L(-3798)or lv==2 and L(-3799)or L(-3800))..L(-3801)})
+end
+if kind~=lv then
+local near=B.near('study'..lv)if near[1]then add({'t',L(-3802)})end
+for _,e in ipairs(near)do add({'b',Town.name(S.st.towns[e[2]])..' · '..S.span(e[1]),function()U.go('trip',e[2])end,L(-3803)..S.money(FEE[lv])})end
+end
+return b
+end
+function B.near(tag)local from,out=hero().town,{}local dist=W.reach(from)for id,q in ipairs(S.st.towns)do
+if id~=from and dist[id]and Town.has(q,tag)then out[#out+1]={dist[id],id}end
+end
+table.sort(out,function(x,y)return x[1]<y[1]end)for i=#out,5,-1 do out[i]=nil end
+return out
+end
+do
+local cat=scr.cat
+scr.cat=function(c)if c=='study'then return scr.study()end return cat(c)end
+end
+scr.clinic=function()local h,t=hero(),Hero.town()local ill=h.ill
+local b={{'h',L(-3804)},{'bar',L(-170),h.health},
+{'t',(ill and(ill.sev==2 and L(-3805)or L(-3806)..F(L(-3807),math.max(1,ill.len-ill.days)))or L(-3808))},{'s',Town.name(t)..': '..(shut()or L(-3809))}}
+local function home()S.save();U.home('hero')end
+if Town.has(t,'heal1')then
+b[#b+1]=btn('doctor',nil,L(-3810))b[#b+1]=btn('queue')if h.inj and not h.inj.c then b[#b+1]=btn('cast')end
+end
+if ill and Town.has(t,'medicine')then b[#b+1]=btn('medicine')end
+if Town.has(t,'heal2')then b[#b+1]=btn('ward',nil,nil,home)end
+b[#b+1]={'gap',8}b[#b+1]={'t',L(-3811)}local near=B.near('heal1')local weak=ill and ill.sev==2 or h.health<=35
+for _,e in ipairs(near)do
+b[#b+1]={'b',Town.name(S.st.towns[e[2]])..' · '..S.span(e[1]),function()U.go('trip',e[2])end,weak and L(-3812)or L(-1552)}
+end
+if not near[1]then b[#b+1]={'s',L(-3813)}end
+return b
+end
+scr.body=function()local h=hero()local word,why=risk()local b={{'h',L(-170)},{'s',F(L(-3814),Hero.age(),Hero.top())},{'bar',L(-170),h.health},
+{'t',L(-3815)..word..'.'},{'s',L(-3816)..why..'.'},{'gap',6}}local n=#b
+local function add(x)b[#b+1]=x end
+if h.ill then add(link((h.ill.sev==2 and L(-3805)or L(-3806))..L(-3817),'clinic'))end
+local q=h.inj
+if q then
+add({'t',T(DATA:get(q.k).n)..F(L(-3818),q.w)..(q.c and L(-3819)or'')})if not q.c then add(btn('cast'))end
+end
+local S3=DATA:get('stage')for _,k in ipairs(AILS)do
+local e=h.ail and h.ail[k]
+if e and(e.v or e.s>=2)then
+local d=DATA:get(k)local name=T(d.n)add({'t',name..' · '..T(S3[e.s])})if held(e)then add({'s',F(L(-3820),e.h-S.st.day)})else
+add({'s',T(d.s)})local no=A.can(A.by.cure,nil,k)add({'b',L(-3821),function()
+local cure,hold,die=odds(k,e.s)local O=DATA:get('odds')local function w(v)return T(O[v>=80 and 1 or v>=50 and 2 or v>=20 and 3 or v>0 and 4 or 5])end
+U.go('ask',{name,S.cap(T(d.c))..', '..S.money(price(k,e.s))..L(-3822)..w(cure)..L(-3823)..w(math.min(100-cure,hold))
+..(die>0 and L(-3824)..(die>=5 and L(-3825)or L(-3645))or'')..'.',L(-3826),function()A.run(A.by.cure,nil,k);if h.dead then S.forget();U.home('dead')end end})end,S.money(price(k,e.s)),no})
+end
+end
+end
+if#b==n then add({'t',L(-3827)})end
+add({'gap',6})
+if h.exam then add({'s',F(L(-3828),S.st.day-h.exam)})end
+add(btn('exam'))add(link(L(-3829),'clinic'))add(link(L(-3830),'care',h.health<=50 and 1 or h.food<=30 and 3 or h.energy<=30 and 2 or 4))
+return b
+end
+scr.care=function(k)k=k or 4
+local h,t=hero(),Hero.town()local C=DATA:get('care')local v=({h.health,h.energy,h.food,h.mood})[k]local g={'g'}for i=1,4 do g[i+1]={T(C[i][1]),function()U.stack[#U.stack][2]=i;U.page=1 end,i==k}end
+local b={{'h',L(-3830)},g,{'bar',k==4 and L(-609)or T(C[k][1]),v},{'s',T(C[k][2])},{'t',L(-3831)}}
+local function add(id)local a=A.by[id];if a and(not a.tag or Town.has(t,a.tag))then b[#b+1]=btn(id)end end
+local ids=({'medicine stroll bedday','nap coffee bedday','snack meal dine guest buy_food','walk drink wash dine stroll bedday'})[k]if k==1 then b[#b+1]=link(L(-3832),'body');b[#b+1]=link(L(-3810),'clinic')end
+for id in ids:gmatch('%S+')do add(id)end
+if k==2 then b[#b+1]=link(L(-3833),'home')end
+if k==4 then b[#b+1]=link(L(-3834),'people')end
+return b
+end
+scr.temper=function()local have=B.temper().have
+local b={{'h',L(-3835)},{'s',L(-3836)}}for _,k in ipairs(TRAITS)do
+if have[k]then
+local d=KIND:get(k)b[#b+1]={'r',T(d.n),tostring(have[k])}b[#b+1]={'s',T(d.d)}end
+end
+table.insert(b,3,{'t',#b>2 and L(-3837)
+or L(-3838)})return b
+end
+U.selfMore=U.selfMore or{}
+scr.self=function()local n=0
+for _ in pairs(B.temper().have)do n=n+1 end
+local b={{'h',L(-3839)},{'s',Hero.name()},link(F(L(-3840),n),'temper'),link(L(-170),'body'),link(L(-3830),'care'),link(L(-3767),'crafts'),link(L(-3759),'habits')}
+for _,e in ipairs(U.selfMore)do if not e[3]or e[3]()then b[#b+1]=link(T(e[1]),e[2])end end
+return b
+end
+table.insert(U.dealsMore,{{'0x-','0x-'},'self'})table.insert(U.dealsMore,{{'0y1','0y1'},'body'})function B.clocks()local h=hero()
+h.bd=h.bd or{next=S.st.day+40,seen={},care={}}return h.bd
+end
+local night0=Hero.night
+function Hero.night(where)local h,wd=hero(),S.weekday()local c,tired=h.course,h.energy
+if c and wd>=2 and wd<=4 and not h.jail and not h.army then
+if where~='ward'and(c.kind>3 or h.town==c.town and offer(Hero.town(),c.lv))and h.energy>=14 and not(h.ill and h.ill.sev==2)then lesson(h)
+else c.miss=c.miss+1 end
+end
+night0(where)if h.dead then return end
+local bd,day=B.clocks(),S.st.day
+if h.inj then h.energy=math.max(0,h.energy-5*h.inj.g)end
+for _,e in pairs(h.ail or{})do if e.s>=2 and not held(e)then h.energy=math.max(0,h.energy-(e.s==3 and 10 or 4))end end
+if S.winter()and rnd(100000)<=30*(tired<30 and 16 or 10)//10*(Hero.age()>60 and 5 or 2)//2 then
+B.stop=B.hurt(rnd(2)==1 and'leg'or'arm',{'0y2','0y2'},'cold')end
+if rnd(1000000)<=6 then return B.kill('luck',DATA:get('luck')[rnd(4)])end
+if h.jail or h.army or Scene.waiting()>0 or day-(bd.any or-99)<4 then return end
+for _,k in ipairs{1,4,3,2}do
+local low=k==1 and h.health<=35 or k==4 and h.mood<=25 or k==3 and h.food<=25 and h.stock==0 or k==2 and tired<=18
+if low and day-(bd.care[k]or-99)>=12 and Scene.push('care_'..k,{})then
+bd.care[k],bd.any=day,day
+return
+end
+end
+end
+local function yearly(h,k)local a,low=Hero.age(),h.mood<35
+if k=='heart'then return(a<40 and 10 or a<55 and 90 or a<70 and 280 or 500)*(200-h.mood)//100
+elseif k=='tb'then return(S.year()<1950 and 110 or 25)*(h.clean<20 and 16 or 10)//10*(h.home and 1 or 3)*(h.traits.lungs and 2 or 1)*(h.food<35 and 16 or 10)//10
+elseif k=='ulcer'then return 90*(low and 5 or 2)//2*(h.food<40 and 2 or 1)elseif k=='tumor'then return a<40 and 10 or a<60 and 90 or 260
+elseif k=='sugar'then return a<40 and 12 or 110 end
+return(a>=50 and 300 or 40)+(h.job and h.job.tier==1 and 250 or 0)end
+S.on('week',function()local h,day=hero(),S.st.day
+if h.dead then return end
+local bd,q=B.clocks(),h.inj
+if q then
+local old=S.year()<1943
+if not q.c and(q.k=='cut'or q.k=='burn')and not(h.ill and h.ill.sev==2)and rnd(100)<=(old and 14 or 6)then
+h.ill={sev=2,days=0,len=6}tell({'0y3','0y3'})
+elseif not q.c and q.k=='cut'and h.ill and h.ill.sev==2 and rnd(100)<=(old and 16 or 5)then
+B.maim(rnd(2)==1 and'arm'or'leg',{'0y4','0y4'})end
+q.w=q.w-1
+if q.w<=0 then
+h.inj=nil
+local n=q.k=='leg'and 2 or q.k=='arm'and 3
+if not q.c and n and rnd(100)<=30 then
+h.stats[n]=math.max(1,h.stats[n]-1)tell({'0y5','0y5'},DATA:get(q.k).n,Hero.STATS[n][1])else tell({'0y6','0y6'},DATA:get(q.k).n)end
+end
+end
+if rnd(48000)<=ageRisk()then
+local old=Hero.age()>=65
+return B.kill(old and'age'or'heart',old and{'0y7','0y7'}or{'0y8','0y8'})
+end
+for _,k in ipairs(AILS)do
+local e=h.ail and h.ail[k]if not e then
+if rnd(480000)<=yearly(h,k)then B.catch(k)end
+elseif held(e)then
+elseif e.s==3 then
+local d=DATA:get(k)Hero.fx({health=-1},k)if rnd(1000)<=d.d then return B.kill(k,{'0y9','0y9'})end
+elseif rnd(1000)<=(k=='tumor'and 40 or 13)then
+local d=DATA:get(k)e.s,e.v=e.s+1,true
+tell({'{1}: {2}. {3}','{1}: {2}. {3}'},d.n,d.s,e.s==3 and{'0yA','0yA'}or{'0yB','0yB'})
+end
+end
+if day>=bd.next and not h.jail and not h.army then
+local heart=h.ail and h.ail.heart
+local l={}for id in('b_side b_gas b_river b_mush b_dog b_roof b_bone'):gmatch('%S+')do
+local at=bd.seen[id]if id=='b_side'and not at and rnd(4)==1 or id~='b_side'and(not at or day-at>3360)then l[#l+1]=id end
+end
+local id=heart and heart.s>=2 and not held(heart)and rnd(3)==1 and'b_heart'or not heart and Hero.age()>=48 and rnd(9)==1 and'b_heart'or l[1]and l[rnd(#l)]if not id then bd.next=day+60 elseif Scene.push(id,{})then bd.seen[id],bd.next=day,day+80+rnd(110)end
+end
+temperWeek(h)
+local bond=h.bond
+if bond then
+local job,t=h.job,S.st.towns[bond.town]if job and job.town==bond.town and job.plot==bond.plot then
+bond.w=bond.w-1
+if bond.w<=0 then h.bond=nil end
+else
+h.bond=nil
+if Town.isOpen(t,bond.plot)then
+local sum=math.min(h.cash,bond.fee*bond.w//8)
+S.pay('hero',{t.id,Town.at(t,bond.plot).pub and'gov'or'biz'},sum,'study')S.news({'0yC','0yC'},0,S.money(sum))end
+end
+end
+end)local year0=Hero.newYear
+function Hero.newYear()local h=hero()
+local health,hurt=h.health,h.hurt
+year0()if h.health==0 and health>0 and h.hurt.age==100 then h.health,h.hurt=health,hurt end
+end
+local D=S.Day
+local one,live=D.one,D.live
+function D.one()if not B.stop and Scene.waiting()==0 then one()end end
+function D.live(n)B.stop=nil
+live(n)if B.stop and B.stop~=''and S.st and S.st.hero and not S.st.hero.dead then S.note(B.stop..' '..(S.said or''))end
+B.stop=nil
+end
+end
+do
+local S=Sim
+local L,K,W,Town,Hero,A,U,P,Scene=S.L,S.K,S.W,S.Town,S.Hero,S.A,S.U,S.People,S.Scene
+local scr,clamp,max,min,F,T,money=U.screens,S.clamp,math.max,math.min,S.F,S.T,S.money
+local RATE=40
+local M={}S.Work=M
+local rep,res,paid,halt,tab=nil,nil,0,nil,1
+local ROLES={farm={8,3,'field','',false,{{'0yD','0yD'}}},fishery={26,3,'seek','',false,{{'0yE','0yE'}}},sawmill={4,3,'lathe','work','lorry',{{'0yF','0yF'}},{{'0yG','0yG'}},was={'0yH','0yH'}},
+mine={26,3,'seek','work study',false,{{'0yI','0yI'}},{{'0yJ','0yJ'}},{{'0yK','0yK'}}},workshop={3,2,'lathe','work fair',{'0yL','0yL'},{{'0yM','0yM'},{'0yN','0yN'},{'0yO','0yO'}},{{'0yP','0yP'},{'0yQ','0yQ'},{'0yR','0yR'},{'0yS','0yS'}}},
+factory={6,3,'lathe','work study fair',false,{{'0yM','0yM'},{'0yT','0yT'}},{{'0yP','0yP'},{'0yU','0yU'},{'0yV','0yV'}},{{'0yW','0yW'},{'0yX','0yX'}},{{'0yY','0yY'}}},
+plant={6,3,'lathe','work fair audit study',false,{{'0yZ','0yZ'},{'0ya','0ya'}},{{'0yb','0yb'},{'0yc','0yc'}},{{'0yd','0yd'},{'0ye','0ye'}},{{'0yf','0yf'}}},
+market={9,2,'till','fair',false,{{'0yg','0yg'},{'0yh','0yh'}}},shop={9,2,'till','fair',false,{{'0yg','0yg'},{'0yi','0yi'},{'0yj','0yj'}},{{'0yk','0yk'},{'0yl','0yl'}}},
+store={9,2,'till','fair',false,{{'0yg','0yg'},{'0ym','0ym'}},{{'0yk','0yk'},{'0yn','0yn'}},{{'0yo','0yo'}}},tavern={20,2,'order','',false,{{'0yp','0yp'}},{{'0yq','0yq'}}},
+cafe={20,2,'order','',false,{{'0yp','0yp'}},{{'0yl','0yl'}}},restaurant={20,2,'order','fair',false,{{'0yp','0yp'}},{{'0yq','0yq'}},{{'0yr','0yr'}}},inn={9,1,'order','',false,{{'0ys','0ys'}},{{'0yq','0yq'}}},
+bank={11,1,'ledger','audit study',false,false,{{'0yt','0yt'},{'0yu','0yu'}},{{'0yo','0yo'},{'0yv','0yv'},{'0yw','0yw'}},{{'0yx','0yx'}}},
+bath={10,2,'order','',false,{{'0yj','0yj'}}},club={25,1,'tune','',false,{{'0ym','0ym'}},{{'0yy','0yy'}}},cinema={23,1,'order','',false,{{'0yz','0yz'}},{{'0y+','0y+'}}},
+theatre={25,1,'tune','fair',false,{{'0yy','0yy'}},{{'0y-','0y-'}},{{'0z0','0z0'}}},library={13,1,'order','study',false,false,false,{{'0z1','0z1'}}},stadium={24,2,'tune','',false,{{'0ym','0ym'}},{{'0z2','0z2'}}},
+park={10,2,'field','',false,{{'0z3','0z3'}}},school={13,1,'quiz','study fair',false,{{'0z3','0z3'}},false,{{'0z4','0z4'}}},college={13,1,'quiz','study fair',false,{{'0z5','0z5'}},false,{{'0z4','0z4'},{'0z6','0z6'}},{{'0z7','0z7'}}},
+university={13,1,'quiz','study fair',false,{{'0z5','0z5'}},false,{{'0z6','0z6'},{'0z8','0z8'},{'0z9','0z9'}},{{'0z7','0z7'}}},clinic={12,2,'dx','aid study',{'0zA','0zA'},{{'0zB','0zB'}},false,{{'0zC','0zC'},{'0zD','0zD'}}},
+hospital={12,2,'cut','aid study',{'0zA','0zA'},{{'0zB','0zB'}},{{'0zE','0zE'}},{{'0zC','0zC'}},{{'0zF','0zF'}}},
+pharmacy={12,1,'scale','study',false,false,{{'0zD','0zD'}},{{'0zG','0zG'}}},townhall={16,1,'ledger','audit study',false,false,{{'0zH','0zH'}},{{'0zI','0zI'}},{{'0zJ','0zJ'}}},
+post={10,2,'order','',false,{{'0zK','0zK'}},{{'0zL','0zL'}}},police={24,2,'truth','audit',{'0zM','0zM'},false,{{'0zN','0zN'}},{{'0zO','0zO'}},{{'0zP','0zP'}}},
+fire={10,3,'pipes','',false,{{'0zQ','0zQ'}},{{'0yW','0yW'}}},court={14,1,'truth','audit',{'0zR','0zR'},false,false,{{'0zS','0zS'},{'0zT','0zT'}},{{'0zU','0zU'}}},
+paper={15,1,'truth','fair audit',{'0zV','0zV'},false,{{'0zW','0zW'},{'0zX','0zX'},{'0zY','0zY'}},{{'0zZ','0zZ'},{'0za','0za'}}},
+station={19,2,'lathe','work study','train',{{'0zb','0zb'},{'0zc','0zc'}},{{'0zd','0zd'}}},depot={19,2,'lathe','work','bus',{{'0yh','0yh'}},{{'0ze','0ze'}}},
+port={26,3,'seek','work',false,{{'0zf','0zf'}},{{'0zg','0zg'}}},}for _,r in pairs(ROLES)do
+if r.was and r.was[1]==r.was[2]then r.was=r.was[1]end
+for i=5,#r do
+local l=r[i]if type(l)=='table'then
+if type(l[1])=='string'then if l[1]==l[2]then r[i]=l[1]end
+else for j,p in ipairs(l)do if p[1]==p[2]then l[j]=p[1]end end end
+end
+end
+end
+local CRAFT=S.data(7119,26,26,nil)
+local CARGO=S.data(7145,8,8,nil)local HAND=S.data(7153,0,16,{tune=1,quiz=2,seek=3,cut=4,dx=5,scale=6,pipes=7,lathe=8,till=9,ledger=10,order=11,truth=12,field=13,load=14,lock=15,run=16})local GIGS=S.data(7169,16,16,nil)local GI={'510 market','510 market','0 shop','0','0 tavern','0 shop','0','0','609 farm','0','0','1103','d shop','d','d','d'}local KIND=S.data(7185,0,5,{work=1,study=2,fair=3,audit=4,aid=5})local ACTS=S.data(7190,21,21,nil)local SC=S.data(7211,0,29,{e1=1,e2=2,e3=3,e4=4,e5=5,e6=6,e7=7,e8=8,e9=9,j1=10,j2=11,j3=12,j4=13,r1=14,r2=15,r3=16,r4=17,r5=18,r6=19,r7=20,r8=21,tof=22,te1=23,te2=24,te3=25,te4=26,hc=27,ht=28,hcl=29})local function wk()local st=S.st
+local w=st.wk
+if not w then
+w={tempo=2,ev=-30,ei=0,gig=-1,hl=-9,hn=st.day+10,hk=0,h3=0,log={},tn=st.day+21,tno=0,tw=st.day+14,rn=0,rest=0,rem=0,road=0}st.wk=w
+end
+return w
+end
+local function TT(v)if type(v)=='string'then return L(v,v)end return T(v)end
+local function roleAt(t,plot)local k=Town.at(t,plot);return k and ROLES[k.id],k end
+function M.title(t,plot,tier)local r=roleAt(t,plot)local l=r and r[5+tier]if not l then return S.cap(T(K.tier[tier].name))end
+if r.was and tier==2 and S.year()<1912 then return TT(r.was)end
+return TT(l[plot%#l+1])end
+local function craft(r)return r and T(CRAFT:get(r[1]))or L(-467)end
+local function boss()local job=S.st.hero.job
+if not job then return end
+local t=S.st.towns[job.town]local k=Town.at(t,job.plot)return{t.id,k and k.pub and'gov'or'biz'},Hero.pay(t,job.tier),t,k
+end
+local function give(acct,n,why)if n>0 then
+if acct~='world'then n=min(n,max(0,S.st.towns[acct[1]][acct[2]]))end
+if n>0 then S.pay(acct,'hero',n,why)end
+elseif n<0 then
+n=-min(-n,max(0,S.st.hero.cash))if n<0 then S.pay('hero',acct,-n,why)end
+end
+return n
+end
+local function plusPct(h,tier)return clamp((h.skill-K.tier[tier].skill)//3,0,25)end
+local function weekPay(h,job)return Hero.pay(S.st.towns[job.town],job.tier)*(100+plusPct(h,job.tier))//100+(job.plus or 0)end
+local function learn(n)local h=S.st.hero
+n=min(100,h.skill+n)-h.skill
+if n<=0 then return''end
+h.skill=h.skill+n
+return' '..craft(h.job and roleAt(S.st.towns[h.job.town],h.job.plot))..' +'..n..'.'end
+local function fame(n)local h=S.st.hero;h.fame=h.fame or{};h.fame[h.town]=(h.fame[h.town]or 0)+n end
+local function dead()if S.st.hero.dead then S.forget();U.home('dead');return true end end
+local function body(out,key,d,name)if not d or d==0 then return end
+local h=S.st.hero
+local was=h[key]if d<0 and key~='mood'then d=-min(-d,max(0,was-(key=='energy'and 0 or 15)))end
+Hero.fx({[key]=d},'work')d=h[key]-was
+if d~=0 then out[#out+1]=name..(d>0 and' +'or' ')..d end
+end
+local function fx(e)local h,out=S.st.hero,{}local acct,pay=boss()local c=(e.cash or 0)*RATE+(e.pay or 0)*(pay or 420)//100
+if c~=0 then
+c=give(acct or{h.town,'biz'},c,'bonus')
+if c~=0 then out[1]=(c>0 and'+'or'-')..money(c>0 and c or-c)end
+end
+local mood=(e.mood or 0)-(e.st or 0)body(out,'energy',e.en,L(-1148));body(out,'mood',mood,L(-1150))body(out,'health',e.hp,L(-1147));body(out,'food',e.food,L(-1149))
+local s=#out>0 and'('..table.concat(out,', ')..')'or''if e.stock then h.stock=h.stock+e.stock end
+if e.skill then s=s..learn((e.skill+1)//2)end
+if e.fame then fame(e.fame);s=s..' '..L(-2107)..(e.fame>0 and'+'or'')..e.fame..'.'end
+if e.rec then h.hasRec=true;s=s..' '..L(-2108)end
+if e.trust then
+local who
+for _,p in ipairs(h.pp)do if p.town==h.town and not p.kin and(not who or p.rel>who.rel)then who=p end end
+if who then who.rel=clamp(who.rel+e.trust,0,100);s=s..' '..P.name(who)..L(-2109)..(e.trust>0 and'+'or'')..e.trust..'.'end
+end
+local job=h.job
+if e.raise and job and(job.raises or 0)<6 then
+job.plus,job.raises=(job.plus or 0)+e.raise*RATE,(job.raises or 0)+1
+s=s..' '..F(L(-4283),money(weekPay(h,job)))end
+return(s:gsub('^ ',''))
+end
+local function stars(score)return score<35 and 0 or score<60 and 1 or score<85 and 2 or 3 end
+local STAT='ledger4 dx4 quiz4 truth4 till4 order4 lathe3 pipes3 lock3 cut3 scale3 tune3 run3 field2 load1 seek6'local function game(id,args,done)local G=S.Games
+if G and G[id]then return G[id](args,done)end
+local h=S.st.hero
+done(clamp(20+h.skill*2//5+Hero.q(tonumber(STAT:match(id..'(%d)'))or 3)*7+S.rnd(46),0,100))end
+function M.caught(t,charge,fine,days)local n=-give({t.id,'gov'},-fine*RATE,'fine')fame(-6)S.news({'12y','12y'},t.id,charge,money(n))
+return F(L(-4285),money(n))end
+local function show(s,kind,text,title)res={s=s,k=kind,g=text,t=title}U.go('work_done')end
+local function fill(s,a)if s:find('$',1,true)and S.Story then s=S.Story.sums(s)end
+if s:find('<',1,true)then
+local fem=a.f
+if fem==nil then fem=S.st.hero.sex==2 end
+s=s:gsub('<(.-)|(.-)>',fem and'%2'or'%1')end
+if s:find('{',1,true)then
+local _,pay,_,k=boss()pay=pay or 420
+s=s:gsub('{(%w)}',function(c)if c=='c'then return Town.name(S.st.towns[a.c])elseif c=='e'then return k and T(k.name)or''
+elseif c=='w'then return T(KIND:get(a.kd)[1])elseif c=='m'then return type(a.m)=='number'and money(a.m)or a.m or''elseif c=='q'or c=='h'then return T(HAND:get(a.kd)[c=='q'and 2 or 3])elseif c=='1'then return money(pay*16//100)elseif c=='2'then return money(pay*8//100)elseif c=='3'then return money(pay*12//100)end
+return tostring(a[c]or'')end)end
+return s
+end
+local special
+local function opt(i)return{function(a)return fill(T(SC:get(a.id).o[i][1]),a)end,function(a)local o=SC:get(a.id).o[i]local h=S.st.hero
+local e,text,pre=o[2],o[3],''if o.need and h.cash<o.need*RATE then S.note(F(L(-180),money(o.need*RATE)));return false end
+if o.q and S.rnd(100)>45+Hero.q(o.q)*10+o.add*6 or o.odds and S.rnd(100)<=o.odds then e,text=o.bad,o.bt end
+if o.act then pre=special(o.act,a)end
+local s=e and fx(e)or''text=pre..(text and fill(T(text),a)or'')return text..(s~=''and(text~=''and'\n'or'')..s or'')end}
+end
+local O={opt(1),opt(2),opt(3)}for n=1,3 do
+local o={}for i=1,n do o[i]=O[i]end
+Scene.def('wk'..n,{t=function(a)local d=SC:get(a.id);return T(a.t2 and d.t2 or d.t)end,x=function(a)return fill(T(SC:get(a.id).x),a)end,o=o})end
+local shift=A.by.shift
+local oldShift=shift.run
+shift.run=function(h,t,i,x)local job,hl=h.job,h.health
+local due=job.due
+local s=oldShift(h,t,i,x)if h.dead or h.job~=job then return s end
+local w,st=wk(),S.st
+local day=job.due-due
+local add=day*plusPct(h,job.tier)//100
+if w.tempo==3 then add=add+day*15//100;h.energy=max(0,h.energy-8);Hero.fx({mood=-2})
+elseif w.tempo==1 then
+add=add-day//10
+if h.skill<K.tier[job.tier].top and S.rnd(10)==1 then h.skill=h.skill+1 end
+end
+job.due,job.wn=job.due+add,(job.wn or 0)+1
+local r,k=roleAt(t,job.plot)if r and(r[1]==15 or r[1]==16)and S.weekday()==6 then fame(1)end
+if add~=0 and h.health>=hl then s=F(L(-261),money(job.due))end
+if S.weekday()==3 and st.day-w.ev>=20 and S.rnd(100)<=40 and not(h.jail or h.army)then
+local pick=(w.ei+S.rnd(8)-1)%9+1
+if Scene.push('wk3',{id='e'..pick,t2=r and r[2]==1 or nil})then w.ev,w.ei=st.day,pick end
+end
+return s
+end
+local oldUnfit=Hero.unfit
+function Hero.unfit(tier)
+local no=oldUnfit(tier)if no or tier<3 then return no end
+local need=tier==4 and 208 or 40
+local served=S.st.hero.shifts//6+max(0,Hero.age()-22)*26
+if served<need then return F(L(-4286),need-served)end
+end
+local apply=A.by.apply
+local oldTest,oldApply=apply.test,apply.run
+apply.test=function(h,t,i,x)if h.mayor then return L(-4287)end
+if h.jail then return L(-4288)end
+local k=Town.at(t,x.plot)if k and h.traits and h.traits.record and(k.id=='court'or k.id=='bank'or k.id=='police'or k.id=='townhall')and S.st.day-(h.freed or h.day0)<1008 then
+return L(-4289)
+end
+return oldTest(h,t,i,x)end
+apply.run=function(h,t,i,x)local s=oldApply(h,t,i,x)local job=h.job
+if job and job.since==S.st.day and job.plot==x.plot and job.tier==x.tier and job.due==0 then
+return F(L(-4290),M.title(t,x.plot,x.tier),T(Town.at(t,x.plot).name),money(weekPay(h,job)))
+elseif h.tried[x.plot*10+x.tier]then
+local tip=not h.hasRec and L(-4291)or h.shifts<72 and L(-4292)or L(-4293)if(h.dress or 0)<=50 then tip=tip..L(-4294)end
+return s..' '..tip..'.'end
+return s
+end
+local raise=A.by.raise
+local oldRaise=raise.run
+raise.run=function(h,t)local tier=h.job.tier
+local s=oldRaise(h,t)local job=h.job
+if job.tier~=tier then return F(L(-4295),M.title(t,job.plot,job.tier),money(weekPay(h,job)))end
+return s
+end
+local oldNight=Hero.night
+function Hero.night(where)local st,h=S.st,S.st.hero
+local job,w=h.job,st.wk
+local due=job and job.due or 0
+if job and((job.leave or 0)>=st.day or w and(w.run or w.trip and w.trip.on))then h.did.shift=st.day end
+oldNight(where)if due>0 and st.day%7==6 then paid=paid+due end
+end
+local function hardWhy()local st,h,w=S.st,S.st.hero,wk()local job=h.job
+if not(job and job.town==h.town and roleAt(st.towns[job.town],job.plot))then return L(-176)end
+if st.day-w.hl<7 and not w.hc then return F(L(-4296),max(1,7-(st.day-w.hl)))end
+if h.energy<20 then return L(-4297)end
+end
+function M.hard()local no=hardWhy()if no then return S.note(no)end
+local st,h,w=S.st,S.st.hero,wk()local kind=w.hc or roleAt(st.towns[h.job.town],h.job.plot)[3]
+h.energy=h.energy-8
+w.hc,w.hl,w.hn=nil,st.day,max(w.hn,st.day+14+S.rnd(14))game(kind,{lv=h.skill<30 and 1 or h.skill<60 and 2 or 3,hard=true},function(score)local s=stars(score)if#w.log<4 and(s==3 and S.rnd(2)==1 or s==0 and S.rnd(3)==1)then w.log[#w.log+1]={k=kind,s=s,d=st.day+15+S.rnd(40)}end
+w.hk=w.hk+1
+local text=''local acct,pay=boss()if acct then
+local n=s>0 and give(acct,max(RATE,pay*({4,9,16})[s]//100),'bonus')or 0
+if n>0 then text=F(L(-4298),money(n))end
+text=text..learn(({1,1,2,4})[s+1])if s==0 then Hero.fx({mood=-8});text=text..L(-4299)end
+if s==3 then
+Hero.fx({mood=8});fame(2);w.h3=w.h3+1
+text=text..L(-4300)if w.h3%5==0 then h.hasRec=true;text=text..L(-4301)end
+end
+end
+show(s,kind,text)
+end)end
+local function offers(t)local out,used,mo,day={},{},S.month(),S.st.day
+for k=1,24 do
+local i=S.hash(S.st.seed,day,t.id*37+k,981)%#GI+1
+if not used[i]then
+used[i]=true
+local s=GI[i]local m,need=tonumber(s:match('^%d+'))or 0,s:match(' (%a+)$')local a,b=m//100,m%100
+if(m==0 or a<=b and mo>=a and mo<=b or a>b and(mo>=a or mo<=b))and(s:sub(1,1)=='d')==(#out==3)and(not need or Town.count(t,need)>0)then
+out[#out+1]=i
+if#out==4 then break end
+end
+end
+end
+return out
+end
+local function gigPay(t,j)return max(2*RATE,Hero.pay(t,1)//6*j[6]//10)end
+local function seen(t,base)return base+(Town.count(t,'police')>0 and 8 or 0)-Hero.q(6)*2-Hero.q(3)*2 end
+local function gig(i,plain)local st,h,t,w=S.st,S.st.hero,Hero.town(),wk()local j=GIGS:get(i)if w.gig==st.day then return S.note(L(-4302))end
+if h.energy<j[5]+6 then return S.note(L(-4303))end
+if st.min+j[4]>S.DAY then return S.note(L(-179))end
+w.gig,st.min,h.energy=st.day,st.min+j[4],h.energy-j[5]
+Hero.fx({food=-5})local function done(score)local s=plain and 1 or stars(score)local d=j[8]local n=give({t.id,'biz'},gigPay(t,j)*({25,75,100,135})[s+1]//100,'wages')local text=n>0 and F(L(-4304),money(n))or L(-4305)
+text=text..(s>0 and learn(s)or'')if s==3 then
+Hero.fx({mood=6})if not d then fame(2);text=text..L(-4300)end
+end
+if d then
+if S.rnd(100)<=seen(t,d[2]+(s==0 and 14 or s==3 and-8 or 0))then text=text..L(-4306)..(M.caught(t,d[1],d[3],d[4])or'')
+else text=text..L(-4307)end
+end
+S.news({'13K','13K'},t.id,j[1])show(s,j[3],plain and L(-4309)..' '..text or text,T(j[1]))
+end
+if plain then return done(0)end
+game(j[3],{lv=h.skill>=45 and 3 or h.skill>=15 and 2 or 1,dark=j[8]and true or nil},done)end
+scr.gigs=function()local st,h,t,w=S.st,S.st.hero,Hero.town(),wk()local b={{'h',L(-4310)},{'s',Town.name(t)..L(-4311)},
+{'t',w.gig==st.day and L(-4312)or L(-4313)}}
+for _,i in ipairs(offers(t))do
+local j=GIGS:get(i)local d=j[8]local risk=d and seen(t,d[2])b[#b+1]={'s',T(j[2])..' '..S.span(j[4])..L(-4314)..j[5]..' · '..T(HAND:get(j[3])[4])..(d and L(-4315)..(risk<12 and L(-4316)or risk<22 and L(-4317)or L(-4318))or'')}
+b[#b+1]={'b',T(j[1]),function()gig(i)end,L(-4319)..money(gigPay(t,j)*135//100)}if not d and w.gig~=st.day then b[#b+1]={'b',L(-4320),function()gig(i,true)end}end
+end
+local odd=Town.find(t,'odd')
+if#odd>0 then
+b[#b+1]={'gap',6}b[#b+1]={'t',L(-4321)..', '..money(A.ODD)..':'}for _,i in ipairs(odd)do
+local no=A.can(A.by.odd,i)b[#b+1]={'b',T(Town.at(t,i).name),function()A.run(A.by.odd,i);dead()end,S.span(240),no}end
+end
+return b
+end
+local function ride(to)local h,w=S.st.hero,wk()if h.town==to then return true end
+local road,best,bm,fare
+for _,r in ipairs(W.roadsOf(h.town))do if r[1]==to or r[2]==to then road=r end end
+if not road then return false,L(-337)end
+for _,m in ipairs(W.MODES)do
+local mins,f=W.leg(road,m)if mins and(not best or mins<best)then best,bm,fare=mins,m,f end
+end
+local acct=boss()or'world'local adv=give(acct,fare,'fare')local ok,why=A.run(A.by.go,nil,{to=to,mode=bm})if not ok or h.town~=to then
+if adv>0 then S.pay('hero',acct,min(adv,h.cash),'fare')end
+return false,why
+end
+if bm.tag and S.st.day>=w.road and Scene.waiting()==0 and S.rnd(100)<=55 and not h.dead then
+local k=S.rnd(8)if k==w.rl then k=k%8+1 end
+if Scene.push(k==5 and'wk2'or'wk3',{id='r'..k,c=to})then w.rl,w.road=k,S.st.day+6 end
+end
+return true
+end
+local function tripSync(c)
+local h=S.st.hero
+if not c.on and h.town==c.c then
+c.on,c.e=true,S.st.day+c.days
+give(boss()or'world',c.m,'trip')end
+end
+local function tripStart(a)local w,h=wk(),S.st.hero
+w.tno=0
+local c={c=a.c,h=h.town,k=a.kd,s=S.st.day,e=S.st.day+a.n+3,days=a.n,p=0,n=5+a.n//2,d=-1,u={},m=a.m}
+w.trip=c
+local ok=ride(a.c)tripSync(c)return T(KIND:get(a.kd)[2])..' '..(c.on and L(-4322)or L(-4323))
+end
+special=function(act,a)local w,h=wk(),S.st.hero
+if act=='go'then return tripStart(a)elseif act=='more'then
+if S.rnd(100)<=51+Hero.q(5)*10 then a.m=a.m+max(RATE,a.m*6//10)else Hero.fx({mood=-4})end
+return F(L(-4324),money(a.m))..tripStart(a)..' '
+elseif act=='no'then
+w.tno=w.tno+1;w.tn=S.st.day+45*w.tno
+return w.tno>1 and L(-4325)or''end
+w.hc=a.kd
+return''end
+local function grade(c)local q=c.p*10//c.n;return q<6 and 1 or q<10 and 2 or q<15 and 3 or 4 end
+local function tripEnd()local w,h,st=wk(),S.st.hero,S.st
+local c,job=w.trip,h.job
+local g=grade(c)w.trip,w.tc=nil,(w.tc or 0)+1
+local s=''if c.g then
+for _,p in ipairs(h.pp)do if p.town==c.h then p.rel=clamp(p.rel+3,0,100)end end
+Hero.fx({mood=4})s=L(-4326)
+end
+if job then
+local acct,pay=boss()local n=give(acct,pay*({0,10,25,45})[g]//100,'bonus')if n>0 then s=s..F(L(-4327),money(n))end
+local up=({0,1,3,6})[g]+(c.k=='study'and g>1 and 3 or 0)if up>0 then s=s..learn(up)end
+if g==4 or g==3 and c.k=='study'then s=s..' '..fx({rec=1,raise=g==4 and 3 or 2})
+elseif g==1 then Hero.fx({mood=-10});w.tn=st.day+90 end
+end
+S.news(g==1 and{'13e','13e'}or g==2 and{'13f','13f'}or g==3 and{'13g','13g'}or{'13h','13h'},h.town)
+Scene.push('wk1',{id='te'..g,c=c.c,m=s})end
+local function tripAct(i)local w,h,st=wk(),S.st.hero,S.st
+local c,a=w.trip,ACTS:get(i)if st.day>c.e then return S.note(L(-4332))end
+if h.energy<a[3]+4 then return S.note(L(-4333))end
+if st.min+a[2]*60>S.DAY then return S.note(L(-179))end
+local e,text,pts=a[6],a[7],a[4]if e.gift and h.cash<4*RATE then return S.note(F(L(-180),money(4*RATE)))end
+st.min,h.energy,c.u[i]=st.min+a[2]*60,h.energy-a[3],1
+if a[5]>0 and S.rnd(100)>57+Hero.q(a[5])*10 then e,text,pts=a[8]or{},a[9],0 end
+local s=T(text)local t=st.towns[c.c]if e.pal then
+local who=P.chance(t,Town.find(t,'bed')[1]or 1,100)if who then s=s..F(L(-4334),P.name(who))end
+elseif e.bribe then
+local n=give({t.id,'biz'},(8+S.rnd(10))*RATE,'bribe')Hero.fx({mood=-8});s=s..' +'..money(n)..'.'if S.rnd(100)<=25 then s=s..L(-4335)..(M.caught(t,{'13m','13m'},90,14)or'')end
+elseif e.gift then give({t.id,'biz'},-4*RATE,'gift');c.g=1
+else
+local r=fx(e)if r~=''then s=s..' '..r end
+pts=e.p or pts
+end
+if pts~=0 then
+c.p=max(0,c.p+pts)if pts>0 then c.d=st.day end
+s=s..F(L(-4337),(pts>0 and'+'or'')..pts)end
+S.note(s)end
+scr.mission=function()local st,h,w=S.st,S.st.hero,wk()local c=w.trip
+local b={{'h',L(-4338)}}if not c then b[2]={'t',L(-4339)};return b end
+tripSync(c)local goal=st.towns[c.c]
+b[2]={'s',Town.name(goal)..', '..T(KIND:get(c.k)[1])..L(-4340)..max(0,c.e-st.day)}b[3]={'img',30,function(g,x,y,wd)U.bold(x,y,L(-4341),19)local cw=280//c.n
+for k=1,c.n do
+local bx=x+104+(k-1)*cw
+if k<=c.p then U.fill(bx,y+4,cw-5,14)else g:rect(bx,y+4,cw-5,14)end
+end
+U.bold(x+wd-50,y,c.p..'/'..c.n,19)end}local home=function()local ok,why=ride(c.h)if dead()then return end
+if ok then tripEnd();U.back()elseif why then S.note(why)end
+end
+if not c.on then
+b[4]={'t',F(L(-4342),Town.name(goal))}
+b[5]={'b',L(-336),function()local ok,why=ride(c.c);if dead()then return end;tripSync(c);if not ok and why then S.note(why)end end}b[6]={'b',L(-1859),function()w.trip=nil;U.back()end}return b
+end
+if h.town==c.c then
+b[4]={'t',T(KIND:get(c.k)[2])..L(-4343)}
+for i=1,ACTS.n do
+local a=ACTS:get(i)if not a[10]or a[10]==c.k then
+local used=c.u[i]b[#b+1]={'s',used and L(-4344)or a[2]..L(-4345)..a[3]..(a[4]~=0 and L(-4346)..(a[4]>0 and'+'or'')..a[4]or'')..(a[5]>0 and L(-4347)or'')}
+b[#b+1]={'b',fill(T(a[1]),c),function()tripAct(i)end,nil,used and''or nil}end
+end
+else b[4]={'t',h.town==c.h and L(-4348)or L(-4349)}end
+local g=grade(c)b[#b+1]={'b',L(-4350)..(g==1 and L(-4351)or g==2 and L(-4352)or g==3 and L(-4353)or L(-4354)),home,nil,nil}if g<3 and st.day<c.e then b[#b+1]={'s',L(-4355)}end
+return b
+end
+local PER={lorry=3,bus=2,train=1}function M.mode()local h=S.st.hero
+local job=h.job
+if not job or job.tier<2 then return end
+local r=roleAt(S.st.towns[job.town],job.plot)local x=r and r[5]if not x then return end
+if PER[x]then return job.tier==2 and not(r.was and S.year()<1912)and x or nil end
+return'call',x
+end
+local function runs(t,mode)local list={}for _,r in ipairs(W.roadsOf(t.id))do if mode~='train'or r[4]==1 then list[#list+1]=r end end
+table.sort(list,function(a,b)if a[3]~=b[3]then return a[3]<b[3]end return a[1]+a[2]<b[1]+b[2]end)local n=#list
+if n>3 then list={list[1],list[(n+1)//2],list[n]}end
+if wk().rn<6 and#list>2 then list[3]=nil end
+return list
+end
+local function runWhy(mins,back)local st,h=S.st,S.st.hero
+if h.ill then return L(-257)end
+if h.energy<30 then return L(-4356)end
+if st.min>600 or st.min+mins>S.DAY then return L(-4357)end
+if not back and(h.did.shift==st.day or S.weekday()==7)then return L(-182)end
+end
+local function credit()local st,h=S.st,S.st.hero
+local job=h.job
+if job and h.did.shift~=st.day and S.weekday()<=6 then
+h.did.shift,h.shifts=st.day,h.shifts+1
+job.due,job.wn=job.due+Hero.pay(st.towns[job.town],job.tier)//6,(job.wn or 0)+1
+end
+end
+local function runGo(to,km,mode,back)
+local st,h,w=S.st,S.st.hero,wk()local mins=km*PER[mode]+20
+local no=runWhy(mins,back)if no then return S.note(no)end
+local from=h.town
+game('run',{m=mode,km=km},function(score)local late,load,msg=max(0,70-score)*mins//100,clamp(50+score//2+S.rnd(12),0,100),''
+st.min=st.min+mins
+h.energy=max(5,h.energy-Hero.tire(15+mins//30))Hero.fx({food=-mins//40})if score<18 and S.rnd(100)<=35 then
+load,late=max(0,load-35),late+50
+if S.rnd(100)<=5 then
+h.health,h.hurt,w.run=0,{work=100},nil
+S.news({'146','146'},0)
+Hero.die()return dead()end
+Hero.fx({health=-min(20,max(0,h.health-10))},'work')msg=L(-4359)end
+h.town,h.seen[to]=to,true
+credit()local c=w.run
+if not back then
+local _,pay=boss()w.run={h=from,to=to,m=mode,km=km,late=late,load=load,day=st.day,pay=max(3*RATE,(pay or 420)*(10+mins*16//600)//100)}
+give(boss()or'world',40,'trip')return S.note(msg..F(L(-4360),Town.name(st.towns[to]))..(late>5 and F(L(-4361),late)or L(-4362))..'.')end
+late,load=late+c.late,(load+c.load)//2
+local g=3-(late>10 and 1 or 0)-(late>45 and 1 or 0)-(late>120 and 1 or 0)-(load<75 and 1 or 0)-(load<45 and 1 or 0)if g<0 then g=0 end
+local n=give(boss()or{to,'biz'},c.pay*({20,60,100,135})[g+1]//100,'wages')w.run,w.rn=nil,w.rn+1
+local s=msg..(g==0 and L(-4363)or g==1 and L(-4364)or g==2 and L(-4365)or L(-4366))
+..' '..(late>5 and F(L(-4367),late)or L(-4368))..'. '..(mode=='lorry'and L(-4369)or mode=='bus'and L(-4370)or L(-4371))..': '..load..'%. '
+..F(L(-4372),money(n))..learn((2+g)//2)if w.rn%6==0 and w.rn<=18 then s=s..L(-4373)end
+S.news({'14M','14M'},to,Town.pair(st.towns[c.to]),money(n))
+show(g,'run',s)end)end
+local function call()local st,h,w=S.st,S.st.hero,wk()if h.energy<15 then return S.note(L(-4375))end
+if st.min+240>S.DAY then return S.note(L(-179))end
+local _,pay,t=boss()local kind=roleAt(t,h.job.plot)[3]st.min,w.rest=st.min+240,st.day+10
+h.energy=max(5,h.energy-Hero.tire(20))game(kind,{lv=h.skill<30 and 1 or h.skill<60 and 2 or 3,call=true},function(score)local s=stars(score)local n=give(boss()or'world',max(3*RATE,pay*6//100)*({20,60,100,135})[s+1]//100,'wages')
+if s>1 then fame(s-1)end
+show(s,kind,F(L(-4372),money(n))..learn((2+s)//2))end)end
+scr.run=function()local st,h,w=S.st,S.st.hero,wk()local c=w.run
+if c and h.town~=c.to then w.run=nil;c=nil end
+if c then
+local km,mode=c.km,c.m
+return{{'h',Town.name(st.towns[c.h])..' — '..Town.name(st.towns[c.to])},
+{'t',F(L(-4376),Town.name(st.towns[c.to]))},{'b',L(-4377),function()runGo(c.h,km,mode,true)end,S.span(km*PER[mode]+20),runWhy(km*PER[mode]+20,true)},
+{'b',L(-4378),function()U.home('place')end}}end
+local mode,what=M.mode()local b={{'h',mode=='call'and L(-4379)or L(-4380)}}local job=h.job
+if not mode or job.town~=h.town then b[2]={'t',L(-176)};return b end
+local t=st.towns[job.town]if mode=='call'then
+if st.day<w.rest then b[2]={'t',F(L(-4381),w.rest-st.day)}else
+b[2]={'t',S.cap(TT(what))..'.'}b[3]={'b',L(-4382),call,S.span(240)}
+end
+b[#b+1]={'s',L(-4383)}
+return b
+end
+b[2]={'s',L(-4384)..w.rn}local list=runs(t,mode)local _,pay=boss()for _,r in ipairs(list)do
+local to=r[1]==t.id and r[2]or r[1]local mins=r[3]*PER[mode]+20
+b[#b+1]={'s',r[3]..L(-4385)..S.span(mins)..' · '..(mode=='lorry'and L(-4386)..T(CARGO:get(S.hash(st.day,to,5)%CARGO.n+1))
+or mode=='train'and L(-4387)or L(-4388))}b[#b+1]={'b',Town.name(st.towns[to]),function()runGo(to,r[3],mode)end,money(max(3*RATE,pay*(10+mins*16//600)//100)),runWhy(mins)}
+end
+b[#b+1]=#list==0 and{'t',L(-4389)}or{'s',L(-4390)}
+return b
+end
+local C16={64,59,45,24,0,-24,-45,-59,-64,-59,-45,-24,0,24,45,59}local function seal(g,x,y,w)local r=res
+local s,cx,cy=r.s,x+w//2,y+78
+local function at(i,rad)return cx+C16[i%16+1]*rad//64,cy+C16[(i+12)%16+1]*rad//64 end
+local function ring(rad)local p={}
+for i=0,16 do p[#p+1],p[#p+2]=at(i,rad)end
+g:polyline(p)end
+if r.t then U.mid(x,w,y,r.t,17)end
+if s==0 then
+for e=-1,1,2 do
+local a,i,o=cx+e*40,cx+e*9,cx+e*78
+for k=0,4 do g:line(a-24,cy-40+k*18+e*3,a+24,cy-40+k*18+e*3)end
+g:polyline({o,cy-60+e*4,i+e*4,cy-60-e*4,i-4,cy-40,i+5,cy-22,i-5,cy-4,i+6,cy+14,i-4,cy+32,i+3,cy+54,o,cy+58+e*4,o,cy-60+e*4})
+end
+else
+for q=0,4 do g:polyline({cx-19,cy-8+q,cx-6,cy+8+q,cx+22,cy-22+q})end
+ring(33);ring(37)if s==3 then ring(42)end
+for i=0,15 do
+if i~=4 and i~=12 then
+if s>=2 then
+local ax,ay=at(i,52)local bx,by=at(i+(i>4 and i<12 and 1 or-1),60)local dx,dy=(by-ay)//4,(ax-bx)//4
+g:polyline({ax,ay,(ax+bx)//2+dx,(ay+by)//2+dy,bx,by,(ax+bx)//2-dx,(ay+by)//2-dy,ax,ay})
+end
+if s==3 and(i>6 and i<15 or i<2)then local ax,ay=at(i,68);local bx,by=at(i,76);g:line(ax,ay,bx,by)end
+end
+end
+for e=-1,1,2 do g:polyline({cx+e*4,cy+36,cx+e*22,cy+32,cx+e*34,cy+70,cx+e*23,cy+64,cx+e*17,cy+74,cx+e*4,cy+36})end
+end
+U.mid(x,w,y+160,r.k=='run'and''or s==0 and L(-4391)or s==1 and L(-4392)or s==2 and L(-4393)or L(-4394),26,true)
+end
+scr.work_done=function()local r=res
+local b={}if r then b[1]={'img',196,seal};b[2]={'t',r.g}else b[1]={'h',L(-465)}end
+b[#b+1]={'gap',8}b[#b+1]={'b',L(-675),function()res=nil;U.back()end}return b
+end
+local function button(id,i,x,label,sub)
+local a=A.by[id]return{'b',label or T(a.name),function()A.run(a,i,x);dead()end,sub,(A.can(a,i,x))}end
+local function tabs(g,x,y,w)local cw=(w-18)//4
+for i=1,4 do
+U.btn(x+(i-1)*(cw+6),y,cw,42,i==1 and L(-4395)or i==2 and L(-4396)or i==3 and L(-4397)or L(-4398),function()tab=i;U.page=1 end,nil,tab==i)
+end
+end
+local function leads(b,t,most)local st=S.st
+local reach,list=W.reach(t.id),{}for id,q in ipairs(st.towns)do
+if id~=t.id and reach[id]then
+local n=#Hero.vacancies(q)if n>0 then list[#list+1]={id,n}end
+end
+end
+table.sort(list,function(a,c)if a[2]~=c[2]then return a[2]>c[2]end return a[1]<c[1]end)
+for n=1,min(most,#list)do
+local e=list[n]local q=st.towns[e[1]]local best
+for _,v in ipairs(Hero.vacancies(q))do if not best or not Hero.unfit(v.tier)and(v.tier>best.tier or Hero.unfit(best.tier))then best=v end end
+b[#b+1]={'s',Town.name(q)..L(-4399)..S.span(reach[e[1]])..' · '..T(Town.at(q,best.plot).name)..L(-4400)..e[2]}
+b[#b+1]={'b',M.title(q,best.plot,best.tier),function()U.go('trip',e[1])end,money(Hero.pay(q,best.tier))..L(-472)}end
+if#list==0 then b[#b+1]={'t',L(-4401)}end
+return b
+end
+scr.work=function()local st,h,t,w=S.st,S.st.hero,Hero.town(),wk()local b={{'h',L(-465)},{'img',50,tabs}}if tab==4 then
+b[3]={'t',L(-4402)}if h.paper~=st.day//7 then
+b[4]={'s',L(-4403)}b[5]=A.by.paper and button('paper')or{'b',L(-4404),function()U.go('press')end}return b
+end
+return leads(b,t,15)end
+local job=h.job
+if job then
+local jt=st.towns[job.town]local r,k=roleAt(jt,job.plot)local pct=plusPct(h,job.tier)b[#b+1]={'t',M.title(jt,job.plot,job.tier)..' · '..(job.tier==4 and L(-4405)or job.tier==3 and L(-4406)or job.tier==2 and L(-4407)or L(-4408))}
+b[#b+1]={'s',T(k.name)..(jt~=t and', '..Town.name(jt)or'')..' · '..money(weekPay(h,job))..L(-472)..(pct>0 and' (+'..pct..'%)'or'')}b[#b+1]={'s',craft(r)..': '..h.skill..'/100 · '..F(L(-4409),job.wn or 0,money(job.due),job.miss)}
+b[#b+1]=button('shift')if w.run or M.mode()then b[#b+1]={'b',w.run and L(-4410)or M.mode()=='call'and L(-4411)or L(-4380),function()U.go('run')end}end
+if r and jt==t then b[#b+1]={'b',(st.day-w.hl>=7 or w.hc)and L(-4267)or L(-4412),M.hard,nil,hardWhy()}end
+local nxt
+for c in k.tiers:gmatch('%d')do if tonumber(c)>job.tier and not nxt then nxt=tonumber(c)end end
+if nxt and jt==t then b[#b+1]=button('raise',nil,nil,L(-4413)..M.title(jt,job.plot,nxt),money(Hero.pay(jt,nxt))..L(-472))end
+if w.trip then b[#b+1]={'b',L(-4338),function()U.go('mission')end}end
+b[#b+1]={'g',{L(-4414),function()U.go('week_plan')end},{L(-4415),function()U.go('sure','quit')end}}else
+b[#b+1]={'t',F(L(-469),T(K.edu[h.edu+1]),h.skill)}
+end
+b[#b+1]={'gap',6}local vac,shown=Hero.vacancies(t),0
+for _,v in ipairs(vac)do
+local r,k=roleAt(t,v.plot)local load=v.tier>=3 and 1 or r and r[2]or 2
+if(k.cat=='civic'and k.pub and 3 or(v.tier>=3 or load==1)and 2 or 1)==tab then
+shown=shown+1
+b[#b+1]={'s',T(k.name)..' · '..(load==3 and L(-4416)or load==2 and L(-4417)or L(-4418))
+..L(-4419)..T(K.edu[K.tier[v.tier].edu+1])..' · '..craft(r)}b[#b+1]=button('apply',nil,v,M.title(t,v.plot,v.tier),money(Hero.pay(t,v.tier))..L(-472))end
+end
+if shown<=1 then
+b[#b+1]={'t',shown==0 and L(-4420)
+or L(-4421)}leads(b,t,2)end
+b[#b+1]={'b',L(-4422),function()U.go('gigs')end}return b
+end
+local oldGo=U.go
+function U.go(name,arg)
+local st=S.st
+local h=st and st.hero
+local job=h and h.job
+if name=='trip'and job and type(arg)=='number'and job.town==h.town and arg~=h.town and(job.leave or 0)<st.day and not(st.wk and(st.wk.trip or st.wk.run))and not h.dead then name='job_leave'end
+return oldGo(name,arg)
+end
+scr.job_leave=function(to)local st,h=S.st,S.st.hero
+local job=h.job
+local goal=st.towns[to]local b={{'h',L(-4423)}}local function leave()U.back();oldGo('trip',to)end
+if not job or not goal then b[2]={'b',L(-675),leave};return b end
+local jt=st.towns[job.town]b[2]={'t',M.title(jt,job.plot,job.tier)..' ('..T(Town.at(jt,job.plot).name)..')'}b[3]={'t',F(L(-4424),money(weekPay(h,job)),Town.name(goal))}
+b[4]={'b',F(L(-4425),money(job.due)),function()Hero.lose({'04N','04N'});leave()end}local can=(job.wks or 0)>=1 or job.tier>=2 or h.hasRec
+b[5]={'b',L(-4426),function()job.leave=st.day+7;leave()end,nil,not can and L(-4427)or nil}b[6]={'b',L(-4428),function()U.back()end}
+return b
+end
+local D=S.Day
+function D.live(n)local st,h=S.st,S.st.hero
+if not h or h.dead then return end
+local w=wk()local r={n=0,cash=h.cash+h.bank,hl=h.health,en=h.energy,fd=h.food,md=h.mood,sk=h.skill,sh=h.shifts,day=st.day}paid,halt=0,nil
+local stop
+for _=1,min(n,7)do
+local ill,job,home,hl=h.ill,h.job,h.home,h.health
+D.one()r.n=r.n+1
+stop=h.dead and''or h.ill and not ill and L(-418)or job and not h.job and L(-419)or home and not h.home and L(-420)or h.food<=0 and L(-421)
+or h.health<40 and hl>=40 and L(-422)or halt
+if not stop and not h.job and h.cash<20*RATE and st.day>=(w.pd or 0)and not(h.jail or h.army)then
+w.pd=st.day+14
+stop=L(-4429)
+end
+if stop or Scene.waiting()>0 then break end
+end
+if h.dead then S.forget();U.home('dead');return end
+S.save()w.rem=n-r.n
+r.stop,r.paid=stop,paid
+rep=r
+local diff=h.cash+h.bank-r.cash
+local function d(now,was)return(now>=was and'+'or'')..now-was end
+if n==1 then
+S.note((stop and stop..' 'or'')..S.dateText()..': '..L(-4430)..(diff>=0 and'+'or'')..money(diff)..L(-4431)..d(h.energy,r.en)..L(-4432)..d(h.food,r.fd)
+..(h.shifts>r.sh and L(-4433)or''))elseif U.stack[#U.stack][1]~='week_report'then U.go('week_report')end
+end
+local function pace(g,x,y,wd)local w=wk()local cw=(wd-12)//3
+for i=1,3 do
+U.btn(x+(i-1)*(cw+6),y,cw,42,i==1 and L(-4434)or i==2 and L(-4435)or L(-4436),function()w.tempo=i end,nil,w.tempo==i)
+end
+end
+scr.week_plan=function()local st,h,t,w=S.st,S.st.hero,Hero.town(),wk()local job,home=h.job,h.home
+local pay=job and weekPay(h,job)*(w.tempo==3 and 115 or w.tempo==1 and 90 or 100)//100 or 0
+local rent=home and home.rent and Town.rent(st.towns[home.town],(Town.at(st.towns[home.town],home.plot)),home.plot)or 0
+local food=A.costOf(A.by.buy_food,t,0)+(home and(S.winter()and 70 or 40)or 0)local net=pay-rent-food
+local here=home and home.town==t.id
+local gain,cost=here and 100 or S.winter()and 40 or 60,job and Hero.tire(45,job.tier==1)+(w.tempo==3 and 8 or 0)or 0
+local b={{'h',L(-4414)},{'t',L(-4437)..(net>=0 and'+'or'')..money(net)},
+{'s',L(-4438)..money(pay)..L(-4439)..money(rent)..L(-4440)..money(food)},{'gap',6},{'t',L(-4441)},{'img',50,pace},{'s',w.tempo==1 and L(-4442)or w.tempo==3 and L(-4443)or L(-4444)},
+{'gap',6},{'t',L(-4445)..': '..(gain-cost>=20 and L(-4446)or L(-3646))},{'s',L(-4447)..(here and L(-4448)or L(-4449))..L(-4450)..gain..(cost>0 and L(-4451)..cost or'')..'. '
+..(gain-cost<20 and(here and L(-4452)or L(-4453))or'')},{'gap',6}}if w.rem>0 then b[#b+1]={'b',L(-4454)..w.rem,function()D.live(w.rem)end}end
+b[#b+1]={'g',{L(-4455),function()D.live(7)end},{L(-4456),function()U.go('month')end}}if rep then b[#b+1]={'b',L(-4457),function()U.go('week_report')end}end
+return b
+end
+scr.month=function()return{{'h',L(-4458)},
+{'t',L(-4459)},
+{'b',L(-4460),function()U.back();D.live(28)end},{'b',L(-479),function()U.back()end}}end
+scr.week_report=function()local r,h,w=rep,S.st.hero,wk()local b={{'h',r and F(L(-4461),r.n)or L(-4462)}}
+if r then
+if r.stop and r.stop~=''then b[#b+1]={'note',r.stop}end
+local net=h.cash+h.bank-r.cash
+b[#b+1]={'t',money(h.cash)..'  ('..(net>=0 and'+'or'')..money(net)..')'}local s=L(-4463)..h.shifts-r.sh
+if r.paid>0 then s=s..L(-4464)..money(r.paid)end
+if h.skill>r.sk then s=s..' · '..craft(h.job and roleAt(S.st.towns[h.job.town],h.job.plot))..' +'..h.skill-r.sk..' ('..h.skill..'/100)'end
+b[#b+1]={'s',s}local function need(label,now,was)b[#b+1]={'bar',label..(now~=was and(now>was and' +'or' ')..now-was or''),now}end
+need(L(-170),h.health,r.hl);need(L(-3648),h.energy,r.en)need(L(-3650),h.food,r.fd);need(L(-4465),h.mood,r.md)local n1=S.st.news[1]if n1 and n1[1]>=r.day then b[#b+1]={'s',L(-4466)..S.newsText(n1)}end
+if h.ill then
+b[#b+1]={'t',L(-4467)}b[#b+1]={'b',L(-3810),function()U.go('cat','care')end}
+elseif not h.job then b[#b+1]={'b',L(-465),function()U.go('work')end}elseif h.food<35 then b[#b+1]={'b',L(-168),function()U.go('cat','food')end}end
+if w.rem>0 then b[#b+1]={'b',L(-4468)..w.rem,function()D.live(w.rem)end}end
+end
+b[#b+1]={'b',L(-4469),function()U.back()end}return b
+end
+S.on('week',function()local st,h=S.st,S.st.hero
+if not h or h.dead then return end
+local w,day,job=wk(),st.day,h.job
+local r,t
+if job then
+t=st.towns[job.town]r=roleAt(t,job.plot)if(job.wn or 0)>=3 then
+local n=(job.wks or 0)+1
+job.wks=n
+if n%4==0 then h.hasRec=true end
+if n==4 and h.town==t.id then
+local who=P.chance(t,job.plot,100)if who then who.rel=who.rel+10;S.news({'15s','15s'},t.id,P.name(who))end
+end
+if n%96==0 and h.stats then
+local k=r and(r[2]==3 and 1 or r[2]==2 and 2 or 4)or 2
+if h.stats[k]<6 then h.stats[k]=h.stats[k]+1 end
+end
+end
+job.wn=0
+end
+if h.jail or h.army then return end
+for k=#w.log,1,-1 do
+local e=w.log[k]if day>=e.d and Scene.waiting()==0 and(e.s==3 or job)then table.remove(w.log,k);Scene.push('wk2',{id=e.s==3 and'ht'or'hcl',kd=e.k});break end
+end
+if job and h.town==t.id and not w.trip and not w.run and not h.ill then
+local wks=job.wks or 0
+if day>=w.tn and wks>=3 and not h.mayor and r and r[4]~=''and(job.tier>=2 or S.rnd(4)==1)then
+local kinds,list={},{}for k in r[4]:gmatch('%a+')do kinds[#kinds+1]=k end
+for _,road in ipairs(W.roadsOf(t.id))do
+local q=st.towns[road[1]==t.id and road[2]or road[1]]if W.natOf(q)==W.natOf(t)and Town.has(q,'bed')then list[#list+1]=q.id end
+end
+if list[1]then
+local kd=kinds[S.rnd(#kinds)]w.tn=day+75+S.rnd(60)if Scene.push('wk3',{id='tof',c=list[S.rnd(#list)],kd=kd,n=KIND:get(kd)[3]+S.rnd(3),m=40+Hero.pay(t,job.tier)*6//100})then return end
+end
+end
+if day>=w.tw and wks>=2 and S.rnd(3)==1 then
+local k=S.rnd(4)if k~=w.tl and Scene.push('wk3',{id='j'..k,f=S.rnd(2)==1})then w.tl,w.tw=k,day+40+S.rnd(30)end
+elseif r and day>=w.hn and day-w.hl>=7 and wks>=1 and Scene.waiting()==0 and HAND:get(r[3])[2]then
+if Scene.push('wk2',{id='hc',kd=r[3]})then w.hn=day+(28+S.rnd(21))*min(3,1+w.hk//15)end
+end
+end
+if not job and h.cash<6*RATE and h.health>15 then
+local n=give({h.town,'biz'},Hero.pay(Hero.town(),1)*(30+Hero.q(1)*2)//100,'wages')h.energy=max(10,h.energy-12)if n>0 and day>=(w.poor or 0)then
+w.poor=day+28
+S.news({'15t','15t'},h.town,money(n))
+end
+end
+end)S.on('night',function()local st,h=S.st,S.st.hero
+if not h or h.dead then return end
+local day=st.day
+if day%7==0 then Hero.fx({mood=4})end
+local w=st.wk
+if not w then return end
+local c,r=w.trip,w.run
+if c then
+tripSync(c)if not c.on then
+if day>c.s+3 then w.trip=nil end
+elseif h.town==c.c and day-1<=c.e then
+give(boss()or'world',c.m,'trip')if day%7~=0 then
+local job=h.job
+if job then job.due,job.wn=job.due+Hero.pay(st.towns[job.town],job.tier)//6,(job.wn or 0)+1 end
+if c.d~=day-1 then c.p=c.p+1 end
+end
+if day==c.e then halt=L(-4472)end
+elseif day>c.e+4 then
+w.trip=nil
+S.news({'15v','15v'},0)end
+end
+if r then
+if h.town~=r.to or day>r.day+5 then w.run=nil else give(boss()or'world',40,'trip')end
+end
+end)local more=U.dealsMore
+more[#more+1]={{'13M','13M'},'gigs'}more[#more+1]={{'14+','14+'},'week_plan'}more[#more+1]={{'13o','13o'},'mission',function()return S.st.wk and S.st.wk.trip~=nil end}end
+do
+local S=Sim
+local L,T,F,K,W,Town,Hero,A,U,P,Scene=S.L,S.T,S.F,S.K,S.W,S.Town,S.Hero,S.A,S.U,S.People,S.Scene
+local scr,hash,clamp,money,pay=U.screens,S.hash,S.clamp,S.money,S.pay
+local min,max=math.min,math.max
+local RATE=40
+local M={}S.Money=M
+local function mon()local s=S.st
+local m=s.mon
+if not m then m={ln={},own={},ipo={},o={},j={},g={}};s.mon=m end
+return m
+end
+local function hero()return S.st.hero end
+local function fame(id,n)local h=hero();h.fame=h.fame or{};h.fame[id]=(h.fame[id]or 0)+(n or 0);return h.fame[id]end
+local function sums(s)return S.Story.sums(s)end
+local function spend(mins)local st=S.st
+if st.min+mins>S.DAY then S.note(L(-179));return false end
+st.min=st.min+mins
+return true
+end
+local function odds(n)return n>=70 and L(-4474)or n>=50 and L(-4475)or n>=30 and L(-4476)or n>=15 and L(-4477)or L(-4478)
+end
+local function hit(n)return S.rnd(100)<=n end
+local function ask(title,text,label,fn)U.go('m_sure',{title,text,label,fn})end
+scr.m_sure=function(a)if not a then return{{'h',L(-439)}}end
+return{{'h',a[1]},{'t',a[2]},{'gap',8},{'b',a[3],function()U.back();a[4]()end},{'b',L(-479),function()U.back()end}}
+end
+local function ab(id,x,label,sub,after)local a=A.by[id]return{'b',label or T(a.name),function()local ok=A.run(a,nil,x)if hero().dead then S.forget();U.home('dead')elseif ok and after then after()end
+end,sub,A.can(a,nil,x)}end
+local function person(key,salt)
+local r=hash(S.st.seed,key,salt)return{f=r%5<2,n=r//5%12+1,s=r//60%16+1,age=30+r//960%41,tm=r//39360%4+1}end
+local function fameWord(id)local n=fame(id)return n>=50 and L(-4479)or n>=15 and L(-4480)or n>-15 and L(-4481)
+or n>-50 and L(-4482)or L(-4483)end
+local function face(b,q,l1,l2,l3)b[#b+1]={'img',104,function(g,x,y)S.Face.who(g,x,y,0.85,q)U.bold(x+104,y+6,F(L(-4484),q.age),19);U.text(x+104,y+34,l1,17)
+if l2 then U.text(x+104,y+58,l2,16)end
+if l3 then U.text(x+104,y+80,l3,16)end
+end}end
+local TX=S.data(7240,0,18,{stage=1,brand=2,coin=3,good=4,bad=5,temper=6,hi=7,coax=8,pro=9,con=10,serv=11,care=12,edu=13,safe=14,clean=15,gift=16,rank=17,way=18})local KIND={g={'17X','17X'},s={'17Y','17Y'},b={'17Z','17Z'}}local function loanOf(k)for _,l in ipairs(mon().ln)do if l.k==k then return l end end end
+function M.limit()local h,t=hero(),Hero.town()local lim,own=h.job and Hero.pay(S.st.towns[h.job.town],h.job.tier)*8 or 0,false
+for i=1,#t.plots do if t.plots[i]>>16&3==2 then own=true;lim=lim+Town.price(t,i)//4 end end
+for _,l in ipairs(mon().ln)do if l.k~='s'then lim=lim-l.p end end
+if h.traits and h.traits.record then lim=lim//2 end
+if own and lim<1000*RATE then lim=1000*RATE end
+return clamp(lim,0,4000000)//1000*1000
+end
+local function borrow(k,sum,rate,wk,at)local m=mon()pay('world','hero',sum,'loan')m.ln[#m.ln+1]={k=k,p=sum,r=rate,w=wk,s=0,t=hero().town,at=at}end
+local function closed(m,n)table.remove(m.ln,n)S.news({'17a','17a'},0)
+end
+local function repay(n,sum)local m,h=mon(),hero()local l=m.ln[n]sum=min(sum,l.p)if h.cash<sum then return S.note(S.F(L(-1015),money(sum)))end
+pay('hero','world',sum,'loan')l.p=l.p-sum
+if l.p<=0 then closed(m,n)end
+end
+local function seize(h,m,l)
+for i in pairs(m.own)do M.sell(i,false,true)end
+if h.cash<l.p then
+local bt,bi,bv
+for _,t in ipairs(S.st.towns)do
+for i=1,#t.plots do
+if t.plots[i]>>16&3==2 and not(h.home and h.home.town==t.id and h.home.plot==i)then
+local v=t.id*1000+i==l.at and 2000000000 or Town.price(t,i)
+if v>(bv or 0)then bt,bi,bv=t,i,v end
+end
+end
+end
+if bt then
+local name=Town.at(bt,bi).name
+A.by.sell.run(h,bt,nil,bi)S.news({'17b','17b'},0,name)end
+end
+local x=min(h.cash,l.p)if x>0 then pay('hero','world',x,'loan');l.p=l.p-x end
+end
+local function loans(h,m)for n=#m.ln,1,-1 do
+local l=m.ln[n]local int=l.p*l.r//48000
+local due=min(l.w,l.p+int)if h.cash<due and h.cash+h.bank>=due then pay('bank','hero',due-h.cash,'deposit')end
+l.p=l.p+int
+if h.cash>=due then
+pay('hero',{l.t,'biz'},min(int,due),'interest');pay('hero','world',due-min(int,due),'loan')
+l.p,l.s=l.p-due,0
+else
+l.s=min(5,l.s+1)if l.s==1 then S.news({'17c','17c'},0,money(due))elseif l.s==3 then S.news({'17d','17d'},0)
+elseif l.s==4 then S.news({'17e','17e'},0)end
+if l.s>=4 then seize(h,m,l)elseif l.s==3 then
+local x=min(h.cash,l.p)if x>0 then pay('hero','world',x,'loan');l.p=l.p-x end
+end
+if l.s==5 then fame(l.t,-3);Hero.fx({mood=-6})end
+end
+if l.p<=0 then closed(m,n)end
+end
+end
+local function pct(r)return r//10 ..L(-4585)..r%10 ..'%'end
+scr.bank=function()local h,m,t=hero(),mon(),Hero.town()local here=Town.has(t,'bank')local b={{'h',L(-4586)},{'r',L(-4587),money(h.bank)..L(-4588)}}
+if here then
+if h.cash>0 then b[#b+1]=ab('put',h.cash,L(-4589)..money(h.cash))end
+if h.bank>0 then b[#b+1]=ab('take',h.bank,L(-4590)..money(h.bank))end
+else b[#b+1]={'s',L(-4591)}end
+if h.debt then
+b[#b+1]={'r',L(-945),money(h.debt)}b[#b+1]={'b',L(-4592)..money(min(h.debt,10*RATE)),function()S.Story.repay()end}end
+for n,l in ipairs(m.ln)do
+b[#b+1]={'r',T(KIND[l.k]),money(l.p)}b[#b+1]={'s',pct(l.r)..L(-4593)..money(l.w)..L(-4594)..T(TX:get('stage')[min(4,l.s)+1])}
+local part=min(l.p,max(25*RATE,l.w*4))b[#b+1]={'g',{L(-4592)..money(part),function()repay(n,part)end},{L(-4595),function()repay(n,l.p)end}}end
+if#m.ln==0 and not h.debt then b[#b+1]={'s',L(-4596)}end
+if not here then return b end
+local lim=M.limit()b[#b+1]={'t',lim>0 and F(L(-4597),money(lim))or L(-4598)}
+local g={'g'}for k=1,3 do
+local amt=lim>4000*RATE and lim*k//3000*1000 or lim>=100*RATE and({100,400,1000})[k]*RATE or k==1 and lim or 0
+if amt>0 and amt<=lim and not loanOf('g')then
+local wk=(amt*(amt>4000*RATE and 10 or 25)+999)//1000
+g[#g+1]={money(amt),function()ask(F(L(-4599),money(amt)),F(L(-4600),money(wk)),
+L(-2425),function()borrow('g',amt,104,wk)end)end}end
+end
+if#g>1 then b[#b+1]=g elseif loanOf('g')then b[#b+1]={'s',L(-4601)}end
+local pal=h.job
+for _,p in ipairs(h.pp)do if p.rel>=60 then pal=true end end
+b[#b+1]={'b',sums(L(-4602)),function()borrow('s',120*RATE,75,8*RATE)end,nil,loanOf('s')and L(-4601)
+or not pal and L(-4603)or nil}return b
+end
+local function papers()local m,st=mon(),S.st
+local a=m.a
+if not a then
+a={{k=1,p=1000,v=1000,h={}}}
+m.a=a
+for id,t in ipairs(st.towns)do
+local u=Town.count(t,'plant')>0 and K.by.plant or Town.count(t,'factory')>0 and K.by.factory or Town.count(t,'mine')>0 and K.by.mine
+if u and#a<7 and hash(st.seed,id,901)%4>0 then
+local v=320+hash(st.seed,id,902)%40*40
+a[#a+1]={k=2,c=id,u=u,b=(#a+st.seed)%12+1,p=v*(70+hash(st.seed,id,903)%70)//100,v=v,o=v,h={}}
+end
+end
+if a[3]then a[3].x=st.day+60+S.rnd(490)end
+end
+local y,has=S.year(),{}for _,q in ipairs(a)do has[q.k]=true end
+if y>=1971 and not has[3]then
+for c=1,min(4,st.nn or 1)do
+local v=500+hash(st.seed,c,905)%30*120
+if c~=W.natOf(st.towns[1])then a[#a+1]={k=3,c=c,p=v,v=v,h={}}end
+end
+end
+if y>=1976 and not has[4]then a[#a+1]={k=4,p=2000,v=2000,h={}}end
+if y>=2010 and not has[5]then a[#a+1]={k=5,p=360,v=360,h={}}end
+return a
+end
+local function brand(q)return TX:get('brand')[q.b]end
+local function nameOf(q)if q.k==2 then return'«'..T(brand(q))..'»'end
+if q.k==3 then return T(TX:get('coin')[(q.c-1)%8+1])..' · '..W.natName(q.c)end
+return q.k==1 and L(-4604)or q.k==4 and L(-4605)or L(-4606)end
+local function about(q)if q.k==2 then return T(K.list[q.u].name)..', '..Town.name(S.st.towns[q.c])end
+return q.k==3 and L(-4607)or q.k==1 and L(-4608)or q.k==4 and L(-4609)or L(-4610)end
+local function fee()local t=Hero.town()if S.year()>=1998 then return 3 end
+if Town.has(t,'bank')then return Town.pop(t)>=1500 and 10 or 25 end
+if S.year()>=1905 and Town.has(t,'mail')then return 25 end
+end
+local function worthOf(q,n)return n*q.p//1000*1000+n*q.p%1000 end
+function M.buy(i,cash)local m,h,f=mon(),hero(),fee()local q=m.a[i]if not f or q.dead then return S.note(L(-4611))end
+local o=m.own[i]or{n=0,b=0}local unit=q.p*(1000+f)local n=min(min(cash,h.cash,400000)*1000//unit,320000//q.p-o.n)
+if n<1 then return S.note(L(-4612))end
+local c=(n*unit+999)//1000
+pay('hero','world',c,'stock')o.n,o.b=o.n+n,o.b+c
+m.own[i]=o
+S.note(F(L(-4613),n,money(c)))
+end
+function M.sell(i,half,force)local m,f=mon(),fee()local q,o=m.a[i],m.own[i]if force then f=f or 25 end
+if not f or not o then return S.note(L(-4614))end
+local n=half and max(1,o.n//2)or o.n
+local v=n*q.p
+local got=v//1000*(1000-f)+v%1000*(1000-f)//1000
+local base=n==o.n and o.b or o.b//2
+pay('world','hero',got,'stock')o.n,o.b=o.n-n,o.b-base
+if o.n<1 then m.own[i]=nil end
+S.note(F(got>=base and L(-4615)or L(-4616),money(got),money(math.abs(got-base))))
+end
+local function seen(q)if not q.s or S.st.day-q.s>120 then return L(-4617)end
+if q.r==0 then return L(-4618)end
+return q.r>=115 and L(-4619)or q.r<=87 and L(-4620)
+or L(-4621)end
+local function fall(m,i,q)q.p,q.v,q.x,q.dead=4,4,nil,true
+m.nw={S.st.day,i,9}end
+local function give(acc,sum)if sum<=0 or S.st.towns[acc[1]][acc[2]]<sum then return 0 end
+pay(acc,'hero',sum,'dividend')return sum
+end
+local function market(m)local a,st=m.a,S.st
+local wk=st.day//7
+local function d(i,s,n)return hash(st.seed,wk,i*8+s)%n+1 end
+local crash=d(0,0,420)==1
+local sum,cnt=0,0
+for i,q in ipairs(a)do
+local was,k=q.p,q.k
+if k==2 and not q.dead then
+local t=st.towns[q.c]local c=Town.scan(t)local tv=q.o*((c.n[q.u]or 0)==0 and 50 or 70+(c.jobs>0 and(t.emp or 0)*30//c.jobs or 0))//100
+q.v=max(24,q.v+(tv-q.v)//40+q.v*(d(i,1,41)-21)//2000)if d(i,2,60)==1 then
+local up=d(i,3,2)==1
+q.v,q.p=q.v*(up and 115 or 85)//100,q.p*(up and 108 or 92)//100
+m.nw={st.day,i,up and d(i,4,4)or 4+d(i,4,4)}if next(m.own)then S.news({'«{1}»: {2}','"{1}": {2}'},0,brand(q),TX:get(up and'good'or'bad')[m.nw[3]-(up and 0 or 4)])end
+end
+if q.x then
+q.p=q.p*126//125+1
+if st.day>q.x then
+fall(m,i,q)if next(m.own)then S.news({'18E','18E'},0,brand(q))end
+end
+else q.p=q.p+(q.v-q.p)//20 end
+if not q.dead then q.p=max(4,q.p*(975+d(i,5,49))//1000);sum=sum+q.p*1000//q.o;cnt=cnt+1 end
+elseif k==3 then
+q.v=clamp((q.v*(995+d(i,1,9))+500)//1000,100,40000)if d(i,2,220)==1 then q.v=q.v*3//5;m.nw={st.day,i,10}end
+q.p=max(50,q.p+(q.v-q.p)*3//10+d(i,3,21)-11)
+elseif k==5 then q.p=clamp(q.p*(856+d(i,1,287))//1000,20,900000)end
+if crash and(k==2 and not q.dead or k>=4)then q.p=max(4,q.p*62//100)end
+local hh=q.h
+hh[#hh+1]=was
+if#hh>24 then table.remove(hh,1)end
+end
+for _,q in ipairs(a)do if q.k==4 and cnt>0 and m.mean then q.p=max(50,q.p*clamp(sum//cnt*1000//m.mean,500,1500)//1000)end end
+m.mean=cnt>0 and sum//cnt or nil
+if crash then
+m.nw={st.day,0,11}if next(m.own)then S.news({'18F','18F'},0)end
+end
+m.q=(m.q or 0)+1
+if m.q>=12 then
+m.q=0
+local got,cap=0,1
+for id,t in ipairs(st.towns)do if t.cap and t.nat==W.natOf(Hero.town())then cap=id end end
+for i,o in pairs(m.own)do
+local q=a[i]if q.k==1 then got=got+give({cap,'gov'},o.n*10)elseif q.k==2 and not q.dead and not q.x then got=got+give({q.c,'biz'},o.n*q.v*9//1000)
+elseif q.k==4 and a[2]then got=got+give({a[2+wk%cnt].c,'biz'},o.n*q.p*7//1000)end
+end
+if got>0 then S.news({'18G','18G'},0,money(got))end
+end
+end
+local function nwLine(m)local e=m.nw
+local q=e and m.a[e[2]]if not e or S.st.day-e[1]>=14 then return end
+if e[3]==11 then return L(-4623)end
+if e[3]==10 then return nameOf(q)..L(-4625)end
+if e[3]==9 then return nameOf(q)..L(-4626)end
+return nameOf(q)..': '..T(TX:get(e[3]>4 and'bad'or'good')[(e[3]-1)%4+1])end
+local function chart(g,q,x,y,w,h)local hh,lo,hi=q.h,q.p,q.p
+for _,v in ipairs(hh)do lo,hi=min(lo,v),max(hi,v)end
+if(hi-lo)*16<q.p then lo,hi=lo-q.p//20-1,hi+q.p//20+1 end
+local n,pts=#hh+1,{}for k=1,n do
+local v=hh[k]or q.p
+pts[#pts+1]=x+(k-1)*w//max(1,n-1);pts[#pts+1]=y+h-(v-lo)*h//(hi-lo)end
+if n>1 then g:polyline(pts)end
+end
+local function change(q)local o=q.h[max(1,#q.h-3)]or q.p
+local n=(q.p-o)*100//max(1,o)return(n>0 and'+'or'')..n..'%'end
+local function mine(t,i)local h=hero();return t.plots[i]>>16&3==2 and not(h.home and h.home.town==t.id and h.home.plot==i)end
+local tab=1
+scr.stock=function()
+local m,t=mon(),Hero.town()local a=papers()local sum=0
+for i,o in pairs(m.own)do sum=sum+worthOf(a[i],o.n)end
+local b={{'h',L(-4627)},{'s',L(-4628)},{'t',L(-4629)..money(sum)},{'g'}}
+for k,name in ipairs{L(-4630),L(-4631),L(-4632)}do b[4][k+1]={name,function()tab=k;U.page=1 end,tab==k}end
+if tab==3 then
+local any
+for i=1,#t.plots do
+if mine(t,i)then
+local key,w=t.id*1000+i,Town.price(t,i)local q=m.ipo[key]
+any=true
+b[#b+1]={'r',T(Town.at(t,i).name),L(-4633)..money(w)..(q and F(L(-4634),q.s)or'')}if q then b[#b+1]={'bar',L(-4635),q.m,q.m>=50 and L(-4636)or q.m>=15 and L(-4637)or L(-4638)}end
+local g={'g'}for _,s in ipairs{10,25,40}do
+g[#g+1]={s..'%',function()if w<5000*RATE then return S.note(F(L(-4639),money(5000*RATE),money(w)))end
+if(q and q.s or 0)+s>80 then return S.note(L(-4640))end
+local got=w//100*s*92//100
+ask(F(L(-4641),s),F(L(-4642),money(got)),L(-4643),function()
+pay('world','hero',got,'issue')local e=m.ipo[key]or{s=0,m=60}e.s=e.s+s
+m.ipo[key]=e
+S.news({'18a','18a'},0,Town.at(t,i).name,e.s)end)end}end
+if q then
+local c=w//100*q.s*11//10
+g[#g+1]={L(-4645),function()
+ask(L(-4646),money(c)..'.',L(-4647),function()if hero().cash<c then return S.note(F(L(-1015),money(c)))end
+pay('hero','world',c,'issue');m.ipo[key]=nil
+end)end}end
+b[#b+1]=g
+end
+end
+if not any then b[#b+1]={'t',L(-4648)}end
+return b
+end
+local any
+for i,q in ipairs(a)do
+local o=m.own[i]if tab==1 or o then
+any=true
+b[#b+1]={'img',64,function(g,x,y,w)U.round(x-8,y,w+16,58)U.bold(x+2,y+6,nameOf(q),18);U.text(x+2,y+32,o and L(-4649)..o.n..' · '..money(worthOf(q,o.n))or about(q),15)
+chart(g,q,x+270,y+10,70,38)U.bold(x+352,y+6,money(q.p),17);U.text(x+352,y+32,q.dead and L(-4650)or change(q),16)U.hit(x-8,y,w+16,58,function()U.go('paper',i)end)end}end
+end
+if not any then b[#b+1]={'t',L(-4651)}end
+local s=nwLine(m)if s then b[#b+1]={'s',s}end
+return b
+end
+scr.paper=function(i)local m,h,f=mon(),hero(),fee()local q=m.a and m.a[i or 0]if not q then return{{'h',L(-4627)}}end
+local o=m.own[i]local b={{'h',nameOf(q)},{'s',about(q)},{'img',150,function(g,x,y,w)
+U.bold(x,y,money(q.p),26);U.text(x+200,y+8,L(-4652)..change(q),18)U.round(x-2,y+40,w+4,104);chart(g,q,x+4,y+48,w-8,88)end},{'t',o and F(L(-4653),o.n,money(worthOf(q,o.n)),money(o.b))or L(-4654)},
+{'s',f and L(-4655)..pct(f)or L(-4656)}}if q.k==2 and not q.dead then
+b[#b+1]={'t',seen(q)}b[#b+1]={'b',L(-4657),function()
+if not spend(120)then return end
+q.s,q.r=S.st.day,q.x and 0 or q.v*100//q.p
+Hero.fx({energy=-8})end,nil,h.town~=q.c and L(-4658)..Town.name(S.st.towns[q.c])..'.'or nil}if q.x and q.r==0 and q.s and S.st.day-q.s<=120 then
+b[#b+1]={'b',L(-4659),function()
+fall(m,i,q)local t=Hero.town()pay(t.biz>=60*RATE and{t.id,'biz'}or'world','hero',60*RATE,'story')fame(t.id,10)S.note(sums(L(-4660)))
+S.news({'18r','18r'},0,brand(q))end}end
+end
+if f and not q.dead then
+local g={'g'}for _,v in ipairs{25,100,500}do g[#g+1]={L(-4662)..money(v*RATE),function()M.buy(i,v*RATE)end}end
+b[#b+1]=g
+b[#b+1]={'b',L(-4663)..money(h.cash),function()ask(L(-4664),L(-4665),L(-3416),function()M.buy(i,h.cash)end)
+end}end
+if o then b[#b+1]={'g',{L(-4666),function()M.sell(i,true)end},{L(-4667),function()M.sell(i)end}}end
+return b
+end
+local sell0=A.by.sell.run
+A.by.sell.run=function(h,t,i,x)local m=mon()local key=t.id*1000+x
+local q=m.ipo[key]local due=q and Town.price(t,x)//100*q.s
+local out=sell0(h,t,i,x)if q then pay('hero','world',min(h.cash,due),'issue');m.ipo[key]=nil end
+m.o[key]=nil
+return out
+end
+local function holders(h,m)for key,q in pairs(m.ipo)do
+local t,i=S.st.towns[key//1000],key%1000
+if not mine(t,i)then m.ipo[key]=nil
+else
+local y=Town.yield(t,i)pay('hero','world',min(h.cash,y*q.s//100),'issue')q.m=clamp(q.m+(y>0 and 1 or-3),0,100)if q.s>50 and q.m<15 then
+S.news({'18y','18y'},0,Town.at(t,i).name)
+A.by.sell.run(h,t,nil,i)elseif hash(S.st.seed,S.st.day,key,7)%40==0 and t.id==h.town and Scene.waiting()==0 then Scene.push('sx_meet',{key=key})end
+end
+end
+end
+local function mood(a,n)local q=mon().ipo[a.key];if q then q.m=clamp(q.m+n,0,100)end end
+Scene.def('sx_meet',{t={'18z','18z'},
+x=function(a)return T(Town.at(S.st.towns[a.key//1000],a.key%1000).name)..L(-4670)end,
+o={{function()return sums(L(-4671))end,function(a)if hero().cash<10*RATE then S.note(sums(L(-4672)));return false end
+pay('hero',{hero().town,'biz'},10*RATE,'issue');mood(a,12)return L(-4673)end},
+{{'192','192'},function(a)mood(a,hit(50)and 10 or-4);Hero.fx({mood=-2});return L(-4675)end},
+{{'194','194'},function(a)mood(a,16);Hero.fx({mood=-5});return L(-4677)end}}})Scene.def('sx_tip',{t={'196','196'},
+x=function(a)return F(L(-4679),nameOf(mon().a[a.i]))end,o={{function()return sums(L(-4680))end,function(a)
+local q=mon().a[a.i]if hero().cash<30*RATE or not fee()or q.dead then S.note(sums(L(-4681)));return false end
+q.p=q.p*(hit(45)and 125 or 80)//100
+M.buy(a.i,30*RATE)return L(-4682)end},
+{{'19B','19B'},function()Hero.fx({mood=1});return L(-4684)end}}})local price0=Town.price
+local function ad(t,i,p)local k=K.list[p&63]
+return p>>6&3==2 or k.cap>0 and k.cap<=8 and p>>8&255==0 or hash(S.st.seed,t.id*1000+i,954+S.st.day//56)%5==0
+end
+local function owner(t,i)local k,p=Town.at(t,i)if not k or p>>16&3~=0 or p>>6&3==1 or p>>18&15==0 then return end
+local key=t.id*1000+i
+local q=person(key,951)
+q.key,q.d,q.i,q.t,q.k,q.ad=key,mon().o[key]or{},i,t,k,ad(t,i,p)return q
+end
+function Town.price(t,i)local v=price0(t,i)local m=S.st.mon
+local d=m and m.o[t.id*1000+i]if d then
+local own=(t.plots[i]or 0)>>16&3
+if d.a and own==0 then return d.a end
+if d.paid and own==2 and(d.f or S.st.day-d.u<336)and d.paid*5//4<v then return d.paid*5//4 end
+end
+return v
+end
+local function least(q)local d=q.d
+local kf=(q.ad and 100 or({135,180,110,115})[q.tm])*(100-Hero.q(5)*3)//100*(600-clamp(fame(q.t.id),-60,60))//600*(100-(d.m or 0))//100
+if d.f then kf=kf*3//4 end
+return price0(q.t,q.i)//100*max(kf,d.f and 54 or 72)
+end
+local function keep(q)q.d.u=S.st.day;mon().o[q.key]=q.d;return q.d end
+local function shut(q)local no=(q.d.no or 0)-S.st.day
+if no>0 then S.note(L(-4685)..no..'.');return true end
+end
+local function coaxOdds(q)return clamp(({35,18,55,45})[q.tm]+Hero.q(5)*8+fame(q.t.id)//5,5,90)end
+local function pressOdds(q)return clamp(22+({0,-18,5,30})[q.tm]+Hero.q(1)*6-fame(q.t.id)//4,5,85)end
+local function bid(q,n)if shut(q)then return end
+if hero().cash<n then return S.note(L(-4686))end
+if not spend(20)then return end
+local d=keep(q)local r=n*100//max(1,least(q)//100)//100
+if r>=100 then
+d.a,d.no,d.t=n,nil,nil
+S.note(r>=160 and L(-4687)
+or F(L(-4688),money(n)))return true
+end
+d.t=(d.t or 0)+(r<40 and 2 or 1)local left=(Hero.q(5)>=2 and 4 or 3)-d.t
+local s=r<40 and L(-4689)or r<75 and L(-4690)
+or L(-4691)if left<=0 then d.t,d.no=nil,S.st.day+10;s=s..L(-4692)
+else s=s..L(-4693)..left..'.'end
+S.note(s)return left<=0
+end
+local function coax(q)local d=q.d
+if shut(q)then return end
+if d.day==S.st.day then return S.note(L(-4694))end
+if(d.m or 0)>=15 then return S.note(L(-4695))end
+if not spend(60)then return end
+keep(q).day=S.st.day
+if hit(coaxOdds(q))then
+d.m=(d.m or 0)+5
+S.note(L(-4696))
+else
+S.note(T(TX:get('coax')[q.tm]))if hit(25)then d.no=S.st.day+5 end
+end
+end
+local function press(q)local d,h,id=q.d,hero(),q.t.id
+if shut(q)then return end
+if d.f then return S.note(L(-4697))end
+if not spend(60)then return end
+keep(q)if hit(pressOdds(q))then
+d.a,d.f=nil,1
+fame(id,-5)return S.note(L(-4698))
+end
+d.no=S.st.day+30
+local s=fame(id)>=25 and L(-4699)or q.tm==2 and L(-4700)or L(-4701)
+fame(id,-3)if hit(26+(h.fame[id]<0 and 10 or 0))then
+local fine=min(h.cash,60*RATE)if fine>0 then pay('hero',{id,'gov'},fine,'fine')end
+Hero.fx({mood=-20})S.news({'0Af','0Af'},0,{'19U','19U'},money(fine))
+s=s..L(-4703)end
+S.note(s)end
+for _,id in ipairs{'buy','buy_home'}do
+local a=A.by[id]local test,run=a.test,a.run
+a.test=function(h,t,i,x)local q=id=='buy'and x and owner(t,x)if q and not(q.d.a or q.ad)then return L(-4704)end
+return test(h,t,i,x)end
+a.run=function(h,t,i,x)local m,key=mon(),t.id*1000+x
+local d=m.o[key]local v=d and d.a and price0(t,x)local out=run(h,t,i,x)m.o[key]=v and d.a<v*4//5 and{paid=d.a,u=S.st.day,f=d.f}or nil
+return out
+end
+end
+local function credit(q,id)local h,cost=hero(),Town.price(q.t,q.i)
+local n=cost*3//5
+pay('world','hero',n,'loan')if A.run(A.by[id],nil,q.i)then
+local m=mon()m.ln[#m.ln+1]={k='b',p=n,r=80,w=(n*75+9999)//10000,s=0,t=h.town,at=q.key}U.back()else pay('hero','world',n,'loan')end
+end
+local function hint(q)local h=hero()local e=44-h.edu*8-Hero.q(4)*4
+if e>44 then return L(-4705)end
+e=max(6,e)local mid=least(q)//100*(100+hash(S.st.seed,q.key,977)%(e+1)-e//2)//100
+return F(L(-4706),money(mid*(100-e//2)),money(mid*(100+e//2)))
+end
+local sum=0
+scr.owner=function(i)local t,h=Hero.town(),hero()local q=i and owner(t,i)if not q then return{{'h',L(-4707)},{'t',L(-4708)}}end
+local d,id=q.d,t.id
+local b={{'h',P.name(q)}}
+face(b,q,L(-4709)..S.lower(T(q.k.name)),T(TX:get('temper')[q.tm]),fameWord(id))b[#b+1]={'t',T(TX:get('hi')[q.tm])}b[#b+1]={'t',d.a and L(-4710)..money(d.a)or q.ad and L(-4711)..money(Town.price(t,i))
+or d.f and L(-4712)or(d.m or 0)>0 and L(-4713)or L(-4714)}if not d.a then
+b[#b+1]={'s',L(-4715)..odds(coaxOdds(q))..L(-4716)..odds(pressOdds(q))..'.'}
+b[#b+1]={'s',hint(q)}end
+if d.a or q.ad then
+local act=q.k.cap>0 and q.k.cap<=8 and Town.numOf(t.plots[i])==0 and Town.isOpen(t,i)and'buy_home'or'buy'local cost=Town.price(t,i)b[#b+1]=ab(act,i,L(-4717),money(cost),U.back)
+if Town.has(t,'bank')then
+b[#b+1]={'b',F(L(-4718),money(cost-cost*3//5)),function()credit(q,act)end,F(L(-4719),money((cost*3//5*75+9999)//10000)),loanOf('b')and L(-4720)
+or h.traits and h.traits.record and L(-4721)or A.can(A.by[act],nil,i)and L(-4722)or nil}end
+end
+if not d.a then
+b[#b+1]={'b',L(-4723),function()sum=min(h.cash,least(q)*4//5)//100;U.go('bid',i)end}
+b[#b+1]={'b',L(-4724),function()coax(q)end}end
+b[#b+1]={'b',L(-4725),function()if shut(q)or not spend(30)then return end
+Hero.fx({mood=2})local who=P.chance(t,i,30)S.note(L(-4726)..(who and' '..F(L(-183),P.name(who))or''))
+end}if not d.a then b[#b+1]={'b',L(-4727),function()press(q)end}end
+return b
+end
+local function pad(b,limit)sum=clamp(sum,0,max(0,limit))b[#b+1]={'img',282,function(g,x,y,w)U.round(x,y,w,48);U.mid(x,w,y+9,money(sum*100),26,true)
+local function key(c,r,kw,label,fn)U.btn(x+c*90,y+58+r*56,kw,46,label,fn)end
+local function add(n,mul)return function()sum=sum>(limit-n)//mul and limit or sum*mul+n end end
+for n=1,9 do key((n-1)%3,(n-1)//3,84,tostring(n),add(n,10))end
+key(0,3,84,'0',add(0,10));key(1,3,84,'00',add(0,100));key(2,3,84,L(-4728),function()sum=sum//10 end)
+key(3,0,178,L(-4729),function()sum=limit end);key(3,1,178,L(-4730),function()sum=limit//2 end)key(3,2,178,L(-4731),function()sum=limit//10 end);key(3,3,178,L(-4732),function()sum=0 end)end}
+end
+scr.bid=function(i)local t,h=Hero.town(),hero()local q=i and owner(t,i)if not q or q.d.a then return{{'h',L(-4733)},{'b',L(-675),function()U.back()end}}end
+local b={{'h',L(-4734)..S.lower(T(q.k.name))},{'t',L(-4735)},{'s',hint(q)}}
+pad(b,h.cash//100)b[#b+1]={'b',F(L(-4736),money(sum*100)),function()if bid(q,sum*100)then U.back()end end,nil,sum<1 and L(-4737)or nil}return b
+end
+scr.ads=function()local t=Hero.town()
+local b={{'h',L(-4738)},{'s',Town.name(t)..L(-4739)}}local free=0
+for i=1,#t.plots do
+local p=t.plots[i]if p==0 then
+free=free+1
+if free<=3 then b[#b+1]={'b',L(-4740),function()U.go('spot',i)end,money(Town.land(t))}end
+elseif p>>16&3==0 and p>>6&3~=1 and p>>18&15>0 and ad(t,i,p)then
+b[#b+1]={'b',T(Town.at(t,i).name)..(p>>6&3==2 and L(-4741)or''),function()U.go('spot',i)end,money(Town.price(t,i))}end
+end
+if#b==2 then b[#b+1]={'t',L(-4742)}end
+return b
+end
+local function reporter(t)if not Town.has(t,'ads')then return end
+local j=mon().j[t.id]or{r=0}local q=person(t.id*1000,3000)q.j,q.honest=j,q.tm==2 or q.tm==3
+return q
+end
+local function article(t,j,good)local k=S.rnd(4)local pair=TX:get(good and'pro'or'con')[k]
+fame(t.id,good and 4 or-4)j.last={S.st.day,k,good}S.news({'1A7','1A7'},t.id,F(T(pair),Hero.name()),good and'+4'or'-4')return F(T(pair),Hero.name())end
+scr.press_man=function()local t,h=Hero.town(),hero()
+local q=reporter(t)if not q then return{{'h',L(-4744)},{'t',L(-4745)}}end
+local j,day=q.j,S.st.day
+local b={{'h',P.name(q)}}face(b,q,L(-4746),q.honest and L(-4747)or L(-4748),fameWord(t.id))
+b[#b+1]={'t',j.r>=25 and L(-4749)or j.r<=-25 and L(-4750)
+or L(-4751)}b[#b+1]={'s',(j.hush or 0)>day and L(-4752)or(j.paid or 0)>day and L(-4753)or j.r>=25 and L(-4754)
+or j.r<=-25 and L(-4755)or L(-4756)}if j.last and day-j.last[1]<7 then b[#b+1]={'s',L(-4757)..F(T(TX:get(j.last[3]and'pro'or'con')[j.last[2]]),Hero.name())}end
+local cost=(25+(Town.pop(t)>=3000 and 60 or 40))*RATE
+local function act(label,mins,fn,sub,off)b[#b+1]={'b',label,function()if j.day==day then return S.note(L(-4758))end
+if not spend(mins)then return end
+j.day=day
+mon().j[t.id]=j
+S.note(fn())end,sub,off}end
+act(L(-4759),60,function()j.r=min(100,j.r+5+S.rnd(5));return L(-4760)end)
+act(L(-4761),90,function()j.int=day;return L(-4762)..article(t,j,j.r>-25)end,nil,day-(j.int or-99)<28 and L(-4763)or nil)act(L(-4764),60,function()
+if q.honest then j.r=max(-100,j.r-35);return L(-4765)..article(t,j,false)end
+pay('hero',{t.id,'folk'},cost,'bribe')j.paid,j.r=day+120,max(j.r,20)return L(-4766)
+end,money(cost),h.cash<cost and L(-416)or nil)act(L(-4767),60,function()if hit(clamp(20+(q.tm==4 and 30 or 0)+Hero.q(1)*6,5,85))then j.hush,j.r=day+180,min(j.r,-20);return L(-4768)end
+j.r=max(-100,j.r-40)return L(-4769)..article(t,j,false)end)return b
+end
+local function group(k)local s=k.tags or'';return s:find('heal',1,true)and'care'or s:find('study',1,true)and'edu'or(k.id=='police'or k.id=='fire'or k.id=='court')and'safe'or'clean'end
+local function service(t,key)local c=Town.scan(t)local _,e,j=Town.labour(t)local staff,halls=0,0
+for kind,n in pairs(c.n)do
+local k=K.list[kind]if k.pub and(not key or group(k)==key)then staff,halls=staff+k.jobs*n,halls+n end
+end
+return(j>0 and staff*e//j or 0)*620+halls*200
+end
+local function mayor(t)return hero().mayor==t.id end
+scr.purse=function()local t=Hero.town()local c=Town.scan(t)local _,e,j=Town.labour(t)j=max(1,j)local firms=c.prod*e//j*40+c.trade*e//j*20
+local out=service(t)local b={{'h',L(-4770)},{'s',Town.name(t)..L(-4771)..money(t.gov)},
+{'t',L(-4772)..money(e*31+firms)},{'r',L(-4773),money(e*31)},{'s',e..L(-4774)..money(620)},{'r',L(-4775),money(firms)},{'s',L(-4776)..c.shops},
+{'t',L(-4777)..money(out)}}for _,s in ipairs(TX:get('serv'))do b[#b+1]={'b',T(s[2]),function()U.go('purse_line',s[1])end,money(service(t,s[1]))}end
+local net=e*31+firms-out
+b[#b+1]={'t',L(-4778)..(net>=0 and'+'or'')..money(net)}
+b[#b+1]={'b',L(-4779),function()sum=0;U.go('gift')end}if mayor(t)then
+b[#b+1]={'b',L(-4780),function()sum=0;U.go('steal')end}b[#b+1]={'b',L(-4781),function()U.go('flee')end}
+end
+return b
+end
+scr.purse_line=function(key)local t=Hero.town()key=key or'care'local cost,name=service(t,key)for _,s in ipairs(TX:get('serv'))do if s[1]==key then name=T(s[2])end end
+local b={{'h',name},{'t',L(-4782)..money(cost)}}if cost==0 then b[#b+1]={'t',L(-4783)}return b end
+for _,e in ipairs(TX:get(key))do
+local part=cost*e[2]//100
+b[#b+1]={'r',T(e[1]),money(part)}b[#b+1]={'s',e[3]>0 and max(1,part//(62*e[3]))..L(-4784)..money(62*e[3])..L(-4785)or L(-4786)}
+end
+b[#b+1]={'s',L(-4787)..money(620)..L(-1138)}return b
+end
+local function bits(v)local n=0;while v>0 do v,n=v>>1,n+1 end;return n end
+local function rank(n)local r
+for _,q in ipairs(TX:get('rank'))do if n>=q[1]*620 then r=q end end
+return r
+end
+local function gift(t,e,n)local h,m,id=hero(),mon(),t.id
+local what,s=e[1],nil
+if what=='poor'then
+pay('hero',{id,'folk'},n,'gift')Hero.fx({mood=min(15,3+n//(100*RATE))})s=L(-4788)..n//10 ..L(-4789)
+else
+pay('hero',{id,'gov'},n,'gift')if what=='town'then
+if mayor(t)and(m.took or 0)>0 then
+local back=min(n,m.took)m.susp,m.took=max(0,m.susp-40*back//m.took),m.took-back
+s=L(-4790)
+else s=F(L(-4791),money(n))end
+else
+local at,low=nil,10
+for i=1,#t.plots do
+local k,p=Town.at(t,i)if k and k.pub and p>>6&3==0 and group(k)==what and p>>18&15<low then at,low=i,p>>18&15 end
+end
+local steps=at and min(n//Town.fix(t,at),10-low)or 0
+if steps>0 then
+pay({id,'gov'},'world',steps*Town.fix(t,at),'repair')t.plots[at]=Town.setCond(t.plots[at],low+steps)Town.touch(t)s=F(L(-4792),S.lower(T(Town.at(t,at).name)),low+steps)
+else s=T(e[4])end
+end
+end
+local was=m.g[id]or 0
+local now=min(1000000000,was+n)local up=max(n>=20*RATE and was==0 and 1 or 0,(bits(1+now//1240)-bits(1+was//1240))*4)local r0,r=rank(was),rank(now)m.g[id]=now
+fame(id,up)if r and r~=r0 then S.news({'1Av','1Av'},0,Town.pair(t),r[2])end
+S.note(s..(up>0 and L(-4794)..up..'.'or'')..(r and r~=r0 and L(-4795)..T(r[2])..'.'or''))sum=0
+end
+local pick=1
+scr.gift=function()local t,h,m=Hero.town(),hero(),mon()local given=m.g[t.id]or 0
+local r=rank(given)
+local list=TX:get('gift')local b={{'h',L(-4779)},{'s',L(-4796)..money(h.cash)..(given>0 and L(-4797)..money(given)or'')},{'s',r and L(-4798)..T(r[2])or L(-4799)},{'g'}}
+for k,e in ipairs(list)do b[4][k+1]={T(e[2]),function()pick=k end,pick==k}end
+b[#b+1]={'s',T(list[pick][3])}pad(b,h.cash//100)b[#b+1]={'b',sum>0 and L(-4800)..money(sum*100)or L(-4801),function()gift(t,list[pick],sum*100)end,nil,sum<1 and L(-4737)or nil}
+return b
+end
+function M.took()local m=S.st and S.st.mon;return m and m.took or 0,m and m.susp or 0 end
+scr.steal=function()local t,m=Hero.town(),mon()if not mayor(t)then return{{'h',L(-4780)},{'t',L(-4802)}}end
+local treas=max(0,t.gov)local took=m.took or 0
+local b={{'h',L(-4780)},{'s',L(-4803)..money(treas)},{'t',took>0 and F(L(-4804),money(took))or L(-4805)}}
+pad(b,treas//100)local n=sum*100
+local part=n*100//max(1,treas)if n>0 then b[#b+1]={'s',part>=50 and L(-4806)or part>=15 and L(-4807)or part>=3 and L(-4808)or L(-4809)}end
+b[#b+1]={'b',n>0 and L(-4810)..money(n)or L(-4801),function()ask(L(-4810)..money(n)..'?',L(-4811),L(-4812),function()
+pay({t.id,'gov'},'hero',n,'theft')m.took,m.susp=took+n,min(100,(m.susp or 0)+clamp(7+part*3//2+(part>=5 and 15 or 0),7,100))Hero.fx({mood=-2-part//8})sum=0
+S.note(part>=80 and L(-4813)
+or part>=30 and L(-4814)or part>=5 and L(-4815)or L(-4816))
+end)end,nil,n<1 and L(-4737)or nil}return b
+end
+local function takeBack(id,n)local h=hero()if h.cash<n and h.bank>0 then pay('bank','hero',min(h.bank,n-h.cash),'deposit')end
+n=min(h.cash,n)if n>0 then pay('hero',{id,'gov'},n,'theft')end
+return n
+end
+local function unseat(m,id,lost)local h=hero()h.mayor=nil
+fame(id,-lost)m.took,m.susp=nil,nil
+end
+local function havens(t)local best,out={},{}for id,q in ipairs(S.st.towns)do
+if q.nat~=t.nat then
+local d=W.dist(t.cells[1],q.cells[1])if not best[q.nat]or d<best[q.nat][2]then best[q.nat]={id,d}end
+end
+end
+for n=1,S.st.nn or 1 do if best[n]and#out<3 then out[#out+1]=best[n][1]end end
+return out
+end
+local way,to=1,1
+local function fleeOdds(k,base)return clamp(base+Hero.q(3)*4+Hero.q(6)*4-(mon().susp or 0)*(k==3 and 15 or k==1 and 7 or 4)//20,5,95)end
+scr.flee=function()
+local t,h,m=Hero.town(),hero(),mon()local list=mayor(t)and havens(t)or{}local b={{'h',L(-4781)},{'s',L(-4817)..money(h.cash)..L(-4818)..money(m.took or 0)}}if#list==0 then b[#b+1]={'t',L(-4819)}return b end
+to=clamp(to,1,#list)local g={'g'}for k,id in ipairs(list)do g[#g+1]={Town.name(S.st.towns[id]),function()to=k end,to==k}end
+b[#b+1]={'t',L(-4820)};b[#b+1]=g;b[#b+1]={'t',L(-4821)}local ways=TX:get('way')local fare=way==1 and 620*6 or way==2 and max(50*RATE,h.cash//6)or 0
+for k,q in ipairs(ways)do
+b[#b+1]={'b',T(q[1]),function()way=k end,k==way and L(-4822)or nil}if k==way then b[#b+1]={'s',T(q[3])..L(-4823)..odds(fleeOdds(k,q[2]))..'. '..(fare>0 and money(fare)or L(-3061))..'.'}end
+end
+b[#b+1]={'b',L(-4824),function()local dest=S.st.towns[list[to]]ask(L(-4825),Town.name(dest)..L(-4826),L(-4824),function()
+if not spend(240)then return end
+local took,q=m.took or 0,ways[way]pay('hero','world',fare,'fare')Hero.fx({mood=-8})if hit(fleeOdds(way,q[2]))then
+unseat(m,t.id,60)if took>0 then m.hunt={t.nat or 1,took,S.st.day+25+S.rnd(40),t.id}end
+h.town,h.job,h.seen[dest.id]=dest.id,nil,true
+if S.Map then S.Map.pin,S.Map.center=dest.cells[1],dest.cells[1]end
+S.news({'1BR','1BR'},0,Town.pair(dest),money(took))S.note(L(-4828)..Town.name(dest)..L(-4829))
+else
+takeBack(t.id,took+120*RATE)unseat(m,t.id,40)S.news({'1BU','1BU'},0)S.note(T(q[4]))end
+U.home('place')end)end,nil,h.cash<fare and F(L(-1015),money(fare))or nil}
+return b
+end
+Scene.def('p_hunt',{t={'1BV','1BV'},x=function(a)return F(L(-4832),money(a.s))end,
+o={{{'1BX','1BX'},function(a)local m,h=mon(),hero()local n=min(h.cash,a.s//5)pay('hero','world',n,'bribe')if n>=a.s//10 then m.hunt=nil elseif m.hunt then m.hunt[3]=S.st.day+30 end
+return money(n)..(m.hunt and L(-4834)or L(-4835))end},
+{{'1Ba','1Ba'},function(a)local m=mon()Hero.fx({energy=-15})if hit(clamp(62+Hero.q(3)*6,10,90))then
+if m.hunt then m.hunt[3]=S.st.day+60+S.rnd(60)end
+return L(-4837)
+end
+m.hunt=nil
+Hero.fx({mood=-12})return L(-4838)..money(takeBack(a.t,a.s))..'.'end},{{'1Bd','1Bd'},function(a)
+mon().hunt=nil
+Hero.fx({mood=10})return L(-4840)..money(takeBack(a.t,a.s))..L(-4841)end}}})S.on('week',function()local st=S.st
+local h,m=st.hero,st.mon
+if not m or not h or h.dead then return end
+local day,t=st.day,Hero.town()if m.ln[1]then loans(h,m)end
+if m.a then
+market(m)if next(m.own)and fee()and Scene.waiting()==0 and hash(st.seed,day,5,71)%30==0 then
+local i=2+hash(st.seed,day,6,71)%(#m.a-1)
+if m.a[i].k==2 and not m.a[i].dead then Scene.push('sx_tip',{i=i})end
+end
+end
+if next(m.ipo)then holders(h,m)end
+for key,d in pairs(m.o)do
+local age=day-(d.u or 0)if d.paid then if not d.f and age>=336 then m.o[key]=nil end
+elseif age>56 then m.o[key]=nil end
+end
+local j=m.j[t.id]
+if j and j.r~=0 and(j.hush or 0)<day and Town.has(t,'ads')and S.rnd(6)==1 then
+if(j.paid or 0)>day or j.r>=25 then article(t,j,true)elseif j.r<=-25 then article(t,j,false)end
+end
+if(m.took or 0)>0 and h.mayor and hit((m.susp or 0)//8)then
+local id=h.mayor
+local n=takeBack(id,m.took)
+unseat(m,id,40)S.news({'1Bg','1Bg'},0,money(n))end
+local hunt=m.hunt
+if hunt and day>=hunt[3]and not h.jail then
+if W.natOf(t)==hunt[1]then
+m.hunt=nil
+S.news({'1Bh','1Bh'},0,{'1Bi','1Bi'},money(takeBack(hunt[4],hunt[2])))
+elseif Scene.push('p_hunt',{s=hunt[2],t=hunt[4]})then hunt[3]=day+45 end
+end
+end)local function add(pair,name,shown)U.dealsMore[#U.dealsMore+1]={pair,name,shown}end
+add({'17g','17g'},'bank')add({'18J','18J'},'stock')add({'1A2','1A2'},'ads')
+add({'1Bj','1Bj'},'press_man',function()return Town.has(Hero.town(),'ads')end)add({'1Bk','1Bk'},'purse')U.spotMore[#U.spotMore+1]=function(b,t,i)local q=owner(t,i)if q then b[#b+1]={'b',L(-4847)..P.name(q),function()U.go('owner',i)end,(q.d.a or q.ad)and L(-4848)or nil}end
+local k=Town.at(t,i)local s=k and Town.isOpen(t,i)and k.tags or''if s:find('bank',1,true)then
+b[#b+1]={'b',L(-4849),function()U.go('bank')end}b[#b+1]={'b',L(-4850),function()U.go('stock')end}
+elseif s:find('ads',1,true)then b[#b+1]={'b',L(-4851),function()U.go('press_man')end}elseif s:find('office',1,true)then b[#b+1]={'b',L(-4770),function()U.go('purse')end}end
+end
+end
+do
+local S=Sim
+local L,U,Town,Hero,W,K,Scene,P=S.L,S.U,S.Town,S.Hero,S.W,S.K,S.Scene,S.People
+local scr,clamp,min,max=U.screens,S.clamp,math.min,math.max
+local RATE=S.Story and S.Story.RATE or 40
+local C={}S.Civic=C
+Hero.CAUSE.doom={'1Bq','1Bq'}
+local SC=S.data(7258,0,23,{debate=1,m1=2,m2=3,m3=4,m4=5,m5=6,m6=7,m7=8,g1=9,g2=10,g3=11,g4=12,g5=13,g6=14,omen=15,come=16,doom=17,gwo=18,gw1=19,gw2=20,gw3=21,green=22,hunt=23})local KIND=S.data(7281,7,7,nil)local WORK=S.data(7288,0,10,{rail=1,road=2,dam=3,light=4,mast=5,air=6,stat=7,park=8,star=9,crane=10})local LIST=S.data(7298,0,14,{rich=1,poor=2,fair=3,kinds=4,mon=5,econ=6,shift=7,steal=8,way=9,bribe=10,stance=11,alive=12,new=13,why=14})local function hero()return S.st.hero end
+local function civ()local st=S.st
+local c=st.civ
+if not c then c={t={},hits={},gw={},trail={},next=st.day+90,st=2,dirt=0,honor=0};st.civ=c end
+return c
+end
+local function rec(id)local c=civ();local r=c.t[id];if not r then r={};c.t[id]=r end;return r end
+local function note(pair,town,...)if S.Press then S.Press.note('town',pair,town,...)else S.news(pair,town,...)end end
+local function fame(id,n)local h=hero()h.fame=h.fame or{}local v=clamp((h.fame[id]or 0)+(n or 0),-100,100)if n then h.fame[id]=v end
+return v
+end
+local function cls(t)local p=Town.pop(t);return p<150 and 1 or p<600 and 2 or p<2000 and 3 or p<6000 and 4 or 5 end
+local function rev(t)return clamp((t.emp or 0)*35,2000,2000000)end
+local function big(t,n)local v,s=(n<0 and-n or n)*rev(t)//100,1
+while v//s>=100 do s=s*10 end
+return(v+s//2)//s*s*(n<0 and-1 or 1)end
+local function gain(t,n,why)S.pay(t.biz>=n and{t.id,'biz'}or'world','hero',n,why or'gift')end
+local function lose(t,n,why,who)n=min(n,max(0,hero().cash));S.pay('hero',{t.id,who or'folk'},n,why or'gift');return n end
+local function odds(p)return p>=80 and L(-4474)or p>=60 and L(-4475)or p>=40 and L(-4476)or p>=20 and L(-5127)or L(-5128)end
+local function game(id,args,done)
+if S.Games and S.Games[id]then return S.Games[id](args,done)end
+done(clamp(35+Hero.q(args and args.q or 5)*10+S.rnd(30),0,100))end
+local function crime(kind,id,sum,pair)if S.Law and S.Law.crime then return S.Law.crime(kind,id,sum)end
+local n=lose(S.st.towns[id],sum,'fine','gov')
+Hero.fx({mood=-20})S.news({'0Af','0Af'},0,pair,S.money(n))end
+local function spendNo(mins,en,cash)local h=hero()if S.st.min+mins>S.DAY then return L(-179)end
+if en and h.energy<en then return L(-181)end
+if cash and h.cash<cash then return S.F(L(-180),S.money(cash))end
+end
+local function spend(mins,en)S.st.min=S.st.min+mins;if en then hero().energy=hero().energy-en end end
+function C.mayor(t)local st=S.st
+local h=st.hero
+if h and h.mayor==t.id then return Hero.name(h)end
+local r=st.civ and st.civ.t[t.id]r=S.hash(st.seed,t.id+(r and r.e or 0)*977,77)local p={f=false,n=r%12+1,s=r//12%16+1,age=52}return P.name(p),p
+end
+local function unseat(t)local r=rec(t.id);r.e=(r.e or 0)+1;r.kv,r.no=nil,nil end
+local function law(t)return S.hash(S.st.seed,W.natOf(t),971)%10+1 end
+local function scales(t)local c=Town.scan(t)local week=S.st.day//7
+if c.cvw==week then return c.cv end
+local n,pop=c.n,max(c.res,1)local function has(id)return n[K.by[id]]or 0 end
+local function r(k)return S.hash(S.st.seed,t.id,k,3020)%3 end
+local w,e=Town.labour(t)local un=w>0 and(w-e)*10//w or 0
+local d={care=1+min(6,(has('clinic')*3+has('hospital')*40)*400//pop)+min(1,has('pharmacy'))+min(1,has('hospital'))+r(1)//2,clean=6+min(1,has('bath'))+min(1,has('park'))-min(3,c.prod*5//max(c.jobs,1))-(pop>3000 and 1 or 0)+r(2)-1,
+safe=3+min(4,has('police')*8*500//pop)+min(1,has('fire'))+(pop<300 and 2 or 0)-un//2+r(3),road=3+(Town.rail(t)and 2 or 0)+min(1,has('depot'))+#t.cells//2+r(4)}local cv=S.st.civ
+if cv then
+local of=cv.of
+if of and of.c==t.id then
+for k,lvl in pairs(of.b)do if d[k]then d[k]=d[k]+(lvl-100)//34 end end
+for k,a in pairs(of.acts or{})do if d[k]then d[k]=d[k]+a[1]end end
+end
+if cv.hits[t.id]then d.care,d.clean,d.safe=d.care-4,d.clean-4,d.safe-3 end
+for _,g in ipairs(cv.gw)do if g.c==t.id and g.e then local wk=WORK:get(g.k);if wk[7]then d[wk[7]]=d[wk[7]]+wk[8]end end end
+end
+for k,v in pairs(d)do d[k]=clamp(v,1,10)end
+d.un=un
+c.cv,c.cvw=d,week
+return d
+end
+C.scales=scales
+local function econ(t)local c=Town.scan(t)local week=S.st.day//7
+if c.ecw==week then return c.ec end
+local w,e=Town.labour(t)local s=44+(w>0 and e*16//w or 16)+(Town.rail(t)and 4 or 0)+(c.res>=1500 and 4 or 0)+(S.st.seed+t.id*37+S.year()//2*13)%41-20
+local cv=S.st.civ
+if cv then
+if cv.hits[t.id]then s=s-26 end
+for _,g in ipairs(cv.gw)do if g.c==t.id then s=s+(g.e and WORK:get(g.k)[6]or 7)end end
+end
+c.ec,c.ecw=s>=66 and 1 or s>=51 and 2 or s>=39 and 3 or 4,week
+return c.ec
+end
+C.econ=econ
+local wage0=Town.wage
+function Town.wage(t,base)return wage0(t,base)*(econ(t)==1 and 118 or c==2 and 100 or econ(t)==3 and 88 or econ(t)==4 and 75 or 100)//100 end
+local function takes(t)local lw,safe=law(t),scales(t).safe
+if lw>=8 or safe>=9 or hero().mayor==t.id then return false end
+local r=S.st.civ and S.st.civ.t[t.id]return S.hash(S.st.seed,t.id*61+(r and r.e or 0),972)%60+(8-lw)*5+(8-safe)*3>=44
+end
+local function wardRank(t,d)
+local n,s=#t.cells,S.st.seed
+if n<2 then return 0 end
+local r=S.hash(s,t.id,981)%100<45 and 1 or 2+S.hash(s,t.id,982)%(n-1)local p=(r+S.hash(s,t.id,983)%(n-1))%n+1
+return d==r and 1 or d==p and-1 or 0
+end
+function C.ward(t,d)if#t.cells<2 then return L(-5129)end
+if d==1 then return L(-539)end
+local r=wardRank(t,d)return S.T(LIST:get(r>0 and'rich'or r<0 and'poor'or'fair')[(S.hash(S.st.seed,t.id,984)%6+d)%6+1])end
+local function wardInfo(t,d)local sum,n,ruins,smoke,green,police=0,0,0,0,0,0
+for i=(d-1)*36+1,min(#t.plots,d*36)do
+local p=t.plots[i]local k=K.list[p&63]if k then
+local cond=Town.condOf(p)if cond==0 then ruins=ruins+1 else sum,n=sum+cond,n+1 end
+if Town.stageOf(p)==0 then
+if k.cat=='prod'and k.jobs>=8 then smoke=smoke+1 elseif k.id=='park'then green=1 elseif k.id=='police'then police=1 end
+end
+end
+end
+local sc=scales(t)local wealth=clamp(3+cls(t)+min(3,t.folk//max(Town.pop(t),1)//400)-sc.un//3+wardRank(t,d)*3+green-(smoke>=3 and 1 or 0)-(ruins>=8 and 2 or ruins>=4 and 1 or 0),1,10)return{wealth=wealth,cond=clamp(n>0 and sum//n or 1,1,10),safe=clamp(sc.safe+(wealth-5)//2+police,1,10)}
+end
+C.wardInfo=wardInfo
+scr.wards=function()local t=Hero.town()local b={{'h',S.F(L(-5130),Town.name(t))}}for d=1,#t.cells do
+local m=wardInfo(t,d)b[#b+1]={'img',30,function(g,x,y)U.bold(x,y,C.ward(t,d)..(#t.cells>1 and d>1 and' · '..S.T(LIST:get('kinds')[d])or''),20)end}
+b[#b+1]={'bar',L(-5131),m.wealth*10,m.wealth}b[#b+1]={'bar',L(-5132),m.cond*10,m.cond}b[#b+1]={'bar',L(-5133),m.safe*10,m.safe}b[#b+1]={'gap',8}end
+b[#b+1]={'s',L(-5134)}
+b[#b+1]={'b',L(-5135),function()U.home('place')end}return b
+end
+local function office()local c=S.st.civ;return c and c.of end
+local function clerk()local j=hero().job
+local k=j and Town.at(S.st.towns[j.town],j.plot)return k and k.id=='townhall'and j or nil
+end
+local function addDirt(v)local of,c=office(),civ();if of then of.susp=clamp(of.susp+v,0,100)else c.dirt=clamp(c.dirt+v,0,100)end end
+local function workOf(id)for _,g in ipairs(civ().gw)do if g.c==id and not g.e then return g end end end
+local finish
+local function push(g,n)
+g.p=max(0,g.p+n)if g.p>=WORK:get(g.k)[2]*10 and not g.e then finish(g)end
+end
+local function seize()local c=civ()local hu=c.hunt
+if not hu then return 0 end
+c.hunt=nil
+return lose(S.st.towns[hu[4]],hu[2],'seized','gov')end
+local raze
+local ACT={keep=function()civ().keep=S.st.day end,
+warn=function()civ().warn=true end,clear=function(a)local q=civ().hits[a.c];if q then q.left=max(1,q.left-6)end end,loot=function(a,t)local n=min((6+S.rnd(24))*RATE,max(0,t.folk))S.pay({t.id,'folk'},'hero',n,'loot')if S.rnd(4)==1 then crime('loot',t.id,60*RATE,{'1GG','1GG'});return S.F(L(-5137),S.money(n))end
+return S.F(L(-5138),S.money(n))end,folder=function(a,t)if takes(t)and S.rnd(2)==1 then
+unseat(t);fame(t.id,4)return L(-5139)
+end
+end,save=function(a,t)note({'1GK','1GK'},t.id)end,raze=function(a,t)raze(t,a.i,a.k)end,hpay=function(a)local c=civ()local hu=c.hunt
+if not hu then return end
+local n=min(max(0,hero().cash),hu[2]//5)
+S.pay('hero','world',n,'bribe')if n>=hu[2]//10 then c.hunt=nil;return S.money(n)..L(-4835)end
+hu[3]=S.st.day+30
+return S.money(n)..L(-4834)
+end,hgive=function()local n=seize();return S.F(L(-5141),S.money(n))end,}local function page()local q=S.st.scenes;local e=q and q[1];return e and SC:get(e.id),e and e.a end
+local function townOf(a)return S.st.towns[a and a.c or hero().town]end
+local function say(v,a)local s=S.T(v)if not s:find('[{$]')then return s end
+local t=townOf(a)s=s:gsub('{?%$%d+}?',function(m)local n=tonumber(m:match('%d+'));return S.money(m:sub(1,1)=='{'and big(t,n)or n*RATE)end)return(s:gsub('{(%a)}',function(k)if k=='c'then return Town.name(t)end
+if k=='m'then return a.s and S.money(a.s)or S.T(LIST:get('new')[a.k or 1])end
+return a.w and S.T(WORK:get(a.w)[1])or S.T(K.list[K.by.park].name)end))end
+local function apply(fx,a)local h,c,t=hero(),civ(),townOf(a)local of,out=c.of,{}local function line(pair,v)out[#out+1]=S.T(pair)..' '..(type(v)=='number'and(v>0 and'+'or'')..v or v)..'.'end
+for k,v in pairs(fx)do
+if k=='cash'then if v>0 then gain(t,v*RATE)else lose(t,-v*RATE)end
+elseif k=='treas'then
+v=big(t,v)if v>0 then S.pay('world',{t.id,'gov'},v,'grant')else v=-min(-v,max(0,t.gov));S.pay({t.id,'gov'},{t.id,'folk'},-v,'works')end
+line({'09D','09D'},(v>0 and'+'or'-')..S.money(v>0 and v or-v))
+elseif k=='kick'then v=big(t,v);gain(t,v,'bribe');if of then of.took=of.took+v end
+elseif k=='appr'then if of then of.appr=clamp(of.appr+v,0,100);line({'1GM','1GM'},v)end
+elseif k=='susp'or k=='dirt'then addDirt(v);if v>0 then out[#out+1]=L(-5143)end
+elseif k=='votes'then if c.camp then c.camp.pts=c.camp.pts+v;line({'1GO','1GO'},v)end
+elseif k=='fame'then fame(t.id,v)elseif k=='honor'then c.honor=max(0,c.honor+v)elseif k=='pay'then local j=clerk();if j then j.plus=(j.plus or 0)+Hero.pay(t,j.tier)*v//100 end
+elseif k=='work'then local g=workOf(t.id);if g then push(g,v*10)end
+elseif k=='e'then h.energy=max(0,h.energy-v)elseif k=='mood'or k=='energy'or k=='health'or k=='food'then Hero.fx({[k]=v},'work')end
+end
+local s=fx.act and ACT[fx.act](a,t)if s then out[#out+1]=s end
+return table.concat(out,' ')end
+local function option(i)return{function(a)local d=page();return say(d.o[i][1],a)end,function(a)local d=page()local o=d.o[i]local fx,text=o[2],o[3]local bad=fx.q and S.rnd(100)>clamp(fx.q[2]+Hero.q(fx.q[1])*8,5,95)or fx.w=='susp'and(office()and office().susp or 0)>20
+or fx.w=='novet'and not(hero().vet or hero().army)if bad then h=hero();if fx.e then h.energy=max(0,h.energy-fx.e)end;fx,text=o[4],o[5]end
+local s=apply(fx,a)return(s..' '..(text and say(text,a)or'')):gsub('^ ','')end,can=function(a)local d=page()local fx,h=d and d.o[i]and d.o[i][2],hero()
+if not fx then return end
+if fx.e and h.energy<fx.e+4 then return L(-181)end
+if fx.c and h.cash<fx.c*RATE then return S.F(L(-180),S.money(fx.c*RATE))end
+end}end
+local OPTS={option(1),option(2),option(3),option(4)}
+local DEF={t=function(a)local d=page();return S.T(d.t or KIND:get(a.k)[1])end,x=function(a)local d=page();return say(d.x or KIND:get(a.k)[2],a)end,o=setmetatable({},{__index=function(_,i)local d=page();return d and d.o[i]and OPTS[i]or nil end})}for id in('debate m1 m2 m3 m4 m5 m6 m7 g1 g2 g3 g4 g5 g6 omen come doom gwo gw1 gw2 gw3 green hunt'):gmatch('%S+')do Scene.def(id,DEF)end
+local pad=0
+local function padRows(b,limit)if pad>limit then pad=limit end
+b[#b+1]={'img',46,function(g,x,y,w)U.round(x,y,w,40);U.mid(x,w,y+7,S.money(pad),24,true)end}local g={'g'}for _,n in ipairs{100,1000,10000,100000}do g[#g+1]={'+'..S.money(n),function()pad=min(limit,pad+n)end}end
+g[#g+1]={L(-4729),function()pad=limit end}g[#g+1]={L(-4730),function()pad=limit//2 end}g[#g+1]={L(-4731),function()pad=limit//10 end}g[#g+1]={L(-4732),function()pad=0 end}b[#b+1]=g
+end
+scr.cvsure=function(a)
+return{{'h',a[1]},{'t',a[2]},{'gap',8},{'b',a[3],function()U.back();local s=a[4]();if s then S.note(s)end;S.save()end},{'b',L(-479),function()U.back()end}}end
+local function sure(title,text,label,fn)U.go('cvsure',{title,text,label,fn})end
+local function deposit(t)return(50+cls(t)*35)*RATE end
+local function wantedIn(t)return S.Law and S.Law.wanted and S.Law.wanted(W.natOf(t))or false end
+local function checks(t)local h=hero()local need=(h.vet or h.army)and 35 or 45
+return{{L(-5145),h.edu>=1},{S.F(L(-5146),fame(t.id),need),fame(t.id)>=need},
+{L(-5147),h.shifts>=156},{L(-5148),h.home~=nil and h.home.town==t.id},{L(-5149),not(h.traits and h.traits.record)},{L(-5150),not wantedIn(t)},
+{S.F(L(-5151),S.money(deposit(t))),h.cash>=deposit(t)}}end
+local function poll(t)local h,c=hero(),civ()local friends=0
+for _,p in ipairs(h.pp)do if p.town==t.id and p.rel>=50 and friends<5 then friends=friends+1 end end
+local score=clamp(fame(t.id)*2//5+h.edu*5+(Hero.q(5)+5)*2+h.skill//12+friends*3-((h.traits and h.traits.record)and 14 or 0)
++(c.camp and c.camp.pts or 0),5,96)local r=c.t[t.id]return score*100//(score+42+S.hash(S.st.seed,t.id+(r and r.e or 0),78)%33)end
+local function fall(pair)local c,h=civ(),hero()c.camp=nil
+local of=c.of
+if not of then return end
+c.of,h.mayor,c.run=nil,nil,S.st.day
+unseat(S.st.towns[of.c])
+note(pair,0)S.note(S.T(pair))end
+function C.onCase()local c=S.st.civ
+if not c then return end
+if c.camp then c.camp=nil;note({'1GW','1GW'},0)end
+if c.of then c.of.appr=max(0,c.of.appr-25);fall({'1GX','1GX'})end
+end
+local function vote(c,cp)local h,t=hero(),S.st.towns[cp.c]c.camp,c.run=nil,S.st.day
+if h.town~=cp.c then note({'1GY','1GY'},0);return end
+c.camp=cp
+local share=clamp(poll(t)+S.rnd(11)-6,8,94)
+c.camp=nil
+if share<51 then
+fame(t.id,5)note({'1GZ','1GZ'},0,share)return
+end
+if h.job then Hero.lose({'1Ga','1Ga'})end
+unseat(t)h.mayor=t.id
+c.of={c=t.id,left=48,appr=clamp(share+5,45,80),susp=0,took=0,terms=0,next=S.st.day+10,tax=10,b={},away=0,acc=0,debt=0}note({'1Gb','1Gb'},0,share,Town.pair(t))end
+scr.hall=function()
+local st,h,c=S.st,hero(),civ()local t=Hero.town()if h.mayor==t.id then return scr.office()end
+local b={{'h',L(-4397)..' · '..Town.name(t)}}if not Town.has(t,'office')then
+local id=W.nearest(t.id,'office')b[2]={'t',L(-5158)
+..(id and' '..Town.name(st.towns[id])..'.'or'')}return b
+end
+local name,who=C.mayor(t)local f=fame(t.id)b[#b+1]={'img',100,function(g,x,y)S.Face.who(g,x,y,0.8,who)U.bold(x+100,y+12,L(-1456)..name,20)U.text(x+100,y+44,L(-5159),16);U.text(x+100,y+64,L(-5160),16)
+end}b[#b+1]={'bar',f<0 and L(-5161)or L(-5162),f<0 and-f or f}b[#b+1]={'bar',L(-5163),poll(t)}b[#b+1]={'b',L(-5164),function()spend(120,10);c.sp=st.day
+game('speech',{town=t.id,q=5},function(score)if h.skill<60 then h.skill=h.skill+1 end
+S.note(S.F(L(-5165),fame(t.id,2+score//12)))end)end,L(-5166),c.sp==st.day and L(-5167)or spendNo(120,10)}
+local ads=(18+cls(t)*8)*RATE
+b[#b+1]={'b',L(-5168),function()c.ad=st.day;lose(t,ads,'ads','biz')S.note(S.F(L(-5169),fame(t.id,12)))
+end,S.money(ads),c.ad and st.day-c.ad<3 and L(-5170)or spendNo(0,nil,ads)}local cp=c.camp
+if cp and cp.c==t.id then
+b[#b+1]={'t',S.F(L(-5171),max(0,cp.day-st.day))}
+else
+local list=checks(t)local no=cp and L(-5172)or h.mayor and L(-5173)or c.run and st.day-c.run<168 and S.F(L(-5174),168-st.day+c.run)
+for _,k in ipairs(list)do if not no and not k[2]then no=L(-5175)..k[1]..'.'end end
+b[#b+1]={'b',L(-5176),function()sure(L(-5177),S.F(L(-5178),poll(t)),L(-5179),function()lose(t,deposit(t),'deposit','gov')c.run,c.camp=st.day,{c=t.id,day=st.day+28,pts=0,deb=st.day+12}
+note({'1Gy','1Gy'},0,P.pairs(who))end)end,L(-5181)..S.money(deposit(t)),no or nil}b[#b+1]={'s',L(-5182)}
+for _,k in ipairs(list)do b[#b+1]={'s',(k[2]and'+ 'or'- ')..k[1]}end
+end
+local g={'g',{L(-5183),function()U.go('work')end},{L(-5184),function()pad=0;U.go('cvsum','gift')end},{L(-5185),function()U.go('permit')end},{L(-5186),function()U.go('great')end}}
+if clerk()then g[#g+1]={L(-5187),function()U.go('stance')end}end
+b[#b+1]=g
+return b
+end
+local LINES={{'care',{'0xr','0xr'},24,3,'clinic hospital'},{'edu',{'16w','16w'},20,2,'school college university'},
+{'safe',{'16x','16x'},18,2,'police fire'},{'clean',{'16y','16y'},16,2},{'road',{'07v','07v'},10,1},{'social',{'1H4','1H4'},12,3}}local function exists(t,ln)if not ln[5]then return true end
+for id in ln[5]:gmatch('%S+')do if Town.count(t,id)>0 then return true end end
+return false
+end
+local function lineCost(t,of,ln)return exists(t,ln)and rev(t)*92//100*ln[3]//100*(of.b[ln[1]]or 100)//100 or 0 end
+local function budgetMood(t,of)local n=0
+for _,ln in ipairs(LINES)do
+if exists(t,ln)then n=n+ln[4]*((of.b[ln[1]]or 100)-100)//10 elseif ln[1]=='care'or ln[1]=='edu'then n=n-5 end
+end
+return n
+end
+local function salary(t)return wage0(t,1240)end
+local tab=1
+local function tabs(names)return{'img',48,function(g,x,y,w)local bw=(w-(#names-1)*4)//#names
+for k,s in ipairs(names)do U.btn(x+(k-1)*(bw+4),y,bw,40,s,function()tab=k;U.page=1 end,false,tab==k)end
+end}end
+local function scaleRows(b,t)local d=scales(t)b[#b+1]={'bar',L(-5189),d.care*10,d.care}b[#b+1]={'bar',L(-5190),d.clean*10,d.clean}
+b[#b+1]={'bar',L(-5191),d.safe*10,d.safe}b[#b+1]={'bar',L(-505),d.road*10,d.road}end
+local function census(b,t)local c,sc=Town.scan(t),scales(t)local pop=c.res
+local function r(k,n)return S.hash(S.st.seed,t.id,k,3021)%n end
+local means=clamp(t.folk//max(pop,1)//15-sc.un*3,0,100)
+local poor=pop*clamp(52-means*9//20+sc.un*4,4,82)//100
+local rich=min(pop-poor,pop*(15+means*3//2)//1000)local kids,old=pop*(140+r(1,82)+means*2//5)//1000,pop*(105+r(2,85))//1000
+b[#b+1]={'r',L(-5192),kids..' / '..old}
+b[#b+1]={'r',L(-5193),S.F(L(-5194),poor,pop-poor-rich,rich)}b[#b+1]={'r',L(-5195),S.F(L(-5196),(pop-kids-old)*(8+means//10+sc.care*2//5)//1000,pop*(4+(10-sc.care)*4//5+(10-sc.clean)*2//5)//1000)}
+local was=S.st.civ and S.st.civ.pop and S.st.civ.pop[t.id]if was and was~=pop then b[#b+1]={'r',L(-5197),(pop>was and L(-5198)or L(-5199))..(pop>was and pop-was or was-pop)}end
+end
+local DECREE={{'care',{'1HG','1HG'},220},{'clean',{'1HH','1HH'},190},{'safe',{'1HI','1HI'},190}}scr.office=function()local st,h,c=S.st,hero(),civ()local of=c.of
+local t=of and st.towns[of.c]if not of or h.town~=of.c then return{{'h',L(-5203)},{'t',L(-5204)}}end
+local b={{'h',L(-5205)..Town.name(t)},{'s',S.F(L(-5206),S.money(t.gov),of.appr)},
+tabs({L(-5207),L(-5208),L(-439),L(-581)})}if tab==1 then
+local sum=0
+for _,ln in ipairs(LINES)do
+local lvl,cost=of.b[ln[1]]or 100,lineCost(t,of,ln)sum=sum+cost
+if exists(t,ln)then
+b[#b+1]={'r',S.T(ln[2]),lvl..'% · '..S.money(cost)}
+local function step(d)return function()local v=clamp(lvl+d,0,150)if v==lvl then return end
+of.b[ln[1]]=v
+if d<0 then of.appr=max(0,of.appr-2)end
+Town.touch(t)end end
+b[#b+1]={'g',{'-25%',step(-25)},{'+25%',step(25)}}else b[#b+1]={'r',S.T(ln[2]),L(-5209)}end
+end
+b[#b+1]={'r',L(-5210),of.tax..'%'}local function tax(d)return function()if of.tday==st.day then S.note(L(-5211));return end
+local v=clamp(of.tax+d,4,20)if v==of.tax then return end
+of.tax,of.tday=v,st.day
+of.appr=clamp(of.appr-(d>0 and d*2 or d),0,100)S.note(S.F(L(-5212),v,of.appr))end end
+b[#b+1]={'g',{'-2%',tax(-2)},{'+2%',tax(2)}}local taxes=rev(t)*of.tax//10
+b[#b+1]={'s',S.F(L(-5213),S.money(taxes),S.money(sum),S.money(taxes-sum))}local md=budgetMood(t,of)b[#b+1]={'s',S.F(L(-5214),md)}
+elseif tab==2 then
+for kind,k in ipairs(K.list)do
+if k.pub and k.from<=S.year()and k.pop<=Town.pop(t)*2 and k.need==nil then
+local have,cost=Town.count(t,k.id),K.cost(k)b[#b+1]={'b',S.T(k.name),function()if not Town.build(t,kind)then S.note(L(-5215));return end
+S.pay({t.id,'gov'},'world',cost,'build')of.appr=min(100,of.appr+3)S.note(S.F(L(-5216),S.T(k.name)))end,(have>0 and L(-5217)..have..' · 'or'')..S.money(cost),t.gov<cost and L(-5218)or nil}
+end
+end
+b[#b+1]={'s',L(-5219)}for _,d in ipairs(DECREE)do
+local cost=big(t,d[3])local a=of.acts and of.acts[d[1]]b[#b+1]={'b',S.T(d[2]),function()
+of.acts=of.acts or{}of.acts[d[1]]={min(4,(a and a[1]or 0)+2),24}S.pay({t.id,'gov'},{t.id,'folk'},cost,'works')of.appr=clamp(of.appr+(d[1]=='safe'and-2 or 4),0,100)Town.touch(t)S.note(S.T(d[2])..' '..scales(t)[d[1]]..'/10 · -'..S.money(cost)..L(-5220))
+end,S.money(cost),t.gov<cost and L(-5218)or a and a[2]>22 and L(-5221)or nil}end
+b[#b+1]={'g',{L(-5222),function()U.home('place')end},{L(-5223),function()U.go('city')end}}
+elseif tab==3 then
+b[#b+1]={'bar',L(-5142),of.appr}b[#b+1]={'s',S.F(L(-5224),of.left,S.money(salary(t)),of.terms+1)}
+b[#b+1]={'b',L(-5225),function()spend(180);of.meet=st.day;of.appr=min(100,of.appr+4);Hero.fx({mood=-2})S.note(L(-5226))
+end,L(-5227),of.meet and st.day-of.meet<7 and L(-5228)or spendNo(180)}b[#b+1]={'b',L(-5229),function()spend(120);of.grant=st.day
+if S.rnd(100)>45+Hero.q(5)*6 then S.note(L(-5230));return end
+local n=big(t,120+cls(t)*110)S.pay('world',{t.id,'gov'},n,'grant')S.note(S.F(L(-5231),S.money(n)))
+end,L(-5232),of.grant and st.day-of.grant<84 and S.F(L(-5233),84-st.day+of.grant)or spendNo(120)}b[#b+1]={'b',of.debt>0 and L(-5234)..S.money(of.debt)or L(-5235)..S.money(big(t,600)),function()
+of.debt,of.dw=big(t,690),big(t,24)S.pay('world',{t.id,'gov'},big(t,600),'loan')S.note(S.F(L(-5236),S.money(of.dw)))end,nil,of.debt>0 and S.F(L(-5237),S.money(of.dw or 0))or nil}
+b[#b+1]={'g',{L(-5238),function()pad=0;U.go('cvsum','steal')end},{L(-4781),function()U.go('flee')end},{L(-5184),function()pad=0;U.go('cvsum','gift')end},{L(-5187),function()U.go('stance')end},
+{L(-5239),function()sure(L(-5240),L(-5241),L(-5242),function()fall({'1Hx','1Hx'});U.home('hero')end)end},
+{L(-5186),function()U.go('great')end}}b[#b+1]={'s',L(-5244)}
+else
+scaleRows(b,t)local w,e=Town.labour(t)b[#b+1]={'r',L(-584),tostring(Town.pop(t))}b[#b+1]={'r',L(-5245),tostring(w-e)}b[#b+1]={'r',L(-5246),tostring(Town.scan(t).shops)}census(b,t)b[#b+1]={'g',{L(-5135),function()U.home('place')end},{L(-5247),function()U.go('city')end}}
+end
+return b
+end
+local function steal(t,of,n)local part=n*100//max(1,t.gov)S.pay({t.id,'gov'},'hero',n,'theft')of.took=of.took+n
+of.susp=min(100,of.susp+clamp(6+part*3//2,7,100))Hero.fx({mood=-2-part//14})if part>=30 then of.appr=max(0,of.appr-part//5)end
+note({'1I0','1I0'},0,S.money(n))return S.T(LIST:get('steal')[part>=80 and 4 or part>=30 and 3 or part>=5 and 2 or 1])end
+local giftTo
+scr.cvsum=function(m)local st,h,c=S.st,hero(),civ()local t=Hero.town()local of=c.of
+local b
+if m=='steal'then
+if not of or of.c~=t.id then return{{'h',L(-4780)},{'t',L(-5249)}}end
+local treas=max(0,t.gov)b={{'h',L(-4780)},{'s',L(-4803)..S.money(treas)},
+{'t',of.took>0 and S.F(L(-4804),S.money(of.took))or L(-4805)}}
+padRows(b,treas)local part=pad*100//max(1,treas)b[#b+1]={'s',pad<1 and' 'or part>=50 and L(-4806)or part>=15 and L(-4807)or part>=3 and L(-4808)or L(-4809)}
+b[#b+1]={'b',L(-4810)..S.money(pad),function()local n=pad
+sure(L(-4810)..S.money(n)..'?',L(-5250),
+L(-4812),function()pad=0;return steal(t,of,min(n,max(0,t.gov)))end)end,nil,pad<1 and L(-4737)or nil}else
+local g=m=='great'and giftTo
+b={{'h',g and S.T(WORK:get(g.k)[1])or L(-4779)},{'s',L(-4796)..S.money(h.cash)},
+{'t',g and L(-5251)or L(-4799)}}
+padRows(b,max(0,h.cash))b[#b+1]={'b',L(-4800)..S.money(pad),function()local n=pad
+pad=0
+if g then
+S.pay('hero',{g.c,'biz'},n,'works')g.me=g.me+n//(40*RATE)push(g,n*10//big(st.towns[g.c],100))S.note(L(-5252))
+else
+S.pay('hero',{t.id,'gov'},n,'gift')local r=rec(t.id)r.g=min(1000000000,(r.g or 0)+n)fame(t.id,clamp(n*12//rev(t),1,20))if of and of.c==t.id then of.appr=min(100,of.appr+clamp(n*4//rev(t),0,6))end
+S.note(n*2>=rev(t)and L(-5253)or L(-5254))
+end
+U.back()end,nil,pad<1 and L(-4737)or nil}end
+return b
+end
+local function havens(t)local best={}for id,q in ipairs(S.st.towns)do
+if q.nat~=t.nat then
+local d=W.dist(t.cells[1],q.cells[1])local o=best[q.nat or 1]if not o or d<o[2]then best[q.nat or 1]={id,d}end
+end
+end
+local out={}for _,o in pairs(best)do out[#out+1]=o end
+table.sort(out,function(a,b)return a[2]<b[2]or a[2]==b[2]and a[1]<b[1]end)for k=4,#out do out[k]=nil end
+return out
+end
+local fleeTo,fleeWay=1,1
+local function fleeOdds(of,k)return clamp(({66,84,78})[k]+(Hero.q(3)+Hero.q(6))*3-of.susp*({35,20,75})[k]//100,5,95)end
+local function fare(t,k)return k==1 and salary(t)*3 or k==2 and max(50*RATE,hero().cash//6)or 0 end
+local function flee(t,of,to,k)local h,c=hero(),civ()local took=of.took
+local q=S.st.towns[to]spend(min(240,S.DAY-S.st.min))S.pay('hero','world',min(h.cash,fare(t,k)),'fare')
+Hero.fx({mood=-8})local ok=S.rnd(100)<=fleeOdds(of,k)if ok then
+fall({'1I7','1I7'})fame(t.id,-60)if h.home and not h.home.own then h.home=nil end
+h.town,h.seen[to]=to,true
+if took>0 then c.hunt={W.natOf(t),took,S.st.day+25+S.rnd(40),t.id}end
+if S.Map then S.Map.center,S.Map.sel=nil,nil end
+else
+c.hunt={W.natOf(t),took,0,t.id}seize()fall({'1BU','1BU'})
+fame(t.id,-40)end
+crime(took>0 and'embezzle'or'flight',t.id,ok and took or 0,took>0 and{'1Bi','1Bi'}or{'1I8','1I8'})U.home('place')if not ok then return S.T(LIST:get('way')[k][3])end
+return S.F(L(-5257),Town.name(q),W.natName(W.natOf(q)))end
+scr.flee=function()local h,of=hero(),office()
+local t=Hero.town()local b={{'h',L(-4781)}}if not of or of.c~=t.id then b[2]={'t',L(-5258)};return b end
+b[2]={'s',S.F(L(-5259),S.money(h.cash),S.money(of.took))}
+local list=havens(t)if#list==0 then b[3]={'t',L(-4819)};return b end
+if fleeTo>#list then fleeTo=1 end
+b[#b+1]={'t',L(-4820)}
+local g={'g'}for k,o in ipairs(list)do local q=S.st.towns[o[1]];g[#g+1]={Town.name(q)..', '..W.natName(W.natOf(q)),function()fleeTo=k end,fleeTo==k}end
+b[#b+1]=g
+b[#b+1]={'t',L(-4821)}local ways=LIST:get('way')for k=1,3 do
+local f=fare(t,k)b[#b+1]={'b',(fleeWay==k and'[x] 'or'[  ] ')..S.T(ways[k][1]),function()fleeWay=k end,f>0 and S.money(f)or L(-3061)}
+b[#b+1]={'s',S.T(ways[k][2])..' '..L(-5260)..odds(fleeOdds(of,k))..'.'}end
+local to,k=list[fleeTo][1],fleeWay
+b[#b+1]={'b',L(-4824),function()sure(L(-4825),Town.name(S.st.towns[to])..'. '..S.F(L(-5261),odds(fleeOdds(of,k))),
+L(-4824),function()return flee(t,of,to,k)end)end,nil,h.cash<fare(t,k)and S.F(L(-180),S.money(fare(t,k)))or nil}return b
+end
+local function price(t,q)return q.k=='plot'and max(20*RATE,Town.price(t,q.i)*35//100)or(30+cls(t)*30)*RATE end
+local function need(t,q)local r=S.st.civ and S.st.civ.t[t.id]local g=S.hash(S.st.seed,t.id*59+(r and r.e or 0),974)%100
+return price(t,q)*(g<50 and 10 or g<80 and 18 or 40)//10
+end
+function C.permit(t,kind)local c=S.st.civ
+local p=c and c.perm and c.perm[t.id]if p and p.t>S.st.day then return true,p end
+return false
+end
+local function grant(t,d,clean)local c=civ();c.perm=c.perm or{};c.perm[t.id]={t=S.st.day+168,d=d,k=clean or nil};c.app=nil end
+local function offer(t,q,n)local h,c,r=hero(),civ(),rec(t.id)local name=C.mayor(t)local say,wants=LIST:get('bribe'),need(t,q)
+q.n=(q.n or 0)+1
+if q.n==1 then spend(min(60,S.DAY-S.st.min))end
+if not takes(t)then
+r.kv,r.no=0,S.st.day
+fame(t.id,-5)note({'1IE','1IE'},t.id)if S.rnd(100)<=20+law(t)*5 then crime('bribe',t.id,min(n,400*RATE)//2,{'1IF','1IF'});return name..S.T(say[2])end
+return name..S.T(say[1])end
+r.kv=1
+if n<wants then
+if q.n>=4 or n<wants//5 and q.n>=2 then r.no=S.st.day;return name..S.T(say[3])end
+q.say=n*100<wants*35 and 4 or n*10<wants*7 and 5 or 6
+return
+end
+lose(t,n,'bribe')if q.k=='plot'then t.plots[q.i]=t.plots[q.i]&~(3<<16)|2<<16;Town.touch(t)else grant(t,q.d or 1)end
+c.trail[#c.trail+1]={c=t.id,s=n,r=clamp((5+law(t)*3+scales(t).safe)*wants//max(1,n),3,45),w=12}note({'1IG','1IG'},t.id,S.money(n))q.done=true
+return name..S.T(say[q.k=='plot'and 7 or 8])
+end
+scr.bribe=function(q)local st,h,t=S.st,hero(),Hero.town()local b={{'h',L(-5265)}}if not q or h.mayor==t.id or not Town.has(t,'office')then b[2]={'t',L(-5266)};return b end
+local r=rec(t.id)local name,who=C.mayor(t)local sc=scales(t)local lw=law(t)b[#b+1]={'img',100,function(g,x,y)S.Face.who(g,x,y,0.8,who)U.bold(x+100,y+4,L(-5267)..name,20)U.text(x+100,y+32,r.kv==nil and L(-5268)or r.kv==1 and L(-5269)or L(-5270),16)
+U.text(x+100,y+54,L(-5271)..(lw<=3 and L(-5272)or lw<=7 and L(-4352)or L(-5273)),16)U.text(x+100,y+76,S.F(L(-5274),sc.safe,S.money(h.cash)),16)
+end}if q.done or r.no and st.day-r.no<60 then
+b[#b+1]={'t',q.done and L(-5275)or L(-5276)}return b
+end
+b[#b+1]={'t',q.say and S.T(LIST:get('bribe')[q.say])or(q.k=='plot'and L(-5277)..S.T(Town.at(t,q.i).name)or L(-5278))..'.'}
+b[#b+1]={'s',L(-5279)}if r.kv==nil then
+b[#b+1]={'b',L(-5280),function()spend(120);lose(t,5*RATE,'drinks','biz');r.kv=takes(t)and 1 or 0 end,L(-5281)..S.money(5*RATE),spendNo(120,nil,5*RATE)}
+end
+padRows(b,max(0,h.cash))b[#b+1]={'b',L(-5282)..S.money(pad),function()local n=pad
+if(q.n or 0)>0 then local s=offer(t,q,n);if s then S.note(s)end;return end
+sure(L(-5283),S.money(n)..L(-5284),
+L(-5285),function()return offer(t,q,min(n,max(0,h.cash)))end)end,nil,pad<1 and L(-4737)or nil}b[#b+1]={'s',L(-5286)}
+return b
+end
+local function chance(t,d,clean)local n,cl,sc=#t.cells,cls(t),scales(t)local centre,edge=d==1 and n>1,d==n
+local why,s={},62
+local function add(v,k)if v~=0 then s=s+v;why[#why+1]={v,k}end end
+add(-(centre and 19 or edge and 7 or 11)*(clean and 2 or 5)//5,1)add(-(cl-1)*(centre and 13 or edge and 2 or 6)//2,centre and 2 or 3)
+add(min(26,max(0,12-t.folk//max(Town.pop(t),1)//100)*2),4)add(min(24,sc.un*17),5)local rich=wardInfo(t,d).wealth
+if n>1 then add((5-rich)*2,rich>5 and 6 or 7)end
+if centre and cl>=3 then add(-10,8)end
+add(min(8,max(0,fame(t.id))//8),9)if hero().traits and hero().traits.record then add(-12,10)end
+table.sort(why,function(a,b)return math.abs(a[1])>math.abs(b[1])end)return clamp(s,2,97),why
+end
+local pick={d=1}scr.permit=function()local st,h,c,t=S.st,hero(),civ(),Hero.town()local b={{'h',L(-5287)}}
+if not Town.has(t,'office')then b[2]={'t',L(-5288)};return b end
+local a=c.app
+if a then
+b[#b+1]={'t',S.F(L(-5289),Town.name(st.towns[a.c]),max(1,a.t-st.day))}
+if a.c==t.id and h.mayor~=t.id then b[#b+1]={'b',L(-5290),function()pad=0;U.go('bribe',{k='permit',d=a.d})end}end
+b[#b+1]={'b',L(-5291),function()c.app=nil end}return b
+end
+local ok,p=C.permit(t)
+if ok then
+b[#b+1]={'t',S.F(L(-5292),C.ward(t,p.d or 1),p.t-st.day)..(p.k and L(-5293)or'')}
+return b
+end
+local n=#t.cells
+if pick.d>n then pick.d=n end
+b[#b+1]={'t',L(-5294)}local g={'g'}for k=1,n do g[#g+1]={n==1 and L(-5295)or C.ward(t,k),function()pick.d=k end,pick.d==k}end
+b[#b+1]=g
+b[#b+1]={'b',(pick.k and'[x] 'or'[  ] ')..L(-5296),function()pick.k=not pick.k end}
+local pc,why=chance(t,pick.d,pick.k)b[#b+1]={'r',L(-5297),odds(pc)}local names=LIST:get('why')for k=1,min(5,#why)do b[#b+1]={'s',(why[k][1]>0 and L(-5298)or L(-5299))..S.T(names[why[k][2]])}end
+local fee=(8+cls(t)*8)*RATE
+local d,clean=pick.d,pick.k
+b[#b+1]={'b',L(-5300),function()spend(60);lose(t,fee,'fee','gov')c.app={c=t.id,d=d,k=clean or nil,t=st.day+6+S.rnd(9),p=pc}note({'1Ir','1Ir'},t.id)
+end,L(-5302)..S.money(fee),c.deny and(c.deny[t.id*8+d]or 0)>st.day and S.F(L(-5303),c.deny[t.id*8+d]-st.day)or spendNo(60,nil,fee)}
+if h.mayor==t.id then
+b[#b+1]={'b',L(-5304),function()sure(L(-5305),L(-5306),L(-5307),function()
+local of=c.of
+local v=4+max(0,70-pc)//6
+grant(t,d,clean)of.appr,of.susp=max(0,of.appr-v),min(100,of.susp+12)return S.F(L(-5308),v)end)end}else b[#b+1]={'b',L(-5290),function()pad=0;U.go('bribe',{k='permit',d=d})end}end
+b[#b+1]={'s',L(-5309)}
+return b
+end
+local function answer(c)local a=c.app
+c.app=nil
+local t=S.st.towns[a.c]if S.rnd(100)<=a.p then
+grant(t,a.d,a.k)note({'1I+','1I+'},0,Town.pair(t))
+else
+c.deny=c.deny or{}c.deny[a.c*8+a.d]=S.st.day+60
+note({'1I-','1I-'},0,Town.pair(t))end
+end
+scr.stance=function()local c,t=civ(),Hero.town()local of,j=c.of,clerk()
+local b={{'h',L(-5187)}}if not of and not j then b[2]={'t',L(-5312)};return b end
+local list=LIST:get('stance')local inc=of and(20+cls(t)*15)*RATE or(4+cls(t)*3+(j and j.tier or 1)*4)*RATE
+for k=1,3 do
+b[#b+1]={'b',(c.st==k and'[x] 'or'[  ] ')..S.T(list[k][1]),function()c.st=k end,k==3 and'+'..S.money(inc)..L(-472)or nil}b[#b+1]={'s',S.T(list[k][2])}end
+b[#b+1]={'bar',L(-5313),of and of.susp or c.dirt}local lw=law(t)
+b[#b+1]={'s',(c.st==1 and j and S.F(L(-5314),max(1,12-c.honor))or'')..L(-5271)..(lw<=3 and L(-5272)or lw<=7 and L(-4352)or L(-5273))..L(-5315)}
+return b
+end
+local function service(c,h)local of,j=c.of,clerk()if not of and not j then c.dirt,c.honor=max(0,c.dirt-1),0;return end
+local t=S.st.towns[of and of.c or j.town]if c.st==3 then
+local n=of and(20+cls(t)*15)*RATE or(4+cls(t)*3+j.tier*4)*RATE
+n=min(n,max(0,t.biz))
+S.pay({t.id,'biz'},'hero',n,'bribe')c.honor=0
+if of then of.susp,of.took=min(100,of.susp+3),of.took+n else c.dirt=min(100,c.dirt+3)end
+elseif c.st==1 then
+c.honor=c.honor+1
+if of then of.susp=max(0,of.susp-1);if c.honor%2==0 then of.appr=min(100,of.appr+1)end
+else
+c.dirt=max(0,c.dirt-2)if c.honor>=12 then
+c.honor=0
+j.plus=(j.plus or 0)+Hero.pay(t,j.tier)*6//100
+fame(t.id,4)note({'1J4','1J4'},0)end
+end
+else c.dirt=max(0,c.dirt-1)end
+if j and c.dirt>8 and S.rnd(1000)<=c.dirt*(11+law(t)*2)//10 then
+local sum=(60+c.dirt*2)*RATE
+c.dirt=0
+Hero.lose({'1J5','1J5'})crime('corrupt',t.id,sum,{'1J6','1J6'})return
+end
+if S.st.day>=(c.gnext or 0)and h.town==t.id then
+local d=of and of.susp or c.dirt
+local k=d>=22 and S.rnd(2)==1 and'g5'or c.st==1 and S.rnd(4)==1 and'g6'or'g'..S.rnd(4)if k~=c.glast and Scene.push(k,{c=t.id})then c.glast,c.gnext=k,S.st.day+18+S.rnd(16)end
+end
+end
+local function mayorWeek(c,of,h)local st=S.st
+local t=st.towns[of.c]
+local gov,folk={t.id,'gov'},{t.id,'folk'}for k,a in pairs(of.acts or{})do a[2]=a[2]-1;if a[2]<=0 then of.acts[k]=nil;Town.touch(t)end end
+local d=(t.emp or 0)*31*(of.tax-10)//10
+for _,ln in ipairs(LINES)do d=d-(lineCost(t,of,ln)-lineCost(t,{b={}},ln))end
+if d>0 then S.pay(folk,gov,min(d,max(0,t.folk)),'tax')elseif d<0 then S.pay(gov,folk,min(-d,max(0,t.gov)),'services')end
+if of.debt>0 then
+local n=min(of.dw,of.debt,max(0,t.gov))S.pay(gov,'world',n,'loan');of.debt=of.debt-(n>0 and n or of.dw)if of.debt<0 then of.debt=0 end
+end
+local a=of.tax>=16 and-5 or of.tax>=13 and-2 or of.tax<=6 and 2 or 0
+of.acc=of.acc+budgetMood(t,of)a=a+of.acc//10;of.acc=of.acc%10
+if of.appr>65 then a=a-1 end
+if h.town~=of.c then of.away=of.away+1;if of.away>=2 then a=a-4 end else of.away=0 end
+of.susp=max(0,of.susp-1)if of.susp>8 and S.rnd(100)<=of.susp//3+min(10,of.took*20//rev(t))then
+local took=of.took
+if h.town==of.c or W.natOf(Hero.town())==W.natOf(t)then
+c.hunt={W.natOf(t),took,0,t.id}if not S.Law then seize()end
+elseif took>0 then c.hunt={W.natOf(t),took,st.day+25+S.rnd(40),t.id}end
+fall({'1J7','1J7'})crime(took>0 and'embezzle'or'corrupt',t.id,took,took>0 and{'1Bi','1Bi'}or{'1J6','1J6'})
+return
+end
+if st.day>=of.next and h.town==of.c then
+local k='m'..S.rnd(7)if k~=of.last and Scene.push(k,{c=of.c})then of.last,of.next=k,st.day+12+S.rnd(12)end
+end
+if t.gov<rev(t)//4 then
+a=a-6
+note({'1J8','1J8'},0,S.money(t.gov))
+else
+local ev=S.rnd(100)if ev<=8 then a=a-4;note({'1J9','1J9'},0)elseif ev>=92 then
+local n=big(t,130)S.pay('world',gov,n,'fair');a=a+3
+note({'1JA','1JA'},0,S.money(n))
+end
+end
+of.appr=clamp(of.appr+a,0,100)if of.appr<22 then fall({'1JB','1JB'});return end
+S.pay(gov,'hero',min(salary(t),max(0,t.gov)),'wages')of.left=of.left-1
+if of.left>0 then return end
+local share=clamp(of.appr*82//100+8-of.susp//4+S.rnd(9)-5,5,92)of.terms=of.terms+1
+if of.terms>=3 then fall({'1JC','1JC'})
+elseif share>=51 then of.left=48;note({'1JD','1JD'},0,share)else fall({'1JE','1JE'})end
+end
+local function npcFlight(c,h)local st=S.st
+local t=st.towns[S.rnd(3)==1 and h.town or S.rnd(#st.towns)]if h.mayor==t.id or not Town.has(t,'office')or t.gov<rev(t)*2 or not takes(t)then return end
+local to=havens(t)[1]if not to then return end
+local q=st.towns[to[1]]local _,who=C.mayor(t)local a,b=P.pairs(who)
+local n=t.gov//3+S.rnd(max(1,t.gov//3))S.pay({t.id,'gov'},{q.id,'folk'},n,'theft')unseat(t)local _,new=C.mayor(t)local x,y=P.pairs(new)c.fled={n=who.n,s=who.s,c=t.id,to=q.id,sum=n,day=st.day}note({'1JF',
+'1JF'},0,Town.pair(t),a,b,S.money(n),Town.pair(q),x,y)end
+local function fitsLand(t,w)if w=='big'then return Town.pop(t)>=600 end
+if w=='rare'then return S.hash(S.st.seed,t.id,771)%4==0 end
+if w=='rail'then return not Town.rail(t)end
+return w==''or W.around(t,w)>0
+end
+local function strike(c,h,e)local st=S.st
+local t=st.towns[e.c]local d=KIND:get(e.k)local here=h.town==t.id and not h.jail
+local pop=Town.pop(t)
+c.hits[t.id]={k=e.k,y=S.year(),n=pop,left=d[3]}Town.leave(t,pop*(100-d[4])//100)local hurt=false
+for i=1,#t.plots do
+local p=t.plots[i]local k=K.list[p&63]if k and Town.stageOf(p)==0 then
+local r=S.hash(st.seed,st.day,t.id*1000+i,772)%100
+local mine=Town.ownerOf(p)==2 or h.home and h.home.town==t.id and h.home.plot==i or h.job and h.job.town==t.id and h.job.plot==i
+if mine then hurt=Town.ownerOf(p)==2 or hurt;t.plots[i]=Town.setCond(p,max(1,Town.condOf(p)-3-r%4))elseif r<25 and k.id~='townhall'and(Town.scan(t).n[p&63]or 0)>1 then
+Town.close(t,i,'doom')if r<9 then t.plots[i]=Town.setCond(t.plots[i],0)end
+else t.plots[i]=Town.setCond(p,max(1,Town.condOf(p)-1-r%3))end
+end
+end
+Town.touch(t)note({'1JG','1JG'},0,d[1],Town.pair(t))
+if hurt then note({'1JH','1JH'},0,Town.pair(t))end
+if not here then return end
+if c.warn then c.warn=nil;fame(t.id,15)end
+if not(c.keep and st.day-c.keep<15)then
+local n=min(h.cash//5,150*RATE)
+if n>0 then S.pay('hero',{t.id,'folk'},n,'lost');note({'1JI','1JI'},0,S.money(n))end
+end
+if S.rnd(100)<=d[5]then Hero.fx({health=-min(h.health-4,14+S.rnd(16))},'doom')end
+if S.rnd(100)<=2 then h.health=0;h.hurt={doom=100};return end
+Scene.push('doom',{c=t.id,k=e.k})end
+local function doom(c,h)local st=S.st
+for id,q in pairs(c.hits)do q.left=q.left-1;if q.left<=0 then c.hits[id]=nil;Town.touch(st.towns[id])end end
+local q=c.hits[h.town]if q and not q.met and q.left>20 and q.day~=st.day then q.met=true;Scene.push('come',{c=h.town})end
+if c.plan or st.day<140 or S.rnd(64)>1 then return end
+local id=S.rnd(7)==1 and h.town or S.rnd(#st.towns)local t=st.towns[id]if c.hits[id]or Town.pop(t)<40 then return end
+local k=S.rnd(KIND.n)if not fitsLand(t,KIND:get(k)[6])then return end
+c.plan={k=k,c=id,d=st.day+7+S.rnd(7)}
+if id==h.town and S.rnd(3)>1 then Scene.push('omen',{c=id})end
+end
+function C.ruin(t)local q=S.st.civ and S.st.civ.hits[t.id]if not q then return end
+local d=KIND:get(q.k)return S.T(d[1])..', '..q.y,say(d[2],{c=t.id})..S.F(L(-5331),q.n)
+end
+local ORDER='rail road dam light mast air stat park star'local function fits(t,k)local w=WORK:get(k)if S.year()<w[4]or not fitsLand(t,w[5])then return false end
+for _,g in ipairs(civ().gw)do if g.c==t.id and(g.k==k or not g.e)then return false end end
+if k=='rail'then for _,r in ipairs(W.roadsOf(t.id))do if Town.rail(S.st.towns[r[1]==t.id and r[2]or r[1]])then return true end end return false end
+return true
+end
+local function start(t,k)local c=civ()local g={k=k,c=t.id,p=0,y=S.year(),me=0}c.gw[#c.gw+1]=g
+note({'1JK','1JK'},0,WORK:get(k)[1],Town.pair(t))return g
+end
+finish=function(g)
+local st,h=S.st,hero()local t=st.towns[g.c]local w=WORK:get(g.k)g.e=S.year()if g.k=='rail'then
+for _,r in ipairs(W.roadsOf(t.id))do
+if r[4]~=1 and Town.rail(st.towns[r[1]==t.id and r[2]or r[1]])then r[4]=1;break end
+end
+W.nets=nil;W.reach(-1)if S.Map and S.Map.forget then S.Map.forget()end
+end
+Town.touch(t)if g.me>=25 then
+g.nm=true
+fame(t.id,25);Hero.fx({mood=20})note({'1JL','1JL'},0,w[1],Town.pair(t))end
+note({'1JM','1JM'},0,w[1],Town.pair(t),w[3])
+if h.town==t.id then Scene.push('gwo',{c=t.id,w=g.k})end
+end
+local function works(c,h)local st=S.st
+for _,g in ipairs(c.gw)do
+if not g.e then
+local t=st.towns[g.c]if t.gov>0 then S.pay({t.id,'gov'},'world',t.gov//20,'works')end
+push(g,(5+cls(t)*2)*(c.hits[g.c]and 3 or 10)//10)
+end
+end
+if st.day<c.next then return end
+c.next=st.day+420+S.rnd(420)local open=0
+for _,g in ipairs(c.gw)do if not g.e then open=open+1 end end
+if open>=3 or#c.gw>=24 then return end
+for _=1,6 do
+local t=st.towns[S.rnd(5)<=2 and h.town or S.rnd(#st.towns)]local n,k=S.rnd(9),nil
+for id in ORDER:gmatch('%S+')do n=n-1;if n==0 then k=id end end
+if fits(t,k)then start(t,k);return end
+end
+end
+local function sign(g,k,x,y)local w=WORK:get(k)for _,q in ipairs(w.sign)do
+local p={}for i=1,#q,2 do p[i],p[i+1]=x+q[i],y+q[i+1]end
+g:polyline(p)end
+for _,q in ipairs(w.solid)do U.fill(x+q[1],y+q[2],q[3],q[4])end
+end
+local gsel
+scr.great=function()local st,h,c=S.st,hero(),civ()local t=Hero.town()local b={{'h',L(-5186)},{'s',L(-5335)},{'img',66,function(g,x,y,w)local k=0
+for id in('dam light crane mast star stat park'):gmatch('%S+')do sign(g,id,x+34+k*64,y+36);k=k+1 end
+U.fill(x,y+60,w,2)end}}local g=gsel and c.gw[gsel]if g then
+local w=WORK:get(g.k)local gt=st.towns[g.c]b[#b+1]={'t',S.T(w[1])..(g.nm and' «'..Hero.name()..'»'or'')..' · '..Town.name(gt)..(g.e and L(-5336)..g.e or L(-5337)..g.y)}
+b[#b+1]={'bar',L(-5338),g.e and 100 or min(99,g.p*10//w[2])}b[#b+1]={'t',S.F(L(-5339),S.T(w[3]),S.money(w[2]*big(gt,100)),g.me)..(g.me>=25 and L(-5340)or L(-5341))}
+if not g.e then
+local pay=(6+cls(gt))*RATE
+b[#b+1]={'b',L(-254),function()spend(300,26);g.day=st.day;g.me=g.me+1
+S.pay({gt.id,'gov'},'hero',min(pay,max(0,gt.gov)),'wages')if h.skill<40 then h.skill=h.skill+1 end
+S.note(S.F(L(-5342),S.money(pay))..S.T(LIST:get('shift')[S.rnd(3)]))
+push(g,15)if not g.e and S.rnd(5)==1 then Scene.push('gw'..S.rnd(3),{c=g.c,w=g.k})end
+end,L(-5343),h.town~=g.c and L(-5344)..Town.name(gt)..'.'or g.day==st.day and L(-5345)or spendNo(300,30)}
+b[#b+1]={'b',L(-5346),function()pad,giftTo=0,g;U.go('cvsum','great')end}end
+b[#b+1]={'b',L(-5347),function()gsel=nil end}return b
+end
+b[#b+1]=tabs({L(-5348),L(-5349)})
+if tab>2 then tab=1 end
+if tab==1 then
+if#c.gw==0 then b[#b+1]={'t',L(-5350)}end
+for k=#c.gw,1,-1 do
+local q=c.gw[k]local w=WORK:get(q.k)b[#b+1]={'b',S.T(w[1])..' · '..Town.name(st.towns[q.c]),function()gsel=k end,q.e and L(-5351)..q.e or min(99,q.p*10//w[2])..'%'}end
+else
+local cost=600*RATE
+b[#b+1]={'t',Town.name(t)..S.F(L(-5352),S.money(cost))}
+local no=workOf(t.id)and L(-5353)or h.mayor~=t.id and fame(t.id)<25 and L(-5354)or spendNo(0,nil,cost)
+for k in ORDER:gmatch('%S+')do
+if fits(t,k)then
+local w=WORK:get(k)b[#b+1]={'b',S.T(w[1]),function()sure(S.T(w[1])..'?',S.F(L(-5355),S.T(w[3]),S.money(w[2]*big(t,100)),S.money(cost)),L(-5349),function()
+lose(t,cost,'plans','biz')local q=start(t,k)q.me=15;push(q,120);fame(t.id,8)gsel=#c.gw
+return L(-5356)end)end,nil,no or nil}end
+end
+end
+return b
+end
+raze=function(t,i,key)
+local p=t.plots[i]if not p or p&63~=K.by.park then return end
+local kind=key==2 and K.by.workshop or K.by.rows
+t.plots[i]=0
+Town.touch(t)Town.build(t,kind,false,nil,i)S.pay({t.id,'biz'},'world',min(K.cost(K.list[kind]),max(0,t.biz)),'build')note({'1Jj','1Jj'},t.id,Town.pair(t),LIST:get('new')[key])
+end
+local function alive(c,h)local st=S.st
+local t=st.towns[S.rnd(3)==1 and h.town or S.rnd(#st.towns)]local good=econ(t)<=2 and S.rnd(3)>1
+local r,pl=rec(t.id),S.rnd(#t.plots)local p=t.plots[pl]local k=K.list[p&63]local what=S.rnd(4)if what==1 then
+if good and not r.mon and Town.pop(t)>=300 and t.gov>big(t,60)then
+r.mon=S.rnd(8)S.pay({t.id,'gov'},'world',big(t,60),'build')note({'1Jk','1Jk'},t.id,Town.pair(t),LIST:get('mon')[r.mon])elseif not good and r.mon and S.rnd(4)==1 then
+note({'1Jl','1Jl'},t.id,Town.pair(t),LIST:get('mon')[r.mon])
+r.mon=nil
+end
+elseif what==2 and k and k.cap>0 and Town.stageOf(p)==0 and Town.ownerOf(p)==0 then
+local cond,step=Town.condOf(p),K.cost(k)//25
+if good and cond<=6 and t.folk>=step*6 then
+S.pay({t.id,'folk'},'world',step*3,'repair')t.plots[pl]=Town.setCond(p,cond+3);Town.touch(t)
+note({'{1}: {2}','{1}: {2}'},t.id,Town.pair(t),LIST:get('alive')[1])elseif not good and cond>=4 then
+t.plots[pl]=Town.setCond(p,cond-2);Town.touch(t)if Town.numOf(p)==0 and not(h.home and h.home.town==t.id and h.home.plot==pl)then
+Town.close(t,pl,'empty')
+note({'{1}: {2}','{1}: {2}'},t.id,Town.pair(t),LIST:get('alive')[2])end
+end
+elseif what==3 and good and t.id==h.town and Town.pop(t)>=600 and Scene.waiting()==0 then
+local parks=Town.find(t,'walk')if#parks>1 then Scene.push('green',{c=t.id,i=parks[#parks],k=S.rnd(cls(t)>=3 and 2 or 1)})end
+end
+end
+S.on('night',function()local c=S.st.civ
+local h=hero()if not c or h.dead then return end
+local day,cp=S.st.day,c.camp
+if cp then
+if day>=cp.deb and not cp.done and h.town==cp.c then cp.done=true;Scene.push('debate',{c=cp.c})end
+if day>=cp.day then vote(c,cp)end
+end
+if c.app and day>=c.app.t then answer(c)end
+local e=c.plan
+if e and day>=e.d then c.plan=nil;strike(c,h,e)end
+end)S.on('week',function()local h=hero()if h.dead then return end
+local c=civ()local st=S.st
+if c.of then mayorWeek(c,c.of,h)end
+service(c,h)for k=#c.trail,1,-1 do
+local b=c.trail[k]b.w=b.w-1
+if S.rnd(1200)<=b.r*10 then
+table.remove(c.trail,k)local t=st.towns[b.c]unseat(t)note({'1Jm','1Jm'},0,Town.pair(t))
+crime('bribe',b.c,b.s,{'1Jn','1Jn'})elseif b.w<=0 then table.remove(c.trail,k)end
+end
+doom(c,h)works(c,h)alive(c,h)if S.rnd(50)==1 then npcFlight(c,h)end
+local hu=c.hunt
+if hu and hu[2]>0 and not h.jail then
+local nat=W.natOf(Hero.town())if nat~=hu[1]then
+if st.day>=hu[3]and Scene.push('hunt',{c=h.town,s=hu[2]})then hu[3]=st.day+45 end
+elseif not S.Law then
+local n=seize()note({'1Jo','1Jo'},0,S.money(n))
+end
+end
+end)S.on('year',function()local c=civ()c.pop={}for id,t in ipairs(S.st.towns)do c.pop[id]=Town.pop(t)end
+end)S.on('begin',function()local c=S.st and S.st.civ
+if not c then return end
+if c.of then unseat(S.st.towns[c.of.c])end
+c.of,c.camp,c.app,c.hunt,c.trail,c.dirt,c.honor=nil,nil,nil,nil,{},0,0
+end)local city0=scr.city
+scr.city=function()local b=city0()local t=Hero.town()local c=S.st.civ
+local add={{'r',L(-5363),(C.mayor(t))}}local e=LIST:get('econ')[econ(t)]add[#add+1]={'r',L(-5364),S.T(e[1])}add[#add+1]={'s',S.T(e[2])}
+scaleRows(add,t)census(add,t)local r=c and c.t[t.id]if r and r.mon then add[#add+1]={'r',L(-5365),S.T(LIST:get('mon')[r.mon])}end
+local a,x=C.ruin(t)if a then add[#add+1]={'note',a..'. '..x}end
+add[#add+1]={'g',{L(-4397),function()U.go('hall')end},{L(-5366),function()U.go('wards')end},{L(-5186),function()U.go('great')end}}
+for k,v in ipairs(add)do table.insert(b,6+k,v)end
+return b
+end
+U.dealsMore[#U.dealsMore+1]={{'14j','14j'},'hall',function()local h=S.st.hero;return h.mayor==h.town or Town.has(Hero.town(),'office')end}U.dealsMore[#U.dealsMore+1]={{'1H2','1H2'},'great'}
+U.spotMore[#U.spotMore+1]=function(b,t,i)local k,p=Town.at(t,i)if not k then return end
+if k.id=='townhall'and Town.isOpen(t,i)then b[#b+1]={'b',L(-4397),function()U.go('hall')end}end
+if Town.ownerOf(p)==1 and Town.stageOf(p)==2 and S.st.hero.mayor~=t.id and Town.has(t,'office')then
+b[#b+1]={'b',L(-5367),function()pad=0;U.go('bribe',{k='plot',i=i})end}end
+end
+end
+do
+local S=Sim
+local L,U,Hero,Town,W,K,Scene,A=S.L,S.U,S.Hero,S.Town,S.W,S.K,S.Scene,S.A
+local scr,clamp,min,max,F=U.screens,S.clamp,math.min,math.max,S.F
+local Law={}S.Law=Law
+local YEAR,EVER,RATE=336,99999,40
+local sums=S.Story and S.Story.sums or function(s)return s end
+local function T(p)if type(p)~='table'then return p end return L(p[1],p[2])end
+local KIND=S.data(7312,0,24,{murder=1,felony=2,armed=3,raid=4,raid_try=5,robbery=6,robbery_try=7,banditry=8,extortion=9,threats=10,burglary=11,illegal=12,bribe_try=13,bribe=14,graft=15,desertion=16,carry=17,keep=18,confess=19,tip=20,theft=21,escape=22,treasury=23,debt=24})local JAIL=S.data(7336,20,24,{first=21,back=22,eve=23,acts=24})local CASES=S.data(7360,6,14,{fine=7,soft=8,hard=9,calm=10,sweat=11,obj=12,plead=13,judge=14})Law.CASES=CASES
+local function hero()return S.st.hero end
+local q=Hero.q
+local function state()local st=S.st
+if not st.law then st.law={cs={},terms=0,lore=0}end
+return st.law
+end
+local function natHere()return W.natOf(Hero.town())end
+local function fameAt(id)local f=hero().fame;return f and f[id]or 0 end
+Hero.CAUSE.verdict={'1PJ','1PJ'}local function say(pair,a,b)if S.Press then S.Press.note('law',pair,0,a,b)else S.news(pair,0,a,b)end
+S.note(F(T(pair),T(a),T(b)))end
+local function game(id,a,done)local G=S.Games and S.Games[id]
+if G then return G(a,done)end
+done(clamp(45+q(a.q or 4)*9+q(a.q2 or 6)*5+(a.plus or 0)+S.rnd(41)-21,0,100))end
+local function odds(n)return n<8 and L(-5716)or n<20 and L(-5717)or n<40 and L(-5718)
+or n<60 and L(-5719)or L(-5720)end
+function Law.code(nat)local st=S.st
+local function r(k,n)return S.hash(st.seed,nat*131+17,870+k)%n+1 end
+local s,e,y,x=r(1,10),r(2,10),S.year(),S.hash(st.seed,nat,97)
+local harsh=s<=3 and 1 or s<=7 and 2 or 3
+local gone=(e<=2 and 1868+r(3,50)or e<=8 and 1920+r(3,75)or 9999)+(harsh==3 and 25 or harsh==1 and-15 or 0)return{harsh=harsh,death=y<gone,life=not(harsh==1 and y>=1975),top=(harsh==1 and 21 or harsh==2 and 25 or 30)*YEAR,k=harsh==1 and 7 or harsh==2 and 10 or 14,
+board=(harsh==1 and 12 or harsh==2 and 18 or 25)*YEAR,bet=x%3,debt=x%4==0,indep=clamp(4+x//8%6+(y>=1970 and 1 or 0),2,10)}end
+local function span(d)if d>=90000 then return L(-5721)end
+if d<60 then return d..L(-2102)end
+local y,s=d//YEAR,''local m,a,b=(d-y*YEAR)//28,y%10,y%100
+if y>0 then
+s=y..(y==1 and L(-5722)or a==1 and b~=11 and L(-5723)or a>=2 and a<=4 and(b<12 or b>14)and L(-5724)or L(-5725))end
+if m>0 and y<10 then s=s..(s~=''and' 'or'')..m..(m==1 and L(-5726)or L(-5727))end
+return s
+end
+Law.span=span
+local function theft(t,n)local x=min(n,20000000)*100//max(20000,Town.wage(t,420)*48)local r=min(x,40000)while r*r>x do r=(r+x//r)//2 end
+return clamp(403*r//10,45,30*YEAR)end
+local function charge(ch)local s=''for i,id in ipairs(ch)do local n=T(KIND:get(id)[1]);s=i==1 and n or s..', '..S.lower(n)end
+return s
+end
+local function seat(nat,here,kind)local best,cap,bd
+for _,t in ipairs(S.st.towns)do
+if W.natOf(t)==nat then
+if t.cap then cap=t end
+if K.by[kind]and Town.count(t,kind)>0 then
+local d=W.dist(t.cells[1],here.cells[1])if not bd or d<bd then best,bd=t,d end
+end
+end
+end
+return best or cap or here
+end
+function Law.open(town,kind,fine,days,due,sum)local st,lw=S.st,state()local k=KIND:get(kind)if not k then kind='theft';k=KIND:get(kind)end
+local t=st.towns[town]or Hero.town()days=max(days or 0,k[2])*(4+min(4,lw.terms))//4
+if(lw.prob or 0)>st.day then days=days+max(10,days//4);lw.prob=nil end
+local nat,lc=W.natOf(t),nil
+for _,c in ipairs(lw.cs)do if c.nat==nat then lc=c end end
+if lc then
+local seen
+for _,id in ipairs(lc.ch)do seen=seen or id==kind end
+if not seen then lc.ch[#lc.ch+1]=kind end
+lc.fine=min(1000000000,lc.fine+fine)lc.days=min(60000,max(lc.days,days)+min(lc.days,days)//2)
+else
+lc={nat=nat,town=t.id,court=seat(nat,t,'court').id,ch={kind},due=st.day+(due or 3),fine=fine,days=days,sum=0}lw.cs[#lw.cs+1]=lc
+end
+lc.sum=min(500000000,lc.sum+(sum or 0))if k[3]==1 then lc.kills=(lc.kills or 0)+1 end
+if k[3]==2 and S.Army and S.Army.war and S.Army.war()then lc.war=1 end
+return lc
+end
+local function watch(t)local f=fameAt(t.id)return clamp(18+min(Town.count(t,'police'),3)*14+(t.cap and 10 or 0)+(f<0 and 10 or-min(10,f//5))-q(4)*5-q(6)*4-q(3)*4,5,95)end
+function Law.risk(t)local n=watch(t or Hero.town())return n<25 and L(-5728)or n<45 and L(-5729)
+or n<65 and L(-5730)or L(-5731)end
+function Law.crime(kind,town,sum,sure)local st=S.st
+local h=st and st.hero
+if not h or h.dead then return false end
+local t=st.towns[town]or Hero.town()sum=min(sum or 0,500000000)if not sure and S.rnd(100)>watch(t)then return false end
+local lc=Law.open(t.id,kind,sum>0 and sum*2 or 60*RATE,kind=='treasury'and theft(t,sum)or 0,3,kind=='treasury'and sum or 0)if kind=='treasury'and sum//2>=t.gov//3+sum//3 then lc.grand=1 end
+for _,p in ipairs(h.pp)do if p.town==t.id and p.rel then p.rel=max(0,p.rel-18)end end
+say({'1Pa','1Pa'},(KIND:get(kind)or KIND:get('theft'))[1])return true
+end
+function Law.case(nat)local lw=S.st and S.st.law
+if lw then for _,c in ipairs(lw.cs)do if c.nat==nat then return c end end end
+end
+function Law.wanted(nat)return Law.case(nat)~=nil end
+local function soft(lc)local k,sp=100,lc.speech
+if lc.lawyer then k=lc.lawyer==2 and 60 or 78 end
+if sp then k=k*(sp>=26 and 60 or sp>=16 and 75 or sp>0 and 88 or 110)//100 end
+if lc.plea then k=k*(lc.plea=='back'and 55 or 70)//100 end
+return k
+end
+local function capital(lc,law)local n=lc.kills or 0
+return law.death and(n>=2 or law.harsh>=2 and(n>=1 or lc.war==1)or law.harsh==3 and lc.grand==1)or false
+end
+local function range(lc)local law=Law.code(lc.nat)local d,n=lc.days*law.k//10*soft(lc)//100,lc.kills or 0
+local b=d*5//4
+return min(d*3//4,law.top),min(b,law.top),capital(lc,law)and'death'or(b>law.top or n>=1)and law.life and(b>law.top or n>=2 or law.harsh>=2)and'life'or nil
+end
+local function fee(days,base,per,star)return(base+min(days,25*YEAR)*per//100+2)//5*5*RATE*(star and 4 or 1)end
+local function mercy(lc)local lw=state()local n=clamp(6+q(4)*6+q(5)*6+fameAt(lc.town)//5+(lc.lawyer and 22 or 0)+(lc.speech or 0)+(lw.lore>=50 and 15 or 0)-7*min(4,lw.terms),2,75)
+if lc.plea then return 0 end
+return(n+(lc.lawyer==2 and 10 or 0))*(lc.days>10*YEAR and 45 or lc.days>2*YEAR and 65 or lc.days>200 and 85 or 100)//100
+end
+local function left(j)if j.kill then return L(-5733)..max(0,j.kill-S.st.day)end
+if j.kind=='life'then return L(-5734)..span(j.served)end
+return L(-5735)..span(j.left)..L(-936)..span(max(j.total,j.left+j.served))end
+local function jail(lc,days,kind)local st,h,lw=S.st,hero(),state()local here,day=Hero.town(),S.st.day
+h.traits=h.traits or{}h.traits.record=true
+if h.job then Hero.lose({'1Pe','1Pe'})end
+local j={left=days,total=days,served=0,kind=kind,kills=lc.kills,ch=lc.ch,nat=lc.nat,day=day,act=1,resp=15,guard=50,dig=0,asked=-99,next=day+8+S.rnd(4),kill=kind=='death'and day+90+S.rnd(60)or nil}if days>7 then
+local to=seat(lc.nat,here,'prison')if to~=here then
+j.from,h.town,h.seen[to.id]=here.id,to.id,true
+say({'1Pf','1Pf'},Town.pair(to))end
+if h.fame then for id,f in pairs(h.fame)do if f>0 then h.fame[id]=f*45//100 end end end
+for _,p in ipairs(h.pp)do if p.rel then p.rel=max(5,p.rel*3//4)end end
+if h.mayor then
+if S.Mayor and S.Mayor.fall then S.Mayor.fall()end
+h.mayor=nil
+S.news({'1Pg','1Pg'},0)end
+if h.home and h.home.rent then h.home=nil end
+end
+lw.terms=lw.terms+1
+st.scenes={}h.jail=j
+Scene.push('lawsaid',{s=kind or days})if lw.terms<=2 then Scene.push('jail',{k=lw.terms==2 and'back'or'first'})else j.next=day+3 end
+end
+function Law.jail(kind,days)jail({nat=natHere(),ch={KIND:get(kind)and kind or'debt'}},days)end
+local function cut(j,n,pair,a)j.kind,j.kill=nil,nil
+j.total,j.left=j.served+n,max(1,n)say(pair,a)end
+local function board(j)if j.kind=='death'then return EVER end
+if j.kind=='life'then return Law.code(j.nat).board end
+return j.total*(j.total>8*YEAR and 66 or 50)//100
+end
+local function paroleOdds(j)return clamp(j.guard-10+q(5)*4+state().lore//6-state().terms*8-(j.kills or 0)*12,3,92)end
+local function appealOdds(j,star)return clamp(14+Law.code(j.nat).indep*3+(star and 22 or 0)+q(4)*4,5,80)end
+local function begOdds(j)local h=hero()
+return clamp(6+j.served*3//YEAR+fameAt(h.town)//8+(j.guard-50)//5+(h.vet and 8 or 0)-(j.kills or 0)*8+(h.mood>60 and 2 or 0),2,70)end
+local function parole()local j,day=hero().jail,S.st.day
+local wait=board(j)-j.served
+if wait>0 then return S.note(j.kind=='death'and L(-5739)or L(-5740)..span(wait)..'.')end
+if day-j.asked<14 then return S.note(L(-5741))end
+j.asked=day
+if S.rnd(100)<=paroleOdds(j)then
+j.left,j.kind,j.kill=1,nil,nil
+S.note(L(-5742))
+else S.note(L(-5743))end
+end
+local function appeal(j,star)local law=Law.code(j.nat)S.pay('hero',{seat(j.nat,Hero.town(),'court').id,'biz'},fee(j.total,60,15,star),'lawyer')
+j.app=1
+if S.rnd(100)>appealOdds(j,star)then return say({'1Pm','1Pm'})end
+if j.kind=='death'and law.life then
+j.kind,j.kill='life',nil
+say({'1Pn','1Pn'})
+elseif j.kind then cut(j,law.top*4//5,{'1Po','1Po'},span(law.top*4//5))else
+local d=max(1,j.left*(45+S.rnd(30))//100)cut(j,d,{'1Pp','1Pp'},span(d))
+end
+end
+local function beg(j)j.beg=S.st.day
+if S.rnd(100)>begOdds(j)then return S.note(L(-5748))end
+if j.kind=='death'then
+j.kind,j.kill='life',nil
+say({'1Pr','1Pr'})elseif j.kind=='life'then cut(j,15*YEAR,{'1Ps','1Ps'})
+else cut(j,max(1,j.left//2),{'1Pt','1Pt'})end
+end
+local function escape()local h=hero()local j=h.jail
+game('escape',{q=3,q2=6,plus=j.resp//10},function(score)if score>=50 then
+local rest=j.kind and 25*YEAR or j.left
+h.jail=nil
+Law.open(h.town,'escape',200*RATE,min(25*YEAR,rest)+40+min(YEAR,rest//4),10).kills=j.kills
+say({'1Pu','1Pu'})U.home('place')else
+local add=max(25,min(j.total,9000)//10)
+j.dig,j.guard=20,max(0,j.guard-30)if not j.kind then j.left,j.total=j.left+add,j.total+add end
+h.health=max(8,h.health-10)say({'1Pv','1Pv'},span(add))U.back()end
+end)end
+local function verdict(lc)local st,h,lw=S.st,hero(),state()
+local law,s=Law.code(lc.nat),soft(lc)if S.rnd(100)<=mercy(lc)then
+return say({'1Pw','1Pw'},charge(lc.ch))
+end
+local d,n=lc.days*law.k//10*s//100*(75+S.rnd(50))//100,lc.kills or 0
+if capital(lc,law)and S.rnd(100)<=(law.harsh==3 and 60 or 35)*s//100+(n>=2 and 20 or 0)then
+jail(lc,EVER,'death')return say({'1Px','1Px'})
+end
+if law.life and(d>law.top or S.rnd(100)<=(n>=2 and 50 or n==1 and(law.harsh==3 and 35 or law.harsh==2 and 14 or 0)or 0)*s//100)then
+jail(lc,EVER,'life')return say({'1Py','1Py'})end
+d=min(d,law.top)if not lw.prob and lw.terms==0 and not(h.traits and h.traits.record)and d<=90 and h.cash<lc.fine then
+lw.prob=st.day+YEAR//2
+return say({'1Pz','1Pz'})elseif h.cash>=lc.fine and d<=21 or lc.lawyer and d<=120 and S.hash(st.seed,lc.town,st.day)%10<law.indep then
+local sum=min(h.cash,d<=21 and lc.fine or lc.fine+d*4*RATE)S.pay('hero',{lc.town,'gov'},sum,'fine')return say({'1P+','1P+'},S.money(sum))end
+jail(lc,max(1,d))say({'1P-','1P-'},span(d))
+end
+local function hearing(lw,i)local lc,day=lw.cs[i],S.st.day
+if natHere()~=lc.nat then
+if not lc.absent and day>=lc.due+30 then
+lc.absent,lc.days,lc.fine=day,min(60000,lc.days*115//100+7),lc.fine//2*3
+say({'1Q0','1Q0'})
+elseif lc.absent and not lc.kills and day>lc.absent+clamp(lc.days,3*YEAR,15*YEAR)then
+table.remove(lw.cs,i)say({'1Q1','1Q1'})
+end
+return
+end
+if day<lc.due then return end
+if lc.days>60 and not lc.asked then
+lc.asked=1
+if Scene.push('lawday',{n=lc.nat})then return end
+end
+table.remove(lw.cs,i)verdict(lc)end
+local TAGS={'resp',{'1Q2','1Q2'},'guard',{'1Q3','1Q3'},'days',{'1Q4','1Q4'}}
+local function apply(fx)local h,lw,out=hero(),state(),''local j=h.jail
+for k,v in pairs(fx)do
+if k=='resp'or k=='guard'or k=='dig'then if j then j[k]=clamp(j[k]+v,0,100)end
+elseif k=='days'then if j and not j.kind then j.left,j.total=max(1,j.left+v),max(1,j.total+v)end
+elseif k=='cash'then S.pay('world','hero',v,'prison')elseif k=='skill'then h.skill=min(100,h.skill+v)elseif k=='lore'then lw.lore=min(100,lw.lore+v)else Hero.fx({[k]=v})end
+end
+if h.health<8 then h.health=8 end
+for i=1,5,2 do
+local v=fx[TAGS[i]]if v and j then out=out..T(TAGS[i+1])..(v>0 and'+'or'')..v..'.'end
+end
+return out
+end
+local function choices(fn)return setmetatable({},{__index=function(_,i)local e=S.st.scenes and S.st.scenes[1]return e and fn(e.a)[i]end})end
+Scene.def('jail',{t=function(a)return T(JAIL:get(a.k).t)end,x=function(a)return T(JAIL:get(a.k).x)end,
+o=choices(function(a)local out={}for i,o in ipairs(JAIL:get(a.k).o)do
+out[i]={o[1],function()local r,t=o[2],o.test
+if t and S.rnd(100)>t[1]+q(t[2])*t[3]+(t[4]and q(t[4])*t[5]or 0)then r=o[3]end
+return T(r[2])..apply(r[1])end}end
+return out
+end)})Scene.def('lawday',{t={'1Q5','1Q5'},
+x=function(a)local lc=Law.case(a.n)return(F(L(-5766),
+lc and charge(lc.ch)or''):gsub('{([^{}|]*)|([^{}|]*)}',hero().sex==2 and'%2'or'%1'))end,o=choices(function(a)local h,lc=hero(),Law.case(a.n)or{}local o={{{'1Q7','1Q7'},function()if lc.speech or lc.lawyer then return L(-5768)end
+lc.speech=S.rnd(100)<=25+q(5)*10+q(4)*6 and 8 or-6
+return lc.speech>0 and L(-5769)or L(-5770)
+end},{{'1QB','1QB'},function()lc.plea='guilty'return L(-5772)
+end}}local owe=lc.sum or 0
+if owe>0 and h.cash*2>=owe then
+o[3]={function()return L(-5773)..S.money(min(h.cash,owe))end,function()S.pay('hero',{lc.town,'gov'},min(h.cash,owe),'fine')lc.plea,lc.grand,lc.sum='back',nil,0
+return L(-5774)end}end
+return o
+end)})local function said(a,more)local s=a.s=='death'and L(-5775)
+or a.s=='life'and L(-5776)or L(-5777)..span(a.s)..L(-5778)
+return more and s..L(-5779)or s
+end
+Scene.def('lawsaid',{t={'1QK','1QK'},x=function()local j=hero().jail;return F(L(-5781),j and charge(j.ch)or'')end,
+o={{{'1QM','1QM'},said},{{'1QN','1QN'},function(a)return said(a,true)end}}})local function jailDay()local h=hero()if h.food<76 then h.food=76 end
+if h.clean<50 then h.clean=50 end
+Hero.night('jail')
+end
+local one=S.Day.one
+S.Day.one=function()if hero().jail then jailDay()else one()end end
+local can=A.can
+A.can=function(a,i,x)if hero().jail then return L(-5784),'other'end
+return can(a,i,x)end
+local home=U.home
+U.home=function(name,arg)
+local h=S.st and S.st.hero
+if h and h.jail and not h.dead and(not name or name=='town'or name=='place'or name=='map'or name=='deals')then name='prison'end
+home(name,arg)end
+local function pass(n)local h=hero()local function chunk()local b=ctx and ctx.budget
+if b and b.extend then pcall(b.extend,b,30000)end
+for _=1,min(n,14)do
+if not h.jail or h.dead or Scene.waiting()>0 then n=0 break end
+jailDay()n=n-1
+end
+U.busy,U.busyGo=nil,nil
+if h.dead then S.forget();home('dead')elseif n>0 and h.jail and Scene.waiting()==0 and ctx and ctx.after and pcall(ctx.after,ctx,30,chunk)then U.busy,U.busyGo=L(-5785),chunk
+else S.save()end
+U.redraw()end
+chunk()end
+S.on('night',function()local st=S.st
+local h,lw,day=st.hero,st.law,st.day
+if not h or h.dead or not lw then return end
+local j=h.jail
+if not j then
+for i=#lw.cs,1,-1 do if not h.jail then hearing(lw,i)end end
+return
+end
+if j.kill then
+local e=st.scenes and st.scenes[1]
+if day>=j.kill-1 and not j.eve then j.eve=1;Scene.push('jail',{k='eve'})end
+if day>=j.kill and not(e and e.a.k=='eve')then
+j.kill=nil
+if S.rnd(100)>8 then h.health,h.hurt=0,{verdict=1000}return end
+j.kind='life'say({'1QQ','1QQ'})
+end
+end
+if j.served%84==0 and j.served>0 and j.kind~='death'and S.rnd(28)==1 then
+if j.kind=='life'then cut(j,20*YEAR,{'1QR','1QR'})elseif(j.kills or 0)>0 then cut(j,max(1,j.left*4//5),{'1QS','1QS'})
+else cut(j,j.left<YEAR and 1 or j.left*3//5,{'1QT','1QT'})end
+end
+j.served=j.served+1
+if not j.kind then j.left=j.left-1 end
+local a,n,t=j.act,j.served,Hero.town()
+if a==1 then Hero.fx({mood=3});if n%3==0 then j.guard=min(100,j.guard+1)end
+elseif a==2 then
+if t.gov>=RATE then S.pay({t.id,'gov'},'hero',RATE,'prison')end
+j.guard=min(100,j.guard+1)if n%4==0 then h.skill=min(100,h.skill+1)end
+elseif a==3 then Hero.fx({mood=2});if n%3==0 then lw.lore=min(100,lw.lore+1)end
+elseif a==4 then Hero.fx({mood=1,health=1})elseif a==5 then j.resp=min(100,j.resp+1);if n%2==0 then j.guard=max(0,j.guard-1)end
+else
+j.dig=min(100,j.dig+5+q(1))if S.rnd(100)<=(j.guard<35 and 5 or 3)then
+local add=max(20,min(j.total,9000)//10)if not j.kind then j.left,j.total=j.left+add,j.total+add end
+j.dig,j.guard,j.act=0,max(0,j.guard-25),1
+say({'1QU','1QU'},span(add))end
+end
+if j.resp<12 and S.rnd(12)==1 then
+h.health=max(8,h.health-6)Hero.fx({mood=-6})S.news({'1QV','1QV'},0)
+end
+if not j.kind and j.left<=0 then
+h.jail=nil
+if j.from then
+S.pay(t.gov>=8*RATE and{t.id,'gov'}or'world','hero',8*RATE,'prison')say({'1QW','1QW'},Town.pair(t),S.money(8*RATE))
+else say({'1QX','1QX'})end
+elseif day>=j.next and(j.kind or j.left>2)and Scene.waiting()==0 then
+local told,rest=j.told or 0,{}if told==(1<<JAIL.n)-1 then told=0 end
+for i=1,JAIL.n do if told>>(i-1)&1==0 then rest[#rest+1]=i end end
+local i=rest[S.rnd(#rest)]if Scene.push('jail',{k=i})then j.told,j.next=told|1<<(i-1),day+7+S.rnd(6)+min(j.total,9000)//60 end
+end
+end)local function title(b,s)b[#b+1]={'img',30,function(_,x,y)U.bold(x,y+4,s,20)end}end
+local function card(b,lc,here)local st,h=S.st,hero()
+local lo,hi,top=range(lc)local d=lc.due-st.day
+local function add(v)b[#b+1]=v end
+add({'gap',8})add({'note',L(-5794)..charge(lc.ch)..' · '..W.natName(lc.nat)})add({'r',L(-5795),(lo>=hi and span(hi)or span(lo)..' — '..span(hi))..(hi<=30 and L(-5796)..S.money(lc.fine)or'')})
+add({'r',L(-58),Town.name(st.towns[lc.court])})add({'t',(top=='death'and L(-5797)or top=='life'and L(-5798)or L(-5799))..' · '
+..(lc.absent and L(-5800)or not here and L(-5801)or d>0 and L(-5802)..d..L(-5803)or L(-5804))})
+if not lc.lawyer then
+for star=1,2 do
+local n=fee(lc.days,35,25,star==2)add({'b',star==2 and L(-5805)or L(-5806),function()S.pay('hero',{lc.court,'biz'},n,'lawyer')lc.lawyer=star
+end,S.money(n),h.cash<n and L(-5807)..S.money(n)..'.'or nil})
+end
+else add({'t',lc.lawyer==2 and L(-5808)or L(-5809)})end
+if not lc.speech then
+add({'b',L(-5810),function()
+st.min,h.energy=st.min+120,h.energy-10
+game('plead',{id='own_case',lv=lc.days>1500 and 3 or lc.days>120 and 2 or 1,q=5,q2=4,plus=state().lore//10},function(score)lc.speech=score>=85 and 26 or score>=60 and 16 or score>=35 and 6 or-6
+S.note(lc.speech<0 and L(-5811)or L(-5812))
+end)end,nil,h.energy<20 and L(-5813)or st.min+120>S.DAY and L(-179)or nil})end
+add({'s',L(-5814)..odds(mercy(lc))..(lc.lawyer and L(-5815)or'')..((lc.speech or 0)>0 and L(-5816)or'')
+..(fameAt(lc.town)>=10 and L(-5817)or'')..(state().lore>=50 and L(-5818)or'')..(state().terms>0 and L(-5819)or'')})end
+scr.law=function()local st,h,lw=S.st,hero(),state()
+local nat=natHere()local law=Law.code(nat)local b={{'h',L(-5820)},{'s',W.natName(nat)..' · '..Law.risk()},{'t',(law.bet==0 and L(-5821)or law.bet==1 and L(-5822)or L(-5823))
+..(law.debt and L(-5824)or L(-5825))..(law.indep>=7 and L(-5826)or L(-5827))},
+{'b',L(-5828),function()U.go('lawcode')end}}if h.jail then b[#b+1]={'b',L(-5686),function()U.home('prison')end}end
+if(lw.prob or 0)>st.day then b[#b+1]={'s',L(-5829)..lw.prob-st.day}end
+for _,lc in ipairs(lw.cs)do card(b,lc,lc.nat==nat)end
+if scr.street and not h.jail then b[#b+1]={'gap',8};b[#b+1]={'b',L(-5830),function()U.go('street')end}end
+return b
+end
+scr.lawcode=function()local nat,t=natHere(),Hero.town()local law,wk=Law.code(nat),Town.wage(t,420)*48
+local rows={{{'1R7','1R7'},12},{{'1K1','1K1'},270},{{'1Jz','1Jz'},500},{{'1Jw','1Jw'},6*YEAR},{{'1Ju','1Ju'},15*YEAR},{{'1R8','1R8'},2*YEAR},{{'1R9','1R9'},300},{{'1K3','1K3'},2*YEAR},
+{L(-5834)..S.money(wk),theft(t,wk)},{L(-5834)..S.money(wk*100),theft(t,wk*100)}}return{{'h',L(-5835)},{'s',W.natName(nat)},{'t',(law.harsh==1 and L(-5836)or law.harsh==2 and L(-5837)or L(-5838))
+..(law.death and L(-5839)..(law.harsh==1 and L(-5840)or'')..L(-5841)..(law.harsh==3 and L(-5842)or'. ')or L(-5843))
+..(law.life and L(-5844)or L(-5845))..L(-5846)..span(law.top)..'.'},{'img',#rows*30+4,function(g,x,y,w)for i,r in ipairs(rows)do
+local yy=y+i*30-26
+U.text(x,yy,T(r[1]),18)U.bold(x+280,yy,'~ '..span(min(law.top,max(1,r[2]*law.k//10))),18)g:line(x,yy+25,x+w,yy+25)end
+end},{'s',L(-5847)}}
+end
+scr.plea=function()local h,day=hero(),S.st.day
+local j=h.jail
+if not j then return{{'h',L(-5848)}}end
+local late=not j.kind and day-j.day>28
+local b={{'h',L(-5849)},{'s',left(j)},{'t',L(-5850)..charge(j.ch)..'. '..(j.kind=='death'and L(-5851)or j.kind=='life'and L(-5852)or span(j.total)..'.')}}
+title(b,L(-5853))b[#b+1]={'s',j.app and L(-5854)or late and L(-5855)
+or L(-5856)}if not j.app and not late then
+for star=1,2 do
+local n=fee(j.total,60,15,star==2)
+b[#b+1]={'b',(star==2 and L(-5857)or L(-5858))..odds(appealOdds(j,star==2)),function()appeal(j,star==2)end,S.money(n),h.cash<n and L(-5807)..S.money(n)..'.'or nil}end
+end
+title(b,L(-5859))local wait=j.beg and 168-(day-j.beg)or 0
+b[#b+1]={'s',L(-5860)}
+b[#b+1]={'b',L(-5861)..odds(begOdds(j)),function()beg(j)end,nil,wait>0 and L(-5862)..wait..'.'or nil}
+title(b,L(-5863))wait=board(j)-j.served
+b[#b+1]={'s',j.kind=='death'and L(-5739)or wait>0 and L(-5864)..span(wait)..'.'
+or L(-5865)}if wait<=0 then b[#b+1]={'b',L(-5866)..odds(paroleOdds(j)),parole}end
+return b
+end
+scr.breakout=function()return{{'h',L(-5867)},
+{'t',L(-5868)},{'b',L(-5869),escape,nil,not hero().jail and''or nil}}
+end
+scr.prison=function()local h=hero()local j=h.jail
+if not j then return{{'h',L(-5848)},{'b',L(-5870),function()U.home('place')end}}end
+local acts,terms=JAIL:get('acts'),state().terms
+return{{'h',L(-5871)..Town.name(Hero.town())},{'s',left(j)..(terms>1 and L(-5872)..terms or'')},
+{'bar',L(-170),h.health},{'bar',L(-5873),100-h.mood},{'bar',L(-5874),j.resp},{'bar',L(-5875),j.guard},{'img',28+#acts*46,function(_,x,y,w)U.bold(x,y+2,L(-5876),19)
+for i,a in ipairs(acts)do
+local yy,on=y+28+(i-1)*46,j.act==i
+U.round(x,yy,w,42)if on then U.round(x+3,yy+3,w-6,36,6);U.fill(x+10,yy+9,8,8)end
+U.bold(x+(on and 26 or 12),yy+2,T(a[1])..(i==6 and j.dig>0 and' · '..j.dig..'%'or''),18)U.text(x+12,yy+22,sums(T(a[2])),15)
+U.hit(x,yy,w,42,function()j.act=i end)end
+end},{'g',{L(-5877),function()pass(28)end},{(j.kind or j.left>=YEAR)and L(-5878)or L(-5879),function()pass(min(YEAR,j.kind and YEAR or j.left))end},j.dig>=100 and{L(-5880),function()U.go('breakout')end}or{L(-5881),parole},{L(-5882),function()U.go('plea')end}}}
+end
+U.dealsMore[#U.dealsMore+1]={{'1Qy','1Qy'},'law'}U.spotMore[#U.spotMore+1]=function(b,t,i)local k=Town.at(t,i)if not k or k.id~='court'and k.id~='police'or not Town.isOpen(t,i)then return end
+local st,h=S.st,hero()b[#b+1]={'b',L(-5820),function()U.go('law')end}
+if k.id~='court'then return end
+b[#b+1]={'s',L(-5883)}b[#b+1]={'b',L(-5884),function()
+local n=S.rnd(CASES.n)local c=CASES:get(n)st.min,h.energy,h.did.jury=st.min+180,max(0,h.energy-8),st.day//7
+game('judge',{id='jury',lv=1,n=n,q=4,q2=5},function(score)local sum=min(t.gov,8*RATE*max(score,25)//100)S.pay({t.id,'gov'},'hero',sum,'jury')
+S.note(T(c[1])..': '..sums(T(c[5]))..' '..(score>=50 and L(-5885)or L(-5886))..' +'..S.money(sum))
+end)end,'3'..L(-5887),h.jail and L(-5784)or h.traits and h.traits.record and L(-5888)or h.did.jury==st.day//7 and L(-5889)or st.min+180>S.DAY and L(-179)or nil}
+end
+end
+do
+local S=Sim
+local L,U,Hero,Town,W,Scene=S.L,S.U,S.Hero,S.Town,S.W,S.Scene
+local T,F,clamp,max,min,rnd=S.T,S.F,S.clamp,math.max,math.min,S.rnd
+local RATE=S.Story and S.Story.RATE or 40
+local scr=U.screens
+local function hero()return S.st.hero end
+local function pct(n)return rnd(100)<=n end
+local q=Hero.q
+local D=S.data(7374,0,30,{rank=1,part=2,med=3,ends=4,maim=5,kind=6,foe=7,style=8,inst=9,songk=10,names=11,ta=12,tb=13,hall=14,good=15,bad=16,maimed=17,pension_first=18,army_call=19,draft=20,patrol=21,ring_fix=22,bd_fight=23,bd_fan=24,bd_crit=25,bd_lost=26,bd_radio=27,bd_twin=28,bd_offer=29,bd_yard=30})local function my()local st=S.st
+local m=st.mil
+if not m then m={dr=0,rw=0,rl=0,rr={0,0,0},rlast=-9,rch={},rwon=0};st.mil=m end
+return m
+end
+local function front()local st=S.st
+local m=st and st.mil
+local f=m and m.f
+return f and f.war and st.hero and not st.hero.dead and f or nil
+end
+local function fame(id,n)local h=hero();h.fame=h.fame or{};h.fame[id]=(h.fame[id]or 0)+n end
+local function tell(pair,...)if S.Press then S.Press.note('life',pair,0,...)else S.news(pair,0,...)end end
+local function give(acct,sum,why)if acct~='world'then sum=min(sum,max(0,S.st.towns[acct[1]][acct[2]]))end
+if sum>0 then S.pay(acct,'hero',sum,why)end
+return sum
+end
+local function take(acct,sum,why)sum=min(sum,max(0,hero().cash))if sum>0 then S.pay('hero',acct,sum,why)end
+return sum
+end
+local function gov(nat)nat=nat or W.natOf(Hero.town())for id,t in ipairs(S.st.towns)do if t.cap and(t.nat or 1)==nat then return{id,'gov'}end end
+return{1,'gov'}end
+local function crime(kind)if S.Law then S.Law.crime(kind,hero().town,0);return true end end
+local function cant(mins,energy)if S.st.min+mins>S.DAY then return L(-179)end
+if energy and hero().energy<energy+5 then return L(-6093)end
+end
+local function use(mins,energy)S.st.min=S.st.min+mins
+if energy then Hero.fx({energy=-energy})end
+end
+local function game(id,a,done)local G=S.Games and S.Games[id]if G then return G(a,done)end
+done(clamp(a.base+rnd(41)-21,0,100))end
+local function odds(base)return base>=66 and L(-6094)or base>=52 and L(-6095)or base>=40 and L(-3644)or L(-4316)
+end
+local function oval(g,x,y,a,b)local c=a*2//3
+g:polyline({x-a,y,x-c,y-b,x+c,y-b,x+a,y,x+c,y+b,x-c,y+b,x-a,y})end
+local function addPop(b,id,n)local v=clamp((b.pop[id]or 0)+n,0,1000)b.pop[id]=v>0 and v or nil
+end
+local function moods(b,n)for _,m in ipairs(b.m)do m.h=clamp(m.h+n,0,100)end end
+local function fx(t)local h=hero()local id=h.town
+local mood=(t.mood or 0)-(t.stress or 0)local e={}if mood~=0 then e.mood=mood end
+if t.energy then e.energy=t.energy end
+if t.health then e.health=-min(-t.health,max(0,h.health-15))end
+Hero.fx(e)if t.cash then
+if t.cash>0 then give({id,'folk'},t.cash*RATE,'scene')else take({id,'biz'},-t.cash*RATE,'scene')end
+end
+if t.fame then fame(id,t.fame)end
+local b=S.st.band
+if b then
+if t.pop then for k in pairs(b.pop)do addPop(b,k,t.pop*10)end;addPop(b,id,t.pop*10)end
+if t.band then moods(b,t.band);b.tie=clamp(b.tie+t.band//2,0,100)end
+if t.muz then b.sk=min(100,b.sk+t.muz)end
+end
+end
+local Maim={}S.Maim=Maim
+local LAST={'blind','leg','arm','eye'}local function has(k)local t=hero().traits;return t and t[k]or nil end
+Maim.has=has
+function Maim.any()for i=1,4 do if has(LAST[i])then return true end end return false end
+local function trPair(k)local d=D:get('maim')[k]
+return d and d[1]or S.Story and S.Story.TRAITS[k]and S.Story.TRAITS[k][1]or{k,k}end
+function Maim.unfit(tier)if has('blind')and tier<3 then return L(-6096)end
+if tier==1 and has('arm')==1 then return L(-6097)end
+if tier==1 and has('leg')==1 then return L(-6098)end
+end
+function Maim.noWheel()return has('blind')and L(-6099)
+or has('arm')==1 and L(-6100)or nil
+end
+local push
+function Maim.give(k,war)local h,m=hero(),my()local t=h.traits
+if not t then t={};h.traits=t end
+if k=='eye'and t.eye then k='blind'end
+if t[k]then return end
+local d=D:get('maim')[k]if d then
+t[k]=1
+for i=1,#d[3],2 do h.stats[d[3][i]]=max(1,h.stats[d[3][i]]-d[3][i+1])end
+else t[k]=true end
+Hero.fx({health=-min(15,max(0,h.health-8)),mood=-25},war and'war'or'ill')if war then m.pen=max(m.pen or 0,Town.wage(Hero.town(),420)*35//100)end
+tell({'1VL','1VL'},trPair(k))if h.job and Hero.unfit(h.job.tier)then Hero.lose({'1VM','1VM'})end
+if not front()then push('maimed',{tr=k})end
+return k
+end
+local function hurt(kind,n)
+if S.Body and S.Body.hurt then return S.Body.hurt(kind)end
+Hero.fx({health=-min(n,max(0,hero().health-6))},'war')end
+local oldUnfit=Hero.unfit
+function Hero.unfit(tier)return Maim.unfit(tier)or oldUnfit(tier)end
+if S.Story then
+local old=S.Story.traitLines
+function S.Story.traitLines(h)
+local out=old(h)for i=1,4 do
+if h.traits and h.traits[LAST[i]]then local d=D:get('maim')[LAST[i]];out[#out+1]={T(d[1]),T(d[2])}end
+end
+return out
+end
+end
+Hero.CAUSE.war={'1VN','1VN'}local function aid(t,k)local h,m=hero(),my()local price=Town.wage(t,420)*(k=='blind'and 16 or 8)//5
+local free=k~='blind'and m.vet
+local label=(k=='arm'and L(-6104)or k=='leg'and L(-6105)or L(-6106))..(free and L(-6107)or S.money(price))
+local no=cant(k=='blind'and 300 or 180)or not free and h.cash<price and F(L(-1015),S.money(price))return{'b',label,function()use(k=='blind'and 300 or 180)if free then local a=gov();price=min(price,max(0,S.st.towns[a[1]].gov));if a[1]~=t.id then S.pay(a,{t.id,'gov'},price,'care')end
+else S.pay('hero',{t.id,'gov'},price,'care')end
+if k=='blind'then
+if pct(S.year()>=1970 and 93 or 75)then
+h.traits.blind,m.cat=nil,nil
+h.stats[6]=min(Hero.TOP,h.stats[6]+3)tell({'1VS','1VS'})S.note(L(-6109))
+else S.note(L(-6110))end
+return
+end
+h.traits[k]=2
+local d=D:get('maim')[k][3]for i=1,#d,2 do h.stats[d[i]]=min(Hero.TOP,h.stats[d[i]]+1)end
+S.note(k=='arm'and L(-6111)or L(-6112))
+end,nil,no or nil}end
+local PAY={420,560,900,1400,1900}local function rank(r)return D:get('rank')[r]end
+local function war()local st,m=S.st,my()local ev=S.Press and S.Press.active('war',st.hero.town)if not ev then return end
+local w=m.w
+if not w or w.at~=ev.at or w.d0~=ev.left+st.day//7 then
+local nn=st.nn or 1
+local a=W.natOf(st.towns[ev.at]or Hero.town())w={at=ev.at,d0=ev.left+st.day//7,a=a,b=nn>1 and(a+S.hash(st.seed,ev.at,st.day,89)%(nn-1))%nn+1 or 0,tilt=0}m.w=w
+end
+return w
+end
+local function atWar(nat)local w=war()return w and(w.b==0 or w.a==nat or w.b==nat)and w or nil
+end
+local function enlist(toWar)local h,m=hero(),my()local w=toWar and war()if w then w.called=true end
+if m.f then
+if toWar and not m.f.war then m.f.war,m.f.n,m.f.sum,m.f.q,m.f.at,m.f.pro=true,1,0,rnd(3),S.st.day+21,true end
+return L(-6113)
+end
+if h.mayor then return L(-6114)end
+if h.jail then return L(-6115)end
+local age=Hero.age()if age<18 then if w then w.called=nil end;return L(-6116)end
+if age>50 then return L(-1229)end
+if Maim.any()or h.traits and h.traits.lame then
+return L(-6117)..L(-6118)..L(-6119)
+end
+local j=h.job
+if j then
+local t=S.st.towns[j.town]if j.due>0 then S.pay({t.id,Town.at(t,j.plot).pub and'gov'or'biz'},'hero',j.due,'wages');j.due=0 end
+h.job=nil
+end
+m.f={r=m.mil or h.edu>=3 and 3 or 1,n=1,sum=0,q=rnd(3),at=S.st.day+21,job=toWar and j or nil,nat=W.natOf(Hero.town()),town=h.town,war=toWar or nil}
+h.army=true
+tell(toWar and{'1Ve','1Ve'}or{'1Vf','1Vf'})if toWar then U.home('front')end
+return L(-6113)
+end
+local function leave()my().f=nil;hero().army=nil end
+local function die()local h=hero()h.health,h.hurt=0,{war=100}Hero.die()S.forget();U.home('dead')end
+local function fought(score)local h,m=hero(),my()local f=m.f
+if not f then return end
+local cmd=f.r>=4
+local stars=score>=78 and 3 or score>=52 and 2 or score>=28 and 1 or 0
+local hit=cmd and 0 or stars==0 and 3 or stars==1 and rnd(2)or stars==2 and rnd(2)-1 or 0
+local out={T(D:get('ends')[(cmd and 5 or 1)+stars])}f.sum,f.n,f.q,f.at=f.sum+stars,f.n+1,rnd(3),S.st.day+21
+m.dr=min(100,m.dr+5+stars*2)Hero.fx({mood=-8})if not cmd then
+Hero.fx({health=-min(hit*14,max(0,h.health-12))},'war')
+if hit>=3 and pct(S.year()<1943 and 14 or 9)then
+tell({'1Vg','1Vg'})return die()end
+if pct(hit>=3 and 55 or hit==2 and 14 or hit==1 and 3 or 0)then
+local k=Maim.give(({'arm','leg','eye','lame','shell','deaf','arm','leg','eye','blind'})[rnd(10)],true)
+if k then out[#out+1]=L(-6123)..' '..T(trPair(k))..L(-6124);f.home=true end
+elseif hit>=3 then
+out[#out+1]=L(-6125)
+hurt(rnd(2)==1 and'cut'or'ribs',0)end
+if stars>0 and hit<2 and pct(20)then f.med=max(f.med or 0,2)end
+if hit>=3 and not f.home and rnd(2)==1 then f.home=true end
+elseif stars==0 and pct(5)then
+tell({'1Vk','1Vk'})return die()
+end
+if stars==3 then f.med=max(f.med or 0,cmd and 3 or 1)end
+if stars>=2 and f.r~=3 and f.r~=5 and pct(stars==3 and 75 or 35)then
+f.r=f.r+1
+out[#out+1]=L(-6127)..T(rank(f.r))..'.'elseif stars==3 and f.r==3 and h.edu>=2 and rnd(3)==1 then
+f.r=4
+out[#out+1]=L(-6128)end
+if f.n>3 or f.home then f.over=true end
+local w=m.w
+if w then w.tilt=clamp(w.tilt+(stars*2-3)*(cmd and 6 or 2)*(f.nat==w.a and 1 or-1),-60,60)end
+S.save()S.note(table.concat(out,' '))
+end
+local function battle()local m=my()local f=m.f
+local cmd=f.r>=4
+local lv=clamp(f.n-(m.dr>=45 and 1 or 0),1,3)game(cmd and'command'or'soldier',{id='front',lv=lv,hard=true,base=56+(cmd and q(4)*8 or q(3)*5+q(6)*4+q(2)*2)+m.dr//5-lv*6},fought)end
+local function home()
+local h,m=hero(),my()local f=m.f
+m.mil=max(m.mil or 0,f.r)give(gov(f.nat),(30+f.r*15)*RATE,'army')m.vet={y=S.year(),m=f.med or m.vet and m.vet.m or 0}if f.med then
+m.dr=min(100,m.dr+4)fame(h.town,f.med*5)tell({'1Vn','1Vn'},rank(f.r),D:get('med')[f.med])
+else tell({'1Vo','1Vo'},rank(f.r))end
+local j=f.job
+local t=j and S.st.towns[j.town]local note
+if f.pro and not f.home and not Maim.any()then
+f.war,f.over,f.med=nil,nil,nil
+note=L(-6131)
+else
+leave()if f.pro then note=L(-6132)end
+if j and j.town==h.town and Town.isOpen(t,j.plot)and not Hero.unfit(j.tier)then
+j.miss=0;h.job=j
+note=L(-6133)
+end
+end
+if m.w then m.w.called=true end
+if m.pen and not m.seen1 then
+for i=1,4 do if has(LAST[i])then m.seen1=true;push('maimed',{tr=LAST[i]});break end end
+end
+S.save()U.home('hero')if note then S.note(note)end
+end
+local function desert()local h,m=hero(),my()local war=m.f.war
+leave()m.mil=nil
+tell({'1Vs','1Vs'})U.home('hero')if not war then
+fame(h.town,-4)return S.note(L(-6024))
+end
+if pct(48+q(3)*6+q(6)*4)then
+fame(h.town,-10)S.note(L(-6135))
+else
+if not crime('desert')then fame(h.town,-20);h.traits=h.traits or{};h.traits.record=true end
+S.note(L(-6136))end
+end
+local function drilled(score)local m=my()local f=m.f
+m.dr=min(100,m.dr+1+score//34)
+local s=score>=70 and L(-6137)or score>=35 and L(-6138)
+or L(-6139)if f and score>=60 and f.r<3 and m.dr>=f.r*30 and pct(15)then
+f.r=f.r+1
+s=s..' '..L(-6127)..T(rank(f.r))..'.'
+end
+S.note(s..' '..L(-6140)..m.dr..'.')end
+local function trench(g,x,y,w,h)local z=y+h-28
+g:polyline({x,y+62,x+82,y+48,x+172,y+56,x+272,y+44,x+372,y+54,x+w,y+46})for k=0,2 do for e=0,3 do oval(g,x+316+k*44+e*5,y+38-e*9-k*3,5+e*2,4+e)end end
+g:polyline({x+112,y+22,x+120,y+14,x+128,y+20,x+136,y+14,x+144,y+22})
+for k=0,3 do
+local a=x+246+k*52
+g:line(a,z-52,a+20,z-92);g:line(a+20,z-52,a,z-92);g:line(a-8,z-66,a+52,z-76);g:line(a-8,z-80,a+52,z-64)end
+for r=0,2 do for k=0,6 do oval(g,x+240+k*30+r%2*14,z-9-r*17,15,8)end end
+g:polyline({x+10,z-48,x+56,z-84,x+102,z-48});g:rect(x+30,z-48,52,48);U.fill(x+52,z-78,8,78)
+for k=0,1 do
+local a,b=x+136+k*52,z-22-k*4
+g:polyline({a-14,b,a-12,b-10,a-5,b-16,a+5,b-16,a+12,b-10,a+14,b,a-14,b})g:rect(a-7,b,15,10);g:polyline({a-16,z,a-14,b+14,a-7,b+10,a+8,b+10,a+15,b+14,a+17,z})end
+for e=0,2 do g:line(x,z+e,x+w,z+e)end
+for k=1,22 do g:line(x+k*20,z+5,x+k*20-12,z+26)end
+end
+scr.front=function(ask)local h,m=hero(),my()local f=m.f
+if not f then return{{'h',L(-6141)},{'t',L(-6142)}}end
+if ask then
+return{{'h',f.war and L(-6143)or L(-6144)},
+{'t',f.war and L(-6145)
+or L(-6146)},{'b',f.war and L(-6147)or L(-6148),desert},{'b',L(-912),function()U.back()end}}end
+local b={{'h',f.war and L(-6149)or L(-6141)},
+{'s',L(-6150)..T(rank(f.r))..(f.war and L(-6151)..f.n-1 ..L(-6152)or L(-6153)..S.money(Town.wage(Hero.town(),PAY[f.r]))..L(-472))},{'img',190,trench}}if not f.war then
+b[#b+1]={'t',L(-6154)}b[#b+1]={'s',L(-6155)..h.health..L(-6156)..m.dr}
+b[#b+1]={'b',L(-6157),function()use(180,20);h.did.drill=S.st.day
+game('drill',{base=45+q(1)*5+q(2)*5+m.dr//4},drilled)end,nil,h.did.drill==S.st.day and L(-182)or h.town~=f.town and L(-6158)or cant(180,20)or nil}
+b[#b+1]={'b',L(-6023),function()U.go('front',true)end}return b
+end
+if f.over then
+b[#b+1]={'t',f.home and L(-6159)
+or L(-6160)}if f.med then b[#b+1]={'t',L(-6161)..T(D:get('med')[f.med])..'.'}end
+b[#b+1]={'b',L(-6162),home}return b
+end
+local left=f.at-S.st.day
+b[#b+1]={'t',T(D:get('part')[(f.n-1)*3+f.q])}b[#b+1]={'t',f.r>=4 and L(-6163)or L(-6164)}
+b[#b+1]={'s',L(-6155)..h.health..L(-6156)..m.dr}b[#b+1]={'b',L(-6165),battle,nil,left>0 and F(L(-6166),left)or nil}
+b[#b+1]={'b',L(-6167),function()U.go('front',true)end}return b
+end
+local oldGo=U.go
+function U.go(name,arg)if front()and name~='front'and name~='scene'and name~='menu'and not U.bare[name]then
+local top=U.stack[#U.stack]
+if top and top[1]=='front'then return end
+name,arg='front',nil
+end
+return oldGo(name,arg)end
+local oldLive=S.Day.live
+function S.Day.live(n)local f=front()if not f then
+oldLive(n)if front()then U.home('front')end
+return
+end
+local st,h=S.st,S.st.hero
+local d0=st.day
+for _=1,n do
+if st.day>=f.at or f.over or h.dead then break end
+h.food,h.ill=100,nil
+if h.health<45 then h.health=45 end
+Hero.night('ward')end
+if h.dead then S.forget();U.home('dead');return end
+S.save()S.note(F(L(-6168),st.day-d0))end
+local RK={{'sport dance',70,100,5,5,7},{'sport dance drink',50,80,8,5,3},{'drink',130,300,6,5,5}}
+local function hallOf(t,k)for tag in RK[k][1]:gmatch('%S+')do if Town.has(t,tag)then return tag end end
+end
+local function prize(t,k,n)return max(3*RATE,Town.wage(t,420)//5*(80+n*45)//100*RK[k][3]//100*(100+q(5)*4)//100)end
+local function ringBase(k,n)local r=RK[k]
+return 58+q(1)*r[4]+q(2)*r[5]//2+q(3)*r[6]+my().dr//5-n*7-(k==3 and 3 or 0)end
+local function ringCant(t,k)local h,m=hero(),my()if not hallOf(t,k)then return L(-6169)end
+local d=5-(S.st.day-m.rlast)if d>0 then return L(-6170)..d..'.'end
+if Maim.any()then return L(-6171)end
+if h.ill then return L(-6172)end
+if h.health<45 then return L(-6173)end
+if h.energy<35 then return L(-6174)end
+return cant(120)end
+local function fight(t,k,stake)local h,m=hero(),my()local n=min(9,m.rr[k]+1)local pay,tag=prize(t,k,n),hallOf(t,k)game('fight',{kind=k,n=n,lv=2+n,base=ringBase(k,n)},function(score)
+local win,ko=score>=50,score>=82 or score<18
+local folk={t.id,'folk'}local s
+use(120,22);m.rlast=S.st.day
+if k<3 then fame(t.id,win and 3 or 1)end
+m.dr=min(100,m.dr+(win and 3 or 1))local lost=min((100-score)*26//100*RK[k][2]//100,max(0,h.health-6))Hero.fx({health=-lost},'work')
+if win then
+m.rw=m.rw+1;m.rr[k]=min(9,m.rr[k]+1)local got=give(k==3 and folk or{t.id,tag=='drink'and'biz'or'gov'},pay,'prize')+give(folk,stake,'bet')m.rwon=m.rwon+got
+Hero.fx({mood=12})s=(ko and L(-6175)or L(-6176))..L(-6177)..S.money(got)..'.'
+if n==9 and not m.rch[k]then
+m.rch[k]=true
+tell(k==3 and{'1WY','1WY'}or{'1WZ','1WZ'},D:get('kind')[k][1])s=s..L(-6180)end
+else
+m.rl=m.rl+1
+if m.rr[k]>0 and rnd(2)==1 then m.rr[k]=m.rr[k]-1 end
+take(folk,stake,'bet')local got=k<3 and give({t.id,tag=='drink'and'biz'or'gov'},pay*3//10,'prize')or 0
+s=(ko and L(-6181)or L(-6182))..(got>0 and L(-6183)..S.money(got)..'.'or'')
+if ko and pct(20+n*3+(k==3 and 20 or 0))then
+hurt(({'ribs','head','arm'})[rnd(3)],8)s=s..' '..L(-6184)end
+end
+if lost>0 then s=s..L(-6185)..lost..'.'end
+if k==3 and pct(10-q(6)*2)then
+if not crime('fights')then take({t.id,'gov'},20*RATE,'fine')end
+s=s..L(-6186)end
+tell({'{1}, {2}: {3}.','{1}, {2}: {3}.'},D:get('kind')[k][1],D:get('foe')[n][1],win and{'1Wh','1Wh'}or{'1Wi','1Wi'})
+S.save()S.note(s)end)end
+local foes={}scr.ring=function()local h,m,t=hero(),my(),Hero.town()local b={{'h',L(-6189)},{'s',L(-6190)..m.rw..L(-6191)..m.rl..(m.rwon>0 and L(-6192)..S.money(m.rwon)or'')..L(-6156)..m.dr}}
+for k=1,3 do
+local n=min(9,m.rr[k]+1)local kd,foe,pay=D:get('kind')[k],D:get('foe')[n],prize(t,k,n)local who=foes[n*4+k]if not who then who={n=n,s=k+3,age=22+n*2};foes[n*4+k]=who end
+b[#b+1]={'img',96,function(g,x,y)S.Face.who(g,x,y,0.72,who)U.bold(x+88,y+2,T(kd[1])..(m.rch[k]and L(-6193)or L(-6194)..n..L(-6195)),20)
+for i,line in ipairs(U.wrap(T(kd[2]),16,356))do if i<3 then U.text(x+88,y+8+i*20,line,16)end end
+U.text(x+88,y+70,T(foe[1])..L(-6196).. 2+n..L(-6197)..S.money(pay),16)end}local no=ringCant(t,k)if no then b[#b+1]={'s',no}else
+b[#b+1]={'s',S.cap(T(foe[2]))..'. '..L(-6198)..odds(ringBase(k,n))..'.'}local row={'g',{L(-6199),function()fight(t,k,0)end}}local stake=min(h.cash,pay*2)if stake>=2*RATE then row[3]={L(-6200)..S.money(stake),function()fight(t,k,stake)end}end
+b[#b+1]=row
+end
+end
+b[#b+1]={'s',L(-6201)}return b
+end
+local tab,pick,ask=1,nil,nil
+local function band()return S.st.band end
+local function level(b)local s,n=b.sk*50,0
+for _,m in ipairs(b.m)do n=n+m.sk end
+if#b.m>0 then s=s+n*30//#b.m+b.tie*20 else s=s+b.sk*15 end
+return clamp(s//1000,0,10)end
+local function count(b)local a,all=0,0
+for id,t in ipairs(S.st.towns)do
+local p=Town.pop(t)local w=p<150 and 1 or p<1500 and 2 or 3
+a,all=a+(b.pop[id]or 0)*w,all+w
+end
+b.f=all>0 and a//(all*10)or 0
+return b.f
+end
+local function rankOf(f)return f>=60 and L(-6202)or f>=35 and L(-6203)or f>=15 and L(-6204)or f>=4 and L(-6205)or L(-6206)
+end
+local function title(s)return'«'..T(D:get('ta')[s.a])..' '..T(D:get('tb')[s.b])..'»'end
+local function best(b)local top
+for _,s in ipairs(b.songs)do if not top or s.q*10+s.h>top.q*10+top.h then top=s end end
+return top
+end
+local function hallAt(t,hl)if hl[5]==''then return 0 end
+for tag in hl[5]:gmatch('%S+')do if Town.has(t,tag)then return Town.find(t,tag)[1]end end
+end
+local function crowd(b,t,k,hl)local p=b.pop[t.id]or 0
+local n=k==1 and hl[2]//2 or hl[2]*clamp(300+p*8//10-(k-2)*70,60,1000)//1000
+if b.last[t.id]and S.st.day-b.last[t.id]<28 then n=n*45//100 end
+return max(3,min(n,Town.pop(t)//4))end
+local function playCant(b,t,k,hl)local h=hero()if#b.songs<2 then return L(-6207)end
+if b.last[t.id]and S.st.day-b.last[t.id]<3 then return L(-6208)end
+if(b.pop[t.id]or 0)<hl[6]*10 then return L(-6209)..hl[6]..L(-6210)..(b.pop[t.id]or 0)//10 ..'.'end
+if h.cash<hl[3]*RATE then return L(-6211)..S.money(hl[3]*RATE)..'.'end
+if S.st.min>780 then return L(-6212)end
+return cant(180,26)end
+local function play(b,t,k)local h=hero()local hl=D:get('hall')[k]local n,lv=crowd(b,t,k,hl),level(b)local top=best(b)game('gig',{hall=k,crowd=n,level=lv,base=34+lv*5+q(5)*3+(top and top.q or 0)},function(score)
+local day,id=S.st.day,t.id
+local old=b.last[id]and day-b.last[id]<28
+take({id,hl[8]},hl[3]*RATE,'rent')local got=n*hl[4]*RATE//100*(k==1 and score*16//10 or 40+score*8//10)//100
+local mine=give({id,'folk'},got*10//(10+#b.m*2),'concert')local up=score*(6+k*4)//10*(old and 3 or 10)//10*(1600-(b.pop[id]or 0))//1600-(score<30 and 40 or 0)
+use(180,26)Hero.fx({mood=score*22//100-10})addPop(b,id,up)if up>0 then
+for _,r in ipairs(W.roadsOf(id))do addPop(b,r[1]==id and r[2]or r[1],up*3//10)end
+end
+b.last[id],b.n,b.best=day,b.n+1,max(b.best,n)moods(b,score>50 and 6 or-4)b.sk=min(100,b.sk+2)for _,s in ipairs(b.songs)do s.h=min(100,s.h+s.q*score//100*hl[7]//2)end
+if up>20 then fame(id,up//30)end
+local s=(score>75 and L(-6213)or score>50 and L(-6214)or score>30 and L(-6215)or L(-6216))..'. '..T(D:get(score>50 and'good'or'bad')[rnd(5)])..' '..L(-6217)..n..L(-6218)..S.money(mine)..L(-6219)..(up>=0 and'+'or'')..up//10 ..L(-6220)..(b.pop[id]or 0)//10 ..'.'
+b.tour[id]=day
+local towns=0
+for c,d in pairs(b.tour)do if day-d>70 then b.tour[c]=nil else towns=towns+1 end end
+if towns>=5 then
+b.tour={}local bonus=give('world',(20+count(b)*4)*RATE,'concert')for c in pairs(b.pop)do addPop(b,c,50)end
+tell({'1XD','1XD'})
+s=s..' '..L(-6222)..S.money(bonus)..L(-6223)end
+count(b)tell({'1XG','1XG'},hl[1],n,'+'..S.money(mine))
+S.save()S.note(s)end)end
+local function rehearse(b)use(120,14);b.reh=S.st.day
+b.sk=min(100,b.sk+(b.sk<50 and 2 or 1))b.tie=clamp(b.tie+5+rnd(4),0,100);moods(b,1)for _,m in ipairs(b.m)do if rnd(3)==1 then m.sk=min(100,m.sk+1)end end
+S.note(#b.m==0 and L(-6225)or L(-6226)..b.tie..'.')
+end
+local function compose(b,k)local h=hero()use(180,18);b.wr=S.st.day
+local s={a=rnd(10),b=rnd(12),k=k,h=0,q=clamp(3+b.sk//16+(q(4)+q(6))//2+math.abs(h.mood-55)//15+rnd(4)-3,1,10)}if#b.songs>=8 then
+local w=1
+for i,o in ipairs(b.songs)do if o.q<b.songs[w].q then w=i end end
+table.remove(b.songs,w)end
+b.songs[#b.songs+1]=s
+b.sk=min(100,b.sk+1)S.note(title(s)..': '..(s.q>=9 and L(-6227)or s.q>=6 and L(-6228)or s.q>=4 and L(-6229)or L(-6230)))
+end
+local function recordCant(b,t)if S.year()<1900 then return L(-6231)end
+if#b.songs<4 then return L(-6232)end
+local d=120-(S.st.day-(b.rd or-200))if d>0 then return L(-6233)..d..'.'end
+if hero().cash<60*RATE then return F(L(-6234),S.money(60*RATE))end
+if Town.pop(t)<1500 then return L(-6235)end
+end
+local function record(b,t)local s,sum=best(b),0
+S.pay('hero',{t.id,'biz'},60*RATE,'record');b.rd=S.st.day
+for _,x in ipairs(b.songs)do sum=sum+x.q end
+b.recs[#b.recs+1]={a=s.a,b=s.b,q=sum*5//#b.songs+level(b)*5,w=40}
+if#b.recs>4 then table.remove(b.recs,1)end
+tell({'1XS','1XS'})S.note(L(-6237)..title(s)..L(-6238))
+end
+local function people(b,t)local out,mo={},S.st.day//28
+for k=1,3 do
+local r=S.hash(S.st.seed,t.id*71+k*13,mo,31)local m={f=r%2==1,n=r//2%12+1,s=r//24%16+1,i=r//400%7+1,sk=15+r//2800%60,h=70,age=20+r//170000%30}local have
+for _,o in ipairs(b.m)do if o.n==m.n and o.s==m.s and o.f==m.f then have=true end end
+if not have then out[#out+1]=m end
+end
+return out
+end
+local function part(b,k)table.remove(b.m,k);b.tie=max(5,b.tie-10)end
+local function stage(g,x,y,w,h)local b=band()local mid=x+w//2
+g:rect(x,y,w,h);U.fill(x,y,w,4)for e=-1,1,2 do
+local c=mid+e*(w//2)g:polyline({c,y+4,c-e*92,y+4,c-e*84,y+44,c-e*60,y+82,c-e*34,y+96,c-e*50,y+126,c,y+126})
+for k=1,6 do g:polyline({c-e*k*13,y+16,c-e*k*10,y+50,c-e*k*5,y+94})end
+end
+for k=0,7 do
+local a=x+k*w//8
+g:polyline({a,y+4,a+7,y+16,a+w//16,y+23,a+w//8-7,y+16,a+w//8,y+4})end
+g:line(x+76,y+110,x+w-76,y+110)for k=0,10 do g:line(x+86+k*28,y+110,x+44+k*36,y+126)end
+g:rect(x+26,y+126,w-52,12)local n=1+(b and#b.m or 0)for k=1,n do
+local px=mid+(2*k-n-1)*34-27
+if k==(n+1)//2 then S.Face.hero(g,px,y+44,0.54)else S.Face.who(g,px,y+44,0.54,b.m[k>(n+1)//2 and k-1 or k])end
+end
+for k=0,12 do
+local a=x+20+k*34
+oval(g,a,y+h-16,9,8);g:polyline({a-14,y+h,a-12,y+h-5,a+12,y+h-5,a+14,y+h})
+end
+end
+local function styleOk(i)local s=D:get('style')[i];return S.year()>=s[2]and S.year()<=s[3]end
+scr.band=function()local h,b,t=hero(),band(),Hero.town()local day=S.st.day
+if not b then
+pick=pick or{n=1,s=1}return{{'h',L(-6239)},{'s',L(-6240)},{'img',176,stage},
+{'t',L(-6241)},
+{'b',L(-6242)..T(D:get('names')[pick.n]),function()pick.n=pick.n%10+1 end},{'b',L(-6243)..S.lower(T(D:get('style')[pick.s][1])),function()repeat pick.s=pick.s%8+1 until styleOk(pick.s)end},{'b',L(-6244),function()
+S.st.band={nm=pick.n,st=pick.s,sk=8,m={},songs={},recs={},pop={},last={},tour={},tie=20,n=0,next=day+20,reh=-1,best=0,f=0}tell({'1Xb','1Xb'},D:get('names')[pick.n])pick=nil
+end}}end
+local here=b.pop[t.id]or 0
+local out={{'h','«'..T(D:get('names')[b.nm])..'»'},{'s',rankOf(b.f)..L(-6246)..b.n},{'s',T(D:get('style')[b.st][1])..L(-6247)..b.sk..(#b.m>0 and L(-6248)..b.tie or'')},{'bar',L(-6249),b.f},
+{'s',(b.roy or 0)>0 and L(-6250)..S.money(b.roy)..L(-1079)or L(-6251)}}local tabs={'g'}for k,name in ipairs{L(-6252),L(-6253),L(-6254),L(-6255)}do tabs[k+1]={name,function()tab,ask=k,nil;U.page=1 end,tab==k}end
+out[#out+1]=tabs
+local function add(x)out[#out+1]=x end
+if tab==1 then
+add({'img',176,stage})add({'t',L(-6256)..here//10 ..L(-6257)..(b.last[t.id]and day-b.last[t.id]<28 and L(-6258)or L(-6259))})
+for k=1,5 do
+local hl=D:get('hall')[k]if hallAt(t,hl)then
+local no=playCant(b,t,k,hl)add({'b',T(hl[1]),function()play(b,t,k)end,L(-6260)..crowd(b,t,k,hl)..(hl[3]>0 and L(-6261)..S.money(hl[3]*RATE)or''),no or nil})end
+end
+add({'b',L(-6262),function()rehearse(b)end,nil,b.reh==day and L(-6263)or cant(120,14)or nil})elseif tab==2 then
+local roads=W.roadsOf(t.id)
+if#roads==0 then add({'t',L(-6264)})end
+for n,r in ipairs(roads)do
+if n<=8 then
+local id=r[1]==t.id and r[2]or r[1]local fresh=not b.last[id]or day-b.last[id]>=28
+add({'b',Town.name(S.st.towns[id]),function()U.go('trip',id)end,L(-6265)..(b.pop[id]or 0)//10 ..(fresh and''or L(-6266))})end
+end
+elseif tab==3 then
+if#b.songs==0 then add({'t',L(-6267)})
+else
+add({'img',#b.songs*30,function(g,x,y)local kinds=D:get('songk')for k,s in ipairs(b.songs)do
+local yy=y+(k-1)*30
+U.text(x,yy+2,title(s)..', '..T(kinds[s.k]),16)for i=1,10 do if i<=s.q then U.fill(x+316+i*13,yy+4,9,12)else g:rect(x+316+i*13,yy+4,9,12)end end
+end
+end})end
+local wait=b.wr and 6-(day-b.wr)or 0
+local no=wait>0 and L(-6268)..wait..'.'or cant(180,18)if no then add({'s',no})else
+local row={'g'}for k=1,3 do row[k+1]={L(-6269)..T(D:get('songk')[k]),function()compose(b,k)end}end
+add(row)end
+add({'b',F(L(-6270),S.money(60*RATE)),function()record(b,t)end,nil,recordCant(b,t)})add({'s',L(-6271)})
+else
+local inst=D:get('inst')local function row(m,label,fn)add({'img',64,function(g,x,y)S.Face.who(g,x,y,0.5,m)U.bold(x+66,y+6,S.People.name(m),20)U.text(x+66,y+32,T(inst[m.i])..' '..m.sk..L(-468)..(fn and''or L(-6272)..m.h),16)
+end})add({'b',label,fn})end
+for k,m in ipairs(b.m)do
+add({'img',64,function(g,x,y)S.Face.who(g,x,y,0.5,m)U.bold(x+66,y+6,S.People.name(m),20)U.text(x+66,y+32,T(inst[m.i])..' '..m.sk..L(-6272)..m.h,16)U.btn(x+336,y+8,112,44,ask==k and L(-6273)or L(-6274),function()
+if ask~=k then ask=k;return end
+ask=nil;part(b,k);moods(b,-6)end)end})end
+if#b.m<4 then
+local l=people(b,t)add({'s',#l>0 and L(-6275)or L(-6276)})
+for _,m in ipairs(l)do
+add({'img',64,function(g,x,y)S.Face.who(g,x,y,0.5,m)U.bold(x+66,y+6,S.People.name(m),20)U.text(x+66,y+32,T(inst[m.i])..L(-6277)..m.sk..L(-468),16)U.btn(x+336,y+8,112,44,L(-6278),function()
+if m.sk>35+b.f and m.sk>b.sk+25 then return S.note(L(-6279))end
+b.m[#b.m+1]=m;b.tie=max(5,b.tie-12)S.note(S.People.name(m)..L(-6280))
+end)end})end
+else add({'s',L(-6281)})end
+end
+return out
+end
+local BD={'bd_fight:g','bd_fan','bd_crit','bd_lost','bd_radio:r','bd_twin:b','bd_offer:gb','bd_yard'}
+local function page(a)return D:get(a.k or'draft')end
+local function say(v,a)local s=T(v)if s:find('[{$]')then
+local who=a.m
+local n=who and S.People.name(who)or a.tr and S.cap(T(trPair(a.tr)))..L(-6124)or a.c and S.money(a.c)or''
+s=s:gsub('{n}',n):gsub('{([^{}|]*)|([^{}|]*)}',function(x,y)return who and who.f and y or x end)s=s:gsub('%$(%d+)',function(d)return S.money(tonumber(d)*RATE)end)end
+return s
+end
+local SP={go=function()return enlist(true)end,quit=function()leave();my().mil=nil end,
+hide=function()local w=my().w
+if w then w.called=true end
+if pct(45+q(6)*8+q(3)*4)then return end
+crime('dodge')return T(D:get('draft').o[2].alt)..' '..enlist(true)end,run=function()local w=war();if w then w.called,w.run,w.side=true,S.st.day+10,W.natOf(Hero.town())end end,
+fixtake=function(a)local m=my()give({hero().town,'folk'},a.c,'bet')m.rl,m.rlast=m.rl+1,S.st.day
+for k=1,3 do m.rr[k]=max(0,m.rr[k]-1)end
+end,fixno=function()return not pct(33-q(6)*5)end,fixwin=function(a)local m=my()m.rlast=S.st.day
+if pct(38+q(1)*6+q(3)*4)then give({hero().town,'folk'},a.c*2,'bet');m.rw=m.rw+1;return end
+m.rl=m.rl+1
+return false
+end,radio=function()local b=band();return b~=nil and rnd(10)<=level(b)+2 end,letgo=function(a)local b=band()for k,m in ipairs(b and b.m or{})do if m.n==a.m.n and m.s==a.m.s and m.f==a.m.f then part(b,k);break end end
+end,}local function answer(a,i)
+local o=page(a).o[i]local r=o.sp and SP[o.sp](a)if type(r)=='string'then return r end
+if r==false then
+if o.fx2 then fx(o.fx2)end
+return say(o.alt,a)end
+if o[2]then fx(o[2])end
+return o[3]and say(o[3],a)or nil
+end
+local function option(i)return{function(a)return say(page(a).o[i][1],a)end,function(a)return answer(a,i)end,can=function(a)
+local o=page(a).o[i]if o[2]and o[2].cash and hero().cash<-o[2].cash*RATE then return L(-416)end
+if o.sp=='run'and(S.st.nn or 1)<2 then return L(-6282)end
+end}end
+local OPT={option(1),option(2),option(3)}local function def(id,n)Scene.def(id,{t=function(a)return T(page(a).t)end,x=function(a)return say(page(a).x,a)end,o={table.unpack(OPT,1,n)}})end
+def('draft',3);def('army1',1);def('army2',2);def('army3',3)
+push=function(k,a)a=a or{}a.k=k
+return Scene.push('army'..#D:get(k).o,a)end
+local function weekBand(h,b)local day=S.st.day
+for c,v in pairs(b.pop)do
+local n=v>50 and v*985//1000 or v-2
+b.pop[c]=n>5 and n or nil
+end
+local f,sum=count(b),0
+for k=#b.recs,1,-1 do
+local r=b.recs[k]
+sum=sum+r.q*(20+f*9)*r.w//400*RATE//100
+r.w=r.w-1
+if r.w<=0 then table.remove(b.recs,k)end
+end
+b.roy=sum
+if sum>0 then give('world',sum,'record')end
+for _,s in ipairs(b.songs)do s.h=max(0,s.h-1)end
+if#b.m>0 then
+local idle=999
+for _,d in pairs(b.last)do idle=min(idle,day-d)end
+if idle>35 then moods(b,-4)end
+for k=#b.m,1,-1 do
+if b.m[k].h<=10 then
+tell({'1YB','1YB'},S.People.pairs(b.m[k]))part(b,k)end
+end
+end
+if b.n>0 and day>=b.next and not h.army and not h.jail and Scene.waiting()==0 then
+b.next=day+21+rnd(21)local e=BD[rnd(#BD)]local k,flags=e:match('^([%w_]+):?(%a*)$')if k~=b.sc and(#b.m>0 or not flags:find('g'))and(f>=8 or not flags:find('b'))and(S.year()>=1924 or flags~='r')then
+b.sc=k
+local m=b.m[1]and b.m[rnd(#b.m)]push(k,flags:find('g')and{m={f=m.f,n=m.n,s=m.s}}or{})
+end
+end
+end
+S.on('week',function()local st=S.st
+local h=st.hero
+if not h or h.dead then return end
+local m=my()local day=st.day
+local nat=W.natOf(Hero.town())if m.pen then
+give(gov(),m.pen,'pension')if not m.pen1 then m.pen1=true;push('pension_first')end
+end
+if Hero.age()>=65 and not has('blind')and rnd(4000)==1 then
+m.cat=true
+S.news({'1YC','1YC'},0)Maim.give('blind')end
+local f=m.f
+if f then
+give(gov(f.nat),Town.wage(st.towns[f.town]or Hero.town(),PAY[f.r]),'army')
+if not f.war and h.town~=f.town and W.natOf(Hero.town())~=f.nat then
+leave()S.news({'1YD','1YD'},0)end
+end
+local w=atWar(f and f.nat or nat)if w then
+if f then
+if not f.war and not f.call and Scene.waiting()==0 then f.call=true;push('army_call')end
+elseif w.run then
+if day>=w.run then
+w.run=nil
+if nat~=w.side then
+w.gone=true
+S.news({'1YE','1YE'},0)
+else crime('dodge');push('patrol')end
+end
+elseif w.gone then
+if nat==w.side and rnd(3)==1 then w.gone=nil;crime('dodge');push('patrol')end
+elseif not w.called and not h.jail and not h.mayor and Hero.age()>=18 and Hero.age()<=50 and Scene.waiting()==0 and rnd(4)==1 then
+Scene.push('draft',{})
+end
+elseif m.w and not war()then
+w,m.w=m.w,nil
+local tilt=w.tilt+S.hash(st.seed,w.at,w.d0,7)%41-20
+local win,lose=tilt>=0 and w.a or w.b,tilt>=0 and w.b or w.a
+if w.b>0 then
+local a,b=gov(lose),gov(win)local sum=max(0,st.towns[a[1]].gov)//20
+if sum>0 and a[1]~=b[1]then S.pay(a,b,sum,'war')end
+tell({'1YF','1YF'},W.NATIONS[(win+st.seed)%#W.NATIONS+1])end
+if f and f.war then f.over=true end
+end
+if m.rw>=3 and day-m.rlast<=40 and not h.army and not h.jail and Scene.waiting()==0 and rnd(9)==1 then
+local sum=min((15+m.rw*4)*RATE,max(0,Hero.town().folk//4))if sum>0 then push('ring_fix',{c=sum})end
+end
+local b=st.band
+if b then weekBand(h,b)end
+end)S.on('begin',function()S.st.mil,S.st.band=nil,nil;tab,pick,ask=1,nil,nil end)U.dealsMore[#U.dealsMore+1]={{'1Vz','1Vz'},'front',function()return S.st.mil and S.st.mil.f~=nil end}
+U.dealsMore[#U.dealsMore+1]={{'1Wj','1Wj'},'ring'}U.dealsMore[#U.dealsMore+1]={{'1XV','1XV'},'band'}U.spotMore[#U.spotMore+1]=function(b,t,i)if not Town.isOpen(t,i)then return end
+local tags=' '..(Town.at(t,i).tags or'')..' 'local h=hero()if tags:find(' heal2 ',1,true)then
+for _,k in ipairs{'arm','leg'}do if has(k)==1 then b[#b+1]=aid(t,k)end end
+if has('blind')and my().cat and S.year()>=1950 then b[#b+1]=aid(t,'blind')end
+end
+if tags:find(' sport ',1,true)or tags:find(' dance ',1,true)or tags:find(' drink ',1,true)then
+b[#b+1]={'b',L(-6288),function()U.go('ring')end}
+end
+if tags:find(' dance ',1,true)or tags:find(' show ',1,true)or tags:find(' drink ',1,true)or tags:find(' coffee ',1,true)or tags:find(' sport ',1,true)then
+local bd=band()b[#b+1]={'b',bd and'«'..T(D:get('names')[bd.nm])..'»: '..rankOf(bd.f)or L(-6289),function()tab=1;U.go('band')end}
+end
+if t.cap and tags:find(' office ',1,true)and not h.army then
+local w=atWar(W.natOf(t))b[#b+1]={'b',w and L(-6290)or L(-6291),function()
+S.note(enlist(w and true or false))end,w and''or S.money(Town.wage(t,PAY[my().mil or 1]))..L(-472)}end
+end
+S.Army={front=front,war=atWar}end
+do
+local S=Sim
+local L,W,Town,Hero,A,U,M,hash,clamp=S.L,S.W,S.Town,S.Hero,S.A,S.U,S.Map,S.hash,S.clamp
+local scr,min,max=U.screens,math.min,math.max
+local RATE=S.Story and S.Story.RATE or 40
+local R={}S.Road=R
+local film,tab=nil,1
+Hero.CAUSE.road={'1YK','1YK'}local function T(v)if type(v)=='table'then return L(v[1],v[2])end return L(v)end
+local function sums(s)return(s:gsub('%$(%d+)',function(n)return S.money(tonumber(n)*RATE)end))end
+local function say(s)S.note(s);return false end
+local function on()local st=S.st
+if film and film.st~=st then film=nil end
+local h=st and st.hero
+if not h or h.dead then return end
+if st.way and(h.jail or h.army)then st.way=nil end
+return film or st.way
+end
+local function game(id,args,done)
+local G=S.Games
+if G and G[id]then return G[id](args,done)end
+done(clamp(45+Hero.q(3)*9+Hero.q(6)*5+S.rnd(40)-20,0,100))end
+function R.wheels()local h=S.st.hero
+local v=S.Things and S.Things.ride and S.Things.ride()or h.ride
+if type(v)=='table'and(v.town==nil or v.town==h.town)then return v end
+end
+local ride=R.wheels
+local function vname(v)return v.name and T(v.name)or v.kind=='car'and L(-6293)or v.kind=='cart'and L(-6294)or L(-6295)end
+local function wanted(nat)local Lw=S.Law;return Lw and Lw.wanted and Lw.wanted(nat)end
+local EV=S.data(7404,18,18,nil)local PARCEL={{'1Z+','1Z+'},{'1Z-','1Z-'},{'1a0','1a0'},{'1a1','1a1'},{'1a2','1a2'}}
+local function apply(w,x)local st,h=S.st,S.st.hero
+local s=''if x.t then st.min=clamp(st.min+x.t,0,S.DAY-1);w.road=w.road+x.t end
+Hero.fx({energy=x.e,health=x.h,food=x.s,mood=(x.m or 0)-(x.st or 0)//2},'road')local c=(x.c or 0)*RATE
+if c>0 then S.pay('world','hero',c,'road')elseif c<0 then S.pay('hero',{h.town,'folk'},min(h.cash,-c),'road')end
+if x.r then h.stock=max(0,h.stock+x.r)end
+if x.rob then
+local n=min(h.cash,h.cash*x.rob//100+RATE)if n>0 then S.pay('hero',{h.town,'folk'},n,'road');s=' '..L(-6403)..S.money(n)..'.'end
+end
+local v=w.m=='ride'and ride()if v and x.k then v.cond=max(0,v.cond+x.k)end
+if v and x.fix then st.min=min(S.DAY-1,st.min+25)end
+if x.hurt then Hero.fx({health=-4},'road');s=s..' '..L(-6404)end
+if h.health<3 then h.health=3 end
+return s
+end
+local function tally(x)local s={}local function w(v,ru,en)if v and v~=0 then s[#s+1]=L(ru,en)..' '..(v>0 and'+'or'')..v end end
+w(x.t,'минут','minutes');w(x.e,'бодрость','energy');w(x.h,'здоровье','health');w(x.s,'сытость','food')if x.c then s[#s+1]=(x.c>0 and'+'or'')..S.money(x.c*RATE)end
+w(x.r,'еда в запасе','food in store');w(x.k,'состояние машины','vehicle')return s[1]and' ('..table.concat(s,', ')..')'or''
+end
+local function leg(w)return S.st.roads[w.r]end
+local function cell(w)return leg(w)[5][w.i]end
+local function last(w)return w.d==1 and#leg(w)[5]or 1 end
+local function inTown(w)return W.owner(cell(w))==S.st.hero.town end
+local function left(w)return math.abs(last(w)-w.i)+w.rest end
+local function setLeg(w)local h=S.st.hero
+local path=W.route(h.town,w.to,'foot')local r=path and path.legs[1]if not r then return false end
+for k,q in ipairs(S.st.roads)do if q==r then w.r=k end end
+w.d=r[1]==h.town and 1 or-1
+w.i=w.d==1 and 1 or#r[5]local km=0
+for _,q in ipairs(path.legs)do km=km+q[3]end
+w.rest=(km-r[3])//W.KM
+return true
+end
+local ZERO={per=0,add=0,fare=0,tire=0}local function arrive(to,id)local h=S.st.hero
+ZERO.id=id
+for _,r in ipairs(W.roadsOf(h.town))do
+if r[1]==to or r[2]==to then A.by.go.run(h,Hero.town(),nil,{to=to,mode=ZERO});return end
+end
+h.town=to;h.seen[to]=true
+end
+local function lookAt()M.center,M.sel,M.big=Hero.town().cells[1],nil,false
+M.pin=M.center
+end
+local WX={{'1a5','1a5'},{'1Tc','1Tc'},{'1a6','1a6'},{'1TW','1TW'},{'1a7','1a7'}}local SLOW,ADD,FAST={100,110,115,130,120},{0,4,6,8,11},{140,230,270,290,380}
+local function wx(w,i)local r=hash(S.st.seed,S.st.day,w.r,(i or w.i)//3)%10
+if r<6 then return 1 end
+if S.winter()then return r<8 and 4 or r==8 and 5 or 3 end
+return r<9 and 2 or 3
+end
+local function ahead(w)local i,e=w.i+w.d,last(w)local k,n=wx(w,i),0
+while(e-i)*w.d>=0 and wx(w,i)==k do n=n+1;i=i+w.d end
+return T(WX[k])..L(-6408)..max(1,n)..((e-i)*w.d>=0 and L(-6409)..T(WX[wx(w,i)])or L(-6410))end
+local function plan(w,k)local nxt=leg(w)[5][w.i+w.d]local sky=wx(w,w.i+w.d)local c=W.raw(nxt)
+local hilly=c=='h'or c=='H'or c=='m'local v=w.m=='ride'and ride()if not v then
+local mins=(hilly and 100 or c=='f'and 85 or 75)*SLOW[sky]//100
+local e=Hero.tire(sky==4 and 3 or 2,true)if k==2 then return mins*7//10,max(1,e*3//2),3+(hilly and 4 or 0)+ADD[sky],0 end
+return mins,e,sky==5 and 3 or 0,0
+end
+local car=v.kind=='car'local mins=(v.mins or car and 12 or 30)*(k==2 and 75 or k==3 and 130 or 100)//100*SLOW[sky]//100
+local risk=2+ADD[sky]//2
+risk=(k==2 and risk*(80+FAST[sky])//100 or k==3 and risk*4//10 or risk)+(v.cond<4 and 4 or 0)return mins,k==2 and 2 or 1,risk,car and(k==2 and 2 or 1)or 0
+end
+local function finish(w,why)local st,h=S.st,S.st.hero
+st.way=nil
+local j=w.job
+if j and h.town==j[5]then
+local late=w.road-j[2]local n=late<=0 and j[1]or late<=60 and j[1]//2 or 0
+n=clamp(n,0,max(0,st.towns[j[4]].folk))if n>0 then S.pay({j[4],'folk'},'hero',n,'parcel')end
+why=(why and why..' 'or'')..(n==0 and L(-6411)or late>0 and L(-6412)..S.money(n)..'.'or L(-6413)..S.money(n)..'.')
+end
+lookAt()S.save()U.home('place')if why then S.note(why)end
+end
+local function seize(nat,town)local st,h=S.st,S.st.hero
+st.way,film=nil,nil
+if h.town~=town then arrive(town,'law')end
+lookAt()U.home('place')S.note(L(-6414))
+local Lw=S.Law
+local f=Lw and(Lw.border or Lw.arrest)if f then f(nat,town)else
+local fine=min(h.cash,50*RATE)if fine>0 then S.pay('hero',{town,'gov'},fine,'fine')end
+Hero.fx({mood=-20})st.min=S.DAY-1
+S.news({'1aF','1aF'},0,W.natName(nat),S.money(fine))
+end
+S.save()end
+function R.start(m,to)local st,h=S.st,S.st.hero
+if on()or to==h.town then return false end
+local v
+if m=='ride'then
+v=ride()if not v or v.cond<=0 then return say(L(-6416))end
+if v.kind=='boat'then return say(L(-6417))end
+end
+local w={m=m,to=to,q=0,sp=1,road=0}if not setLeg(w)then return say(L(-6418))end
+st.way=w
+local n=left(w)if n>=4 then w.ask={n*10+S.rnd(2)*RATE,n*(v and(v.mins or v.kind=='car'and 12 or 30)or 80)*104//100+10,S.rnd(5),h.town,to}end
+U.home('way')
+return true
+end
+local function turnBack(w)w.d,w.to,w.rest,w.ask,w.ev=-w.d,S.st.hero.town,0,nil,nil
+S.note(L(-6419))end
+function R.stop()local w=S.st.way
+if not w or w.ev then return end
+local v=w.m=='ride'and ride()if inTown(w)then finish(w)
+elseif w.m=='ride'and not(v and v.cond>0 and(v.kind~='car'or(v.fuel or 0)>0))then w.m='foot';S.note(L(-6420))else turnBack(w)end
+end
+function R.go(k)local st,h,w=S.st,S.st.hero,S.st.way
+if not w or w.ev then return false end
+local v
+if w.m=='ride'then
+v=ride()if not v or v.cond<=0 then return say(L(-6421))end
+if v.kind=='car'and(v.fuel or 0)<=0 then return say(L(-6422))end
+end
+local nxt=leg(w)[5][w.i+w.d]local na,nb=W.nat(cell(w)),W.nat(nxt)if na~=nb and na>0 and nb>0 and w.pass~=nxt then w.ev='b';return true end
+local mins,e,risk,fuel=plan(w,k)if st.min+mins>S.DAY then return say(L(-6423))end
+if h.energy-e<5 then return say(L(-6424))end
+w.sp,w.ask=k,nil
+w.road=w.road+mins;st.min=st.min+mins
+h.energy=h.energy-e
+Hero.fx({food=-(mins//40)})w.i=w.i+w.d
+if v and fuel>0 then v.fuel=max(0,(v.fuel or 0)-fuel)end
+local msg
+if risk>0 and S.rnd(100)<=risk then
+if v then
+game('drive',{v=v,pace=k},function(score)if score>=50 then return end
+v.cond=max(0,v.cond-2)S.note(v.cond==0 and L(-6421)
+or v.kind=='car'and L(-6425)or L(-6426))end)else Hero.fx({health=-3},'road');if h.health<3 then h.health=3 end;msg=L(-6427)end
+end
+if w.i==last(w)then
+local r=leg(w)local town=w.d==1 and r[2]or r[1]if town~=h.town then arrive(town,v and v.kind or'foot')end
+if v and v.town then v.town=h.town end
+if h.town==w.to or not setLeg(w)then finish(w,msg);return true end
+msg=(msg and msg..' 'or'')..L(-6428)..Town.name(Hero.town())..'.'
+else
+w.q=w.q+1
+if S.rnd(100)<=w.q*9+(st.min>=840 and 8 or 0)then
+local n=v and 10+S.rnd(8)or S.rnd(10)if n==w.last then n=v and 11+(n-10)%8 or n%10+1 end
+w.ev,w.last,w.q=n,n,0
+end
+end
+if msg then S.note(msg)end
+return true
+end
+local function sneak(w)local c=W.raw(leg(w)[5][w.i+w.d])
+local n=clamp(50+Hero.q(3)*8+Hero.q(6)*5+((c=='f'or c=='H')and 12 or 0)-(S.winter()and 10 or 0),10,90)return n,n>=65 and L(-6429)or n>=42 and L(-6430)
+or L(-6431)end
+local function border(w,k)local st,h=S.st,S.st.hero
+local r=leg(w)local nxt=r[5][w.i+w.d]local nat,far=W.nat(nxt),w.d==1 and r[2]or r[1]
+if k==3 then return turnBack(w)end
+w.ev=nil
+if k==1 then
+st.min=min(S.DAY-1,st.min+15)if wanted(nat)then return seize(nat,far)end
+w.pass=nxt
+return S.note(S.F(L(-6432),W.natName(nat)))
+end
+st.min=min(S.DAY-1,st.min+100);w.road=w.road+100
+Hero.fx({energy=-8})if S.rnd(100)<=sneak(w)then
+w.pass=nxt
+return S.note(L(-6433))
+end
+if wanted(nat)then return seize(nat,far)end
+local fine=min(h.cash,5*RATE)if fine>0 then S.pay('hero',{far,'gov'},fine,'fine')end
+w.pass=nxt
+S.note(S.F(L(-6434),S.money(fine)))
+end
+function R.answer(k)local w,h=S.st.way,S.st.hero
+if not w or not w.ev then return end
+if w.ev=='b'then return border(w,k)end
+local o=EV:get(w.ev)[k+1]local x=o[2]if(x.c or 0)<0 and h.cash<-x.c*RATE then return say(L(-6435))end
+if(x.r or 0)<0 and h.stock<1 then return say(L(-6436))end
+local good=not o[4]or S.rnd(100)<=clamp(o[4][2]+Hero.q(o[4][1])*8,8,95)if not good then x=o[5]end
+w.ev=nil
+S.note(T(good and o[3]or o[6])..apply(w,x)..tally(x))
+end
+function R.rest()local st,h,w=S.st,S.st.hero,S.st.way
+if not w or w.ev then return end
+if st.min>=900 then return say(L(-6437))end
+if h.energy>=96 and h.food>60 then return say(L(-6438))end
+local ate=h.food<70 and h.stock>0
+if ate then h.stock=h.stock-1 end
+st.min=st.min+60
+Hero.fx({energy=9,food=ate and 40 or 0,mood=1})S.note(ate and L(-6439)or L(-6440))
+end
+function R.night()local st,h,w=S.st,S.st.hero,S.st.way
+if not w or w.ev then return end
+local v=w.m=='ride'and ride()local s
+if inTown(w)and A.run(A.by.sleep_inn)then s=L(-6441)elseif v and v.kind=='car'then Hero.night('friend');s=L(-6442)
+elseif h.things and h.things[7]then Hero.night('friend');s=L(-6443)else Hero.night('street');s=L(-6444)end
+if h.dead then S.forget();U.home('dead');return end
+w.q=min(w.q+2,6)if h.ill and h.ill.sev>=2 then s=L(-6445)end
+S.save()S.note(s)end
+function R.service()
+local h,v,t=S.st.hero,ride(),Hero.town()if not v then return end
+local w=S.st.way
+local town=not w or inTown(w)local tank=v.tank or 20
+if v.kind=='car'and(v.fuel or 0)<tank then
+if not town then return say(L(-6446))end
+if h.cash<5*RATE then return say(sums(L(-6447)))end
+S.pay('hero',{t.id,'biz'},5*RATE,'fuel');v.fuel=tank
+elseif v.cond>=9 then return say(L(-6448))elseif h.things and(h.things[9]or 0)>0 then h.things[9]=h.things[9]>1 and h.things[9]-1 or nil;v.cond=min(10,v.cond+4)
+elseif not town then return say(L(-6449))elseif h.cash<14*RATE then return say(sums(L(-6450)))else S.pay('hero',{t.id,'biz'},14*RATE,'repair');v.cond=min(10,v.cond+4)end
+S.note(L(-6451))end
+function R.onward()local w=S.st.way
+if not w then return end
+for _=1,40 do
+if not R.go(w.sp)or S.st.way~=w or w.ev or S.said or inTown(w)or wx(w,w.i+w.d)~=wx(w)then break end
+end
+end
+local RC={}local function reach(rail)
+local st=S.st
+local from=st.hero.town
+local c=RC[rail and 2 or 1]if c and c.from==from and c.st==st then return c end
+c={from=from,st=st,km={[from]=0},prev={}}local km,done=c.km,{}while true do
+local at
+for id=1,#st.towns do if km[id]and not done[id]and(not at or km[id]<km[at])then at=id end end
+if not at then break end
+done[at]=true
+for _,r in ipairs(W.roadsOf(at))do
+if not rail or r[4]==1 then
+local nb=r[1]==at and r[2]or r[1]local d=km[at]+r[3]if not km[nb]or d<km[nb]then km[nb]=d;c.prev[nb]=r end
+end
+end
+end
+RC[rail and 2 or 1]=c
+return c
+end
+local function legsTo(c,to)
+local out,at={},to
+while at~=c.from do local r=c.prev[at];table.insert(out,1,r);at=r[1]==at and r[2]or r[1]end
+return out
+end
+local TK={{'bus','depot',{'1aq','1aq'},'bus',{'1ar','1ar'}},{'train','station',{'1as','1as'},'train',{'1at','1at'}},
+{'ship','port',{'1au','1au'},'sea',{'1av','1av'}},{'air',nil,{'1aw','1aw'},'plane',{'1ax','1ax'}}}local function ticket(k,to)local st=S.st
+local a,b=Hero.town(),st.towns[to]local km,mins,fare,seats
+if k==1 then
+if S.year()<1928 or not(Town.has(a,'bus')and Town.has(b,'bus'))then return end
+km=reach().km[to]if not km then return end
+mins,fare,seats=km*2+20,km*3,6
+elseif k==2 then
+km=reach(true).km[to]if not km then return end
+if not(Town.has(a,'train')and Town.has(b,'train'))then return 0,0,-1 end
+mins,fare,seats=km+30,km*4,8
+elseif k==3 then
+if Town.count(a,'port')==0 or Town.count(b,'port')==0 then return end
+km=W.dist(a.cells[1],b.cells[1])*W.KM
+mins,fare,seats=km*3+40,km*2,6
+else
+km=W.dist(a.cells[1],b.cells[1])*W.KM
+if S.year()<1938 or km<40 or Town.pop(a)<1500 or Town.pop(b)<1500 then return end
+mins,fare,seats=km//4+45,max(18*RATE,km*8),5
+end
+local n=hash(st.seed,st.day,a.id*32+to,k)%seats
+return max(3*RATE,fare),mins,k==2 and n+1 or n
+end
+local function seller(t,kind)local want=kind and S.K.by[kind]for i=1,#t.plots do
+local p=t.plots[i]if want and Town.kindOf(p)==want and Town.isOpen(t,i)then
+local o=Town.ownerOf(p)return o==2 and'hero'or{t.id,o==1 and'gov'or'biz'}end
+end
+return{t.id,'gov'}end
+local function travel(to,mins,tire,id,pic,legs)local st,h=S.st,S.st.hero
+local from,m0=h.town,st.min
+local nat,stop,n=W.natOf(Hero.town()),nil,1
+if legs then
+for _,r in ipairs(legs)do
+local nb=r[1]==h.town and r[2]or r[1]local n2=W.natOf(st.towns[nb])arrive(nb,id)n=n+#r[5]-1
+if n2~=nat and wanted(n2)then stop=n2;break end
+nat=n2
+end
+else
+h.town=to;h.seen[to]=true
+n=W.dist(st.towns[from].cells[1],st.towns[to].cells[1])+1
+if W.natOf(st.towns[to])~=nat and wanted(W.natOf(st.towns[to]))then stop=W.natOf(st.towns[to])end
+end
+h.energy=max(0,h.energy-tire)Hero.fx({food=-(mins//40)})if m0+mins>S.DAY then
+Hero.night('inn')if h.dead then S.forget();U.home('dead');return end
+st.min=clamp(m0+mins-S.DAY,0,S.DAY-60)
+else st.min=m0+mins end
+if stop then return seize(stop,h.town)end
+lookAt()if n>=3 then film={st=st,m=pic,legs=legs,from=from,to=h.town,n=n,at=1,step=(n+13)//14,t0=m0,t1=m0+mins,nat=W.natOf(st.towns[from])}end
+S.save()U.home('place')S.note(S.F(L(-341),Town.name(Hero.town()),S.span(mins)))
+end
+function R.travel(to,mins,tire,pic)if on()or not reach().km[to]or to==S.st.hero.town then return false end
+travel(to,mins,tire or 0,pic or'bus',pic or'bus',legsTo(reach(),to))return true
+end
+function R.buy(k,to)local st,h=S.st,S.st.hero
+if on()then return end
+local fare,mins,seats=ticket(k,to)
+if not fare or seats<=0 then return say(L(-6460))end
+local night=st.min+mins>S.DAY
+if night and(k==4 or mins>S.DAY)then return say(L(-339))end
+if night then fare=fare+4*RATE end
+if h.cash<fare then return say(L(-6461))end
+local tire=Hero.tire(clamp(mins//60,2,16))if h.energy<tire then return say(L(-340))end
+if k==4 and S.rnd(100)<=10 then
+st.min=min(S.DAY-1,st.min+60)return say(L(-6462))end
+local acc=seller(Hero.town(),TK[k][2])if acc~='hero'then S.pay('hero',acc,fare,'fare')end
+travel(to,mins,tire,TK[k][1],TK[k][4],k<=2 and legsTo(reach(k==2),to)or nil)end
+local function lift(to)local st,t=S.st,Hero.town()local roads=W.roadsOf(t.id)if#roads==0 then return false,L(-6463)end
+if st.min>=900 then return false,L(-6464)end
+local y=S.year()local chance=clamp((y<1925 and 18 or y<1950 and 34 or y<1990 and 52 or 36)+min(3,#roads)*10+Hero.q(5)*6,5,85)local r=hash(st.seed,st.day*16+st.min//60,t.id,911)
+if r%100>=chance then return false,L(-6465),nil,chance end
+local path=to and to~=t.id and W.route(t.id,to,'foot')local road=path and path.legs[1]or roads[r//100%#roads+1]
+local dest=road[1]==t.id and road[2]or road[1]return true,L(-6466)..Town.name(st.towns[dest]),road,chance
+end
+function R.lift(to)local st,h=S.st,S.st.hero
+if on()then return end
+local ok,_,road=lift(to)if not ok then return end
+local mins=road[3]*(S.year()<1925 and 6 or 2)+10
+if st.min+mins>S.DAY then return say(L(-339))end
+travel(road[1]==h.town and road[2]or road[1],mins,Hero.tire(max(1,road[3]//10)),'cart','lorry',{road})
+end
+local function filmCell(f,k)local st=S.st
+if f.legs then
+local at,n=f.from,k-1
+for _,r in ipairs(f.legs)do
+local p=r[5]local fwd=r[1]==at
+if n<=#p-1 then return fwd and p[1+n]or p[#p-n]end
+n=n-(#p-1);at=fwd and r[2]or r[1]end
+return st.towns[f.to].cells[1]end
+local x1,y1=W.xy(st.towns[f.from].cells[1])
+local x2,y2=W.xy(st.towns[f.to].cells[1])local d=f.n-1
+return W.idx((x1*(d-k+1)+x2*(k-1)+d//2)//d,(y1*(d-k+1)+y2*(k-1)+d//2)//d)end
+local function land()film=nil
+lookAt()U.home('place')end
+function R.tick()local f=film
+if not f then return end
+f.at=f.at+f.step
+if f.at>=f.n then land()end
+end
+local function turn(f)if f.wait or f.hand then return end
+local ok,r,e=pcall(function()return ctx:after(450,function()f.wait=nil
+local top=U.stack[#U.stack]if film~=f or not top or top[1]~='way'then return end
+R.tick();U.redraw()end)end)
+if ok and r~=false and not e then f.wait=true else f.hand=true end
+end
+local function paint(g,k)local row=0
+for y=100,410,k==3 and 22 or 40 do
+row=row+1
+for x=14+row*23%46,466,(k==3 or k==4)and 116 or 58 do
+if k==2 then g:line(x,y,x-6,y+13)elseif k==3 then g:line(x,y,min(474,x+70),y)
+elseif k==4 then g:line(x-4,y,x+4,y);g:line(x,y-4,x,y+4)else g:polyline({x-5,y+3,x,y-4,x+5,y+3,x-5,y+3})end
+end
+end
+end
+local function lines(out,s,most)for _,l in ipairs(U.wrap(s,16,448))do if#out<most then out[#out+1]=l end end
+end
+local SEE={{'1b3','1b3'},{'1b4','1b4'},{'1b5','1b5'},{'1b6','1b6'},
+{'1b7','1b7'},{'1b8','1b8'},{'1b9','1b9'},
+{'1bA','1bA'},{'1bB','1bB'},{'1bC','1bC'}}
+local function picture(g)local st,h,w,f=S.st,S.st.hero,S.st.way,film
+local c=f and filmCell(f,min(f.at,f.n))or cell(w)M.big,M.center,M.pin=false,c,c
+M.draw(g)local v=not f and w.m=='ride'and ride()local pic=f and f.m or v and(v.kind=='car'and'call'or'lorry')if pic then
+for _,q in ipairs(M.cells or{})do
+if q[3]==c then
+local x,y,top=clamp(q[1],34,446),q[2],W.owner(c)and 46 or 22
+U.paper(x-30,y-top,60,top+16);g:rect(x-30,y-top,60,top+16);g:rect(x-29,y-top+1,58,top+14)M.pic(g,pic,x,y-2)end
+end
+end
+if w and not f and wx(w)>1 then paint(g,wx(w))end
+U.paper(0,428,480,277);U.fill(0,428,480,3)if f then
+local part=(min(f.at,f.n)-1)*100//(f.n-1)local hr=(f.t0+(f.t1-f.t0)*part//100)//60%16+6
+U.bold(16,436,Town.name(st.towns[f.from])..' - '..Town.name(st.towns[f.to]),20)U.text(16,462,L(-6477)..string.format('%02d:00',hr),16)
+g:rect(16,486,448,16)if part>0 then U.fill(19,489,442*part//100,10)end
+local k=f.m=='plane'and 5 or f.m=='sea'and 8 or 1
+local s=T(SEE[k+part*(k==1 and 4 or 3)//101])local nat=W.nat(c)if nat>0 and nat~=f.nat then s=S.F(L(-6478),W.natName(nat))end
+local out={}lines(out,s,3)for n=1,#out do U.text(16,512+(n-1)*22,out[n],16)end
+if f.hand then U.btn(8,600,464,44,L(-6479),R.tick)else turn(f)end
+U.btn(8,652,464,44,L(-6480),land)return
+end
+local car=v and v.kind=='car'
+local n=left(w)U.bold(16,434,(v and vname(v)..': 'or L(-6481))..Town.name(st.towns[w.to]),17)local s=L(-6482)..n..' · '..n*W.KM..L(-6483)U.text(464-U.width(s,15),436,s,15)U.text(16,455,v and(car and L(-6484)..' '..(v.fuel or 0)..'/'..(v.tank or 20)..' · 'or'')..L(-6485)..' '..v.cond..'/10'
+or L(-6486)..h.stock..' · '..(h.things and h.things[7]and L(-6487)or L(-6488)),15)g:line(14,474,466,474)local out={}if w.ev then
+local e=w.ev~='b'and EV:get(w.ev)local opt={}if e then
+s=T(e[1])
+for k=1,2 do opt[k]={sums(T(e[k+1][1])),k}end
+else
+local nat=W.nat(leg(w)[5][w.i+w.d])local _,words=sneak(w)s=S.F(L(-6489),W.natName(nat))
+..(wanted(nat)and' '..L(-6490)or'')..(v and''or' '..words)opt[1]={L(-6491),1}if not v then opt[2]={L(-6492),2}end
+opt[#opt+1]={L(-6493),3}end
+lines(out,s,#opt==2 and 6 or 4)for k=1,#out do U.text(16,479+(k-1)*20,out[k],16)end
+for k,o in ipairs(opt)do U.btn(8,700-(#opt-k+1)*48,464,42,o[1],function()R.answer(o[2])end)end
+return
+end
+if S.said then lines(out,S.said,4)end
+local nxt=leg(w)[5][w.i+w.d]if#out<3 then
+lines(out,L(-6494)..ahead(w)..'.',4)local a={}local c2=W.raw(nxt)if c2=='m'then a[#a+1]=L(-6495)elseif c2=='h'or c2=='H'then a[#a+1]=L(-6496)end
+if c2=='f'or c2=='H'then a[#a+1]=L(-6497)end
+if W.river(c,nxt)then a[#a+1]=L(-6498)end
+a[#a+1]=L(-6499)if W.nat(nxt)~=W.nat(c)and w.pass~=nxt then a[#a+1]=L(-6500)end
+if st.min>=840 then a[#a+1]=L(-6501)end
+if W.owner(nxt)then a[#a+1]=Town.name(st.towns[W.owner(nxt)])end
+lines(out,L(-6502)..table.concat(a,', ')..'.',4)end
+local j=w.job
+if j then
+local m=j[2]-w.road
+lines(out,m>=0 and L(-6503)..S.span(m)..L(-6504)or L(-6505)..-m,4)
+elseif w.ask then lines(out,L(-6506)..T(PARCEL[w.ask[3]])..'.',4)end
+for k=1,#out do U.text(16,477+(k-1)*18,out[k],16)end
+local order=v and{3,1,2}or{1,2}local cw=v and 152 or 230
+for q,k in ipairs(order)do
+local x=8+(q-1)*(cw+4)local mins,e,risk=plan(w,k)
+U.round(x,552,cw,54);U.foot(x,552,cw,54)U.mid(x,cw,554,k==2 and L(-6507)or k==3 and L(-6508)or v and L(-6509)or L(-6510),17,true)U.mid(x,cw,573,S.span(mins)..L(-6511)..e,15)U.mid(x,cw,589,risk==0 and L(-6512)or risk<=4 and L(-6513)or risk<=10 and L(-6514)or L(-6515),15)
+U.hit(x,552,cw,54,function()R.go(k)end)end
+local B={{L(-6516),R.rest},{L(-6517),R.night}}if v then B[3]={car and(v.fuel or 0)<(v.tank or 20)and L(-6518)or L(-1098),R.service}end
+B[#B+1]={v and L(-6519)or L(-6520),R.onward}
+local bw=(468-#B*4)//#B
+for k,b in ipairs(B)do U.btn(8+(k-1)*(bw+4),614,bw,38,b[1],b[2])end
+local dead=w.m=='ride'and not(v and v.cond>0 and(not car or(v.fuel or 0)>0))local mw=w.ask and 206 or 416
+U.btn(8,658,mw,40,inTown(w)and L(-6521)..Town.name(Hero.town())or dead and L(-6522)or L(-6493),R.stop)
+if w.ask then U.btn(218,658,206,40,L(-6523)..S.money(w.ask[1]),function()w.job,w.ask=w.ask,nil end)end
+U.btn(428,658,44,40,'?',function()U.go('roadrules')end)end
+scr.way=function()if on()then return{{'img',0,picture}}end
+return{{'h',L(-6253)},{'b',L(-675),function()U.home('place')end}}end
+scr.roadrules=function()return{{'h',L(-6253)},{'t',L(-6524)},
+{'t',L(-6525)},
+{'t',L(-6526)},{'t',L(-6527)}}
+end
+scr.trip=function(to)local st,h,t=S.st,S.st.hero,Hero.town()local goal=st.towns[to]local b={{'h',S.F(L(-526),Town.name(goal))}}if on()then b[2]={'t',L(-6528)};return b end
+if to==t.id then b[2]={'t',L(-527)};return b end
+local path=W.route(t.id,to,'foot')local via,km,at={},0,t.id
+for _,r in ipairs(path and path.legs or{})do
+at=r[1]==at and r[2]or r[1]km=km+r[3]if at~=to then via[#via+1]=Town.name(st.towns[at])end
+end
+local nat=W.natOf(goal)b[#b+1]={'t',S.F(L(-6529),S.cap(Town.class(goal)),Town.pop(goal),W.natName(nat),km)
+..(#via>0 and' '..S.F(L(-529),table.concat(via,', '))or'')..(nat~=W.natOf(t)and' '..L(-6530)..(wanted(nat)and' '..L(-6531)or'')or'')}
+b[#b+1]={'b',L(-6532),function()R.start('foot',to)end,S.span(km*15),not path and L(-337)or nil}local v=ride()if v then b[#b+1]={'b',L(-6533)..vname(v),function()R.start('ride',to)end,nil,not path and L(-337)or nil}end
+b[#b+1]={'g',{L(-6534),function()tab=1 end,tab==1},{L(-6535),function()tab=2 end,tab==2},{L(-6536),function()tab=3 end,tab==3}}if tab==1 then
+local any
+for k=1,4 do
+local fare,mins,seats=ticket(k,to)if fare then
+any=true
+if seats<0 then b[#b+1]={'b',L(-6537),nil,nil,L(-6538)}else
+local night=st.min+mins>S.DAY
+b[#b+1]={'b',T(TK[k][3])..' · '..(night and L(-6539)or T(TK[k][5])),function()R.buy(k,to)end,S.money(fare+(night and 4*RATE or 0)),seats==0 and L(-6540)or nil}
+b[#b+1]={'s',L(-6541)..S.span(mins)..(night and L(-6542)or'')..(seats>0 and' · '..L(-6543)..seats or'')}end
+end
+end
+if not any then b[#b+1]={'t',L(-6544)}end
+b[#b+1]={'s',L(-6545)}b[#b+1]={'b',L(-6546),function()U.go('tickets')end}
+elseif tab==2 then
+if v then
+local car=v.kind=='car'b[#b+1]={'t',vname(v)..': '..L(-3422)..v.cond..'/10'..(car and L(-6547)..(v.fuel or 0)..'/'..(v.tank or 20)or'')}if car and(v.fuel or 0)<(v.tank or 20)then b[#b+1]={'b',sums(L(-6548)),R.service}
+elseif v.cond<9 then b[#b+1]={'b',sums(L(-6549)),R.service}end
+else b[#b+1]={'t',L(-3430)}end
+if scr.cars then b[#b+1]={'b',L(-6550),function()U.go('cars')end}end
+else
+local ok,msg,road,chance=lift(to)b[#b+1]={'t',msg}if chance then b[#b+1]={'s',chance>=55 and L(-6551)or chance>=35 and L(-6552)or L(-6553)}end
+if ok then b[#b+1]={'b',L(-6554)..Town.name(st.towns[road[1]==t.id and road[2]or road[1]]),function()R.lift(to)end,S.span(road[3]*(S.year()<1925 and 6 or 2)+10)}end
+b[#b+1]={'b',L(-6555),function()
+if st.min+60>=S.DAY then return say(L(-6464))end
+st.min=st.min+60;h.energy=max(0,h.energy-3)end}end
+return b
+end
+scr.tickets=function()local st,t=S.st,Hero.town()
+local b={{'h',L(-6556)}}local rows={}for id=1,#st.towns do
+if id~=t.id then
+local best,bk,bm
+for k=1,4 do
+local fare,mins,seats=ticket(k,id)if fare and seats>=0 and(not best or fare<best)then best,bk,bm=fare,k,mins end
+end
+if best then rows[#rows+1]={id,best,bk,bm}end
+end
+end
+table.sort(rows,function(x,y)if x[2]~=y[2]then return x[2]<y[2]end return x[1]<y[1]end)if#rows==0 then b[2]={'t',L(-6557)}end
+for _,r in ipairs(rows)do
+local q=st.towns[r[1]]b[#b+1]={'b',Town.name(q),function()tab=1
+U.back()local top=U.stack[#U.stack]if top[1]=='trip'then top[2]=r[1]else U.go('trip',r[1])end
+end,L(-6558)..S.money(r[2])}b[#b+1]={'s',T(TK[r[3]][3])..' · ~'..S.span(r[4])..' · '..W.natName(W.natOf(q))}
+end
+return b
+end
+local home=U.home
+function U.home(name,arg)if on()and not U.bare[name or'town']then name,arg='way',nil end
+return home(name,arg)end
+local live=S.Day.live
+function S.Day.live(n)if film then if film.st==S.st then return land()end film=nil end
+if on()then return R.night()end
+return live(n)end
+S.on('begin',function()film=nil;if S.st then S.st.way=nil end end)end
+do
+local S=Sim
 local U,W,Hero,Town,L=S.U,S.W,S.Hero,S.Town,S.L
 local LANG='simlang.txt'function S.setLang(ru)S.ru=ru
 if ctx and ctx.storage then pcall(function()ctx.storage:write(LANG,ru and'ru'or'en')end)end
@@ -6766,13 +11465,13 @@ if not later(go)then go()end
 end
 function S.begin(year,place,who,origin,code,nations)local seed=(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis()//1)or 1)%1000000+year
 if code and code~=''then seed=tonumber(code)+year*1000000 end
-local step=W.make(seed,year,nations)
-U.home('gen',20)local function finish()local st=S.st
+local step=W.make(seed,year,nations)U.home('gen',20)local function finish()local st=S.st
 local order={}for id,t in ipairs(st.towns)do order[#order+1]={id,Town.pop(t)}end
-table.sort(order,function(a,b)return a[2]<b[2]end)local id=place==3 and 1 or place==2 and order[#order*3//4][1]or order[#order//4][1]
-if origin and S.Story then S.Story.begin(origin,who);S.Create.p=nil
+table.sort(order,function(a,b)return a[2]<b[2]end)
+local id=place==3 and 1 or place==2 and order[#order*3//4][1]or order[#order//4][1]if origin and S.Story then S.Story.begin(origin,who);S.Create.p=nil
 else
-Hero.new(id,who)S.news({'0mI','0mI'},id,Town.pair(st.towns[id]))end
+Hero.new(id,who)S.news({'1cV','1cV'},id,Town.pair(st.towns[id]))
+end
 S.save()S.TownArt.forget();S.Map.forget();S.Map.center,S.Map.sel,S.Map.trace,S.Map.pin=nil,nil,nil,nil
 S.fire('begin')U.home('hero')if S.Story then S.Story.tick()end
 end
@@ -6788,9 +11487,9 @@ U.redraw()end
 S.genTap=tick
 waiting=later(tick)if not waiting then go()end
 end
-function on_load(c)ctx=c or ctx
-local ok,s=pcall(function()return ctx.storage:read(LANG)end)S.ru=not(ok and type(s)=='string'and s:match('^en'))
-U.home('start')end
+function on_load(c)
+ctx=c or ctx
+local ok,s=pcall(function()return ctx.storage:read(LANG)end)S.ru=not(ok and type(s)=='string'and s:match('^en'))U.home('start')end
 function on_draw(a,b)local g=b or a
 alive()if not U.busy then pcall(U.prepare)end
 local ok,err=pcall(U.draw,g)if not ok then g:clear(0);pcall(function()g:text(8,8,'ERR',{font=U.font(20)});g:text_box(8,40,464,700,tostring(err),{font=U.font(16)})end);S.err=err end
