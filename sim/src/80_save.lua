@@ -96,6 +96,15 @@ function S.save()
   local n = seq + 1
   local ok = pcall(function() assert(ctx.storage:write(n % 2 == 1 and FILE2 or FILE, 'S1' .. body .. '\n#' .. n) ~= false) end)
   if ok then seq = n end
+  -- who lives in the save, for the start screen: a short line, so that the whole life is not read for a name
+  local h = S.st.hero
+  -- in both languages, a line each: names are spelt by the language of the screen
+  pcall(function()
+    local ru, out = S.ru, {}
+    for k, v in ipairs({ true, false }) do S.ru = v; out[k] = S.Hero.name(h) .. ', ' .. S.Hero.age() .. ' · ' .. S.year() end
+    S.ru = ru
+    ctx.storage:write('simhead.txt', table.concat(out, '\n'))
+  end)
   if S.Log then S.Log.keep() end
   return ok
 end

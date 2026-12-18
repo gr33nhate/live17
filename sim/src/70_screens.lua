@@ -59,20 +59,93 @@ local function kindsWith(t, tag)
   return out
 end
 
+-- The picture of the start: an isometric tile of land with the old emblem on it (mountains with snow, a road that
+-- winds between them, firs, the sun), all in filled shapes the reader draws in one command each (polygon, circle)
+local function picture(g, ox, oy, s)
+  local function P(list)
+    local out = {}
+    for k = 1, #list, 2 do out[k] = ox + list[k] * s // 100; out[k + 1] = oy + list[k + 1] * s // 100 end
+    return out
+  end
+  local function poly(list, white) g:polygon(P(list), { fill = true, color = white and 0 or nil }) end
+  local function disc(x, y, r, white) g:circle(ox + x * s // 100, oy + y * s // 100, r * s // 100, { fill = true, color = white and 0 or nil }) end
+  disc(374, 72, 32)
+  -- the tile: a black top, a light left side in layers, a black right side, a white seam between top and sides
+  poly({ 240, 150, 440, 250, 240, 350, 40, 250 })
+  g:polygon(P({ 40, 257, 240, 357, 240, 388, 40, 288 }), {})
+  for k = 1, 2 do local d = k * 10; g:line(ox + 40 * s // 100, oy + (257 + d) * s // 100, ox + 240 * s // 100, oy + (357 + d) * s // 100) end
+  poly({ 240, 357, 440, 257, 440, 288, 240, 388 })
+  -- the mountains, back to front: a white seam round each, a black body, a snow cap with a jagged foot
+  local function mount(px, py, l, lb, r, rb, snow)
+    poly({ px, py - 7, r + 8, rb + 3, l - 8, lb + 3 }, true)
+    poly({ px, py, r, rb, l, lb })
+    local sy = py + snow
+    local function on(x0, y0, t) return x0 + (px - x0) * (100 - t) // 100, y0 + (py - y0) * (100 - t) // 100 end
+    local ax, ay = on(l, lb, snow * 100 // (lb - py))
+    local bx, by = on(r, rb, snow * 100 // (rb - py))
+    local w = bx - ax
+    poly({ px, py + 6, bx - 5, by, ax + w * 78 // 100, sy + 9, ax + w * 60 // 100, sy - 4, ax + w * 42 // 100, sy + 12, ax + w * 24 // 100, sy - 2, ax + 5, ay }, true)
+  end
+  mount(210, 56, 96, 228, 326, 222, 56)
+  mount(126, 128, 60, 254, 198, 244, 34)
+  mount(320, 112, 246, 240, 412, 250, 40)
+  -- the road: from the near corner of the tile it winds up between the mountains, narrowing as it goes
+  local R = { 236, 346, 24, 140, 300, 18, 300, 268, 13, 236, 244, 9, 276, 226, 5 }
+  for k = 1, #R - 5, 3 do
+    local x0, y0, w0, x1, y1, w1 = R[k], R[k + 1], R[k + 2], R[k + 3], R[k + 4], R[k + 5]
+    local dx, dy = x1 - x0, y1 - y0
+    local n = math.max(1, math.floor(math.sqrt(dx * dx + dy * dy)))
+    local px, py = -dy * 100 // n, dx * 100 // n
+    poly({ x0 + px * w0 // 200, y0 + py * w0 // 200, x1 + px * w1 // 200, y1 + py * w1 // 200, x1 - px * w1 // 200, y1 - py * w1 // 200, x0 - px * w0 // 200, y0 - py * w0 // 200 }, true)
+    disc(x1, y1, w1 // 2, true)
+  end
+  -- firs: three tiers on a trunk, with a white edge so that they stand off the black ground
+  local function fir(cx, base, h)
+    local function shape(e)
+      local t = h // 3
+      local pts = { cx, base - h - e }
+      local side = {}
+      for i = 1, 3 do
+        local y = base - h + i * t - t // 5
+        local half = h * (4 + i * 5) // 40
+        side[#side + 1] = { half + e, y + e }
+        if i < 3 then side[#side + 1] = { half * 5 // 10 + e, y - t // 6 + e } end
+      end
+      for _, q in ipairs(side) do pts[#pts + 1] = cx + q[1]; pts[#pts + 1] = q[2] end
+      for i = #side, 1, -1 do pts[#pts + 1] = cx - side[i][1]; pts[#pts + 1] = side[i][2] end
+      return pts
+    end
+    poly(shape(5), true)
+    poly({ cx - 7, base - 8, cx + 7, base - 8, cx + 7, base + 12, cx - 7, base + 12 }, true)
+    poly(shape(0))
+    poly({ cx - 3, base - 8, cx + 3, base - 8, cx + 3, base + 8, cx - 3, base + 8 })
+  end
+  fir(118, 266, 78); fir(170, 298, 52); fir(362, 264, 70); fir(318, 302, 44)
+end
+-- the save says who lives in it without being read whole: a line written with every save (80_save)
+local function who()
+  local ok, s = pcall(function() return ctx.storage:read('simhead.txt') end)
+  if not (ok and type(s) == 'string' and s ~= '') then return nil end
+  local ru, en = s:match('^([^\n]*)\n?(.*)$')
+  return not S.ru and en ~= '' and en or ru
+end
 scr.start = function()
-  local b = { { 'h', 'Life17 · ' .. L('Симулятор', 'Simulator') .. ' ' .. S.ver },
-    { 't', L('Мир, в котором всё настоящее: дома, в которых живут, здания, в которых работают, и дороги между городами. Делать можно только то, для чего в городе что-то стоит.',
-      'A world where everything is real: homes people live in, buildings people work in and roads between the towns. You can only do what the town has a building for.') }, { 'gap', 12 } }
-  if S.saved() then b[#b + 1] = { 'b', L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(L('Сохранение не читается.', 'The save cannot be read.')) end end } end
-  b[#b + 1] = { 'b', L('Новая жизнь', 'A new life'), function() U.go('creator') end }
-  b[#b + 1] = { 'b', L('Случайная судьба', 'Random fate'), function()
+  local b = { { 'img', 424, function(g, x, y, w)
+    picture(g, 240 - 240 * 98 // 100, y - 36, 98)
+    U.mid(0, 480, y + 358, 'LIFE 17', 44, true)
+    U.mid(0, 480, y + 401, L('Семнадцать путей. Одна жизнь.', 'Seventeen roads. One life.'), 20)
+    U.text(12, y - 2, S.ver, 14)
+  end } }
+  if S.saved() then
+    local w = who()
+    b[#b + 1] = { 'b', w and L('Продолжить: ', 'Go on: ') .. w or L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(L('Сохранение не читается.', 'The save cannot be read.')) end end }
+  end
+  b[#b + 1] = { 'g', { L('Новая жизнь', 'A new life'), function() U.go('creator') end }, { L('Случайная судьба', 'Random fate'), function()
     local C = S.Create
     S.Face.seed(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis() // 1) or 7)
     C.reroll(); C.code = ''; C.origin = 1 + S.Face.dice(#S.Story.ORIGINS) - 1
     U.go('origin')
-  end }
-  b[#b + 1] = { 'gap', 12 }
-  b[#b + 1] = { 'b', S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end }
+  end } }
   return b
 end
 scr.gen = function(left)

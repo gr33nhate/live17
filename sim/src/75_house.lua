@@ -1143,34 +1143,6 @@ local function drawing(t, i, rec)
 end
 function H.forget() cache = nil end
 
--- A small front view for lists: as many windows as rooms
-local function facade(g, x, y, r)
-  local wide = 0
-  for f = 1, #r do wide = max(wide, #r[f]) end
-  local cw, ch = min(20, 80 // wide), min(18, 46 // #r)
-  local x0 = x + 42 - wide * cw // 2
-  for f = 1, #r do
-    local n = #r[f]
-    g:rect(x0, y - f * ch, n * cw, ch + 1)
-    for c = 1, n do
-      if f == 1 and c == 1 then U.fill(x0 + cw // 2 - 3, y - ch + 5, 6, ch - 5) else U.fill(x0 + (c - 1) * cw + cw // 2 - 3, y - f * ch + 5, 6, max(4, ch - 10)) end
-    end
-    local over = r[f + 1] and #r[f + 1] or 0
-    if n > over then
-      local a, b, yy = x0 + over * cw - 3, x0 + n * cw + 3, y - f * ch
-      local p, flip = {}, false
-      for q = 0, over == 0 and 12 or 2 do
-        local l, e = a + q, b - q
-        if l > e then break end
-        if flip then l, e = e, l end; flip = not flip
-        p[#p + 1] = l; p[#p + 1] = yy - q; p[#p + 1] = e; p[#p + 1] = yy - q
-      end
-      if #p >= 4 then g:polyline(p) end
-    end
-  end
-  g:line(x, y, x + 84, y)
-end
-
 -- --------------------------------------------------------------------------------------------------- the screens
 -- what a cell is: its name and a line about it, a home's room, a room of another building or of a business
 local function about(code)

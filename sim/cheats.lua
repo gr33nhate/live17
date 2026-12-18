@@ -108,14 +108,14 @@ function M.spouse()
   local h = hero()
   for _, p in ipairs(h.pp) do if p.mate then p.mate, p.love = 3, 85; return 'Женаты: ' .. S.People.name(p) end end
   for _, p in ipairs(h.pp) do
-    if (p.f and true or false) ~= (h.sex == 2) and p.age and p.age >= 18 then p.mate, p.love, p.seen = 3, 85, S.st.day; return 'Женаты: ' .. S.People.name(p) end
+    if not p.kin and (p.f and true or false) ~= (h.sex == 2) and p.age and p.age >= 18 then p.mate, p.love, p.seen = 3, 85, S.st.day; return 'Женаты: ' .. S.People.name(p) end
   end
   -- nobody suitable: somebody is met in the busiest building of the town until it is one
   local t = here()
   for _ = 1, 60 do
     local i = kindsOf(t, function(k, p, i) return k.cap > 0 and S.Town.numOf(p) > 0 and S.rnd(4) == 1 end)
     local p = i and S.People.chance(t, i, 100)
-    if p and (p.f and true or false) ~= (h.sex == 2) and p.age >= 18 then p.mate, p.love, p.seen, p.rel = 3, 85, S.st.day, 80; return 'Женаты: ' .. S.People.name(p) end
+    if p and not p.kin and (p.f and true or false) ~= (h.sex == 2) and p.age >= 18 then p.mate, p.love, p.seen, p.rel = 3, 85, S.st.day, 80; return 'Женаты: ' .. S.People.name(p) end
   end
   return 'Не нашлось, с кем'
 end

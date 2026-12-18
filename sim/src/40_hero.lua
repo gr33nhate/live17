@@ -160,9 +160,18 @@ function Hero.vacancies(t)
   return out
 end
 -- nil when the hero can be taken to a post of this kind, otherwise why not
-function Hero.unfit(tier)
+-- (t, plot: the hero's own place, asked for a promotion: there long service stands for one step of schooling)
+local SERVE, SERVE_SKILL = 8 * 336, 50
+function Hero.unfit(tier, t, plot)
   local h, q = S.st.hero, K.tier[tier]
-  if h.edu < q.edu then return S.F(L('Нужно образование: {1}.', 'Schooling needed: {1}.'), S.T(K.edu[q.edu + 1])) end
+  if h.edu < q.edu then
+    local job = h.job
+    local own = t and job and job.town == t.id and job.plot == plot
+    if not (own and q.edu == h.edu + 1 and S.st.day - job.since >= SERVE and h.skill >= SERVE_SKILL) then
+      return S.F(own and q.edu == h.edu + 1 and L('Нужно образование: {1}, или восемь лет на этом месте и умение 50.', 'Schooling needed: {1}, or eight years at this place and skill 50.')
+        or L('Нужно образование: {1}.', 'Schooling needed: {1}.'), S.T(K.edu[q.edu + 1]))
+    end
+  end
   if h.skill < q.skill then return S.F(L('Нужно умение {1}, у вас {2}.', 'Skill {1} needed, you have {2}.'), q.skill, h.skill) end
 end
 function Hero.hire(t, i, tier)

@@ -202,21 +202,6 @@ KIND.park = function(s) -- a park: a pond, paths and big trees
   return 26
 end
 
--- ---------------------------------------------------------------- dwelling houses: from a shack to a tower block
-local function dwelling(s, c, class, year)
-  if class >= 3 and year >= 1958 and s % 5 == 0 then slab(0.2, 0.24, 0.8, 0.56, 54, 8, 7); tree(0.84, 0.8, 12); tree(0.5, 0.86, 13); return 56
-  elseif class >= 3 and s % 5 <= 1 or class == 2 and s % 6 == 0 then
-    slab(0.14, 0.2, 0.84, 0.5, 32, 4, 8); tree(0.3, 0.76, 13); tree(0.62, 0.8, 14); Iso.car(0.5, 0.95, true); return 36
-  elseif class >= 2 and s % 5 == 2 then -- terraced houses
-    for k = 2, 0, -1 do cottage(0.12 + k * 0.25, 0.22, 0.23, 0.4, 16, 10, 'v', 2) end
-    tree(0.36, 0.84, 10); tree(0.74, 0.86, 11); return 30
-  elseif s % 5 == 3 then
-    tree(0.84, 0.72, 15); cottage(0.16, 0.2, 0.5, 0.42, 13, 11, s % 2 == 0 and 'u' or 'v', 3); beds(0.14, 0.72, 0.56, 0.9, 7); return 30
-  elseif s % 5 == 4 then
-    cottage(0.52, 0.5, 0.34, 0.32, 9, 9, 'u', 2); cottage(0.14, 0.16, 0.34, 0.34, 10, 9, 'v', 1); tree(0.8, 0.26, 14); tree(0.24, 0.78, 12); return 28
-  end
-  tree(0.18, 0.8, 13); cottage(0.28, 0.24, 0.5, 0.4, 12, 11, 'u', 3); fence(0.1, 0.12, 0.92, 0.92); return 28
-end
 local function wood(s, thin)
   local list = { { 0.78, 0.82 }, { 0.46, 0.88 }, { 0.9, 0.48 }, { 0.2, 0.74 }, { 0.6, 0.54 }, { 0.36, 0.48 }, { 0.8, 0.2 }, { 0.14, 0.36 }, { 0.5, 0.18 } }
   for k, c in ipairs(list) do if not (thin and (k + s) % 2 == 0 or Iso.lod > 0 and k % 3 == 2) then tree(c[1], c[2], 15 + (s * 7 + k * 5) % 7, (s + k * 3) % 5 < 3) end end

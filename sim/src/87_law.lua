@@ -353,7 +353,7 @@ local function jail(lc, days, kind)
   local st, h, lw = S.st, hero(), state()
   local here, day = Hero.town(), S.st.day
   h.traits = h.traits or {}
-  h.traits.record = true
+  h.traits.record, h.traits.recDay, h.shame = true, day, here.id
   if h.job then Hero.lose({'Вы под стражей: место на работе потеряно.', 'You are in custody: your job is lost.'}) end
   local j = { left = days, total = days, served = 0, kind = kind, kills = lc.kills, ch = lc.ch, nat = lc.nat, day = day, act = 1, resp = 15, guard = 50, dig = 0,
     asked = -99, next = day + 8 + S.rnd(4), kill = kind == 'death' and day + 90 + S.rnd(60) or nil }

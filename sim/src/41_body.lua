@@ -93,7 +93,6 @@ function Body.give(h, id)
 end
 function Body.name(id) return part(id).n end
 function Body.word(h, id) local p = part(id); return p.lv[Body.get(h, id) + 1] end
-function Body.aidName(id) local p = part(id); return p.aid and p.aid[2] end
 
 -- what the hero can do with this body: nil or why not
 local NO = {

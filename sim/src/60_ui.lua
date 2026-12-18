@@ -369,7 +369,8 @@ function U.draw(canvas)
   if S.said and not (blocks[1] and blocks[1][1] == 'img') then table.insert(blocks, 2, { 'note', S.said }) end
   local bare = not (S.st and S.st.hero) or U.bare[top[1]]
   -- cut into pages: a title is never left alone at the foot of a page
-  local pages = split(blocks, bare and 730 or 700)
+  -- a bare page starts at 46, not at TOP: its room is the same 46..730, so the foot given is TOP higher
+  local pages = split(blocks, bare and 730 + TOP - 46 or 700)
   if #pages > 1 and not bare then pages = split(blocks, 650) end
   U.pages = #pages
   if U.page > U.pages then U.page = U.pages end

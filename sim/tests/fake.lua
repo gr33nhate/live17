@@ -11,6 +11,9 @@ return function(opt)
     rect = function(_, x, y, w, h, st) add({ 'R', x, y, w, h, st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1 }) end,
     line = function(_, a, b, c, d) add({ 'L', a, b, c, d }) end,
     polyline = function(_, p) assert(#p <= 256, 'polyline over 128 points'); local op = { 'P' }; for k = 1, #p do op[k + 1] = p[k] end; add(op) end,
+    -- filled shapes the reader draws in one command (00-platform-build): black, or white with color = 0
+    polygon = function(_, p, st) assert(#p <= 120, 'polygon over 60 points'); local op = { 'G', st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1 }; for k = 1, #p do op[k + 3] = p[k] end; add(op) end,
+    circle = function(_, x, y, r, st) add({ 'O', x, y, r, st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1 }) end,
     text = function(_, x, y, s, f) add({ 'T', x, y, f and f.font and f.font.n or 20, 0, tostring(s) }) end,
     text_box = function(_, x, y, w, h, s, f) add({ 'T', x, y, 16, 0, tostring(s) }) end,
     size = function() return 480, 800 end,

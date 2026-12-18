@@ -36,6 +36,8 @@ function paint(st){g.fillStyle='#f4f2ea';g.fillRect(0,0,480,800);g.strokeStyle=g
   if(k=='R'){if(o[5]){g.fillStyle=o[6]?'#111':'#f4f2ea';g.fillRect(o[1],o[2],o[3],o[4]);g.fillStyle='#111'}else g.strokeRect(o[1]+.5,o[2]+.5,o[3]-1,o[4]-1)}
   else if(k=='L'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);g.lineTo(o[3]+.5,o[4]+.5);g.stroke()}
   else if(k=='P'){g.beginPath();g.moveTo(o[1]+.5,o[2]+.5);for(let i=3;i<o.length;i+=2)g.lineTo(o[i]+.5,o[i+1]+.5);g.stroke()}
+  else if(k=='G'){g.beginPath();g.moveTo(o[3],o[4]);for(let i=5;i<o.length;i+=2)g.lineTo(o[i],o[i+1]);g.closePath();if(o[1]){g.fillStyle=o[2]?'#111':'#f4f2ea';g.fill();g.fillStyle='#111'}else g.stroke()}
+  else if(k=='O'){g.beginPath();g.arc(o[1],o[2],o[3],0,7);if(o[4]){g.fillStyle=o[5]?'#111':'#f4f2ea';g.fill();g.fillStyle='#111'}else g.stroke()}
   else if(k=='T'){g.font=o[3]+'px Arial';g.fillText(o[5],o[1],o[2])}}
  document.getElementById('info').innerHTML=[['Экран',st.screen],['Память Lua, КБ',st.gc],['Команд рисования',st.draws+' из 1024'],['Работа нажатия, тыс. инстр.',st.work/1000],['Работа рисования, тыс. инстр.',st.paint/1000],['Год, день',st.year+', '+st.day],['Деньги',(st.cash/100).toFixed(2)+' $, в банке '+(st.bank/100).toFixed(2)+' $'],['Герой',st.who]].map(r=>'<tr><td>'+r[0]+'<td>'+r[1]).join('');
  document.getElementById('err').textContent=st.err}
@@ -122,6 +124,18 @@ def shot(host, path, cmds):
             d.line((o[1], o[2], o[3], o[4]), fill=17)
         elif k == "P":
             d.line([(o[i], o[i + 1]) for i in range(1, len(o) - 1, 2)], fill=17)
+        elif k == "G":
+            pts = [(o[i], o[i + 1]) for i in range(3, len(o) - 1, 2)]
+            if o[1]:
+                d.polygon(pts, fill=17 if o[2] else 244)
+            else:
+                d.polygon(pts, outline=17)
+        elif k == "O":
+            box = (o[1] - o[3], o[2] - o[3], o[1] + o[3], o[2] + o[3])
+            if o[4]:
+                d.ellipse(box, fill=17 if o[5] else 244)
+            else:
+                d.ellipse(box, outline=17)
         elif k == "T":
             f = fonts.setdefault(o[3], ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", o[3]))
             d.text((o[1], o[2]), o[5], fill=17, font=f)

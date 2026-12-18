@@ -324,6 +324,29 @@ act('cast', 'care', {'Гипс и бинты','Plaster and bandages'}, { tag = '
     h.inj.c, h.inj.w = true, math.max(1, (h.inj.w * 6 + 9) // 10)
     return L('Наложили гипс и бинты. Заживёт быстрее и без осложнений.', 'Plaster and bandages. It will heal faster and cleanly.')
   end })
+-- a village with no clinic sends for the doctor of the nearest town that has one: he comes by the day's road, and
+-- the fare and his lost day are in the fee. He treats what a clinic treats; a grave illness he takes to hospital
+local FETCH = 600
+local function doctorFrom()
+  local e = B.near('heal1')[1]
+  if e and e[1] <= FETCH then return S.st.towns[e[2]], e[1] end
+end
+act('calldoc', 'care', {'Вызвать врача из города','Send for a town doctor'}, { mins = 180, week = true, to = 600,
+  cost = function() local _, m = doctorFrom(); return 40 + (m or 0) // 6 end,
+  test = function(h)
+    if Town.has(Hero.town(), 'heal1') then return L('Врач есть здесь.', 'There is a doctor here.') end
+    if not doctorFrom() then return L('Ближайший врач слишком далеко: до вечера не доедет.', 'The nearest doctor is too far: he would not come by evening.') end
+    if h.ill and h.ill.sev == 2 then return L('Врач велит везти в больницу: на дому такое не лечат.', 'The doctor says hospital: this is not treated at home.') end
+    if not h.ill and not (h.inj and not h.inj.c) and h.health >= Hero.top() - 10 then return L('Вы здоровы.', 'You are in good health.') end
+  end,
+  run = function(h)
+    local from = doctorFrom()
+    local out = {}
+    if h.ill then h.ill = nil; Hero.fx({ health = 6 }); out[#out + 1] = L('болезнь отступила', 'the illness is gone')
+    else Hero.fx({ health = 8 }); out[#out + 1] = L('назначил лечение', 'he prescribed a cure') end
+    if h.inj and not h.inj.c then h.inj.c, h.inj.w = true, math.max(1, (h.inj.w * 6 + 9) // 10); out[#out + 1] = L('наложил гипс', 'he set a cast') end
+    return S.F(L('Врач приехал из города {1} к обеду: {2}. Уехал последним автобусом.', 'The doctor came from {1} by noon: {2}. He left on the last bus.'), Town.name(from), table.concat(out, ', '))
+  end })
 -- no money: a free queue once a week. Slow and modest, but nobody has to die for the lack of a fee
 act('queue', 'care', {'Бесплатная очередь','The free queue'}, { tag = 'heal1', mins = 300, week = true, to = 480,
   test = function(h)
@@ -884,8 +907,10 @@ scr.clinic = function()
   end
   if ill and Town.has(t, 'medicine') then b[#b + 1] = btn('medicine') end
   if Town.has(t, 'heal2') then b[#b + 1] = btn('ward', nil, nil, home) end
+  local doc = not Town.has(t, 'heal1') and doctorFrom()
+  if doc then b[#b + 1] = btn('calldoc', nil, F(L('Вызвать врача из города {1}', 'Send for the doctor of {1}'), Town.name(doc))) end
   b[#b + 1] = { 'gap', 8 }
-  b[#b + 1] = { 't', L('Другие больницы рядом', 'Other hospitals nearby') }
+  b[#b + 1] = { 't', Town.has(t, 'heal1') and L('Другие больницы рядом', 'Other hospitals nearby') or L('Съездить к врачу', 'Go to a doctor') }
   local near = B.near('heal1')
   local weak = ill and ill.sev == 2 or h.health <= 35
   for _, e in ipairs(near) do

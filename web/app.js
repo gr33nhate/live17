@@ -1,7 +1,11 @@
 // Life17 in the browser: the same Lua host as the desktop emulator (tools/lua_host.lua), run by Lua 5.4 in WebAssembly.
 'use strict';
 const WASM = 'https://cdn.jsdelivr.net/npm/wasmoon@1.16.0/dist/glue.wasm';
-const PAPER = '#f6f5f0', INK = '#141518', SAVE = 'life17:';
+// <html data-game="sim"> is LifeSim (tools/sim_web.lua runs sim/pkg); without it, the old Life17 (tools/lua_host.lua)
+const SIM = document.documentElement.dataset.game === 'sim';
+const HOST = SIM ? 'tools/sim_web.lua' : 'tools/lua_host.lua', LANG = SIM ? 'simlang.txt' : 'lang.txt';
+const MANIFEST = SIM ? 'sim/pkg/manifest.json' : 'Life17/manifest.json';
+const PAPER = '#f6f5f0', INK = '#141518', SAVE = SIM ? 'lifesim:' : 'life17:';
 
 const TEXT = {
   ru: {
@@ -36,7 +40,7 @@ function label(lang) {
   for (const el of document.querySelectorAll('[data-label]')) { el.ariaLabel = el.title = t[el.dataset.label]; }
 }
 let chosen = null;
-try { chosen = localStorage.getItem(SAVE + 'lang.txt'); } catch { /* storage is off */ }
+try { chosen = localStorage.getItem(SAVE + LANG); } catch { /* storage is off */ }
 label((chosen ? chosen.startsWith('ru') : russian) ? 'ru' : 'en');
 const note = text => { $('note').textContent = text; $('note').hidden = !text; };
 note(t.loading);
@@ -70,6 +74,13 @@ function drawFrame(ops) {
       g.moveTo(op[1] + 0.5, op[2] + 0.5);
       for (let i = 3; i + 1 < op.length; i += 2) g.lineTo(op[i] + 0.5, op[i + 1] + 0.5);
       g.stroke();
+    } else if (k === 'G' || k === 'O') {
+      // filled shapes of the reader (polygon, circle): black, or white with color 0
+      const [fill, col] = k === 'G' ? [op[1], op[2]] : [op[4], op[5]];
+      g.beginPath();
+      if (k === 'G') { g.moveTo(op[3], op[4]); for (let i = 5; i + 1 < op.length; i += 2) g.lineTo(op[i], op[i + 1]); g.closePath(); }
+      else g.arc(op[1], op[2], op[3], 0, 2 * Math.PI);
+      if (fill) { g.fillStyle = col === 0 ? PAPER : INK; g.fill(); } else { g.strokeStyle = INK; g.stroke(); }
     } else if (k === 'T') {
       const [, x, y, size, bold, s] = op;
       g.fillStyle = INK;
@@ -112,7 +123,7 @@ const storage = {
     catch { return []; }
   },
   saved(k, v) {
-    if (k === 'lang.txt') label(v.startsWith('en') ? 'en' : 'ru');
+    if (k === LANG) label(v.startsWith('en') ? 'en' : 'ru');
     try { localStorage.setItem(SAVE + k, v); }
     catch { if (!warned) { warned = true; setTimeout(() => alert(t.nosave)); } }
   },
@@ -123,7 +134,7 @@ async function boot() {
   // the list of the code files is written by tools/build_web.py: their number changes from version to version
   const list = await fetch('parts.json', { cache: 'no-cache' });
   if (!list.ok) throw new Error(`parts.json: ${list.status}`);
-  const names = ['tools/lua_host.lua', 'tools/font_widths.lua', ...await list.json()];
+  const names = [HOST, 'tools/font_widths.lua', ...await list.json()];
   const files = await Promise.all(names.map(async n => {
     for (let left = 3; ; left--) {
       try {
@@ -142,11 +153,11 @@ async function boot() {
   const factory = new wasmoon.LuaFactory(WASM);
   for (const [n, body] of files) await factory.mountFile('/' + n, body);
   await factory.mountFile('/sd/.keep', '');
-  if (!storage.all().some(([k]) => k === 'lang.txt')) await factory.mountFile('/sd/lang.txt', russian ? 'ru' : 'en');
+  if (!storage.all().some(([k]) => k === LANG)) await factory.mountFile('/sd/' + LANG, russian ? 'ru' : 'en');
   for (const [k, v] of storage.all()) await factory.mountFile('/sd/' + k, unpack(v));
   const lua = await factory.createEngine();
   lua.global.set('L17WEB', { saved: storage.saved, removed: storage.removed });
-  await lua.doFile('/tools/lua_host.lua');
+  await lua.doFile('/' + HOST);
   handle = lua.global.get('L17handle');
   send('DRAW');
   if (handle) note('');
@@ -188,7 +199,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && han
 
 // A tab can stay open for days and keep an old game with its old bugs: look for a newer one on every return to it
 const version = async () => {
-  try { return (await (await fetch('Life17/manifest.json', { cache: 'no-cache' })).json()).version; } catch { return null; } // no network
+  try { return (await (await fetch(MANIFEST, { cache: 'no-cache' })).json()).version; } catch { return null; } // no network
 };
 const loaded = version();
 let checked = 0;

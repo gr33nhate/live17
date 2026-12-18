@@ -828,8 +828,8 @@ end
 local start0 = scr.start
 scr.start = function()
   local b = start0()
-  table.insert(b, max(1, #b - 1), { 'g', { L('Сохранения', 'Saves'), go('slots') }, { L('Картотека', 'Library'), library(2) },
-    { L('Как играть', 'How to play'), go('help') } })
+  table.insert(b, { 'g', { L('Сохранения', 'Saves'), go('slots') }, { L('Картотека', 'Library'), library(2) },
+    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end }, { L('Выход', 'Leave'), function() S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
   return b
 end
 local n = #U.dealsMore

@@ -25,7 +25,25 @@ function Self.mark(k, n)
   if not h or not OPP[k] then return end
   h.trail = h.trail or {}
   h.trail[k] = (h.trail[k] or 0) + (n or 1)
+  -- a bad deed is remembered where it was done: far from there nobody has heard of it (regardParts)
+  if (k == 'crook' or k == 'cruel') and (n or 1) > 0 then h.shame = h.town end
 end
+-- the good deeds, the kind and the generous, less their opposites
+function Self.good() return Self.trail('kind') + Self.trail('generous') end
+-- a town far from the one where the hero's name was spoiled: another country, or ten hexes (50 km) and more away
+local FAR = 10
+function Self.far(town)
+  local h = S.st.hero
+  local o = h.shame and S.st.towns[h.shame]
+  if not (o and town) then return h.shame ~= nil end
+  if S.W.natOf(o) ~= S.W.natOf(town) then return true end
+  return S.W.dist(o.cells[1], town.cells[1]) >= FAR
+end
+-- how long the hero has lived in his town: the day he came is kept each night
+S.on('night', function()
+  local h = S.st and S.st.hero
+  if h and not h.dead and not (h.arr and h.arr[1] == h.town) then h.arr = { h.town, S.st.day } end
+end)
 -- the leaning of a pair, the deed minus its opposite
 function Self.trail(k) local t = S.st.hero.trail or {}; return (t[k] or 0) - (t[OPP[k]] or 0) end
 
@@ -149,12 +167,18 @@ function Self.regardParts(town)
   add((h.edu or 0) >= 3 and 1 or 0, L('образование', 'schooling'))
   local fm = town and h.fame and h.fame[town.id] or 0
   add(fm >= 80 and 2 or fm >= 50 and 1 or fm <= -30 and -2 or fm <= -10 and -1 or 0, L('слава в городе', 'name in town'))
-  add(t.record and -2 or 0, L('судимость', 'a record'))
+  -- a record weighs less far from the court, or long after it with good deeds since: then only the papers tell it
+  local far, good = Self.far(town), Self.good()
+  local old = (h.traits or {}).recDay and S.st.day - h.traits.recDay >= 5 * 336 and good >= 3
+  add(t.record and ((far or old) and -1 or -2) or 0, (far or old) and L('судимость, давняя или далёкая', 'a record, old or far away') or L('судимость', 'a record'))
   add(t.foreign and -1 or 0, L('чужак', 'a stranger'))
   add((t.dirty and -1 or 0) + (t.dressed and 1 or 0) + (t.scarred and -1 or 0), L('вид', 'looks'))
   add(t.charming and 1 or t.plain and -1 or 0, L('обаяние', 'charm'))
   add((t.blind or t.maimed) and cl <= 3 and -1 or 0, L('увечье', 'a maimed body'))
-  add(t.honest and 1 or t.crook and -1 or 0, L('молва о честности', 'word of honesty'))
+  add(t.honest and 1 or t.crook and not far and -1 or 0, L('молва о честности', 'word of honesty'))
+  -- the slow ways of plain people: ten years in one town, and many good deeds
+  add(town and h.arr and h.arr[1] == town.id and S.st.day - h.arr[2] >= 10 * 336 and 1 or 0, L('свой человек: десять лет в городе', 'one of us: ten years in town'))
+  add(good >= 6 and 1 or 0, L('добрые дела', 'good deeds'))
   return out
 end
 function Self.regard(town)

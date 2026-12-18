@@ -134,7 +134,8 @@ def main():
         if path.name == os.environ.get("SIM_SKIP"):
             continue
         parts.append(f"do -- {path.name}\n{path.read_text(encoding='utf-8')}\nend\n")
-    code = compact_lua("".join(parts))
+    # SIM_RAW=1 keeps the code as written: the lines of the built file are the lines of sim/src (for coverage)
+    code = "".join(parts) if os.environ.get("SIM_RAW") else compact_lua("".join(parts))
     (PKG / "data").mkdir(parents=True, exist_ok=True)
     for old in (PKG / "data").glob("*.txt"):
         old.unlink()

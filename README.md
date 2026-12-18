@@ -2,78 +2,65 @@
 
 **English** · [Русский](README.ru.md)
 
-A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800 screen). It also runs right in the browser. English and Russian.
+A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](Life17-4.3.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.24.0.xtapp)**
 
-| Map | Town plan | Hero |
+| Start | Hero | Town plan |
 |:---:|:---:|:---:|
-| ![Map](docs/img/en/map.png) | ![Town plan](docs/img/en/plan.png) | ![Hero](docs/img/en/hero.png) |
-| **Work** | **Your factory** | **Law of the land** |
-| ![Work](docs/img/en/jobs.png) | ![Your factory](docs/img/en/business.png) | ![Law of the land](docs/img/en/code.png) |
-| **A run in fog** | **Cellar fight** | **In court** |
-| ![A run in fog](docs/img/en/run.png) | ![Cellar fight](docs/img/en/fight.png) | ![In court](docs/img/en/court.png) |
-| **A house at night** | **Shoplifting** | **The staff map** |
-| ![A house at night](docs/img/en/house.png) | ![Shoplifting](docs/img/en/shelf.png) | ![The staff map](docs/img/en/war.png) |
+| ![Start](docs/img/sim/en/start.png) | ![Hero](docs/img/sim/en/hero.png) | ![Town plan](docs/img/sim/en/place.png) |
+| **Map** | **Work** | **Family** |
+| ![Map](docs/img/sim/en/map.png) | ![Work](docs/img/sim/en/work.png) | ![Family](docs/img/sim/en/family.png) |
+| **Health** | **Newspaper** | **Court and law** |
+| ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
 
 ## What is in the game
 
-You live one life in an invented world, starting in any year from 1910 to 2005. A turn is a day or a week. There is no goal you must reach.
+One life in an invented world of the last century. A turn is a day or a week. There is no goal you must reach: what becomes of you is up to you and to chance.
 
-- **The world.** The map, countries and towns are made anew for every game. Towns grow rich, grow poor, burn and are rebuilt.
-- **Work.** Dozens of jobs. Truck drivers, train drivers and pilots travel the real map against the clock, doctors and electricians solve problems by hand, judges and lawyers catch witnesses on a lie with the evidence. Villages pay less and feed you cheaply, capitals pay more and take more. No post is for life: plants close, machines arrive, the owner's son takes your chair, and those who stopped learning fall behind.
-- **Your own business.** From a $350 stall to a $2.2 million plant. The bank lends money for a big one, and a plant can go public.
-- **The town.** You can try to buy any plot: talk the owner round, overpay or threaten. A house is built room by room, a building floor by floor.
-- **Family.** A wedding and children with figures and a character of their own. A nanny, a private school, a boarding school, a tutor, a cheap or a dear university. Grown children have jobs, savings, families and requests. When a life ends, any child, the spouse or a distant relation goes on. A family tree on the hero's page shows the house before you, the children and the grandchildren. A grown child who knows the law defends a parent in court for free.
-- **Power.** Elections, the budget, decrees, bribes and audits. Or gifts to the town in your own name.
-- **The dark side.** Thefts, a gang, illegal workshops, a flight abroad with the treasury.
-- **The law.** Every country has its own code. The term depends on the crime and the sum, up to life in prison and the death penalty. Hire a lawyer, defend yourself, appeal or ask for a pardon.
-- **The army.** Service from private to general. If war comes, a private runs across the field and a general moves battalions on the map. Or life may stay peaceful.
-- **Growth.** Six traits, 18 skills, training, boxing, wrestling and cellar fights.
-- **A big dream.** One of six for the whole life: a theatre of your own, a lost brother, your name on the map. Four chapters and three different endings.
-- **A rival across the street.** Every honest business has one: price wars, rumours, a secret deal over tea. Buy the rival out, or lose the street.
-- **Buildings of your own.** Offices, a hotel and shops by floors, each with its own guests, prices and occupancy. They cost a worker's whole life and stand empty without a manager.
-- **Big stakes.** A bank of your own with a queue round the corner, a railway that stays on the map, and a newspaper that mayors fear.
-- **A friend for life.** Brings a pie to prison, borrows money, grows old along with you.
-- **The world remembers.** Those who lived before you leave streets, debts, ghosts and songs behind, and a family becomes a house with its honour, a last wish and one thing from the drawer.
-- **Character.** Sixteen traits grow out of what was really lived: poverty, roads, prison, kindness.
-- **A secret, a fork and a letter.** Something about you that you do not know, choices that come back years later, and a letter to yourself to be opened in twenty years.
-- **A life's work.** A novel, a clock, a cure, a bridge, an opera or an apple tree, made with your own hands in five steps.
-- **The heist of the century.** A crew, scouting, a plan and one night in three acts.
-- **Town mysteries.** Five people, five traces, one mistaken witness.
-- **Nine eras.** Each changes what is dear, what pays and who gets caught.
-- **The last page and challenges.** An obituary with a score, and ten challenges whose stars stay for ever.
-- **An enemy for life.** Somebody whose way you crossed grows along with you: a detective, a merchant, an official or a gang leader. Fight, make peace or become relatives.
-- **The past comes back.** The boy you saved treats you twenty years later, the partner you cheated judges you, an old theft surfaces before the elections.
-- **Shares in other people's ventures.** Friends bring their ideas: an ostrich farm, a cafe with a piano, a radio works. Read the papers, invest, help with your own hands; twice a year the accounts bring profit, ruin or gold. Take a ruined friend to court, and you may get an enemy for life. A way to get rich, if not in the first generation.
-- **The table and the pleasures.** From bread and tea to a cook of your own, priced by the town. For those with money: an expensive restaurant, an opera box, the races, a spa, a ball at home, a fountain with your name, a cruise.
-- **Three life goals.** Capital, a house, a diploma, a craft, the road, a long life and more. They cannot be changed, and each one reached makes the heir born stronger. The start is smaller now: 24 points and 7 at most, so growing matters.
-- **Habits.** Familiar small things settle themselves, in one line of the weekly report.
-- **Death.** Old age, illness, accidents and silly chance.
+The world is a set of records that the rules read. Jobs, prices, illness, rumours and regard come from what the world holds, not from cards drawn at random.
 
-Notes on every version are in Russian: [Life17-2.5-gameplay.md](Life17-2.5-gameplay.md).
+- **The world.** The map, countries, towns, roads and the railway are made anew for every game. Towns grow and empty; buildings go up, wear out and lie in ruins. Epidemics travel along the roads, and prices rise over the years.
+- **The town.** Everything a town has stands on its plan: jobs, homes, shops, a hospital. No hospital means no doctor. No works means no work there.
+- **Work.** Four steps, from labourer to chief. They need schooling, skill and years of service. Without college you can still rise by long service: eight years at one place. Evening school, college and university take your evenings after the shift.
+- **Money and business.** A business of your own, building to a plan with a crew, houses and offices to let, loans, a hospital bill paid off week by week.
+- **Home.** A room, a flat or a house of your own. A house is built and improved room by room.
+- **Family.** Parents, a wedding, children, a family tree. When a life ends, an heir can go on.
+- **The body.** Health by parts of the body: eyes, arms, heart, back. Illness, injuries, plaster, operations. A village with no hospital can send for a town doctor, or you can travel to one.
+- **Character and regard.** Deeds leave a mark: honest, cruel, generous. Each town has its own opinion of you. A criminal record can be left behind by moving far away, or worn down by years of good deeds. Ordinary people earn regard too, only slowly.
+- **The law.** Each country has its own code, courts, lawyers, prison and a record.
+- **Power.** A mayor, the treasuries of the town and the country, taxes, great building works.
+- **Roads.** Bus, train, plane, your own car or cart, a lift by the roadside. A long journey is shown on the map.
+- **Newspaper and army.** News of the town and the world. Army service, and war.
+- **The end.** An obituary, life goals and challenges.
 
 ## Play in the browser
 
-Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to install, and it works on a phone too. If it opens in Russian, press English on the first screen.
+Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to install, and it works on a phone too.
 
-- Tap the screen itself, and drag the map to move it.
-- On a keyboard, the up and down arrows stand for the side buttons and Esc for Back.
+- Tap the screen itself.
+- The side buttons turn pages, as on the reader. On a keyboard they are the arrows, and Esc is Back.
 - Saves are kept in your browser. If you clear the site data, they are gone.
 
 ## Install on the reader
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [Life17-4.3.1.xtapp](Life17-4.3.1.xtapp).
+1. Download [LifeSim-0.24.0.xtapp](LifeSim-0.24.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 
-The game takes a while to start, because the reader loads it in parts. If syncing refuses the file, check whether the reader already has a file with the same name.
+If syncing refuses the file, check whether the reader already has a file with the same name.
+
+If the game closes by itself, the menu has an Error log page, and the file `simlog.txt` lies next to the saves. Send it, or a photo of the page.
+
+## The old game, Life17 4.x
+
+The previous version, with stories and mini-games, is in `src/` and `Life17/` and is no longer fixed. [Its description](docs/life17-4/README.md), [play it in the browser](https://gr33nhate.github.io/live17/old/), [the file for the reader](Life17-4.3.3.xtapp).
 
 ## For developers
 
-You need Python 3 and Lua 5.4 (with `luac`). The `.xtapp` file and the local emulator also need Pillow and cryptography.
+You need Python 3 and Lua 5.4. The `.xtapp` file, the emulator and the screenshots also need Pillow and cryptography.
 
 ```bash
 python3 -m venv .venv
@@ -83,52 +70,58 @@ python3 -m venv .venv
 .venv/bin/pip install pillow cryptography
 ```
 
-Build the game from `src/`. You get the parts in `Life17/` and the file `Life17-<version>.xtapp`:
+Build the game code into `sim/pkg` (the emulator and the tests read it):
 
 ```bash
-python3 build.py
+SIM_PKG=sim/pkg python3 sim/build.py
 ```
 
-Run the browser version locally at http://127.0.0.1:8171:
+Build the reader file `LifeSim-<version>.xtapp`. The version is in `sim/src/00_base.lua`; raise it before every file, because syncing refuses a repeated name:
+
+```bash
+SIM_PKG= python3 sim/build.py
+```
+
+The developer emulator at http://127.0.0.1:8173 shows memory and draw commands and has test buttons. It picks up a new build by itself:
+
+```bash
+.venv/bin/python sim/web.py
+```
+
+The browser version locally, at http://127.0.0.1:8171:
 
 ```bash
 python3 tools/build_web.py --serve
 ```
 
-Run the developer emulator at http://127.0.0.1:8170. It shows memory and the number of draw commands, and it has cheats:
+Tests:
 
 ```bash
-.venv/bin/python tools/web_sim.py
+SIM_PKG=sim/pkg lua5.4 sim/tests/logic.lua
 ```
 
-Test the game in conditions close to the reader:
-
 ```bash
-LANG17=en lua5.4 tests/device.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua en
 ```
 
-Take the screenshots for both READMEs again:
-
 ```bash
-.venv/bin/python tools/readme_shots.py
+SIM_PKG=sim/pkg lua5.4 sim/tests/ui.lua
 ```
 
-Run the general check:
+Screenshots for both READMEs:
 
 ```bash
-LUA_PATH="./Life17/?.lua;;" lua5.4 tests/verify_all.lua
+.venv/bin/python sim/shots.py
 ```
 
 | Folder | What is inside |
 |---|---|
-| `src/` | The game code by module |
-| `Life17/` | The built game, do not edit by hand |
+| `sim/src/` | The game code by module |
+| `sim/pkg/` | The built game, do not edit by hand |
+| `sim/tests/` | Checks, a crawl over every button, memory, bots that live whole lives |
 | `web/` | The page of the browser version |
-| `tools/` | Build, packing into `.xtapp`, emulator |
-| `tests/` | Checks and runs of whole lives |
-| `docs/img/` | README screenshots: `ru` and `en` |
-| `features.json` | Version, enabled modules, balance |
+| `tools/` | Packing into `.xtapp`, the browser host |
+| `docs/arch/95-simulator.md` | How the game works, with notes on every version (in Russian) |
+| `docs/img/sim/` | README screenshots: `ru` and `en` |
 
-The browser version updates itself after every push to `main` ([pages.yml](.github/workflows/pages.yml)). Lua runs in the browser on [wasmoon](https://github.com/ceifa/wasmoon), loaded from jsDelivr.
-
-The version number is set in `features.json` and in the links of both READMEs. Raise it before every file for the reader: syncing refuses a repeated name.
+The browser version updates itself after every push to `main` ([pages.yml](.github/workflows/pages.yml)). Lua runs in the browser on [wasmoon](https://github.com/ceifa/wasmoon).
