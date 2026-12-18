@@ -1389,7 +1389,11 @@ local function page(g, a)
   end
   -- comforts for the whole house
   local list = {}
-  for _, u in ipairs(UP) do list[#list + 1] = u end
+  -- someone else's house shows only what it has; nothing is offered before its year
+  for _, u in ipairs(UP) do
+    local got = has(rec, u[1])
+    if got or own and not (u[5] and S.year() < u[5]) then list[#list + 1] = u end
+  end
   local step = own and 464 // (#list + 1) or 93
   for n, u in ipairs(list) do
     local x = 8 + (n - 1) * step
@@ -1413,27 +1417,27 @@ local function page(g, a)
     if k.cap <= 8 then
       local by = wouldPay(t, i, rec, 2)
       local function use(fn) return function() if away then S.note(away) else fn() end end end
-      cell(g, 8, y + 26, 152, 44, L('Живу сам', 'I live here'), nil, use(function() useLive(t, i) end), live)
-      cell(g, 164, y + 26, 152, 44, L('Сдаю семье', 'To a family'), S.money(wouldPay(t, i, rec, 1)) .. L('/нед', '/wk'), use(function() useLet(t, i, 1) end), not live and rec.m == 1)
-      cell(g, 320, y + 26, 152, 44, L('По комнатам', 'Room by room'), by > 0 and S.money(by) .. L('/нед', '/wk') or L('нет комнат', 'no rooms'), use(function()
+      cell(g, 8, y + 24, 152, 40, L('Живу сам', 'I live here'), nil, use(function() useLive(t, i) end), live)
+      cell(g, 164, y + 24, 152, 40, L('Сдаю семье', 'To a family'), S.money(wouldPay(t, i, rec, 1)) .. L('/нед', '/wk'), use(function() useLet(t, i, 1) end), not live and rec.m == 1)
+      cell(g, 320, y + 24, 152, 40, L('По комнатам', 'Room by room'), by > 0 and S.money(by) .. L('/нед', '/wk') or L('нет комнат', 'no rooms'), use(function()
         if by > 0 then useLet(t, i, 2) else S.note(L('Сначала отведите комнаты под сдачу: нажмите на комнату на рисунке.', 'First set rooms aside to let: tap a room in the picture.')) end
       end), not live and rec.m ~= 1 and lets(rec.r) > 0)
-    else lines(S.F(L('Жильцов в большой дом селит город: сейчас {1} из {2}.', 'The town fills a big house: {1} of {2} now.'), Town.numOf(p), k.cap), y + 30, 2) end
+    else lines(S.F(L('Жильцов в большой дом селит город: сейчас {1} из {2}.', 'The town fills a big house: {1} of {2} now.'), Town.numOf(p), k.cap), y + 24, 2) end
     -- servants live with the owner who lives here: a cook feeds, a maid keeps the house and the owner rested
     if live then
       local h = S.st.hero
       h.staff = h.staff or {}
       for n, w in ipairs{ { 'c', L('Кухарка', 'A cook'), 60 }, { 'm', L('Прислуга', 'A maid'), 50 } } do
         local pay = Hero.pay(t, 1) * w[3] // 100
-        cell(g, 8 + (n - 1) * 232, y + 136, 228, 44, w[2], h.staff[w[1]] and L('служит · ', 'in service · ') .. S.money(pay) .. L('/нед', '/wk') or L('нанять · ', 'hire · ') .. S.money(pay) .. L('/нед', '/wk'),
+        cell(g, 8 + (n - 1) * 232, y + 70, 228, 42, w[2], h.staff[w[1]] and L('служит · ', 'in service · ') .. S.money(pay) .. L('/нед', '/wk') or L('нанять · ', 'hire · ') .. S.money(pay) .. L('/нед', '/wk'),
           function() h.staff[w[1]] = not h.staff[w[1]] or nil; S.note(h.staff[w[1]] and L('Нанята. Жалованье — каждую неделю.', 'Hired. Wages are paid every week.') or L('Рассчитали.', 'Paid off.')) end, h.staff[w[1]])
       end
     end
     local sum = Town.price(t, i) * 4 // 5
-    if S.Hall.razing(t, i) then lines(S.F(L('Дом сносят: осталось около {1} нед.', 'The house is being pulled down: about {1} weeks left.'), t.rz[i][1]), y + 80, 2); return end
-    U.btn(8, y + 76, 112, 54, L('Ремонт', 'Repair'), function() if cond < 10 then U.go('repair', { t = a.t, i = i }) else S.note(L('Чинить нечего.', 'Nothing to mend.')) end end)
-    U.btn(124, y + 76, 112, 54, L('Снести', 'Pull down'), function() U.go('hall_raze', { t = a.t, i = i }) end)
-    U.btn(240, y + 76, 232, 54, (ui.sell and L('Точно продать? ', 'Sell, sure? ') or L('Продать · ', 'Sell · ')) .. S.money(sum), function()
+    if S.Hall.razing(t, i) then lines(S.F(L('Дом сносят: осталось около {1} нед.', 'The house is being pulled down: about {1} weeks left.'), t.rz[i][1]), y + 116, 2); return end
+    U.btn(8, y + 118, 112, 48, L('Ремонт', 'Repair'), function() if cond < 10 then U.go('repair', { t = a.t, i = i }) else S.note(L('Чинить нечего.', 'Nothing to mend.')) end end)
+    U.btn(124, y + 118, 112, 48, L('Снести', 'Pull down'), function() U.go('hall_raze', { t = a.t, i = i }) end)
+    U.btn(240, y + 118, 232, 48, (ui.sell and L('Точно продать? ', 'Sell, sure? ') or L('Продать · ', 'Sell · ')) .. S.money(sum), function()
       if away then S.note(away); return end
       if not ui.sell then ui.sell = true; return end
       local act = A.by[live and 'sell_home' or 'sell']
@@ -1465,13 +1469,14 @@ local function page(g, a)
       if bench then U.btn(244, y + 76, 228, 54, L('Вечер за работой · 3 ч', 'An evening · 3 h'), function() evening(t, i) end) end
     end
   end
-  if said then lines(said, 642, 2)
-  elseif not own then U.text(16, 646, L('Дом не ваш: можно только смотреть.', 'The house is not yours: you can only look.'), 16)
-  elseif not can then U.text(16, 646, L('Вы не в этом городе: можно только смотреть.', 'You are not in this town: you can only look.'), 16)
+  local fy = ui.up == 'own' and own and 676 or 646
+  if said then lines(said, fy - 4, 2)
+  elseif not own then U.text(16, fy, L('Дом не ваш: можно только смотреть.', 'The house is not yours: you can only look.'), 16)
+  elseif not can then U.text(16, fy, L('Вы не в этом городе: можно только смотреть.', 'You are not in this town: you can only look.'), 16)
   else
     local inc = income(t, i, lives(t, i))
     local s = inc > 0 and L('Дом приносит ', 'The house brings in ') .. S.money(inc) .. L(' в неделю.', ' a week.') or grow and L('Знак + на рисунке: пристроить комнату.', 'The + sign on the picture adds a room.') or L('Этот дом расширить нельзя: за стеной соседи.', 'This house cannot grow: there are neighbours.')
-    U.text(16, 646, s, 16)
+    U.text(16, fy, s, 16)
   end
 end
 scr.house = function(a) return { { 'img', 0, function(g) page(g, a) end } } end

@@ -258,10 +258,10 @@ U.screens.repair = function(a)
   local cond, who = Town.condOf(p), payer(t, k, p)
   local key = t.id * 1000 + i
   if pick.key ~= key then pick = { key = key, v = 10, f = 3 } end
-  pick.v = clamp(pick.v, cond, 10)
+  pick.v = clamp(pick.v, math.min(cond + 1, 10), 10)
   local b = { { 'h', S.F(L('Ремонт: {1}', 'Repair: {1}'), T(k.name)) } }
   b[#b + 1] = { 'bar', L('Сейчас', 'Now'), cond * 10, cond }
-  b[#b + 1] = { 'bar', L('Чинить до', 'Mend up to'), pick.v * 10, pick.v, function(v) pick.v = clamp((v + 5) // 10, cond, 10) end }
+  if cond < 9 then b[#b + 1] = { 'slide', L('Чинить до', 'Mend up to'), pick.v - cond, 10 - cond, function(v) pick.v = cond + v end, pick.v .. '/10', tostring(cond + 1), '10' } end
   b[#b + 1] = { 's', L('Нажмите на шкалу, чтобы выбрать, до какого состояния чинить.', 'Tap the scale to choose the condition to mend up to.') }
   local r = t.rp and t.rp[i]
   if r then b[#b + 1] = { 'note', S.F(L('Идёт ремонт до {1}/10: {2}.', 'Repair under way to {1}/10: {2}.'), r[1], Hall.crewName(crews(t)[r[3]] or crews(t)[2])) } end
@@ -314,17 +314,6 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
     if Town.ownerOf(p) == 2 or mayorHere(t) and Town.ownerOf(p) == 1 then
       b[#b + 1] = { 'b', S.F(L('Расчистить развалины · {1}', 'Clear the ruin · {1}'), S.money(razeCost(t, k))), function() U.go('hall_raze', { t = t.id, i = i }) end }
     end
-  end
-  -- land for the town: the mayor buys a private ruin or a building left shut from the treasury and clears it
-  if mayorHere(t) and Town.ownerOf(p) == 0 and Town.stageOf(p) ~= 1 and (Town.condOf(p) == 0 or Town.stageOf(p) == 2) then
-    local sum = Town.land(t) + razeCost(t, k)
-    b[#b + 1] = { 'b', L('Выкупить участок для города', 'Buy the plot for the town'), function()
-      if Town.condOf(t.plots[i]) > 0 then Town.close(t, i, 'razed') end
-      S.pay({ t.id, 'gov' }, { t.id, 'folk' }, sum, 'land')
-      t.plots[i] = 0
-      Town.touch(t)
-      S.note(L('Участок выкуплен и расчищен: город может строить на нём.', 'The plot is bought and cleared: the town may build on it.'))
-    end, S.money(sum), t.gov < sum and L('В казне не хватает денег.', 'The treasury is short of money.') or nil }
   end
   if Town.condOf(p) == 0 or Town.stageOf(p) == 1 then return end
   if k.cap == 0 and S.House and S.House.drawn(k) then

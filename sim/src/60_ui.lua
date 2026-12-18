@@ -1,8 +1,8 @@
 -- One painter for every screen. A screen is a function that answers a list of blocks; the painter wraps the text,
 -- cuts the list into pages, draws the frame with the date on top and remembers where the buttons are.
 --   { 'h', title }                    { 't', text }                 { 's', small text }
---   { 'r', label, value }             { 'bar', label, value, shown, fn(v) }  { 'gap', height }
---                                     a bar with fn is a scale to set: a tap on it calls fn with 0..100
+--   { 'r', label, value }             { 'bar', label, value, shown }  { 'gap', height }
+--   { 'slide', label, i, n, set(i), shown, lo, hi }  a scale with a knob, steps 1..n; the same one everywhere (U.scale)
 --   { 'b', label, fn, sub, off }      a button; sub is shown on the right; off is the reason it cannot be pressed
 --   { 'g', { label, fn, chosen }, ... }  buttons in two columns; chosen marks the one picked
 --   { 'img', height, fn(g, x, y, w, h) }  a picture drawn by the screen itself
@@ -117,9 +117,12 @@ local function tall(b)
   elseif kind == 'note' then b.lines = wrap(b[2], 20, W - 2 * PAD - 20); return #b.lines * 26 + 22
   elseif kind == 's' then b.lines = wrap(b[2], 16, W - 2 * PAD); return #b.lines * 21 + 4
   elseif kind == 'r' then
+    -- a label too long for its column takes a line of its own, so the value never runs over it
+    b.up = width(b[2], 20) > 162
     b.lines = wrap(tostring(b[3] or ''), 20, W - 2 * PAD - 170)
-    return #b.lines * 26 + 2
-  elseif kind == 'bar' then return 28
+    return #b.lines * 26 + 2 + (b.up and 26 or 0)
+  elseif kind == 'bar' then b.up = width(b[2], 20) > 162; return b.up and 56 or 28
+  elseif kind == 'slide' then return 80
   elseif kind == 'gap' then return b[2] or 10
   elseif kind == 'b' then
     local sub = b[4] and width(b[4], 16) + 14 or 0
@@ -144,19 +147,20 @@ local function draw(b, y)
     for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * 21, line, 16) end
   elseif kind == 'r' then
     text(PAD, y, b[2], 20)
+    if b.up then y = y + 26 end
     for i, line in ipairs(b.lines) do text(PAD + 170, y + (i - 1) * 26, line, 20) end
   elseif kind == 'bar' then
     local v = S.clamp(b[3], 0, 100)
     text(PAD, y, b[2], 20)
+    if b.up then y = y + 28 end
     U.round(PAD + 170, y + 5, 222, 16, 5)
     if v > 0 then fill(PAD + 173, y + 8, math.max(2, v * 216 // 100), 10) end
     text(PAD + 402, y, tostring(b[4] or b[3]), 20)
-    if b[5] then
-      -- notches every tenth show that the scale can be set
-      for q = 1, 9 do g:line(PAD + 170 + q * 222 // 10, y + 21, PAD + 170 + q * 222 // 10, y + 25) end
-      local fn = b[5]
-      hit(PAD + 160, y - 6, 250, 40, function(tx) fn(S.clamp((tx - PAD - 173) * 100 // 216 + 5, 0, 100)) end)
-    end
+  elseif kind == 'slide' then
+    local shown = tostring(b[6] or b[3])
+    text(PAD, y, b[2], 20)
+    U.bold(W - PAD - width(shown, 20), y - 1, shown, 20)
+    U.scale(PAD + 12, y + 30, W - 2 * PAD - 24, b[3], b[4], b[7] or '1', b[8] or tostring(b[4]), b[5])
   elseif kind == 'b' then
     local h = #b.lines * 26 + 16
     local off = b[5] ~= nil
@@ -183,6 +187,19 @@ end
 -- Bold text: the same line twice, a pixel apart
 local function bold(x, y, s, n) text(x, y, s, n); text(x + 1, y, s, n) end
 U.bold = bold
+-- The one scale with a knob, for every screen: step i of n; a tap anywhere on it sets the step
+function U.scale(x, y, w, i, n, lo, hi, set)
+  if n < 2 then return end
+  local at = x + (w - 1) * (S.clamp(i, 1, n) - 1) // (n - 1)
+  fill(x, y + 12, at - x, 5); g:rect(x, y + 12, w, 5)
+  local marks = n > 21 and 21 or n
+  for k = 1, marks do local t = x + (w - 1) * (k - 1) // (marks - 1); g:line(t, y + 19, t, y + 24) end
+  fill(at - 9, y, 19, 29); U.paper(at - 7, y + 2, 15, 25)
+  for k = -3, 3, 3 do g:line(at + k, y + 7, at + k, y + 21) end
+  text(x - 4, y + 30, lo, 16); text(x + w + 4 - width(hi, 16), y + 30, hi, 16)
+  local x0 = math.max(0, x - 14)
+  hit(x0, y - 8, math.min(479, x + w + 14) - x0, 52, function(px) set(S.clamp(((px - x) * (n - 1) + (w - 1) // 2) // (w - 1) + 1, 1, n)) end)
+end
 local function mid(x, w, y, s, n, heavy) local tx = x + (w - width(s, n)) // 2; if heavy then bold(tx, y, s, n) else text(tx, y, s, n) end end
 U.mid = mid
 -- A button anywhere on a hand-laid screen: a rounded plate on a foot. heavy: the main thing to do here (a second

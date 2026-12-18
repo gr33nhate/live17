@@ -38,6 +38,7 @@ end
 function S.begin(year, place, who, origin, code, nations)
   local seed = (ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis() // 1) or 1) % 1000000 + year
   if code and code ~= '' then seed = tonumber(code) + year * 1000000 end
+  W.size(S.Create and S.Create.size)
   local step = W.make(seed, year, nations)
   U.home('gen', 20)
   local function finish()

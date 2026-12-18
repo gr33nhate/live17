@@ -808,6 +808,9 @@ function M.ready()
   local key = table.concat({ on, M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
   rec, spent, seed = {}, 0, st.seed
+  -- the whole world is long work on a large map: ask the reader for time first, as the making of a world does
+  local b = ctx and ctx.budget
+  if b and b.extend then pcall(b.extend, b, 20000) end
   if M.big then drawOverview(M.sel, M.pin, M.trace) else drawLocal(M.center, M.sel, M.pin, M.trace) end
   M.rec, M.cells, keyNow = rec, cells, key
   rec, cells = {}, nil

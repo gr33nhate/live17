@@ -2,6 +2,14 @@
 local S = Sim
 local L, hash = S.L, S.hash
 local W = { w = 30, h = 20, KM = 5, TOWNS = 24 }   -- a hex is 5 km across
+-- three sizes of a world: hexes across, hexes down, towns. The size is kept with the world
+local SIZES = { { 20, 13, 12 }, { 26, 17, 18 }, { 30, 20, 24 } }   -- a larger one does not fit the reader's memory
+function W.size(n)
+  n = SIZES[n] and n or 3
+  W.w, W.h, W.TOWNS, W.n = SIZES[n][1], SIZES[n][2], SIZES[n][3], n
+  return n
+end
+function W.sizeOf(n) return SIZES[n] end
 S.W = W
 local NAMES = { {'Арфельд','Arfeld'}, {'Кленовая','Klenova'}, {'Мшары','Mshary'}, {'Вороний Брод','Crowford'}, {'Залесье','Zalesye'},
   {'Тихая Гавань','Quiet Haven'}, {'Каменка','Kamenka'}, {'Лисий Нос','Foxnose'}, {'Белая Гора','Whitehill'}, {'Сосновка','Sosnovka'},
@@ -483,7 +491,7 @@ function W.nat(i) local m = S.st.nat; return m and (m:byte(i) - 48) or 1 end
 function W.natOf(t) return t.nat or 1 end
 function W.natName(k) return S.T(W.NATIONS[(k + S.st.seed) % #W.NATIONS + 1]) end
 function W.make(seed, year, nations)
-  local st = { v = 3, seed = seed, y0 = year, day = 0, min = 0, rng = seed % 2147483646 + 1, news = {}, book = {},
+  local st = { v = 3, sz = W.n or 3, seed = seed, y0 = year, day = 0, min = 0, rng = seed % 2147483646 + 1, news = {}, book = {},
     world = 0, worldBig = 0, outside = 1000000, towns = {}, born = 0, gone = 0, riv = {}, roads = {} }
   S.st, W.own, W.graph, W.riv, W.nets, reach = st, nil, nil, nil, nil, nil
   local stage, id, laid, road, far = 0, 0, {}, 0, {}

@@ -701,27 +701,26 @@ scr.office = function()
       local lvl, cost = of.b[ln[1]] or 100, lineCost(t, of, ln)
       sum = sum + cost
       if exists(t, ln) then
-        b[#b + 1] = { 'r', S.T(ln[2]), lvl .. '% · ' .. S.money(cost) }
-        local function step(d) return function()
-          local v = clamp(lvl + d, 0, 150)
+        -- a scale from nothing to half as much again, in steps of five; every cut costs approval
+        b[#b + 1] = { 'slide', S.T(ln[2]) .. ' · ' .. S.money(cost), lvl // 5 + 1, 31, function(v)
+          v = (v - 1) * 5
           if v == lvl then return end
           of.b[ln[1]] = v
-          if d < 0 then of.appr = max(0, of.appr - 2) end
+          if v < lvl then of.appr = max(0, of.appr - ((lvl - v) * 2 + 24) // 25) end
           Town.touch(t)
-        end end
-        b[#b + 1] = { 'g', { '-25%', step(-25) }, { '+25%', step(25) } }
+        end, lvl .. '%', '0%', '150%' }
       else b[#b + 1] = { 'r', S.T(ln[2]), L('в городе нет, люди ездят к соседям', 'none in town, people travel') } end
     end
-    b[#b + 1] = { 'r', L('Налог', 'Tax'), of.tax .. '%' }
-    local function tax(d) return function()
-      if of.tday == st.day then S.note(L('Налог меняют не чаще раза в день.', 'Taxes change at most once a day.')); return end
-      local v = clamp(of.tax + d, 4, 20)
+    -- the town tax: 4 to 20 per cent, changed once a day
+    b[#b + 1] = { 'slide', L('Налог', 'Tax'), of.tax - 3, 17, function(v)
+      v = v + 3
       if v == of.tax then return end
+      if of.tday == st.day then S.note(L('Налог меняют не чаще раза в день.', 'Taxes change at most once a day.')); return end
+      local d = v - of.tax
       of.tax, of.tday = v, st.day
       of.appr = clamp(of.appr - (d > 0 and d * 2 or d), 0, 100)
       S.note(S.F(L('Городской налог изменён: {1}% (одобрение {2}%).', 'Local tax set to {1}% (approval {2}%).'), v, of.appr))
-    end end
-    b[#b + 1] = { 'g', { '-2%', tax(-2) }, { '+2%', tax(2) } }
+    end, of.tax .. '%', '4%', '20%' }
     if S.Towns and S.Towns.ntax then b[#b + 1] = { 's', S.F(L('Сверх городского берут налог страны — {1}%. Его назначает страна, не мэр.', 'On top of the town tax, the country takes {1}%. The country sets it, not the mayor.'), S.Towns.ntax(t)) } end
     local taxes = S.Towns and S.Towns.taxes and S.Towns.taxes(t, of.tax) or rev(t) * of.tax // 10
     b[#b + 1] = { 's', S.F(L('по плану: сборы {1} · расходы {2} · итог {3} в неделю', 'planned: taxes {1} · spending {2} · result {3} a week'), S.money(taxes), S.money(sum), S.money(taxes - sum)) }
@@ -735,6 +734,27 @@ scr.office = function()
         -- the plan, the walls and the crew are chosen on the building pages, as for any building (99_build)
         b[#b + 1] = { 'b', S.T(k.name), function() U.go('project', { t = t.id, kinds = { k.id }, who = 'gov' }) end, (have > 0 and L('есть: ', 'have: ') .. have .. ' · ' or '') .. S.money(cost), t.gov < cost and L('В казне города не хватает средств.', 'The town treasury lacks the funds.') or nil }
       end
+    end
+    -- land for the town: a private ruin or a shut building, bought as it stands; what stands there stays
+    local free, sale = 0, {}
+    for i, p in ipairs(t.plots) do
+      if p & 63 == 0 then free = free + 1
+      elseif Town.ownerOf(p) == 0 and Town.stageOf(p) ~= 1 and (Town.condOf(p) == 0 or Town.stageOf(p) == 2) and not (S.Hall and S.Hall.razing(t, i)) then sale[#sale + 1] = i end
+    end
+    b[#b + 1] = { 'h', L('Земля для города', 'Land for the town') }
+    b[#b + 1] = { 's', S.F(L('Пустых участков: {1}. Можно выкупить развалины и закрытые здания: они останутся как есть, снести или починить их можно потом.', 'Empty plots: {1}. Ruins and shut buildings can be bought: they stay as they are, to be pulled down or mended later.'), free) }
+    for _, i in ipairs(sale) do
+      local k, p = Town.at(t, i)
+      local sum = Town.price(t, i)
+      b[#b + 1] = { 'b', S.T(k.name) .. (Town.condOf(p) == 0 and L(' · развалины', ' · ruin') or L(' · закрыто', ' · shut')), function()
+        U.ask(L('Выкупить для города?', 'Buy it for the town?'), S.T(k.name) .. ' · ' .. S.money(sum) .. L(' из казны.', ' from the treasury.'), L('Выкупить', 'Buy'), function()
+          if t.gov < sum then return L('В казне не хватает денег.', 'The treasury is short of money.') end
+          S.pay({ t.id, 'gov' }, { t.id, 'folk' }, sum, 'land')
+          t.plots[i] = t.plots[i] & ~(3 << 16) | 1 << 16
+          Town.touch(t)
+          return L('Участок теперь городской. Здание на нём осталось как было.', 'The plot is the town\'s now. What stands on it stays as it was.')
+        end)
+      end, S.money(sum), t.gov < sum and L('В казне не хватает денег.', 'The treasury is short of money.') or nil }
     end
     b[#b + 1] = { 's', L('Распоряжения мэра: деньги из казны на полгода работ.', 'The mayor\'s orders: treasury money for half a year of works.') }
     for _, d in ipairs(DECREE) do

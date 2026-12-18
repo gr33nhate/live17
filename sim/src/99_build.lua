@@ -113,8 +113,9 @@ U.screens.project = function(a)
     local top = most()
     job.fl, job.rm = clamp(job.fl, 1, top), clamp(job.rm, 1, 5)
     k = cur()
-    b[#b + 1] = { 'bar', L('Этажей', 'Floors'), job.fl * 100 // top, job.fl, top > 1 and function(v) job.fl = clamp((v * top + 50) // 100, 1, top) end or nil }
-    b[#b + 1] = { 'bar', L('Комнат на этаже', 'Rooms a floor'), job.rm * 20, job.rm, function(v) job.rm = clamp((v + 10) // 20, 1, 5) end }
+    if top > 1 then b[#b + 1] = { 'slide', L('Этажей', 'Floors'), job.fl, top, function(v) job.fl = v end }
+    else b[#b + 1] = { 'r', L('Этажей', 'Floors'), '1' } end
+    b[#b + 1] = { 'slide', L('Комнат на этаже', 'Rooms a floor'), job.rm, 5, function(v) job.rm = v end }
     b[#b + 1] = { 's', L('Назначение каждой комнаты можно сменить на плане дома, когда он встанет. Первый этаж дороже: фундамент.', 'Each room can be given another use on the plan of the house once it stands. The ground floor costs more: the foundation.') }
   else
     local n = 0

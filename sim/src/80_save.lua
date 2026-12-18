@@ -82,6 +82,7 @@ function S.load()
   local ok, st = pcall(S.parse, s:sub(3))
   if not ok or type(st) ~= 'table' or not st.towns or not st.hero or st.v ~= 3 then return false end
   if st.build ~= S.ver then st.news = {} end -- the texts of the news are numbered anew in every build
+  S.W.size(st.sz)
   S.st, S.W.own, S.W.graph, S.Town.cache = st, nil, nil, {}
   S.W.riv, S.W.nets = nil, nil
   if S.Map then S.Map.forget(); S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil end

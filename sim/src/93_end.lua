@@ -601,7 +601,7 @@ S.on('begin', function()
   end
   if heirNow then return end
   for i = #k.worlds, 1, -1 do if k.worlds[i].seed == st.seed or i < #k.worlds - 6 then table.remove(k.worlds, i) end end
-  k.worlds[#k.worlds + 1] = { seed = st.seed, y0 = st.y0, nn = st.nn or 1, n = Town.pair(st.towns[1]) }
+  k.worlds[#k.worlds + 1] = { seed = st.seed, y0 = st.y0, nn = st.nn or 1, sz = st.sz, n = Town.pair(st.towns[1]) }
   keepSave()
 end)
 -- a world from the card file is made again from its own number
@@ -609,7 +609,9 @@ local make0 = W.make
 function W.make(seed, year, nn)
   local w = E.world
   E.world = nil
-  return make0(w and w.y0 == year and w.nn == nn and w.seed or seed, year, nn)
+  local same = w and w.y0 == year and w.nn == nn
+  if same then W.size(w.sz) end
+  return make0(same and w.seed or seed, year, nn)
 end
 -- The one who goes on inherits a name with its honour and what the goals of the last life earned
 local WEIGHT = { 14, 16, 8, -18, 8, 0, 3 }

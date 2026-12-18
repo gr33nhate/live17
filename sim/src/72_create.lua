@@ -4,7 +4,7 @@ local S = Sim
 local L, U, Hero, Face, P = S.L, S.U, S.Hero, S.Face, S.People
 local scr = U.screens
 local clamp = S.clamp
-local C = { year = 1900, place = 2, code = '', origin = 1, nations = 3 }
+local C = { year = 1900, place = 2, code = '', origin = 1, nations = 3, size = 3 }
 S.Create = C
 for _, n in ipairs{ 'creator', 'letter', 'face', 'world', 'code', 'origin' } do U.bare[n] = true; U.plain[n] = true end
 
@@ -17,18 +17,7 @@ local function page(fn) return { { 'img', 10, function(canvas) g = canvas; fn() 
 local function turn(x, y, w, h, left, fn)
   U.round(x, y, w - 2, h - 3); U.foot(x, y, w - 2, h - 3); U.chevron(x + w // 2, y + h // 2 - 1, left); U.hit(x, y, w, h, fn)
 end
--- A scale with a knob: a tap anywhere on it sets the value
-local function scale(x, y, w, i, n, lo, hi, set)
-  local at = x + (w - 1) * (i - 1) // (n - 1)
-  U.fill(x, y + 12, at - x, 5); g:rect(x, y + 12, w, 5)
-  local marks = n > 21 and 21 or n
-  for k = 1, marks do local t = x + (w - 1) * (k - 1) // (marks - 1); g:line(t, y + 19, t, y + 24) end
-  U.fill(at - 9, y, 19, 29); U.paper(at - 7, y + 2, 15, 25)
-  for k = -3, 3, 3 do g:line(at + k, y + 7, at + k, y + 21) end
-  U.text(x - 4, y + 30, lo, 16); U.text(x + w + 4 - U.width(hi, 16), y + 30, hi, 16)
-  local x0 = math.max(0, x - 14)
-  U.hit(x0, y - 8, math.min(479, x + w + 14) - x0, 52, function(px) set(clamp(((px - x) * (n - 1) + (w - 1) // 2) // (w - 1) + 1, 1, n)) end)
-end
+local function scale(...) U.scale(...) end
 
 -- The hero to be -------------------------------------------------------------------------------------------------
 local function rollName(p) p.n, p.s, p.name = Face.dice(12), Face.dice(16), nil end
@@ -181,7 +170,7 @@ local function sketch(x, y, w, h)
     for a = 0, 20 do local u, v = rim(a, 1 + (e - 1) * 4 / rx); pts[#pts + 1], pts[#pts + 2] = u, v end
     if e == 1 then g:polyline(pts) else for a = e, 19, 2 do g:line(pts[a * 2 - 1], pts[a * 2], pts[a * 2 + 1], pts[a * 2 + 2]) end end
   end
-  for t = 1, S.W.TOWNS do
+  for t = 1, S.W.sizeOf(C.size)[3] do
     local u, v = rim(20 * ((t * 0.618) % 1), 0.25 + 0.6 * ((t * 0.414 + 0.1) % 1))
     if t == 1 then U.fill(u - 3, v - 3, 7, 7); U.paper(u - 1, v - 1, 3, 3) else U.fill(u - 1, v - 1, 3, 3) end
   end
@@ -193,8 +182,9 @@ scr.world = function()
     sketch(8, 68, 184, 124)
     local era; for _, e in ipairs(ERA) do if C.year < e[1] then era = S.T(e[2]); break end end
     for k, line in ipairs(U.wrap(era, 18, 264)) do if k <= 3 then U.text(204, 74 + (k - 1) * 24, line, 18) end end
-    U.text(204, 150, S.F(L('{1} городов и сёл, {2} × {3} км', '{1} towns and villages, {2} × {3} km'), S.W.TOWNS, S.W.w * S.W.KM, S.W.h * S.W.KM), 16)
-    U.text(204, 172, L('Создаётся около минуты', 'Takes about a minute to create'), 16)
+    local z = S.W.sizeOf(C.size)
+    U.text(204, 150, S.F(L('{1} городов и сёл, {2} × {3} км', '{1} towns and villages, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM), 16)
+    U.text(204, 172, ({ L('Создаётся за полминуты', 'Takes half a minute to create'), L('Создаётся меньше минуты', 'Takes under a minute to create'), L('Создаётся около минуты', 'Takes about a minute to create') })[C.size], 16)
     U.text(14, 206, L('Год начала', 'First year'), 19); U.bold(168, 205, tostring(C.year), 20)
     scale(92, 236, 296, C.year - LO + 1, HI - LO + 1, tostring(LO), tostring(HI), function(k) C.year = LO + k - 1 end)
     btn(8, 226, 60, 50, '-1', function() C.year = math.max(LO, C.year - 1) end)
@@ -206,6 +196,9 @@ scr.world = function()
     U.text(22, 309 + 120, L('Код мира', 'World code'), 19); U.bold(168, 428, C.code == '' and L('случайный', 'random') or C.code, 20)
     U.text(22, 454, L('один код всегда даёт один и тот же мир', 'the same code always gives the same world'), 16)
     U.chevron(452, 451)
+    local SZ = { L('малый', 'small'), L('средний', 'middling'), L('большой', 'large') }
+    U.text(14, 500, L('Размер мира', 'World size'), 19); U.bold(168, 499, SZ[C.size], 20)
+    scale(26, 530, 428, C.size, 3, SZ[1], SZ[3], function(k) C.size = k end)
     btn(8, 722, 148, 66, L('Назад', 'Back'), function() U.back() end)
     btn(164, 722, 308, 66, L('Дальше: судьба', 'Next: fate'), function() U.go('origin') end, true)
   end)

@@ -88,12 +88,17 @@ class Host:
 
     def reload(self):
         # the life is saved by the old host as it leaves; a new host reads the new code, its own included
+        # the screens the player had open are kept too, so that a new build does not throw them back to the hero
+        keep = str(self.sd / ".screens").replace("\\", "/")
+        self.p.stdin.write("EVAL local U, S = Sim.U, Sim; local out = {}; for _, e in ipairs(U.stack) do local ok, s = pcall(S.dump, { e[1], e[2] }); if not ok then break end; out[#out + 1] = s end; local f = io.open('" + keep + "', 'w'); if f then f:write(U.page, '\\n', table.concat(out, '\\n')); f:close() end\n")
+        self.p.stdin.flush()
+        self.p.stdout.readline()
         self.p.stdin.write("SAVE\nQUIT\n")
         self.p.stdin.flush()
         self.p.stdout.readline()
         self.p.wait(timeout=30)
         self.start()
-        self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then Sim.U.home(Sim.st.hero.dead and 'dead' or 'hero') end\n")
+        self.p.stdin.write("EVAL if Sim.saved() and Sim.load() then local U, S = Sim.U, Sim; U.home(S.st.hero.dead and 'dead' or 'hero'); local f = io.open('" + keep + "'); if f and not S.st.hero.dead then local page = tonumber(f:read('l')) or 1; local list = {}; for line in f:lines() do local ok, e = pcall(S.parse, line); if ok and type(e) == 'table' and U.screens[e[1]] then list[#list + 1] = e end end; f:close(); if #list > 0 then U.stack = {}; for _, e in ipairs(list) do U.go(e[1], e[2]) end; U.page = page end end end\n")
         self.p.stdin.flush()
         return self.p.stdout.readline()
 
