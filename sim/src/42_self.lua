@@ -255,6 +255,9 @@ local AFF = S.data({
   s_blind = '!blind:0', s_lame = '!lame:0', s_deaf = '!deaf:0', s_rich = '!wealthy:0 rich:200', s_ball = '!rich:0 famous:200',
   s_bread = '!poor:0', s_shoes = '!poor:0 homeless:200', s_papers = '!foreign:0', s_record = '!record:0', s_trusted = '!honest:0',
   s_fence = '!crook:0 poor:150', s_seat = '!old:0',
+  s_vet = '!veteran:0', s_scar = '!scarred:0', s_famous = '!famous:0', s_notor = '!notorious:0', s_letters = '!unschooled:0',
+  s_lecture = '!educated:0', s_woman = '!woman:0', s_young = '!young:0', s_kids = '!parent:0', s_spouse = '!married:0',
+  s_owed = '!indebted:0', s_night = '!homeless:0',
   d_wallet = 'poor:200 honest:150', d_old = 'kind:200 old:150', d_class = 'parent:250 educated:150', q_debtor = 'wealthy:250 poor:30',
   -- the swindles that come once (95_echo): a fire collection, a petition, a miracle cure, a lottery card, the door
   fk_fire = 'owner:200 kind:150', fk_sign = 'unschooled:250 educated:40', fk_med = 'sick:400 old:200 educated:50', fk_card = 'old:200 rich:150 sharp:30', fk_door = 'old:250 woman:150 sharp:40',
