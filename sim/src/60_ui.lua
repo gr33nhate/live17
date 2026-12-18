@@ -280,12 +280,17 @@ local function frame()
   bold(8, 7, S.clock(), 20)
   bold(78, 7, S.money(h.cash), 20)
   local x = W - 8
-  for _, v in ipairs{ { L('Настр', 'Mood'), h.mood }, { L('Сыт', 'Fed'), h.food }, { L('Сил', 'Str'), h.energy }, { L('Зд', 'Hl'), h.health } } do
+  -- a figure that has gone bad is framed and bold; a tap on the figures opens the body and what to do about it
+  local x1 = x
+  for _, v in ipairs{ { L('Настр', 'Mood'), h.mood, 25 }, { L('Сыт', 'Fed'), h.food, 25 }, { L('Сил', 'Str'), h.energy, 25 }, { L('Зд', 'Hl'), h.health, 35 } } do
     local s = v[1] .. ' ' .. v[2]
-    x = x - width(s, 17)
-    text(x, 9, s, 17)
+    local bad = v[2] < v[3]
+    local w = width(s, 17)
+    x = x - w
+    if bad then bold(x, 9, s, 17); g:rect(x - 4, 5, w + 8, 26) else text(x, 9, s, 17) end
     x = x - 12
   end
+  if U.screens.body and top[1] ~= 'body' then hit(x, 0, x1 - x, 34, function() U.go('body') end) end
   g:line(0, 34, W, 34); g:line(0, 35, W, 35)
   -- the second line: the menu or the way back, the date, the work, and the two ways to move the time
   local deep = #U.stack > 1

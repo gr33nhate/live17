@@ -1,5 +1,5 @@
 do
-Sim={ver='0.21.3',ru=true}local S=Sim
+Sim={ver='0.21.4',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return v//1024 end
 return collectgarbage and collectgarbage('count')//1 or 0
@@ -2328,37 +2328,39 @@ return
 end
 bold(8,7,S.clock(),20)bold(78,7,S.money(h.cash),20)
 local x=W-8
-for _,v in ipairs{{L(-571),h.mood},{L(-572),h.food},{L(-573),h.energy},{L(-574),h.health}}do
-local s=v[1]..' '..v[2]x=x-width(s,17)text(x,9,s,17)x=x-12
+local x1=x
+for _,v in ipairs{{L(-571),h.mood,25},{L(-572),h.food,25},{L(-573),h.energy,25},{L(-574),h.health,35}}do
+local s=v[1]..' '..v[2]local bad=v[2]<v[3]local w=width(s,17)x=x-w
+if bad then bold(x,9,s,17);g:rect(x-4,5,w+8,26)else text(x,9,s,17)end
+x=x-12
 end
+if U.screens.body and top[1]~='body'then hit(x,0,x1-x,34,function()U.go('body')end)end
 g:line(0,34,W,34);g:line(0,35,W,35)local deep=#U.stack>1
 if deep then
 chevron(22,57,true)hit(0,36,60,44,function()U.back()end)else
 for k=0,2 do fill(14,47+k*9,32,4)end
 hit(0,36,60,44,function()U.go('menu')end)end
-fill(60,36,2,44)bold(70,39,S.T(WD[S.weekday()]),17)text(70,58,string.format('%02d.%02d.%d',st.day%28+1,S.month(),S.year()),16)
-fill(198,36,2,44)local job=h.job
-local line1=S.Hero.post(h)or L(-575)line1=S.cap(line1)local line2=S.Town.name(S.Hero.town())if width(line1,17)>138 then line1=wrap(line1,17,138)[1]end
-bold(208,39,line1,17);text(208,58,line2,16)hit(200,36,150,44,function()U.home('deals');U.go('work')end)
-for i=1,2 do
+fill(60,36,2,44)bold(70,39,S.T(WD[S.weekday()]),17)text(70,58,string.format('%02d.%02d.%d',st.day%28+1,S.month(),S.year()),16)fill(198,36,2,44)local job=h.job
+local line1=S.Hero.post(h)or L(-575)
+line1=S.cap(line1)local line2=S.Town.name(S.Hero.town())if width(line1,17)>138 then line1=wrap(line1,17,138)[1]end
+bold(208,39,line1,17);text(208,58,line2,16)hit(200,36,150,44,function()U.home('deals');U.go('work')end)for i=1,2 do
 local bx=352+(i-1)*64
 fill(bx,36,2,44)for k=1,i do play(bx+33-i*7+(k-1)*13,41,14)end
 mid(bx,64,59,i==1 and L(-576)or L(-577),16,true)hit(bx,36,64,44,function()S.Day.live(i==1 and 1 or 7)end)end
-g:line(0,80,W,80);g:line(0,81,W,81)
-g:line(0,DOCK-1,W,DOCK-1)local root=U.stack[1][1]for i,tab in ipairs(TABS)do
+g:line(0,80,W,80);g:line(0,81,W,81)g:line(0,DOCK-1,W,DOCK-1)local root=U.stack[1][1]
+for i,tab in ipairs(TABS)do
 local bx=(i-1)*96
 local on=root==tab[1]if on then fill(bx+8,DOCK,80,6)end
-S.Map.pic(g,tab[1],bx+48,743)mid(bx,96,774,S.T(tab[2]),16,on)hit(bx,DOCK,96,94,function()U.home(tab[1])end)
-end
+S.Map.pic(g,tab[1],bx+48,743)mid(bx,96,774,S.T(tab[2]),16,on)hit(bx,DOCK,96,94,function()U.home(tab[1])end)end
 if U.pages>1 then
 local y,bw=656,150
-U.round(PAD,y,bw,42);chevron(PAD+22,y+21,true);mid(PAD+20,bw-20,y+10,L(-578),20)hit(PAD,y,bw,42,function()U.page=(U.page-2)%U.pages+1 end)mid(0,W,y+10,U.page..' / '..U.pages,20)U.round(W-PAD-bw,y,bw,42);foot(W-PAD-bw,y,bw,42);chevron(W-PAD-22,y+21);mid(W-PAD-bw,bw-20,y+10,L(-579),20)
-hit(W-PAD-bw,y,bw,42,function()U.page=U.page%U.pages+1 end)end
+U.round(PAD,y,bw,42);chevron(PAD+22,y+21,true);mid(PAD+20,bw-20,y+10,L(-578),20)
+hit(PAD,y,bw,42,function()U.page=(U.page-2)%U.pages+1 end)mid(0,W,y+10,U.page..' / '..U.pages,20)U.round(W-PAD-bw,y,bw,42);foot(W-PAD-bw,y,bw,42);chevron(W-PAD-22,y+21);mid(W-PAD-bw,bw-20,y+10,L(-579),20)hit(W-PAD-bw,y,bw,42,function()U.page=U.page%U.pages+1 end)
+end
 end
 local function split(blocks,foot)local pages,page,used={{}},1,0
 for n,b in ipairs(blocks)do
-b.tall=b.tall or tall(b)local nx=blocks[n+1]local need=b.tall+((b[1]=='h'or b[1]=='s'and nx and nx[1]=='b')and nx and(nx.tall or tall(nx))or 0)
-if used>0 and used+need>foot-TOP then page=page+1;pages[page]={};used=0 end
+b.tall=b.tall or tall(b)local nx=blocks[n+1]local need=b.tall+((b[1]=='h'or b[1]=='s'and nx and nx[1]=='b')and nx and(nx.tall or tall(nx))or 0)if used>0 and used+need>foot-TOP then page=page+1;pages[page]={};used=0 end
 if not(b[1]=='gap'and used==0)then
 pages[page][#pages[page]+1]=b
 used=used+b.tall
@@ -2367,17 +2369,14 @@ end
 return pages
 end
 function U.draw(canvas)g=canvas
-U.hits={}g:clear(0)local top=U.stack[#U.stack]
-if not top then return end
+U.hits={}g:clear(0)local top=U.stack[#U.stack]if not top then return end
 if U.busy then frame();mid(0,W,380,U.busy,22,true);U.hits={};return end
 local blocks=U.screens[top[1]](top[2])or{}if S.said and not(blocks[1]and blocks[1][1]=='img')then table.insert(blocks,2,{'note',S.said})end
-local bare=not(S.st and S.st.hero)or U.bare[top[1]]
-local pages=split(blocks,bare and 730 or 700)if#pages>1 and not bare then pages=split(blocks,650)end
+local bare=not(S.st and S.st.hero)or U.bare[top[1]]local pages=split(blocks,bare and 730 or 700)if#pages>1 and not bare then pages=split(blocks,650)end
 U.pages=#pages
 if U.page>U.pages then U.page=U.pages end
 if bare and U.pages>1 then
-local more=U.page<U.pages and L(-579)or L(-580)U.btn(W-PAD-140,738,140,48,more,function()U.page=U.page%U.pages+1 end,true)
-end
+local more=U.page<U.pages and L(-579)or L(-580)U.btn(W-PAD-140,738,140,48,more,function()U.page=U.page%U.pages+1 end,true)end
 local y=bare and 46 or TOP
 for _,b in ipairs(pages[U.page])do draw(b,y);y=y+b.tall end
 frame()end
@@ -2389,7 +2388,8 @@ end
 end
 return false
 end
-function U.swipe(u,v)local far=math.abs(u)+math.abs(v)local top=U.stack[#U.stack]if far>30 and top and top[1]=='map'and S.Map and not S.Map.big then S.said=nil;S.Map.swipe(u,v);return true end
+function U.swipe(u,v)local far=math.abs(u)+math.abs(v)
+local top=U.stack[#U.stack]if far>30 and top and top[1]=='map'and S.Map and not S.Map.big then S.said=nil;S.Map.swipe(u,v);return true end
 if far>90 and U.pages>1 then
 local d=(math.abs(u)>math.abs(v)and u or v)<0 and 1 or-1
 U.page=S.clamp(U.page+d,1,U.pages)return true
@@ -2398,8 +2398,7 @@ return false
 end
 function U.key(k)if k=='back'then return U.back()end
 local top=U.stack[#U.stack]if top and top[1]=='map'and S.Map and not S.Map.big then
-local d=({left={-1,0},right={1,0},up={0,-1},down={0,1}})[k]
-if d then S.Map.move(d[1],d[2]);return true end
+local d=({left={-1,0},right={1,0},up={0,-1},down={0,1}})[k]if d then S.Map.move(d[1],d[2]);return true end
 end
 if U.pages>1 then
 if k=='down'or k=='right'then U.page=U.page%U.pages+1
@@ -2418,8 +2417,7 @@ local black={}local mask,X0,Y0,X1,Y1={},0,0,479,799
 local hx,hy,ox,oy=40,25,240,190
 local bu,bv=0,0
 local FULL=(1<<BITS)-1
-function Iso.begin(x0,y0,x1,y1,w,h,cx,cy)
-X0,Y0,X1,Y1=x0,y0,x1,y1
+function Iso.begin(x0,y0,x1,y1,w,h,cx,cy)X0,Y0,X1,Y1=x0,y0,x1,y1
 hx,hy,ox,oy=w,h,cx,cy
 mask={}for k=0,(y1-y0+1)*WORDS do mask[k]=0 end
 black={}for k=0,(y1-y0+1)*WORDS do black[k]=0 end
@@ -2428,7 +2426,8 @@ function Iso.at(u,v)bu,bv=u,v end
 local function P(u,v,z)u,v=u+bu,v+bv;return ox+(u-v)*hx,oy+(u+v)*hy-(z or 0)end
 Iso.P=P
 local worked=0
-local A,B={},{}local function row(p,n,yy)local a,b=1e9,-1e9
+local A,B={},{}local function row(p,n,yy)
+local a,b=1e9,-1e9
 local px,py=p[n-1],p[n]for k=1,n,2 do
 local qx,qy=p[k],p[k+1]if(py<=yy and qy>=yy)or(qy<=yy and py>=yy)then
 local x,z=px,qx
