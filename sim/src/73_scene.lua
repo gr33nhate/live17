@@ -59,7 +59,7 @@ scr.scene = function()
       local out = o[2] and o[2](a)
       if S.st.hero.dead then S.forget(); U.home('dead'); return end
       if out == false then return end
-      if S.Self then S.Self.read(label) end
+      if S.Self then S.Self.deed(o.mark) end
       if type(out) == 'string' and out ~= '' then e.out, e.ol = out, S.ru and 1 or 0 else done() end
     end, nil, no }
   end

@@ -89,7 +89,7 @@ local FOODAT = { market = 55, shop = 70, store = 85 }
 act('buy_food', 'food', {'Купить еды на неделю','Buy food for a week'}, { tag = 'food', mins = 30, to = 720,
   cost = function(t, i) local k = i and i > 0 and Town.at(t, i); return k and FOODAT[k.id] or 70 end,
   test = function(h) if h.stock > 14 then return L('Запас и так полон.', 'The larder is full as it is.') end end,
-  run = function(h) h.stock = h.stock + 7; return L('Еды в запасе теперь на несколько дней.', 'There is food for several days now.') end })
+  run = function(h) h.stock = h.stock + 14; return L('Куплено 14 порций на семь дней.', 'Bought 14 portions for seven days.') end })
 act('meal', 'food', {'Пообедать','Have a meal'}, { tag = 'meal', mins = 40, cost = 18, from = 120, fx = { food = 45, mood = 3 },
   done = {'Горячий обед.','A hot meal.'} })
 act('dine', 'food', {'Поужинать в ресторане','Dine at the restaurant'}, { tag = 'dine', mins = 90, cost = 60, from = 360, fx = { food = 60, mood = 10 },
@@ -189,9 +189,10 @@ act('shift', 'work', {'Отработать смену','Work a shift'}, { job =
   run = function(h, t)
     local job = h.job
     local k = Town.at(t, job.plot)
-    job.due = job.due + Hero.pay(t, job.tier) // 6
+    job.due = job.due + (S.Work and S.Work.shiftPay(h, job) or Hero.pay(t, job.tier) // 6)
     h.did.shift = S.st.day
     h.shifts = h.shifts + 1
+    if S.Story then S.Story.shift(t.id) end
     if h.skill < K.tier[job.tier].top and h.mood >= 15 and h.shifts % ((8 - Hero.q(3)) * job.tier) == 0 then h.skill = h.skill + 1 end -- the higher the post, the slower the craft grows
     Hero.fx({ food = -10, mood = -2, clean = -5 })
     if k.risk and S.rnd(10000) <= k.risk * 2 then

@@ -1,5 +1,5 @@
 do
-Sim={ver='0.27.0',ru=true}local S=Sim
+Sim={ver='0.27.1',ru=true}local S=Sim
 function S.clamp(v,a,b)if v<a then return a elseif v>b then return b end return v end
 function S.memKB()local ok,v=pcall(function()return ctx.gc:count()end)if ok and type(v)=='number'then return math.floor(v/1024)end
 return collectgarbage and math.floor(collectgarbage('count'))or 0
@@ -7384,7 +7384,10 @@ local key
 if c=='['then
 local j=s:find(']',i,true)assert(s:sub(j+1,j+1)=='=');key=assert(math.tointeger(s:sub(i+1,j-1)));i=j+2
 else
-local a,b=s:find('^[%a_][%w_:]*=',i)if a then key=s:sub(a,b-1);i=b+1 end
+local a,b=s:find('^[%a_][%w_:]*=',i)if a then key=s:sub(a,b-1);i=b+1
+elseif c=='e'and s:sub(i,i+4)=='ec_-='then
+key,i='ec_-',i+5
+end
 end
 local v
 v,i=get(s,i)if key then t[key]=v else n=n+1;t[n]=v end
@@ -7394,8 +7397,7 @@ end
 elseif c=='"'then
 local j=i+1
 while true do
-local q=s:find('["\\]',j)
-if s:sub(q,q)=='"'then
+local q=s:find('["\\]',j)if s:sub(q,q)=='"'then
 local body=s:sub(i+1,q-1)if body:find('\\',1,true)then body=body:gsub('\\(.)',function(e)return e=='n'and'\n'or e end)end
 return body,q+1
 end
@@ -7404,21 +7406,19 @@ end
 elseif c=='T'then return true,i+1
 elseif c=='F'then return false,i+1
 else
-local a,b=s:find('^-?%d+',i)
-return assert(math.tointeger(s:sub(a,b))),b+1
+local a,b=s:find('^-?%d+',i)return assert(math.tointeger(s:sub(a,b))),b+1
 end
 end
 function S.parse(s)local t,i=get(s,1)assert(i==#s+1,'trailing save data')return t
 end
 local FILE,FILE2,HEAD='sim.txt','simb.txt','simhead.txt'local seq,active,header
-local function read(name)local ok,s=pcall(ctx.storage.read,ctx.storage,name)
-if ok and type(s)=='string'then return s end
+local function read(name)
+local ok,s=pcall(ctx.storage.read,ctx.storage,name)if ok and type(s)=='string'then return s end
 end
 function S.writeFile(name,data)if not data then return false end
 local ok,result,err=pcall(ctx.storage.write,ctx.storage,name,data)return ok and result~=false and not(result==nil and err)and read(name)==data
 end
-local function checksum(s,n)
-local v,i=n,1
+local function checksum(s,n)local v,i=n,1
 while i+15<=#s do
 local a,b,c,d=string.unpack('<i4i4i4i4',s,i)v=((((v*33+a)*33+b)*33+c)*33+d)&0xffffffff
 i=i+16
@@ -7426,7 +7426,8 @@ end
 for j=i,#s do v=(v*33+s:byte(j))&0xffffffff end
 return(v~(v>>16))&0x7fffffff
 end
-local function number(s)if type(s)~='string'or s:sub(1,3)~='S1{'then return end
+local function number(s)
+if type(s)~='string'or s:sub(1,3)~='S1{'then return end
 if s:sub(-1)=='}'then return 0 end
 local n=tonumber(s:match('\n#(%d+)$'))if n and math.type(n)=='integer'and n<2147483647 then return n end
 end
@@ -7436,8 +7437,7 @@ return a,FILE,b,FILE2
 end
 local function decode(s)local n=number(s)if not n then return end
 local endAt,sum=s:match('()\n!(%d+)\n#%d+$')local body=s:sub(3,(endAt or s:find('\n#%d+$')or#s+1)-1)if sum and checksum(body,n)~=tonumber(sum)then return end
-local st=S.parse(body)
-local h=type(st)=='table'and st.hero
+local st=S.parse(body)local h=type(st)=='table'and st.hero
 if type(h)~='table'or st.v~=3 or type(st.towns)~='table'or not st.towns[h.town]or type(st.roads)~='table'or type(st.day)~='number'or type(st.y0)~='number'or type(h.pp)~='table'or type(h.cash)~='number'or type(st.land)~='string'then return end
 if not S.W.sizeOf(st.sz or 3)or type(st.seed)~='number'or type(st.rng)~='number'or type(st.min)~='number'or type(st.world)~='number'or type(h.did)~='table'or type(h.age0)~='number'or type(h.day0)~='number'or type(h.health)~='number'or type(h.bank)~='number'then return end
 for id,t in ipairs(st.towns)do
@@ -7447,7 +7447,7 @@ for _,road in ipairs(st.roads)do
 if not st.towns[road[1]]or not st.towns[road[2]]then return end
 end
 for _,entry in ipairs(st.diary or{})do if type(entry)~='table'then return end end
-return st,body
+S.fire('decode',st)return st,body
 end
 function S.saved()if not(ctx and ctx.storage)then return end
 if active then return read(active)end
@@ -14306,20 +14306,27 @@ if not Scene.push('echo',a)then return false end
 Z().last=S.st.day
 return true
 end
-local scene0=scr.scene
+S.on('decode',function(st)local z=st.ech
+if z and z.sown then z.sown['ec_-']=nil end
+local due=z and z.due or{}for i=#due,1,-1 do if due[i].k=='ec_-'then table.remove(due,i)end end
+local q=st.scenes or{}for i=#q,1,-1 do
+if q[i].id=='echo'and q[i].a.k=='ec_-'then table.remove(q,i)end
+end
+end)local scene0=scr.scene
 scr.scene=function()local b=scene0()local q=S.st.scenes
 local e=q and q[1]if not e or e.out or not Scene.defs[e.id]then return b end
 local id,a=e.id,e.a
 local key=(id=='day'or id=='echo')and(a.id or a.k)or id:find('^wk%d')and'wk:'..tostring(a.id)or id:find('^army%d')and a.k or id
 local at=BACK:find(' '..tostring(key)..'=',1,true)local w=at and BACK:match('=(%S+)',at)local n=0
 for j=1,w and#b or 0 do
-local fn=b[j][1]=='b'and b[j][3]if fn then
+local fn=b[j][1]=='b'and b[j][3]
+if fn then
 n=n+1
 local i=n
 b[j][3]=function()fn()if hero().dead or not(e.out or S.st.scenes[1]~=e)then return end
 local c,z=0,Z()for s in w:gmatch('[^/]+')do
 c=c+1
-local y=tonumber(YRS:match(' '..s..'(%d+)'))local k='ec_'..s
+local y=s~='-'and tonumber(YRS:match(' '..s..'(%d+)'))local k='ec_'..s
 if c==i and y and not z.sown[k]and#z.due<24 then
 local lo,hi,man=y//1000,y//10%100,y%10
 local p=man==0 and type(a.n)=='number'and type(a.s)=='number'and a or anyone(man>0)for x=#z.due,1,-1 do if z.due[x].k==k then table.remove(z.due,x)end end

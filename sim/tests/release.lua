@@ -103,11 +103,39 @@ for _, kind in ipairs({'false','nil + error','partial'}) do
   fake.storage.write = write
   check(S.load() and not S.saveError and S.st.hero.name ~= 'Changed', 'old copy is intact')
 end
+-- 'Patent it' has no follow-up. The second choice does. Older builds scheduled an invalid ec_-.
+do
+  local S = life(1)
+  S.pay('world','hero',5000,'test')
+  local function invent(choice)
+    S.st.scenes = {}
+    assert(S.Scene.push('day', { id = 'd_invent' }))
+    S.U.home('scene')
+    for _, row in ipairs(S.U.screens.scene()) do
+      if row[1] == 'b' then
+        choice = choice - 1
+        if choice == 0 then assert(not row[5]); row[3](); return end
+      end
+    end
+    error('missing invention choice')
+  end
+  invent(1)
+  local due = S.st.ech.due
+  check(#due == 0, 'patent does not schedule a missing event')
+  invent(2)
+  check(#due == 1 and due[1].k == 'ec_method', 'giving away the method schedules its return')
+  due[#due + 1] = { k = 'ec_-', d = S.st.day }
+  S.st.scenes = { { id = 'echo', a = { k = 'ec_-' } }, { id = 'day', a = { id = 'd_invent' } } }
+  local broken, count = S.dump(S.st):gsub('sown={', 'sown={ec_-=1,', 1)
+  assert(count == 1 and S.restore('S1' .. broken) and S.save() and S.load())
+  check(#S.st.ech.due == 1 and S.st.ech.due[1].k == 'ec_method'
+    and #S.st.scenes == 1 and S.st.scenes[1].id == 'day', 'recover old queues and preserve valid events')
+end
 -- Simulate 18 completed shifts to unlock chapter 2 without making any change to the town.
 do
   local S = life(3)
   local h, t = S.st.hero, S.Hero.town()
-  h.shifts = h.shifts + 18
+  for _ = 1, 18 do h.shifts = h.shifts + 1; S.Story.shift(h.town) end
   assert(S.Story.check())
   local care, clinic, cash = S.Civic.scales(t).care, S.Town.has(t,'heal1'), h.cash
   S.pay('hero', 'world', cash, 'test')

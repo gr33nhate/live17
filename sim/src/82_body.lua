@@ -668,6 +668,10 @@ end
 local function craftOf(k) return tonumber(TRADES:match(' ' .. (k and k.id or '') .. '=(%d+)')) or 10 end
 -- 0..100 in a craft, and its title
 function B.craft(id) local c = hero().crafts; return (c and c[id] or 0) // 100 end
+function B.craftBonus(k, base)
+  local id = craftOf(k)
+  return base * B.craft(id) * ((id >= 11 and id <= 16 or id == 22) and 40 or 25) // 10000
+end
 local function rank(lv) return T(DATA:get('rank')[lv >= 90 and 5 or lv >= 70 and 4 or lv >= 45 and 3 or lv >= 20 and 2 or 1]) end
 function B.gain(id, pts)
   local h = hero()
@@ -685,8 +689,6 @@ do  -- a shift teaches the craft of the house, the craft adds to the pay; an acc
     local id = craftOf(k)
     local lv = B.craft(id)
     B.gain(id, math.max(10, 40 - lv // 3 + Hero.q(3) * 4) // (h.mood < 30 and 2 or 1))
-    -- desk crafts add up to two fifths to the pay, crafts of the hand up to a quarter
-    job.due = job.due + Hero.pay(t, job.tier) // 6 * lv * ((id >= 11 and id <= 16 or id == 22) and 40 or 25) // 10000
     if (h.hurt.work or 0) > harm then
       if rnd(100) <= 1 then
         B.kill('work', { 'Станок не остановили вовремя. Смену отпустили домой.', 'The machine was not stopped in time. The shift was sent home.' })

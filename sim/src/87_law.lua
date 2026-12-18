@@ -257,6 +257,7 @@ end
 
 -- one court hears everything together: the gravest term and half of the rest
 function Law.open(town, kind, fine, days, due, sum)
+  S.Story.court()
   S.Self.mark('crook', days and days >= 30 and 2 or 1)
   local st, lw = S.st, state()
   local k = KIND:get(kind)

@@ -89,7 +89,28 @@ local function owned(cid)
   local home = h.home
   if home and home.own and home.town == cid then return { cond = Town.condOf(S.st.towns[cid].plots[home.plot]) } end
 end
-local function worked(_, s, weeks) return hero().shifts - (s.wk or 0) >= weeks * 6 end
+local function shifts(s)
+  if s.id == 'rebuild' then return s.localSh or 0 end
+  return math.max(0, hero().shifts - (s.wk or 0))
+end
+local function worked(_, s, weeks) return shifts(s) >= weeks * 6 end
+function Story.shift(town)
+  local s = S.st.story
+  if s and s.id == 'rebuild' and s.ch == 1 and not s.pend and s.home == town then s.localSh = (s.localSh or 0) + 1 end
+end
+function Story.court()
+  local s = S.st.story
+  if s and s.id == 'exile' and s.ch == 1 and not s.pend then
+    s.wk = hero().shifts
+    S.news({ 'Новое дело. Отсчёт двенадцати недель начинается заново.', 'New case. The twelve weeks start over.' }, 0)
+  end
+end
+S.on('night', function()
+  local s = S.st.story
+  if s and s.ch == 2 and not s.pend and (s.id == 'rebuild' or s.id == 'exile') and at(s.home or s.cid) and not S.st.way then
+    s.localDays = (s.localDays or 0) + 1
+  end
+end)
 local function calm(_, n) effect({ mood = n }) end
 local function fame(cid, n) effect({ fame = n }, cid) end
 local function familyDebt() return ((hero().debt or 0) + RATE - 1) // RATE end
@@ -283,10 +304,10 @@ local STORIES = {
       start = function(s, cid) s.cid = nearTown(cid, 2) end, done = function(p, s) return at(s.cid) end },
     { x = {'Савва оказался стариком в муке по локоть: он держит маленькую пекарню. Прочёл расписку, сел и долго молчал. «Отец ваш нас тогда спас», — сказал он.',
            'Savva is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.'},
-      o = { { {'Взять $30 — всё, что у него есть', 'Take $30, all he has'}, function(p) p.cash = p.cash + 30 end },
-            { {'Простить долг', 'Forgive the debt'}, function(p, s) befriend('Савва', 'Savva', L('пекарь','baker'), s.cid, 62); p.hasRec = true; calm(p, 10); s.n = 1 end },
+      o = { { mark = 'greedy', {'Взять $30 — всё, что у него есть', 'Take $30, all he has'}, function(p) p.cash = p.cash + 30 end },
+            { mark = 'generous', {'Простить долг', 'Forgive the debt'}, function(p, s) befriend('Савва', 'Savva', L('пекарь','baker'), s.cid, 62); p.hasRec = true; calm(p, 10); s.n = 1 end },
             { {'Попросить научить ремеслу', 'Ask to be taught a trade'}, function(p, s) befriend('Савва', 'Savva', L('пекарь','baker'), s.cid, 45); train(10); train(6); s.n = 2 end } },
-      aim = {'Прожить ещё два месяца своей жизнью', 'Live your own life for two more months'}, done = function(p, s) return S.st.day - s.day >= 60 end },
+      aim = {'Прожить ещё два месяца своей жизнью', 'Live your own life for two more months'}, days = 56, done = function(p, s) return S.st.day - s.day >= 56 end },
     { x = {'Пришло письмо из города {c}. Савва пишет крупными буквами: пекарня расширилась, на вывеске теперь стоит и ваша фамилия. В конверте лежат деньги.',
            'A letter from {c}. Savva writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.'},
       o = { { {'Сохранить письмо', 'Keep the letter'}, function(p, s) p.cash = p.cash + (s.n == 1 and 70 or s.n == 2 and 45 or 12); calm(p, 15) end } } } },
@@ -307,7 +328,7 @@ local STORIES = {
       aim = {'Добраться до города {c}', 'Reach {c}'}, done = function(p, s) return at(s.cid) end },
     { x = {'Город {c}. Трамвайный звон, вывески, никто не здоровается. Здесь не знают, чей вы и откуда. Можно стать кем угодно, но начать придётся с угла под крышей.',
            '{c}. Noise, shop signs, nobody says hello. No one knows whose child you are. You can become anyone, but first you need a corner under a roof.'},
-      o = NEXT, aim = {'Снять жильё и отработать четыре недели', 'Rent a place and work four weeks'}, done = function(p, s) return renting() and worked(p, s, 4) end },
+      o = NEXT, aim = {'Снять жильё и отработать четыре недели', 'Rent a place and work four weeks'}, weeks = 4, done = function(p, s) return renting() and worked(p, s, 4) end },
     { x = {'Из деревни пришло письмо. Бабушка просит не присылать денег, а приехать на праздник. Внизу чужой рукой приписано: «Молодые спрашивают, как ты это сделал(а)».',
            'A letter from the village. Grandmother asks you not for money but for a visit. Below, in another hand: "The young ones ask how you did it."'},
       o = { { {'Позвать молодых к себе', 'Invite the young ones'}, function(p, s) befriend('Земляк Тихон', 'Tikhon from home', L('приехал следом','followed you'), s.cid, 58); calm(p, 12) end },
@@ -316,16 +337,16 @@ local STORIES = {
   rebuild = { t = {'Поднять город', 'Raise the town'},
     { x = {'Половина улиц лежит кирпичом. Колодцы засыпаны, врач уехал, ночью горит один фонарь — у вас. Люди ночуют в подвалах и смотрят на ваш дом: он стоит, значит, стоять можно.',
            'Half the streets are rubble. The wells are filled in, the doctor has gone, and at night one lamp burns: yours. People sleep in cellars and look at your house. If it stands, others can.'},
-      o = { { {'Разбирать завалы вместе со всеми', 'Clear rubble with everyone'}, function(p, s) p.energy = max(5, p.energy - 25); fame(s.home, 8) end } },
+      o = { { mark = 'kind', {'Разбирать завалы вместе со всеми', 'Clear rubble with everyone'}, function(p, s) p.energy = max(5, p.energy - 25); fame(s.home, 8) end } },
       start = function(s, cid) s.home = cid; s.cid = cid end,
       aim = {'Отработать здесь 3 недели или починить свой дом до 4/10', 'Work here for 3 weeks or repair your house to 4/10'},
-      done = function(p, s) local h = owned(s.home); return at(s.home) and worked(p, s, 3) or (h and h.cond >= 4) end },
+      weeks = 3, done = function(p, s) local h = owned(s.home); return at(s.home) and worked(p, s, 3) or (h and h.cond >= 4) end },
     { x = {'На площади собрались люди. Денег хватит на одно дело, и спорят до крика. Потом все замолчали и повернулись к вам.',
            'People gathered in the square. There is money for one thing only, and they argue until they shout. Then everyone falls silent and turns to you.'},
       o = { { {'Колодцы и вывоз мусора ($15 своих)', 'Wells and rubbish ($15 of yours)'}, function(p, s) if not invest(s.home, 'water', 15, 15) then return false end end },
             { {'Открыть медпункт ($15 своих)', 'Open a medical post ($15 of yours)'}, function(p, s) if not invest(s.home, 'clinic', 15, 15) then return false end end },
             { {'Ночной дозор ($5 своих)', 'A night watch ($5 of yours)'}, function(p, s) if not invest(s.home, 'patrol', 5, 12) then return false end; p.stress = clamp(p.stress + 8, 0, 100) end } },
-      aim = {'Прожить здесь полгода', 'Live here for half a year'}, done = function(p, s) return S.st.day - s.day >= 150 and at(s.home) end },
+      aim = {'Прожить здесь полгода', 'Live here for half a year'}, days = 168, here = true, done = function(p, s) return (s.localDays or 0) >= 168 and at(s.home) end },
     { x = {'На углу открылась лавка. Не склад помощи, а лавка с ценником и ворчливым хозяином. Вас зовут в ратушу: «Город надо кому-то вести. Мы подпишемся за вас».',
            'A shop opened on the corner. Not an aid store, but a real shop with prices and a grumpy owner. They call you to the town hall: "Someone has to lead. We will sign for you."'},
       o = { { {'Согласиться и готовиться к выборам', 'Agree and prepare for the election'}, function(p, s) fame(s.home, 35); p.hasRec = true end },
@@ -347,7 +368,7 @@ local STORIES = {
                 S.news({ 'Вам сделали: {1}.', 'They made you: {1}.' }, 0, S.Things.name(id))
               end },
             { {'Людей', 'People'}, function(p, s) befriend('Вера из артели', 'Vera of the workshop', L('староста','elder'), s.cid, 64); p.hasRec = true; calm(p, 10) end } },
-      aim = {'Отработать 12 недель на любой работе', 'Work 12 weeks at any job'}, done = function(p, s) return worked(p, s, 12) end },
+      aim = {'Отработать 12 недель на любой работе', 'Work 12 weeks at any job'}, weeks = 12, done = function(p, s) return worked(p, s, 12) end },
     { x = {'На улице вас остановил парень лет шестнадцати. У него та же беда, и он смотрит на вас так, будто вы знаете ответ. «Вас взяли. Как?»',
            'A boy of about sixteen stopped you in the street. He has the same trouble and looks at you as if you knew the answer. "They hired you. How?"'},
       o = { { {'Рассказать всё честно и помочь', 'Tell him honestly and help'}, function(p) local c = hero().town; befriend('Ученик Мишка', 'Misha the pupil', L('ваш ученик','your pupil'), c, 60); fame(c, 12); calm(p, 20) end },
@@ -360,7 +381,7 @@ local STORIES = {
       start = function(s, cid) s.cid = cid end, done = function() return familyDebt() <= 90 end },
     { x = {'Лазарь пришёл сам. «Половина. Уважаю. Есть способ закрыть остальное за вечер: отвезти чемодан и не спрашивать, что внутри».',
            'Lazar came himself. "Half. I respect that. There is a way to close the rest in one evening: carry a suitcase and do not ask what is in it."'},
-      o = { { {'Отвезти чемодан (риск суда)', 'Carry the suitcase (risk of court)'}, function(p, s)
+      o = { { mark = 'crook', {'Отвезти чемодан (риск суда)', 'Carry the suitcase (risk of court)'}, function(p, s)
                 p.debt = 0
                 if S.rnd(100) <= 40 then effect({ case = { 'carry', 70, 14, 3 } }, s.cid); S.note(L('На вокзале вас остановил патруль. Назначен суд.', 'A patrol stopped you at the station. A trial is set.'))
                 else S.note(L('Долг закрыт. Что было в чемодане, вы не узнали.', 'The debt is closed. You never learned what was inside.')) end
@@ -378,10 +399,10 @@ local STORIES = {
       start = function(s, cid) s.cid = nearTown(cid, 2) end, aim = {'Доехать до города {c}', 'Travel to {c}'}, done = function(p, s) return at(s.cid) end },
     { x = {'Адрес подсказал почтальон. Дверь открыла женщина с мукой на руках и сразу всё поняла по вашей шинели. За её юбкой прячется мальчик с глазами Андрея. Писем от него не было два года.',
            'The postman knew the address. A woman with flour on her hands opened the door and understood everything from your coat. A boy with Andrew\'s eyes hides behind her. There had been no letters for two years.'},
-      o = { { {'Отдать письмо и рассказать правду', 'Give the letter and tell the truth'}, function(p, s) befriend('Марфа, вдова Андрея', 'Martha, Andrew\'s widow', L('печёт хлеб','bakes bread'), s.cid, 58); calm(p, 12); s.n = 2 end },
+      o = { { mark = 'honest', {'Отдать письмо и рассказать правду', 'Give the letter and tell the truth'}, function(p, s) befriend('Марфа, вдова Андрея', 'Martha, Andrew\'s widow', L('печёт хлеб','bakes bread'), s.cid, 58); calm(p, 12); s.n = 2 end },
             { {'Сказать, что он погиб героем', 'Say he died a hero'}, function(p, s) befriend('Марфа, вдова Андрея', 'Martha, Andrew\'s widow', L('печёт хлеб','bakes bread'), s.cid, 48); p.stress = clamp(p.stress + 6, 0, 100) end },
             { {'Оставить письмо и $15', 'Leave the letter and $15'}, function(p, s) if not pay(p, 15) then return false end; befriend('Марфа, вдова Андрея', 'Martha, Andrew\'s widow', L('печёт хлеб','bakes bread'), s.cid, 52); calm(p, 6) end } },
-      aim = {'Вернуться к мирной жизни: отработать 8 недель', 'Return to peaceful life: work 8 weeks'}, done = function(p, s) return worked(p, s, 8) end },
+      aim = {'Вернуться к мирной жизни: отработать 8 недель', 'Return to peaceful life: work 8 weeks'}, weeks = 8, done = function(p, s) return worked(p, s, 8) end },
     { x = {'Ночью вы впервые не проснулись от тишины. Утром посылка: каравай и листок в косую линейку. Мальчик пишет, что решил стать тем, кто строит мосты, и спрашивает, были ли вы с папой на мосту.',
            'For the first time the silence did not wake you. In the morning there is a parcel: a loaf and a lined page. The boy writes that he will build bridges one day and asks whether you and his father were ever on a bridge.'},
       o = { { {'Написать ему всё, что помните', 'Write all you remember'}, function(p) p.traits.shell = nil; calm(p, 25) end },
@@ -390,7 +411,7 @@ local STORIES = {
   shore = { t = {'Берег', 'The shore'},
     { x = {'Земля не качается, и от этого тошнит. Боцман говорит: «Всё, приплыли. Теперь учись жить там, где дом не двигается». Контора выдала расчёт и адрес ночлежки.',
            'The ground does not sway, and that makes you sick. "That is it, we have arrived," says the boatswain. "Now learn to live where the house stands still." The office gave you your pay and the address of a doss-house.'},
-      o = NEXT, start = function(s, cid) s.cid = nearTown(cid, 2) end, aim = {'Снять жильё и отработать 4 недели', 'Rent a place and work 4 weeks'}, done = function(p, s) return renting() and worked(p, s, 4) end },
+      o = NEXT, start = function(s, cid) s.cid = nearTown(cid, 2) end, aim = {'Снять жильё и отработать 4 недели', 'Rent a place and work 4 weeks'}, weeks = 4, done = function(p, s) return renting() and worked(p, s, 4) end },
     { x = {'Боцман принёс новость, пахнущую смолой: в городе {c} стоит ваша «Чайка». Не разобрали! Её поставили на прикол и ищут тех, кто знает машину.',
            'The boatswain brought news that smells of tar: your "Seagull" is in {c}. They did not scrap her! She is laid up, and they want people who know the engine.'},
       o = { { {'Поехать посмотреть', 'Go and see'} }, { {'Не бередить', 'Let it lie'}, function(p) p.stress = clamp(p.stress + 5, 0, 100) end } }, aim = {'Доехать до города {c}', 'Travel to {c}'}, done = function(p, s) return at(s.cid) end },
@@ -402,11 +423,11 @@ local STORIES = {
   will = { t = {'Закрытая дверь', 'The shut door'},
     { x = {'Отец сказал это при гостях, не повышая голоса. Теперь у вас костюм, воспитание и нет ключа. Старый дворецкий сунул вам в карман свёрток с хлебом: «Вы ещё удивите их, молод<ой человек|ая госпожа>».',
            'Your father said it in front of guests, without raising his voice. Now you have a suit, good manners and no key. The old butler put bread in your pocket: "You will surprise them yet."'},
-      o = NEXT, start = function(s, cid) s.cid = cid end, aim = {'Заработать самому: 10 недель стажа', 'Earn your own way: work 10 weeks'}, done = function(p, s) return worked(p, s, 10) end },
+      o = NEXT, start = function(s, cid) s.cid = cid end, aim = {'Заработать самому: 10 недель стажа', 'Earn your own way: work 10 weeks'}, weeks = 10, done = function(p, s) return worked(p, s, 10) end },
     { x = {'Дворецкий ждёт у вашей проходной. Отец болен и никого не подпускает. «Он не попросит. Но кресло у окна повернул к воротам».',
            'The butler waits at your gate. Your father is ill and lets nobody in. "He will not ask. But he has turned his chair to face the gates."'},
       o = { { {'Прийти', 'Come'}, function(p, s) s.n = 1; calm(p, 6) end }, { {'Написать письмо', 'Write a letter'}, function(p, s) s.n = 2 end }, { {'Не приходить', 'Stay away'}, function(p, s) s.n = 3; p.stress = clamp(p.stress + 10, 0, 100) end } },
-      aim = {'Прожить ещё два месяца', 'Live two more months'}, done = function(p, s) return S.st.day - s.day >= 60 end },
+      aim = {'Прожить ещё два месяца', 'Live two more months'}, days = 56, done = function(p, s) return S.st.day - s.day >= 56 end },
     { x = {'Нотариус снял шляпу и протёр очки. Завещание переписали за день до конца. Дом уходит городу под больницу, а вам конверт: «Я видел тебя у проходной. Ты держал<|а> спину. Прости. Я не умел иначе».',
            'The notary took off his hat and wiped his glasses. The will was rewritten a day before the end. The house goes to the town as a hospital, and for you there is an envelope: "I saw you at the mill gate. You held your back straight. Forgive me. I did not know how else."'},
       o = { { {'Взять $150 и помнить', 'Take the $150 and remember'}, function(p) p.cash = p.cash + 150; calm(p, 10) end },
@@ -422,7 +443,7 @@ local STORIES = {
       o = { { {'Писать портрет', 'Paint the portrait'}, function(p, s) p.cash = p.cash + 28; p.energy = max(5, p.energy - 20); fame(s.cid, 8); s.n = 1 end },
             { {'Учить детей рисовать', 'Teach children to draw'}, function(p, s) train(15); p.hasRec = true; s.n = 2; calm(p, 8) end },
             { {'Выкупить картину · $30', 'Buy the picture back · $30'}, function(p, s) if not pay(p, 30) then return false end; s.n = 3; calm(p, 18) end } },
-      aim = {'Прожить полгода и не бросить кисть', 'Live half a year without giving up the brush'}, done = function(p, s) return S.st.day - s.day >= 150 end },
+      aim = {'Прожить полгода и не бросить кисть', 'Live half a year without giving up the brush'}, days = 168, done = function(p, s) return S.st.day - s.day >= 168 end },
     { x = {'Вторая картина пришла сама, под утро. Вы отошли к двери, посмотрели и поняли, что больше не спрашиваете, хорошо ли это. Столичный музей прислал человека с рулеткой.',
            'The second picture came by itself, towards dawn. You stepped back to the door, looked and realised that you no longer ask whether it is good. A museum in the capital sent a man with a tape measure.'},
       o = { { {'Продать музею', 'Sell it to the museum'}, function(p) p.cash = p.cash + 120; fame(hero().town, 20); calm(p, 10) end },
@@ -432,13 +453,13 @@ local STORIES = {
     { x = {'За одну статью вы получили чемодан и чужую границу. По пятницам нужно расписываться у пристава. Он зевает, но книгу держит открытой.',
            'One article earned you a suitcase and a foreign border. On Fridays you sign the book at the officer\'s desk. He yawns but keeps the book open.'},
       o = { { {'Расписаться', 'Sign'} }, { {'Расписаться с ошибкой в его имени', 'Sign and misspell his name'}, function(p) calm(p, 6) end } }, start = function(s, cid) s.cid = cid end,
-      aim = {'Отработать 12 недель без новых дел в суде', 'Work 12 weeks'}, done = function(p, s) return worked(p, s, 12) end },
+      aim = {'Отработать 12 недель без новых дел в суде', 'Work 12 weeks without a new court case'}, weeks = 12, done = function(p, s) return worked(p, s, 12) end },
     { x = {'Пристав отложил перо. «Нас просят напечатать, что вы раскаялись. Тогда домой. А наша газета просит напечатать, почему нет. Тогда останетесь насовсем».',
            'The officer put down his pen. "They ask us to print that you repent. Then you may go home. And our paper asks you to write why not. Then you stay for good."'},
-      o = { { {'Писать правду', 'Write the truth'}, function(p, s) s.n = 1; fame(s.cid, 25); p.traits.record = nil; train(8) end },
+      o = { { mark = 'honest', {'Писать правду', 'Write the truth'}, function(p, s) s.n = 1; fame(s.cid, 25); p.traits.record = nil; train(8) end },
             { {'Подписать раскаяние', 'Sign the repentance'}, function(p, s) s.n = 2; p.traits.record = nil; p.cash = p.cash + 25; p.mood = max(0, p.mood - 25) end },
             { {'Молчать', 'Keep silent'}, function(p, s) s.n = 3; p.stress = clamp(p.stress + 8, 0, 100) end } },
-      aim = {'Прожить здесь ещё полгода', 'Live here for half a year more'}, done = function(p, s) return S.st.day - s.day >= 150 end },
+      aim = {'Прожить здесь ещё полгода', 'Live here for half a year more'}, days = 168, here = true, done = function(p, s) return (s.localDays or 0) >= 168 and at(s.cid) end },
     { x = {'В пятницу вы пришли по привычке. Книга закрыта, на ней стоит чай. «Садитесь, — говорит пристав. — Отмечаться больше не надо. Но вы приходите. Тут без вас скучно».',
            'On Friday you came out of habit. The book is shut and there is tea on top of it. "Sit down," says the officer. "No more signing. But do come. It is dull here without you."'},
       o = { { {'Остаться: теперь это дом', 'Stay: this is home now'}, function(p, s) p.traits.foreign, p.traits.record = nil, nil; p.home = s.cid; befriend('Пристав Ганс', 'Officer Hans', L('играет в шахматы','plays chess'), s.cid, 60); calm(p, 22) end },
@@ -453,7 +474,7 @@ local STORIES = {
            'A man in clean boots came. A road will run through the field, and he will pay at once. The neighbours stand silently at the fence: if you give in, everyone will.'},
       o = { { {'Продать полосу за $60', 'Sell a strip for $60'}, function(p, s) p.cash = p.cash + 60; s.n = 1; fame(s.home, -8) end },
             { {'Собрать соседей и торговаться вместе', 'Bargain together with the neighbours'}, function(p, s) s.n = 2; p.energy = max(5, p.energy - 15); fame(s.home, 20); p.cash = p.cash + 25 end },
-            { {'Отказать', 'Refuse'}, function(p, s) s.n = 3; calm(p, 6) end } },
+            { mark = 'greedy', {'Отказать', 'Refuse'}, function(p, s) s.n = 3; calm(p, 6) end } },
       aim = {'Закрыть долг полностью', 'Pay the debt off'}, done = function() return familyDebt() <= 0 end },
     { x = {'Бумагу с гербом вы сожгли. Весной из земли вышел тот же ровный ряд, что и при деде. На меже стоит соседский мальчишка: «А меня научите?»',
            'You burned the sealed paper in the stove. In spring the same even row came up as in Grandfather\'s time. A neighbour\'s boy stands at the edge: "Will you teach me?"'},
@@ -464,11 +485,11 @@ local STORIES = {
     { x = {'В ящике стола всё осталось как было: очки, расчёска, тетрадь в клетку. На первой странице ваше имя и год рождения, дальше пусто. Похоже, тетрадь ждала, когда вы её продолжите.',
            'The desk drawer is as it was: glasses, a comb, a squared notebook. Your name and year of birth are on the first page, and the rest is blank. It seems the notebook was waiting for you to go on.'},
       o = { { {'Записать первый день', 'Write down the first day'}, function(p) calm(p, 8) end }, { {'Убрать тетрадь обратно', 'Put the notebook back'}, function(p, s) s.n = 1 end } },
-      start = function(s, cid) s.cid = cid end, aim = {'Встать на ноги: отработать 10 недель', 'Stand on your own feet: work 10 weeks'}, done = function(p, s) return worked(p, s, 10) end },
+      start = function(s, cid) s.cid = cid end, aim = {'Встать на ноги: отработать 10 недель', 'Stand on your own feet: work 10 weeks'}, weeks = 10, done = function(p, s) return worked(p, s, 10) end },
     { x = {'На улице вас остановил старик. «Одно лицо. И походка. Я вашему родителю должен остался, всё собирался отдать». Он роется в кармане и смотрит с надеждой.',
            'An old man stopped you in the street. "The same face. The same walk. I still owe your parent, I always meant to pay." He digs in his pocket and looks at you with hope.'},
       o = { { {'Взять долг', 'Take the money'}, function(p) p.cash = p.cash + 22 end }, { {'Попросить рассказать о прошлом', 'Ask for a story instead'}, function(p) calm(p, 16); p.hasRec = true end } },
-      aim = {'Прожить полгода своей жизнью', 'Live your own life for half a year'}, done = function(p, s) return S.st.day - s.day >= 150 end },
+      aim = {'Прожить полгода своей жизнью', 'Live your own life for half a year'}, days = 168, done = function(p, s) return S.st.day - s.day >= 168 end },
     { x = {'Табличка на двери потускнела. Мастер спрашивает, какое имя вырезать на новой: прежнее, ваше или оба. Места хватит на два.',
            'The plate on the door has faded. The engraver asks which name to cut into the new one: the old, yours or both. There is room for two.'},
       o = { { {'Оба имени', 'Both names'}, function(p, s) fame(s.cid, 12); calm(p, 25) end }, { {'Только своё', 'Only mine'}, function(p) calm(p, 14); train(6) end }, { {'Оставить старую', 'Keep the old one'}, function(p) calm(p, 18) end } } } },
@@ -477,15 +498,15 @@ local STORIES = {
     { x = {'Ворота закрылись за спиной. В кармане $11 и справка. Надзиратель сказал на прощание: «Первый месяц решает всё». Гриша, с которым вы сидели, уже ждёт через дорогу.',
            'The gate closed behind you. You have $11 and a paper. The guard said: "The first month decides everything." Gregory, your cellmate, is already waiting across the road.'},
       o = { { {'Кивнуть ему и пойти искать работу', 'Nod to him and look for work'} } },
-      start = function(s, cid) s.cid = cid end, aim = {'Отработать 4 недели', 'Work 4 weeks'}, done = function(p, s) return worked(p, s, 4) end },
+      start = function(s, cid) s.cid = cid end, aim = {'Отработать 4 недели', 'Work 4 weeks'}, weeks = 4, done = function(p, s) return worked(p, s, 4) end },
     { x = {'Гриша пришёл ночью со свёртком. «Полежит неделю, получишь $30. Ты же знаешь, к кому мне ещё идти». Он не смотрит в глаза.',
            'Gregory came at night with a parcel. "Keep it for a week, you get $30. You know I have no one else." He does not look you in the eye.'},
-      o = { { {'Взять свёрток и $30', 'Take the parcel and $30'}, function(p, s)
+      o = { { mark = 'crook', {'Взять свёрток и $30', 'Take the parcel and $30'}, function(p, s)
                 p.cash = p.cash + 30; s.n = 1
                 if S.rnd(100) <= 40 then effect({ case = { 'keep', 60, 21, 3 } }, s.cid); S.note(L('Через два дня пришли с обыском. Назначен суд.', 'Two days later the police searched your place. A trial is set.')) end
               end },
-            { {'Отказать', 'Refuse'}, function(p) p.stress = clamp(p.stress + 10, 0, 100) end },
-            { {'Позвать его к себе на работу', 'Offer him a job with you'}, function(p, s) local c = befriend('Гриша Сиплый', 'Hoarse Gregory', L('работает честно','works honestly'), s.cid, 70); c.role = L('работает честно','works honestly'); p.energy = max(5, p.energy - 15); s.n = 2 end } },
+            { mark = 'greedy', {'Отказать', 'Refuse'}, function(p) p.stress = clamp(p.stress + 10, 0, 100) end },
+            { mark = 'kind', {'Позвать его к себе на работу', 'Offer him a job with you'}, function(p, s) local c = befriend('Гриша Сиплый', 'Hoarse Gregory', L('работает честно','works honestly'), s.cid, 70); c.role = L('работает честно','works honestly'); p.energy = max(5, p.energy - 15); s.n = 2 end } },
       aim = {'Набрать 26 недель честного стажа', 'Reach 26 weeks of honest work'}, done = function(p) return (p.weeksExp or 0) >= 26 end },
     { x = {'В управе вам выдали новую бумагу. В ней имя, ремесло и стаж. Графы о сроке больше нет. Чиновник даже не поднял головы: для него это обычный вторник.',
            'The office gave you a new paper with your name, trade and service. The line about prison is gone. The clerk did not even look up: for him it is an ordinary Tuesday.'},
@@ -590,7 +611,8 @@ function Story.choose(k)
   if o[2] and o[2](p, s) == false then return false end
   S.Self.touch()
   s.pend = false
-  s.day, s.wk = S.st.day, hero().shifts
+  s.day, s.wk, s.localSh, s.localDays = S.st.day, hero().shifts, 0, 0
+  if o.mark then S.Self.deed(o.mark) end
   S.news({ '{1}: {2}.', '{1}: {2}.' }, 0, Story.def().t, o[1])
   if not c.done then
     s.ended = true
@@ -603,7 +625,10 @@ function Story.aimText()
   if not s or not c then return nil end
   if s.ended then return L('История закончена.', 'The story is over.') end
   if s.pend then return L('Ждёт вашего решения', 'Waits for your decision') end
-  return c.aim and fill(c.aim) or ''
+  local a = c.aim and fill(c.aim) or ''
+  if c.weeks then a = a .. ' · ' .. shifts(s) .. '/' .. c.weeks * 6 .. L(' смен', ' shifts') end
+  if c.days then a = a .. ' · ' .. (c.here and (s.localDays or 0) or S.st.day - s.day) .. '/' .. c.days .. L(' дн.', ' d') end
+  return a
 end
 function Story.traitLines(h)
   local out = {}

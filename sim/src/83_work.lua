@@ -259,7 +259,22 @@ local function give(acct, n, why)
 end
 -- skill pays: up to a quarter on top of the pay of the post
 local function plusPct(h, tier) return clamp((h.skill - K.tier[tier].skill) // 3, 0, 25) end
-local function weekPay(h, job) return Hero.pay(S.st.towns[job.town], job.tier) * (100 + plusPct(h, job.tier)) // 100 + (job.plus or 0) end
+-- One calculation for a real shift, the character sheet, vacancies and the forecast.
+function M.shiftPay(h, job, tempo)
+  local t = S.st.towns[job.town]
+  local base = Hero.pay(t, job.tier) // 6
+  local day = base + S.Body.craftBonus(Town.at(t, job.plot), base)
+  tempo = tempo or (S.st.wk and S.st.wk.tempo) or 2
+  local extra = tempo == 3 and day * 15 // 100 or tempo == 1 and -(day // 10) or 0
+  local raise = job.plus or 0
+  return max(0, day + day * plusPct(h, job.tier) // 100 + extra + raise // 6 + ((job.wn or 0) % 6 < raise % 6 and 1 or 0))
+end
+local function weekPay(h, job)
+  local raise = job.plus or 0
+  return (M.shiftPay(h, job) - ((job.wn or 0) % 6 < raise % 6 and 1 or 0)) * 6 + raise % 6
+end
+M.weekPay = weekPay
+M.week = wk
 local function learn(n)
   local h = S.st.hero
   n = min(100, h.skill + n) - h.skill
@@ -365,18 +380,13 @@ shift.run = function(h, t, i, x)
   local s = oldShift(h, t, i, x)
   if h.dead or h.job ~= job then return s end
   local w, st = wk(), S.st
-  local day = job.due - due
-  local add = day * plusPct(h, job.tier) // 100
-  if w.tempo == 3 then add = add + day * 15 // 100; h.energy = max(0, h.energy - 8); Hero.fx({ mood = -2 })
-  elseif w.tempo == 1 then
-    add = add - day // 10
-    if h.skill < K.tier[job.tier].top and S.rnd(10) == 1 then h.skill = h.skill + 1 end
-  end
-  job.due, job.wn = job.due + add, (job.wn or 0) + 1
+  if w.tempo == 3 then h.energy = max(0, h.energy - 8); Hero.fx({ mood = -2 })
+  elseif w.tempo == 1 and h.skill < K.tier[job.tier].top and S.rnd(10) == 1 then h.skill = h.skill + 1 end
+  job.wn = (job.wn or 0) + 1
   local r, k = roleAt(t, job.plot)
   -- the paper and the town hall make a name in the town
   if r and (r[1] == 15 or r[1] == 16) and S.weekday() == 6 then fame(1) end
-  if add ~= 0 and h.health >= hl then s = F(L('Смена отработана. К получке: {1}.', 'The shift is done. Due on pay day: {1}.'), money(job.due)) end
+  if job.due > due and h.health >= hl then s = F(L('Смена отработана. К получке: {1}.', 'The shift is done. Due on pay day: {1}.'), money(job.due)) end
   if S.weekday() == 3 and st.day - w.ev >= 20 and S.rnd(100) <= 40 and not (h.jail or h.army) then
     -- what happens at work follows who the hero is there (42_self), and the last one does not come twice running
     local l = {}
@@ -749,7 +759,8 @@ local function credit()
   local job = h.job
   if job and h.did.shift ~= st.day and S.weekday() <= 6 then
     h.did.shift, h.shifts = st.day, h.shifts + 1
-    job.due, job.wn = job.due + Hero.pay(st.towns[job.town], job.tier) // 6, (job.wn or 0) + 1
+    S.Story.shift(h.town)
+    job.due, job.wn = job.due + M.shiftPay(h, job), (job.wn or 0) + 1
   end
 end
 local function runGo(to, km, mode, back)
@@ -912,7 +923,7 @@ local function leads(b, t, most)
   for _, e in ipairs(list) do
     local q, best = st.towns[e.id], e.best
     b[#b + 1] = { 's', Town.name(q) .. L(' · дорога ', ' · the way ') .. S.span(e.mins) .. ' · ' .. T(Town.at(q, best.plot).name) .. L(' · вакансий: ', ' · openings: ') .. e.n }
-    b[#b + 1] = { 'b', M.title(q, best.plot, best.tier), function() U.go('trip', e.id) end, money(Hero.pay(q, best.tier)) .. L(' в нед.', ' a week') }
+    b[#b + 1] = { 'b', M.title(q, best.plot, best.tier), function() U.go('trip', e.id) end, money(weekPay(S.st.hero, { town = q.id, plot = best.plot, tier = best.tier })) .. L(' в нед.', ' a week') }
   end
   if #list == 0 then b[#b + 1] = { 't', L('В ближайших городах сейчас тихо — новых крупных наборов в прессе не отмечено.', 'No major hiring waves reported in nearby cities right now.') } end
   return b
@@ -1175,7 +1186,7 @@ S.on('night', function()
       give(boss() or 'world', c.m, 'trip')
       if day % 7 ~= 0 then
         local job = h.job
-        if job then job.due, job.wn = job.due + Hero.pay(st.towns[job.town], job.tier) // 6, (job.wn or 0) + 1 end
+        if job then job.due, job.wn = job.due + M.shiftPay(h, job), (job.wn or 0) + 1 end
         if c.d ~= day - 1 then c.p = c.p + 1 end
       end
       if day == c.e then halt = L('Командировка закончена. Пора домой.', 'The business trip is over. Time to go home.') end

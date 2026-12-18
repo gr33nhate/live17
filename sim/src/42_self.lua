@@ -316,26 +316,9 @@ function Self.need(need)
 end
 
 -- ------------------------------------------------------------------ the trail from an answer
--- Every page answer is read here once it is pressed (73_scene): its words say what kind of deed it was. Lower-case
--- word starts, Russian and English; the first that fits wins
--- (each word is looked for at the start of a word of the answer; a trailing space asks for the whole word)
-local READ = S.data({
-  { 'honest', 'признаться|правду|вернуть|отказаться от конверта|честно', 'confess|the truth|give it back|return it|refuse the envelope|honestly' },
-  { 'crook', 'риск суда|взятк|принять конверт|украсть|стащить|обмануть|подделать|купить тишину|угостить секретаря|присвоить', 'court risk|bribe|take the envelope|steal |cheat|forge|pocket it' },
-  { 'cruel', 'стрелять|ударить|избить|ответить тем же|отомстить|выгнать', 'shoot|hit him|hit first|beat him|beat them|pay them back|revenge|throw out' },
-  { 'generous', 'одолжить|пожертвовать|дать денег|поделиться|угостить всех|подарить', 'lend|donate|give money|share|buy everyone|give a present' },
-  { 'greedy', 'отказать |не давать|оставить себе|ни копейки', 'refuse |not a penny|keep it' },
-  { 'kind', 'помочь|помогать|утешить|навестить|выходить|заступиться|обучать', 'help|comfort|visit|stand up for|teach' },
-  { 'brave', 'вмешаться|спасти|защитить|добровол|броситься', 'step in|rescue|defend|volunteer|dive in' },
-  { 'coward', 'пройти мимо|промолчать|спрятаться|убежать|сделать вид', 'walk past|keep quiet|hide|run away|pretend' },
-})
-function Self.read(label)
-  if type(label) ~= 'string' then return end
-  local s = ' ' .. (S.lower and S.lower(label) or label:lower()) .. ' '
-  for i = 1, READ.n do
-    local r = READ:get(i)
-    for w in (S.ru and r[2] or r[3]):gmatch('[^|]+') do if s:find(' ' .. w, 1, true) then Self.mark(r[1]); Self.touch(); return r[1] end end
-  end
+-- Scene choices carry explicit marks. A translation never determines a deed.
+function Self.deed(mark)
+  if mark then Self.mark(mark); Self.touch() end
 end
 
 -- ------------------------------------------------------------------ what a page gives: one applier

@@ -39,7 +39,10 @@ local function get(s, i)
         assert(s:sub(j + 1, j + 1) == '='); key = assert(math.tointeger(s:sub(i + 1, j - 1))); i = j + 2
       else
         local a, b = s:find('^[%a_][%w_:]*=', i)
-        if a then key = s:sub(a, b - 1); i = b + 1 end
+        if a then key = s:sub(a, b - 1); i = b + 1
+        elseif c == 'e' and s:sub(i, i + 4) == 'ec_-=' then
+          key, i = 'ec_-', i + 5 -- legacy invention placeholder removed by 95_echo on load
+        end
       end
       local v
       v, i = get(s, i)
@@ -130,6 +133,7 @@ local function decode(s)
     if not st.towns[road[1]] or not st.towns[road[2]] then return end
   end
   for _, entry in ipairs(st.diary or {}) do if type(entry) ~= 'table' then return end end
+  S.fire('decode', st) -- migrate the candidate while it can still be rejected safely
   return st, body
 end
 function S.saved()

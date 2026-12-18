@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.27.0', ru = true }
+Sim = { ver = '0.28.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -253,6 +253,9 @@ function S.pay(from, to, sum, why)
     else local t = st.towns[a[1]]; t[a[2]] = t[a[2]] + d end
   end
   acc(from, -sum); acc(to, sum)
+  if S.Funds and (from == 'hero' or from == 'bank' or to == 'hero' or to == 'bank') then
+    S.Funds.record(st, from, to, sum, why)
+  end
   -- the ledger is kept in whole dollars with the cents carried over: in cents a town's wages outgrow 32 bits
   local b = st.book
   local rest = why .. '_c'

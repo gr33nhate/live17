@@ -126,9 +126,12 @@ U.screens.sum = function(a)
 end
 -- One page for every "sure?": a title, a line, the yes button; the answer's text (if any) becomes the note
 function U.ask(title, text, label, fn, arg, ownSave) U.go('ask', { title, text, label, fn, arg, ownSave }) end
-function U.go(name, arg) U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
+function U.go(name, arg)
+  local prev = U.stack[#U.stack]
+  if prev then prev.page = U.page end
+  U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
 function U.back()
-  if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end
+  if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = U.stack[#U.stack].page or 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end
   return false
 end
 function U.home(name, arg) U.stack = {}; U.go(name or 'town', arg) end
