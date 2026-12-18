@@ -346,7 +346,8 @@ local MAKE, OF = ' workshop factory plant ', {}
 -- houses for people and the page of what each offers (the newspaper has its own voice)
 for n, id in ipairs{ 'cafe', 'bath', 'inn', 'cinema', 0, 'farm', 'restaurant', 'market', 'shop', 'tavern' } do OF[id] = 37 + n end
 local RAW = { 'mine', 'farm', 'sawmill', 'fishery', 'factory' }
-local function fame(id, n) local h = hero(); h.fame = h.fame or {}; h.fame[id] = (h.fame[id] or 0) + n end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(id, n) S.Self.fame(id, n) end
 local function branchFor(t)
   for b = 1, 5 do if Town.count(t, RAW[b]) > 0 then return b end end
   return hash(S.st.seed, t.id, 85) % 5 + 1

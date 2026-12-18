@@ -207,7 +207,7 @@ local function apply(fx, a, notes)
     if fx.away then k.away, k.sch, k.tut = true, nil, nil end
   end
   if fx.craft and h.skill < 60 then h.skill = min(60, h.skill + fx.craft[2]) end
-  if fx.fame then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + fx.fame end
+  if fx.fame then S.Self.fame(h.town, fx.fame) end
   if fx.rations then h.stock = h.stock + fx.rations * 2 end
   return true
 end

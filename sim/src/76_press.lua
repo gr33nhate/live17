@@ -206,7 +206,7 @@ local function applyFx(fx, t, parts)
     if p then p.rel = clamp(p.rel + fx.trust, 0, 100); parts[#parts + 1] = { words('name').trust, (fx.trust > 0 and ' +' or ' ') .. fx.trust } end
   end
   if fx.town then for _, p in ipairs(h.pp) do if p.town == t.id then p.rel = clamp(p.rel + fx.town, 0, 100) end end end
-  if fx.fame then h.fame = h.fame or {}; h.fame[t.id] = (h.fame[t.id] or 0) + fx.fame; parts[#parts + 1] = { words('name').fame, ' +' .. fx.fame } end
+  if fx.fame then S.Self.fame(t.id, fx.fame); parts[#parts + 1] = { words('name').fame, ' +' .. fx.fame } end
   return parts
 end
 

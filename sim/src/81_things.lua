@@ -591,6 +591,8 @@ end
 -- ---------------------------------------------------------------------------------------------------- vehicles
 local function fixCost(v) return max(160, CARS:get(v.m).cost * 45 // 1000 // ((homeHere(Hero.town()) and S.House and S.House.has('garage')) and 2 or 1)) end
 local function value(v) return max(120, CARS:get(v.m).cost * (100 + 55 * v.c) // 1000) end
+-- what the hero's vehicles would fetch, for the list of what he owns (42_self)
+function Th.worth() local n, c = 0, 0; for _, v in ipairs(gear().cars) do n, c = n + value(v), c + 1 end return n, c end
 local function sharp() return gear().mech >= 20 end
 -- where a mini-game was played: the game itself when it is there, otherwise what the hero's hands are worth
 local function game(id, args, done)

@@ -97,7 +97,8 @@ local function front()
   local f = m and m.f
   return f and f.war and st.hero and not st.hero.dead and f or nil
 end
-local function fame(id, n) local h = hero(); h.fame = h.fame or {}; h.fame[id] = (h.fame[id] or 0) + n end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(id, n) S.Self.fame(id, n) end
 local function tell(pair, ...) if S.Press then S.Press.note('life', pair, 0, ...) else S.news(pair, 0, ...) end end
 -- money to the hero from an account, as much of the sum as the account has; money from the hero, as much as he has
 local function give(acct, sum, why)

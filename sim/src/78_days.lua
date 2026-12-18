@@ -150,7 +150,7 @@ local function fxs(fx, a)
   end
   if fx.fame then
     h.fame = h.fame or {}
-    h.fame[h.town] = (h.fame[h.town] or 0) + fx.fame
+    S.Self.fame(h.town, fx.fame)
     tail[#tail + 1] = L('Известность ', 'Fame ') .. signed(fx.fame) .. '.'
   end
   if fx.rec then h.hasRec = true; tail[#tail + 1] = L('Есть рекомендация.', 'You have a recommendation.') end
@@ -693,7 +693,7 @@ local function atHome(d)
   end
   if h.cash >= 600 * RATE then list[#list + 1] = 'h_guests' end
   if #list == 0 or S.rnd(3) > 1 then return end
-  local id = list[S.rnd(#list)]
+  local id = S.Self.choose(list)
   if id ~= d.hl and push(id, {}, d) then
     d.hl = id
     d.h = st.day + 35 + S.rnd(30)

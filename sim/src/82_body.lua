@@ -417,7 +417,7 @@ local function fx(f, a)
   if f.gain then gained = pay((f.gain[1] + rnd(f.gain[2])) * RATE); c = gained end
   if f.bet == 3 then gained = pay(a.v * 3); c = c + gained end
   if c ~= 0 then out = out .. (out == '' and '\n' or ', ') .. (c > 0 and '+' or '') .. S.money(c) end
-  if f.fame then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + f.fame; add(S.cap(T(N[5])), f.fame) end
+  if f.fame then S.Self.fame(h.town, f.fame); add(S.cap(T(N[5])), f.fame) end
   if f.hurt then out = out .. '\n' .. B.hurt(f.hurt, nil, 'ill') end
   if f.ail then B.catch(f.ail, true) end
   if f.cut then S.BodyParts.set(h, f.cut, 1) end
@@ -1080,7 +1080,7 @@ S.on('week', function()
       local at = bd.seen[id]
       if id == 'b_side' and S.BodyParts.get(h, 'appendix') == 0 and rnd(80) == 1 or id ~= 'b_side' and (not at or day - at > 3360) then l[#l + 1] = id end
     end
-    local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and l[rnd(#l)]
+    local id = heart and heart.s >= 2 and not held(heart) and rnd(3) == 1 and 'b_heart' or not heart and Hero.age() >= 48 and rnd(9) == 1 and 'b_heart' or l[1] and S.Self.choose(l)
     if not id then bd.next = day + 60 elseif Scene.push(id, {}) then bd.seen[id], bd.next = day, day + 300 + rnd(400) end   -- a few times in a life, not every season
   end
   temperWeek(h)

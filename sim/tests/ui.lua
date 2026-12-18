@@ -107,7 +107,9 @@ for _, lang in ipairs{ 'ru', 'en' } do
         -- the test's canvas keeps a copy of every command of the frame; the reader's screen holds them outside Lua
         canvas:clear()
         -- the reader does not count a string read whole from a file (probe 1.2): the text bank in 'whole' mode is left out
-        cgc('collect'); local k = cgc('count') // 1 - (S.bankMode == 'whole' and (S.bankBytes or 0) // 1024 or 0)
+        -- the reader of lines keeps its file outside Lua too, while the test's stand-in holds it as a string: left out
+        local file = S.bankMode == 'whole' and (S.bankBytes or 0) or (fake.package:size((S.ru and 'ru' or 'en') .. '.txt') or 0)
+        cgc('collect'); local k = cgc('count') // 1 - file // 1024
         if k > memTop then memTop, memWhere = k, S.U.stack[#S.U.stack][1] end
       end
       if top == 'dead' then lives = lives + 1 end

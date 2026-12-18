@@ -245,7 +245,7 @@ act('odd', 'work', {'Сезонная работа','Seasonal work'}, { tag = 'o
     return s
   end })
 -- Luxury: what money is for when there is too much of it. Shown only to those who could pay (rich) and in its years
-local function glory(n) local h = S.st.hero; h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + n end
+local function glory(n) S.Self.fame(S.st.hero.town, n) end
 local function after() if S.Echo and S.rnd(100) <= 22 then S.Echo.push(({ 'lx_soup', 'lx_glove', 'lx_twin', 'lx_tip' })[S.rnd(4)], {}) end end
 local function lux(id, name, t) t.rich, t.cat = true, 'rest'; return act(id, 'rest', name, t) end
 lux('opera', {'Ложа в опере','A box at the opera'}, { tag = 'show', y0 = 1860, mins = 200, cost = 1800, from = 720, fx = { mood = 20 }, meet = true,
@@ -308,7 +308,8 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
   end,
   run = function(h, t, i, x)
     local w, _, j = Town.labour(t)
-    local chance = (j > w and 90 or 55) - (x.tier - 1) * 15 + h.skill // 3 - (h.clean < 30 and 30 or 0) + ((h.dress or 0) > 50 and 15 or 0) + Hero.q(5) * 4 + Hero.q(6) * 2 - Hero.marked() + (h.hasRec and 10 or 0)
+    -- how the town meets the hero (42_self) weighs as much as a good suit
+    local chance = S.Self.regard(t) * 6 + (j > w and 90 or 55) - (x.tier - 1) * 15 + h.skill // 3 - (h.clean < 30 and 30 or 0) + ((h.dress or 0) > 50 and 15 or 0) + Hero.q(5) * 4 + Hero.q(6) * 2 - Hero.marked() + (h.hasRec and 10 or 0)
     if S.rnd(100) > chance then
       h.tried[x.plot * 10 + x.tier] = true
       return L('Отказали: взяли другого.', 'Refused: they took someone else.')

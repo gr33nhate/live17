@@ -385,7 +385,8 @@ local function sumOf(o, a)
   return (a.v or 0) * (o.k or 100) // 100
 end
 local function short(n) return S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(n)) end
-local function fame(n) local h = hero(); h.fame = h.fame or {}; h.fame[h.town] = clamp((h.fame[h.town] or 0) + n, -100, 100) end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(n) S.Self.fame(hero().town, n) end
 local function hate(e, n) e.h = clamp(e.h + n, 0, 100); return n < 0 and L('Вражда остывает.', 'The feud is cooling.') or L('Вражда крепнет.', 'The feud grows.') end
 -- the closer two people are, the slower they grow closer still
 local function near(p, n)
@@ -614,7 +615,7 @@ local function weekE(t, h)
     if h.job and (h.job.wn or 0) >= 6 then can[4], can[5] = 3, 3 end
     if biz() then can[#can + 1] = 7; can[#can + 1] = 7 end
     for _, q in ipairs(h.pp) do if q.mate then can[#can + 1] = 8 end end
-    if push(can[rnd(#can)], { f = rnd(3) == 1, n = rnd(12), s = rnd(16), age = clamp(age - 4 + rnd(9), 17, 60), c = h.town }) then t.en = d + 260 + rnd(200) end
+    if push(S.Self.choose(can, 'clash'), { f = rnd(3) == 1, n = rnd(12), s = rnd(16), age = clamp(age - 4 + rnd(9), 17, 60), c = h.town }) then t.en = d + 260 + rnd(200) end
     return
   end
   -- lost among too many acquaintances: the enemy does not forget

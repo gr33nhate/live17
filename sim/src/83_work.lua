@@ -267,7 +267,8 @@ local function learn(n)
   h.skill = h.skill + n
   return ' ' .. craft(h.job and roleAt(S.st.towns[h.job.town], h.job.plot)) .. ' +' .. n .. '.'
 end
-local function fame(n) local h = S.st.hero; h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + n end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(n) S.Self.fame(S.st.hero.town, n) end
 local function dead() if S.st.hero.dead then S.forget(); U.home('dead'); return true end end
 local function body(out, key, d, name)
   if not d or d == 0 then return end
@@ -395,7 +396,10 @@ shift.run = function(h, t, i, x)
   if r and (r[1] == 15 or r[1] == 16) and S.weekday() == 6 then fame(1) end
   if add ~= 0 and h.health >= hl then s = F(L('Смена отработана. К получке: {1}.', 'The shift is done. Due on pay day: {1}.'), money(job.due)) end
   if S.weekday() == 3 and st.day - w.ev >= 20 and S.rnd(100) <= 40 and not (h.jail or h.army) then
-    local pick = (w.ei + S.rnd(8) - 1) % 9 + 1
+    -- what happens at work follows who the hero is there (42_self), and the last one does not come twice running
+    local l = {}
+    for n = 1, 9 do if n ~= w.ei then l[#l + 1] = n end end
+    local pick = S.Self.choose(l, 'wk')
     if Scene.push('wk3', { id = 'e' .. pick, t2 = r and r[2] == 1 or nil }) then w.ev, w.ei = st.day, pick end
   end
   return s
@@ -1150,7 +1154,7 @@ S.on('week', function()
       end
     end
     if day >= w.tw and wks >= 2 and S.rnd(3) == 1 then
-      local k = S.rnd(4)
+      local k = S.Self.choose({ 1, 2, 3, 4 }, 'wj')
       if k ~= w.tl and Scene.push('wk3', { id = 'j' .. k, f = S.rnd(2) == 1 }) then w.tl, w.tw = k, day + 40 + S.rnd(30) end
     elseif r and day >= w.hn and day - w.hl >= 7 and wks >= 1 and Scene.waiting() == 0 and HAND:get(r[3])[2] then
       if Scene.push('wk2', { id = 'hc', kd = r[3] }) then w.hn = day + (28 + S.rnd(21)) * min(3, 1 + w.hk // 15) end

@@ -53,7 +53,9 @@ scr.scene = function()
   b[#b + 1] = { 'gap', 10 }
   for _, o in ipairs(d.o or { { {'Дальше', 'Go on'} } }) do
     local no = o.can and o.can(a)
-    b[#b + 1] = { 'b', val(o[1], a), function()
+    local label = val(o[1], a)
+    b[#b + 1] = { 'b', label, function()
+      if S.Self and S.Self.read then S.Self.read(label) end   -- the trail of deeds remembers what was chosen
       local out = o[2] and o[2](a)
       if S.st.hero.dead then S.forget(); U.home('dead'); return end
       if out == false then return end

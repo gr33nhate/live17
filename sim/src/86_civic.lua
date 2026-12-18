@@ -229,12 +229,11 @@ end
 C.civ = civ
 local function rec(id) local c = civ(); local r = c.t[id]; if not r then r = {}; c.t[id] = r end; return r end
 local function note(pair, town, ...) if S.Press then S.Press.note('town', pair, town, ...) else S.news(pair, town, ...) end end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
 local function fame(id, n)
+  if n and n ~= 0 then return S.Self.fame(id, n) end
   local h = hero()
-  h.fame = h.fame or {}
-  local v = clamp((h.fame[id] or 0) + (n or 0), -100, 100)
-  if n then h.fame[id] = v end
-  return v
+  return h.fame and h.fame[id] or 0
 end
 local function cls(t) local p = Town.pop(t); return p < 150 and 1 or p < 600 and 2 or p < 2000 and 3 or p < 6000 and 4 or 5 end
 -- a week of the town's taxes, and a town sum said the way people say it: a big town counts in big money

@@ -257,6 +257,7 @@ end
 
 -- one court hears everything together: the gravest term and half of the rest
 function Law.open(town, kind, fine, days, due, sum)
+  S.Self.mark('crook', days and days >= 30 and 2 or 1)
   local st, lw = S.st, state()
   local k = KIND:get(kind)
   if not k then kind = 'theft'; k = KIND:get(kind) end
@@ -316,6 +317,8 @@ local function soft(lc)
   if lc.lawyer then k = lc.lawyer == 2 and 60 or 78 end
   if sp then k = k * (sp >= 26 and 60 or sp >= 16 and 75 or sp > 0 and 88 or 110) // 100 end
   if lc.plea then k = k * (lc.plea == 'back' and 55 or 70) // 100 end
+  -- the court meets a gentleman softer than a labourer (42_self): from +30 % at -3 to -21 % at +3
+  k = k * (100 - S.Self.regard(S.st.towns[lc.town]) * 7) // 100
   return k
 end
 -- may this end on the gallows here?

@@ -430,7 +430,7 @@ local function effects(fx, p)
   body.food, body.energy, body.health = fx.satiety, fx.energy, fx.health
   if next(body) then Hero.fx(body, 'tired') end
   if fx.craft and h.skill < 30 then h.skill = h.skill + 1 end
-  if fx.fame then h.fame = h.fame or {}; h.fame[t.id] = (h.fame[t.id] or 0) + fx.fame end
+  if fx.fame then S.Self.fame(t.id, fx.fame) end
   local c = (fx.cash or 0) * RATE
   if c < 0 then S.pay('hero', { t.id, 'folk' }, min(h.cash, -c), 'gift')
   elseif c > 0 and t.folk >= c then S.pay({ t.id, 'folk' }, 'hero', c, 'gift') end
@@ -494,7 +494,8 @@ function Tk.say(p, topic)
   -- the talk act has already lifted the mood by four and brought the two closer by its own measure
   Hero.fx({ mood = first and mood - 4 or mood > 0 and mood // 2 or mood })
   if base < 0 then p.rel = clamp(before + base, 0, 100)
-  elseif first then p.rel = clamp(before + max(1, base + got - 4), 0, 100)
+  -- people warm sooner to one they look up to (42_self)
+  elseif first then p.rel = clamp(before + max(1, (base + got - 4) * S.Self.lean() // 100), 0, 100)
   else C.note = L('Сегодня вы уже сблизились: дальше просто приятный разговор.', 'You have already grown closer today: the rest is just a pleasant talk.') end
   if topic == 'gossip' and like > 0 and C.other and S.rnd(8) == 1 then
     local o = C.other
@@ -817,7 +818,7 @@ local function palPage(p, m)
   if not p.wed and age >= 22 and age < 50 then add('wed', 3, 1) end
   if h.cash >= 60 * RATE then add('bet', 2, 1) end
   if h.cash >= 2000 * RATE or age >= 35 then add('word', 1, 3) end
-  return can[1] and can[S.rnd(#can)]
+  return can[1] and S.Self.choose(can, 'pal')
 end
 local SUM = { money = 1215, bet = 1540, blood = 625 }   -- a share of the purse, per cent, and the least, old dollars
 S.on('week', function()
@@ -835,7 +836,7 @@ S.on('week', function()
       local pool = { 1, 2, 3, 4 }
       if h.job then pool[#pool + 1] = 5 end
       if h.hasRec then pool[#pool + 1] = 6 end
-      local tpl = pool[S.rnd(#pool)]
+      local tpl = S.Self.choose(pool, 'req')
       if tpl == m.reqTpl then tpl = pool[1] == tpl and pool[2] or pool[1] end
       local amt = tpl == 1 and (24 + S.rnd(5) * 6) * RATE or tpl == 2 and 30 * RATE or tpl == 3 and 10 * RATE or tpl == 4 and 8 * RATE
         or tpl == 5 and max(40, Hero.pay(st.towns[h.job.town], h.job.tier) // 6) or 16 * RATE

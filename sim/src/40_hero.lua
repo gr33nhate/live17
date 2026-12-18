@@ -52,7 +52,7 @@ function Hero.marked()
   local h = S.st.hero
   local tr = h.traits
   if not tr or h.shifts >= 156 then return 0 end
-  return ((tr.scar and (h.dress or 0) <= 50) and 15 or 0) + (tr.record and 15 or 0) + ((tr.deaf and not (h.things and h.things[16])) and 10 or 0)
+  return ((tr.scar and (h.dress or 0) <= 50) and 15 or 0) + (tr.record and 15 or 0) + ((S.BodyParts and S.BodyParts.works(h, 'ears') >= 2 and not (h.things and h.things[16])) and 10 or 0)
 end
 -- how far a quality is from the common measure: -3..3 (more for what life has added)
 function Hero.q(i) local h = S.st.hero; return (h.stats and h.stats[i] or 4) - 4 end

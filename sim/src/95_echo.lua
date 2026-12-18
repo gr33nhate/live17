@@ -570,7 +570,7 @@ local function apply(f, a, r)
     Hero.fx({ [k] = d }, 'ill')
     r[k] = (r[k] or 0) + h[k] - was
   end
-  if f.fame then h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + f.fame; r.fame = (r.fame or 0) + f.fame end
+  if f.fame then S.Self.fame(h.town, f.fame); r.fame = (r.fame or 0) + f.fame end
   if f.rec then h.hasRec = true end
   h.skill = min(100, h.skill + (f.skill or 0))
   for i = 1, f.st and #f.st or 0, 2 do h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }; local q = f.st[i]; h.stats[q] = clamp(h.stats[q] + f.st[i + 1], 1, 9) end

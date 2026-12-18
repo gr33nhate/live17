@@ -19,7 +19,8 @@ local function mon()
   return m
 end
 local function hero() return S.st.hero end
-local function fame(id, n) local h = hero(); h.fame = h.fame or {}; h.fame[id] = (h.fame[id] or 0) + (n or 0); return h.fame[id] end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(id, n) if n and n ~= 0 then return S.Self.fame(id, n) end local h = hero(); return h.fame and h.fame[id] or 0 end
 local function sums(s) return S.Story.sums(s) end
 local function spend(mins)
   local st = S.st
@@ -98,6 +99,8 @@ function M.limit()
   for _, l in ipairs(mon().ln) do if l.k ~= 's' then lim = lim - l.p end end
   if h.traits and h.traits.record then lim = lim // 2 end
   if own and lim < 1000 * RATE then lim = 1000 * RATE end
+  -- the bank trusts the well-off and the well-known more (42_self)
+  if lim > 0 then lim = lim // 100 * S.Self.lean(t) end
   return clamp(lim, 0, 4000000) // 1000 * 1000
 end
 local function borrow(k, sum, rate, wk, at)
@@ -107,6 +110,10 @@ local function borrow(k, sum, rate, wk, at)
 end
 -- A hospital bill (82_body): what the patient could not pay is lent by the hospital, without interest, and is paid off
 -- at a twentieth a week like any loan; one bill grows rather than a second one opening
+-- the securities the hero holds, at today's price
+-- what the hero owes the bank and the hospital
+function M.owed() local n = 0; for _, l in ipairs(mon().ln) do n = n + l.p end return n end
+function M.papers() local m, n = mon(), 0; for i, o in pairs(m.own) do local q = m.a[i]; if q then n = n + o.n * q.p end end return n end
 function M.billMax() return S.px(400 * RATE) end   -- the most a hospital will put on the bill, in today's money
 function M.bill() for _, l in ipairs(mon().ln) do if l.k == 'm' then return l.p end end return 0 end
 function M.medical(sum)

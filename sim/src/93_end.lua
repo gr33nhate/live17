@@ -569,7 +569,7 @@ S.on('week', function()
     if r then
       s[d[1]] = (s[d[1]] or 0) + 1
       keepSave()
-      h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + 8
+      S.Self.fame(h.town, 8)
       note({ 'Испытание пройдено: {1}.', 'A challenge met: {1}.' }, d[2])
     end
     S.note(r and L('Испытание пройдено: ', 'Challenge met: ') .. T(d[2]) .. L(': звезда ваша, навсегда.', ': the star is yours, for ever.')
@@ -630,7 +630,7 @@ if on then function Fam.continueAs(i)
   z.heads[#z.heads + 1] = { n = nameP(old), f = old.sex == 2, b = year - d.age, d = year, age = min(70, d.age), look = old.look, k = k, w = z.m.opus }
   if #z.heads > 8 then table.remove(z.heads, 1) end
   z.hon = clamp(z.hon + WEIGHT[k], -100, 100)
-  h.fame = h.fame or {}; h.fame[h.town] = (h.fame[h.town] or 0) + z.hon // 4
+  S.Self.fame(h.town, z.hon // 4)
   -- the honour of the name speaks for the heir, or frightens
   h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }
   if z.hon >= 50 or z.hon <= -50 then h.stats[z.hon > 0 and 5 or 1] = min(10, h.stats[z.hon > 0 and 5 or 1] + 1) end

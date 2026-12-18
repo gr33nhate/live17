@@ -80,7 +80,8 @@ local function owned(cid)
 end
 local function worked(_, s, weeks) return hero().shifts - (s.wk or 0) >= weeks * 6 end
 local function calm(_, n) Hero.fx({ mood = n }) end
-local function fame(cid, n) local h = hero(); h.fame = h.fame or {}; h.fame[cid] = (h.fame[cid] or 0) + n end
+-- fame goes through S.Self.fame (42_self): a good name grows as the town lets it
+local function fame(cid, n) S.Self.fame(cid, n) end
 local function familyDebt() return (hero().debt or 0) // RATE end
 -- what the hero gave a town is remembered as his good name there: the town has no scales of its own to move yet
 local function addMod(cid, m) fame(cid, 5) end
@@ -595,6 +596,34 @@ function Story.traitLines(h)
     for _, l in ipairs(BP.lines(h)) do if l[3] then out[#out + 1] = { l[1], l[2] } end end
     local shut = BP.closed(h)
     if shut ~= '' then out[#out + 1] = { L('Тело не позволяет', 'The body forbids'), shut } end
+  end
+  -- how the town meets the hero and what people say of him (42_self)
+  local Self = S.Self
+  if Self and S.st.hero == h then
+    local t = S.Hero.town()
+    local parts = {}
+    for _, p in ipairs(Self.regardParts(t)) do parts[#parts + 1] = p[2] .. (p[1] > 0 and ' +' or ' ') .. p[1] end
+    out[#out + 1] = { S.F(L('Здесь вас встречают {1}', 'Here you are met {1}'), Self.meetWord(Self.regard(t))),
+      #parts > 0 and L('Из чего это: ', 'What it is made of: ') .. table.concat(parts, ', ') .. '.' or L('Вы здесь как все.', 'You are like everybody here.') }
+    -- all he owns, in one line
+    local sum, n = 0, {}
+    for _, a in ipairs(Self.assets(h)) do sum = sum + a[2]; n[a[1]] = (n[a[1]] or 0) + 1 end
+    local what, i = {}, 0
+    for word in L('свой дом|дома|участки|дела|транспорт|бумаги', 'own home|buildings|plots|businesses|vehicles|securities'):gmatch('[^|]+') do
+      i = i + 1
+      local c = n[({ 'home', 'house', 'plot', 'biz', 'car', 'paper' })[i]]
+      if c then what[#what + 1] = c > 1 and word .. ' ' .. c or word end
+    end
+    out[#out + 1] = { S.F(L('Всё имущество: {1}', 'All you own: {1}'), S.money(sum)), (#what > 0 and S.cap(table.concat(what, ', ')) .. '. ' or '')
+      .. L('Вместе с деньгами и вкладом; долги не вычтены.', 'With cash and savings; debts not taken off.') }
+    local say = {}
+    local tg = Self.tags(h)
+    local w, i = L('честный|нечист на руку|добрый|жестокий|смелый|трус|щедрый|скупой', 'honest|not to be trusted|kind|cruel|brave|a coward|generous|mean'), 0
+    for word in w:gmatch('[^|]+') do
+      i = i + 1
+      if tg[({ 'honest', 'crook', 'kind', 'cruel', 'brave', 'coward', 'generous', 'greedy' })[i]] then say[#say + 1] = word end
+    end
+    if #say > 0 then out[#out + 1] = { L('Что о вас говорят', 'What people say of you'), S.cap(table.concat(say, ', ')) .. '.' } end
   end
   return out
 end

@@ -336,7 +336,7 @@ local function fx(e, a, kind)
   c = e.fame
   h.fame = h.fame or {}
   if c then
-    h.fame[h.town] = clamp((h.fame[h.town] or 0) + c, -100, 100)
+    S.Self.fame(h.town, c)
     out[#out + 1] = L('Известность ', 'Fame ') .. (c > 0 and '+' or '') .. c .. '.'
   end
   c = e.q
@@ -361,7 +361,7 @@ local function fx(e, a, kind)
     local big, nat = ({ 4, 18, 40 })[f], W.natOf(Hero.town())
     o.fin, o.turn = f, nil
     for _, t in ipairs(S.st.towns) do
-      if W.natOf(t) == nat then h.fame[t.id] = (h.fame[t.id] or 0) + (c == 2 and big // 4 or t.id == h.town and big or big // 2) end
+      if W.natOf(t) == nat then S.Self.fame(t.id, c == 2 and big // 4 or t.id == h.town and big or big // 2) end
     end
     o.inc, o.left = (({ 1, 10, 35 })[f] + skill(w) // 8 * f) * 40, ({ 40, 250, 700 })[f]
     Hero.fx({ mood = ({ -8, 15, 35 })[f] })

@@ -535,7 +535,7 @@ local function fx(e)
       end
     elseif k == 'skill' then h.skill = min(100, h.skill + v)
     elseif k == 'stock' then h.stock = min(20, h.stock + v)
-    elseif k == 'fame' then h.fame = h.fame or {}; h.fame[t.id] = (h.fame[t.id] or 0) + v
+    elseif k == 'fame' then S.Self.fame(t.id, v)
     elseif k == 'health' then Hero.fx({ health = v }, 'tired')
     else Hero.fx({ [k] = v }) end
   end
@@ -680,7 +680,7 @@ S.on('week', function()
   end
   if h.cash >= 600 * RATE then can[#can + 1] = 'house_guests' end
   if #can > 0 and S.rnd(3) == 1 then
-    local id = can[S.rnd(#can)]
+    local id = S.Self.choose(can)   -- weighed by who the hero is (42_self)
     if id ~= h.houseLast and Scene.push(id, {}) then h.houseLast = id; h.houseGap = st.day + 35 + S.rnd(30) end
   end
 end)
