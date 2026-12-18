@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.16.5', ru = true }
+Sim = { ver = '0.17.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -183,6 +183,11 @@ end
 
 -- Money is counted in cents of constant worth: there is no inflation in this world, so that a sum saved in youth
 -- means the same in old age and nothing overflows the reader's 32-bit numbers
+-- Prices and wages of the day. S.st.px and S.st.wx are per ten thousand of what things cost when the world began;
+-- 98_life moves them every week: prices first, wages after (S.px for anything bought, S.wx for anything earned)
+local function scaled(v, x) if x == 10000 or not v then return v end return v // 10000 * x + v % 10000 * x // 10000 end
+function S.px(v) return scaled(v, S.st and S.st.px or 10000) end
+function S.wx(v) return scaled(v, S.st and S.st.wx or 10000) end
 function S.money(c)
   local neg = c < 0
   if neg then c = -c end

@@ -116,10 +116,11 @@ function Town.rent(t, k, i)
   local c = Town.scan(t)
   local room = c.cap - c.res
   local cond = i and condOf(t.plots[i]) or 8
-  return k.rent * (room < c.cap // 20 and 130 or room > c.cap // 4 and 85 or 100) // 100 * (60 + cond * 5) // 100
+  return S.px(k.rent * (room < c.cap // 20 and 130 or room > c.cap // 4 and 85 or 100) // 100 * (60 + cond * 5) // 100)
 end
 -- What things cost here. Land is dearer in a big town; a building is worth what it would cost to put up, less its wear
-function Town.land(t) return 4000 + Town.scan(t).res * 2 end
+function Town.land(t) return S.px(4000 + Town.scan(t).res * 2) end
+function Town.spot(t, i) return 100 end -- 98_life: the place of the plot, per cent
 function Town.price(t, i)
   local k, p = Town.at(t, i)
   if not k then return Town.land(t) end
@@ -135,7 +136,7 @@ function Town.cost(t, k) return K.cost(k) end -- 75_house adds the place
 function Town.yield(t, i)
   local k, p = Town.at(t, i)
   if not k or stageOf(p) ~= OPEN or condOf(p) < 3 then return 0 end
-  local full = K.cost(k) // 500
+  local full = S.px(K.cost(k)) // 500
   if k.cap > 0 then return full * numOf(p) // k.cap end
   local _, e, j = Town.labour(t)
   return j > 0 and full * e // j or 0

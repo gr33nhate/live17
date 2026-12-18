@@ -824,7 +824,7 @@ local function grow(key, what)
   local t, i, k, f = at(key)
   if not f or not hereOnly(t) then return end
   local rm = type(what) == 'number' and D:get(48)[what]
-  if not paid(rm and K.cost(k) * rm[4] // 100 or K.cost(k) * (what == 'lv' and 30 or 15) // 100 * f[what], { t.id, 'biz' }, true) then return end
+  if not paid(rm and S.px(K.cost(k)) * rm[4] // 100 or S.px(K.cost(k)) * (what == 'lv' and 30 or 15) // 100 * f[what], { t.id, 'biz' }, true) then return end
   if rm then f.rm = f.rm .. rm[1] else f[what] = f[what] + 1 end
   local p = t.plots[i]; t.plots[i] = Town.setCond(p, min(10, Town.condOf(p) + 1)); Town.touch(t)
   S.note(L('Готово. Новое работает с понедельника.', 'Done. The new part works from Monday.'))
@@ -843,7 +843,7 @@ function B.of(t, i) local key = t.id * 1000 + i; return mine(t, i) and st().f[ke
 function B.alias(c) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and (LOOK[rm[1]] or 's') end
 function B.room(c) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and { T(rm[2]), rm[3] and S.cap(T(rm[3])) .. '.' or L('Отдел магазина.', 'A department of the shop.') } end
 -- what the fittings of a cell cost in a building of this kind
-function B.fitting(c, k) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and K.cost(k) * rm[4] // 100 or 0 end
+function B.fitting(c, k) local n = BYCH[c]; local rm = n and D:get(48)[n]; return rm and S.px(K.cost(k)) * rm[4] // 100 or 0 end
 -- the cells a business has already, for a plan drawn the first time
 function B.cells(t, i)
   local key = B.of(t, i)
@@ -857,7 +857,7 @@ function B.rooms(t, i)
   local key = B.of(t, i)
   if not key then return end
   local _, _, k, f = at(key)
-  local works, cost, out = k.cat == 'prod', K.cost(k), {}
+  local works, cost, out = k.cat == 'prod', S.px(K.cost(k)), {}
   if f.lv < (works and 3 or 4) then out[1] = { works and 'Y' or 'A', works and L('Ещё цех', 'A workshop more') or L('Ещё зал', 'A hall more'), money(cost * 3 // 10 * f.lv), function() return grow(key, 'lv') end } end
   for n, rm in ipairs(D:get(48)) do
     local have = select(2, f.rm:gsub(rm[1], ''))
@@ -871,7 +871,7 @@ local function shut(key, on)
   local t, i, k = at(key)
   if not k or not hereOnly(t) then return end
   local p = t.plots[i]
-  if not on and (Town.condOf(p) < 2 and not S.note(L('Сначала ремонт: оборудование разбито.', 'Repair first: the equipment is wrecked.')) or not paid(K.cost(k) // 20, { t.id, 'biz' }, true)) then return end
+  if not on and (Town.condOf(p) < 2 and not S.note(L('Сначала ремонт: оборудование разбито.', 'Repair first: the equipment is wrecked.')) or not paid(S.px(K.cost(k)) // 20, { t.id, 'biz' }, true)) then return end
   t.plots[i] = p & ~(255 << 8 | 3 << 6) | (on and 2 << 6 or 0)
   Town.touch(t)
   S.note(on and L('Дело заморожено: расходов нет.', 'Mothballed: no costs.') or L('Дело снова открыто.', 'Open again.'))
@@ -972,7 +972,7 @@ scr.biz_one = function(key)
   if not f then return gone() end
   local p, names = t.plots[i], D:get(51)
   local stage, of = Town.stageOf(p), OF[k.id] and D:get(OF[k.id])
-  local made, cost = of and T(of[f.o]) or '', K.cost(k)
+  local made, cost = of and T(of[f.o]) or '', S.px(K.cost(k))
   if f.b then made = T(D:get(49)[f.b][3][min(3, f.lv)]) end
   local b = { { 'h', title(key) }, { 's', Town.name(t) .. (made ~= '' and ' · ' .. made or '') } }
   if stage == 1 then b[3] = { 't', L('Здание строится. Дело откроется, когда уйдут строители.', 'The building is going up. The business opens when the builders leave.') }; return b end
@@ -1058,7 +1058,7 @@ end
 scr.biz_gear = function(key)
   local t, _, k, f = at(key)
   if not f then return gone() end
-  local works, cost = k.cat == 'prod', K.cost(k)
+  local works, cost = k.cat == 'prod', S.px(K.cost(k))
   local gear, cap = D:get(49)[works and (f.b or 1) or 6][5], 2 + k.jobs // 10
   local b = { { 'h', L('Здание: оборудование и помещения', 'The building: equipment and rooms') }, { 'r', L('Оборудование', 'Equipment'), T(gear[f.g]) } }
   if gear[f.g + 1] then b[3] = { 'b', L('Купить: ', 'Buy: ') .. T(gear[f.g + 1]), cb(grow, key, 'g'), money(cost * 15 // 100 * f.g) } end

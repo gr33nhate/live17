@@ -452,7 +452,7 @@ local function ticket(k, to)
     mins, fare, seats = km // 4 + 45, max(18 * RATE, km * 8), 5
   end
   local n = hash(st.seed, st.day, a.id * 32 + to, k) % seats
-  return max(3 * RATE, fare), mins, k == 2 and n + 1 or n
+  return S.px(max(3 * RATE, fare)), mins, k == 2 and n + 1 or n
 end
 -- who gets the fare: the owner of the building that sold the ticket
 local function seller(t, kind)

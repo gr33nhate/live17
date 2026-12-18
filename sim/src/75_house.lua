@@ -162,10 +162,13 @@ local LOC = setmetatable({}, { __mode = "k" })
 function Town.loc(t)
   local day = S.st and S.st.day or 0
   local c = LOC[t]
-  if not c or c[1] ~= day then c = { day, clamp(70 + Town.pop(t) // 60, 70, 170) }; LOC[t] = c end
+  if not c or c[1] ~= day then c = { day, S.px(clamp(70 + Town.pop(t) // 60, 70, 170) * 100) // 100 }; LOC[t] = c end
   return c[2]
 end
-function Town.cost(t, k) return K.cost(k) * Town.loc(t) // 100 end
+-- a sum times the town's per cent, safe in 32 bits when prices have grown
+local function byLoc(v, t) local l = Town.loc(t); return v // 100 * l + v % 100 * l // 100 end
+H.byLoc = byLoc
+function Town.cost(t, k) return byLoc(K.cost(k), t) end
 local function famSize(t, i, cap) return min(cap, 2 + S.hash(S.st.seed, keyOf(t, i), 77) % 4) end
 -- the house as its look gives it; nothing is kept
 function H.drawn(k) return PLAN[k.id] ~= nil end
@@ -307,20 +310,27 @@ function H.setWall(t, i, w) S.st.wall = S.st.wall or {}; S.st.wall[keyOf(t, i)] 
 -- wood wears faster than stone: per cent of the usual wear (30_town)
 function Town.wear(t, i) local w = wallOf(t, i); return w and WALL:get(w)[3] or 100 end
 -- what a plan costs to put up in this town: its cells with these walls, and the fittings of its rooms
-function H.cost(t, k, rows, w) return (cells(rows, k, w and WALL:get(w)[2]) + (k.cap > 0 and comforts(((PLAN[k.id] or PLAN.hut)[1]).up) or 0)) * Town.loc(t) // 100 end
+function H.cost(t, k, rows, w) return byLoc(cells(rows, k, w and WALL:get(w)[2]) + (k.cap > 0 and comforts(((PLAN[k.id] or PLAN.hut)[1]).up) or 0), t) end
 function H.plan(k) return (PLAN[k.id] or PLAN.hut)[1] end
 local function worth(t, i)
   local k = Town.at(t, i)
   local rec = get(t, i)
   local w = wallOf(t, i)
-  return (rec and cells(rec.r, k, w and WALL:get(w)[2]) + comforts(rec.up) or K.cost(k)) * Town.loc(t) // 100
+  return byLoc(rec and cells(rec.r, k, w and WALL:get(w)[2]) + comforts(rec.up) or K.cost(k), t)
 end
+-- what it would fetch: the building as worn, the land, and the place (Town.spot: the quarter, the neighbours, the
+-- town's trade and its streets)
 function Town.price(t, i)
   local k, p = Town.at(t, i)
-  if not k or Town.condOf(p) == 0 then return price0(t, i) end
-  local v = worth(t, i) * (30 + Town.condOf(p) * 7) // 100
-  if Town.stageOf(p) == 2 then v = v * 3 // 5 end
-  return v + Town.land(t)
+  local v
+  if not k or Town.condOf(p) == 0 then v = price0(t, i)
+  else
+    v = worth(t, i) // 100 * (30 + Town.condOf(p) * 7)
+    if Town.stageOf(p) == 2 then v = v // 5 * 3 end
+    v = v + Town.land(t)
+  end
+  local sp = Town.spot(t, i)
+  return v // 100 * sp + v % 100 * sp // 100
 end
 function Town.fix(t, i) return Town.at(t, i) and worth(t, i) // 25 or 0 end
 function Town.yield(t, i)

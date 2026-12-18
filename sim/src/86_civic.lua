@@ -325,8 +325,8 @@ local function econ(t)
   local s = 44 + (w > 0 and e * 16 // w or 16) + (Town.rail(t) and 4 or 0) + (c.res >= 1500 and 4 or 0) + (S.st.seed + t.id * 37 + S.year() // 2 * 13) % 41 - 20
   local cv = S.st.civ
   if cv then
-    if cv.hits[t.id] then s = s - 26 end
-    for _, g in ipairs(cv.gw) do if g.c == t.id and (g.q or 10) >= 4 then s = s + (g.e and WORK:get(g.k)[6] or 7) end end
+    if cv.hits and cv.hits[t.id] then s = s - 26 end
+    for _, g in ipairs(cv.gw or {}) do if g.c == t.id and (g.q or 10) >= 4 then s = s + (g.e and WORK:get(g.k)[6] or 7) end end
   end
   c.ec, c.ecw = s >= 66 and 1 or s >= 51 and 2 or s >= 39 and 3 or 4, week
   return c.ec
@@ -655,7 +655,7 @@ local function budgetMood(t, of)
   end
   return n
 end
-local function salary(t) return wage0(t, 1240) end
+local function salary(t) return S.wx(wage0(t, 1240)) end
 C.salary = salary
 -- every page of tabs keeps its own open tab: the town hall and the great works do not share one
 local tab, tabKey, TABS = 1, 'office', { office = 1, great = 1 }

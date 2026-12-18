@@ -303,7 +303,7 @@ local function price(t, id)
       if fl:find('S', 1, true) then m = m * (F.z == 3 and 60 or F.z == 1 and 160 or 100) // 100 end
     end
   end
-  return max(1, p * m // 100 * F.pay // 100), p
+  return max(1, S.px(p * m // 100 * F.pay // 100)), p
 end
 -- what the shop pays for a thing of the hero's
 local function payout(t, id)

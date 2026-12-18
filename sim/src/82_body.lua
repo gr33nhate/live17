@@ -819,7 +819,7 @@ end
 local CARE = { doctor = true, ward = true, medicine = true, exam = true, cast = true, cure = true }
 local function room()
   local h, M = hero(), S.Money
-  return h.bank + (M and M.medical and math.max(0, M.BILL - M.bill()) or 0)
+  return h.bank + (M and M.medical and math.max(0, M.billMax() - M.bill()) or 0)
 end
 function B.cover(cost)
   local h, M = hero(), S.Money

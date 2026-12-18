@@ -93,7 +93,7 @@ local function loanOf(k) for _, l in ipairs(mon().ln) do if l.k == k then return
 -- How much the bank trusts this person with: eight weekly incomes, more against property
 function M.limit()
   local h, t = hero(), Hero.town()
-  local lim, own = h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) * 8 or S.st.civ and S.st.civ.of and 1240 * 8 or 0, false
+  local lim, own = h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) * 8 or S.st.civ and S.st.civ.of and S.wx(1240) * 8 or 0, false
   for i = 1, #t.plots do if t.plots[i] >> 16 & 3 == 2 then own = true; lim = lim + Town.price(t, i) // 4 end end
   for _, l in ipairs(mon().ln) do if l.k ~= 's' then lim = lim - l.p end end
   if h.traits and h.traits.record then lim = lim // 2 end
@@ -107,7 +107,7 @@ local function borrow(k, sum, rate, wk, at)
 end
 -- A hospital bill (82_body): what the patient could not pay is lent by the hospital, without interest, and is paid off
 -- at a twentieth a week like any loan; one bill grows rather than a second one opening
-M.BILL = 400 * RATE   -- the most a hospital will put on the bill
+function M.billMax() return S.px(400 * RATE) end   -- the most a hospital will put on the bill, in today's money
 function M.bill() for _, l in ipairs(mon().ln) do if l.k == 'm' then return l.p end end return 0 end
 function M.medical(sum)
   local m = mon()
@@ -689,7 +689,7 @@ local function weekly(n, r, years)
 end
 -- the least of one's own the bank asks
 function M.own(kind, cost) return cost * DOWN[kind][1] // 100 end
-local function income(h) return h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) or S.st.civ and S.st.civ.of and 1240 or 0 end
+local function income(h) return h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
 -- the bank answers: nil for yes, else why not
 local function refuse(kind, h, t, w, cost)
   if not Town.has(t, 'bank') then return L('В городе нет банка.', 'There is no bank in the town.') end

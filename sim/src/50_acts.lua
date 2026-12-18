@@ -26,7 +26,8 @@ function A.place(a, i)
   end
   return Town.find(t, a.tag)[1]
 end
-local function costOf(a, t, i) return type(a.cost) == 'function' and a.cost(t, i) or a.cost end
+-- the price of an act is a price of the first day: S.px brings it to today's (98_life)
+local function costOf(a, t, i) local c = type(a.cost) == 'function' and a.cost(t, i) or a.cost; return c and c > 0 and S.px(c) or c end
 A.costOf = costOf
 -- When the action would begin: now, or when the place opens if that is still ahead today. Nobody has to tap
 -- "wait" on a slow screen: a thing that opens at five is simply done at five

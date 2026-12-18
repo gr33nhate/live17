@@ -181,7 +181,7 @@ scr.home = function()
   end
   if not any then b[#b + 1] = { 't', L('На этой неделе жильё в городе никто не сдаёт. Спросите через неделю.', 'Nobody in the town has a room to let this week. Ask again in a week.') } end
   if home and (home.rent or home.kin) then b[#b + 1] = button('leave_home', nil, nil, home.town ~= t.id and S.F(L('Отказаться от жилья: {1}', 'Give up the room in {1}'), Town.name(st.towns[home.town])) or nil) end
-  if home and home.town == t.id and home.own then b[#b + 1] = button('sell_home', nil, nil, nil, S.money(K.cost((Town.at(t, home.plot))) * 4 // 5)) end
+  if home and home.town == t.id and home.own then b[#b + 1] = button('sell_home', nil, nil, nil, S.money(S.px(K.cost((Town.at(t, home.plot)))) * 4 // 5)) end
   do
     b[#b + 1] = { 'gap', 8 }
     b[#b + 1] = { 't', (A.ownHome(t) or home and home.own) and L('Ещё один дом: жить или сдавать', 'One more house: to live in or to let') or L('Свой дом:', 'A house of your own:') }
@@ -486,6 +486,8 @@ local function deeds(b, t, i)
     if k.cap > 0 and not live and Town.isOpen(t, i) then b[#b + 1] = button('move_in', nil, i) end
   elseif own == 0 and Town.stageOf(p) ~= 1 then
     b[#b + 1] = { 'r', L('Цена', 'Price'), S.money(Town.price(t, i)) }
+    local why = S.Life and S.Life.why(t, i)
+    if why and #why > 0 then b[#b + 1] = { 's', S.F(L('На цену влияет: {1}.', 'What sets the price: {1}.'), table.concat(why, ', ')) } end
     if k.cap > 0 and Town.isOpen(t, i) then
       b[#b + 1] = button('rent', nil, i, L('Снять здесь жильё', 'Rent a room here'), S.money(Town.rent(t, k, i)) .. L(' в нед.', ' a week'))
     end

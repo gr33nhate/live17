@@ -155,15 +155,24 @@ local function sickYear(t, r)
   local list, pick = DECK:get('sick'), {}
   for k, e in ipairs(list) do if y >= e[4] and y <= e[5] then pick[#pick + 1] = k end end
   if #pick == 0 then return end
-  local k = (y >= 1918 and y <= 1920) and 4 or pick[hash(S.st.seed, t.id, y, 8803) % #pick + 1]
+  TL.outbreak(t, (y >= 1918 and y <= 1920) and 4 or pick[hash(S.st.seed, t.id, y, 8803) % #pick + 1])
+end
+-- an epidemic of kind k begins in a town: by itself, or brought along the road from another (from)
+function TL.outbreak(t, k, from)
+  local r, y = rec(t), S.year()
+  local sc = scales(t)
+  local care = sc and sc.care or 4
+  local list = DECK:get('sick')
   local e = list[k]
   r.sick, r.sk, r.sy = 4 + hash(S.st.seed, t.id, y, 8804) % 7, k, y
   -- who does not live through it: fewer where the doctors are good
   local dead = Town.pop(t) * e[3] * (14 - care) // 10000
   if dead > 0 then Town.leave(t, dead); S.st.outside = max(0, S.st.outside - dead) end
-  news(e[2], t, Town.pair(t))
+  if from then news({ '{1}: {2} пришла по дороге из города {3}.', '{1}: {2} has come along the road from {3}.' }, t, Town.pair(t), e[1], Town.pair(from))
+  else news(e[2], t, Town.pair(t)) end
   if mine(t) then S.Echo.push('tl_sick', {}) end
 end
+function TL.sick(t) local r = S.st.tl and S.st.tl[t.id]; return r and r.sick and r.sk or nil end
 local function sickWeek(t, r, h)
   if not r.sick then return end
   r.sick = r.sick - 1
