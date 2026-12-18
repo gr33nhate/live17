@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LUA = "/opt/homebrew/bin/lua5.4"
 PAGE = """<!doctype html><meta charset=utf-8><title>Life17 Sim — эмулятор</title>
 <style>body{margin:0;background:#2b2b2b;color:#ddd;font:14px -apple-system,sans-serif;display:flex;gap:24px;padding:16px}
-canvas{background:#f4f2ea;border:10px solid #111;border-radius:14px;cursor:pointer}
+canvas{background:#f4f2ea;border:10px solid #111;border-radius:14px;cursor:pointer;flex:none;align-self:flex-start;height:min(800px,calc(100vh - 52px));width:auto}
 button{font:14px inherit;margin:3px 3px 3px 0;padding:6px 10px}pre{white-space:pre-wrap;color:#f88}td{padding:2px 10px 2px 0}</style>
 <canvas id=c width=480 height=800></canvas>
 <div><h3>Life17 Sim · 480×800</h3><table id=info></table>
