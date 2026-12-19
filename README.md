@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.28.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.29.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -13,6 +13,16 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | ![Map](docs/img/sim/en/map.png) | ![Work](docs/img/sim/en/work.png) | ![Family](docs/img/sim/en/family.png) |
 | **Health** | **Newspaper** | **Court and law** |
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
+
+## New in 0.29.0
+
+Who the hero is now shapes the life. A risky choice checks the qualities it needs: strength, dexterity, wits, charm, and what grows over a life, such as composure, observation and authority. The button names the chance in words; afterwards you see what helped and what hindered. Tiredness, an injury or a heavy heart get in the way.
+
+There are 16 new life situations: a fire, a drowning man, a fight in an alley, a lost purse, a machine at work, a strike, a bribe and more. They come only to the hero they fit: night work for the poor, a "sure thing" for the well-off, an old comrade for the veteran. Each has several ways out, some only for a given trade.
+
+People remember what you did for them. The child you saved, the colleague you blamed, the witness of a theft: each has trust, respect, gratitude, fear and resentment. Months or years later a grateful one offers you work or sends money; a wronged one talks about you in town and stands in your way when you apply for a post. A child whose schooling you paid for grows up a doctor or a teacher.
+
+The Character page (on the Skills tab) gathers the qualities, character traits, 19 skills, 36 features and what ten circles of society think of you: workers, police, officials, the press and others. Word of a deed reaches them only after a while.
 
 ## New in 0.28.0
 
@@ -54,7 +64,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.28.0.xtapp](LifeSim-0.28.0.xtapp).
+1. Download [LifeSim-0.29.0.xtapp](LifeSim-0.29.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

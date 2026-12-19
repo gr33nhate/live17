@@ -516,13 +516,27 @@ local SPECIAL = {
 local function outcome(e, a)
   if e.special then return SPECIAL[e.special](a) end
   if e.pick then local c = e[S.rnd(e.pick)]; return tell(c[1], a, say(c[2], a)) end
-  local ok
-  if e.luck then ok = pct(e.luck + Hero.q(6) * 4)           -- the lucky have it a little better
-  elseif e.try == 0 then ok = pct(36 + hero().skill * 3 // 4)
-  elseif e.also then ok = pct(55 + (Hero.q(e.try) + Hero.q(e.also)) * 5)
-  elseif e.try then ok = pct(55 + Hero.q(e.try) * 10)
-  else return fxs(e, a) end
-  return tell(ok and e[1] or e[2], a, say(ok and e[3] or e[4], a))
+  local c = Days.spec(e)
+  if not c then return fxs(e, a) end
+  -- one check for every chance (43_rpg): the result, its degree and the reasons
+  local res, n, parts = S.Check.roll(c, (a.id or '?') .. (e.try or e.luck or 0))
+  local ok = res >= 0
+  local fx = ok and e[1] or e[2]
+  if res ~= 1 then
+    local c2 = {}
+    for k, v in pairs(fx or {}) do c2[k] = v end
+    fx = c2
+    if res == 2 then fx.mood = (fx.mood or 0) + 6 elseif res == 0 then fx.energy = (fx.energy or 0) - 10; fx.mood = (fx.mood or 0) - 3
+    else fx.health = (fx.health or 0) - 3 end
+  end
+  return tell(fx, a, say(ok and e[3] or e[4], a)) .. '\n' .. S.Check.say(res, n, parts)
+end
+-- the check of a choice: luck, the skill of the trade, one quality or two
+function Days.spec(e)
+  if e.luck then return { s = { 6 }, d = 50 - e.luck, dom = 'money' }
+  elseif e.try == 0 then return { sk = 'job', d = -10, dom = 'work' }
+  elseif e.also then return { s = { e.try, e.also }, d = -5, dom = e.try == 1 and 'phys' or e.try == 5 and 'social' or 'mind' }
+  elseif e.try then return { s = { e.try }, d = -5, dom = e.try == 1 and 'phys' or e.try == 5 and 'social' or 'mind' } end
 end
 -- One page of this game shows them all: a.id says which. The page is read from the card when it is looked at.
 -- Answers the page as { t =, x =, o =, more = }
@@ -574,7 +588,8 @@ Scene.def('day', setmetatable({
   local out = {}
   for i, o in ipairs(d.o) do
     local need = o.need or (o[2] and not o[2].try and not o[2].luck and (o[2].cash or 0) < 0 and -o[2].cash)
-    out[i] = { mark = o.mark, function(x) return say(o[1], x) end, function(x) return run(d, o, x) end, can = need and function() return short(need) end or nil }
+    local c = o[2] and Days.spec(o[2])
+    out[i] = { mark = o.mark, function(x) local l = say(o[1], x); return c and l .. ' · ' .. S.Check.word((S.Check.odds(c))) or l end, function(x) return run(d, o, x) end, can = need and function() return short(need) end or nil }
   end
   return out
 end }))
@@ -707,7 +722,7 @@ local function atHome(d)
   if h.cash >= 600 * RATE then list[#list + 1] = 'h_guests' end
   if #list == 0 or S.rnd(3) > 1 then return end
   local id = S.Self.choose(list)
-  if id ~= d.hl and push(id, {}, d) then
+  if id and id ~= d.hl and push(id, {}, d) then
     d.hl = id
     d.h = st.day + 35 + S.rnd(30)
     return true

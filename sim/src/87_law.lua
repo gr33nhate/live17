@@ -320,6 +320,8 @@ local function soft(lc)
   if lc.plea then k = k * (lc.plea == 'back' and 55 or 70) // 100 end
   -- the court meets a gentleman softer than a labourer (42_self): from +30 % at -3 to -21 % at +3
   k = k * (100 - S.Self.regard(S.st.towns[lc.town]) * 7) // 100
+  -- the police and the officials who think well of the hero speak for him (47_rep)
+  k = k * (100 - S.clamp((S.Rep.get('police') + S.Rep.get('gov')) // 8, -15, 15)) // 100
   return k
 end
 -- may this end on the gallows here?

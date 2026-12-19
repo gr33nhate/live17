@@ -10,7 +10,9 @@ local function append(st,key,item,limit)
   list[#list+1]=item
 end
 local marks={honest={'Честность','Honesty'},crook={'Обман','Dishonesty'},kind={'Доброта','Kindness'},cruel={'Жестокость','Cruelty'},
-  brave={'Смелость','Courage'},coward={'Трусость','Cowardice'},generous={'Щедрость','Generosity'},greedy={'Жадность','Greed'}}
+  brave={'Смелость','Courage'},coward={'Трусость','Cowardice'},generous={'Щедрость','Generosity'},greedy={'Жадность','Greed'},
+  diligent={'Трудолюбие','Diligence'},lazy={'Лень','Laziness'},careful={'Осторожность','Caution'},reckless={'Безрассудство','Recklessness'},
+  loyal={'Верность','Loyalty'},faithless={'Предательство','Betrayal'},modest={'Скромность','Modesty'},vain={'Тщеславие','Vanity'}}
 function M.deed(h,k,n)
   append(h,'acts',{day=S.st.day,town=h.town,k=k,n=n},12)
 end
@@ -18,7 +20,7 @@ U.screens.deeds=function()
   local h=S.st.hero
   local b={{'h',L('Поступки','Deeds')},{'s',L('Противоположные поступки уравновешивают друг друга. Перевес в два очка влияет на встречи и события.',
     'Opposing deeds offset each other. A lead of two points affects encounters and events.')}}
-  for _,k in ipairs({'honest','crook','kind','cruel','brave','coward','generous','greedy'}) do
+  for _,k in ipairs({'honest','crook','kind','cruel','brave','coward','generous','greedy','diligent','lazy','careful','reckless','loyal','faithless','modest','vain'}) do
     local n=S.Self.trail(k)
     if n>0 then b[#b+1]={'r',S.T(marks[k]),'+'..n} end
   end

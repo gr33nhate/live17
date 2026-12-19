@@ -327,6 +327,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     local w, _, j = Town.labour(t)
     -- how the town meets the hero (42_self) weighs as much as a good suit
     local chance = S.Self.regard(t) * 6 + (j > w and 90 or 55) - (x.tier - 1) * 15 + h.skill // 3 - (h.clean < 30 and 30 or 0) + ((h.dress or 0) > 50 and 15 or 0) + Hero.q(5) * 4 + Hero.q(6) * 2 - Hero.marked() + (h.hasRec and 10 or 0)
+      + S.Rep.hire(t, x.plot)   -- the circle of the building, and who there remembers the hero (47_rep, 99_memory)
     if S.rnd(100) > chance then
       h.tried[x.plot * 10 + x.tier] = true
       return L('Отказали: взяли другого.', 'Refused: they took someone else.')
@@ -353,8 +354,9 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     job.asked = S.st.day
     -- the boss promotes sooner one the town looks up to (42_self)
-    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
+    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 + S.Perks.bonus('work') + S.Rep.hire(t, job.plot) // 2 + S.Check.q(10) * 3 then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
     job.tier = nxt
+    S.Check.cnt('promo')
     return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt)))
   end })
 act('quit', 'work', {'Уволиться','Leave the job'}, { job = true, sure = true,

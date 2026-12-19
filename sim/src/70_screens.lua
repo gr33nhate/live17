@@ -688,6 +688,7 @@ scr.hero = function()
       b[#b + 1] = { 's', S.T(Hero.STATS[i][2]) }
     end
     b[#b + 1] = { 'gap', 8 }
+    b[#b + 1] = { 'b', L('Персонаж: черты, навыки, репутация', 'Character: traits, skills, standing'), function() U.go('rpg') end }
     b[#b + 1] = { 'b', L('Внешность', 'Looks'), function() U.go('face') end }
     return b
   elseif heroTab == 3 and scr.family then

@@ -19,7 +19,10 @@ local Self = {}
 S.Self = Self
 
 -- ------------------------------------------------------------------ the trail of deeds
-local OPP = { honest = 'crook', crook = 'honest', kind = 'cruel', cruel = 'kind', brave = 'coward', coward = 'brave', generous = 'greedy', greedy = 'generous' }
+local OPP = { honest = 'crook', crook = 'honest', kind = 'cruel', cruel = 'kind', brave = 'coward', coward = 'brave', generous = 'greedy', greedy = 'generous',
+  -- the pairs of 0.29.0: work, risk, faith to people, pride
+  diligent = 'lazy', lazy = 'diligent', careful = 'reckless', reckless = 'careful', loyal = 'faithless', faithless = 'loyal', modest = 'vain', vain = 'modest' }
+Self.OPP = OPP
 function Self.mark(k, n)
   local h = S.st and S.st.hero
   if not h or not OPP[k] then return end
@@ -137,10 +140,12 @@ function Self.tags(h)
   t.dirty = (h.clean or 50) < 30
   t.dressed = (h.dress or 0) > 50
   -- the leaning of the trail, as tags: honest or crook, kind or cruel, brave or coward, generous or greedy
-  for _, k in ipairs({ 'honest', 'kind', 'brave', 'generous' }) do
+  for _, k in ipairs({ 'honest', 'kind', 'brave', 'generous', 'diligent', 'careful', 'loyal', 'modest' }) do
     local v = Self.trail(k)
     t[k], t[OPP[k]] = v >= 2, v <= -2
   end
+  -- the features of a life (44_perks) and the groups that think well or badly of the hero (47_rep)
+  if S.Perks then for k in pairs(h.perks or {}) do t['pk_' .. k] = true end end
   -- the character of 82_body: te_thrift, te_brave...
   local tm = h.tm and h.tm.have
   if tm then for k in pairs(tm) do t['te_' .. k] = true end end
@@ -216,6 +221,12 @@ local function value(k, h)
   elseif k == 'edu' then return h.edu or 0 elseif k == 'tier' then return h.job and h.job.tier or 0
   elseif k == 'cash' then Self.class(h); return wc.w
   elseif k:sub(1, 6) == 'trail.' then return Self.trail(k:sub(7))
+  elseif k:sub(1, 2) == 'n.' then return S.Check.n(k:sub(3))
+  elseif k:sub(1, 3) == 'sk.' then return S.Check.sk(k:sub(4))
+  elseif k:sub(1, 4) == 'rep.' then return S.Rep and S.Rep.get(k:sub(5)) or 0
+  elseif k == 'yrs' then return h.arr and h.arr[1] == h.town and (S.st.day - h.arr[2]) // 336 or 0
+  elseif k == 'skill' then return h.skill or 0
+  elseif k == 'kids' then return S.st.fam and S.st.fam.kids and #S.st.fam.kids or 0
   elseif k:match('^s%d$') then return h.stats[tonumber(k:sub(2))] or 0 end
   return 0
 end
@@ -299,7 +310,8 @@ function Self.choose(list, kind)
     local w = Self.weight(AFF:get(kind and kind .. '_' .. id or tostring(id)))
     ws[i] = w; sum = sum + w
   end
-  if sum <= 0 then return list[S.rnd(#list)] end
+  -- no candidate fits this hero: nothing happens (0.29.0; before, any of them came at random)
+  if sum <= 0 then return nil end
   local r = S.rnd(sum)
   for i, w in ipairs(ws) do r = r - w; if r <= 0 then return list[i] end end
   return list[#list]

@@ -1,5 +1,5 @@
 -- Shared by the tests of the simulator: loads the sources and gives a bot that lives a life the way a person would
-local MODS = { '00_base', '10_catalog', '20_world', '30_town', '40_hero', '41_body', '42_self', '50_acts', '55_people', '57_routine', '80_save' }
+local MODS = { '00_base', '10_catalog', '20_world', '30_town', '40_hero', '41_body', '42_self', '43_rpg', '44_perks', '47_rep', '50_acts', '55_people', '57_routine', '80_save' }
 dofile('sim/tests/strict.lua')
 for _, f in ipairs(MODS) do dofile((os.getenv('SIM_SRC') or 'sim/src') .. '/' .. f .. '.lua') end
 local S = Sim
