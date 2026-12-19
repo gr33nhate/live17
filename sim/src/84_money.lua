@@ -94,13 +94,14 @@ local function loanOf(k) for _, l in ipairs(mon().ln) do if l.k == k then return
 -- How much the bank trusts this person with: eight weekly incomes, more against property
 function M.limit()
   local h, t = hero(), Hero.town()
-  local lim, own = h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) * 8 or S.st.civ and S.st.civ.of and S.wx(1240) * 8 or 0, false
+  local lim, own = h.job and S.Work.weekPay(h,h.job) * 8 or S.st.civ and S.st.civ.of and S.wx(1240) * 8 or 0, false
   for i = 1, #t.plots do if t.plots[i] >> 16 & 3 == 2 then own = true; lim = lim + Town.price(t, i) // 4 end end
   for _, l in ipairs(mon().ln) do if l.k ~= 's' then lim = lim - l.p end end
   if h.traits and h.traits.record then lim = lim // 2 end
   if own and lim < 1000 * RATE then lim = 1000 * RATE end
   -- the bank trusts the well-off and the well-known more (42_self)
   if lim > 0 then lim = lim // 100 * S.Self.lean(t) end
+  if (h.auditUntil or 0)>S.st.day then lim=lim+lim//5 end
   return clamp(lim, 0, 4000000) // 1000 * 1000
 end
 local function borrow(k, sum, rate, wk, at)
@@ -697,7 +698,7 @@ local function weekly(n, r, years)
 end
 -- the least of one's own the bank asks
 function M.own(kind, cost) return cost * DOWN[kind][1] // 100 end
-local function income(h) return h.job and Hero.pay(S.st.towns[h.job.town], h.job.tier) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
+local function income(h) return h.job and S.Work.weekPay(h,h.job) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
 -- the bank answers: nil for yes, else why not
 local function refuse(kind, h, t, w, cost)
   if not Town.has(t, 'bank') then return L('В городе нет банка.', 'There is no bank in the town.') end

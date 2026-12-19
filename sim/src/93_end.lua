@@ -445,6 +445,7 @@ scr.dead = function()
   local b = { { 'h', L('Жизнь окончена', 'The life is over') }, { 'h', Hero.name() },
     { 't', (year - d.age) .. ' — ' .. year .. '. ' .. epi(d.cause, Town.pair(t), natP(t), d.age) .. '.' },
     { 't', L('Осталось: ', 'Left behind: ') .. S.money(h.cash + h.bank) .. '.' }, { 'gap', 8 } }
+  b[#b+1] = {'b',L('Здоровье и причины смерти','Health and causes of death'),go('mortality')}
   -- the buttons of the modules before (who goes on), all but their last: a new life is offered here
   for i = 1, #old - 1 do if old[i][1] == 'b' then b[#b + 1] = old[i] end end
   b[#b + 1] = { 'g', { L('Вечерняя газета', 'The evening paper'), go('obit') }, { L('Зал биографий', 'Hall of biographies'), library(2) },
@@ -663,6 +664,7 @@ scr.clan = function()
     b[#b + 1] = { 't', (w.k == 'rich' and L('Наказ: накопить ', 'The wish: save up ') .. S.money(w.n) or w.k == 'fame' and L('Наказ: известность 50 в своём городе', 'The wish: fame 50 in your town')
       or L('Наказ: десять лет без суда и ночных дел', 'The wish: ten years with no trial and no night work')) .. L(', до ', ', by ') .. w.by .. L(' года', '') }
   end
+  b[#b+1] = {'b',L('Наследие семьи','Family legacy'),go('legacy')}
   for i = #z.heads, 1, -1 do
     local q = z.heads[i]
     b[#b + 1] = { 'img', 120, function(g, x, y, wd)

@@ -11,7 +11,7 @@ local scr, clamp, max, min, F, T, money = U.screens, S.clamp, math.max, math.min
 local RATE = 40
 local M = {}
 S.Work = M
-local rep, res, paid, halt, tab = nil, nil, 0, nil, 1
+local res, paid, halt, tab = nil, 0, nil, 1
 
 -- The professions of a building: craft, load (1 desk, 2 on your feet, 3 heavy), the hard task, where the post is
 -- sent on business, a run ('lorry', 'bus', 'train') or what a call to a village is about, then the names by tier
@@ -228,6 +228,7 @@ local function wk()
   return w
 end
 local function TT(v) if type(v) == 'string' then return L(v, v) end return T(v) end
+function M.resetTab() tab=1 end
 local function roleAt(t, plot) local k = Town.at(t, plot); return k and ROLES[k.id], k end
 -- the name of a post: by the building, the tier and the plot (two shops need not call their people alike)
 function M.title(t, plot, tier)
@@ -523,7 +524,7 @@ local function gig(i, plain)
   local function done(score)
     local s = plain and 1 or stars(score)
     local d = j[8]
-    local n = give({ t.id, 'biz' }, gigPay(t, j) * ({ 25, 75, 100, 135 })[s + 1] // 100, 'wages')
+    local n = give({ t.id, 'biz' }, gigPay(t, j) * ({ 25, 75, 100, 135 })[s + 1] // 100, 'gig')
     local text = n > 0 and F(L('Заплатили {1}.', 'Paid {1}.'), money(n)) or L('Не заплатили.', 'Not paid.')
     text = text .. (s > 0 and learn(s) or '')
     if s == 3 then
@@ -950,11 +951,12 @@ scr.work = function()
     b[#b + 1] = { 's', T(k.name) .. (jt ~= t and ', ' .. Town.name(jt) or '') .. ' · ' .. money(weekPay(h, job)) .. L(' в нед.', ' a week') .. (pct > 0 and ' (+' .. pct .. '%)' or '') }
     b[#b + 1] = { 's', craft(r) .. ': ' .. h.skill .. '/100 · ' .. F(L('смен {1}/6 · к получке {2} · прогулов {3} из 3', 'shifts {1}/6 · due {2} · days missed {3} of 3'), job.wn or 0, money(job.due), job.miss) }
     b[#b + 1] = button('shift')
+    b[#b+1] = {'b', L('Возможности профессии','Trade skills'),function() U.go('trade_skill') end}
     if w.run or M.mode() then b[#b + 1] = { 'b', w.run and L('Ваш рейс', 'Your run') or M.mode() == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), function() U.go('run') end } end
     if r and jt == t then b[#b + 1] = { 'b', (st.day - w.hl >= 7 or w.hc) and L('Трудное дело', 'A hard task') or L('Трудное дело: позже', 'A hard task: later'), M.hard, nil, hardWhy() } end
     local nxt
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
-    if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(Hero.pay(jt, nxt)) .. L(' в нед.', ' a week')) end
+    if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(weekPay(h, {town=jt.id, plot=job.plot, tier=nxt})) .. L(' в нед.', ' a week')) end
     if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), function() U.go('mission') end } end
     b[#b + 1] = { 'g', { L('План недели', 'Week plan'), function() U.go('week_plan') end }, { L('Уволиться', 'Resign'), function() U.ask(L('Уволиться?', 'Leave the job?'), L('Место займут сразу.', 'The post will be filled at once.'), L('Уволиться', 'Leave'), function() return (select(2, A.run(A.by.quit))) end) end } }
   elseif st.civ and st.civ.of and st.towns[st.civ.of.c] then
@@ -976,7 +978,7 @@ scr.work = function()
       shown = shown + 1
       b[#b + 1] = { 's', T(k.name) .. ' · ' .. (load == 3 and L('тяжёлая', 'heavy') or load == 2 and L('на ногах', 'on your feet') or L('сидячая', 'desk'))
         .. L(' · нужно: ', ' · needs: ') .. T(K.edu[K.tier[v.tier].edu + 1]) .. ' · ' .. craft(r) }
-      b[#b + 1] = button('apply', nil, v, M.title(t, v.plot, v.tier), money(Hero.pay(t, v.tier)) .. L(' в нед.', ' a week'))
+      b[#b + 1] = button('apply', nil, v, M.title(t, v.plot, v.tier), money(weekPay(h, {town=t.id, plot=v.plot, tier=v.tier})) .. L(' в нед.', ' a week'))
     end
   end
   if shown <= 1 then
@@ -1016,41 +1018,78 @@ end
 
 -- The plan of the week and its summary ----------------------------------------------------------------------------------------
 local D = S.Day
-function D.live(n)
-  local st, h = S.st, S.st.hero
-  if not h or h.dead then return end
-  local w = wk()
-  local r = { n = 0, cash = h.cash + h.bank, hl = h.health, en = h.energy, fd = h.food, md = h.mood, sk = h.skill, sh = h.shifts, day = st.day }
-  paid, halt = 0, nil
+local function clearWork() res, paid, halt, tab = nil, 0, nil, 1 end
+S.on('load', clearWork)
+S.on('begin', function()
+  clearWork()
+  S.st.wk = nil
+end)
+local function finish(r, stop)
+  local h, w = S.st.hero, wk()
+  if h.dead then S.forget(); U.home('dead'); return end
+  w.rem = r.want - r.n
+  r.stop, r.paid, r.ru = stop, paid, S.ru
+  r.balance, r.diff = h.cash, h.cash + h.bank - r.cash
+  r.done, r.skill, r.after = h.shifts - r.sh, h.skill, { h.health, h.energy, h.food, h.mood }
+  r.tasks = (S.Plan.get().count or 0) - r.tasks0
+  w.report = r
+  S.save()
+  if r.want == 1 then
+    if not S.saveError then S.note((stop and stop .. ' ' or '') .. S.dateText() .. ' · ' .. S.Funds.signed(r.diff)
+      .. (r.done > 0 and L(' · смена отработана', ' · shift done') or '')) end
+  elseif U.stack[#U.stack][1] ~= 'week_report' then U.go('week_report') else U.page=1 end
+end
+-- Each slice is at most a week. A month continues over timers on the reader.
+local function advance(st, r)
+  if st ~= S.st then return end
+  local h, w, B = st.hero, wk(), S.Body
   local stop
-  -- news that asks for a decision stops the days (82_body); it is told once and then forgotten
-  local B = S.Body
-  if B then B.stop = nil end
-  for _ = 1, min(n, 7) do
-    local ill, job, home, hl = h.ill, h.job, h.home, h.health
+  if ctx.budget and ctx.budget.extend then pcall(ctx.budget.extend,ctx.budget,20000) end
+  for _ = 1, min(r.want - r.n, 7) do
+    if Scene.waiting() > 0 or st.story and st.story.pend and not st.story.off then
+      stop = L('Сначала примите решение.', 'Make the pending decision first.'); break
+    end
+    local day, ill, job, home = st.day, h.ill, h.job, h.home
     D.one()
-    r.n = r.n + 1
-    stop = h.dead and '' or h.ill and not ill and L('Вы заболели.', 'You have fallen ill.') or job and not h.job and L('Вы остались без работы.', 'You are out of work.')
-      or home and not h.home and L('Вы остались без жилья.', 'You have lost your home.') or h.food <= 0 and L('Вам нечего есть.', 'You have nothing to eat.')
-      or h.health < 40 and hl >= 40 and L('Здоровье на исходе.', 'Your health is failing.') or halt or B and B.stop ~= '' and B.stop or nil
+    r.n = r.n + st.day - day
+    stop = h.dead and '' or st.day == day and L('Нужно ваше участие.', 'Your input is needed.')
+      or h.ill and (not ill or h.ill.sev == 2 and r.want > 1) and L('Требуется лечение.', 'Treatment needed.')
+      or job and not h.job and L('Вы остались без работы.', 'You are out of work.')
+      or home and not h.home and L('Вы остались без жилья.', 'You have lost your home.')
+      or h.food <= 0 and L('Вам нечего есть.', 'You have nothing to eat.')
+      or halt or B.stop ~= '' and B.stop or (r.want > 1 and S.Plan.stop(h)) or nil
     if not stop and not Hero.works(h) and h.cash < 20 * RATE and st.day >= (w.pd or 0) and not (h.jail or h.army) then
       w.pd = st.day + 14
-      stop = L('Деньги на исходе, а работы нет. Загляните: «Дела», «Работа». Простая найдётся всегда, а на доске есть подработки.', 'Money is running out and there is no job. Look into Affairs, Work: simple work is always there, and the board has odd jobs.')
+      stop = L('Деньги на исходе. Проверьте вакансии и подработки.', 'Money is running low. Check jobs and gigs.')
     end
-    if stop or Scene.waiting() > 0 then break end
+    if stop or Scene.waiting() > 0 or h.army or st.way then break end
   end
-  if B then B.stop = nil end
-  if h.dead then S.forget(); U.home('dead'); return end
-  S.save()
-  w.rem = n - r.n
-  r.stop, r.paid = stop, paid
-  rep = r
-  local diff = h.cash + h.bank - r.cash
-  local function d(now, was) return (now >= was and '+' or '') .. now - was end
-  if n == 1 then
-    S.note((stop and stop .. ' ' or '') .. S.dateText() .. ': ' .. L('деньги ', 'cash ') .. (diff >= 0 and '+' or '') .. money(diff) .. L(' · бодрость ', ' · energy ') .. d(h.energy, r.en) .. L(' · сытость ', ' · food ') .. d(h.food, r.fd)
-      .. (h.shifts > r.sh and L(' · смена отработана', ' · shift done') or ''))
-  elseif U.stack[#U.stack][1] ~= 'week_report' then U.go('week_report') end
+  B.stop = nil
+  if stop or r.n >= r.want or Scene.waiting() > 0 or h.army or st.way then return finish(r,stop) end
+  w.rem, w.report = r.want - r.n, nil
+  if not S.save() then return end
+  local function resume()
+    if U.busyGo ~= resume then return end
+    U.busy, U.busyGo = nil, nil
+    if S.st ~= st then return end
+    local ok, err = S.Log.call('plan', advance, st, r)
+    if not ok then S.err = err; S.note(tostring(err)) end
+    if not U.busy and not h.dead then S.Story.tick(); Scene.tick() end
+    U.redraw()
+  end
+  U.busy, U.busyGo = L('Прошло дней','Days passed') .. ' ' .. r.n, resume
+  if ctx.after then
+    local ok, v, err = pcall(ctx.after, ctx, 30, resume)
+    if ok and v ~= false and not err then return end
+  end
+  resume()
+end
+function D.live(n)
+  local st, h = S.st, S.st.hero
+  if not h or h.dead or U.busy or n <= 0 then return end
+  paid, halt, S.Body.stop = 0, nil, nil
+  advance(st, { want=min(28,n), n=0, cash=h.cash+h.bank, hl=h.health, en=h.energy, fd=h.food,
+    md=h.mood, sk=h.skill, sh=h.shifts, day=st.day, tasks0=S.Plan.get().count or 0 })
 end
 local function pace(g, x, y, wd)
   local w = wk()
@@ -1062,40 +1101,39 @@ end
 scr.week_plan = function()
   local st, h, t, w = S.st, S.st.hero, Hero.town(), wk()
   local job, home = h.job, h.home
-  local pay = job and weekPay(h, job) * (w.tempo == 3 and 115 or w.tempo == 1 and 90 or 100) // 100 or 0
-  local rent = home and home.rent and Town.rent(st.towns[home.town], (Town.at(st.towns[home.town], home.plot)), home.plot) or 0
-  local food = A.costOf(A.by.buy_food, t, 0) + (home and (S.winter() and 70 or 40) or 0)
-  local net = pay - rent - food
-  local here = home and home.town == t.id
-  local gain, cost = here and 100 or S.winter() and 40 or 60, job and Hero.tire(45, job.tier == 1) + (w.tempo == 3 and 8 or 0) or 0
-  local b = { { 'h', L('План недели', 'Week plan') }, { 't', L('За неделю: ', 'A week: ') .. (net >= 0 and '+' or '') .. money(net) },
-    { 's', L('жалованье ', 'wages ') .. money(pay) .. L(' · жильё ', ' · rent ') .. money(rent) .. L(' · еда ', ' · food ') .. money(food) },
-    { 'gap', 6 }, { 't', L('Как работать', 'Work pace') }, { 'img', 50, pace },
-    { 's', w.tempo == 1 and L('навык растёт быстрее, жалованье -10%', 'skill grows faster, pay -10%') or w.tempo == 3 and L('жалованье +15%, устаёте сильнее', 'pay +15%, much more tiring') or L('обычное жалованье и усталость', 'usual pay and fatigue') },
-    { 'gap', 6 }, { 't', L('Хватит ли сил', 'Will your strength last') .. ': ' .. (gain - cost >= 20 and L('да', 'yes') or L('нет', 'no')) },
-    { 's', L('Ночлег: ', 'Bed: ') .. (here and L('дом', 'home') or L('улица', 'the street')) .. L(', сон даёт ', ', sleep gives ') .. gain .. (cost > 0 and L(', смена забирает ', ', a shift takes ') .. cost or '') .. '. '
-      .. (gain - cost < 20 and (here and L('Сбавьте темп.', 'Slow down.') or L('Сначала найдите крышу над головой.', 'Find a roof first.')) or '') }, { 'gap', 6 } }
+  local f = S.Funds.forecast()
+  local b = { {'h', L('План недели', 'Week plan')},
+    {'b', L('Прогноз на 7 дней', '7-day estimate'), function() U.go('budget') end, S.Funds.signed(f.net)},
+    {'s', S.F(L('На руки {1} · дом {2} · еда {3}', 'Take-home {1} · home {2} · food {3}'), money(f.pay), money(f.rent), money(f.food))},
+    {'s', S.F(L('Смен {1}. По сегодняшним ценам, без случайных трат и выплат по долгам.',
+      '{1} shifts at current prices, before unexpected costs and debt payments.'), f.shifts)} }
+  if f.short then b[#b+1] = {'s', L('Нет магазина с припасами. Найдите еду.', 'No groceries here. Find food.')} end
+  if job then
+    b[#b+1] = {'img', 50, pace}
+    b[#b+1] = {'s', w.tempo == 1 and L('Навык растёт быстрее, оклад -10%', 'Faster learning, base pay -10%')
+      or w.tempo == 3 and L('Оклад +15%, силы -8 за смену', 'Base pay +15%, energy -8 per shift') or L('Обычный темп работы','Regular work pace')}
+    local gain = home and home.town == t.id and 100 or S.winter() and 40 or 60
+    local cost = Hero.tire(45,job.tier == 1) + (w.tempo == 3 and 8 or 0)
+    b[#b+1] = {'s', S.F(L('Силы на смену {1} · после сна до {2}', 'Shift energy {1} · after sleep up to {2}'),cost,gain)}
+  else b[#b+1] = {'g', {L('Найти работу','Find work'),function() U.go('work') end},{L('Подработки','Odd jobs'),function() U.go('gigs') end}} end
+  S.Plan.rows(b)
   if w.rem > 0 then b[#b + 1] = { 'b', L('Дожить прерванные дни: ', 'Live the paused days: ') .. w.rem, function() D.live(w.rem) end } end
   b[#b + 1] = { 'g', { L('Неделя', 'One week'), function() D.live(7) end }, { L('Месяц', 'One month'), function() U.ask(L('Прожить месяц подряд?', 'Live a month in a row?'), L('Время остановится само, если случится важное: болезнь, долг, письмо.', 'Time stops by itself if something important happens: illness, a debt, a letter.'), L('Прожить месяц', 'Live a month'), function() D.live(28) end) end } }
-  if rep then b[#b + 1] = { 'b', L('Последний итог', 'Last result'), function() U.go('week_report') end } end
+  if w.report then b[#b + 1] = { 'b', L('Последний итог', 'Last result'), function() U.go('week_report') end } end
   return b
 end
 scr.week_report = function()
-  local r, h, w = rep, S.st.hero, wk()
+  local h, w = S.st.hero, wk()
+  local r = w.report
   local b = { { 'h', r and F(L('Итог: {1} дн.', 'Result: {1} d'), r.n) or L('Итог', 'Result') } }
   if r then
-    if r.stop and r.stop ~= '' then b[#b + 1] = { 'note', r.stop } end
-    local net = h.cash + h.bank - r.cash
-    b[#b + 1] = { 't', money(h.cash) .. '  (' .. (net >= 0 and '+' or '') .. money(net) .. ')' }
-    local s = L('смен: ', 'shifts: ') .. h.shifts - r.sh
-    if r.paid > 0 then s = s .. L(' · получено ', ' · earned ') .. money(r.paid) end
-    if h.skill > r.sk then s = s .. ' · ' .. craft(h.job and roleAt(S.st.towns[h.job.town], h.job.plot)) .. ' +' .. h.skill - r.sk .. ' (' .. h.skill .. '/100)' end
-    b[#b + 1] = { 's', s }
+    if r.stop and r.stop ~= '' then b[#b+1] = {'note', r.ru == S.ru and r.stop or L('План прерван.', 'Plan paused.')} end
+    b[#b+1] = {'b', L('Изменение средств','Net change'), function() U.go('budget') end, S.Funds.signed(r.diff)}
+    b[#b+1] = {'s', S.F(L('Смен {1} · начислено {2} · занятий по плану {3}', 'Shifts {1} · gross pay {2} · activities {3}'), r.done, money(r.paid), r.tasks)}
+    if r.skill > r.sk then b[#b+1] = {'s', L('Умение +','Skill +') .. (r.skill-r.sk)} end
     local function need(label, now, was) b[#b + 1] = { 'bar', label .. (now ~= was and (now > was and ' +' or ' ') .. now - was or ''), now } end
-    need(L('Здоровье', 'Health'), h.health, r.hl); need(L('Бодрость', 'Energy'), h.energy, r.en)
-    need(L('Сытость', 'Food'), h.food, r.fd); need(L('Настрой', 'Mood'), h.mood, r.md)
-    local n1 = S.st.news[1]
-    if n1 and n1[1] >= r.day then b[#b + 1] = { 's', L('Из дневника: ', 'From the diary: ') .. S.newsText(n1) } end
+    need(L('Здоровье', 'Health'), r.after[1], r.hl); need(L('Бодрость', 'Energy'), r.after[2], r.en)
+    need(L('Сытость', 'Food'), r.after[3], r.fd); need(L('Настрой', 'Mood'), r.after[4], r.md)
     if h.ill then
       b[#b + 1] = { 't', L('Болезнь отнимает здоровье и силы. Сама она проходит плохо: нужен врач или лекарство.', 'Illness drains health and strength. It passes badly by itself: see a doctor or take medicine.') }
       b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), function() U.go('clinic') end }

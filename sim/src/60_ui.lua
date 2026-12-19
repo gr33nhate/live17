@@ -221,7 +221,8 @@ U.bold = bold
 function U.scale(x, y, w, i, n, lo, hi, set)
   if n < 2 then return end
   local at = x + (w - 1) * (S.clamp(i, 1, n) - 1) // (n - 1)
-  fill(x, y + 12, at - x, 5); g:rect(x, y + 12, w, 5)
+  if at>x then fill(x, y + 12, at - x, 5) end
+  g:rect(x, y + 12, w, 5)
   local marks = n > 21 and 21 or n
   for k = 1, marks do local t = x + (w - 1) * (k - 1) // (marks - 1); g:line(t, y + 19, t, y + 24) end
   fill(at - 9, y, 19, 29); U.paper(at - 7, y + 2, 15, 25)
@@ -370,7 +371,7 @@ function U.draw(canvas)
   if U.busy then frame(); mid(0, W, 380, U.busy, 22, true); U.hits = {}; return end
   local blocks = U.screens[top[1]](top[2]) or {}
   local note = S.saveError and L('Игра не сохранена. Проверьте свободное место.', 'Game not saved. Check free space.') or S.said
-  if note and (top[1] == 'start' or top[1] == 'hero' and (S.saveError or note == S.recovered) or not (blocks[1] and blocks[1][1] == 'img')) then table.insert(blocks, 2, { 'note', note }) end
+  if note and (top[1] == 'start' or top[1] == 'hero' or not (blocks[1] and blocks[1][1] == 'img')) then table.insert(blocks, 2, { 'note', note }) end
   local bare = not (S.st and S.st.hero) or U.bare[top[1]]
   -- cut into pages: a title is never left alone at the foot of a page
   -- a bare page starts at 46, not at TOP: its room is the same 46..730, so the foot given is TOP higher

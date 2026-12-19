@@ -249,7 +249,7 @@ local function odds(k, s)
   elseif k == 'sugar' then return 0, y < 1923 and 35 or 95, 0 end
   return 10, 80, 0
 end
-local function price(k, s) return DATA:get(k).p * RATE * (7 + s * 3) // 10 end
+local function price(k, s) return S.medCost(DATA:get(k).p * RATE * (7 + s * 3) // 10) end
 -- An injury: leg, arm, head, burn, cut, ribs. why: a pair, what happened. Answers the line for the screen.
 -- Other modules call S.Body.hurt(kind, why) for anything that breaks bones
 function B.hurt(k, why, cause)
@@ -303,6 +303,7 @@ local function risk()
   table.sort(why, function(x, y) return x[1] > y[1] end)
   local s = ''
   for i = 1, math.min(4, #why) do s = s .. (i > 1 and ', ' or '') .. S.lower(T(why[i][2])) end
+  sum=S.risk(sum)
   return T(R[sum < 10 and 1 or sum < 50 and 2 or sum < 150 and 3 or 4]), s
 end
 
@@ -451,7 +452,7 @@ local function cannot(o, a)
 end
 local function run(o, a)
   local die, alt, f, text = o.die, o.alt, o[2], o[3]
-  if die and rnd(100) <= num(die[1]) then B.kill(die[2], die[3]); return T(die[3]) end
+  if die and rnd(100) <= S.risk(num(die[1])) then B.kill(die[2], die[3]); return T(die[3]) end
   if alt and rnd(100) <= num(alt[1]) then f, text = alt[2] or f, alt[3] or text end
   if f.open then
     table.remove(S.st.scenes, 1)
@@ -667,6 +668,7 @@ end
 -- ================================================================ crafts
 local function craftOf(k) return tonumber(TRADES:match(' ' .. (k and k.id or '') .. '=(%d+)')) or 10 end
 -- 0..100 in a craft, and its title
+B.jobCraft = craftOf
 function B.craft(id) local c = hero().crafts; return (c and c[id] or 0) // 100 end
 function B.craftBonus(k, base)
   local id = craftOf(k)
@@ -1031,10 +1033,10 @@ function Hero.night(where)
   -- an injury and an illness that has woken up take the strength of the new day
   if h.inj then h.energy = math.max(0, h.energy - 5 * h.inj.g) end
   for _, e in pairs(h.ail or {}) do if e.s >= 2 and not held(e) then h.energy = math.max(0, h.energy - (e.s == 3 and 10 or 4)) end end
-  if S.winter() and rnd(100000) <= 30 * (tired < 30 and 16 or 10) // 10 * (Hero.age() > 60 and 5 or 2) // 2 then
+  if S.winter() and rnd(100000) <= S.risk(30 * (tired < 30 and 16 or 10) // 10 * (Hero.age() > 60 and 5 or 2) // 2) then
     B.stop = B.hurt(rnd(2) == 1 and 'leg' or 'arm', { 'Гололёд, крыльцо, три ступеньки.', 'Ice, a porch, three steps.' }, 'cold')
   end
-  if rnd(1000000) <= 2 then return B.kill('luck', DATA:get('luck')[rnd(4)]) end
+  if rnd(1000000) <= S.risk(2) then return B.kill('luck', DATA:get('luck')[rnd(4)]) end
   -- a gauge at the edge: the game speaks first
   if h.jail or h.army or Scene.waiting() > 0 or day - (bd.any or -99) < 4 then return end
   for _, k in ipairs{ 1, 4, 3, 2 } do
@@ -1078,7 +1080,7 @@ S.on('week', function()
     end
   end
   -- old age comes to everybody: every week after fifty, sooner to a worn body
-  if rnd(48000) <= ageRisk() then
+  if rnd(48000) <= S.risk(ageRisk()) then
     local old = Hero.age() >= 65
     return B.kill(old and 'age' or 'heart', old and { 'Во сне, в своей постели. На столе остался недопитый чай.', 'In your sleep, in your own bed. A cup of tea was left unfinished.' }
       or { 'Сердце остановилось на ходу, посреди обычного дня.', 'The heart stopped in the middle of an ordinary day.' })
@@ -1086,12 +1088,12 @@ S.on('week', function()
   for _, k in ipairs(AILS) do
     local e = h.ail and h.ail[k]
     if not e then
-      if rnd(480000) <= yearly(h, k) then B.catch(k) end
+      if rnd(480000) <= S.risk(yearly(h, k)) then B.catch(k) end
     elseif held(e) then    -- quiet for half a year
     elseif e.s == 3 then
       local d = DATA:get(k)
       Hero.fx({ health = -1 }, k)
-      if rnd(1000) <= d.d then return B.kill(k, { 'Болезнь была дольше вас, но ненамного.', 'The illness outlived you, but not by much.' }) end
+      if rnd(1000) <= S.risk(d.d) then return B.kill(k, { 'Болезнь была дольше вас, но ненамного.', 'The illness outlived you, but not by much.' }) end
     elseif rnd(1000) <= (k == 'tumor' and 40 or 13) then
       local d = DATA:get(k)
       e.s, e.v = e.s + 1, true

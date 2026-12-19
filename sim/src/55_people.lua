@@ -211,5 +211,6 @@ act('repay', {'Вернуть долг','Pay the debt back'}, { mins = 20,
   end,
   run = function(h, t, i, p)
     S.pay('hero', { t.id, 'folk' }, p.lent, 'loan'); p.lent = 0; warm(p, 5)
+    if S.Memory then S.Memory.remember(p,'paid'); S.Self.deed('honest') end
     return L('Долг возвращён.', 'The debt is paid.')
   end })

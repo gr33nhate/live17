@@ -43,6 +43,7 @@ function S.begin(year, place, who, origin, code, nations)
   U.home('gen', 20)
   local function finish()
     local st = S.st
+    st.level = S.Create.level or 2
     -- the village is the smallest place with a road, the small town a middling one, the capital is town 1
     local order = {}
     for id, t in ipairs(st.towns) do order[#order + 1] = { id, Town.pop(t) } end

@@ -54,9 +54,9 @@ local D = S.data({
     { {'Бежать за границу','Flee abroad'}, false, {'Бумаги ходят по канцеляриям дней десять. Если к тому времени вы будете по ту сторону границы, закон этой страны вас не достанет. Если нет, придёт патруль.','The papers take about ten days to go round the offices. If by then you are on the other side of the border, the law of this country will not reach you. If not, a patrol will come.'}, sp = 'run' } } },
   patrol = { t = {'Патруль','A patrol'}, x = {'Двое с повязками и третий с бумагой. В бумаге ваше имя, написанное без ошибок.','Two men with armbands and a third with a paper. The paper has your name on it, spelt without a mistake.'}, o = { { {'Идти с ними','Go with them'}, sp = 'go' } } },
   ring_fix = { t = {'Предложение перед боем','An offer before the fight'}, x = {'Человек пахнет сигарой и чужими деньгами. «В субботу ты ляжешь во втором раунде. Вот {n}. Если не ляжешь, ляжешь в воскресенье».','He smells of cigars and other people\'s money. "On Saturday you go down in the second round. Here is {n}. If you do not, you go down on Sunday."'}, o = {
-    { {'Взять и лечь','Take it and go down'}, { fame = -6, mood = -12 }, {'Вы упали красиво. Мальчишка на галёрке заплакал, он ставил на вас пятак.','You fell beautifully. A boy in the gallery cried; he had bet a nickel on you.'}, sp = 'fixtake' },
-    { {'Отказаться','Refuse'}, { fame = 4 }, {'Он пожал плечами и поставил на вас.','He shrugged and put his money on you.'}, sp = 'fixno', fx2 = { fame = 4, health = -16 }, alt = {'В воскресенье вас встретили втроём. Зато в субботу вы победили.','On Sunday three of them met you. But on Saturday you won.'} },
-    { {'Взять деньги и победить','Take the money and win'}, false, {'Вы победили и взяли дважды. Ночью под окнами кто-то долго молчал.','You won and were paid twice. At night somebody was silent under your windows for a long time.'}, sp = 'fixwin', fx2 = { health = -18 }, alt = {'Вас побили честно, и это обиднее всего.','You were beaten fairly, which hurts the most.'} } } },
+    { {'Взять и лечь','Take it and go down'}, { fame = -6, mood = -12 }, {'Вы упали красиво. Мальчишка на галёрке заплакал, он ставил на вас пятак.','You fell beautifully. A boy in the gallery cried; he had bet a nickel on you.'}, mark = 'crook', sp = 'fixtake' },
+    { {'Отказаться','Refuse'}, { fame = 4 }, {'Он пожал плечами и поставил на вас.','He shrugged and put his money on you.'}, mark = 'honest', sp = 'fixno', fx2 = { fame = 4, health = -16 }, alt = {'В воскресенье вас встретили втроём. Зато в субботу вы победили.','On Sunday three of them met you. But on Saturday you won.'} },
+    { {'Взять деньги и победить','Take the money and win'}, false, {'Вы победили и взяли дважды. Ночью под окнами кто-то долго молчал.','You won and were paid twice. At night somebody was silent under your windows for a long time.'}, mark = 'crook', sp = 'fixwin', fx2 = { health = -18 }, alt = {'Вас побили честно, и это обиднее всего.','You were beaten fairly, which hurts the most.'} } } },
   bd_fight = { t = {'Спор о названии','A quarrel about the name'}, x = {'{n} считает, что на афише фамилии надо писать по алфавиту. {Его|Её} фамилия, разумеется, на нужную букву.','{n} thinks the names on the poster should go by the alphabet. {His|Her} name, naturally, starts with the right letter.'}, o = {
     { {'Писать по алфавиту','By the alphabet then'}, { band = 10, mood = -3 }, {'Афиша стала длиннее, а группа дружнее.','The poster got longer and the group got closer.'} },
     { {'Писать только название','Only the group\'s name'}, { band = -8, pop = 2 }, {'Обиделись все поровну. Это тоже единство.','Everyone was equally hurt. That is unity too.'} } } },
@@ -949,6 +949,7 @@ local SP = {
 }
 local function answer(a, i)
   local o = page(a).o[i]
+  S.Self.deed(o.mark)
   local r = o.sp and SP[o.sp](a)
   if type(r) == 'string' then return r end
   if r == false then

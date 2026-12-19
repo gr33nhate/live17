@@ -65,6 +65,7 @@ local function start(t, k, sum)
   H.setWall(t, i, job.w)
   if k.cap > 0 or k.id == 'offices' then st.plans = st.plans or {}; st.plans[t.id * 1000 + i] = { k = K.by[k.id], r = rowsFor(k) } end
   if c then Hall.done(c, late) else st.self = { t = t.id, i = i, left = K.weeks(k) * 10 } end
+  if who == 'hero' then S.Legacy.site(t,i,k) end
   if job.biz and S.Biz.start then S.Biz.start(t, i) end
   local of = who == 'gov' and Hall.mayorHere(t)
   if of then of.appr = min(100, of.appr + 3) end

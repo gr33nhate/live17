@@ -453,7 +453,7 @@ local STORIES = {
     { x = {'За одну статью вы получили чемодан и чужую границу. По пятницам нужно расписываться у пристава. Он зевает, но книгу держит открытой.',
            'One article earned you a suitcase and a foreign border. On Fridays you sign the book at the officer\'s desk. He yawns but keeps the book open.'},
       o = { { {'Расписаться', 'Sign'} }, { {'Расписаться с ошибкой в его имени', 'Sign and misspell his name'}, function(p) calm(p, 6) end } }, start = function(s, cid) s.cid = cid end,
-      aim = {'Отработать 12 недель без новых дел в суде', 'Work 12 weeks without a new court case'}, weeks = 12, done = function(p, s) return worked(p, s, 12) end },
+      aim = {'Отработать 12 недель без новых дел в суде', 'Work 12 weeks without a new court case'}, weeks = 12, done = function(p, s) return worked(p, s, 12) and not (S.st.law and S.st.law.cs[1]) end },
     { x = {'Пристав отложил перо. «Нас просят напечатать, что вы раскаялись. Тогда домой. А наша газета просит напечатать, почему нет. Тогда останетесь насовсем».',
            'The officer put down his pen. "They ask us to print that you repent. Then you may go home. And our paper asks you to write why not. Then you stay for good."'},
       o = { { mark = 'honest', {'Писать правду', 'Write the truth'}, function(p, s) s.n = 1; fame(s.cid, 25); p.traits.record = nil; train(8) end },
@@ -745,8 +745,26 @@ scr.story = function()
   if not s or not s.pend or not c then return { { 'h', L('История', 'The story') }, { 't', Story.aimText() or '' } } end
   local d = Story.def()
   local b = { { 'h', T(d.t) }, { 's', L('глава ', 'chapter ') .. s.ch .. L(' из ', ' of ') .. #d }, { 'gap', 6 }, { 't', fill(c.x) }, { 'gap', 10 } }
+  if s.id == 'rebuild' and s.ch == 2 then
+    local d = S.Civic.scales(S.st.towns[s.home])
+    b[#b+1] = {'s',S.F(L('Чистота {1}/10 · медицина {2}/10 · порядок {3}/10', 'Clean {1}/10 · care {2}/10 · safety {3}/10'),d.clean,d.care,d.safe)}
+  end
   for k, o in ipairs(c.o) do
-    b[#b + 1] = { 'b', sums(T(o[1])), function() if Story.choose(k) then S.save(); U.back() end end }
+    local hint
+    if s.id == 'rebuild' and s.ch == 2 then
+      local left = hero().cash - (k == 3 and 5 or 15) * RATE
+      hint = left >= 0 and L('Остаток','Left') .. ' ' .. S.money(left) or L('Не хватает','Short') .. ' ' .. S.money(-left)
+      local t = S.st.towns[s.home]
+      local key = ({'clean','care','safe'})[k]
+      local now, nextValue = S.Civic.scales(t)[key], S.Civic.scales(t,({'water','clinic','patrol'})[k])[key]
+      hint = now .. ' → ' .. nextValue .. ' · ' .. hint
+    end
+    b[#b + 1] = { 'b', sums(T(o[1])), function()
+      if Story.choose(k) then
+        S.save(); U.back()
+        if s.id == 'rebuild' and s.ch == 2 then U.go('local_history',s.home) end
+      end
+    end, hint }
   end
   b[#b + 1] = { 'gap', 10 }
   if s.ch == 1 and not (c.done and #c.o > 1) then

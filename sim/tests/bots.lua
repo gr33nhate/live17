@@ -1,5 +1,6 @@
 -- Bots over whole lives of the built package (SIM_PKG=sim/pkg), for the balance of the game, not a pass/fail test.
 --   SCEN = worker | student | home | mayor | business | crook | best | mix   (best: a careful player; mix: all in turn)
+--   LEVEL=1, 2 or 3 selects Story, Simulation (default) or Realism.
 --   ORIGINS=1 rotates through the story starts, taking the first affordable choice.
 --   LIVES (20), YEARS (40); ONLY=n replays life n with its news; pages are answered at random (best: wisely).
 --   MEMLOG=1 memory and save size every 5 years, REGLOG=1 the town's regard and the money class every 10 years
@@ -18,6 +19,8 @@ dofile('sim/tests/strict.lua')
 dofile(os.getenv('SIM_PKG') .. '/index.lua'); on_load(fake)
 local S = Sim
 local A, Hero, Town, W = S.A, S.Hero, S.Town, S.W
+S.Create.level=tonumber(os.getenv('LEVEL') or '2')
+assert(S.Create.level==1 or S.Create.level==2 or S.Create.level==3)
 local RATE = S.RATE or 40
 local function turn() for q = 1, 200 do if fake.turn() == 0 then break end end end
 turn()

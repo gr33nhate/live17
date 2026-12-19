@@ -687,11 +687,13 @@ local function reqDo(a, i)
   local t, n = a.tpl, a.amt
   local x, y = P.pairs(p)
   if i == 3 then
+    S.Memory.remember(p,'refuse')
     p.rel = max(0, p.rel - (t == 6 and 20 or 18))
     S.news({ 'Вы отказали в трудной просьбе: {1} {2}. Дружба упала.', 'You refused a hard request: {1} {2}. The friendship has suffered.' }, 0, x, y)
     return
   elseif i == 2 then
     if t == 4 then Hero.fx({ energy = -16, mood = -3 }) elseif t == 5 then Hero.fx({ mood = -4 }) else S.pay('hero', { p.town, 'folk' }, half(a), 'gift') end
+    S.Memory.remember(p,'help')
     p.rel = clamp(p.rel + PART[t], 0, 100)
     return
   end
@@ -705,6 +707,8 @@ local function reqDo(a, i)
     if h.job and h.job.due >= n then h.job.due = h.job.due - n else S.pay('hero', { p.town, 'biz' }, min(h.cash, n), 'gift') end
   else h.hasRec = nil end
   Hero.fx({ energy = f[2], mood = f[3], health = t == 3 and -4 or 0 }, 'tired')
+  S.Memory.remember(p,t<=2 and 'loan' or 'help')
+  S.Self.deed('kind')
   p.rel = clamp(p.rel + f[1], 0, 100)
   p.last = S.st.day
   local done = D:get('req' .. t)[4]

@@ -220,6 +220,15 @@ scr.world = function()
     U.text(14, 500, L('Размер мира', 'World size'), 19); U.bold(168, 499, SZ[C.size], 20)
     scale(26, 530, 428, C.size, 3, SZ[1], SZ[3], function(k) C.size = k end)
     btn(8, 722, 148, 66, L('Назад', 'Back'), function() U.back() end)
+    local levels = { L('История', 'Story'), L('Симуляция', 'Simulation'), L('Реализм', 'Realism') }
+    local level = C.level or 2
+    U.bold(14, 590, L('Сложность', 'Difficulty'), 19)
+    for i = 1, 3 do
+      U.btn(8 + (i - 1) * 156, 618, 150, 48, levels[i], function() C.level = i end, false, level == i)
+    end
+    U.text(14, 679, level == 1 and L('Меньше болезней и травм. Лечение -25%.', 'Lower risks. Care costs 25% less.')
+      or level == 3 and L('Риски выше. Лечение дороже на 50%.', 'Higher risks. Care costs 50% more.')
+      or L('Обычные риски и цены на лечение.', 'Normal risks and medical costs.'), 16)
     btn(164, 722, 308, 66, L('Дальше: судьба', 'Next: fate'), function() U.go('origin') end, true)
   end)
 end

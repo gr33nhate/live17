@@ -724,7 +724,7 @@ local function addJobs(a, t)
   -- the same leads as the work page's (Hero.leads); the ninth field is the way in minutes (old issues keep km in the eighth)
   for _, e in ipairs(Hero.leads(t, 5)) do
     local q, best = st.towns[e.id], e.best
-    a[#a + 1] = { 2, 'J', e.id, Town.kindOf(q.plots[best.plot]), best.tier, Hero.pay(q, best.tier), e.n, 0, e.mins }
+    a[#a + 1] = { 2, 'J', e.id, Town.kindOf(q.plots[best.plot]), best.tier, S.Work.weekPay(st.hero,{town=q.id,plot=best.plot,tier=best.tier}), e.n, 0, e.mins }
   end
   for _, r in ipairs(W.roadsOf(t.id)) do
     local id = r[1] == t.id and r[2] or r[1]
@@ -767,6 +767,9 @@ for id, tag in ('issue ads issue2 mail'):gmatch('(%w+) (%a+)') do
       local pr, n = state(), currentNo(t)
       local it = { n = n, a = compose(n, t), ad = (S.hash(S.st.seed, 7, 3) % ADS.n + n) % ADS.n + 1, c = t.id }
       addJobs(it.a, t)
+      for _,r in ipairs(S.st.reports or {}) do
+        if monthNo(r.day)+1==n then table.insert(it.a,1,{1,'local',r}) end
+      end
       pr.iss[#pr.iss + 1] = it
       table.sort(pr.iss, function(x, y) return x.n < y.n end)
       while #pr.iss > KEEP do table.remove(pr.iss, 1) end
@@ -782,7 +785,10 @@ local function article(e)
   local st = S.st
   local function nm(id) local t = st.towns[id or 0]; return t and Town.name(t) or '?' end
   local kind = e[2]
-  if kind == 'T' then
+  if kind=='local' then
+    local r=e[3]
+    return S.Legacy.article(r)
+  elseif kind == 'T' then
     local it = e[3] <= CNT[e[1]] and TPL:get(OFF[e[1]] + e[3])
     if not it then return '?', '' end
     local ta, tb = st.towns[e[4]], st.towns[e[5]]

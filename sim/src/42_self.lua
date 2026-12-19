@@ -25,6 +25,8 @@ function Self.mark(k, n)
   if not h or not OPP[k] then return end
   h.trail = h.trail or {}
   h.trail[k] = (h.trail[k] or 0) + (n or 1)
+  Self.touch()
+  if S.Legacy then S.Legacy.deed(h,k,n or 1) end
   -- a bad deed is remembered where it was done: far from there nobody has heard of it (regardParts)
   if (k == 'crook' or k == 'cruel') and (n or 1) > 0 then h.shame = h.town end
 end
@@ -318,7 +320,7 @@ end
 -- ------------------------------------------------------------------ the trail from an answer
 -- Scene choices carry explicit marks. A translation never determines a deed.
 function Self.deed(mark)
-  if mark then Self.mark(mark); Self.touch() end
+  if mark then Self.mark(mark) end
 end
 
 -- ------------------------------------------------------------------ what a page gives: one applier
@@ -351,7 +353,7 @@ function Self.apply(fx, o)
     return nil, S.F(L('Не хватает денег: нужно {1}.', 'Not enough money: {1} needed.'), S.money(x.price))
   end
   if x.civicWork then
-    local no = S.Civic.project(t, x.civicWork)
+    local no = S.Civic.project(t, x.civicWork, x.price)
     if no then return nil, no end
   end
   if x.price then

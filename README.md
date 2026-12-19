@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.27.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.28.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -13,6 +13,14 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | ![Map](docs/img/sim/en/map.png) | ![Work](docs/img/sim/en/work.png) | ![Family](docs/img/sim/en/family.png) |
 | **Health** | **Newspaper** | **Court and law** |
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
+
+## New in 0.28.0
+
+Choose difficulty when creating a world. The hero page shows the current objective and shortcuts for the situation. Open Week plan to schedule activities by weekday, set pause rules and choose a savings target. Budget tracks the last 28 days of transfers and links to the next pay forecast.
+
+Use the chart on the map to compare towns. Open Work for your trade’s special action. Fate shows how deeds affect your character. The family page keeps a record of inheritance. A year after a town project, look for its results in the paper.
+
+Older saves use Simulation difficulty. Spending records and local shift counts start when you upgrade.
 
 ## What is in the game
 
@@ -46,7 +54,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.27.1.xtapp](LifeSim-0.27.1.xtapp).
+1. Download [LifeSim-0.28.0.xtapp](LifeSim-0.28.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 
@@ -101,6 +109,7 @@ Tests:
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/logic.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/release.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/paths.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/origins.lua
 ```
 

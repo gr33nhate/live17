@@ -11,9 +11,12 @@ function D.one()
   local st, h = S.st, S.st.hero
   local t = Hero.town()
   if h.job and h.job.town == t.id and not h.ill and S.weekday() <= 6 then try('shift') end
-  if h.stock < 3 then try('buy_food') end
+  if h.dead then return end
+  if h.stock < 3 then try('buy_food', S.Plan and S.Plan.market(t)) end
   if h.food < 40 and h.stock == 0 then if not try('meal') then try('snack') end end
   if h.clean < 30 then try('wash') end
+  if h.dead then return end
+  if S.Plan and not h.ill then S.Plan.evening(h, t) end
   if h.dead then return end
   if not try('sleep_home') then
     local done = false

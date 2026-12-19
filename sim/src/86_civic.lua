@@ -289,9 +289,11 @@ local PROJECTS = {
   gift = { {'Помощь больнице','Medical fund'}, care = 3, build = 'clinic' },
   coop = { {'Артель','Cooperative'}, econ = 8, care = 1, build = 'workshop' },
 }
-function C.project(t, id)
+function C.projectName(id) return S.T(PROJECTS[id][1]) end
+function C.project(t, id, cost)
   local spec = PROJECTS[id]
   if not spec or t.projects and t.projects[id] then return L('Уже сделано.', 'Already completed.') end
+  local before = C.scales(t)
   if spec.build and not (id == 'gift' and Town.has(t, 'heal1')) then
     -- Use public land or a ruin. A gift must never evict residents or replace the player's property.
     local at
@@ -307,6 +309,7 @@ function C.project(t, id)
   t.projects = t.projects or {}
   t.projects[id] = true
   Town.touch(t)
+  S.Legacy.project(t,id,before,cost)
   S.news({ '{1}: сделано с вашей помощью — {2}.', '{1}: completed with your help — {2}.' }, 0, Town.pair(t), spec[1])
 end
 function C.localBonus(t, key)
@@ -321,12 +324,12 @@ function C.localBonus(t, key)
   return n
 end
 -- the four scales of a town, 1..10, counted from what stands in it; what the hero's hall, a disaster or a great work adds
-local function scales(t)
+local function scales(t, preview)
   local c = Town.scan(t)
   local week = S.st.day // 7
-  if c.cvw == week then return c.cv end
+  if not preview and c.cvw == week then return c.cv end
   local n, pop = c.n, max(c.res, 1)
-  local function has(id) return n[K.by[id]] or 0 end
+  local function has(id) return (n[K.by[id]] or 0) + (preview and PROJECTS[preview].build == id and 1 or 0) end
   local function r(k) return S.hash(S.st.seed, t.id, k, 3020) % 3 end
   local w, e = Town.labour(t)
   local un = w > 0 and (w - e) * 10 // w or 0
@@ -351,9 +354,12 @@ local function scales(t)
   if t.projects then
     for _, k in ipairs({ 'care', 'clean', 'safe' }) do d[k] = d[k] + C.localBonus(t, k) end
   end
-  for k, v in pairs(d) do d[k] = clamp(v, 1, 10) end
+  for k,v in pairs(d) do
+    local service = t.service and (t.service[k] or 0) > week and 1 or 0
+    d[k] = clamp(v + service + (preview and PROJECTS[preview][k] or 0), 1, 10)
+  end
   d.un = un
-  c.cv, c.cvw = d, week
+  if not preview then c.cv, c.cvw = d, week end
   return d
 end
 C.scales = scales

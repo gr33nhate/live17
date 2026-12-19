@@ -27,6 +27,7 @@ local function button(a, i, x, label, sub, after)
   local go = a.sure and function() U.ask(S.T(a.name) .. '?', sub or terms(a, i, x) or '', L('Да', 'Yes'), run) end or run
   return { 'b', label or S.T(a.name), go, sub or terms(a, i, x), no }
 end
+U.action = button
 -- putting money in the bank or taking it out: the sum is chosen on the one keypad page (U.sum)
 function U.moneyRow(a, i)
   if type(a) == 'string' then a = A.by[a] end
@@ -198,7 +199,7 @@ scr.home = function()
     local k = Town.at(ht, home.plot)
     b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
       or home.own and L('Это ваш дом.', 'The house is yours.')
-      or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k)))) }
+      or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k,home.plot)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
   -- straight to one's own: the house one lives in, and everything one owns
   if home and home.own then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() if S.House and S.st.hero.town == home.town then S.House.ensure(st.towns[home.town], home.plot) end; U.go('house', { t = home.town, i = home.plot, own = true }) end } end
@@ -274,6 +275,7 @@ local function push(g, x, y, w, h, label, fn, heavy) U.btn(x, y, w, h, label, fn
 scr.layers = function()
   local names = { L('Города и деревни', 'Settlements'), L('Дороги', 'Roads'), L('Железные дороги', 'Railways'), L('Рельеф и лес', 'Hills and forest') }
   local b = { { 'h', L('Что показывать на карте', 'What the map shows') } }
+  b[#b+1] = {'b', L('Сравнить города','Compare towns'), function() U.go('compare') end}
   for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.on[k] = not M.on[k] end } end
   return b
 end
@@ -282,6 +284,7 @@ scr.spots = function()
   local st, h = S.st, S.st.hero
   local b = { { 'h', L('Мои места', 'My places') } }
   local function row(t, text) b[#b + 1] = { 'b', text, function() M.sel = t.cells[1]; M.center = M.sel; M.big = false; U.home('map') end } end
+  b[#b+1] = {'b', L('Сравнить города','Compare towns'), function() U.go('compare') end}
   row(Hero.town(), L('Вы здесь: ', 'You are here: ') .. Town.name(Hero.town()))
   if h.home then local t = st.towns[h.home.town]; row(t, L('Дом: ', 'Home: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.home.plot)).name)) end
   if h.job then local t = st.towns[h.job.town]; row(t, L('Работа: ', 'Work: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.job.plot)).name)) end
@@ -322,6 +325,10 @@ scr.map = function()
       b[1](448, by + 22)
       U.hit(422, by, 51, 44, b[2])
     end
+    U.paper(420,277,56,47)
+    U.round(422,278,51,44)
+    for i=1,3 do U.fill(427+i*9, 313-i*8, 6, i*8) end
+    U.hit(420,277,56,47,function() U.go('compare') end)
     -- the card of the chosen hex
     local sel = M.sel or M.pin
     local id = W.owner(sel)
@@ -583,7 +590,7 @@ scr.spot = function(i)
     end
     if h.job and h.job.town == t.id and h.job.plot == i then b[#b + 1] = button('shift') end
     for _, v in ipairs(Hero.vacancies(t)) do
-      if v.plot == i then b[#b + 1] = button('apply', nil, v, L('Попроситься: ', 'Ask for the post: ') .. S.T(K.tier[v.tier].name), S.money(Hero.pay(t, v.tier)) .. L(' в нед.', ' a week')) end
+      if v.plot == i then b[#b + 1] = button('apply', nil, v, L('Попроситься: ', 'Ask for the post: ') .. S.T(K.tier[v.tier].name), S.money(S.Work.weekPay(h,{town=t.id,plot=i,tier=v.tier})) .. L(' в нед.', ' a week')) end
     end
   end
   deeds(b, t, i)
@@ -610,6 +617,7 @@ scr.city = function()
     { 'r', L('Без работы', 'Out of work'), tostring(w - e) },
     { 'r', L('Страна', 'Country'), W.natName(W.natOf(t)) .. (t.cap and L(', столица', ', the capital') or '') },
     { 'r', L('Казна', 'Treasury'), S.money(t.gov) }, { 'gap', 6 }, { 't', L('Что есть в городе. Нажмите, чтобы увидеть каждое здание:', 'What the town has. Tap to see every building:') } }
+  table.insert(b,7,{'b',L('История города','Town history'),function() U.go('local_history',t.id) end})
   local n = {}
   for i = 1, #t.plots do local cat = catOf(t, i); n[cat] = (n[cat] or 0) + 1 end
   for _, cat in ipairs(CATS) do
@@ -647,12 +655,19 @@ end
 
 -- The hero: the body, the purse, the work and the roof
 local heroTab = 1
+S.on('begin',function() heroTab=1 end)
+S.on('load',function() heroTab=1 end)
 scr.hero = function()
   local st, h, t = S.st, S.st.hero, Hero.town()
   -- the name, the trade and the face, then the tabs, as the old page had them
   local b = { { 'img', 74, function(g, x, y)
     U.bold(x, y + 2, Hero.name(h) .. ', ' .. Hero.age(), 24)
-    U.text(x, y + 38, S.cap(Hero.post(h) or L('без работы', 'no work')), 18)
+    local subtitle = not h.home and L('Нет жилья','No home') or h.home.town~=h.town and L('Дом в другом городе','Away from home')
+      or h.home.own and L('Свой дом','Own house') or h.home.kin and L('У родителей','With parents')
+      or h.home.flat and L('Своя квартира','Own flat') or L('Снимаю жильё','Renting')
+    if h.job then subtitle = subtitle .. ' · ' .. S.money(S.Work.weekPay(h,h.job)) .. L('/нед.', '/wk')
+    elseif h.mayor and st.civ and st.civ.of then subtitle=subtitle..' · '..S.money(S.Civic.salary(st.towns[st.civ.of.c]))..L('/нед.', '/wk') end
+    U.text(x, y + 38, U.wrap(subtitle,18,380)[1] or '', 18)
     if h.look and S.Face then
       S.Face.draw(g, 404, y - 2, 0.62, h.look, Hero.age())
       U.hit(400, y - 2, 70, 74, function() U.go('face') end)
@@ -681,32 +696,12 @@ scr.hero = function()
     return b
   elseif heroTab == 4 then
     local f = scr.fate()
+    b[#b+1] = {'b',L('Поступки и характер','Deeds and character'),function() U.go('deeds') end}
     for k = 3, #f do b[#b + 1] = f[k] end
     if #f < 3 then b[#b + 1] = { 't', L('Жизнь без сюжета.', 'A life without a story.') } end
     return b
   end
-  local job = h.job
-  b[#b + 1] = { 'b', L('Работа: ', 'Work: ') .. (job and S.T(Town.at(st.towns[job.town], job.plot).name) .. ', ' .. S.T(K.tier[job.tier].name)
-    .. (job.town ~= t.id and ' (' .. Town.name(st.towns[job.town]) .. ')' or '') or Hero.works(h) and Hero.post(h) or L('нет', 'none')), function() U.go('work') end,
-    job and S.money(Hero.pay(st.towns[job.town], job.tier)) .. L(' в нед.', ' a week') or Hero.works(h) and S.Civic and S.money(S.Civic.salary(st.towns[st.civ.of.c])) .. L(' в нед.', ' a week') or nil }
-  local home = h.home
-  b[#b + 1] = { 'b', L('Жильё: ', 'Home: ') .. (home and S.T(Town.at(st.towns[home.town], home.plot).name)
-    .. (home.kin and L(', у родителей', ', with your parents') or home.own and L(', свой', ', your own') or '')
-    .. (home.town ~= t.id and ' (' .. Town.name(st.towns[home.town]) .. ')' or '') or L('нет', 'none')), function() U.go('home') end }
-  b[#b + 1] = { 'gap', 6 }
-  b[#b + 1] = { 'bar', L('Здоровье', 'Health'), h.health }
-  b[#b + 1] = { 'bar', L('Силы', 'Strength'), h.energy }
-  b[#b + 1] = { 'bar', L('Сытость', 'Fed'), h.food }
-  b[#b + 1] = { 'bar', L('Настроение', 'Spirits'), h.mood }
-  b[#b + 1] = { 'bar', L('Чистота', 'Clean'), h.clean }
-  b[#b + 1] = { 'gap', 4 }
-  b[#b + 1] = { 'r', L('Деньги', 'Money'), S.money(h.cash) .. (h.bank > 0 and L(', в банке ', ', in the bank ') .. S.money(h.bank) or '') }
-  b[#b + 1] = { 'r', L('Еды в запасе', 'Food in store'), S.F(L('на {1} дн.', 'for {1} days'), h.stock // 2) }
-  if h.ill then b[#b + 1] = { 't', h.ill.sev == 2 and L('Вы тяжело больны. Нужна больница.', 'You are gravely ill. You need a hospital.') or L('Вы больны. Отлежитесь дома или сходите к врачу.', 'You are ill. Rest at home or see a doctor.') } end
-  if h.clean < 30 then b[#b + 1] = { 's', L('Вы грязны: на работу в таком виде берут неохотно.', 'You are dirty: nobody is eager to hire you like this.') } end
-  b[#b + 1] = { 'gap', 4 }
-  if home and home.town == t.id then b[#b + 1] = button('sleep_home')
-  else b[#b + 1] = { 'b', L('Ночлег', 'A bed for the night'), function() U.go('home') end } end
+  S.Dashboard.rows(b,h,t)
   return b
 end
 
@@ -714,7 +709,7 @@ end
 -- Where a button that a later module adds to Affairs stands (U.dealsMore): by the screen it opens
 -- the affairs, sorted into groups under small headings: a page break may fall between them, so a list never runs off
 -- the screen. Whatever a module adds (U.dealsMore) goes to the group named here, the town's when not named
-local DEAL_GROUP = { shop = 1, bag = 1, gigs = 1, week_plan = 1,
+local DEAL_GROUP = { compare = 4, legacy = 2, budget = 3, shop = 1, bag = 1, gigs = 1, week_plan = 1,
   dares = 2, dream = 2, opus = 2, estates = 2, family = 2, friend = 2, foe = 2, self = 2, body = 2, aims = 2, clan = 2,
   bank = 3, stock = 3, biz = 3, ads = 3, press_man = 3,
   street = 5, under = 5, ring = 5, band = 5, front = 5 }

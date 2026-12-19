@@ -803,9 +803,11 @@ function Fam.continueAs(i)
     h.skill = clamp(10 + (age - 18), 10, 50)
     for _, p in ipairs(old.pp) do if p ~= q and not p.kin then p.rel = max(10, p.rel * 8 // 10); h.pp[#h.pp + 1] = p end end
   end
+  S.Legacy.bequeath(old,h,years)
+  h.accounts,h.booksFrom={},st.day
   st.hero = h
   if h.health > Hero.top() then h.health = Hero.top() end
-  -- the estate: the houses and the money stay in the family, less the death duty; debts and the post are gone
+  -- the estate: the houses and the money stay in the family, less the death duty; personal loans and the post are gone
   local duty = k and 20 or far and 50 or 10
   S.pay('hero', { town, 'gov' }, h.cash // 100 * duty, 'estate')
   S.pay('bank', { town, 'gov' }, h.bank // 100 * duty, 'estate')
@@ -887,6 +889,7 @@ scr.family = function()
   local st, h, f = S.st, hero(), F()
   local q = mate()
   local b = scr.tree()
+  table.insert(b,2,{'b',L('Наследие семьи','Family legacy'),function() U.go('legacy') end})
   b[1] = { 'h', L('Семья', 'Family') .. (f.gen > 1 and ' · ' .. L('поколение ', 'generation ') .. f.gen or '') }
   if q then
     b[#b + 1] = { 'bar', P.name(q) .. L(': близость', ': closeness'), q.love }

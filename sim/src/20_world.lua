@@ -377,7 +377,8 @@ function W.leg(road, mode)
   if mode.rail and road[4] ~= 1 then return end
   if mode.tag and not (S.Town.has(T[road[1]], mode.tag) and S.Town.has(T[road[2]], mode.tag)) then return end
   local km = road[3]
-  return km * mode.per + mode.add, km * mode.fare, km * mode.tire // 10
+  local free = mode.rail and S.Trade and S.Trade.pass(road[1],road[2])
+  return km * mode.per + mode.add, free and 0 or km * mode.fare, km * mode.tire // 10
 end
 function W.roadsOf(id)
   local g = W.graph

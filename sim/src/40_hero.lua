@@ -26,11 +26,13 @@ function Hero.fx(fx, why)
   local h = S.st.hero
   for k, d in pairs(fx) do
     local top = k == 'health' and Hero.top() or 100
+    if k == 'health' and d < 0 and S.st.level == 1 and d > -100 then d = -math.max(1, -d * 3 // 4) end
     local v = clamp(h[k] + d, 0, top)
     if k == 'health' and v < h.health then
       -- what takes the health is added up by cause; old losses fade (see Hero.night)
       why = why or 'ill'
       h.hurt[why] = (h.hurt[why] or 0) + h.health - v
+      if S.Legacy then S.Legacy.loss(h, why, h.health - v) end
     end
     h[k] = v
   end
@@ -179,13 +181,15 @@ function Hero.hire(t, i, tier)
   h.job = { town = t.id, plot = i, tier = tier, since = S.st.day, due = 0, miss = 0, asked = 0 }
 end
 -- official pay: the employer pays it whole, the town's and the country's taxes are taken from it at once
+function Hero.tax(t, due)
+  local TL = S.Towns
+  if not (TL and TL.ntax) then return 0, 0 end
+  local sa = TL.stateAcc(t)
+  return due * TL.tax(t) // 100, sa and due * TL.ntax(t) // 100 or 0, sa
+end
 function Hero.wage(t, plot, due)
   S.pay({ t.id, select(1, Town.at(t, plot)).pub and 'gov' or 'biz' }, 'hero', due, 'wages')
-  local TL = S.Towns
-  if not (TL and TL.ntax) then return due, 0 end
-  local c = due * TL.tax(t) // 100
-  local sa = TL.stateAcc(t)
-  local n = sa and due * TL.ntax(t) // 100 or 0
+  local c, n, sa = Hero.tax(t, due)
   S.pay('hero', { t.id, 'gov' }, c, 'tax')
   if sa then S.pay('hero', sa, n, 'state') end
   return due - c - n, c + n
@@ -331,7 +335,7 @@ function Hero.night(where)
     if Hero.age() > 60 then odds = odds * 2 end
     odds = odds * (8 - Hero.q(6)) // 8
     if S.BodyParts.get(h, 'lungs') >= 1 then odds = odds * (S.BodyParts.get(h, 'lungs') + 1) end
-    if S.rnd(1000) <= odds then
+    if S.rnd(1000) <= S.risk(odds) then
       h.ill = { sev = 1, days = 0, len = 4 + S.rnd(4) }
       S.news({ 'Вы заболели. Лежите дома или сходите к врачу.', 'You have fallen ill. Stay in bed or see a doctor.' }, h.town)
     elseif indoors and h.food >= 40 then Hero.fx({ health = 2 }) end
@@ -360,7 +364,7 @@ function Hero.newYear()
   local a = Hero.age()
   if a >= 60 then
     local odds = (a - 58) * (a - 58) // 4                     -- of a thousand: 1 at 60, 36 at 70, 121 at 80, 256 at 90
-    if S.rnd(1000) <= odds then h.health = 0; h.hurt = { age = 100 } end
+    if S.rnd(1000) <= S.risk(odds) then h.health = 0; h.hurt = { age = 100 } end
   end
   if S.People then S.People.year() end
   S.fire('year')

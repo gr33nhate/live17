@@ -13,6 +13,7 @@ local function act(id, cat, name, t)
   A.by[id] = t
   return t
 end
+A.register = act
 A.CATS = { {'food', {'Еда','Food'}}, {'rest', {'Отдых','Leisure'}}, {'care', {'Здоровье','Health'}}, {'study', {'Учёба','Study'}}, {'deal', {'Поручения','Errands'}} }
 
 -- The building an action would use: the plot given, or the first open one with the tag
@@ -27,7 +28,16 @@ function A.place(a, i)
   return Town.find(t, a.tag)[1]
 end
 -- the price of an act is a price of the first day: S.px brings it to today's (98_life)
-local function costOf(a, t, i) local c = type(a.cost) == 'function' and a.cost(t, i) or a.cost; return c and c > 0 and S.px(c) or c end
+function S.medCost(c)
+  return S.st.level == 1 and c * 3 // 4 or S.st.level == 3 and c * 3 // 2 or c
+end
+local function costOf(a, t, i)
+  local c = type(a.cost) == 'function' and a.cost(t, i) or a.cost
+  if not c or c <= 0 then return c end
+  c = S.px(c)
+  if a.cat == 'care' and a.id ~= 'cure' then return S.medCost(c) end
+  return c
+end
 A.costOf = costOf
 -- When the action would begin: now, or when the place opens if that is still ahead today. Nobody has to tap
 -- "wait" on a slow screen: a thing that opens at five is simply done at five
@@ -195,7 +205,7 @@ act('shift', 'work', {'Отработать смену','Work a shift'}, { job =
     if S.Story then S.Story.shift(t.id) end
     if h.skill < K.tier[job.tier].top and h.mood >= 15 and h.shifts % ((8 - Hero.q(3)) * job.tier) == 0 then h.skill = h.skill + 1 end -- the higher the post, the slower the craft grows
     Hero.fx({ food = -10, mood = -2, clean = -5 })
-    if k.risk and S.rnd(10000) <= k.risk * 2 then
+    if k.risk and S.rnd(10000) <= S.risk(k.risk * 2) then
       Hero.fx({ health = -25 }, 'work')
       S.news({ 'Несчастный случай на работе. Вы пострадали.', 'An accident at work. You are hurt.' }, h.town)
       return L('Несчастный случай на работе! Вы пострадали.', 'An accident at work! You are hurt.')

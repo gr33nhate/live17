@@ -426,6 +426,7 @@ function B.pct(t, i, f, k)
   local function x(n) v = v * n // 100 end
   if f.m == 0 and (h.town ~= t.id or h.jail or h.army) then v = 40 end
   x(f.m == 2 and 108 or f.m == 3 and 122 or 100)
+  if (f.inspected or 0) > S.st.day then x(108) end
   x(100 + (f.lv - 1) * 35)
   if k.cat == 'prod' and f.lv > most(f) then x(62) end
   local add = (f.g - 1) * 15
@@ -805,6 +806,7 @@ local function build(t, kind)
   if not i then return S.note(L('В городе нет свободной земли.', 'There is no free land in the town.')) end
   pay('hero', { t.id, 'gov' }, land, 'land'); pay('hero', { t.id, 'biz' }, cost, 'build')
   rec(t.id * 1000 + i)
+  S.Legacy.site(t,i,k)
   S.note(F(L('Участок ваш. Строят: {1}. Дело откроется через {2} нед.', 'The plot is yours. Builders: {1}. The business opens in {2} weeks.'),
     T(D:get(50)[cost < 30000 and 1 or cost < 150000 and 2 or 3][hash(t.id, i, 86) % 5 + 1]), K.weeks(k)))
 end

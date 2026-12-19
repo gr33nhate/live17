@@ -152,6 +152,11 @@ function S.hash(a, b, c, d)
   x = x ~ (x >> 15)
   return x & 0x7fffffff
 end
+-- Normal difficulty keeps the original probabilities. Only modify health risks.
+function S.risk(n)
+  local mode = S.st and S.st.level
+  return mode == 1 and n // 2 or mode == 3 and (n * 5 + 3) // 4 or n
+end
 -- The next number 1..n of the life's own row of chances (kept in the save)
 function S.rnd(n)
   local st = S.st
