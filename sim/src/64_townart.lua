@@ -414,7 +414,7 @@ local function file(t, d) return 'art' .. t.id .. '_' .. d .. '.txt' end
 local function keep(t, d, c)
   if not (ctx and ctx.storage) then return end
   local rows = { c.key, table.concat(c.tall, ',') }
-  for k = 1, #c.out do rows[#rows + 1] = table.concat(c.out[k], ',') end
+  for k = 1, #c.out do rows[#rows + 1] = table.concat((Iso.unpack(c.out[k])), ',') end
   pcall(function() ctx.storage:write(file(t, d), table.concat(rows, '\n')) end)
 end
 local function kept(t, d, key)
@@ -427,7 +427,7 @@ local function kept(t, d, key)
     local p = n == 1 and c.tall or {}
     local k = 0
     for v in row:gmatch('-?%d+') do k = k + 1; p[k] = math.tointeger(tonumber(v)) end
-    if n > 1 then c.out[n - 1] = p end
+    if n > 1 then c.out[n - 1] = Iso.pack(p) end
   end
   if #c.out > 0 then return c end
 end
@@ -446,8 +446,6 @@ function Art.ready(t, d)
     c = { key = key, out = out, tall = tall }
     keep(t, d, c)
   end
-  -- held packed while the plan is open (see Iso.pack)
-  for k = 1, #c.out do if type(c.out[k]) == 'table' then c.out[k] = Iso.pack(c.out[k]) end end
   Art.cache = c
   return c
 end

@@ -179,6 +179,7 @@ local function tell(tag, town, texts, parts, x)
   for i, a in ipairs(args) do shown[i] = S.T(a) end
   return fillX(S.F(s, table.unpack(shown)), x)
 end
+Press.tell=tell
 
 -- ============================================================================
 -- WHAT A SMALL THING CHANGES, in the things of this world. The old tables are kept as they were:
@@ -221,6 +222,47 @@ local function fallIll(h) h.ill = { sev = 1, days = 0, len = 4 + dice(4) } end
 -- fx (what it changes, as applyFx reads it), guard, ill (odds of a hundred, with the texts out and bad),
 -- sp (what only this choice does)
 local KINDS = S.data({
+  panic={weeks=6,land=true,t={'Банковская паника','A bank run'},
+    x={'У касс очередь с рассвета. Кредитный комитет заседает за закрытой дверью.','The queue began at dawn. The credit committee meets behind closed doors.'},
+    e={'Новые кредитные лимиты вдвое ниже. Выручка предприятий падает. Вклады сохраняются.','New credit limits are halved. Business income falls. Deposits remain intact.'},
+    o={{{'Проверить отчёт','Audit the figures'},sk='money',g='biz',s=4,need=10,fx={energy=-10}},
+       {{'Оставить вклад','Leave savings alone'}}}},
+  grid={weeks=8,t={'Электрификация','Electric light'},
+    x={'Монтёры тянут провода в город {c}. К первой лампе ведут целые классы.','Linemen are wiring {c}. Whole classes come to see the first light bulb.'},
+    e={'Фабрики работают дольше. На восемь недель растёт оклад, подключение оплачивает город.','Factories run longer. Wages rise for eight weeks. The town pays for the grid.'},
+    o={{{'Взяться за проводку','Wire the houses'},sk='eng',g='workers',s=3,need=18,fx={energy=-18}},
+       {{'Пойти на показ','See the demonstration'},fx={mood=4}}}},
+  motors={weeks=5,t={'Автомобили на улицах','Cars on the streets'},
+    x={'В город {c} пригнали первые грузовики. Извозчики требуют места на стоянке.','A fleet of lorries arrives in {c}. Cab drivers want a place to park.'},
+    e={'Пять недель проезд дешевле. Магазины получают больше товара.','Tickets cost less for five weeks. Shops receive more goods.'},
+    o={{{'Провести пробный рейс','Drive a trial route'},sk='drive',g='biz',s=3,need=16,fx={energy=-16}},
+       {{'Поддержать извозчиков','Back the cab drivers'},sp='drivers'},{{'Посмотреть','Watch'}}}},
+  air={weeks=4,land=true,t={'Радиоэфир','On the air'},
+    x={'На площади поставили громкоговоритель. Станция ищет местные голоса.','The square has a loudspeaker. The station seeks local voices.'},
+    e={'Реклама на радио на месяц увеличивает выручку предприятий.','Radio advertising lifts business takings for a month.'},
+    o={{{'Рассказать о городе','Speak about the town'},sk='speech',g='press',s=5,need=10,fx={energy=-10}},
+       {{'Слушать дома','Listen at home'},fx={stress=-5}}}},
+  television={weeks=4,land=true,t={'Прямой эфир','Live television'},
+    x={'Камеры приехали снимать передачу о местных заработках.','A television crew is filming a report about local pay.'},
+    e={'Предприятия получают новые заказы. На месяц растут зарплаты.','Businesses receive new orders. Wages rise for a month.'},
+    o={{{'Показать своё дело','Show your craft'},sk='trade',g='biz',s=5,need=12,fx={energy=-12}},
+       {{'Рассказать о нарушениях','Expose abuses'},sk='law',g='workers',s=7,need=12,fx={energy=-12}},{{'Отказаться','Decline'}}}},
+  research={weeks=7,t={'Научная выставка','Science exhibition'},
+    x={'В городе {c} врачи показывают способ обеззараживания воды. Нужны помощники.','In {c}, doctors demonstrate water treatment. Volunteers are needed.'},
+    e={'Занятия в больнице дают опыт. Город финансирует лабораторию семь недель.','Hospital practice gives experience. The town funds a lab for seven weeks.'},
+    o={{{'Работать в лаборатории','Work in the lab'},sk='med',g='med',s=4,need=15,fx={energy=-15}},
+       {{'Привести школьников','Bring a class'},sk='teach',g='intel',s=5,need=10,fx={energy=-10}},{{'Прочесть афишу','Read the poster'}}}},
+  influx={weeks=6,t={'Новые соседи','New neighbours'},
+    x={'На вокзале в городе {c} ночуют семьи, приехавшие за работой.','Families looking for work sleep at the station in {c}.'},
+    e={'Шесть недель вакансий меньше, доход от сдачи жилья выше.','Fewer vacancies and higher rental yields for six weeks.'},
+    o={{{'Помочь с устройством','Help a family settle'},sp='welcome',need=18,fx={energy=-18}},
+       {{'Нанять грузчиков','Hire porters'},fx={cash=-3,to='folk',energy=15}},{{'Пройти мимо','Walk past'}}}},
+  revolt={weeks=8,land=true,t={'Смена власти','Revolution'},
+    x={'Над ратушей новое знамя. На площади спорят о судьбе старых контрактов.','A new flag flies over town hall. The crowd argues about the old contracts.'},
+    e={'Оклады и доходы предприятий падают. Часть казны идёт на помощь жителям.','Wages and business income fall. Part of the treasury goes to relief.'},
+    o={{{'Представлять рабочих','Represent the workers'},sk='lead',g='workers',s=11,need=15,fx={energy=-15}},
+       {{'Защитить договоры','Defend contracts'},sk='law',g='gov',s=4,need=15,fx={energy=-15}},{{'Переждать дома','Stay home'}}}},
+
   epidemic = { weeks = 5, t = {'Эпидемия', 'Epidemic'},
     x = {'В городе {c} болеют целыми домами. Больница переполнена, на дверях лавок висят замки. Говорят, это на месяц.', 'Whole houses are ill in {c}. The hospital is full and shops are locked. They say it will last a month.'},
     e = {'Риск заболеть намного выше. Помогают сытость, чистота и осторожность.', 'Much higher risk of illness. Food, cleanliness and care help.'},
@@ -270,14 +312,24 @@ local KINDS = S.data({
       { {'Собирать посылки на фронт ($5)', 'Send parcels to the front ($5)'}, fx = { cash = -5, to = 'world', why = 'gift', town = 6, fame = 6 } } } },
 })
 Press.KINDS = KINDS
+Press.history={'crisis','war','strike','epidemic','harvest','building','fair','flood','boom','panic','grid','motors','air','television','research','influx','revolt'}
+local waves={'grid','motors','air','television','research','influx','revolt','panic'}
+function Press.wave(kind)
+  local e=S.Echo.era()
+  if kind=='grid' then return S.year()>=1880 and e.i<=3 end
+  if kind=='motors' then return S.year()>=1900 and e.i<=4 end
+  if kind=='air' then return e.i>=2 and e.i<=5 end
+  if kind=='television' then return S.year()>=1950 end
+  return true
+end
 -- Money that moves every week while an event lasts: from, to, thousandths of the smaller-known side. Modest, and
 -- every cent stays in the books
 local FLOW = { epidemic = 'folk gov 4', flood = 'gov biz 5', building = 'gov folk 6', fair = 'world biz 3',
-  harvest = 'folk world 2', crisis = 'biz world 2', boom = 'world biz 2', war = 'gov world 3' }
+  harvest = 'folk world 2', crisis = 'biz world 2', boom = 'world biz 2', war = 'gov world 3', grid='gov biz 3', research='gov folk 2', revolt='gov folk 4' }
 local ILL = { epidemic = 10, flood = 4 }                                   -- more nights of a thousand that end in illness
-local WAGE = { crisis = 95, boom = 105, war = 97, building = 105 }         -- pay, of a hundred
+local WAGE = { revolt=90, grid=106, television=103, crisis = 95, boom = 105, war = 97, building = 105 }         -- pay, of a hundred
 local FOOD = { harvest = { 150, 125 }, war = { 125, 125 } }                -- the larder and a meal out, of a hundred
-local CUT = { crisis = 3, war = 4 }                                        -- every which open post is gone
+local CUT = { influx=4, crisis = 3, war = 4 }                                        -- every which open post is gone
 
 -- an event of a town touches that town; an event of a country touches the towns of that country
 local function hits(ev, id)
@@ -296,9 +348,23 @@ function Press.spawn(kind, id)
   local pr, k, h = state(), KINDS:get(kind), hero()
   local ev = { k = kind, town = k.land and 0 or id, at = id, left = k.weeks, nat = k.land and S.W.natOf(S.st.towns[id]) or nil }
   pr.ev[#pr.ev + 1] = ev
+  if k.o[1].sk or kind=='influx' then
+    pr.waves=pr.waves or {}
+    pr.waves[kind]=S.st.day+(kind=='revolt' and 3360 or 672)
+  end
   if kind == 'war' then pr.war = S.st.day end
   Press.note('event', { '{1} · {2}.', '{1} · {2}.' }, 0, k.t, whereOf(ev))
-  if h and not h.dead and hits(ev, h.town) then Scene.push('wev' .. #k.o, { k = kind, town = k.land and h.town or id }) end
+  if h and not h.dead and hits(ev,h.town) then
+    S.Bio.event(kind)
+    -- Keep routine repeats in the paper. Market effects and urgent events are unchanged.
+    local common=kind=='fair' or kind=='building' or kind=='harvest'
+    if common then
+      pr.shown=pr.shown or {}
+      if Scene.waiting()>0 or h.jail or h.army or (pr.shown[kind] or 0)>S.st.day then return ev end
+      pr.shown[kind]=S.st.day+(S.st.detail==1 and 672 or S.st.detail==3 and 56 or 196)
+    end
+    Scene.push('wev'..#k.o,{k=kind,town=k.land and h.town or id})
+  end
   return ev
 end
 -- why a choice cannot be made: nil when it can
@@ -317,6 +383,24 @@ end
 local function optRun(o, h, t, ev)
   local sp = o.sp
   applyFx(o.fx, t)
+  if o.sk then
+    local c={s={o.s,8},sk=o.sk,g=o.g,dom='work',d=12}
+    local r,n,parts=S.Check.roll(c,'wave'..o.sk..t.id)
+    S.Check.learn(o.sk,3,'teacher')
+    S.Rep.add(o.g,r>=0 and 6 or -2,true)
+    if r>=0 then
+      S.Self.fame(t.id,3)
+      if o.g=='gov' then S.Rep.add('workers',-3,true)
+      elseif o.g=='workers' then S.Rep.add('biz',-2,true) end
+      if r==0 then S.Mind.change(h,5) end
+    else S.Mind.change(h,8) end
+    return S.Check.say(r,n,parts)
+  elseif sp=='drivers' then S.Rep.add('workers',5,true); S.Rep.add('biz',-3,true)
+  elseif sp=='welcome' then
+    local p=S.Memory.meet(t,20+dice(30))
+    S.Self.mark('kind')
+    if p then S.Memory.remember(p,'help'); p.rel=35; return S.People.name(p) end
+  end
   if o.guard and ev then ev.guard = true end
   if o.ill then
     if not h.ill and dice(100) <= o.ill then fallIll(h); return T(o.bad) end
@@ -339,7 +423,7 @@ local function optRun(o, h, t, ev)
     if sp == 'vol' then return L('На призывном пункте очередь до вечера. Вас записали и отпустили: «Вызовем».', 'The queue at the recruiting office lasted till evening. They took your name and sent you home: "We shall call you."') end
   end
 end
--- one page for all nine kinds, in three forms by the number of choices: the scene is told its kind, and the choices
+-- one page for all event kinds, in three forms by the number of choices: the scene is told its kind, and the choices
 -- read theirs from the deck
 do
   local function opt(a, n) local k = KINDS:get(a.k); return k and k.o[n] or {} end
@@ -365,6 +449,10 @@ local function rollEvent()
   if dice(100) <= 30 then id = dice(#st.towns) end
   local t = st.towns[id]
   local pool = { 'epidemic', 'building', 'fair', 'fair', 'harvest' }
+  if S.hash(st.seed,st.day,id)%3==0 then
+    local kind=waves[S.hash(st.seed,st.day,112)%#waves+1]
+    if Press.wave(kind) and (not pr.waves or (pr.waves[kind] or 0)<=st.day) then pool[#pool+1]=kind; pool[#pool+1]=kind end
+  end
   if jobHere(id) and Town.pop(t) >= 150 then pool[#pool + 1] = 'strike' end
   if W.around(t, 'w') > 0 then pool[#pool + 1] = 'flood' end
   -- a war: never in the first three years of a world, then at most once in fifteen
@@ -413,6 +501,14 @@ end
 local oldYield = Town.yield
 function Town.yield(t, i)
   local y = oldYield(t, i)
+  if y>0 and events() and events()[1] then
+    local k=Town.at(t,i)
+    if k and k.cap>0 and Press.active('influx',t.id) then y=y*11//10
+    elseif k and k.cap==0 then
+      if Press.active('panic',t.id) or Press.active('crisis',t.id) or Press.active('revolt',t.id) then y=y*4//5 end
+      if Press.active('air',t.id) or Press.active('television',t.id) or k.cat=='shop' and Press.active('motors',t.id) then y=y*11//10 end
+    end
+  end
   if y > 0 and events() and Press.active('fair', t.id) then
     local k = Town.at(t, i)
     if k and k.cap == 0 then y = y * 13 // 10 end
@@ -460,14 +556,7 @@ local function weekEvents()
       if hits(ev, h.town) then Press.note('event', {'{1}: всё позади.', '{1}: it is over.'}, 0, KINDS:get(ev.k).t) end
     end
   end
-  -- a raise won by a strike is paid on top of the pay while the post is held
-  local j = h.job
-  if j and j.plus and j.plus > 0 then
-    local t = st.towns[j.town]
-    local k = Town.at(t, j.plot)
-    local acc = { t.id, k and k.pub and 'gov' or 'biz' }
-    if t[acc[2]] >= j.plus then S.pay(acc, 'hero', j.plus, 'wages') end
-  end
+  -- Job raises are already prorated by Work.shiftPay on each shift.
   -- what the paper foretold comes true
   local pl = pr.plan
   if pl and st.day >= pl.day then

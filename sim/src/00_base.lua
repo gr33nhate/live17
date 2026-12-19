@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.30.0', ru = true }
+Sim = { ver = '0.34.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -20,10 +20,21 @@ end
 -- The build moves texts to the data section (tools/text_bank.py): L('рус','eng') becomes L(-n), a pair becomes a
 -- mark of four bytes. A line is read when it is shown; a few hundred are remembered.
 local SIGNS, bank = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-', nil
+local digits = {}
+for i = 1, #SIGNS do digits[SIGNS:byte(i)] = i - 1 end
 local function signs(s, i, n)
   local v = 0
-  for k = i, i + n - 1 do v = v * 64 + SIGNS:find(s:sub(k, k), 1, true) - 1 end
+  for k = i, i + n - 1 do v = v * 64 + digits[s:byte(k)] end
   return v
+end
+-- tools/text_bank.py: one absolute offset and eight line lengths per block.
+local function bounds(idx, n)
+  local i = n // 8 * 20 + 1
+  local off = signs(idx, i, 4)
+  i = i + 4
+  local stop = i + (n % 8) * 2
+  for k = i, stop - 1, 2 do off = off + digits[idx:byte(k)] * 64 + digits[idx:byte(k + 1)] end
+  return off, off + signs(idx,stop,2)
 end
 local function bankWhole(b)
   if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
@@ -52,7 +63,7 @@ local function bankGet(n, once)
   local b = bank
   local s = b.cache[n]
   if s then return s end
-  local off, nxt = signs(b.idx, n * 4 + 1, 4), signs(b.idx, n * 4 + 5, 4)
+  local off, nxt = bounds(b.idx, n)
   if b.rd then
     local ok, line = pcall(function() b.rd:seek(off); return b.rd:read_line() end)
     if ok and type(line) == 'string' then
@@ -75,6 +86,10 @@ end
 -- tables of these may stand inside. An entry is read-only: the same table can come back at the next get.
 local function parse(s, i)
   local c = s:sub(i, i)
+  if c=='@' then
+    local mark=s:sub(i+1,i+4)
+    return {mark,mark},i+5
+  end
   if c == '{' then
     local t, n = {}, 0
     i = i + 1
@@ -103,24 +118,27 @@ local function parse(s, i)
   local j = s:find(';', i, true)
   return math.tointeger(tonumber(s:sub(i, j - 1))), j + 1
 end
+local recent,order,pos={},{},1
 local Deck = {}
 Deck.__index = Deck
-function Deck:get(k)
+function Deck:get(k, transient)
   local i = k
   if type(k) ~= 'number' then i = self.keys and self.keys[k] end
   if self.raw then return self.raw[k] end
   if not i or i < 1 or i > self.total then return nil end
-  local c = self.c
-  for j = 1, #c, 2 do if c[j] == i then return c[j + 1] end end
-  local v = parse(bankGet(self.base + i - 1, true), 1)
-  if #c >= 4 then table.remove(c, 1); table.remove(c, 1) end
-  c[#c + 1] = i; c[#c + 1] = v
-  if S.ru ~= self.ru then self.ru = S.ru; self.c = { i, v } end
+  -- Each line is unique across all decks. Keep at most 20 decoded records in total.
+  local key = self.base+i-1
+  local v = recent[key]
+  if v then return v end
+  v = parse(bankGet(key,true),1)
+  if transient then return v end
+  if order[pos] then recent[order[pos]]=nil end
+  order[pos],recent[key],pos=key,v,pos%20+1
   return v
 end
 function S.data(base, n, total, keys)
   if type(base) == 'table' then return setmetatable({ raw = base, n = #base }, Deck) end
-  return setmetatable({ base = base, n = n, total = total, keys = keys, c = {}, ru = S.ru }, Deck)
+  return setmetatable({ base = base, n = n, total = total, keys = keys }, Deck)
 end
 local function bankMark(code) return bankGet(signs(code, 1, 3)) end
 function S.L(a, b)

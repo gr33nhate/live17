@@ -354,7 +354,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     job.asked = S.st.day
     -- the boss promotes sooner one the town looks up to (42_self)
-    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 + S.Perks.bonus('work') + S.Rep.hire(t, job.plot) // 2 + S.Check.q(10) * 3 then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
+    if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 + S.Perks.bonus('work') + S.Rep.hire(t, job.plot) // 2 + S.Check.q(10) * 3 + (S.Career and S.Career.support(h) or 0) then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
     job.tier = nxt
     S.Check.cnt('promo')
     return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt, job.plot)))

@@ -9,10 +9,11 @@ local modes = {
   {{'Накопления','Savings'}, {'Дешёвые продукты. По субботам на счёт уходит половина денег сверх резерва, если открыт банк.',
     'Cheap groceries. On Saturdays deposit half the cash above your reserve if the bank is open.'}},
   {{'Семья','Family'}, {'Вечер с детьми, супругом или родными.','Spend the evening with children, a partner or relatives.'}},
-  {{'Здоровье','Health'}, {'Прогулка и отдых. При болезни время остановится.','Walk and rest. Illness pauses the plan.'}},
+  {{'Здоровье','Health'}, {'Прогулка и отдых. Лечение по настройкам.','Walk and rest. Care follows your settings.'}},
   {{'Учёба','Study'}, {'Занятие на текущем курсе или библиотека.','Study on your course or visit the library.'}},
   {{'Бизнес','Business'}, {'Проверка своего предприятия даёт +8% к работе на семь дней.','Inspect your business for a 7-day 8% efficiency boost.'}},
   {{'Свой план','Custom'}, {'Выберите занятие для каждого дня.','Choose an activity for each day.'}},
+  {{'Увлечения','Hobbies'},{'Любимое занятие. Если не получится, тихий вечер.','Your favourite hobby, or a quiet evening if unavailable.'}},
 }
 function P.get()
   local h = S.st.hero
@@ -83,10 +84,18 @@ function P.evening(h,t)
       end
     end
   end
+  if m == 9 then
+    local e=S.Mind.list[h.favorite]
+    if e and h.cash-S.px(e[3])>=p.floor then ok=A.run(A.by.hobby,nil,h.favorite) end
+    if not ok then ok=A.run(A.by.quiet) end
+  elseif ok and (m==4 or m==5) then S.Mind.change(h,-6,-1) end
   if ok then p.done, p.count = day, (p.count or 0) + 1 end
 end
 function P.stop(h)
   local p = P.get()
+  if h.defaulted then h.defaulted=nil; return L('Банкротство. Проверьте новый график выплат.','Bankruptcy. Check the new payment schedule.') end
+  if h.strain then h.strain=nil; return L('Перегрузка. Запланируйте отдых.', 'Overworked. Plan some rest.') end
+  if h.unpaidLiving then h.unpaidLiving=nil; return L('Пропущены расходы. Проверьте бюджет.', 'Skipped expenses. Check your budget.') end
   if p.health > 0 and h.health < p.health then return L('Здоровье ниже порога.', 'Health below limit.') end
   if h.cash < p.floor then return L('Деньги на руках ниже резерва.', 'Cash below reserve.') end
   if p.food and h.stock <= 2 then return L('Осталось не больше двух порций.', 'Two portions or less left.') end
@@ -132,11 +141,14 @@ end
 U.screens.stops = function()
   local p = P.get()
   local b = { {'h',L('Остановить время','Pause time')},
-    {'s',L('Болезнь, потеря дома, увольнение и события с выбором всегда прерывают план. Нажмите строку, чтобы сменить порог.',
-      'Illness, eviction, dismissal and decisions always pause the plan. Tap a row to change a limit.')},
+    {'s',L('Тяжёлая болезнь, потеря дома, увольнение и события с выбором всегда прерывают план. Нажмите строку, чтобы сменить порог.',
+      'Severe illness, eviction, dismissal and decisions always pause the plan. Tap a row to change a limit.')},
     {'b',L('Здоровье ниже','Health below'),function() nextValue('health',{40,50,65,80,0}) end,tostring(p.health)},
     {'b',L('На руках меньше','Cash below'),function() nextValue('floor',{0,100,500,1000,2500,5000}) end,S.money(p.floor)},
     toggle('food',L('Еды на один день','One day of food')), toggle('job',L('Подходящая вакансия','Suitable job')),
+    toggle('auto',L('Лёгкая болезнь → врач','Mild illness → doctor')),
+    toggle('quiet',L('Пропускать мелкие поручения','Skip minor errands')),
+    {'s',L('Врач только за наличные сверх резерва. Поручения без продолжения можно пропустить без награды.', 'Doctor uses spare cash above your reserve. Skip minor errands without follow-ups or rewards.')},
     toggle('family',L('Болезнь родного человека','Family illness')),
     {'b',L('Накоплена сумма','Savings reach'),P.target,S.money(p.target)} }
   if p.target > 0 then b[#b+1] = {'b',L('Снять цель','Clear target'),function() setTarget(0) end} end
@@ -155,16 +167,17 @@ U.screens.schedule = function()
     end
     b[#b+1] = g
   end
+  b[#b+1]={'g',{name(9),function() p.mode=9 end,p.mode==9},{L('Выбрать хобби','Pick a hobby'),U.link('leisure')}}
   b[#b+1] = {'note', S.T(modes[p.mode][2])}
   if p.mode == 8 then
     for i=1,7 do
-      b[#b+1] = {'b',S.T(days[i]),function() p.days[i]=(p.days[i] or 1)%7+1 end,name(p.days[i] or 1)}
+      b[#b+1] = {'b',S.T(days[i]),function() local v=p.days[i] or 1; p.days[i]=v==7 and 9 or v==9 and 1 or v+1 end,name(p.days[i] or 1)}
     end
   end
   b[#b+1] = {'b',L('Готово','Done'),function() S.save(); U.back() end}
   return b
 end
 function P.rows(b)
-  b[#b+1] = {'g', { L('План','Plan') .. ' · ' .. name(P.get().mode),function() U.go('schedule') end },
-    {L('Остановки','Pause rules'),function() U.go('stops') end}}
+  b[#b+1] = {'g', { L('План','Plan') .. ' · ' .. name(P.get().mode),U.link('schedule') },
+    {L('Остановки','Pause rules'),U.link('stops')}}
 end

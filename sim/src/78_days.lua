@@ -698,7 +698,7 @@ local function people(d)
       if id and push(id, { f = p.f, n = p.n, s = p.s, name = p.name }, d) then
         if id == 'v_peace' then p.vq = nil
         elseif id ~= 'v_quarrel' then p.vs = s + 1; d.u = d.u | 1 << p.vi - 1 end
-        d.v = st.day + 14 + S.rnd(14)
+        d.v = st.day + (st.detail==1 and 56 or st.detail==3 and 14 or 28) + S.rnd(14)
         return true
       end
     end
@@ -736,9 +736,10 @@ S.on('night', function()
   local day = st.day
   -- a holiday comes on its morning whatever else goes on, but not to a cell or a barrack
   local m, dm = S.month(), day % 28 + 1
-  for _, e in ipairs(HOLIDAYS) do
+  for holiday, e in ipairs(HOLIDAYS) do
     if e[1] == m and e[2] == dm then
-      if not (h.jail or h.army) then push(e[3], {}, d) end
+      local period=st.detail==1 and 6 or st.detail==3 and 1 or 2
+      if not (h.jail or h.army) and Scene.waiting()==0 and (S.year()+holiday)%period==0 then push(e[3], {}, d) end
       return
     end
   end
@@ -749,13 +750,13 @@ S.on('night', function()
     if day >= d.v and people(d) then return end
     if day >= d.h and atHome(d) then return end
   end
-  if day < d.n then return end
+  if day < d.n or h.inc and day-(h.inc.day or -10)<3 then return end
   local sum = walk()
   if sum > 0 then
     local id, work = walk(S.rnd(sum))
     if id then push(id, { w = work or nil }, d) end
   end
-  d.n = day + 9 + S.rnd(14)
+  d.n = day + (st.detail==1 and 46 or st.detail==3 and 10 or 32) + S.rnd(14)
 end)
 -- the road: a meeting on a journey on foot or by cart, told when the hero has arrived
 local go = S.A and S.A.by.go

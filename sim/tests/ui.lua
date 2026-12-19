@@ -2,14 +2,14 @@
 -- no call may work longer than the reader allows.   lua5.4 sim/tests/ui.lua [taps] [seed]
 local TYPED = {} -- every name the walk typed (see the Russian check)
 local TAPS, SEED = tonumber(arg and arg[1]) or 3000, tonumber(arg and arg[2]) or 1
-local hook, cgc = debug.sethook, collectgarbage
+local hook = debug.sethook
+local heap, limit = dofile('sim/tests/heap.lua')
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage, only ctx.gc: the game must do without it
 local fails = 0
-local MEM_MAX = tonumber(os.getenv('MEM_MAX')) or 3800 -- KB of live memory on the reader's Lua, measured on a computer (provisional until the reader's own figure)
 local function check(ok, text) if not ok then fails = fails + 1; if fails < 3000 then print('FAIL ' .. text) end end end
 for _, lang in ipairs{ 'ru', 'en' } do
   for _, bank in ipairs{ 'line', 'whole' } do
-    local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, seed = SEED * 7 + #lang })
+    local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = SEED * 7 + #lang })
     if bank == 'whole' then fake.package.open_text = nil end
     fake.files['simlang.txt'] = lang
     _G.ctx = nil
@@ -107,10 +107,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
       if tap % 5 == 0 then -- what stays in memory once the garbage is gone, with the screen just drawn
         -- the test's canvas keeps a copy of every command of the frame; the reader's screen holds them outside Lua
         canvas:clear()
-        -- the reader does not count a string read whole from a file (probe 1.2): the text bank in 'whole' mode is left out
-        -- the reader of lines keeps its file outside Lua too, while the test's stand-in holds it as a string: left out
-        local file = S.bankMode == 'whole' and (S.bankBytes or 0) or (fake.package:size((S.ru and 'ru' or 'en') .. '.txt') or 0)
-        cgc('collect'); local k = cgc('count') // 1 - file // 1024
+        local k = heap(S,fake)
         if k > memTop then memTop, memWhere = k, S.U.stack[#S.U.stack][1] end
       end
       if top == 'dead' then lives = lives + 1 end
@@ -139,8 +136,9 @@ for _, lang in ipairs{ 'ru', 'en' } do
     for _, need in ipairs{ 'start', 'creator', 'letter', 'face', 'world', 'code', 'origin', 'story', 'hero', 'cat', 'work', 'home', 'people', 'trip', 'place', 'spot', 'map', 'deals', 'journal', 'menu', 'family', 'house' } do check(seen[need], lang .. ': the walk never saw the screen ' .. need) end
     check(S.bankMode == bank, 'texts were read as ' .. tostring(S.bankMode) .. ', wanted ' .. bank)
     print(string.format('%s %s: %d taps, screens %s; most drawing commands %d; longest call %d thousand (%s); day %d; most memory %d KB (%s)', lang, bank, TAPS, #names, most, longest // 1000, where, S.st and S.st.day or 0, memTop, memWhere))
-    -- the budget holds on the reader's Lua (32-bit numbers): see docs/arch/95-simulator.md, "Память"
-    if math.maxinteger == 0x7fffffff then check(memTop <= MEM_MAX, string.format('%s: memory %d KB over the budget of %d KB (%s)', lang, memTop, MEM_MAX, memWhere)) end
+    -- Use the limit for this VM's pointer width (see heap.lua).
+    local MEM_MAX = limit('ui')
+    if MEM_MAX then check(memTop <= MEM_MAX, string.format('%s: memory %d KB over the budget of %d KB (%s)', lang, memTop, MEM_MAX, memWhere)) end
   end
 end
 print(fails == 0 and 'ui OK' or 'ui FAILED: ' .. fails)

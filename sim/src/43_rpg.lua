@@ -128,6 +128,7 @@ function Check.odds(c)
   if s[2] then add(Check.qName(s[2]), Check.q(s[2]) * 4) end
   if c.sk == 'job' then add(PART.trade, (h.skill or 0) // 5)
   elseif c.sk then add(Check.SK[Check.SKBY[c.sk]][2], Check.sk(c.sk) // 4) end
+  if c.history then add({'Прошлые поступки','Past deeds'},clamp(Self.trail(c.history),-6,6)) end
   if c.dom and S.Perks then add(PART.feat, S.Perks.bonus(c.dom)) end
   if c.g and S.Rep then add(PART.them, S.Rep.get(c.g) // 10) end
   if c.p then add(PART.friend, (c.p.rel or 0) // 12) end
@@ -140,6 +141,9 @@ function Check.odds(c)
   if h.ill then add(PART.ill, -5) end
   if (h.mood or 50) < 30 then add(PART.low, -min(8, (30 - h.mood) // 4)) end
   if c.body and S.BodyParts then add(PART.body, -S.BodyParts.works(h, c.body) * 10) end
+  if (h.stress or 0)>=50 then add({'Стресс','Stress'},-(h.stress//10)) end
+  if c.dom=='work' and (h.burnout or 0)>=60 then add({'Выгорание','Burnout'},-10) end
+  if c.sk and S.Career then add({'Профиль','Specialty'},S.Career.bonus(h,c.sk)) end
   local n = 50
   for _, p in ipairs(parts) do n = n + p[2] end
   return clamp(n, 5, 95), parts

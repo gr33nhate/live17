@@ -12,10 +12,10 @@ local YA, YB, MIDY = 80, 575, 319
 local VX, VY = {40,40,0,-40,-40,0}, {-23,23,46,23,-23,-46}
 local rec, spent, seed = {}, 0, 0
 local V = { pause = function() end }
-function V.cut(x, y, w, h) rec[#rec + 1] = { x, y, w, h, r = 0 } end
-function V.ink(x, y, w, h) rec[#rec + 1] = { x, y, w, h, r = 1 } end
-function V.box(x, y, w, h) rec[#rec + 1] = { x, y, w, h, r = 3 } end
-local function label(x, y, s, size) rec[#rec + 1] = { x, y, s, size, r = 2 } end
+function V.cut(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 0 } end
+function V.ink(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 1 } end
+function V.box(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 3 } end
+local function label(x, y, s, size) rec[#rec + 1] = { x, y, s, size, 2 } end
 local function roll(i, s, n) return hash(seed, i, s) % n + 1 end
 -- the land as the old drawing code asks for it
 local function W(i) local c = Wd.raw(i); if c == 's' then return 0 elseif c == 'l' then return 1 end end
@@ -296,7 +296,7 @@ function Art.house(x, y, w, h, r, win)
   stroke({ x, y - h, x, y, x + w - 1, y, x + w - 1, y - h })
   for k = 1, win or 1 do ink(x + round(w * k / ((win or 1) + 1)) - 1, wy - 1, 2, 3) end
 end
-local TOWNS = {
+local TOWNS = S.data({
   v1 = { 39, 42, 'M5M6N6L6M6M;N;L;L<N<N=L=L>K>O>O?K?K@J@JAKAKBIBICQCQBMBMAPAP@M@ 0B0C1C1D/D/E0E0G1G/G/H2H2I3I.I.J.I0I0J1J1K2K/K/L.L3L3M4M+M/M/N0N0O/O/M,M,L ;BDBDCEC:C<C<DFDFEGE<E=E=FHFHG>G>HHH>H>M7MHM;M;N:N:O>O2O2P1P?P?Q@Q3Q3RARAS4S4TBT5T5U5T7T7UCUCV6V6WDW6W6_-_C_-_-V-_1_1^2^ 2^2]1]1[2[2Z1Z1_8_8X8_:_:Z:_<_<X<_>_>]>_@_@Z>Z@Z@X@_B_B^C^C]B]B[C[CZBZBYCYCXBXB_6_6W:W:X:W>W>X>O;O;M7M7G8G8F8G7G7M:M:L;L ;L;K:K:J;J;I:I:M@M@I@MBMBKBMDMDIDMFMFIFMHMHIHM>M>HBHBI ZCeCeDfDYD[D[EgEgFhF[F]F]GiGiH^H^IjI^I^NVNiNcNcObObPgPXPXQWQhQhRiRYRYSjSjTZTZUkU[U[V[U^U^VlVlW]W]XlX]X]`S`l`S`SWS`_`_Y_` _`a`a[a`c`cYc`e`e^e`g`g[e[g[gYg`i`iYi`k`k_l_l^k^k]l]l[k[kZlZlYkYk`]`]XaXaYaXeXeYePcPcNVNVHWHWGWHVHVN`N`J`NbNbMdMdLbLdLdJ dJdNfNfJfNhNhMiMiLhLhKiKiJhJhN^N^IbIbJ kCkDlDlEjEjFkFkGlGlHmHkHlHlImIlIlKkKkLmLmMoMkMkO JEJQPQPPNPNOPOPNNNNMPMPLNLNKPKPJNJNIPIPHNHNGPGPFNFNEPE YJZJZKYKYLZL JTKTKUMUMVNVLVMVMWNWNXOXMXMYOYNYNZMZM[N[L[L]M]H]J]J^K^K_J_J`K`K]J]J[I[ rVtVtWuWsWtWtXuXuYtYtZuZu[s[s]t]o]q]q^r^r_q_q`r` WYXYXZWZW[X[ 0d4d 9d=d BdFd KdOd TdXd ^dbd gdkd', 'L4+.K:-./@f..Fh.+Lm.-Rq.-Xq.-_n.' },
   v2 = { 39, 42, 'E?G?G@E@EAGAGBEBECHC@C@D?DIDIEJEAEAFKFKGLGBGCGCHLHIHIICICNFN<N<H=H=G=H<H<NENEJENCNCIGIGJGIIIIJVJVKWKJKKKKLWLWMXMLMLNYNYO YOZOMONONQ[QNQNVHVKVKWMWMXLXLYMYMZLZL[M[M]K]K^L^G^I^I_J_J`I`IaJaJ^K^K]L]LVNVNQPQPWOWWWSWSXPXPYQYQZPZP[Q[Q]P]P^Q^Q_P_P`O` O`R`RaOaObRbR`Q`QWRWRTRWTWTRTWVWVVVWPWPQRQRRRQVQVRVQXQXTVTXTXVXQZQZS[S[T[SZSZPPP _BhBhCiC^C`C`DjDjEkE`EaEaFlFlGbGbHmHbHbMZMlMhMhNfNfOhOhPfPfQkQ^Q^R]RlRlSmS_S_TnTnU`U`VoVaVaWaVcVcWpWpXbXbYqYbYbaXapaXaXX XXXa]a]`^`^_]_]^^^^]]]]adadZdafaf]fahahZhajaj_jalal]j]l]lZlananZnapapZpababYfYfZfYjYjZjQhQhMZMZG[G[F[GZGZMdMdIdMfMfKfMhM hMhIhMjMjIjMlMlIlMbMbHfHfI TCTDUDUESESFTFTGUGUHVHSH 0D4D4E5E3E4E4F5F5G4G4H5H5I4I4J5J3J3K4K/K1K1L2L2M1M1N2N ^I_I_J^J^K_K ?J@J@K?K?L@L 3P>P>Q?Q2Q4Q4R@R@SAS4S5S5TATAUBU5U6U6V6U8U8VCVCW7W7XDX7X7`.`C`.`.W.`2`2_3_3^2^2]3]3[2[2`9`9Y9`;`;[;`=`=Y=`?`?Y?`A`AYA`C` C`CYC`7`7X;X;Y FPFU IRKRKSISJSJT 0e4e 9e=e BeFe KeOe TeXe ^ebe geke', 'E:+.0@d./Fg.1Ld..Rk..Xl.._k.0ed,' },
   v3 = { 39, 42, 'k4k5l5j5j6l6l7i7i8k8k9h9h:g:j:i:i;g;g<f<i<h<h=c=c>f>f?a?a@g@gAaAaBgBgCiC`C`DbDbE_E_FaFaG^G^H]HaHaI]I]J[JaJ^J^K[K[L^L]L]M ]M]J`J`KaKaL`L`P`CdCdDkDkEmEdEdFgFgGdGdHgHgIhIdIdJhJhKdKdLhLhMdMdNhNhOdOdPhPhQiQaQdQdEiEiFoFoGpGkGmGmHpHoHoIoFmFmEkEkDiD iDiCgCg@f@f=h=h>h=d=d< X8X9Z9Z:]:W:X:X;_;_<a<Z<]<]=a=`=`>_> 6@6A7A7B5B5C6C6E7E5E5F8F8G9G4G4H4G6G6H7H7I8I5I5J4J8J8K1K5K5L6L6M5M5K2K2J HCQCQDRDGDIDIESESFTFIFJFJGUGUHKHKIVIKIKNDNUNDNDHEHEGEHDHDNMNMJMNONOLONQNQJQNSNSJSNUNUJUNKNKIOIOJ =E=F>F<F<G=G=I>I<I<J?J>J>K=K=L<L?L?M@M9M9N:N:O9O9P=P1P1Q0Q>Q>R?R2R2S@S@T3T3UAU4U4V4U6U6VBVBW5W5XBX5X5`,`B`,`,W,`0`0_1_1^ 1^0^0]1]1[0[0`7`7Y7`9`9[9`;`;Y;`=`=^=`?`?[=[?[?Y?`A`A_B_B^A^A]B]B[A[AZBZBYAYA`5`5X9X9Y9X=X=Y=P:P:M<M<N=N=M:M:L9L GJHJHKGKGLHL QP^P^Q_QPQRQRR`R`SaSRSSSSTaTaUbUSUTUTVTUVUVVcVcWUWUXdXUXU`L`c`L`L^L`W`WYW`Y`Y[Y`[`[Y[`^`^^^````[^[`[`Y``b`b_c_c^b^b]c]c[ c[b[bZcZcYbYb`U`UXYXYYYX^X^Y mTnTnUpUpVqVoVpVpWqWqXrXpXpYrYqYqZpZp[q[o[o]p]k]m]m^n^n_m_m`n`n]m]m[l[ HWJWJXKXIXJXJYKYKZJZJ[K[K]I]I^J^E^G^G_H_H`G`GaHa PYQYQZPZP[Q[ 0d4d 9d=d BdFd KdOd TdXd ^dbd gdkd', 'X4<.W:;.5@a.1Fh.0Lb.,Rn.,Xo.,_k.' },
@@ -311,9 +311,9 @@ local TOWNS = {
   mh = { 5, 5, '-(-).),),*+*/*/+0+*+*,),1,1-)-)11110-0-/1/1.-.', '' },
   mt = { 8, 7, '2)3)3*4*1*1+0+5+5,0,0-5-5.0.0/1/10)0)181)1)4*4*5)58584,4,38382,2,5*5*4)4)13130505/4/411110.0./*/+/+.-.,.,-', '' },
   mc = { 10, 9, '2(2,5,/,/-5-/-//2/2050/0/25253/3/55556/6/85859/9/:5:5828272848475758/8/525242545445455/5/222212242415152/2/0404/5/5.4.40 40202. 7/</<07072<2<37375<5<67678<8<9797:<:<8:8:7:8<8<7<87875:5:4:5<5<4<57572:2:1:2<2<1 (1-1-2(2(4-4-5(5(7-7+7+8(8(:-:+:+9+:-:-8-:(:(7+7+6+7-7-6-7(7(4+4+3+4-4-3', '' },
-}
+})
 local function townPic(name, x, y)
-  local d = TOWNS[name]
+  local d = TOWNS:get(name,true)
   local function num(b) return b - (b > 92 and 41 or 40) end
   for k = 1, #d[4], 4 do
     local p, q, w, h = d[4]:byte(k, k + 3)
@@ -469,7 +469,7 @@ local function along(pts, gap, fn)
   end
 end
 
-local PIC = {
+local PIC = S.data({
   map = { 26, 24, 'A+B+B,G,<,<->-9-9.:.7.7/8/6/60404151313242222333232414150506160607/7/808/8/9.9.:/:.:.<-<-=.=.>->-?.?.@,@W@<@<A-A-B.B.C-C -C-D.D.F/F/G.G/G/H0H0I/I0I0J1J1K0K1K1L2L2M3M1M2M2N4N4O5O3O4O4P6P6Q8Q8R7R:R:S9S>S>T;THTCTCU@UBUBVBSCSASBSBRCRCQBQBPCPCOBO BOBNDNDMBMBLDLDKEKBKBJEJEIBIBHEHEGFGBGBFFFFGEGEKDKDNCNCTETESJSJRIRLRLQMQKQKPKQMQMPOPOOPONOOOONQNQMRMPMQMQLRLRKSKSJTJRJSJ SJSITITHUHSHTHTGUGUFTFUFUDVDVCUCUBVBVAUAUHTHTJSJSKRKRMQMQNPNPOOOOPMPMQLQLRJRJSHSHT>T>S:S:R8R8P8Q6Q6P5P5O4O4N3N3M2M2L1L1J 1J0J0H/H/F.F.A1A1B<B<C5C8C8D<D<E?E>E>F<F<G=G;G;H:H;H;G<G<E>E>DADAC?C@C@BABAAAD?D?E<E<@C@CAEAEBFBDBEBECFCFDHDHEIEGEHEHFIF IFIGJGJHJGIGIEHEHDFDFBEBE@@@@?>?>>?>=>==>====<;<;;<;:;::;::::9999899:9:;;;;<=<=>>>>@B@B>C>C=D=B=B<E<E;D;G;G<J<J=G=N=N>Q> Q>G>G?V?V>U>U=V=V<U<U:T:T9U9T9T8S8S7T7T6R6R5S5R5R4Q4Q3R3P3P2Q2O2O1P1N1N0O0M0M/K/K0K.L.I.I-J-E-I-I.K.K/M/M0N0N1O1O2P2P3Q3 Q3Q4R4R6S6S8T8T:U:U?Q?Q>N>N=J=J<G<G:E:F:F9H9H8I8H8H9G9G;E;E<D<D=C=C>B>B@.@.9/9/707051514242232314140606/8/808.9.9-<-<,@, @,@-B-A-A.@.@/A/A0@0@1A1A2?2?3A3A4?4?5>5A5A6>6>7A7A8>8>9=9A9A:=:' },
   place = { 26, 24, 'A(A+B+B,@,@-B-B.C.?.?/@/@0?0C0A0A1>1>2A2A3=3=4A4A5=5=6<6A6A7<7<8F8F9G9;9<9<:F:F;<;<<><=<==<=<>=>=?<?<@=@=A<A<B>B>C<CFCFD FD<D<EFE+E+F*FFF>F>G+G+H,H,I+I+J,J,K+K+L,L,M+M+N,N,O+O+P,P,Q+Q+R,R,S+S+T(T[T[U(U(T5T5S8S8R5R5Q8Q8P5P5O8O8N5N5M8M8L5L5K8K 8K8T:T:SFSFR:R:QFQFP:P:OFOFN:N:MFM>M>L:L:K>K>J:J:I>I>H:H:M@M@LBLBK@K@JBJBI@I@HBHBG@G@MEMELFLFKEKEJFJFIEIEHFHFGEGETITISJS JSJRIRIQJQJPIPIOJOJNINIMJMJLILIKJKJJIJIIJIJHIHIGJGJFIFIEJEJDIDICJCJBIBIAJAJ@I@I?J?J>I>I=J=J<I<I;J;J:I:W:W;V;V<W<W=T=T>W> W>W?T?V?V@W@WAVAVBWBTBTCWCWDTDTEWEWFVFVGWGWHTHTIWIWJTJVJVKWKWLVLVMWMTMTNWNWOTOTPWPWQVQVRWRWSVSV9W9I9O9O8Q8Q7O7O6Q6Q5O5O4 O4Q4Q3O3O2Q2Q1O1O:J:JT,T,D-D-C9C9D:D9D9C/C/B.B/B/A7A7B8B7B7A6A6@0@1@1?5?4?4>2>3>3=3A/A/C-C-E<E<CDCDBFBFAEAE@F@F?E?E>F>F= F=E=E<F<D<E<EC>C>B=B=8C8C7F7F6C6C5E5E4C4C3E3D3D2C2C1D1D8A8A0B0B/C/ A=A?B? L=M=M>L>L?M? P=Q=Q>P>P?Q? LBMBMCLCLDMDMELE PBQBQCPCPDQDQEPE LHMHMILILJMJ PHQHQIPIPJQJ .J2J2K.K.L2L2M.M LMMMMNLNLOMOMPLP PMQMQNPNPOQOQPPP .P2P +W/W 2W6W =WAW DWHW OWSW VWZW' },
   hero = { 22, 24, '=(>(>)C)8)8*:*6*6+7+4+4,5,3,3-4-2-2.1.1/0/00/0/101/1/2.2.4-4-6,6,7-7,7,9+9+:,:,;+;+?*?*@+@+D,D,E+E+F,F,H-H-I,I-I-K.K.L-L -L.L.M/M/N0N0O/O0O0P1P1Q2Q1Q1P0P0N/N/M.M.K-K-H,H,D+D+9,9,6-6-4.4.2/2/0000/1/1.2.2-3-3,4,4+6+6*8*8)A)A*E*E+D+G+G,H,F,G,G- G-I-I.J.J/K/K0L0L1K1L1L2M2M3N3N4M4N4N5O5O6N6N7O7O8P8P9O9O:P:P;O;P;P>Q>Q?P?P@Q@QAPAPDODOEPEPFOFOGPGOGOHNHNIOIOJNJNKMKMLNL NLMLMMLMLNKNKOLOKOKPJP 9,B,<,<-;-;,B,B-D-D.E.E/D/G/G0H0H1I1E1I1I3J3E3J3J4K4K5F5K5K6L6L7F7L7L9M9M;K;M;M=H=M=M?J? 9.9/6/B/B05051C1C25253C38384445453@3@4C4@4@5959646D6464838D8D9J9191:J:D:D;7;7<4<D<C<C=4=4>B>:>:?4?5?5@:@:A5A5B9B9C;C6C6D 6DFDFE7E8E8FEFEGFG8G8HEHDHDI8I8J7J@J@K7K7L6LAL=L=M5M5N4N8N8O4O4P9P9Q4Q4R:R:S5S8S8TBTBSDS<S<RFR@R@Q;Q;P?P>P>O:O:N>N>RDRDQ DQGQGPEPEOFOEOEN@NANAOCOBOBPAPAMBM?M@M@NENERDRDSBSBT:T:R9R9P8P8D=D=CFCFBHB<B<AHAGAG@<@<?G?F?F>D>E>E=ED;D;C9C98B8B7C7C848 48469695@5@.>. 2131212313140405250506/6/727/7/9.9.;0;.;.=2= .?2? .A2A KAMAMCJCMCMEIEMEMF .C3C.C.E4E.E.F /G6G/G/I5I0I0K4K1K1L HGLGLIGIKIKKFKJKJL GMIMIN 8V<V<W?W @VCV' },
@@ -488,10 +488,10 @@ local PIC = {
   train = { 23, 13, '1+7+6+6,2,2-6-6.2.2/6/60202101H17172/2/3.37374.4.57576.6.77778.8/8/9797:.:.;-;2;1;1<,<,=+=0=0>*>+>+=,=,<-<-;.;.:6:6;8;7; 7;719192H2H39394R4R59596R6R79798R8:8:99998>8>9B9A9A:@:@;@8G8G9R9K9K:H:I:I;J;J9P9P:R:R;Q;R;R<R3P3P2R2R1P1P0R0R/O/O.R.G.G/ G/I/H/H0G0G-R-R,T,F,F+T+T,R,R4H4H1?1?0;0;/?/?.;.;1B1B0D0D/B/ ;:=:=;>;:;:<;<9<9=:=:>;>9>:>:?>?=?=@;@;?=?=>?>?=>=><?<=< C:F:F;G;B;B<C<C=B=B>C>C?B?G?E?E@D@D?F?F>G>G=F=F<G< L;O;O<P<K<K=L=L>K>L>L?P?N?N@M@M?O?O>P>P=O= 3<5<3<3=2=2>3>3?2?6?5?5@3@3?5?5>6>6=5=' },
   plane = { 23, 12, 'R*T*T+Q+Q,P,T,T-O-O.S.S/N/N0M0S0S1.1212252531314(4Q4)4)5(5(6)6)7(7(8)8)9(9(4,4,5B5B6C6.63637D7D8E8=8?8?9E9E:F:@:B:B;G;G< G<D<D7C7C6B6B4D4D5O5L5L6E6F6F7F4)4)3(3(2)2)1(1(0)0)/(/(4+4+3,3,2-2,2,4747383827274;4;3<3<2;2;4>4>3?3?2>2>4B4B3C3C2B2B4E4 E4E3G3G2F2F4I4I3R3R2S2I2I4545010;0 39494:3:3;4;4<5<2<2=5=4=4>3>' },
   call = { 20, 12, '3+A+A,B,2,2-4-3-3.1.1/2/0/0010/0/11112.2H2H3M3+3+4)4M4)4)6N6-6-7)7)8,8,9)9)64647C7B7B85859B9B6J6J7N7N8K8K9N9N6M6M5M6)6)4 )4+4+3.3.2:2:-;-9-:-:2D2D1F1E1E0C0C/D/C/C.B.B-C-A- /8282939.9.:/:/;.;.<3<2<2=/=/<2<2;3;3:2: E8H8H9I9D9D:E:E;D;D<I<H<H=E=E<H<H;I;I:H:' },
-}
+})
 -- One of the woodcut signs (the dock, the map buttons, the cards) at a point of the screen
 function M.pic(g, name, x, y)
-  local d = PIC[name]
+  local d = PIC:get(name)
   if not d then return end
   -- kept as the packed string: unpacked strokes of all the signs would hold a hundred kilobytes for good
   x, y = x - d[1] - 40, y - d[2] - 40
@@ -703,6 +703,11 @@ local function drawLocal(center, sel, pin, trace)
 end
 
 -- The whole world on one screen
+-- A cell on the overview is a pure function of its index. Do not retain a table per hex.
+local function overviewPos(i, sx, sy)
+  local a,b = Wd.xy(i)
+  return 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy
+end
 local function drawOverview(sel, pin, trace)
   local sx, sy = 460 / Wd.w, 452 / Wd.h
   local coast, river, road, rails, lake = newPen(), newPen(), newPen(), newPen(), newPen()
@@ -710,11 +715,12 @@ local function drawOverview(sel, pin, trace)
   local net = Wd.net()
   local ex, ey = {}, {}
   for d = 1, 6 do ex[d], ey[d] = VX[d] * sx / 80, VY[d] * sy / 69 end
-  local function pos(i) local a, b = Wd.xy(i); return 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy end
-  cells = {}
+  local function center(i)
+    local x,y = overviewPos(i,sx,sy)
+    return round(x),round(y)
+  end
   for i = 1, Wd.w * Wd.h do
-    local x, y = pos(i)
-    cells[i] = { round(x), round(y), i }
+    local x, y = overviewPos(i,sx,sy)
     for d = 1, 3 do
       local j, e = near(i, d), d + 1
       if j then
@@ -746,16 +752,16 @@ local function drawOverview(sel, pin, trace)
   rounded(rr, function(a, b, c, d) seg(river, a, b, c, d) end, 1, 3)
   drawPen(river); drawPen(lake); drawPen(rails)
   for id, t in ipairs(S.st.towns) do
-    local c = cells[t.cells[1]]
+    local x,y = center(t.cells[1])
     local pop = Town.pop(t)
     local big = pop >= 1200
-    ink(c[1] - (big and 3 or 2), c[2] - (big and 3 or 2), big and 7 or 5, big and 7 or 5)
-    if id == 1 then spent = spent + 1; V.box(c[1] - 6, c[2] - 6, 13, 13) end
+    ink(x - (big and 3 or 2), y - (big and 3 or 2), big and 7 or 5, big and 7 or 5)
+    if id == 1 then spent = spent + 1; V.box(x - 6, y - 6, 13, 13) end
   end
-  for i = 1, #cells do
-    local c = cells[i]
-    if trace then for d = 1, 3 do local j = near(i, d); if j and trace[ekey(i, j)] then ink(c[1] - 1, c[2] - 1, 4, 4) end end end
-    if i == sel then spent = spent + 1; V.box(c[1] - 8, c[2] - 8, 17, 17) end
+  for i = 1, Wd.w * Wd.h do
+    local x,y = center(i)
+    if trace then for d = 1, 3 do local j = near(i, d); if j and trace[ekey(i, j)] then ink(x - 1, y - 1, 4, 4) end end end
+    if i == sel then spent = spent + 1; V.box(x - 8, y - 8, 17, 17) end
   end
   -- waves along whole rows of sea, then mountains and forests
   for b = 1, Wd.h - 1, 2 do
@@ -763,7 +769,7 @@ local function drawOverview(sel, pin, trace)
     for a = 0, Wd.w do
       local i = a < Wd.w and Wd.idx(a, b)
       if i and W(i) == 0 then
-        local x, y = pos(i)
+        local x, y = overviewPos(i,sx,sy)
         local n = #pts
         pts[n + 1], pts[n + 2], pts[n + 3], pts[n + 4] = round(x - sx * 0.25), round(y + 1), round(x + sx * 0.25), round(y - 1)
       else stroke(pts); pts = {} end
@@ -774,22 +780,21 @@ local function drawOverview(sel, pin, trace)
     if spent >= MAP_BUDGET then break end
     local i = (n * 37) % all + 1
     if W(i) == nil and not Wd.owner(i) and not (net and false) then
-      local x, y = cells[i][1], cells[i][2]
+      local x, y = center(i)
       if T(i) == 3 then stroke({ x - 5, y + 4, x - 1, y - 4, x + 5, y + 4, x + 2, y - 1, x + 1, y + 3, x, y - 2 })
       elseif B(i) == 1 then
         if i % 2 == 0 then stroke({ x - 3, y + 3, x - 3, y - 3, x - 5, y + 1, x - 1, y + 1, x - 3, y - 3, x - 3, y + 3, x + 3, y + 5, x + 3, y - 1, x + 1, y + 3, x + 5, y + 3, x + 3, y - 1 }) end
       elseif T(i) == 2 then if i % 2 == 0 then stroke({ x - 5, y + 2, x - 2, y - 2, x + 2, y - 2, x + 5, y + 2 }) end end
     end
   end
-  local c = pin and cells[pin]
-  if c then V.cut(c[1] - 10, c[2] - 27, 21, 22); V.ink(c[1] - 9, c[2] - 26, 19, 18); man(c[1], c[2] - 24, V.cut); solid(c[1], c[2] - 8, { {-5,5},{-4,4},{-3,3},{-2,2},{-1,1},{0,0} }) end
+  if pin then local x,y = center(pin); V.cut(x - 10, y - 27, 21, 22); V.ink(x - 9, y - 26, 19, 18); man(x, y - 24, V.cut); solid(x, y - 8, { {-5,5},{-4,4},{-3,3},{-2,2},{-1,1},{0,0} }) end
   -- the capital and the cities are named
   for id, t in ipairs(S.st.towns) do
     if Town.pop(t) >= 1200 or t.cells[1] == sel or t.cells[1] == pin then
-      local c2 = cells[t.cells[1]]
+      local x,y = center(t.cells[1])
       local name = Town.name(t)
       local w = S.U.width(name, 14) + 6
-      local bx, by = clamp(c2[1] - w // 2, 2, 478 - w), c2[2] + 8
+      local bx, by = clamp(x - w // 2, 2, 478 - w), y + 8
       V.cut(bx, by, w, 17); label(bx + 3, by, name, 14)
     end
   end
@@ -807,6 +812,7 @@ function M.ready()
   for k = 1, 4 do on = on * 2 + (M.on[k] and 1 or 0) end
   local key = table.concat({ on, M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
+  M.forget() -- release the previous frame before building a new one
   rec, spent, seed = {}, 0, st.seed
   -- the whole world is long work on a large map: ask the reader for time first, as the making of a world does
   local b = ctx and ctx.budget
@@ -822,7 +828,7 @@ function M.draw(g)
   for k = 1, #M.rec do
     local p = M.rec[k]
     if type(p) == 'string' then g:polyline((S.Iso.unpack(p))); goto next end
-    local r = p.r
+    local r = p[5]
     if not r then g:polyline(p)
     elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], { fill = true, color = 0 })
     elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], { fill = true })
@@ -834,11 +840,21 @@ end
 -- the hex under a point of the screen
 function M.hexAt(x, y)
   local best, bd
+  if M.big and keyNow then
+    local sx,sy = 460 / Wd.w, 452 / Wd.h
+    for i = 1, Wd.w * Wd.h do
+      local px,py = overviewPos(i,sx,sy)
+      local d = (round(px) - x) ^ 2 + (round(py) - y) ^ 2
+      if not bd or d < bd then best, bd = i,d end
+    end
+    if bd and bd <= 20 * 20 then return best end
+    return
+  end
   for _, c in ipairs(M.cells or {}) do
     local d = (c[1] - x) ^ 2 + (c[2] - y) ^ 2
     if not bd or d < bd then best, bd = c[3], d end
   end
-  if best and bd <= (M.big and 20 * 20 or 48 * 48) then return best end
+  if best and bd <= 48 * 48 then return best end
 end
 -- move the view by hexes; the middle stays inside the world
 -- a swipe drags the land under the finger, as on the reader's own pages

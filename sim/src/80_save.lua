@@ -1,29 +1,45 @@
 -- The life is kept as one text: tables, numbers, strings and yes/no, nothing else. The reader has no load(),
 -- so the text is read back by hand.
 local S = Sim
-local function put(v, out)
+local escape = { ['\\'] = '\\\\', ['"'] = '\\"', ['\n'] = '\\n' }
+local function keyOrder(a,b) return tostring(a) < tostring(b) end
+-- Bound the scratch array even for long diaries. The output is byte-for-byte the same.
+local function put(v, out, chunks)
+  if #out >= 192 then
+    chunks[#chunks+1] = table.concat(out)
+    for i=#out,1,-1 do out[i]=nil end
+  end
   local tv = type(v)
   if tv == 'number' then out[#out + 1] = string.format('%d', v)
   elseif tv == 'boolean' then out[#out + 1] = v and 'T' or 'F'
-  elseif tv == 'string' then out[#out + 1] = '"' .. v:gsub('[\\"\n]', { ['\\'] = '\\\\', ['"'] = '\\"', ['\n'] = '\\n' }) .. '"'
+  elseif tv == 'string' then out[#out + 1] = '"' .. v:gsub('[\\"\n]', escape) .. '"'
   elseif tv == 'table' then
     out[#out + 1] = '{'
     local n = 0
     while v[n + 1] ~= nil do n = n + 1 end
-    for i = 1, n do put(v[i], out); out[#out + 1] = ',' end
-    local keys = {}
-    for k in pairs(v) do if not (math.type(k) == 'integer' and k >= 1 and k <= n) then keys[#keys + 1] = k end end
-    table.sort(keys, function(a, b) return tostring(a) < tostring(b) end)
-    for _, k in ipairs(keys) do
-      if type(k) == 'string' then assert(k:match('^[%a_][%w_:]*$'), 'invalid save key: ' .. k)
-      else assert(math.type(k) == 'integer', 'invalid save index') end
-      out[#out + 1] = type(k) == 'number' and '[' .. k .. ']=' or k .. '='
-      put(v[k], out); out[#out + 1] = ','
+    for i = 1, n do put(v[i], out, chunks); out[#out + 1] = ',' end
+    local keys
+    for k in pairs(v) do if not (math.type(k) == 'integer' and k >= 1 and k <= n) then keys = keys or {}; keys[#keys + 1] = k end end
+    if keys then
+      table.sort(keys, keyOrder)
+      for _, k in ipairs(keys) do
+        if type(k) == 'string' then assert(k:match('^[%a_][%w_:]*$'), 'invalid save key: ' .. k)
+        else assert(math.type(k) == 'integer', 'invalid save index') end
+        out[#out + 1] = type(k) == 'number' and '[' .. k .. ']=' or k .. '='
+        put(v[k], out, chunks); out[#out + 1] = ','
+      end
     end
     out[#out + 1] = '}'
   else error('cannot be saved: ' .. tv) end
 end
-function S.dump(v) local out = {}; put(v, out); return table.concat(out) end
+function S.dump(v)
+  local out, chunks = {}, {}
+  put(v, out, chunks)
+  local tail = table.concat(out)
+  if #chunks == 0 then return tail end
+  chunks[#chunks+1] = tail
+  return table.concat(chunks)
+end
 
 local function get(s, i)
   local c = s:sub(i, i)

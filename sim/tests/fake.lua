@@ -28,6 +28,23 @@ return function(opt)
   local files = opt.files or {}
   local dir = opt.dir
   local io_open, os_remove = io.open, os.remove
+  -- UI and heap tests emulate SD storage outside the Lua heap. No real save paths.
+  if opt.scratch then
+    local tmp = {}
+    files = setmetatable({}, {
+      __index = function(_,k)
+        local f=tmp[k]
+        if f then assert(f:seek('set')); return f:read('a') end
+      end,
+      __newindex = function(_,k,v)
+        if tmp[k] then tmp[k]:close(); tmp[k]=nil end
+        if v then
+          local f=assert(io.tmpfile())
+          assert(f:write(v)); tmp[k]=f
+        end
+      end
+    })
+  end
   local storage = {
     read = function(_, k)
       if not dir then return files[k] end

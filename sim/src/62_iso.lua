@@ -17,10 +17,10 @@ local FULL = (1 << BITS) - 1
 function Iso.begin(x0, y0, x1, y1, w, h, cx, cy)
   X0, Y0, X1, Y1 = x0, y0, x1, y1
   hx, hy, ox, oy = w, h, cx, cy
-  mask = {}
-  for k = 0, (y1 - y0 + 1) * WORDS do mask[k] = 0 end
-  black = {}
-  for k = 0, (y1 - y0 + 1) * WORDS do black[k] = 0 end
+  local n = (y1 - y0 + 1) * WORDS
+  mask = table.create and table.create(n, 1) or {}
+  black = table.create and table.create(n, 1) or {}
+  for k = 0, n do mask[k], black[k] = 0, 0 end
   Iso.out = {}
 end
 function Iso.at(u, v) bu, bv = u, v end
@@ -438,8 +438,9 @@ end
 function Iso.tidy(reach)
   reach = reach or 18
   local CELL = 13
-  local src, n = {}, 0
-  for _, p in ipairs(Iso.out) do
+  -- Compact in place. A consumed stroke is also the visited flag for its endpoints.
+  local src, n = Iso.out, 0
+  for _, p in ipairs(src) do
     local len = 0
     for k = 1, #p - 3, 2 do -- only the tiniest marks are dropped, so counting may stop early
       local a, b = p[k + 2] - p[k], p[k + 3] - p[k + 1]
@@ -448,8 +449,9 @@ function Iso.tidy(reach)
     end
     if len >= 3 then n = n + 1; src[n] = p end
   end
-  Iso.out = {}; mask = {} -- every stroke is let go as soon as it is chained: two copies of a town do not fit
-  local grid, done = {}, {}
+  for i = #src, n+1, -1 do src[i] = nil end
+  Iso.out, mask, A, B, cur = {}, {}, {}, {}, nil
+  local grid = {}
   local function put(x, y, v) local key = (y // CELL) * 64 + x // CELL; local c = grid[key]; if not c then c = {}; grid[key] = c end; c[#c + 1] = v end
   for k = 1, n do local p = src[k]; put(p[1], p[2], k); put(p[#p - 1], p[#p], -k) end
   local function way(xa, ya, xb, yb, d)
@@ -475,7 +477,7 @@ function Iso.tidy(reach)
             for j = #c, 1, -1 do
               local v = c[j]
               local k = v < 0 and -v or v
-              if done[k] then c[j] = c[#c]; c[#c] = nil
+              if not src[k] then c[j] = c[#c]; c[#c] = nil
               else
                 local p = src[k]
                 local px, py = p[1], p[2]
@@ -499,13 +501,13 @@ function Iso.tidy(reach)
     if cur[#cur - 1] ~= x or cur[#cur] ~= y then cur[#cur + 1] = x; cur[#cur + 1] = y end
   end
   for s = 1, n do
-    if not done[s] then
+    if src[s] then
       cur = {}; keep[#keep + 1] = cur
       local v = s
       while v do
         local k = v < 0 and -v or v
         local p = src[k]
-        done[k] = true; src[k] = false
+        src[k] = false
         if v > 0 then
           if #cur + #p <= 112 then -- straight on: the points are simply taken over
             local n, from = #cur, 1
@@ -516,7 +518,10 @@ function Iso.tidy(reach)
         walked = walked + 1; if walked % 25 == 0 then V.pause(8) end
         v = nearest(cur[#cur - 1], cur[#cur])
       end
-      while tight < #keep do tight = tight + 1; keep[tight] = { table.unpack(keep[tight]) } end -- tables of the exact size: half the memory
+      while tight < #keep do
+        tight = tight + 1
+        keep[tight] = Iso.pack(keep[tight])
+      end
     end
   end
   Iso.out = keep

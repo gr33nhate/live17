@@ -17,14 +17,14 @@ function D.rows(b,h,t)
       aim = S.F(L('Смены {1}/18 или дом {2}/4','Shifts {1}/18 or home {2}/4'),story.localSh or 0,n)
     end
     if story.id=='rebuild' and story.ch==1 and not story.pend then
-      b[#b+1] = {'b',title,function() U.go('fate') end,aim}
+      b[#b+1] = {'b',title,U.link('fate'),aim}
     else
       b[#b+1] = {'b',aim and aim~='' and aim or title,function() U.go(story.pend and 'story' or 'fate') end}
     end
   elseif p.target > 0 then
-    b[#b+1] = {'b',L('Накопления','Savings'),function() U.go('budget') end,S.money(h.cash+h.bank)..' / '..S.money(p.target)}
+    b[#b+1] = {'b',L('Накопления','Savings'),U.link('budget'),S.money(h.cash+h.bank)..' / '..S.money(p.target)}
   else
-    b[#b+1] = {'b',L('Семья и имущество','Family and property'),function() U.go('legacy') end,L('Планы и наследие','Plans and legacy')}
+    b[#b+1] = {'b',L('Семья и имущество','Family and property'),U.link('legacy'),L('Планы и наследие','Plans and legacy')}
   end
   local work = {h.job and L('Работа','Work') or L('Найти работу','Find work'),function() S.Work.resetTab(); U.go('work') end}
   local roof = link(here and L('Жильё','Home') or L('Найти ночлег','Find a bed'),'home')

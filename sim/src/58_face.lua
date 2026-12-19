@@ -323,18 +323,24 @@ function Face.draw(g, x, y, scale, look, age, mood)
       if k % 60 == 0 then V.pause(1) end
       local b = { p.w or 0 }
       for i = 1, #p do b[i + 1] = clamp(p[i] + 40, 0, 255) end
-      l[k] = string.char(table.unpack(b))
+      l[k] = string.pack('>s2',string.char(table.unpack(b)))
     end
     list = nil
+    -- A single buffer avoids retaining a Lua string and array slot for each stroke.
+    l = table.concat(l)
     cache[key] = l; order[#order + 1] = key
-    if #order > 8 then cache[table.remove(order, 1)] = nil end
+    if #order > 4 then cache[table.remove(order, 1)] = nil end
   end
   x, y = round(x), round(y)
-  for _, p in ipairs(l) do
-    local w = p:byte(1)
-    if w > 0 then local a, b, c = p:byte(2, 4); V.cut(x + a - 40, y + b - 40, c - 40, w)
+  local at = 1
+  while at <= #l do
+    local n = string.unpack('>I2', l, at)
+    local start = at + 2
+    at = start + n
+    local w = l:byte(start)
+    if w > 0 then local a, b, c = l:byte(start + 1, start + 3); V.cut(x + a - 40, y + b - 40, c - 40, w)
     else
-      local t, o = { p:byte(2, -1) }, y + V.oy - 40
+      local t, o = { l:byte(start + 1, at - 1) }, y + V.oy - 40
       for i = 1, #t, 2 do t[i], t[i + 1] = t[i] + x - 40, t[i + 1] + o end
       V.g:polyline(t)
     end

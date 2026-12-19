@@ -15,59 +15,49 @@ local res, paid, halt, tab = nil, 0, nil, 1
 
 -- The professions of a building: craft, load (1 desk, 2 on your feet, 3 heavy), the hard task, where the post is
 -- sent on business, a run ('lorry', 'bus', 'train') or what a call to a village is about, then the names by tier
-local ROLES = {
-  farm = { 8, 3, 'field', '', false, { {'Подёнщик на ферме','Farm day-laborer'} } },
+-- rate keys are tier * 10 + post index. No translation lookup during payroll.
+local ROLES = S.data({
+  farm = { rate={[11]=-5}, 8, 3, 'field', '', false, { {'Подёнщик на ферме','Farm day-laborer'} } },
   fishery = { 26, 3, 'seek', '', false, { {'Рыбак артели','Fisherman'} } },
-  sawmill = { 4, 3, 'lathe', 'work', 'lorry', { {'Лесоруб','Lumberjack'} }, { {'Водитель грузовика','Lorry driver'} }, was = {'Извозчик','Cab driver'} },
-  mine = { 26, 3, 'seek', 'work study', false, { {'Рабочий у геологов','Survey labourer'} }, { {'Шахтёр','Miner'} }, { {'Геолог','Geologist'} } },
-  workshop = { 3, 2, 'lathe', 'work fair', {'трактор встал посреди поля','a tractor stopped in mid-field'},
+  sawmill = { rate={[21]=20}, 4, 3, 'lathe', 'work', 'lorry', { {'Лесоруб','Lumberjack'} }, { {'Водитель грузовика','Lorry driver'} }, was = {'Извозчик','Cab driver'} },
+  mine = { rate={[21]=15,[31]=15}, 26, 3, 'seek', 'work study', false, { {'Рабочий у геологов','Survey labourer'} }, { {'Шахтёр','Miner'} }, { {'Геолог','Geologist'} } },
+  workshop = { rate={[12]=-5,[13]=-5,[22]=10}, 3, 2, 'lathe', 'work fair', {'трактор встал посреди поля','a tractor stopped in mid-field'},
     { {'Ученик мастерской','Workshop apprentice'}, {'Сапожник','Cobbler'}, {'Гончар','Potter'} }, { {'Мастер участка','Workshop artisan'}, {'Краснодеревщик','Cabinetmaker'}, {'Портной на заказ','Tailor'}, {'Автомеханик','Car mechanic'} } },
-  factory = { 6, 3, 'lathe', 'work study fair', false, { {'Ученик мастерской','Workshop apprentice'}, {'Ученик электрика',"Electrician's helper"} }, { {'Мастер участка','Workshop artisan'}, {'Электрик','Electrician'}, {'Сварщик','Welder'} },
+  factory = { rate={[12]=15,[22]=15,[23]=15}, 6, 3, 'lathe', 'work study fair', false, { {'Ученик мастерской','Workshop apprentice'}, {'Ученик электрика',"Electrician's helper"} }, { {'Мастер участка','Workshop artisan'}, {'Электрик','Electrician'}, {'Сварщик','Welder'} },
     { {'Бригадир смены','Shift foreman'}, {'Начальник цеха','Workshop manager'} }, { {'Управляющий производством','Production manager'} } },
-  plant = { 6, 3, 'lathe', 'work fair audit study', false, { {'Рабочий на стройке','Building labourer'}, {'Подручный сантехника',"Plumber's mate"} }, { {'Техник производства','Plant technician'}, {'Крановщик','Crane operator'} },
+  plant = { rate={[12]=10,[22]=15}, 6, 3, 'lathe', 'work fair audit study', false, { {'Рабочий на стройке','Building labourer'}, {'Подручный сантехника',"Plumber's mate"} }, { {'Техник производства','Plant technician'}, {'Крановщик','Crane operator'} },
     { {'Главный инженер цеха','Chief engineer'}, {'Инженер-энергетик','Power engineer'} }, { {'Директор компании','Company director'} } },
-  market = { 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Курьер','Courier'} } },
-  shop = { 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Пекарь','Baker'}, {'Парикмахер','Barber'} }, { {'Старший продавец','Senior shop clerk'}, {'Кондитер','Confectioner'} } },
-  store = { 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Охранник','Security guard'} }, { {'Старший продавец','Senior shop clerk'}, {'Снабженец','Buyer for the plant'} }, { {'Бухгалтер предприятия','Senior accountant'} } },
-  tavern = { 20, 2, 'order', '', false, { {'Официант','Waiter'} }, { {'Повар','Cook'} } },
-  cafe = { 20, 2, 'order', '', false, { {'Официант','Waiter'} }, { {'Кондитер','Confectioner'} } },
-  restaurant = { 20, 2, 'order', 'fair', false, { {'Официант','Waiter'} }, { {'Повар','Cook'} }, { {'Шеф-повар','Head cook'} } },
+  market = { rate={[12]=-10}, 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Курьер','Courier'} } },
+  shop = { rate={[13]=5,[22]=5}, 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Пекарь','Baker'}, {'Парикмахер','Barber'} }, { {'Старший продавец','Senior shop clerk'}, {'Кондитер','Confectioner'} } },
+  store = { rate={[12]=5}, 9, 2, 'till', 'fair', false, { {'Подсобник лавки','Shop helper'}, {'Охранник','Security guard'} }, { {'Старший продавец','Senior shop clerk'}, {'Снабженец','Buyer for the plant'} }, { {'Бухгалтер предприятия','Senior accountant'} } },
+  tavern = { rate={[11]=-10}, 20, 2, 'order', '', false, { {'Официант','Waiter'} }, { {'Повар','Cook'} } },
+  cafe = { rate={[11]=-10,[21]=5}, 20, 2, 'order', '', false, { {'Официант','Waiter'} }, { {'Кондитер','Confectioner'} } },
+  restaurant = { rate={[11]=-10,[31]=10}, 20, 2, 'order', 'fair', false, { {'Официант','Waiter'} }, { {'Повар','Cook'} }, { {'Шеф-повар','Head cook'} } },
   inn = { 9, 1, 'order', '', false, { {'Портье гостиницы','Hotel porter'} }, { {'Повар','Cook'} } },
-  bank = { 11, 1, 'ledger', 'audit study', false, false, { {'Кассир банка','Bank teller'}, {'Счетовод конторы','Junior bookkeeper'} }, { {'Бухгалтер предприятия','Senior accountant'}, {'Аудитор','Auditor'}, {'Биржевой маклер','Stockbroker'} }, { {'Главный экономист','Chief economist'} } },
-  bath = { 10, 2, 'order', '', false, { {'Парикмахер','Barber'} } },
-  club = { 25, 1, 'tune', '', false, { {'Охранник','Security guard'} }, { {'Музыкант оркестра','Orchestra musician'} } },
-  cinema = { 23, 1, 'order', '', false, { {'Тапёр в кинотеатре','Cinema pianist'} }, { {'Киномеханик','Projectionist'} } },
+  bank = { rate={[32]=15}, 11, 1, 'ledger', 'audit study', false, false, { {'Кассир банка','Bank teller'}, {'Счетовод конторы','Junior bookkeeper'} }, { {'Бухгалтер предприятия','Senior accountant'}, {'Аудитор','Auditor'}, {'Биржевой маклер','Stockbroker'} }, { {'Главный экономист','Chief economist'} } },
+  bath = { rate={[11]=5}, 10, 2, 'order', '', false, { {'Парикмахер','Barber'} } },
+  club = { rate={[11]=5}, 25, 1, 'tune', '', false, { {'Охранник','Security guard'} }, { {'Музыкант оркестра','Orchestra musician'} } },
+  cinema = { rate={[11]=-5}, 23, 1, 'order', '', false, { {'Тапёр в кинотеатре','Cinema pianist'} }, { {'Киномеханик','Projectionist'} } },
   theatre = { 25, 1, 'tune', 'fair', false, { {'Музыкант оркестра','Orchestra musician'} }, { {'Артист театра','Actor'} }, { {'Дирижёр','Conductor'} } },
   library = { 13, 1, 'order', 'study', false, false, false, { {'Библиотекарь','Librarian'} } },
-  stadium = { 24, 2, 'tune', '', false, { {'Охранник','Security guard'} }, { {'Тренер','Sports coach'} } },
-  park = { 10, 2, 'field', '', false, { {'Дворник службы','Municipal janitor'} } },
-  school = { 13, 1, 'quiz', 'study fair', false, { {'Дворник службы','Municipal janitor'} }, false, { {'Школьный учитель','School teacher'} } },
-  college = { 13, 1, 'quiz', 'study fair', false, { {'Секретарь-машинист','Typist'} }, false, { {'Школьный учитель','School teacher'}, {'Переводчик','Translator'} }, { {'Профессор кафедры','University professor'} } },
-  university = { 13, 1, 'quiz', 'study fair', false, { {'Секретарь-машинист','Typist'} }, false, { {'Переводчик','Translator'}, {'Археолог','Archaeologist'}, {'Архитектор','Architect'} }, { {'Профессор кафедры','University professor'} } },
+  stadium = { rate={[11]=5}, 24, 2, 'tune', '', false, { {'Охранник','Security guard'} }, { {'Тренер','Sports coach'} } },
+  park = { rate={[11]=-15}, 10, 2, 'field', '', false, { {'Дворник службы','Municipal janitor'} } },
+  school = { rate={[11]=-15}, 13, 1, 'quiz', 'study fair', false, { {'Дворник службы','Municipal janitor'} }, false, { {'Школьный учитель','School teacher'} } },
+  college = { rate={[11]=-5}, 13, 1, 'quiz', 'study fair', false, { {'Секретарь-машинист','Typist'} }, false, { {'Школьный учитель','School teacher'}, {'Переводчик','Translator'} }, { {'Профессор кафедры','University professor'} } },
+  university = { rate={[11]=-5,[33]=20}, 13, 1, 'quiz', 'study fair', false, { {'Секретарь-машинист','Typist'} }, false, { {'Переводчик','Translator'}, {'Археолог','Archaeologist'}, {'Архитектор','Architect'} }, { {'Профессор кафедры','University professor'} } },
   clinic = { 12, 2, 'dx', 'aid study', {'больной в селе, дороги размыло','a patient in a village, the roads are washed out'}, { {'Санитар','Orderly'} }, false, { {'Лечащий врач','Attending doctor'}, {'Фельдшер приёмного','Clinic paramedic'} } },
   hospital = { 12, 2, 'cut', 'aid study', {'больной в селе, дороги размыло','a patient in a village, the roads are washed out'}, { {'Санитар','Orderly'} }, { {'Медицинская сестра, медбрат','Nurse'} }, { {'Лечащий врач','Attending doctor'} }, { {'Главврач больницы','Chief physician'} } },
   pharmacy = { 12, 1, 'scale', 'study', false, false, { {'Фельдшер приёмного','Clinic paramedic'} }, { {'Аптекарь','Pharmacist'} } },
   townhall = { 16, 1, 'ledger', 'audit study', false, false, { {'Служащий городской управы','Town hall clerk'} }, { {'Помощник мэра города','Deputy mayor aide'} }, { {'Глава гор. департамента','Department head'} } },
   post = { 10, 2, 'order', '', false, { {'Почтальон','Postman'} }, { {'Телефонист на станции','Telephone operator'} } },
-  police = { 24, 2, 'truth', 'audit', {'пропажа, и все показывают друг на друга','something is missing and all point at each other'}, false, { {'Постовой','Constable'} }, { {'Следователь','Detective'} }, { {'Городской прокурор','City prosecutor'} } },
+  police = { rate={[31]=10}, 24, 2, 'truth', 'audit', {'пропажа, и все показывают друг на друга','something is missing and all point at each other'}, false, { {'Постовой','Constable'} }, { {'Следователь','Detective'} }, { {'Городской прокурор','City prosecutor'} } },
   fire = { 10, 3, 'pipes', '', false, { {'Пожарный','Firefighter'} }, { {'Бригадир смены','Shift foreman'} } },
-  court = { 14, 1, 'truth', 'audit', {'два брата делят одну корову','two brothers divide one cow'}, false, false, { {'Помощник адвоката','Legal counsel'}, {'Адвокат','Barrister'} }, { {'Судья','Judge'} } },
+  court = { rate={[32]=25,[41]=20}, 14, 1, 'truth', 'audit', {'два брата делят одну корову','two brothers divide one cow'}, false, false, { {'Помощник адвоката','Legal counsel'}, {'Адвокат','Barrister'} }, { {'Судья','Judge'} } },
   paper = { 15, 1, 'truth', 'fair audit', {'там видели такое, что телефон не верит','they saw something the telephone does not believe'}, false, { {'Репортёр газеты','Newspaper reporter'}, {'Наборщик типографии','Typesetter'}, {'Фотограф','Photographer'} }, { {'Художник-оформитель','Designer'}, {'Рекламный агент','Advertising agent'} } },
-  station = { 19, 2, 'lathe', 'work study', 'train', { {'Проводник поезда','Train attendant'}, {'Помощник машиниста','Fireman on a locomotive'} }, { {'Машинист поезда','Engine driver'} } },
-  depot = { 19, 2, 'lathe', 'work', 'bus', { {'Курьер','Courier'} }, { {'Водитель автобуса','Bus driver'} } },
-  port = { 26, 3, 'seek', 'work', false, { {'Матрос','Sailor'} }, { {'Штурман','Navigator'} } },
-}
--- in the package a pair of texts is one mark written twice: one of the two is kept
-for _, r in pairs(ROLES) do
-  if r.was and r.was[1] == r.was[2] then r.was = r.was[1] end
-  for i = 5, #r do
-    local l = r[i]
-    if type(l) == 'table' then
-      if type(l[1]) == 'string' then if l[1] == l[2] then r[i] = l[1] end
-      else for j, p in ipairs(l) do if p[1] == p[2] then l[j] = p[1] end end end
-    end
-  end
-end
+  station = { rate={[12]=10,[21]=25}, 19, 2, 'lathe', 'work study', 'train', { {'Проводник поезда','Train attendant'}, {'Помощник машиниста','Fireman on a locomotive'} }, { {'Машинист поезда','Engine driver'} } },
+  depot = { rate={[11]=-10,[21]=15}, 19, 2, 'lathe', 'work', 'bus', { {'Курьер','Courier'} }, { {'Водитель автобуса','Bus driver'} } },
+  port = { rate={[21]=15}, 26, 3, 'seek', 'work', false, { {'Матрос','Sailor'} }, { {'Штурман','Navigator'} } },
+})
 local CRAFT = S.data({ {'Кожевник','Leatherworker'}, {'Ткач и портной','Weaver & Tailor'}, {'Слесарь-металлист','Metalworker'}, {'Столяр-плотник','Carpenter'}, {'Гончар-стекольщик','Potter & Glazier'},
   {'Механик-сборщик','Mechanic'}, {'Часовщик-ювелир','Watchmaker'}, {'Земледелец','Farmer'}, {'Торговец','Merchant'}, {'Городской мастер','Public Worker'},
   {'Учёт и финансы','Accounting & Finance'}, {'Лечебное дело','Medicine'}, {'Наука и школа','Teaching & Science'}, {'Право и закон','Law & Justice'}, {'Журналистика','Journalism'}, {'Госслужба и политика','Politics & Governance'},
@@ -229,34 +219,30 @@ local function wk()
 end
 local function TT(v) if type(v) == 'string' then return L(v, v) end return T(v) end
 function M.resetTab() tab=1 end
-local function roleAt(t, plot) local k = Town.at(t, plot); return k and ROLES[k.id], k end
+local function roleAt(t, plot) local k = Town.at(t, plot); return k and ROLES:get(k.id), k end
 -- Pay is not the same for every post of a tier: the trade, the danger and the load of the building, and the post itself
 -- (an electrician's helper earns more than a waiter, who lives on tips). Per cent of the tier's pay.
 local KPAY = { farm = -15, fishery = -5, sawmill = 5, mine = 25, workshop = 0, factory = 10, plant = 15, market = -10, shop = -10, store = -5,
   tavern = -10, cafe = -10, restaurant = 0, inn = -10, bank = 15, bath = -10, club = 0, cinema = -5, theatre = 5, library = -5, stadium = 0,
   park = -15, school = 0, college = 5, university = 10, clinic = 0, hospital = 5, pharmacy = 5, townhall = 10, post = -5, police = 10,
   fire = 15, court = 20, paper = 5, station = 10, depot = 5, port = 10 }
-local RPAY = { ['Waiter'] = -10, ["Electrician's helper"] = 15, ["Plumber's mate"] = 10, ['Electrician'] = 15, ['Welder'] = 15, ['Lorry driver'] = 20,
-  ['Engine driver'] = 25, ['Fireman on a locomotive'] = 10, ['Miner'] = 15, ['Courier'] = -10, ['Security guard'] = 5, ['Barber'] = 5,
-  ['Cobbler'] = -5, ['Potter'] = -5, ['Baker'] = 0, ['Cabinetmaker'] = 10, ['Confectioner'] = 5, ['Head cook'] = 10, ['Bus driver'] = 15,
-  ['Crane operator'] = 15, ['Geologist'] = 15, ['Navigator'] = 15, ['Detective'] = 10, ['Barrister'] = 25, ['Judge'] = 20, ['Auditor'] = 15,
-  ['Architect'] = 20, ['Surgeon'] = 25, ['Typist'] = -5, ['Municipal janitor'] = -15, ['Farm day-laborer'] = -5, ['Cinema pianist'] = -5 }
 function M.payPct(t, plot, tier)
   local r, k = roleAt(t, plot)
   if not k then return 100 end
   local n = 100 + (KPAY[k.id] or 0) + (r and r[2] == 3 and 5 or 0)
   local l = r and r[5 + tier]
-  local name = type(l) == 'table' and l[plot % #l + 1] or nil
-  -- the English name is the key; in the package a name is a mark of the text bank, read here in English
-  if name then local was = S.ru; S.ru = false; name = TT(name); S.ru = was end
-  return n + (name and RPAY[name] or 0)
+  return n + (l and r.rate and r.rate[tier*10+plot%#l+1] or 0)
 end
 -- the name of a post: by the building, the tier and the plot (two shops need not call their people alike)
 function M.title(t, plot, tier)
-  local r = roleAt(t, plot)
+  local k=Town.at(t,plot)
+  return M.postName(k and k.id,plot,tier,S.year())
+end
+function M.postName(id, plot, tier,year)
+  local r = id and ROLES:get(id)
   local l = r and r[5 + tier]
   if not l then return S.cap(T(K.tier[tier].name)) end
-  if r.was and tier == 2 and S.year() < 1912 then return TT(r.was) end
+  if r.was and tier == 2 and year < 1912 then return TT(r.was) end
   return TT(l[plot % #l + 1])
 end
 local function craft(r) return r and T(CRAFT:get(r[1])) or L('Умение', 'Skill') end
@@ -282,18 +268,20 @@ end
 -- skill pays: up to a quarter on top of the pay of the post
 local function plusPct(h, tier) return clamp((h.skill - K.tier[tier].skill) // 3, 0, 25) end
 -- One calculation for a real shift, the character sheet, vacancies and the forecast.
-function M.shiftPay(h, job, tempo)
+local function weekPay(h, job, tempo)
   local t = S.st.towns[job.town]
-  local base = Hero.pay(t, job.tier, job.plot) // 6
-  local day = base + S.Body.craftBonus(Town.at(t, job.plot), base)
+  local base = Hero.pay(t, job.tier, job.plot)
+  if job.tier>=2 and t.scarcity then base=base+base*t.scarcity//100 end
+  local wage = base + S.Body.craftBonus(Town.at(t, job.plot), base)
   tempo = tempo or (S.st.wk and S.st.wk.tempo) or 2
-  local extra = tempo == 3 and day * 15 // 100 or tempo == 1 and -(day // 10) or 0
-  local raise = job.plus or 0
-  return max(0, day + day * plusPct(h, job.tier) // 100 + extra + raise // 6 + ((job.wn or 0) % 6 < raise % 6 and 1 or 0))
+  local extra = tempo == 3 and wage * 15 // 100 or tempo == 1 and -(wage // 10) or 0
+  if S.Career.spec(h,job) then extra=extra+base*5//100 end
+  return max(0, wage + wage * plusPct(h, job.tier) // 100 + extra + (job.plus or 0))
 end
-local function weekPay(h, job)
-  local raise = job.plus or 0
-  return (M.shiftPay(h, job) - ((job.wn or 0) % 6 < raise % 6 and 1 or 0)) * 6 + raise % 6
+function M.shiftPay(h, job, tempo)
+  -- Only divide once, after all bonuses. The first shifts receive the leftover cents.
+  local total = weekPay(h, job, tempo)
+  return total // 6 + ((job.wn or 0) % 6 < total % 6 and 1 or 0)
 end
 M.weekPay = weekPay
 M.week = wk
@@ -405,11 +393,13 @@ shift.run = function(h, t, i, x)
   if w.tempo == 3 then h.energy = max(0, h.energy - 8); Hero.fx({ mood = -2 })
   elseif w.tempo == 1 and h.skill < K.tier[job.tier].top and S.rnd(10) == 1 then h.skill = h.skill + 1 end
   job.wn = (job.wn or 0) + 1
+  h.workDay=st.day
+  S.Career.shift(h,t)
   local r, k = roleAt(t, job.plot)
   -- the paper and the town hall make a name in the town
   if r and (r[1] == 15 or r[1] == 16) and S.weekday() == 6 then fame(1) end
   if job.due > due and h.health >= hl then s = F(L('Смена отработана. К получке: {1}.', 'The shift is done. Due on pay day: {1}.'), money(job.due)) end
-  if S.weekday() == 3 and st.day - w.ev >= 20 and S.rnd(100) <= 40 and not (h.jail or h.army) then
+  if S.weekday() == 3 and st.day - w.ev >= (st.detail==1 and 75 or st.detail==3 and 20 or 40) and Scene.waiting()==0 and S.rnd(100) <= 40 and not (h.jail or h.army) then
     -- what happens at work follows who the hero is there (42_self), and the last one does not come twice running
     local l = {}
     for n = 1, 9 do if n ~= w.ei then l[#l + 1] = n end end
@@ -463,7 +453,7 @@ raise.run = function(h, t)
   local tier = h.job.tier
   local s = oldRaise(h, t)
   local job = h.job
-  if job.tier ~= tier then return F(L('Повышение! Теперь вы — {1}, плата {2} в неделю.', 'Promoted! You are now: {1}, pay {2} a week.'), M.title(t, job.plot, job.tier), money(weekPay(h, job))) end
+  if job.tier ~= tier then S.Bio.post(h); return F(L('Повышение! Теперь вы — {1}, плата {2} в неделю.', 'Promoted! You are now: {1}, pay {2} a week.'), M.title(t, job.plot, job.tier), money(weekPay(h, job))) end
   return s
 end
 -- on leave, on a business trip and on a run nobody counts the days missed
@@ -780,7 +770,8 @@ local function credit()
   local st, h = S.st, S.st.hero
   local job = h.job
   if job and h.did.shift ~= st.day and S.weekday() <= 6 then
-    h.did.shift, h.shifts = st.day, h.shifts + 1
+    h.did.shift, h.shifts, h.workDay = st.day, h.shifts + 1, st.day
+    S.Career.shift(h,st.towns[job.town])
     S.Story.shift(h.town)
     job.due, job.wn = job.due + M.shiftPay(h, job), (job.wn or 0) + 1
   end
@@ -958,7 +949,7 @@ scr.work = function()
     if h.paper ~= st.day // 7 then
       b[4] = { 's', L('Свежей газеты у вас нет.', 'You have no fresh paper.') }
       -- the monthly newspaper (76_press.lua) replaces the weekly sheet: its issue brings the notices
-      b[5] = A.by.paper and button('paper') or { 'b', L('Газета: купить номер', 'Newspaper: buy an issue'), function() U.go('press') end }
+      b[5] = A.by.paper and button('paper') or { 'b', L('Газета: купить номер', 'Newspaper: buy an issue'), U.link('press') }
       return b
     end
     return leads(b, t, 15)
@@ -972,20 +963,21 @@ scr.work = function()
     b[#b + 1] = { 's', T(k.name) .. (jt ~= t and ', ' .. Town.name(jt) or '') .. ' · ' .. money(weekPay(h, job)) .. L(' в нед.', ' a week') .. (pct > 0 and ' (+' .. pct .. '%)' or '') }
     b[#b + 1] = { 's', craft(r) .. ': ' .. h.skill .. '/100 · ' .. F(L('смен {1}/6 · к получке {2} · прогулов {3} из 3', 'shifts {1}/6 · due {2} · days missed {3} of 3'), job.wn or 0, money(job.due), job.miss) }
     b[#b + 1] = button('shift')
-    b[#b+1] = {'b', L('Возможности профессии','Trade skills'),function() U.go('trade_skill') end}
-    if w.run or M.mode() then b[#b + 1] = { 'b', w.run and L('Ваш рейс', 'Your run') or M.mode() == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), function() U.go('run') end } end
+    b[#b+1]={'g',{L('Специализация','Specialization'),U.link('career')},{L('Коллектив','Team'),U.link('team')}}
+    b[#b+1] = {'b', L('Возможности профессии','Trade skills'),U.link('trade_skill')}
+    if w.run or M.mode() then b[#b + 1] = { 'b', w.run and L('Ваш рейс', 'Your run') or M.mode() == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), U.link('run') } end
     if r and jt == t then b[#b + 1] = { 'b', (st.day - w.hl >= 7 or w.hc) and L('Трудное дело', 'A hard task') or L('Трудное дело: позже', 'A hard task: later'), M.hard, nil, hardWhy() } end
     local nxt
     for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
     if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(weekPay(h, {town=jt.id, plot=job.plot, tier=nxt})) .. L(' в нед.', ' a week')) end
-    if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), function() U.go('mission') end } end
-    b[#b + 1] = { 'g', { L('План недели', 'Week plan'), function() U.go('week_plan') end }, { L('Уволиться', 'Resign'), function() U.ask(L('Уволиться?', 'Leave the job?'), L('Место займут сразу.', 'The post will be filled at once.'), L('Уволиться', 'Leave'), function() return (select(2, A.run(A.by.quit))) end) end } }
+    if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), U.link('mission') } end
+    b[#b + 1] = { 'g', { L('План недели', 'Week plan'), U.link('week_plan') }, { L('Уволиться', 'Resign'), function() U.ask(L('Уволиться?', 'Leave the job?'), L('Место займут сразу.', 'The post will be filled at once.'), L('Уволиться', 'Leave'), function() return (select(2, A.run(A.by.quit))) end) end } }
   elseif st.civ and st.civ.of and st.towns[st.civ.of.c] then
     -- the mayor's office is the hero's post: its pay and its work are in the town hall
     local of = st.civ.of
     b[#b + 1] = { 't', Hero.post(h) .. L(' · полная должность', ' · a full post') }
     b[#b + 1] = { 's', F(L('Жалованье {1} в нед. из казны · до выборов недель: {2}. Другую службу мэру брать нельзя, своё дело — можно.', 'Pay {1} a week from the treasury · weeks to the election: {2}. A mayor takes no other post; a business of his own he may keep.'), money(S.Civic.salary(st.towns[of.c])), of.left) }
-    b[#b + 1] = { 'b', L('Мэрия', 'The town hall'), function() U.go('office') end }
+    b[#b + 1] = { 'b', L('Мэрия', 'The town hall'), U.link('office') }
     return b
   else
     b[#b + 1] = { 't', F(L('Работы нет. Образование: {1}. Умение: {2} из 100.', 'No job. Schooling: {1}. Skill: {2} of 100.'), T(K.edu[h.edu + 1]), h.skill) }
@@ -1007,7 +999,7 @@ scr.work = function()
       or L('В газете пишут — больше вакансий у соседей:', 'Newspaper ads — booming neighbor towns:') }
     leads(b, t, 2)
   end
-  b[#b + 1] = { 'b', L('Подработки: доска на сегодня', "Odd jobs: today's board"), function() U.go('gigs') end }
+  b[#b + 1] = { 'b', L('Подработки: доска на сегодня', "Odd jobs: today's board"), U.link('gigs') }
   return b
 end
 -- "The job keeps you in town": asked when an employed hero opens the way to another town
@@ -1053,6 +1045,15 @@ local function finish(r, stop)
   r.balance, r.diff = h.cash, h.cash + h.bank - r.cash
   r.done, r.skill, r.after = h.shifts - r.sh, h.skill, { h.health, h.energy, h.food, h.mood }
   r.tasks = (S.Plan.get().count or 0) - r.tasks0
+  r.press=h.stress or 0
+  w.pending=nil
+  if r.want>1 then
+    local a=h.reviews or {}
+    h.reviews=a
+    if a[1] and a[1][1]==r.day then table.remove(a,1) end
+    table.insert(a,1,{r.day,r.n,r.diff,h.health-r.hl,h.mood-r.md,h.skill-r.sk,r.press-(r.stress or 0)})
+    a[7]=nil
+  end
   w.report = r
   S.save()
   if r.want == 1 then
@@ -1071,10 +1072,24 @@ local function advance(st, r)
       stop = L('Сначала примите решение.', 'Make the pending decision first.'); break
     end
     local day, ill, job, home = st.day, h.ill, h.job, h.home
+    if r.want>1 then
+      local p=S.Plan.get()
+      if p.auto and ill then
+        local a=A.by.doctor
+        if ill.sev==2 or h.army or h.jail or st.way or A.can(a)
+          or h.cash-A.costOf(a,Hero.town(),A.place(a))<p.floor or not A.run(a) or h.ill then
+          stop=L('Нужен врач. Проверьте резерв и часы приёма.','Check your reserve and clinic hours.'); break
+        end
+        r.visits=(r.visits or 0)+1
+        if Scene.waiting()>0 or h.dead then break end
+      end
+      if p.quiet then S.Plan.running=r end
+    end
     D.one()
+    S.Plan.running=nil
     r.n = r.n + st.day - day
     stop = h.dead and '' or st.day == day and L('Нужно ваше участие.', 'Your input is needed.')
-      or h.ill and (not ill or h.ill.sev == 2 and r.want > 1) and L('Требуется лечение.', 'Treatment needed.')
+      or h.ill and (not ill and (r.want==1 or not S.Plan.get().auto) or h.ill.sev == 2 and r.want > 1) and L('Требуется лечение.', 'Treatment needed.')
       or job and not h.job and L('Вы остались без работы.', 'You are out of work.')
       or home and not h.home and L('Вы остались без жилья.', 'You have lost your home.')
       or h.food <= 0 and L('Вам нечего есть.', 'You have nothing to eat.')
@@ -1087,6 +1102,7 @@ local function advance(st, r)
   end
   B.stop = nil
   if stop or r.n >= r.want or Scene.waiting() > 0 or h.army or st.way then return finish(r,stop) end
+  r.paid=paid
   w.rem, w.report = r.want - r.n, nil
   if not S.save() then return end
   local function resume()
@@ -1105,12 +1121,20 @@ local function advance(st, r)
   end
   resume()
 end
-function D.live(n)
+function D.live(n,resume)
   local st, h = S.st, S.st.hero
   if not h or h.dead or U.busy or n <= 0 then return end
   paid, halt, S.Body.stop = 0, nil, nil
-  advance(st, { want=min(28,n), n=0, cash=h.cash+h.bank, hl=h.health, en=h.energy, fd=h.food,
-    md=h.mood, sk=h.skill, sh=h.shifts, day=st.day, tasks0=S.Plan.get().count or 0 })
+  local w=wk()
+  local r=resume and (w.pending or w.report)
+  if r and r.want-r.n==n and r.day+r.n==st.day then
+    paid=r.paid or 0
+  else
+    r={ stress=h.stress or 0, want=min(28,n), n=0, cash=h.cash+h.bank, hl=h.health, en=h.energy, fd=h.food,
+    md=h.mood, sk=h.skill, sh=h.shifts, day=st.day, tasks0=S.Plan.get().count or 0 }
+  end
+  w.pending,w.report=r,nil
+  advance(st,r)
 end
 local function pace(g, x, y, wd)
   local w = wk()
@@ -1124,10 +1148,11 @@ scr.week_plan = function()
   local job, home = h.job, h.home
   local f = S.Funds.forecast()
   local b = { {'h', L('План недели', 'Week plan')},
-    {'b', L('Прогноз на 7 дней', '7-day estimate'), function() U.go('budget') end, S.Funds.signed(f.net)},
+    {'b', L('Прогноз на 7 дней', '7-day estimate'), U.link('budget'), S.Funds.signed(f.net)},
     {'s', S.F(L('На руки {1} · дом {2} · еда {3}', 'Take-home {1} · home {2} · food {3}'), money(f.pay), money(f.rent), money(f.food))},
     {'s', S.F(L('Смен {1}. По сегодняшним ценам, без случайных трат и выплат по долгам.',
       '{1} shifts at current prices, before unexpected costs and debt payments.'), f.shifts)} }
+  if f.living>0 then b[#b+1]={'b',L('Уровень расходов','Living expenses'),U.link('living'),money(f.living)} end
   if f.short then b[#b+1] = {'s', L('Нет магазина с припасами. Найдите еду.', 'No groceries here. Find food.')} end
   if job then
     b[#b+1] = {'img', 50, pace}
@@ -1136,11 +1161,11 @@ scr.week_plan = function()
     local gain = home and home.town == t.id and 100 or S.winter() and 40 or 60
     local cost = Hero.tire(45,job.tier == 1) + (w.tempo == 3 and 8 or 0)
     b[#b+1] = {'s', S.F(L('Силы на смену {1} · после сна до {2}', 'Shift energy {1} · after sleep up to {2}'),cost,gain)}
-  else b[#b+1] = {'g', {L('Найти работу','Find work'),function() U.go('work') end},{L('Подработки','Odd jobs'),function() U.go('gigs') end}} end
+  else b[#b+1] = {'g', {L('Найти работу','Find work'),U.link('work')},{L('Подработки','Odd jobs'),U.link('gigs')}} end
   S.Plan.rows(b)
-  if w.rem > 0 then b[#b + 1] = { 'b', L('Дожить прерванные дни: ', 'Live the paused days: ') .. w.rem, function() D.live(w.rem) end } end
-  b[#b + 1] = { 'g', { L('Неделя', 'One week'), function() D.live(7) end }, { L('Месяц', 'One month'), function() U.ask(L('Прожить месяц подряд?', 'Live a month in a row?'), L('Время остановится само, если случится важное: болезнь, долг, письмо.', 'Time stops by itself if something important happens: illness, a debt, a letter.'), L('Прожить месяц', 'Live a month'), function() D.live(28) end) end } }
-  if w.report then b[#b + 1] = { 'b', L('Последний итог', 'Last result'), function() U.go('week_report') end } end
+  if w.rem > 0 then b[#b + 1] = { 'b', L('Дожить прерванные дни: ', 'Live the paused days: ') .. w.rem, function() D.live(w.rem,true) end } end
+  b[#b + 1] = { 'g', { L('Неделя', 'One week'), function() D.live(7) end }, { L('Месяц', 'One month'), function() D.live(28) end } }
+  if w.report then b[#b + 1] = { 'b', L('Последний итог', 'Last result'), U.link('week_report') } end
   return b
 end
 scr.week_report = function()
@@ -1149,18 +1174,21 @@ scr.week_report = function()
   local b = { { 'h', r and F(L('Итог: {1} дн.', 'Result: {1} d'), r.n) or L('Итог', 'Result') } }
   if r then
     if r.stop and r.stop ~= '' then b[#b+1] = {'note', r.ru == S.ru and r.stop or L('План прерван.', 'Plan paused.')} end
-    b[#b+1] = {'b', L('Изменение средств','Net change'), function() U.go('budget') end, S.Funds.signed(r.diff)}
+    b[#b+1] = {'b', L('Изменение средств','Net change'), U.link('budget'), S.Funds.signed(r.diff)}
     b[#b+1] = {'s', S.F(L('Смен {1} · начислено {2} · занятий по плану {3}', 'Shifts {1} · gross pay {2} · activities {3}'), r.done, money(r.paid), r.tasks)}
+    b[#b+1]={'s',F(L('Получено {1} · уплачено {2}','Received {1} · paid {2}'),money(r.inflow or 0),money(r.outflow or 0))}
+    if r.visits or r.minor then b[#b+1]={'s',F(L('Приёмов врача {1} · пропущено поручений {2}','Doctor visits {1} · errands skipped {2}'),r.visits or 0,r.minor or 0)} end
+    if r.press then b[#b+1]={'s',L('Стресс ','Stress ')..(r.stress or 0)..' → '..r.press} end
     if r.skill > r.sk then b[#b+1] = {'s', L('Умение +','Skill +') .. (r.skill-r.sk)} end
     local function need(label, now, was) b[#b + 1] = { 'bar', label .. (now ~= was and (now > was and ' +' or ' ') .. now - was or ''), now } end
     need(L('Здоровье', 'Health'), r.after[1], r.hl); need(L('Бодрость', 'Energy'), r.after[2], r.en)
     need(L('Сытость', 'Food'), r.after[3], r.fd); need(L('Настрой', 'Mood'), r.after[4], r.md)
     if h.ill then
       b[#b + 1] = { 't', L('Болезнь отнимает здоровье и силы. Сама она проходит плохо: нужен врач или лекарство.', 'Illness drains health and strength. It passes badly by itself: see a doctor or take medicine.') }
-      b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), function() U.go('clinic') end }
-    elseif not Hero.works(h) then b[#b + 1] = { 'b', L('Работа', 'Work'), function() U.go('work') end }
+      b[#b + 1] = { 'b', L('К врачу', 'See a doctor'), U.link('clinic') }
+    elseif not Hero.works(h) then b[#b + 1] = { 'b', L('Работа', 'Work'), U.link('work') }
     elseif h.food < 35 then b[#b + 1] = { 'b', L('Еда', 'Food'), function() U.go('cat', 'food') end } end
-    if w.rem > 0 then b[#b + 1] = { 'b', L('Жить дальше, осталось дней: ', 'Carry on, days left: ') .. w.rem, function() D.live(w.rem) end } end
+    if w.rem > 0 then b[#b + 1] = { 'b', L('Жить дальше, осталось дней: ', 'Carry on, days left: ') .. w.rem, function() D.live(w.rem,true) end } end
   end
   b[#b + 1] = { 'b', L('Закрыть', 'Close'), function() U.back() end }
   return b
@@ -1182,7 +1210,7 @@ S.on('week', function()
       -- a month at one place: somebody older takes the hero under his wing
       if n == 4 and h.town == t.id then
         local who = P.chance(t, job.plot, 100)
-        if who then who.rel = who.rel + 10; S.news({ 'На работе у вас появился наставник: {1}.', 'You have a supervisor at work now: {1}.' }, t.id, P.name(who)) end
+        if who then who.rel = who.rel + 10; S.news({ 'На работе у вас появился наставник: {1}.', 'You have a supervisor at work now: {1}.' }, t.id, P.full(who)) end
       end
       -- long work trains the body or the mind
       if n % 96 == 0 and h.stats then
@@ -1212,9 +1240,9 @@ S.on('week', function()
         if Scene.push('wk3', { id = 'tof', c = list[S.rnd(#list)], kd = kd, n = KIND:get(kd)[3] + S.rnd(3), m = 40 + Hero.pay(t, job.tier, job.plot) * 6 // 100 }) then return end
       end
     end
-    if day >= w.tw and wks >= 2 and S.rnd(3) == 1 then
+    if day >= w.tw and Scene.waiting()==0 and wks >= 2 and S.rnd(3) == 1 then
       local k = S.Self.choose({ 1, 2, 3, 4 }, 'wj')
-      if k ~= w.tl and Scene.push('wk3', { id = 'j' .. k, f = S.rnd(2) == 1 }) then w.tl, w.tw = k, day + 40 + S.rnd(30) end
+      if k ~= w.tl and Scene.push('wk3', { id = 'j' .. k, f = S.rnd(2) == 1 }) then w.tl, w.tw = k, day + (st.detail==1 and 140 or st.detail==3 and 40 or 70) + S.rnd(30) end
     elseif r and day >= w.hn and day - w.hl >= 7 and wks >= 1 and Scene.waiting() == 0 and HAND:get(r[3])[2] then
       if Scene.push('wk2', { id = 'hc', kd = r[3] }) then w.hn = day + (28 + S.rnd(21)) * min(3, 1 + w.hk // 15) end
     end
@@ -1245,7 +1273,11 @@ S.on('night', function()
       give(boss() or 'world', c.m, 'trip')
       if day % 7 ~= 0 then
         local job = h.job
-        if job then job.due, job.wn = job.due + M.shiftPay(h, job), (job.wn or 0) + 1 end
+        if job then
+          job.due, job.wn = job.due + M.shiftPay(h, job), (job.wn or 0) + 1
+          h.workDay=day-1
+          S.Career.shift(h,st.towns[job.town],day-1)
+        end
         if c.d ~= day - 1 then c.p = c.p + 1 end
       end
       if day == c.e then halt = L('Командировка закончена. Пора домой.', 'The business trip is over. Time to go home.') end

@@ -16,13 +16,13 @@ local RATE = 40
 local Sec = {}
 S.Secret = Sec
 -- a person kept as a reference, never as the table itself: the save must not hold one table twice
-local function ref(p) return p and { f = p.f and true or false, n = p.n or 1, s = p.s or 1 } end
+local function ref(p) return p and { uid = S.Memory.id(p), f = p.f and true or false, n = p.n or 1, s = p.s or 1 } end
 local function find(r)
   if not r then return end
-  for _, q in ipairs(S.st.hero.pp) do if (q.f and true or false) == r.f and (q.n or 1) == r.n and (q.s or 1) == r.s then return q end end
+  for _, q in ipairs(S.st.hero.pp) do if r.uid and r.uid == q.uid or not r.uid and (q.f and true or false) == r.f and (q.n or 1) == r.n and (q.s or 1) == r.s then return q end end
 end
 Sec.find = find
-local KIND = { theft = { {'присвоенный кошелёк','a purse kept'}, 'theft', 'police' }, bribe = { {'взятка','a bribe'}, 'bribe', 'police' },
+local KIND = { deal={{'нечестная сделка','a crooked deal'},nil,'police'}, theft = { {'присвоенный кошелёк','a purse kept'}, 'theft', 'police' }, bribe = { {'взятка','a bribe'}, 'bribe', 'police' },
   betray = { {'оговор коллеги','a colleague blamed'}, nil, 'workers' }, illegal = { {'ночная разгрузка','the night unloading'}, 'illegal', 'police' } }
 function Sec.add(k, town, witness, pub)
   local h = S.st.hero
@@ -57,6 +57,9 @@ Scene.def('secret', {
       if n > 0 then S.pay('hero', { s.t, 'folk' }, n, 'gift') end
       s.paid = (s.paid or 0) + 1
       return L('Деньги взяты. Надолго ли хватит молчания?', 'The money is taken. How long will the silence last?')
+    end, can = function(a)
+      local s = S.st.hero.sec[a.i]
+      if S.st.hero.cash < demand(s) * RATE then return L('Не хватает денег.', 'Not enough cash.') end
     end },
     { {'Убедить молчать','Talk them into silence'}, function(a)
       local s = S.st.hero.sec[a.i]
@@ -91,7 +94,8 @@ function Sec.promise(p, k, days, sum)
   local h = S.st.hero
   h.prom = h.prom or {}
   if #h.prom >= 6 then return end
-  table.insert(h.prom, { k = k, w = ref(p), due = S.st.day + days, sum = sum })
+  h.promiseId = (h.promiseId or 0) + 1
+  table.insert(h.prom, { uid = h.promiseId, k = k, w = ref(p), due = S.st.day + days, sum = sum })
 end
 local function kept(i, p)
   local h = S.st.hero
@@ -106,23 +110,28 @@ local function broke(i, o, p)
   Self.mark('faithless')
   if p then S.Memory.remember(p, 'broke'); p.rel = max(0, p.rel - 15) end
   if o.k == 'money' and p and S.Law then S.Law.open(p.town, 'debt', o.sum * RATE, 0) end
-  S.Press.note('life', { 'Вы не сдержали слово: {1}.', 'You did not keep your word: {1}.' }, 0, p and P.name(p) or '?')
+  S.Press.note('life', { 'Вы не сдержали слово: {1}.', 'You did not keep your word: {1}.' }, 0, p and P.full(p) or '?')
+end
+local function pending(a)
+  local list = S.st.hero.prom or {}
+  if not a.uid then return list[a.i] end
+  for _,o in ipairs(list) do if o.uid == a.uid then return o end end
 end
 Scene.def('remind', {
   t = {'Вы обещали','You promised'},
-  who = function(a) local o = S.st.hero.prom and S.st.hero.prom[a.i]; return o and find(o.w) end,
+  who = function(a) local o = pending(a); return o and find(o.w) end,
   x = function(a)
-    local o = S.st.hero.prom and S.st.hero.prom[a.i]
+    local o = pending(a)
     local p = o and find(o.w)
     if not p then return L('Обещание больше некому исполнять.', 'There is nobody left to keep the promise to.') end
     local t = S.st.towns[p.town]
-    return o.k == 'money' and S.F(L('Через неделю срок вернуть {1} долг: {2}. Вернуть можно на странице человека.', 'In a week you must repay {1}: {2}. Repay on the person’s page.'), P.name(p), S.money(o.sum * RATE))
-      or S.F(L('Через неделю вас ждут в гости: {1}, город {2}. Нужно быть там до срока.', 'In a week you are expected: {1}, in {2}. Be there before the day.'), P.name(p), Town.name(t))
+    return o.k == 'money' and S.F(L('Скоро срок вернуть {1} долг: {2}. Вернуть можно на странице человека.', 'Soon you must repay {1}: {2}. Repay on the person’s page.'), P.name(p), S.money(o.sum * RATE))
+      or S.F(L('Скоро вас ждут в гости: {1}, город {2}. Нужно быть там до срока.', 'Soon you are expected: {1}, in {2}. Be there before the day.'), P.name(p), Town.name(t))
   end })
 S.A.register('repay_promise', 'people', {'Вернуть долг','Repay the debt'}, {
   mins = 20, test = function(h, t, i, p)
     local o
-    for _, q in ipairs(h.prom or {}) do if q.k == 'money' and find(q.w) == p then o = q end end
+    for _, q in ipairs(h.prom or {}) do if q.k == 'money' and find(q.w) == p then o = q; break end end
     if not o then return L('Вы ничего не должны.', 'You owe nothing.') end
     if h.cash < o.sum * RATE then return S.F(L('Нужно {1}.', 'You need {1}.'), S.money(o.sum * RATE)) end
   end,
@@ -137,11 +146,11 @@ S.A.register('repay_promise', 'people', {'Вернуть долг','Repay the de
   end })
 U.personMore[#U.personMore + 1] = function(b, p)
   for _, q in ipairs(S.st.hero.prom or {}) do
-    if q.k == 'money' and find(q.w) == p then b[#b + 1] = U.action('repay_promise', nil, p, nil, S.money(q.sum * RATE)) end
+    if q.k == 'money' and find(q.w) == p then b[#b + 1] = U.action('repay_promise', nil, p, nil, S.money(q.sum * RATE)); break end
   end
 end
 -- ---------------------------------------------------------------- once a week
-S.on('week', function()
+local function promises(visitsOnly)
   local st = S.st
   local h = st.hero
   if not h or h.dead then return end
@@ -151,10 +160,20 @@ S.on('week', function()
     local o = pr[i]
     local p = find(o.w)
     if not p then table.remove(pr, i)
-    elseif o.k == 'visit' and h.town == p.town then kept(i, p); S.Press.note('life', { 'Вы приехали, как обещали: {1} рад{2}.', 'You came as promised: {1} is glad.' }, 0, P.name(p), p.f and 'а' or '')
     elseif st.day > o.due then broke(i, o, p)
-    elseif not o.told and o.due - st.day <= 7 then o.told = true; Scene.push('remind', { i = i }) end
+    elseif o.k == 'visit' and not (st.way or h.jail or h.army) and h.town == p.town then kept(i, p); S.Press.note('life', { 'Вы приехали, как обещали: {1} рад{2}.', 'You came as promised: {1} is glad.' }, 0, P.full(p), p.f and 'а' or '')
+    elseif not visitsOnly and not o.told and o.due - st.day <= 7 then
+      if not o.uid then h.promiseId = (h.promiseId or 0) + 1; o.uid = h.promiseId end
+      o.told = Scene.push('remind', { uid = o.uid }) or nil
+    end
   end
+end
+Sec.arrival=function() promises(true) end
+S.on('night',function() promises() end)
+function Sec.week()
+  promises()
+  local st, h = S.st, S.st.hero
+  if not h or h.dead then return end
   if st.day % 28 >= 7 then return end
   -- secrets: once a month
   local sec = h.sec or {}
@@ -165,7 +184,7 @@ S.on('week', function()
       if s.w and not p then s.w = nil end
       if p then
         local f = S.Memory.feel(p)
-        if (f.rs >= 30 or f.tr < 20) and f.fe < 40 and S.rnd(6) == 1 and Scene.waiting() == 0 then Scene.push('secret', { i = i }) end
+        if (f.rs >= 30 or f.tr < 20) and f.fe < 40 and S.rnd(6) == 1 and Scene.waiting() == 0 then Scene.push('secret', { i = i }); break end
       else
         local odds = 80
         for _, q in ipairs(h.pp) do if q.town == s.t and q.rs and q.rs.rs >= 40 then odds = 40 end end
@@ -174,7 +193,8 @@ S.on('week', function()
       end
     end
   end
-end)
+end
+S.on('week', Sec.week)
 -- ---------------------------------------------------------------- the page of duties
 scr.duties = function()
   local st, h = S.st, S.st.hero
@@ -190,6 +210,15 @@ scr.duties = function()
   table.sort(list, function(a, c) return a[1] < c[1] end)
   if #list == 0 then b[#b + 1] = { 't', L('Вы никому ничего не обещали.', 'You have promised nobody anything.') } end
   for _, e in ipairs(list) do b[#b + 1] = { 'r', e[2], S.F(L('через {1} дн.', 'in {1} d.'), max(0, e[1] - st.day)) } end
+  if h.inc and #h.inc.wait>0 then
+    b[#b+1]={'h',L('Последствия решений','Decisions pending')}
+    local pending={}
+    for i,a in ipairs(h.inc.wait) do pending[i]=a end
+    table.sort(pending,function(a,c) return a.due<c.due end)
+    for _,a in ipairs(pending) do
+      b[#b+1]={'t',S.F(L('Через {1} дн. · {2}','In {1} days · {2}'),max(0,a.due-st.day),S.T(S.Incidents.deck:get(a.id)[3]))}
+    end
+  end
   local n = 0
   for _, s in ipairs(h.sec or {}) do if not s.pub then n = n + 1 end end
   if n > 0 then b[#b + 1] = { 's', S.F(L('Тайн, о которых знаете только вы и, может быть, кто-то ещё: {1}.', 'Secrets only you, and perhaps someone else, know: {1}.'), n) } end
@@ -229,6 +258,7 @@ scr.dead = function()
   local b = dead0()
   local h = S.st and S.st.hero
   if h and h.dead then
+    table.insert(b,3,{'b',L('Биография','Biography'),U.link('biography')})
     local ok, t = pcall(Sec.title, h)
     if ok then table.insert(b, 3, { 's', '«' .. t .. '»' }) end
   end

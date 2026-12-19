@@ -83,7 +83,7 @@ end
 -- hiring at a plot: the group of the building, and the people there who remember the hero (99_memory)
 function Rep.hire(t, plot)
   local g = Rep.at(t, plot)
-  local n = g and Rep.get(g) // 5 or 0
+  local n = (g and Rep.get(g) // 5 or 0) - (S.Bio and S.Bio.penalty(S.st.hero,t) or 0)
   if S.Memory and S.Memory.atPlot then n = n + S.Memory.atPlot(t, plot) end
   return n
 end

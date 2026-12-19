@@ -12,6 +12,11 @@ local FAMILY = { {'Коваль','Koval'}, {'Мельник','Melnik'}, {'Бон
   {'Шевчук','Shevchuk'}, {'Сорока','Soroka'}, {'Заяц','Zayats'}, {'Дрозд','Drozd'}, {'Кравец','Kravets'}, {'Столяр','Stolyar'},
   {'Жук','Zhuk'}, {'Чайка','Chaika'}, {'Скрипник','Skripnik'}, {'Пасечник','Pasechnik'} }
 function P.name(p) if p.name then return S.T(p.name) end return S.T((p.f and WOMEN or MEN)[p.n]) .. ' ' .. S.T(FAMILY[p.s]) end
+function P.full(p)
+  if p.name then return p.name end
+  local a,b=(p.f and WOMEN or MEN)[p.n],FAMILY[p.s]
+  return {a[1]..' '..b[1],a[2]..' '..b[2]}
+end
 -- the two halves of a name as they are kept, for the news
 function P.pairs(p) if p.name then return p.name, {'', ''} end return (p.f and WOMEN or MEN)[p.n], FAMILY[p.s] end
 function P.MAX() return 12 end
@@ -27,8 +32,22 @@ local function somePlot(t, r, home)
   end
   return #list > 0 and list[r % #list + 1] or 0
 end
+-- All introductions use the same eviction rule, including dreams and story pages.
+function P.add(who,important)
+  local h=S.st.hero
+  if #h.pp >= P.MAX() then
+    local low
+    for n, q in ipairs(h.pp) do
+      if (important or q.rel <= who.rel) and not (q.lt or q.kin or q.mate or (q.lent or 0)>0 or S.Memory and S.Memory.protected(q)) and (not low or q.rel < h.pp[low].rel) then low = n end
+    end
+    if low then table.remove(h.pp,low)
+    elseif not (who.lt or who.name) then return end -- life ties and named origin characters must exist
+  end
+  h.pp[#h.pp + 1] = who
+  return who
+end
 -- Meet somebody in a building: odds of a hundred. Answers the person or nil
-function P.chance(t, i, odds)
+function P.chance(t, i, odds, important)
   local h = S.st.hero
   if S.rnd(100) > odds or not Town.isOpen(t, i) then return end
   local k, p = Town.at(t, i)
@@ -38,14 +57,7 @@ function P.chance(t, i, odds)
   for _, q in ipairs(h.pp) do if q.n == who.n and q.s == who.s and q.f == who.f then return end end
   if k.cap > 0 then who.home, who.work = i, somePlot(t, r, false)
   else who.work, who.home = (k.jobs > 0 and Town.staff(t, i) > 0) and i or somePlot(t, r, false), somePlot(t, r, true) end
-  if #h.pp >= P.MAX() then
-    local low = 1
-    for n, q in ipairs(h.pp) do if q.rel < h.pp[low].rel then low = n end end
-    if h.pp[low].rel > who.rel or h.pp[low].lent > 0 or h.pp[low].kin then return end
-    table.remove(h.pp, low)
-  end
-  h.pp[#h.pp + 1] = who
-  return who
+  return P.add(who,important)
 end
 -- what is known about a person: where he works and lives, from the plots
 function P.about(p)
@@ -112,6 +124,10 @@ function P.year()
     local t = st.towns[p.town]
     if p.age > 62 and S.rnd(1000) <= (p.age - 60) * (p.age - 60) // 4 then
       S.news({ 'Умер ваш знакомый: {1} {2}.', 'Someone you knew has died: {1} {2}.' }, 0, P.pairs(p))
+      if S.Archive then
+        if p.kin==2 then S.Archive.keep(2,p)
+        elseif not p.kin and not p.mate and p.rel>=60 and st.day-(p.met or st.day)>=336 then S.Archive.keep(5,p) end
+      end
       table.remove(h.pp, n)
       orphan(h)
     elseif p.work == 0 and p.age < 60 and not p.kin then

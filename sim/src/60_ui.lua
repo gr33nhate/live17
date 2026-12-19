@@ -48,7 +48,7 @@ end
 function U.paper(x, y, w, h) g:rect(x, y, w, h, { fill = true, color = 0 }) end
 
 -- Lines of a text that fit a width; remembered until the screen changes
-local wrapped = {}
+local wrapped,wrapCount = {},0
 local function wrap(s, n, w)
   local key = n .. ':' .. w .. ':' .. s
   local out = wrapped[key]
@@ -62,6 +62,8 @@ local function wrap(s, n, w)
     end
     out[#out + 1] = line
   end
+  if wrapCount>=96 then wrapped,wrapCount={},0 end
+  wrapCount=wrapCount+1
   wrapped[key] = out
   return out
 end
@@ -129,9 +131,13 @@ function U.ask(title, text, label, fn, arg, ownSave) U.go('ask', { title, text, 
 function U.go(name, arg)
   local prev = U.stack[#U.stack]
   if prev then prev.page = U.page end
-  U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped = {}; U.lean(name) end
+  U.stack[#U.stack + 1] = { name, arg }; U.page = 1; wrapped,wrapCount = {},0; U.lean(name) end
+-- Use a single function prototype for buttons with a fixed destination.
+function U.link(name)
+  return function() U.go(name) end
+end
 function U.back()
-  if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = U.stack[#U.stack].page or 1; wrapped = {}; U.lean(U.stack[#U.stack][1]); return true end
+  if #U.stack > 1 then U.stack[#U.stack] = nil; U.page = U.stack[#U.stack].page or 1; wrapped,wrapCount = {},0; U.lean(U.stack[#U.stack][1]); return true end
   return false
 end
 function U.home(name, arg) U.stack = {}; U.go(name or 'town', arg) end
@@ -296,7 +302,7 @@ local function frame()
     if bad then bold(x, 9, s, 17); g:rect(x - 4, 5, w + 8, 26) else text(x, 9, s, 17) end
     x = x - 12
   end
-  if U.screens.body and top[1] ~= 'body' then hit(x, 0, x1 - x, 34, function() U.go('body') end) end
+  if U.screens.body and top[1] ~= 'body' then hit(x, 0, x1 - x, 34, U.link('body')) end
   g:line(0, 34, W, 34); g:line(0, 35, W, 35)
   -- the second line: the menu or the way back, the date, the work, and the two ways to move the time
   local deep = #U.stack > 1
@@ -305,7 +311,7 @@ local function frame()
     hit(0, 36, 60, 44, function() U.back() end)
   else
     for k = 0, 2 do fill(14, 47 + k * 9, 32, 4) end
-    hit(0, 36, 60, 44, function() U.go('menu') end)
+    hit(0, 36, 60, 44, U.link('menu'))
   end
   fill(60, 36, 2, 44)
   bold(70, 39, S.T(WD[S.weekday()]), 17)

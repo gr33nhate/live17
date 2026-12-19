@@ -1218,7 +1218,7 @@ scr.estates = function(a)
   b[#b + 1] = { 's', Town.name(t) }
   local home = h.home
   if home and home.flat and home.town == t.id then
-    b[#b + 1] = { 'b', S.F(L('Квартира, комнат: {1}', 'A flat of {1} rooms'), home.flat), function() U.go('home') end }
+    b[#b + 1] = { 'b', S.F(L('Квартира, комнат: {1}', 'A flat of {1} rooms'), home.flat), U.link('home') }
   end
   for _, i in ipairs(by[t.id] or {}) do
     local k, p = Town.at(t, i)

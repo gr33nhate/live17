@@ -888,7 +888,7 @@ scr.era = function()
   return b
 end
 U.dealsMore[#U.dealsMore + 1] = { {'Время', 'The times'}, 'era' }
-S.Echo = { push = push, get = get, state = Z }
+S.Echo = { era=era, push = push, get = get, state = Z }
 -- the axe: what can happen to a job after ten weeks, rarely; and the pension
 S.on('week', function()
   local st = S.st

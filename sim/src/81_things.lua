@@ -858,6 +858,7 @@ scr.bag = function()
   local b = { { 'h', line(16 + g.bag) },
     { 'bar', L('Вес из ', 'Weight of ') .. dec(mk) .. L(' кг', ' kg'), kg * 100 // mk, dec(kg) },
     { 'bar', L('Объём из ', 'Volume of ') .. dec(ml) .. L(' л', ' l'), l * 100 // ml, dec(l) }, { 'gap', 6 } }
+  S.Archive.rows(b)
   local ids = {}
   for id in pairs(things) do if IDX[id] and own(id) > 0 then ids[#ids + 1] = id end end
   table.sort(ids, function(x, y) local p, q = worn(x), worn(y); if p ~= q then return p end; return x < y end)
@@ -875,9 +876,9 @@ scr.bag = function()
     end }
   end
   b[#b + 1] = { 'gap', 6 }
-  if F.food or F.goods then b[#b + 1] = { 'b', F.goods and L('Магазины', 'Shops') or L('У соседей', 'From the neighbours'), function() U.go('shop') end } end
-  b[#b + 1] = { 'b', L('Хранение', 'Storage'), function() U.go('th_store') end, nil, not homeHere(t) and L('У вас здесь нет жилья.', 'You have no home here.') or nil }
-  b[#b + 1] = { 'b', L('Транспорт', 'Transport'), function() U.go('garage') end }
+  if F.food or F.goods then b[#b + 1] = { 'b', F.goods and L('Магазины', 'Shops') or L('У соседей', 'From the neighbours'), U.link('shop') } end
+  b[#b + 1] = { 'b', L('Хранение', 'Storage'), U.link('th_store'), nil, not homeHere(t) and L('У вас здесь нет жилья.', 'You have no home here.') or nil }
+  b[#b + 1] = { 'b', L('Транспорт', 'Transport'), U.link('garage') }
   return b
 end
 -- what is kept at home in this town
@@ -999,7 +1000,7 @@ scr.garage = function()
       rideBtn(b, r, to, Town.name(S.st.towns[to]) .. ': ')
     end
   end
-  b[#b + 1] = { 'b', L('Рынок транспорта', 'Vehicle market'), function() U.go('cars') end, nil, not F.mart and L('В этом городе такого нет.', 'There is no such place in this town.') or nil }
+  b[#b + 1] = { 'b', L('Рынок транспорта', 'Vehicle market'), U.link('cars'), nil, not F.mart and L('В этом городе такого нет.', 'There is no such place in this town.') or nil }
   return b
 end
 
@@ -1012,8 +1013,8 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local tags = k.tags or ''
   local d = tags:find('goods', 1, true) and 2 or tags:find('food', 1, true) and 1 or (tags:find('medicine', 1, true) or tags:find('heal1', 1, true)) and 5
   if d then b[#b + 1] = { 'b', S.T(DEP[d]) .. L(': что продают', ': what is sold'), function() dep = d; U.go('shop') end } end
-  if k.id == 'market' or k.id == 'paper' then b[#b + 1] = { 'b', L('Рынок транспорта', 'Vehicle market'), function() U.go('cars') end } end
-  if k.id == 'workshop' and gear().cars[1] then b[#b + 1] = { 'b', L('Транспорт', 'Transport'), function() U.go('garage') end } end
+  if k.id == 'market' or k.id == 'paper' then b[#b + 1] = { 'b', L('Рынок транспорта', 'Vehicle market'), U.link('cars') } end
+  if k.id == 'workshop' and gear().cars[1] then b[#b + 1] = { 'b', L('Транспорт', 'Transport'), U.link('garage') } end
 end
 -- a thing from the bag as a present: tempers differ in what they like
 U.personMore[#U.personMore + 1] = function(b, p)

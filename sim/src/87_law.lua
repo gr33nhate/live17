@@ -258,6 +258,7 @@ end
 -- one court hears everything together: the gravest term and half of the rest
 function Law.open(town, kind, fine, days, due, sum)
   S.Story.court()
+  local accused=S.st.hero; accused.cases=(accused.cases or 0)+1
   S.Self.mark('crook', days and days >= 30 and 2 or 1)
   local st, lw = S.st, state()
   local k = KIND:get(kind)
@@ -737,11 +738,11 @@ scr.law = function()
     { 't', (law.bet == 0 and L('Ставки разрешены. ', 'Betting is allowed. ') or law.bet == 1 and L('Ставки только по лицензии. ', 'Betting needs a licence. ') or L('Ставки запрещены. ', 'Betting is banned. '))
       .. (law.debt and L('За долги могут посадить на неделю. ', 'Debtors may be jailed for a week. ') or L('За долги не сажают. ', 'No jail for debts. '))
       .. (law.indep >= 7 and L('Суд независимый, адвокат часто помогает.', 'Courts are independent and a lawyer often helps.') or L('Суд зависим, на адвоката надежды мало.', 'Courts are not independent; a lawyer helps little.')) },
-    { 'b', L('Кодекс страны', 'The code'), function() U.go('lawcode') end } }
+    { 'b', L('Кодекс страны', 'The code'), U.link('lawcode') } }
   if h.jail then b[#b + 1] = { 'b', L('Тюрьма', 'Prison'), function() U.home('prison') end } end
   if (lw.prob or 0) > st.day then b[#b + 1] = { 's', L('Условный срок: дней осталось ', 'A suspended sentence: days left ') .. lw.prob - st.day } end
   for _, lc in ipairs(lw.cs) do card(b, lc, lc.nat == nat) end
-  if scr.street and not h.jail then b[#b + 1] = { 'gap', 8 }; b[#b + 1] = { 'b', L('Тёмные дела', 'Dark deeds'), function() U.go('street') end } end
+  if scr.street and not h.jail then b[#b + 1] = { 'gap', 8 }; b[#b + 1] = { 'b', L('Тёмные дела', 'Dark deeds'), U.link('street') } end
   return b
 end
 -- the code as it hangs on the wall of the court
@@ -818,7 +819,7 @@ scr.prison = function()
       end
     end },
     { 'g', { L('Месяц', 'Month'), function() pass(28) end }, { (j.kind or j.left >= YEAR) and L('Год', 'Year') or L('До конца', 'To the end'), function() pass(min(YEAR, j.kind and YEAR or j.left)) end },
-      j.dig >= 100 and { L('Бежать!', 'Escape!'), function() U.go('breakout') end } or { L('Досрочно', 'Parole'), parole }, { L('Прошения', 'Petitions'), function() U.go('plea') end } } }
+      j.dig >= 100 and { L('Бежать!', 'Escape!'), U.link('breakout') } or { L('Досрочно', 'Parole'), parole }, { L('Прошения', 'Petitions'), U.link('plea') } } }
 end
 U.dealsMore[#U.dealsMore + 1] = { {'Суд и закон', 'Court and law'}, 'law' }
 -- the court and the police station lead to the law; the court also takes a juror for a day
@@ -826,7 +827,7 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k = Town.at(t, i)
   if not k or k.id ~= 'court' and k.id ~= 'police' or not Town.isOpen(t, i) then return end
   local st, h = S.st, hero()
-  b[#b + 1] = { 'b', L('Суд и закон', 'Court and law'), function() U.go('law') end }
+  b[#b + 1] = { 'b', L('Суд и закон', 'Court and law'), U.link('law') }
   if k.id ~= 'court' then return end
   b[#b + 1] = { 's', L('Одиннадцать человек уже согласны. Вы двенадцатый, и вас ждут к обеду.', 'Eleven people already agree. You are the twelfth, and they want their lunch.') }
   b[#b + 1] = { 'b', L('Присяжный на один день', 'Juror for a day'), function()

@@ -407,7 +407,7 @@ function C.ward(t, d)
 end
 -- wealth, the state of the houses and order in a district, each 1..10
 local function wardInfo(t, d)
-  local sum, n, ruins, smoke, green, police = 0, 0, 0, 0, 0, 0
+  local sum, n, ruins, smoke, green, police, services = 0, 0, 0, 0, 0, 0, 0
   for i = (d - 1) * 36 + 1, min(#t.plots, d * 36) do
     local p = t.plots[i]
     local k = K.list[p & 63]
@@ -415,13 +415,15 @@ local function wardInfo(t, d)
       local cond = Town.condOf(p)
       if cond == 0 then ruins = ruins + 1 else sum, n = sum + cond, n + 1 end
       if Town.stageOf(p) == 0 then
+        if k.cat=='shop' or k.id=='school' or k.id=='hospital' or k.id=='clinic' or k.id=='bank' or k.id=='post' then services=services+1 end
         if k.cat == 'prod' and k.jobs >= 8 then smoke = smoke + 1 elseif k.id == 'park' then green = 1 elseif k.id == 'police' then police = 1 end
       end
     end
   end
   local sc = scales(t)
   local wealth = clamp(3 + cls(t) + min(3, t.folk // max(Town.pop(t), 1) // 400) - sc.un // 3 + wardRank(t, d) * 3 + green - (smoke >= 3 and 1 or 0) - (ruins >= 8 and 2 or ruins >= 4 and 1 or 0), 1, 10)
-  return { wealth = wealth, cond = clamp(n > 0 and sum // n or 1, 1, 10), safe = clamp(sc.safe + (wealth - 5) // 2 + police, 1, 10) }
+  local clean=clamp(sc.clean+green*2-smoke-ruins//3,1,10)
+  return {clean=clean,services=services,prestige=clamp((wealth+clean+sc.safe+min(10,services*2))//4,1,10), wealth = wealth, cond = clamp(n > 0 and sum // n or 1, 1, 10), safe = clamp(sc.safe + (wealth - 5) // 2 + police, 1, 10) }
 end
 C.wardInfo = wardInfo
 scr.wards = function()
@@ -433,6 +435,9 @@ scr.wards = function()
     b[#b + 1] = { 'bar', L('Достаток', 'Wealth'), m.wealth * 10, m.wealth }
     b[#b + 1] = { 'bar', L('Дома', 'Houses'), m.cond * 10, m.cond }
     b[#b + 1] = { 'bar', L('Порядок', 'Order'), m.safe * 10, m.safe }
+    b[#b+1]={'bar',L('Чистота','Cleanliness'),m.clean*10,m.clean}
+    b[#b+1]={'bar',L('Престиж','Prestige'),m.prestige*10,m.prestige}
+    b[#b+1]={'r',L('Мест услуг','Services'),tostring(m.services)}
     b[#b + 1] = { 'gap', 8 }
   end
   b[#b + 1] = { 's', L('В богатом районе платят больше, но и жалуются чаще. В бедном никто ничего не видел.', 'In a rich district people pay more, and complain more. In a poor one nobody saw anything.') }
@@ -670,8 +675,8 @@ scr.hall = function()
     b[#b + 1] = { 's', L('Что нужно кандидату', 'What a candidate needs') }
     for _, k in ipairs(list) do b[#b + 1] = { 's', (k[2] and '+ ' or '- ') .. k[1] } end
   end
-  local g = { 'g', { L('Вакансии', 'Vacancies'), function() U.go('work') end }, { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end }, { L('Великие стройки', 'Great works'), function() U.go('great') end } }
-  if clerk() then g[#g + 1] = { L('Как вы служите', 'How you serve'), function() U.go('stance') end } end
+  local g = { 'g', { L('Вакансии', 'Vacancies'), U.link('work') }, { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end }, { L('Великие стройки', 'Great works'), U.link('great') } }
+  if clerk() then g[#g + 1] = { L('Как вы служите', 'How you serve'), U.link('stance') } end
   b[#b + 1] = g
   return b
 end
@@ -816,7 +821,7 @@ scr.office = function()
         S.note(S.T(d[2]) .. ' ' .. scales(t)[d[1]] .. '/10 · -' .. S.money(cost) .. L(' казны', ' treasury'))
       end, S.money(cost), t.gov < cost and L('В казне города не хватает средств.', 'The town treasury lacks the funds.') or a and a[2] > 22 and L('Работы уже идут. Новое распоряжение — через две недели.', 'Work is under way. Next order in two weeks.') or nil }
     end
-    b[#b + 1] = { 'g', { L('План города', 'Town plan'), function() U.home('place') end }, { L('Все здания', 'All buildings'), function() U.go('city') end } }
+    b[#b + 1] = { 'g', { L('План города', 'Town plan'), function() U.home('place') end }, { L('Все здания', 'All buildings'), U.link('city') } }
   elseif tab == 3 then
     b[#b + 1] = { 'bar', L('Одобрение', 'Approval'), of.appr }
     b[#b + 1] = { 's', S.F(L('До выборов недель: {1} · жалованье {2} в нед. · срок {3} из 3', 'Weeks to the election: {1} · salary {2} a week · term {3} of 3'), of.left, S.money(salary(t)), of.terms + 1) }
@@ -836,10 +841,10 @@ scr.office = function()
       S.pay('world', { t.id, 'gov' }, big(t, 600), 'loan')
       S.note(S.F(L('Казна пополнена. Возврат по {1} в неделю, с процентами.', 'The treasury is refilled. Repay {1} a week, with interest.'), S.money(of.dw)))
     end, nil, of.debt > 0 and S.F(L('Гасится по {1} в неделю.', 'Repaid at {1} a week.'), S.money(of.dw or 0)) or nil }
-    b[#b + 1] = { 'g', { L('Взять из казны себе', 'Take from the treasury'), function() pad = 0; U.go('cvsum', 'steal') end }, { L('Бежать за границу', 'Flee abroad'), function() U.go('flee') end },
-      { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end }, { L('Как вы служите', 'How you serve'), function() U.go('stance') end },
+    b[#b + 1] = { 'g', { L('Взять из казны себе', 'Take from the treasury'), function() pad = 0; U.go('cvsum', 'steal') end }, { L('Бежать за границу', 'Flee abroad'), U.link('flee') },
+      { L('Пожертвовать городу', 'Give to the town'), function() pad = 0; U.go('cvsum', 'gift') end }, { L('Как вы служите', 'How you serve'), U.link('stance') },
       { L('Уйти в отставку', 'Resign'), function() sure(L('Уйти с поста мэра?', 'Resign as mayor?'), L('Следующие выборы не раньше чем через полгода.', 'No election for half a year.'), L('Уйти', 'Resign'), function() fall({ 'Вы ушли в отставку.', 'You resigned.' }); U.home('hero') end) end },
-      { L('Великие стройки', 'Great works'), function() U.go('great') end } }
+      { L('Великие стройки', 'Great works'), U.link('great') } }
     b[#b + 1] = { 's', L('Одобрение ниже 22%: совет снимет вас. Две недели вне города тоже стоят голосов.', 'Below 22% approval the council removes you. Two weeks out of town cost votes too.') }
   else
     scaleRows(b, t)
@@ -848,7 +853,7 @@ scr.office = function()
     b[#b + 1] = { 'r', L('Ищут работу', 'Looking for work'), tostring(w - e) }
     b[#b + 1] = { 'r', L('Предприятий', 'Firms'), tostring(Town.scan(t).shops) }
     census(b, t)
-    b[#b + 1] = { 'g', { L('План города', 'Town plan'), function() U.home('place') end }, { L('Полная сводка', 'All figures'), function() U.go('city') end } }
+    b[#b + 1] = { 'g', { L('План города', 'Town plan'), function() U.home('place') end }, { L('Полная сводка', 'All figures'), U.link('city') } }
   end
   return b
 end
@@ -1502,7 +1507,7 @@ scr.city = function()
   if r and r.mon then add[#add + 1] = { 'r', L('Памятник', 'Monument'), S.T(LIST:get('mon')[r.mon]) } end
   local a, x = C.ruin(t)
   if a then add[#add + 1] = { 'note', a .. '. ' .. x } end
-  add[#add + 1] = { 'g', { L('Ратуша', 'Town Hall'), function() U.go('hall') end }, { L('Районы', 'Districts'), function() U.go('wards') end }, { L('Великие стройки', 'Great works'), function() U.go('great') end } }
+  add[#add + 1] = { 'g', { L('Ратуша', 'Town Hall'), U.link('hall') }, { L('Районы', 'Districts'), U.link('wards') }, { L('Великие стройки', 'Great works'), U.link('great') } }
   for k, v in ipairs(add) do table.insert(b, 6 + k, v) end
   return b
 end
@@ -1511,7 +1516,7 @@ U.dealsMore[#U.dealsMore + 1] = { {'Великие стройки', 'Great works
 U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k, p = Town.at(t, i)
   if not k then return end
-  if k.id == 'townhall' and Town.isOpen(t, i) then b[#b + 1] = { 'b', L('Ратуша', 'Town Hall'), function() U.go('hall') end } end
+  if k.id == 'townhall' and Town.isOpen(t, i) then b[#b + 1] = { 'b', L('Ратуша', 'Town Hall'), U.link('hall') } end
   -- a building of the town left shut is sold with its land like any empty plot, no talk with the mayor (70_screens)
   -- a working one only through the mayor's hands: part to the treasury, part to his pocket
   if Town.ownerOf(p) == 1 and Town.isOpen(t, i) and hero().mayor ~= t.id and Town.has(t, 'office') and not POWER[k.id] then

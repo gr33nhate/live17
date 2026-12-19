@@ -184,6 +184,7 @@ end
 function Hero.hire(t, i, tier)
   local h = S.st.hero
   h.job = { town = t.id, plot = i, tier = tier, since = S.st.day, due = 0, miss = 0, asked = 0 }
+  if S.Bio then S.Bio.post(h) end
 end
 -- official pay: the employer pays it whole, the town's and the country's taxes are taken from it at once
 function Hero.tax(t, due)
@@ -286,6 +287,7 @@ end
 -- where: 'home', 'inn', 'friend', 'street', 'ward' (a hospital bed)
 function Hero.night(where)
   local st, h = S.st, S.st.hero
+  if h.prom and S.Secret then S.Secret.arrival() end
   local indoors = where ~= 'street'
   local health0 = h.health
   -- a working day missed
@@ -326,7 +328,12 @@ function Hero.night(where)
     else
       Hero.fx({ health = -4 }, 'ill')
       -- the body fights too: warm, fed and in bed, a grave illness sometimes turns back to a mild one
-      if indoors and h.food >= 40 and S.rnd(100) <= 3 then
+      -- A well-fed patient has a better fallback where the town has no hospital.
+      local recover=3
+      if st.level~=3 and not Town.has(Hero.town(),'heal2') then
+        recover=recover+(st.level==1 and 3 or 1)+math.max(0,Hero.q(2))//2
+      end
+      if indoors and h.food >= 40 and S.rnd(100) <= recover then
         ill.sev, ill.len = 1, ill.days + 5
         S.news({ 'Жар спал. Болезнь отступила, но ещё не ушла.', 'The fever broke. The illness has eased, but is not gone.' }, h.town)
       end
@@ -380,6 +387,6 @@ function Hero.die()
   local h = S.st.hero
   if h.dead then return end
   local cause, most = 'ill', 0
-  for k, v in pairs(h.hurt) do if v > most then cause, most = k, v end end
+  for k, v in pairs(h.hurt) do if v > most or v==most and v>0 and k<cause then cause, most = k, v end end
   h.dead = { cause = cause, age = Hero.age(), day = S.st.day, town = h.town }
 end

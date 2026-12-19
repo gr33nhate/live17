@@ -212,7 +212,7 @@ do
   local tr0, waited = S.Memory.feel(q).tr, false
   for i = 1, 100 do
     S.st.scenes = {}; S.Day.live(1)
-    if S.st.scenes[1] and S.st.scenes[1].id == 'remind' then waited = true end
+    for _,page in ipairs(S.st.scenes) do if page.id == 'remind' then waited = true end end
     if #h.prom == 0 then break end
   end
   check(waited, 'a week before the day a page reminds of the promise')
@@ -228,11 +228,14 @@ do
   S.Memory.feel(w).rs = 50
   assert(S.save() and S.load()); h = S.st.hero
   check(h.sec[1].w and S.Secret.find(h.sec[1].w), 'the secret and its witness survive a load')
-  local came
-  for i = 1, 400 do
-    S.st.scenes = {}; S.Day.live(1)
-    if S.st.scenes[1] and S.st.scenes[1].id == 'secret' then came = true; break end
-  end
+  -- Exercise the monthly check directly, independent of illness or accidental death.
+  local rnd = S.rnd
+  S.st.day = (S.st.day // 28 + 1) * 28
+  S.st.scenes = {}
+  S.rnd = function(n) return 1 end
+  S.Secret.week()
+  S.rnd = rnd
+  local came = S.st.scenes[1] and S.st.scenes[1].id == 'secret'
   check(came, 'a resentful witness comes to blackmail')
   S.U.home('scene')
   local n = 0

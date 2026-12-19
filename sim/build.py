@@ -64,6 +64,9 @@ def lua_value(code, i):
             while code[i] in " \t\r\n,;":
                 i += 1
             if code[i] == "}":
+                # Both halves of a localised pair hold the same four-byte lookup mark.
+                if len(out) == 3 and out[1] == out[2] and re.fullmatch(r'"\x0b[\w+-]{3}"', out[1]):
+                    return "@" + out[1][1:-1], i + 1
                 return "".join(out) + "}", i + 1
             m = re.match(r"([A-Za-z_]\w*)\s*=(?!=)", code[i:])
             if m:
@@ -143,7 +146,7 @@ def main():
         code, decks = shelve_data(code, len(ru))
         ru += decks; en += decks
         print(f"data entries: {len(decks)}")
-        banks = data_files(ru, en)
+        banks = data_files(ru, en, compact=True)
         print(f"texts: {len(ru) - 1} lines")
     # Check the complete build before replacing any files used by the emulator.
     if banks and len(code.encode("utf-8")) > 1024 * 1024:

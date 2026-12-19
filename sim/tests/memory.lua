@@ -2,19 +2,18 @@
 --   1. A new life lets the old world go: nothing reachable (weak tables skipped, as the collector does) leads to the
 --      old state, hero or towns.
 --   2. After N lived years every screen is opened; what stays after drawing and a collection must be under MEM_MAX.
---      The figure is the reader's only under its Lua (32-bit integers): tri/lua55 sim/tests/memory.lua [years]
+--      See heap.lua for the distinction between 32-bit integers and 32-bit pointers.
 --   lua5.4 sim/tests/memory.lua [years]   (years 10 by default)
 --   LOADSAVE=file: instead of living, read a life written by bots.lua SAVEOUT=prefix (rich, long lives weigh most)
 local YEARS = tonumber(arg and arg[1]) or 10
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage: the game must do without it, as in ui.lua
-local MEM_MAX = tonumber(os.getenv('MEM_MAX')) or 3800
-local files = {}
-local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
+local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = 9 })
+local files=fake.files
 files['simlang.txt'] = os.getenv('LANGX') or 'ru'
 dofile('sim/tests/strict.lua')
 dofile(os.getenv('SIM_PKG') .. '/index.lua'); on_load(fake)
 local S = Sim
-local cg = _G.__cg or collectgarbage
+local heap, limit = dofile('sim/tests/heap.lua')
 local fails = 0
 local function check(ok, text) if not ok then fails = fails + 1; print('FAIL ' .. text) end end
 local function turn() for _ = 1, 200 do if fake.turn() <= 0 then break end end end
@@ -52,8 +51,7 @@ local function live(days)
 end
 local function rest()
   canvas:clear()
-  local file = S.bankMode == 'whole' and (S.bankBytes or 0) or (fake.package:size((S.ru and 'ru' or 'en') .. '.txt') or 0)
-  cg('collect'); return cg('count') // 1 - file // 1024
+  return heap(S,fake)
 end
 
 -- 1. the old world after a new life, and after a saved life is read over the one in play
@@ -171,7 +169,8 @@ table.sort(res, function(a, b) return a[2] > b[2] end)
 local top = {}
 for i = 1, 5 do if res[i] then top[#top + 1] = res[i][1] .. ' ' .. res[i][2] end end
 print(#res .. ' screens; most memory: ' .. table.concat(top, ', '))
-if math.maxinteger == 0x7fffffff then check(worst <= MEM_MAX, string.format('memory %d KB on %s, over %d KB', worst, where, MEM_MAX)) end
+local MEM_MAX = limit('memory')
+if MEM_MAX then check(worst <= MEM_MAX, string.format('memory %d KB on %s, over %d KB', worst, where, MEM_MAX)) end
 check(#(S.st.diary or {}) <= 200, 'the diary has ' .. #(S.st.diary or {}) .. ' lines')
 print(fails == 0 and 'memory OK' or ('memory: ' .. fails .. ' failures'))
 if fails > 0 then os.exit(1) end

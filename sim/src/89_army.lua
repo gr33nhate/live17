@@ -1094,7 +1094,7 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
     for _, k in ipairs{ 'arm', 'leg' } do if has(k) == 1 then b[#b + 1] = aid(t, k) end end
   end
   if tags:find(' sport ', 1, true) or tags:find(' dance ', 1, true) or tags:find(' drink ', 1, true) then
-    b[#b + 1] = { 'b', L('Бокс, борьба и бои в подвале', 'Boxing, wrestling, cellar fights'), function() U.go('ring') end }
+    b[#b + 1] = { 'b', L('Бокс, борьба и бои в подвале', 'Boxing, wrestling, cellar fights'), U.link('ring') }
   end
   if tags:find(' dance ', 1, true) or tags:find(' show ', 1, true) or tags:find(' drink ', 1, true) or tags:find(' coffee ', 1, true) or tags:find(' sport ', 1, true) then
     local bd = band()

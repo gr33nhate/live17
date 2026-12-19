@@ -454,7 +454,7 @@ local function ticket(k, to)
   end
   local n = hash(st.seed, st.day, a.id * 32 + to, k) % seats
   local free = k == 2 and S.Trade.pass(a.id,to)
-  return free and 0 or S.px(max(3 * RATE, fare)), mins, k == 2 and n + 1 or n
+  return free and 0 or S.Living.fare(S.px(max(3 * RATE, fare))), mins, k == 2 and n + 1 or n
 end
 R.ticket = ticket
 -- who gets the fare: the owner of the building that sold the ticket
@@ -501,6 +501,7 @@ local function travel(to, mins, tire, id, pic, legs)
   if n >= 3 then film = { st = st, m = pic, legs = legs, from = from, to = h.town, n = n, at = 1, step = (n + 13) // 14, t0 = m0, t1 = m0 + mins, nat = W.natOf(st.towns[from]) } end
   S.save()
   U.home('place')
+  if h.prom then S.Secret.arrival() end
   S.note(S.F(L('Вы прибыли: {1}. Дорога заняла {2}.', 'You have arrived: {1}. The journey took {2}.'), Town.name(Hero.town()), S.span(mins)))
 end
 -- for other modules: a journey by road with its film (a business trip, a driver's run)
@@ -724,7 +725,7 @@ local function picture(g)
   local mw = w.ask and 206 or 416
   U.btn(8, 658, mw, 40, inTown(w) and L('Остаться: ', 'Stay in ') .. Town.name(Hero.town()) or dead and L('Бросить машину здесь и сойти', 'Leave the vehicle and get off') or L('Повернуть назад', 'Turn back'), R.stop)
   if w.ask then U.btn(218, 658, 206, 40, L('Взять посылку · ', 'Take the parcel · ') .. S.money(w.ask[1]), function() w.job, w.ask = w.ask, nil end) end
-  U.btn(428, 658, 44, 40, '?', function() U.go('roadrules') end)
+  U.btn(428, 658, 44, 40, '?', U.link('roadrules'))
 end
 scr.way = function()
   if on() then return { { 'img', 0, picture } } end
@@ -776,7 +777,7 @@ scr.trip = function(to)
     end
     if not any then b[#b + 1] = { 't', L('Прямого сообщения нет: эти места не связаны дорогой или рельсами. Можно пересесть в другом городе.', 'No direct line: these places are not connected. Try changing in another town.') } end
     b[#b + 1] = { 's', L('Билеты продают там, где стоит вокзал, автостанция или пристань, и только до такого же места.', 'Tickets are sold where a railway station, a bus station or a landing stage stands, and only to a place that has one, too.') }
-    b[#b + 1] = { 'b', L('Другие города','Other towns'), function() U.go('tickets') end }
+    b[#b + 1] = { 'b', L('Другие города','Other towns'), U.link('tickets') }
   elseif tab == 2 then
     if v then
       local car = v.kind == 'car'
@@ -784,7 +785,7 @@ scr.trip = function(to)
       if car and (v.fuel or 0) < (v.tank or 20) then b[#b + 1] = { 'b', sums(L('Бензин $5','Fuel $5')), R.service }
       elseif v.cond < 9 then b[#b + 1] = { 'b', L('Сервис ', 'Garage ') .. S.money(S.Things and S.Things.fixCost and S.Things.fixCost() or 14 * RATE), R.service } end
     else b[#b + 1] = { 't', L('Здесь вашего транспорта нет. Машина ждёт там, где вы её оставили.', 'None of your vehicles is here. They wait where you left them.') } end
-    if scr.cars then b[#b + 1] = { 'b', L('Рынок: машины, повозки, лодки','Market: cars, carts, boats'), function() U.go('cars') end } end
+    if scr.cars then b[#b + 1] = { 'b', L('Рынок: машины, повозки, лодки','Market: cars, carts, boats'), U.link('cars') } end
   else
     local ok, msg, road, chance = lift(to)
     b[#b + 1] = { 't', msg }

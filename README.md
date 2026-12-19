@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.30.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.33.1.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -13,6 +13,35 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | ![Map](docs/img/sim/en/map.png) | ![Work](docs/img/sim/en/work.png) | ![Family](docs/img/sim/en/family.png) |
 | **Health** | **Newspaper** | **Court and law** |
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
+
+## New in 0.33.1
+
+The game now writes saves in smaller batches and uses less memory for maps, buildings and portraits. Install the complete 0.33.1 package. The translation index format has changed.
+
+## New in 0.33.0
+
+- Added 350 situations in English and Russian. Doctors and teachers face different problems, school-age children need help and mayors answer to voters. Skills, past decisions and relationships affect your odds.
+- 80 choices can have consequences 2–30 weeks later. Check the countdown under Affairs → Home, family, people → Duties and read the outcome in your diary.
+- Set event frequency in the menu. Routine requests, work decisions and holiday invitations repeat less often on Normal. Urgent events and debts keep their own deadlines.
+- On the first two difficulty levels, a well-fed character with shelter has a better chance of recovering from serious illness in towns without a hospital.
+
+## New in 0.32.0
+
+- Open Biography and Mentors from Character. Three lessons with one professional make them your mentor. Train an apprentice in five sessions. Three months later they may return with an order and become a partner, a peer or a rival.
+- Find keepsakes and the family library at home or in your bag. Shelve a book from the shop and read it three times to discuss it with contacts. Studying Home doctor can help when you can only afford one of two bills for family care and tuition.
+- Books and keepsakes still in the family pass to your heir. You can also sell or give away keepsakes. Travel joins the list of hobbies.
+- After a move, local contacts help you settle in and find a job. Districts show cleanliness, prestige and local services. Rent quotes reflect the actual building.
+- Eight new historical events affect daily life. A bank run restricts credit, while motor transport makes travel cheaper.
+- Raises apply to shifts worked. Fixed a duplicate Monday payment.
+
+## New in 0.31.0
+
+- Work now has a team and 30 specializations. Pick a specialty after 12 shifts in a field. Colleagues remember favours and grudges, which affect promotion.
+- Choose one of five parenting styles on each child's page. Use the family will to split savings and cash. Your playable heir keeps the home and firms.
+- Find Stories and Hobbies under Affairs. Each of the 15 stories takes three decisions. Skills, reputation and earlier choices affect the outcome. Add a favourite from ten hobbies to your routine.
+- Overtime raises stress and can lead to burnout. Take days off, enjoy a quiet evening or practise a hobby.
+- Set optional weekly spending in eight categories in your personal budget. Payments respect the cash reserve.
+- Fixed pay rounding over six shifts, multiple loans from one person and promise reminders.
 
 ## New in 0.30.0
 
@@ -68,7 +97,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.30.0.xtapp](LifeSim-0.30.0.xtapp).
+1. Download [LifeSim-0.33.1.xtapp](LifeSim-0.33.1.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 
@@ -125,6 +154,11 @@ SIM_PKG=sim/pkg lua5.4 sim/tests/logic.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/release.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/paths.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/origins.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/rpg.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/journey.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/future.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/incidents.lua
+SIM_PKG=sim/pkg lua5.4 sim/tests/footprint.lua
 ```
 
 ```bash
@@ -134,7 +168,7 @@ SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua en
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/ui.lua
 SIM_PKG=sim/pkg lua5.4 sim/tests/memory.lua 25
-SIM_PKG=sim/pkg ORIGINS=1 SCEN=mix LIVES=18 YEARS=60 lua5.4 sim/tests/bots.lua
+SIM_PKG=sim/pkg ORIGINS=1 SCEN=mix LIVES=18 YEARS=60 JOURNEY=1 lua5.4 sim/tests/bots.lua
 ```
 
 Screenshots for both READMEs:

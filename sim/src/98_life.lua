@@ -115,13 +115,22 @@ function Town.spot(t, i)
   local c = SPOT[t]
   if not c or c.w ~= wk then c = { w = wk, town = townPart(t) }; SPOT[t] = c end
   local v = c[i]
-  if not v then v = clamp(100 + middle(i) + near(t, i) + c.town, 40, 165); c[i] = v end
+  if not v then
+    -- Negative cache slots are the local housing premium, shared by 36 plots for the week.
+    local d=1+(i-1)//36
+    if not c[-d] then c[-d]=(S.Civic.wardInfo(t,d).prestige-5)*2 end
+    v=clamp(100+middle(i)+near(t,i)+c.town+c[-d],40,165)
+    c[i]=v
+  end
   return v
 end
 -- the reasons of a plot's price, for the page of the plot
 function Life.why(t, i)
   local out = {}
   local m, n, tp = middle(i), near(t, i), townPart(t)
+  local prestige=S.Civic.wardInfo(t,1+(i-1)//36).prestige
+  if prestige>=7 then out[#out+1]=L('престижный район','prestigious district')
+  elseif prestige<=3 then out[#out+1]=L('недорогой район','low-cost district') end
   if m >= 8 then out[#out + 1] = L('центр города', 'the middle of the town') elseif m < 0 then out[#out + 1] = L('окраина', 'the edge of the town') end
   if n >= 6 then out[#out + 1] = L('хорошие соседи (парк, лавки)', 'good neighbours (a park, shops)') elseif n <= -6 then out[#out + 1] = L('рядом завод или развалины', 'a works or ruins next door') end
   if tp >= 8 then out[#out + 1] = L('город богатеет, улицы спокойны', 'the town does well, the streets are quiet')

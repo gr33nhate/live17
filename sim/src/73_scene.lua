@@ -13,6 +13,12 @@ local function val(v, a) if type(v) == 'function' then return v(a) end return S.
 function Scene.push(id, a)
   local st = S.st
   if not Scene.defs[id] or not st or not st.hero or st.hero.dead then return false end
+  if id=='incident' and S.Plan.running and a and a.id and (a.id<=60 or a.id>=221 and a.id<=240)
+    and not S.Incidents.deck:get(a.id)[5] then
+    local r=S.Plan.running
+    r.minor=(r.minor or 0)+1
+    return true
+  end
   st.scenes = st.scenes or {}
   if #st.scenes >= 6 then return false end
   st.scenes[#st.scenes + 1] = { id = id, a = a or {} }

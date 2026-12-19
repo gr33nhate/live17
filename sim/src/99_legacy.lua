@@ -86,6 +86,7 @@ function M.project(t,id,before,cost)
   append(S.st,'sites',{town=t.id,who=r.who,day=r.day,id=id},32)
 end
 function M.site(t,i,k)
+  local h=S.st.hero; h.built=(h.built or 0)+1
   local r=record(t)
   r.kind,r.plot=k.id,i
   append(S.st,'sites',r,32)
@@ -144,12 +145,12 @@ U.screens.local_history=function(id)
     if r.town==t.id and r.kind then b[#b+1]={'t',year(r)..' · '..r.who..' · '..S.T(S.K.list[S.K.by[r.kind]].name)..' №'..r.plot} end
   end
   if #b==4 then b[#b+1]={'s',L('Пока нет записей о проектах семьи.','No recorded family projects yet.')} end
-  b[#b+1]={'b',L('Сравнить города','Compare towns'),function() U.go('compare') end}
+  b[#b+1]={'b',L('Сравнить города','Compare towns'),U.link('compare')}
   return b
 end
 function M.bequeath(old,h,years)
   local d=old.dead
-  append(S.st,'heritage',{who=H.name(old),day=d.day,age=d.age,town=d.town,cause=d.cause,
+  append(S.st,'heritage',{who=H.name(old),person=not old.name and old.n and {n=old.n,s=old.s,f=old.sex==2} or nil,day=d.day,age=d.age,town=d.town,cause=d.cause,
     cash=old.cash+old.bank,shifts=old.shifts,rank=S.Self.class(old),debt=old.debt},16)
   h.debt=old.debt
   local n=0
@@ -170,15 +171,15 @@ local ranks={{'Нищета','Destitute'},{'Бедность','Poor'},{'Дост
 U.screens.legacy=function()
   local st,h,t=S.st,S.st.hero,H.town()
   local b={{'h',L('Наследие семьи','Family legacy')},{'r',H.name(),S.T(ranks[S.Self.class(h)])},
-    {'g',{L('Род','Lineage'),function() U.go('clan') end},{L('Имущество','Property'),function() U.go('estates') end}},
+    {'g',{L('Род','Lineage'),U.link('clan')},{L('Имущество','Property'),U.link('estates')}},
     {'g',{L('Построить дом','Build a house'),function() U.go('project',{t=t.id,home=true,who='hero'}) end},
       {L('Накопить','Save up'),S.Plan.target}}}
-  b[#b+1]={'b',L('Поступки и характер','Deeds and character'),function() U.go('deeds') end}
-  if (h.debt or 0)>0 then b[#b+1]={'b',L('Долг семьи','Family debt'),function() U.go('fate') end,S.money(h.debt)} end
+  b[#b+1]={'b',L('Поступки и характер','Deeds and character'),U.link('deeds')}
+  if (h.debt or 0)>0 then b[#b+1]={'b',L('Долг семьи','Family debt'),U.link('fate'),S.money(h.debt)} end
   local hist=st.heritage or {}
   for i=#hist,1,-1 do
     local r=hist[i]
-    b[#b+1]={'t',r.who..' · '..year(r)..' · '..S.years(r.age)..' · '..cause(r.cause)}
+    b[#b+1]={'t',(r.person and S.People.name(r.person) or r.who)..' · '..year(r)..' · '..S.years(r.age)..' · '..cause(r.cause)}
     b[#b+1]={'r',S.T(ranks[r.rank]),S.money(r.cash)..' · '..r.shifts..L(' смен',' shifts')}
   end
   b[#b+1]={'b',L('История города','Town history'),function() U.go('local_history',t.id) end,T.name(t)}

@@ -153,7 +153,7 @@ S.on('year', function()
       local e = LIST[hash(st.seed, t.id, y, 9003) % #LIST + 1]
       if r < 8 and e[1] ~= 'dry' and fits(e) and not on(t, e[1]) then bring(t, e[1], true)
       elseif r >= 95 and t.rul then
-        for id in pairs(t.rul) do if id ~= 'dry' then drop(t, id); break end end
+        for _,rule in ipairs(LIST) do local id=rule[1]; if t.rul[id] and id ~= 'dry' then drop(t, id); break end end
       end
     end
   end
@@ -208,7 +208,7 @@ local office0 = U.screens.office
 U.screens.office = function()
   local b = office0()
   local of = S.st.civ and S.st.civ.of
-  if of and S.st.hero.town == of.c then table.insert(b, 4, { 'b', L('Городские правила: запреты и разрешения', 'Town rules: bans and permissions'), function() U.go('rules') end }) end
+  if of and S.st.hero.town == of.c then table.insert(b, 4, { 'b', L('Городские правила: запреты и разрешения', 'Town rules: bans and permissions'), U.link('rules') }) end
   return b
 end
 local city0 = U.screens.city

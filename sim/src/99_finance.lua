@@ -6,15 +6,16 @@ S.Funds = F
 local names = {
   {'Заработок','Earnings'}, {'Своё дело','Business'}, {'Прочие доходы','Other income'},
   {'Еда','Food'}, {'Жильё','Housing'}, {'Лечение','Healthcare'}, {'Транспорт','Travel'},
-  {'Налоги','Taxes'}, {'Учёба','Education'}, {'Проекты','Projects'}, {'Остальные траты','Other costs'}, {'Подработки','Odd jobs'}, {'Ведение дела','Business costs'}, {'Долги и проценты','Debts and interest'}
+  {'Налоги','Taxes'}, {'Учёба','Education'}, {'Проекты','Projects'}, {'Остальные траты','Other costs'}, {'Подработки','Odd jobs'}, {'Ведение дела','Business costs'}, {'Долги и проценты','Debts and interest'}, {'Образ жизни','Lifestyle'}, {'Увлечения','Hobbies'}
 }
-local group = { biz=13, wages=13, loan=14, interest=14, debt=14, buy_food=4, meal=4, dine=4, snack=4, coffee=4, rent=5, keep=5, fuel=5, house=5, repair=5,
+local group = { living=15, hobby=16, biz=13, wages=13, loan=14, interest=14, debt=14, buy_food=4, meal=4, dine=4, snack=4, coffee=4, rent=5, keep=5, fuel=5, house=5, repair=5,
   doctor=6, ward=6, medicine=6, exam=6, cast=6, cure=6, calldoc=6, medical=6,
   go=7, trip=7, fare=7, ride=7, tax=8, state=8, estate=8, study=9, enrol=9, project=10, build=10, land=10 }
 function F.record(st, src, dst, sum, why)
   local debit, credit = src == 'hero' or src == 'bank', dst == 'hero' or dst == 'bank'
   local h = st.hero
   if not h or debit == credit or not h.accounts then return end
+  if S.Bio and why~='estate' then S.Bio.record(h,debit,sum) end
   local i = st.day % 28 + 1
   local row = h.accounts[i]
   if not row or row[1] ~= st.day then row = { st.day }; h.accounts[i] = row end
@@ -86,7 +87,8 @@ function F.forecast()
     gross=math.min(S.Civic.salary(c),math.max(0,c.gov))
     pay=gross
   end
-  return { pay = pay, shifts = shifts, rent = rent + keep, food = meal, net = pay - rent - keep - meal,
+  local living=S.Living.quote()
+  return { living=living, pay = pay, shifts = shifts, rent = rent + keep, food = meal, net = pay - rent - keep - meal - living,
     short = not store and stock < 3, tax = gross - pay }
 end
 U.screens.budget = function()
@@ -96,6 +98,12 @@ U.screens.budget = function()
   local b = { {'h', L('Личный бюджет','Personal budget')}, {'r', L('На руках','Cash'), money(h.cash)},
     {'r', L('В банке','Bank'), money(h.bank)}, {'r', L('Долги','Debt'), money((h.debt or 0) + S.Money.owed())},
     {'t', S.F(L('За {1} дн.  {2}','Over {1} days  {2}'), n, F.signed(net))} }
+  local month=F.forecast()
+  local service=S.Money.service(4)
+  b[#b+1]={'r',L('Прогноз на 28 дней','28-day outlook'),F.signed(month.net*4-service)}
+  b[#b+1]={'b',L('Платежи по кредитам','Loan payments'),U.link('bank'),money(service)}
+  b[#b+1]={'s',L('Четыре обычные недели по текущим ценам за вычетом платежей банку. Без разовых расходов.','Four normal weeks at current prices after loan payments. Excludes one-off costs.')}
+  b[#b+1]={'b',L('Уровень расходов','Living expenses'),U.link('living'),money(S.Living.quote())}
   for i, name in ipairs(names) do
     if rows[i] and rows[i] ~= 0 then b[#b+1] = {'r', S.T(name), F.signed(rows[i])} end
   end
@@ -110,8 +118,8 @@ U.screens.budget = function()
       b[#b+1] = {'s', S.F(L('При таком темпе ещё примерно {1} дн.', 'At this rate, about {1} days to go.'), days)}
     end
   end
-  b[#b+1] = {'g', {L('Цель накоплений','Savings target'), S.Plan.target}, {L('План недели','Week plan'), function() U.go('week_plan') end}}
-  b[#b+1] = {'g', {L('Банк','Bank'), function() U.go('bank') end}, {L('Имущество','Property'), function() U.go('estates') end}}
+  b[#b+1] = {'g', {L('Цель накоплений','Savings target'), S.Plan.target}, {L('План недели','Week plan'), U.link('week_plan')}}
+  b[#b+1] = {'g', {L('Банк','Bank'), U.link('bank')}, {L('Имущество','Property'), U.link('estates')}}
   return b
 end
 U.dealsMore[#U.dealsMore+1] = { {'Личный бюджет','Personal budget'}, 'budget' }

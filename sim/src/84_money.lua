@@ -102,6 +102,7 @@ function M.limit()
   -- the bank trusts the well-off and the well-known more (42_self)
   if lim > 0 then lim = lim // 100 * S.Self.lean(t) end
   if (h.auditUntil or 0)>S.st.day then lim=lim+lim//5 end
+  if S.Press.active("panic",t.id) then lim=lim//2 end
   return clamp(lim, 0, 4000000) // 1000 * 1000
 end
 local function borrow(k, sum, rate, wk, at)
@@ -158,10 +159,26 @@ local function seize(h, m, l)
   local x = min(h.cash, l.p)
   if x > 0 then pay('hero', 'world', x, 'loan'); l.p = l.p - x end
 end
+-- Interest and projected payments use the same rounding on both integer widths.
+local function interest(p,r) return p//48000*r+p%48000*r//48000 end
+function M.service(weeks)
+  local sum,late=0,0
+  local m=S.st.mon
+  if m then for _,l in ipairs(m.ln) do
+    local p=l.p
+    late=max(late,l.s)
+    for i=1,weeks do
+      p=p+interest(p,l.r)
+      local due=min(l.w,p)
+      sum,p=sum+due,p-due
+    end
+  end end
+  return sum,late
+end
 local function loans(h, m)
   for n = #m.ln, 1, -1 do
     local l = m.ln[n]
-    local int = l.p * l.r // 48000
+    local int = interest(l.p,l.r)
     local due = min(l.w, l.p + int)
     if h.cash < due and h.cash + h.bank >= due then pay('bank', 'hero', due - h.cash, 'deposit') end
     l.p = l.p + int
@@ -178,7 +195,17 @@ local function loans(h, m)
         local x = min(h.cash, l.p)
         if x > 0 then pay('hero', 'world', x, 'loan'); l.p = l.p - x end
       end
-      if l.s == 5 then fame(l.t, -3); Hero.fx({ mood = -6 }) end
+      if l.s==5 and l.p>0 then
+        if not h.insolvent then
+          h.insolvent=S.st.day+336
+          h.defaulted=true
+          for _,q in ipairs(m.ln) do
+            q.r,q.w,q.s=0,max(1,q.w//2),0
+          end
+          S.news({'Банкротство. Проценты заморожены, взносы снижены вдвое. Год без новых кредитов.','Bankruptcy. Interest frozen, instalments halved. No new loans for a year.'},0)
+        end
+        fame(l.t, -3); Hero.fx({ mood = -6 })
+      end
     end
     if l.p <= 0 then closed(m, n) end
   end
@@ -188,6 +215,7 @@ scr.bank = function()
   local h, m, t = hero(), mon(), Hero.town()
   local here = Town.has(t, 'bank')
   local b = { { 'h', L('Банк', 'The bank') }, { 'r', L('На счёте', 'On deposit'), money(h.bank) .. L(' · 2% в год', ' · 2% a year') } }
+  if (h.insolvent or 0)>S.st.day then b[#b+1]={'s',L('Банкротство. До снятия запрета на кредит, дн. ','Bankruptcy. Days until credit resumes ')..(h.insolvent-S.st.day)} end
   if here then
     b[#b + 1] = U.moneyRow('put')
     b[#b + 1] = U.moneyRow('take')
@@ -700,7 +728,16 @@ end
 function M.own(kind, cost) return cost * DOWN[kind][1] // 100 end
 local function income(h) return h.job and S.Work.weekPay(h,h.job) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
 -- the bank answers: nil for yes, else why not
+local function burden(kind,h,w,cost)
+  if (h.insolvent or 0)>S.st.day then return L('После банкротства кредит закрыт.','Credit suspended after bankruptcy.') end
+  local inc=income(h)+(kind=='b' and cost//150 or 0)
+  if w>0 and (inc>0 or kind=='g') and M.service(1)+w>inc*2//5 then
+    return L('Все платежи вместе выше 40% заработка.','Combined payments exceed 40% of earnings.')
+  end
+end
 local function refuse(kind, h, t, w, cost)
+  local reason=burden(kind,h,w,cost)
+  if reason then return reason end
   if not Town.has(t, 'bank') then return L('В городе нет банка.', 'There is no bank in the town.') end
   if loanOf(kind) then return kind == 'h' and L('Ипотека уже есть: сначала погасите её.', 'You have a mortgage already: pay it off first.') or L('Сначала погасите прежний кредит на дело.', 'Pay off the old business loan first.') end
   -- the plain loan is bounded by what the bank thinks the hero is worth (M.limit: wage, buildings, a record halves it)
@@ -708,7 +745,7 @@ local function refuse(kind, h, t, w, cost)
   if h.traits and h.traits.record then return L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.') end
   local inc = income(h) + (kind == 'b' and cost // 150 or 0)
   if kind == 'h' and inc == 0 then return L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.') end
-  if w * 100 > inc * 40 then return F(L('Платёж больше двух пятых заработка ({1} в неделю): возьмите взнос больше или срок длиннее.', 'The payment is over two fifths of your earnings ({1} a week): pay more first or take longer.'), money(inc)) end
+  if w > 0 and inc == 0 then return F(L('Платёж больше двух пятых заработка ({1} в неделю): возьмите взнос больше или срок длиннее.', 'The payment is over two fifths of your earnings ({1} a week): pay more first or take longer.'), money(inc)) end
 end
 function M.credit(kind, cost, fn, key, d, y)
   local h = hero()
@@ -716,6 +753,7 @@ function M.credit(kind, cost, fn, key, d, y)
   local n = cost - cost * DOWN[kind][d] // 100
   local r = rate(kind, d, y)
   local w = weekly(n, r, YEARS[kind][y])
+  if burden(kind,h,w,cost) then return false end
   local before = h.cash
   pay('world', 'hero', n, 'loan')
   local ok = fn()
@@ -935,7 +973,7 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   local k = Town.at(t, i)
   local s = k and Town.isOpen(t, i) and k.tags or ''
   if s:find('bank', 1, true) then
-    b[#b + 1] = { 'b', L('Кредиты и вклады', 'Loans and deposits'), function() U.go('bank') end }
-    b[#b + 1] = { 'b', L('Биржа: акции, займы, валюта', 'The exchange: shares, loans, currencies'), function() U.go('stock') end }
-  elseif s:find('ads', 1, true) then b[#b + 1] = { 'b', L('Журналист городской газеты', 'The journalist of the town paper'), function() U.go('press_man') end } end
+    b[#b + 1] = { 'b', L('Кредиты и вклады', 'Loans and deposits'), U.link('bank') }
+    b[#b + 1] = { 'b', L('Биржа: акции, займы, валюта', 'The exchange: shares, loans, currencies'), U.link('stock') }
+  elseif s:find('ads', 1, true) then b[#b + 1] = { 'b', L('Журналист городской газеты', 'The journalist of the town paper'), U.link('press_man') } end
 end

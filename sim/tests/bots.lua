@@ -1,8 +1,11 @@
 -- Bots over whole lives of the built package (SIM_PKG=sim/pkg), for the balance of the game, not a pass/fail test.
---   SCEN = worker | student | home | mayor | business | crook | best | mix   (best: a careful player; mix: all in turn)
+--   SCEN = worker | student | home | mayor | business | crook | best | mix | dozen   (best: a careful player; mix: all in turn)
 --   LEVEL=1, 2 or 3 selects Story, Simulation (default) or Realism.
 --   ORIGINS=1 rotates through the story starts, taking the first affordable choice.
 --   LIVES (20), YEARS (40); ONLY=n replays life n with its news; pages are answered at random (best: wisely).
+--   FIRST=n starts at a specific life. JOURNEY=1 also exercises the choices added in 0.31.
+--   PROFILE=1 adds one TSV per life: level, life, strategy, age, outcome, received ($), contacts,
+--   children, highest job tier, perks, finished stories, save bytes, unique scene keys, repeats, heap KB, active stories, completed follow-ups.
 --   MEMLOG=1 memory and save size every 5 years, REGLOG=1 the town's regard and the money class every 10 years
 --   (both to stderr). MEMLOG=2 adds the game's memory by part, a save and a load in the middle of the life and a
 --   search for the old world after the load. SAVEOUT=prefix writes each life as it ends (prefix1.txt...), for
@@ -32,8 +35,11 @@ function ERR(s) errN = errN + 1; s = s:gsub('index.lua:%d+', 'idx'); errs[s] = (
 local SCEN0 = os.getenv('SCEN') or 'worker'
 local SCEN = SCEN0
 local MIX = { 'worker', 'student', 'home', 'mayor', 'business', 'crook' }
+-- The full RPG set. Keep the historical six-scenario baseline reproducible.
+local DOZEN={'worker','business','crook','student','mayor','soldier','family','traveller','heir','homeless','career','patron'}
+local starts={soldier='soldier',heir='heir',homeless='refugee'}
 -- the careful player ('best') does all the good aims at once
-local function is(x) return SCEN == x or SCEN == 'best' and (x == 'student' or x == 'home' or x == 'business') end
+local function is(x) return SCEN == x or x=='home' and SCEN=='family' or x=='student' and SCEN=='career' or SCEN == 'best' and (x == 'student' or x == 'home' or x == 'business') end
 -- a careful player reads the answers: pays for a doctor, keeps off roofs, matches, rivers and crime
 local GOOD = { 'больниц', 'врач', 'Доктор', 'Уколы', 'Открыть окно', 'верёвку', 'выбросить', 'таз', 'Стучать', 'на помощь', 'Отпроситься', 'Столовая', 'бульон', 'мимо', 'Отказ', 'Вернуть', 'Сдать', 'полици', 'Позвать', 'Выспаться', 'Лечь', 'Уйти', 'Переждать', 'Подождать' }
 local BAD = { 'Прыгнуть', 'Залезть', 'Посветить', 'Пожарить всё', 'Промыть', 'Грелка', 'Дойти', 'Заесть', 'Само пройдёт', 'Терпеть', 'Затянуть', 'Украсть', 'Стащить', 'Влезть', 'Ограбить', 'драк', 'Ударить', 'Спорить', 'Рискнуть', 'Поставить', 'На всё', 'Выпить ещё', 'Стрелять', 'конверт', 'Принять конверт', 'Дать на лапу', 'Сунуть', 'Купить тишину', 'Угостить секретаря', 'Свалить', 'Списать на', 'риск суда', 'Вскрыть', 'Бежать', 'на учёт', 'Подделать', 'Соврать', 'Поджечь' }
@@ -71,6 +77,14 @@ local function press(pats)
 end
 local function visit(name, arg, pats) U.home(name, arg); local r = press(pats); U.home('hero'); return r end
 local scenes, opts, deaths, ages, rich, summary = {}, {}, {}, {}, {}, {}
+local heap = os.getenv('MEMLOG') and dofile('sim/tests/heap.lua')
+local profile=os.getenv('PROFILE')=='1'
+local seen,distinct,repeats
+local function countKeys(t)
+  local n=0
+  for _ in pairs(t or {}) do n=n+1 end
+  return n
+end
 local function answer()
   if S.st.story and not S.st.hero.dead then
     S.Story.check()
@@ -84,7 +98,11 @@ local function answer()
     n = n + 1
     local e = q[1]
     local d = S.Scene.defs[e.id]
-    local key = e.id == 'echo' and e.a.k or e.id
+    local key = (e.id == 'echo' or e.id:match('^wev')) and e.a.k or e.id
+    if e.id=='incident' then key='incident'..e.a.id end
+    if profile then
+      if seen[key] then repeats=repeats+1 else distinct=distinct+1; seen[key]=true end
+    end
     scenes[key] = (scenes[key] or 0) + 1
     if d then
       local ok, err = pcall(function()
@@ -92,7 +110,7 @@ local function answer()
         local list = {}
         for i = 1, 4 do local x = o and o[i]; if x and not (x.can and x.can(e.a)) then list[#list + 1] = i end end
         if #list > 0 then
-          local i = SCEN == 'best' and wise(o, e.a, list) or list[S.rnd(#list)]
+          local i = (SCEN == 'best' or SCEN0=='dozen' and SCEN=='worker') and wise(o, e.a, list) or list[S.rnd(#list)]
           opts[key .. ':' .. i] = true
           if os.getenv('SIDEDBG') and key == 'b_side' then local _, lab = pcall(o[i][1], e.a); io.stderr:write('SIDE ', tostring(lab), ' cash ', S.st.hero.cash // 100, ' clinic ', tostring(S.Town.has(S.Hero.town(), 'heal1')), ' year ', S.year(), '\n') end
           o[i][2](e.a)
@@ -113,17 +131,28 @@ if os.getenv('JAILDBG') and S.Law and S.Law.open then
     return open0(...)
   end
 end
-for life = 1, LIVES do
+local journey=os.getenv('JOURNEY')=='1'
+local activity={}
+local function practice(id,n)
+  if try(id,nil,n) then activity[id]=(activity[id] or 0)+1 end
+end
+for life = tonumber(os.getenv('FIRST') or '1'), LIVES do
   if os.getenv('ONLY') and tonumber(os.getenv('ONLY')) ~= life then goto next end
-  SCEN = SCEN0 == 'mix' and MIX[(life - 1) % #MIX + 1] or SCEN0
+  SCEN = SCEN0 == 'mix' and MIX[(life - 1) % #MIX + 1] or SCEN0=='dozen' and DOZEN[(life-1)%#DOZEN+1] or SCEN0
   local year = ({ 1890, 1905, 1925, 1950 })[life % 4 + 1]
+  if profile then seen,distinct,repeats={},0,0 end
   S.st = nil
   fake.seed = life * 7919
+  if SCEN0=='dozen' then S.Face.seed(fake.seed) end -- independent of FIRST and batch size
   local origin = os.getenv('ORIGINS') == '1' and (life - 1) % #S.Story.ORIGINS + 1 or nil
+  if starts[SCEN] then
+    for i,o in ipairs(S.Story.ORIGINS) do if o.id==starts[SCEN] then origin=i end end
+  end
   local ok, err = pcall(function() S.Create.reroll(); S.Create.p.age = 17; S.begin(year, 1 + life % 3, S.Create.p, origin, tostring(life * 7919), 1); turn() end)
   if not ok then ERR('begin: ' .. tostring(err)); goto next end
   do
     local st, h = S.st, S.st.hero
+    if SCEN=='heir' then S.pay('world','hero',100000,'estate') end
     local m0 = total()
     local bot = { jobless = 0 }
     local lg = { cash = {}, jail = 0, ill = 0, jobless = 0, street = 0, tiers = {}, home = 0, biz = 0, lux = 0, rides = 0 }
@@ -139,7 +168,7 @@ for life = 1, LIVES do
         local cg = _G.__cg or collectgarbage
         cg('collect')
         local sv = S.dump(st)
-        io.stderr:write(string.format('MEM life %d year %d KB %d save %d pp %d news %d towns %d\n', life, (st.day - start) // 336, math.floor(cg('count') - (S.bankMode == 'whole' and (S.bankBytes or 0) or (fake.package:size('ru.txt') or 0)) / 1024), #sv // 1024, #h.pp, st.news and #st.news or -1, #st.towns))
+        io.stderr:write(string.format('MEM life %d year %d KB %d save %d pp %d news %d towns %d\n', life, (st.day - start) // 336, heap(S,fake), #sv // 1024, #h.pp, st.news and #st.news or -1, #st.towns))
         sv = nil
         if os.getenv('MEMLOG') == '2' then
           local fb = 0; for k, v in pairs(files) do if type(v) == 'string' then fb = fb + #v end end
@@ -213,7 +242,12 @@ for life = 1, LIVES do
             if b[1] == 'b' and b[5] == nil and (b[2] == 'В бой' or b[2] == 'Домой') then lg.fights = (lg.fights or 0) + (b[2] == 'В бой' and 1 or 0); b[3](); break end
           end
           S.Games = G
-          if h.army and not h.dead and st.day == d0 then S.Day.live(1) end
+          if h.army and not h.dead and st.day == d0 then
+            if SCEN0=='dozen' and not S.Army.front() and not st.way then
+              -- Peace-time duties use the ordinary day without saving to fake SD on every step.
+              S.Body.stop=nil; S.Day.one()
+            else S.Day.live(1) end
+          end
           if h.army and not h.dead and st.day == d0 then lg.stuck = (lg.stuck or 0) + 1; if lg.stuck > 50 then lg.front = true end end
         end
         else
@@ -230,9 +264,9 @@ for life = 1, LIVES do
           if h.inj then try('cast') end
           for k in pairs(h.ail or {}) do lg.cureTry = (lg.cureTry or 0) + 1; local ok = try('cure', nil, k); if ok then lg.cure = (lg.cure or 0) + 1 elseif os.getenv('AILDBG') and st.day % 28 == 0 then io.stderr:write('AIL ', k, ' s', tostring(h.ail[k].s), ' v', tostring(h.ail[k].v), ' no: ', tostring(A.can(A.by.cure, nil, k)), ' cash ', h.cash // 100, '\n') end end
           if h.health < 50 and not h.ill then try('doctor'); try('queue') end
-          if not (h.home and h.home.town == t.id) then
+          if not (h.home and h.home.town == t.id) and (SCEN~='homeless' or st.day-start>=336) then
             local best, br
-            for i = 1, #t.plots do if Town.roomAt(t, i) then local r = Town.rent(t, (Town.at(t, i))); if not br or r < br then best, br = i, r end end end
+            for i = 1, #t.plots do if Town.roomAt(t, i) then local r = Town.rent(t, (Town.at(t, i)), i); if not br or r < br then best, br = i, r end end end
             if best then try('rent', nil, best) end
           end
           if h.job and h.job.town == t.id then
@@ -248,7 +282,58 @@ for life = 1, LIVES do
               if best then for n = #W.MODES, 1, -1 do if try('go', nil, { to = best, mode = W.MODES[n] }) then bot.jobless = 0; break end end end
             end
           end
+          if journey and not h.dead then
+            if st.day%7==1 then
+              if h.job and not S.Career.spec(h) then practice('specialize',1+life%2) end
+              if h.job then practice('teamwork',1+(st.day//7+life)%4) end
+            elseif st.day%7==4 then
+              if h.adjust and h.adjust>0 then practice('neighbours') end
+              for _,p in ipairs(h.pp) do
+                if not A.can(A.by.trainPupil,nil,p) then practice('trainPupil',p); break end
+              end
+            elseif st.day%7==6 then
+              if (h.stress or 0)>50 then practice('quiet') else practice('hobby',1+life%11) end
+            end
+            if st.day%28==0 then
+              h.living=h.cash>1500 and {[life%8+1]=life%2+1} or nil
+              for _,child in ipairs(st.fam and st.fam.kids or {}) do
+                if not child.style then child.style,child.review=life%5+1,st.day+336 end
+              end
+            end
+          end
           -- the scenario's own aims
+          if SCEN=='family' and st.day%7==5 and h.cash>=200 then
+            local q=S.Family.mate()
+            if q then
+              if q.mate==1 and q.love>=60 then visit('family',nil,{'Жить вместе'}) end
+              if q.mate>=2 and #st.fam.kids<3 then visit('family',nil,{'Хотим ребёнка: нет'}) end
+              visit('family',nil,{'Вечер вдвоём','Позвать переехать сюда','Письмо с подарком'})
+            else
+              for _,p in ipairs(h.pp) do
+                if not p.kin and p.f~=(h.sex==2) and p.town==t.id and p.age>=18 and math.abs(p.age-Hero.age())<=15 then
+                  if S.Family.canCourt(p) then visit('person',p,{'Позвать на свидание'})
+                  else try('help_friend',nil,p); try('talk',nil,p) end
+                  break
+                end
+              end
+            end
+            if st.day%56==4 and #st.fam.kids<3 and h.cash>=1000 then visit('family',nil,{'Взять ребёнка из приюта'}) end
+          elseif SCEN=='patron' and st.day%28==0 and h.cash>=500 then
+            for _,p in ipairs(h.pp) do if not A.can(A.by.help_friend,nil,p) then practice('help_friend',p); break end end
+          elseif SCEN=='traveller' and st.day%84==3 and h.cash>=500 then
+            local roads=W.roadsOf(t.id)
+            if #roads>0 then
+              local road=roads[1+(st.day//84)%#roads]
+              local id=road[1]==t.id and road[2] or road[1]
+              for i=#W.MODES,1,-1 do if try('go',nil,{to=id,mode=W.MODES[i]}) then break end end
+            end
+          elseif SCEN=='career' and st.day%7==3 then
+            for _,p in ipairs(h.pp) do if not A.can(A.by.lesson,nil,p) then practice('lesson',p); break end end
+          elseif SCEN=='soldier' and t.cap and st.day%84==0 and Hero.age()<40 then
+            for _,i in ipairs(Town.find(t,'office')) do
+              if visit('spot',i,{'Призывной пункт'}) then break end
+            end
+          end
           if is('student') or SCEN == 'mayor' or is('business') then
             if not h.course and h.edu < 3 then if try('enrol') then lg.enrol = (lg.enrol or 0) + 1 end end
             if h.course then try('study' .. h.course.lv) end
@@ -340,7 +425,7 @@ for life = 1, LIVES do
         turn()
       end)
       if lg.front then break end
-      if not ok then if os.getenv('RAW') then print(err) end; ERR('day: ' .. tostring(err)); break end
+      if not ok then io.stderr:write("life ",life," day ",st.day,": ",tostring(err),"\n"); ERR('day: ' .. tostring(err)); break end
       if os.getenv('ONLY') then lg.trail = lg.trail or {}; table.insert(lg.trail, (st.day - start) .. ':h' .. h.health .. (h.ill and ('/ill' .. h.ill.sev .. 'd' .. (h.ill.days or 0)) or '') .. ' e' .. h.energy .. ' f' .. h.food .. ' $' .. h.cash // 100 .. (h.jail and 'J' or '') .. (h.army and 'A' or '') .. (h.home and h.home.town == h.town and 'H' or '')); if #lg.trail > 30 then table.remove(lg.trail, 1) end end
       if h.job then lg.tiers[h.job.tier] = (lg.tiers[h.job.tier] or 0) + 1 end
       if (st.day - start) % 1680 == 0 then lg.cash[#lg.cash + 1] = (h.cash + h.bank) // 100 end
@@ -353,17 +438,29 @@ for life = 1, LIVES do
     end
     local age = Hero.age()
     local d = 'alive'
-    if h.dead then local best, bv = '?', -1; for k, v in pairs(h.hurt or {}) do if v > bv then best, bv = k, v end end; d = best end
+    if h.dead then d=h.dead.cause or '?' end
     if lg.front then d = 'front' end
     deaths[d] = (deaths[d] or 0) + 1
     local m = total() - m0
     if m ~= 0 then ERR("balance changed by " .. m) end
+    if profile then
+      local highest=0
+      for tier in pairs(lg.tiers) do highest=math.max(highest,tier) end
+      local v=h.earnedLife or {0,0}
+      local bytes=#S.dump(st)+2
+      local gc=_G.__cg or collectgarbage
+      gc('collect')
+      print('profile',S.Create.level,life,SCEN,age,d,v[1]*1000000.0+v[2]/100,#h.pp,
+        #(st.fam and st.fam.kids or {}),highest,countKeys(h.perks),countKeys(h.chapters),
+        bytes,distinct,repeats,math.floor(gc('count')),h.arc and 1 or 0,S.Check.n('followed'))
+    end
     summary[#summary + 1] = string.format('%2d %d %-10s age %2d %-14s jail %4d army %4d fights %d ill %4d jobless %5d street %4d lux %3d money %s cash/5y %s tiers %s %s', life, year, Town.name(st.towns[1]):sub(1, 10), age, d, lg.jail, lg.army or 0, lg.fights or 0, lg.ill, lg.jobless, lg.street, lg.lux, m == 0 and 'ok' or 'MOVED ' .. m, table.concat(lg.cash, ','), (lg.tiers[1] or 0) .. '/' .. (lg.tiers[2] or 0) .. '/' .. (lg.tiers[3] or 0) .. '/' .. (lg.tiers[4] or 0), 'edu' .. h.edu .. ' enrol' .. (lg.enrol or 0) .. ' house' .. tostring(lg.house) .. ' ran' .. (lg.ran or 0) .. ' mayor' .. (lg.mayorDays or 0) .. ' biz' .. tostring(lg.own) .. ' rec' .. tostring(h.traits and h.traits.record))
     print(SCEN .. ' ' .. summary[#summary] .. ' exam' .. (lg.exam or 0) .. ' cure' .. (lg.cure or 0) .. ' mort' .. tostring(lg.mort) .. ' mworks' .. (lg.mworks or 0) .. ' mpet' .. (lg.mpet or 0) .. ' bill' .. (S.Money and S.Money.bill and S.Money.bill() or 0) // 100 .. ' wealth ' .. (h.cash + h.bank) // 100); io.flush()
     if os.getenv('ONLY') then for k = #st.news, 1, -1 do local e = st.news[k]; print(e[1] - start, S.newsText(e)) end; print(table.concat(lg.trail or {}, ' ')); print('hurt'); for k, v in pairs(h.hurt or {}) do io.write(k, '=', v, ' ') end; print(); print('body', h.ill and h.ill.sev, h.health, S.Body and S.Body.list and #S.Body.list()) end
   end
   ::next::
 end
+for id,n in pairs(activity) do print("activity",id,n) end
 print("secs", os.clock() - clk); print("-- deaths"); for k, v in pairs(deaths) do print(k, v) end
 print('-- errors', errN); for k, v in pairs(errs) do print(v, k:sub(1, 200)) end
 local list = {}

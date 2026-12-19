@@ -116,8 +116,21 @@ def bank_texts(code, token_re):
     return out, ru, en
 
 
-def data_files(ru, en):
-    """name -> bytes for the data section: the lines and, in one line, where each of them begins (4 signs a line)."""
+def compact_offsets(at):
+    """Eight line lengths per block with a 24-bit starting position."""
+    parts = []
+    for i, offset in enumerate(at[:-1]):
+        if i % 8 == 0:
+            parts.append(code_of(offset, 4))
+        length = at[i+1] - offset
+        if length >= 4096:
+            raise ValueError(f"text line {i} exceeds the 12-bit length range")
+        parts.append(code_of(length, 2))
+    return "".join(parts)
+
+
+def data_files(ru, en, *, compact=False):
+    """The lines and a single line of encoded offsets, including the final line."""
     files = {}
     for name, lines in (("ru", ru), ("en", en)):
         blob, at, off = bytearray(), [], 0
@@ -127,5 +140,6 @@ def data_files(ru, en):
             at.append(off); off += len(b); blob += b
         at.append(off)
         files[name + ".txt"] = bytes(blob)
-        files[name + "idx.txt"] = ("".join(code_of(a, 4) for a in at) + "\n").encode("ascii")
+        idx = compact_offsets(at) if compact else "".join(code_of(a, 4) for a in at)
+        files[name + "idx.txt"] = (idx + "\n").encode("ascii")
     return files

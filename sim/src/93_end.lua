@@ -275,10 +275,13 @@ local function marks(top)
   local d, out = S.st.diary or {}, {}
   for i = #d, 1, -1 do
     local e = d[i]
+    if #out >= top then break end
+    if e[2]=="life" and not e[5] then
     local ru, en = S.Press.line(e, true), S.Press.line(e, false)
     -- a language that could not be read keeps an empty line: it is left out there, not shown in the other language
     if ru == en and type(e[3]) ~= type(e[4]) then if S.ru then en = '' else ru = '' end end
-    if #out < top and e[2] == 'life' and not e[5] and #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en }) end
+    if #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en }) end
+    end
   end
   return out
 end

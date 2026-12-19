@@ -390,6 +390,7 @@ function Self.apply(fx, o)
     if n ~= 0 then parts[#parts + 1] = (n > 0 and '+' or '-') .. S.money(math.abs(n)) end
   end
   -- the body: a page never kills, health and food stop above the line of danger
+  if x.stress and S.Mind then S.Mind.change(h,x.stress) end
   local mood = (x.mood or 0) - (x.stress or 0)
   for _, k in ipairs({ 'health', 'energy', 'food', 'mood', 'clean' }) do
     local d = k == 'mood' and mood or x[k]

@@ -137,6 +137,7 @@ local function fit(k)
 end
 -- schooling can add two points to a quality and no more
 local function lift(k, j) fit(k); if k.st[j] < 7 and k.up[j] < 2 then k.st[j], k.up[j] = k.st[j] + 1, k.up[j] + 1; return true end end
+Fam.kidName,Fam.age,Fam.lift,Fam.mate=kidName,kidAge,lift,mate
 local function kidOf(a) local f = S.st.fam; return f and f.kids[a.k or 0] end
 local function near(a, n) local k = kidOf(a); if k then k.bond = clamp(k.bond + n, 0, 100) end end
 -- a try that leans on a quality of the hero
@@ -298,7 +299,7 @@ local function court(p)
   S.save()
 end
 U.personMore[#U.personMore + 1] = function(b, p)
-  if p.mate then b[#b + 1] = { 'b', L('Семья', 'Family'), function() U.go('family') end }; return end
+  if p.mate then b[#b + 1] = { 'b', L('Семья', 'Family'), U.link('family') }; return end
   if not Fam.canCourt(p) then return end
   local h = hero()
   local no = p.town ~= h.town and L('Этот человек в другом городе.', 'This person is in another town.') or p.last == S.st.day and L('Сегодня вы уже виделись.', 'You have met already today.')
@@ -350,6 +351,7 @@ local function wed(feast)
     local q = mate()
     if not q then return end
     q.mate = 3
+    S.Archive.keep(3,q)
     S.news({ 'Свадьба: {1} {2}.', 'The wedding: {1} {2}.' }, 0, P.pairs(q))
     if feast then
       for _, c in ipairs(h.pp) do if c.town == h.town and c ~= q then c.rel = clamp(c.rel + 6, 0, 100) end end
@@ -691,7 +693,10 @@ local function week()
   end
   if #can > 0 and S.rnd(3) == 1 then
     local e = can[S.rnd(#can)]
-    if e[1] ~= f.last and push(e[1], e[2]) then f.last, f.gap = e[1], st.day + 26 + S.rnd(24) end
+    if e[1]~=f.last then
+      local bills=e[1]=='kin_ill' and S.Household.bills(kin(e[2].kin))
+      if bills or push(e[1],e[2]) then f.last,f.gap=e[1],st.day+26+S.rnd(24) end
+    end
   end
 end
 S.on('week', week)
@@ -761,6 +766,7 @@ function Fam.continueAs(i)
   local k = type(i) == 'number' and f.kids[i] or nil
   local far = i == 'far' and distant() or nil
   if not (k or far or i == 'sp' and q) then return false end
+  local share,total=S.Household.share(i)
   -- a small child grows up first: the years pass
   local years = 0
   if k then fit(k); years = max(0, 16 - kidAge(k)); st.day = st.day + years * 336 end
@@ -804,13 +810,18 @@ function Fam.continueAs(i)
     for _, p in ipairs(old.pp) do if p ~= q and not p.kin then p.rel = max(10, p.rel * 8 // 10); h.pp[#h.pp + 1] = p end end
   end
   S.Legacy.bequeath(old,h,years)
+  S.Archive.inherit(old,h)
+  st.mil=nil -- personal service, medals and injuries belong to the late hero
+  for _,p in ipairs(h.pp) do p.course,p.grad,p.lessons,p.discuss=nil,nil,nil,nil end
   h.accounts,h.booksFrom={},st.day
   st.hero = h
+  S.Bio.init(st)
   if h.health > Hero.top() then h.health = Hero.top() end
   -- the estate: the houses and the money stay in the family, less the death duty; personal loans and the post are gone
   local duty = k and 20 or far and 50 or 10
   S.pay('hero', { town, 'gov' }, h.cash // 100 * duty, 'estate')
   S.pay('bank', { town, 'gov' }, h.bank // 100 * duty, 'estate')
+  S.Household.split(h,town,share,total)
   if k and (k.cash or 0) > 0 then S.pay('world', 'hero', k.cash, 'estate') end
   st.fam = { kids = i == 'sp' and f.kids or {}, gap = st.day + 30, gen = f.gen + (i == 'sp' and 0 or 1) }
   st.scenes = {}
@@ -889,14 +900,14 @@ scr.family = function()
   local st, h, f = S.st, hero(), F()
   local q = mate()
   local b = scr.tree()
-  table.insert(b,2,{'b',L('Наследие семьи','Family legacy'),function() U.go('legacy') end})
+  table.insert(b,2,{'g',{L('Наследие','Legacy'),U.link('legacy')},{L('Завещание','Will'),U.link('testament')}})
   b[1] = { 'h', L('Семья', 'Family') .. (f.gen > 1 and ' · ' .. L('поколение ', 'generation ') .. f.gen or '') }
   if q then
     b[#b + 1] = { 'bar', P.name(q) .. L(': близость', ': closeness'), q.love }
     mateButtons(b, h, f, q)
   else
     b[#b + 1] = { 't', L('Пары пока нет. Когда близость достигнет 45, на странице человека появится «Позвать на свидание».', 'No partner yet. Once closeness reaches 45, a person\'s page shows "Ask out".') }
-    b[#b + 1] = { 'b', L('Люди', 'People'), function() U.go('people') end }
+    b[#b + 1] = { 'b', L('Люди', 'People'), U.link('people') }
   end
   -- children past the fifth do not fit in the tree
   for i = 6, #f.kids do
@@ -957,6 +968,9 @@ scr.kid = function(i)
         U.bold(sx + 206, sy, tostring(k.st[j]), 16)
       end
     end } }
+  if not k.away and a<18 then
+    b[#b+1]={'b',L('Воспитание','Parenting'),function() U.go('parenting',i) end,S.Household.style(k)}
+  end
   if k.away then
     b[#b + 1] = { 'b', L('Написать письмо', 'Write a letter'), function()
       S.pay('hero', { h.town, 'gov' }, 3, 'family')
@@ -1113,6 +1127,10 @@ scr.heir = function()
     if k then name = kidName(k) elseif far then tmp.f, tmp.n = far.f, far.n; name = first(tmp) else name = P.name(q) end
     local o = { 1, 2, 3, 4, 5, 6 }
     table.sort(o, function(x, z) if stt[x] == stt[z] then return x < z end return stt[x] > stt[z] end)
+    if h.testament then
+      local part,total=S.Household.share(i)
+      b[#b+1]={'r',L('Доля денег после налога','After-tax share'),part..'/'..total}
+    end
     local function sn(j) return T(Hero.STATS[j][1]) end
     b[#b + 1] = { 'img', 116, function(g, x, y)
       U.round(x, y, 448, 108)
@@ -1131,7 +1149,7 @@ local dead0 = scr.dead
 scr.dead = function()
   local b = dead0()
   if S.st and S.st.hero and S.st.hero.dead then
-    table.insert(b, #b, { 'b', L('Кто продолжит', 'Who goes on'), function() U.go('heir') end })
+    table.insert(b, #b, { 'b', L('Кто продолжит', 'Who goes on'), U.link('heir') })
   end
   return b
 end

@@ -306,8 +306,7 @@ local function befriend(a, tid, rel, lbl)
       if k.jobs > 0 then m = m + 1; if rnd(m) == 1 then p.work = i end end
     end
   end
-  table.insert(hero().pp, p)
-  return P.name(p)
+  if P.add(p,true) then return P.name(p) end
 end
 local function skill(w) return max(S.Body.craft(w.c[1]), S.Body.craft(w.c[2]) * 8 // 10) end
 local function odds(d) return clamp(28 + (Hero.q(D:get(d.k).b[2]) + 5) * 6, 10, 90) end
@@ -345,7 +344,10 @@ local function fx(e, a, kind)
   elseif c and d then d.q = clamp(d.q + c, 0, 100) end
   if e.dust and d then d.pr, d.since = min(100, d.pr + e.dust), day() end
   o.pr, x.fin = e.pr or o.pr, e.fin or x.fin
-  if e.kin then out[#out + 1] = S.F(L('{1} теперь в ваших знакомых.', '{1} is now among your contacts.'), befriend(a, h.town, e.rel, e.kin)) end
+  if e.kin then
+    local name=befriend(a,h.town,e.rel,e.kin)
+    if name then out[#out + 1] = S.F(L('{1} теперь в ваших знакомых.', '{1} is now among your contacts.'),name) end
+  end
   c = e.finish
   if c then
     -- the day it is shown: judged once; the name goes round the country, the royalties come for years (2: unsigned)

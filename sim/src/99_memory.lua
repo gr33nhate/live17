@@ -14,6 +14,10 @@ local M={}
 S.Memory=M
 -- kind: its name, its weight, what it does to the feelings
 local KIND={
+  assisted={{'Выручили в личном деле','Helped with a personal matter'},38,{gr=4,tr=3}},
+  studyGroup={{'Обсуждали книгу','Discussed a book'},40,{tr=6,rp=6}},
+  guide={{'Был вашим наставником','Mentored you'},65,{tr=8,rp=5}},
+  partners={{'Общее дело','Partnership'},80,{tr=15,rp=10}},
   help={{'Помощь в беде','Help in hard times'},60,{gr=20,tr=5}}, loan={{'Помощь деньгами','Financial help'},50,{gr=10}},
   paid={{'Долг возвращён','Loan repaid'},40,{tr=15}}, refuse={{'Отказ в помощи','Help refused'},50,{rs=15,tr=-5}},
   doctor={{'Лечение','Treatment'},70,{gr=15,rp=5}}, saved={{'Спас жизнь','Saved a life'},95,{gr=40,rp=20,tr=10}},
@@ -96,13 +100,13 @@ function M.week()
       if m.kind=='refuse' then
         if p.rel>=50 then m.used=true; p.rel=math.min(100,p.rel+5)
         elseif not m.cold then m.cold=true; p.rel=math.max(0,p.rel-8) end
-      elseif not h.job and not h.hasRec and not h.mayor and not h.jail and not h.army and p.work>0
+      elseif KIND[m.kind] and KIND[m.kind][3].gr and not h.job and not h.hasRec and not h.mayor and not h.jail and not h.army and p.work>0
         and p.rel>=10 and T.isOpen(st.towns[p.town],p.work) then
         h.hasRec,m.used=true,true
         p.rel=math.min(100,p.rel+6)
         note({'{1} помнит помощь вашей семьи в {2} году. Из города {3} пришла рекомендация на работу.',
           '{1} remembers your family’s help in {2}. A job reference arrived from {3}.'},
-          0,P.name(p),st.y0+m.day//336,T.pair(st.towns[p.town]))
+          0,P.full(p),st.y0+m.day//336,T.pair(st.towns[p.town]))
       end
     end
   end
@@ -116,21 +120,21 @@ function M.week()
         if f.gr>=35 and f.gr>f.rs and p.age>=18 then
           if not h.job and not h.jail and not h.army and p.work>0 and T.isOpen(t,p.work) then
             m.u=true; h.hasRec=true
-            note({'{1} не забыл{2}, что вы для него сделали ({3}). Зовёт к себе на работу: {4}.','{1} has not forgotten what you did ({3}). Offers you work: {4}.'},0,P.name(p),p.f and 'а' or '',labels[m.k],S.T(T.at(t,p.work).name))
+            note({'{1} не забыл{2}, что вы для него сделали ({3}). Зовёт к себе на работу: {4}.','{1} has not forgotten what you did ({3}). Offers you work: {4}.'},0,P.full(p),p.f and 'а' or '',labels[m.k],T.at(t,p.work).name)
           elseif needy(h) and m.w>=60 then
             m.u=true
             local n=min(2000,(t.folk or 0)//50)
-            if n>0 then S.pay({t.id,'folk'},'hero',n,'gift'); note({'{1} прислал деньги: «Вы мне когда-то помогли». {2}.','{1} sent money: "You helped me once." {2}.'},0,P.name(p),S.money(n)) end
+            if n>0 then S.pay({t.id,'folk'},'hero',n,'gift'); note({'{1} прислал деньги: «Вы мне когда-то помогли». {2}.','{1} sent money: "You helped me once." {2}.'},0,P.full(p),S.money(n)) end
           elseif h.ill and p.work>0 and S.Rep.at(t,p.work)=='med' then
             m.u=true; h.ill.len=max(1,h.ill.len-5)
-            note({'{1} работает в больнице и лечит вас без очереди.','{1} works at the hospital and treats you without waiting.'},0,P.name(p))
+            note({'{1} работает в больнице и лечит вас без очереди.','{1} works at the hospital and treats you without waiting.'},0,P.full(p))
           end
         elseif f.rs>=40 and f.rs>f.gr and m.w>=60 and (m.k=='betray' or m.k=='wronged' or m.k=='threat' or m.k=='refuse') then
           m.u=true
           S.Self.fame(p.town,-4)
           local g=S.Rep.at(t,p.work)
           if g then S.Rep.add(g,-6,true) end
-          note({'{1} рассказывает о вас в городе {2}. Старое не забыто.','{1} is talking about you in {2}. The past is not forgotten.'},0,P.name(p),T.pair(t))
+          note({'{1} рассказывает о вас в городе {2}. Старое не забыто.','{1} is talking about you in {2}. The past is not forgotten.'},0,P.full(p),T.pair(t))
         end
       end
     end
@@ -161,7 +165,7 @@ S.on('year',function()
         for i=1,#t.plots do local k=T.isOpen(t,i) and T.at(t,i); if k and k.id==id then plot=i; break end end
         if plot then
           p.work=plot
-          note({'{1}, чью учёбу вы оплатили, теперь работает: {2}, город {3}.','{1}, whose schooling you paid for, now works at: {2}, {3}.'},0,P.name(p),S.T(T.at(t,plot).name),T.pair(t))
+          note({'{1}, чью учёбу вы оплатили, теперь работает: {2}, город {3}.','{1}, whose schooling you paid for, now works at: {2}, {3}.'},0,P.full(p),T.at(t,plot).name,T.pair(t))
           break
         end
       end
@@ -185,18 +189,11 @@ function M.meet(t,age)
   end
   if #list==0 then return end
   -- one met in a moment that matters is never lost for want of room: the most distant acquaintance makes way
-  local pp=S.st.hero.pp
-  if #pp>=P.MAX() then
-    local low
-    for i,q in ipairs(pp) do
-      local heavy=false
-      for _,m in ipairs(q.mem or {}) do if m.w>=80 then heavy=true end end
-      if not q.kin and not q.mate and (q.lent or 0)==0 and not heavy and (not low or q.rel<pp[low].rel) then low=i end
-    end
-    if not low then return end
-    table.remove(pp,low)
+  local p
+  for retry=1,6 do
+    p=chance0(t,list[S.rnd(#list)],100,true)
+    if p then break end
   end
-  local p=chance0(t,list[S.rnd(#list)],100)
   if p and age then p.age=age; if age<18 then p.work=0 end end
   return p
 end
@@ -228,4 +225,23 @@ U.personMore[#U.personMore+1]=function(b,p)
     b[#b+1]=U.action('help_friend',nil,p,nil,L('$2 · 30 мин','$2 · 30 min'))
     if p.age<=17 and not p.kin and not p.edu then b[#b+1]=U.action('pay_school',nil,p,nil,L('$40 · 30 мин','$40 · 30 min')) end
   end
+end
+
+-- Assign on contact, never when drawing. IDs survive a change of surname and succession.
+function M.id(p)
+  local st=S.st
+  if not p.uid then st.personId=(st.personId or 0)+1; p.uid=st.personId end
+  return p.uid
+end
+function M.protected(p)
+  local h=S.st.hero
+  if p.uid and h.inc then
+    for _,a in ipairs(h.inc.wait) do if a.uid==p.uid then return true end end
+  end
+  if p.uid and (p.uid==h.pupil or p.uid==h.mentor or p.grad and not p.grad.result) then return true end
+  for _,m in ipairs(p.mem or {}) do if m.w>=80 then return true end end
+  for _,o in ipairs(h.prom or {}) do if S.Secret.find(o.w)==p then return true end end
+  for _,o in ipairs(h.sec or {}) do if not o.pub and S.Secret.find(o.w)==p then return true end end
+  for _,uid in pairs(h.job and h.job.team or {}) do if uid==p.uid then return true end end
+  return h.arc and h.arc.uid and h.arc.uid==p.uid
 end

@@ -135,7 +135,7 @@ scr.start = function()
     if w == '' then w = nil end
     b[#b + 1] = { 'b', w and L('Продолжить: ', 'Go on: ') .. w or L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(L('Сохранение не читается.', 'The save cannot be read.')) end end }
   end
-  b[#b + 1] = { 'g', { L('Новая жизнь', 'A new life'), function() U.go('creator') end }, { L('Случайная судьба', 'Random fate'), function()
+  b[#b + 1] = { 'g', { L('Новая жизнь', 'A new life'), U.link('creator') }, { L('Случайная судьба', 'Random fate'), function()
     local C = S.Create
     S.Face.seed(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis() // 1) or 7)
     C.reroll(); C.code = ''; C.origin = 1 + S.Face.dice(#S.Story.ORIGINS) - 1
@@ -201,9 +201,11 @@ scr.home = function()
       or home.own and L('Это ваш дом.', 'The house is yours.')
       or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k,home.plot)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
+  S.Archive.rows(b)
+  S.Bio.rows(b,h)
   -- straight to one's own: the house one lives in, and everything one owns
   if home and home.own then b[#b + 1] = { 'b', L('Мой дом: комнаты и жильцы', 'My house: rooms and tenants'), function() if S.House and S.st.hero.town == home.town then S.House.ensure(st.towns[home.town], home.plot) end; U.go('house', { t = home.town, i = home.plot, own = true }) end } end
-  if scr.estates then b[#b + 1] = { 'b', L('Вся моя собственность', 'Everything I own'), function() U.go('estates') end } end
+  if scr.estates then b[#b + 1] = { 'b', L('Вся моя собственность', 'Everything I own'), U.link('estates') } end
   b[#b + 1] = { 's', L('Ночь заканчивает день. Перед сном вы ужинаете из запаса, если он есть.', 'The night ends the day. You sup from your store before bed, if there is any.') }
   if home and home.town == t.id then b[#b + 1] = button('sleep_home') end
   if Town.has(t, 'bed') then b[#b + 1] = button('sleep_inn', nil, nil, nil, S.T(Town.at(t, Town.find(t, 'bed')[1]).name))
@@ -222,7 +224,8 @@ scr.home = function()
   for i = 1, #t.plots do
     if Town.roomAt(t, i) then
       local k = Town.at(t, i)
-      if not best[k.id] and not (home and home.town == t.id and home.plot == i) then best[k.id] = i end
+      local j=best[k.id]
+      if not (home and home.town==t.id and home.plot==i) and (not j or Town.rent(t,k,i)<Town.rent(t,k,j)) then best[k.id]=i end
     end
   end
   local any
@@ -230,7 +233,7 @@ scr.home = function()
     local i = best[K.list[kind].id]
     if i then
       if not any then b[#b + 1] = { 't', L('Сдаётся жильё:', 'Rooms to let:') }; any = true end
-      b[#b + 1] = button('rent', nil, i, S.T(K.list[kind].name), S.money(Town.rent(t, K.list[kind])) .. L(' в нед.', ' a week'))
+      b[#b + 1] = button('rent', nil, i, S.T(K.list[kind].name), S.money(Town.rent(t,K.list[kind],i)) .. L(' в нед.', ' a week'))
     end
   end
   -- flats for sale: in every house of many families that has room, by the number of rooms
@@ -275,7 +278,7 @@ local function push(g, x, y, w, h, label, fn, heavy) U.btn(x, y, w, h, label, fn
 scr.layers = function()
   local names = { L('Города и деревни', 'Settlements'), L('Дороги', 'Roads'), L('Железные дороги', 'Railways'), L('Рельеф и лес', 'Hills and forest') }
   local b = { { 'h', L('Что показывать на карте', 'What the map shows') } }
-  b[#b+1] = {'b', L('Сравнить города','Compare towns'), function() U.go('compare') end}
+  b[#b+1] = {'b', L('Сравнить города','Compare towns'), U.link('compare')}
   for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.on[k] = not M.on[k] end } end
   return b
 end
@@ -284,12 +287,12 @@ scr.spots = function()
   local st, h = S.st, S.st.hero
   local b = { { 'h', L('Мои места', 'My places') } }
   local function row(t, text) b[#b + 1] = { 'b', text, function() M.sel = t.cells[1]; M.center = M.sel; M.big = false; U.home('map') end } end
-  b[#b+1] = {'b', L('Сравнить города','Compare towns'), function() U.go('compare') end}
+  b[#b+1] = {'b', L('Сравнить города','Compare towns'), U.link('compare')}
   row(Hero.town(), L('Вы здесь: ', 'You are here: ') .. Town.name(Hero.town()))
   if h.home then local t = st.towns[h.home.town]; row(t, L('Дом: ', 'Home: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.home.plot)).name)) end
   if h.job then local t = st.towns[h.job.town]; row(t, L('Работа: ', 'Work: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.job.plot)).name)) end
   -- what the hero owns is one list (75_house, 'estates'); each row there has its own way to the map
-  if scr.estates then b[#b + 1] = { 'b', L('Моя собственность', 'What I own'), function() U.go('estates') end } end
+  if scr.estates then b[#b + 1] = { 'b', L('Моя собственность', 'What I own'), U.link('estates') } end
   return b
 end
 scr.map = function()
@@ -307,8 +310,8 @@ scr.map = function()
     end)
     -- the buttons at the side, as they always were: my places, layers, closer, farther, to me
     local side = {
-      { function(x, y) M.pic(g, 'flag', x, y) end, function() U.go('spots') end },
-      { function(x, y) M.pic(g, 'layers', x, y) end, function() U.go('layers') end },
+      { function(x, y) M.pic(g, 'flag', x, y) end, U.link('spots') },
+      { function(x, y) M.pic(g, 'layers', x, y) end, U.link('layers') },
       { function(x, y) g:rect(x - 10, y - 1, 21, 3, { fill = true }); g:rect(x - 1, y - 10, 3, 21, { fill = true }) end, function()
           -- one step closer each time: the whole world, the map, the town itself
           if M.big then M.big = false; M.center = M.sel or M.pin; return end
@@ -328,7 +331,7 @@ scr.map = function()
     U.paper(420,277,56,47)
     U.round(422,278,51,44)
     for i=1,3 do U.fill(427+i*9, 313-i*8, 6, i*8) end
-    U.hit(420,277,56,47,function() U.go('compare') end)
+    U.hit(420,277,56,47,U.link('compare'))
     -- the card of the chosen hex
     local sel = M.sel or M.pin
     local id = W.owner(sel)
@@ -466,7 +469,7 @@ scr.place = function()
     for d = 1, n do
       local x = 8 + (d - 1) * (bw + 6)
       local label = d <= nd and names[d] or L('Списком', 'As a list')
-      U.btn(x, 88, bw, 33, label, d <= nd and function() ward = d; sel = nil end or function() U.go('city') end, false, d == ward)
+      U.btn(x, 88, bw, 33, label, d <= nd and function() ward = d; sel = nil end or U.link('city'), false, d == ward)
     end
     local c = Art.draw(g, t, ward)
     U.hit(0, 126, 480, 404, function(x, y)
@@ -502,15 +505,15 @@ scr.place = function()
       local at = sel -- the buttons keep the plot they were drawn for
       local open = k and Town.isOpen(t, sel)
       push(g, 12, 644, 224, 52, open and L('Войти', 'Go in') or L('Подробнее', 'More'), function() U.go('spot', at) end, true)
-      if open and k.jobs > 0 then push(g, 244, 644, 224, 52, L('Работа здесь', 'Work here'), function() U.go('work') end)
-      elseif open and k.cap > 0 then push(g, 244, 644, 224, 52, L('Жильё', 'Homes'), function() U.go('home') end)
+      if open and k.jobs > 0 then push(g, 244, 644, 224, 52, L('Работа здесь', 'Work here'), U.link('work'))
+      elseif open and k.cap > 0 then push(g, 244, 644, 224, 52, L('Жильё', 'Homes'), U.link('home'))
       elseif not k or Town.condOf(p) == 0 then push(g, 244, 644, 224, 52, L('Строить здесь', 'Build here'), function() U.go('spot', at) end) end
     else
       U.bold(16, 536, Town.name(t) .. ', ' .. Town.class(t), 22)
       U.text(16, 566, W.natName(W.natOf(t)) .. (t.cap and L(', столица', ', the capital') or '') .. S.F(L('. Жителей {1}.', '. {1} people.'), Town.pop(t)), 17)
       U.text(16, 590, L('Нажмите на здание или участок.', 'Tap a building or a plot.'), 16)
-      push(g, 12, 644, 224, 52, L('Дом и ночлег', 'Home and bed'), function() U.go('home') end, true)
-      push(g, 244, 644, 224, 52, L('Работа', 'Work'), function() U.go('work') end)
+      push(g, 12, 644, 224, 52, L('Дом и ночлег', 'Home and bed'), U.link('home'), true)
+      push(g, 244, 644, 224, 52, L('Работа', 'Work'), U.link('work'))
     end
   end
   return { { 'img', 0, picture } }
@@ -583,8 +586,8 @@ scr.spot = function(i)
       if a.tag and A.place(a, i) == i and A.shown(a) then
         if a.id == 'put' or a.id == 'take' then
           b[#b + 1] = U.moneyRow(a, i)
-        elseif a.id == 'letter' then b[#b + 1] = { 'b', S.T(a.name), function() U.go('people') end }
-        elseif a.id == 'build_home' then b[#b + 1] = { 'b', S.T(a.name), function() U.go('home') end }
+        elseif a.id == 'letter' then b[#b + 1] = { 'b', S.T(a.name), U.link('people') }
+        elseif a.id == 'build_home' then b[#b + 1] = { 'b', S.T(a.name), U.link('home') }
         else b[#b + 1] = button(a, i) end
       end
     end
@@ -670,7 +673,7 @@ scr.hero = function()
     U.text(x, y + 38, U.wrap(subtitle,18,380)[1] or '', 18)
     if h.look and S.Face then
       S.Face.draw(g, 404, y - 2, 0.62, h.look, Hero.age())
-      U.hit(400, y - 2, 70, 74, function() U.go('face') end)
+      U.hit(400, y - 2, 70, 74, U.link('face'))
     end
   end }, { 'img', 50, function(g, x, y)
     local names = { L('Сейчас', 'Now'), L('Умения', 'Skills'), L('Семья', 'Family'), L('Судьба', 'Fate') }
@@ -688,8 +691,8 @@ scr.hero = function()
       b[#b + 1] = { 's', S.T(Hero.STATS[i][2]) }
     end
     b[#b + 1] = { 'gap', 8 }
-    b[#b + 1] = { 'b', L('Персонаж: черты, навыки, репутация', 'Character: traits, skills, standing'), function() U.go('rpg') end }
-    b[#b + 1] = { 'b', L('Внешность', 'Looks'), function() U.go('face') end }
+    b[#b + 1] = { 'b', L('Персонаж: черты, навыки, репутация', 'Character: traits, skills, standing'), U.link('rpg') }
+    b[#b + 1] = { 'b', L('Внешность', 'Looks'), U.link('face') }
     return b
   elseif heroTab == 3 and scr.family then
     local f = scr.family()
@@ -697,7 +700,7 @@ scr.hero = function()
     return b
   elseif heroTab == 4 then
     local f = scr.fate()
-    b[#b+1] = {'b',L('Поступки и характер','Deeds and character'),function() U.go('deeds') end}
+    b[#b+1] = {'b',L('Поступки и характер','Deeds and character'),U.link('deeds')}
     for k = 3, #f do b[#b + 1] = f[k] end
     if #f < 3 then b[#b + 1] = { 't', L('Жизнь без сюжета.', 'A life without a story.') } end
     return b
@@ -710,7 +713,7 @@ end
 -- Where a button that a later module adds to Affairs stands (U.dealsMore): by the screen it opens
 -- the affairs, sorted into groups under small headings: a page break may fall between them, so a list never runs off
 -- the screen. Whatever a module adds (U.dealsMore) goes to the group named here, the town's when not named
-local DEAL_GROUP = { compare = 4, legacy = 2, budget = 3, shop = 1, bag = 1, gigs = 1, week_plan = 1,
+local DEAL_GROUP = { chapters = 1, duties = 2, testament = 2, leisure = 1, living = 3, compare = 4, legacy = 2, budget = 3, shop = 1, bag = 1, gigs = 1, week_plan = 1,
   dares = 2, dream = 2, opus = 2, estates = 2, family = 2, friend = 2, foe = 2, self = 2, body = 2, aims = 2, clan = 2,
   bank = 3, stock = 3, biz = 3, ads = 3, press_man = 3,
   street = 5, under = 5, ring = 5, band = 5, front = 5 }
@@ -718,9 +721,9 @@ local DEAL_HEAD = { {'Каждый день', 'Every day'}, {'Дом, семья
   {'Город и власть', 'The town and power'}, {'Улица, служба, риск', 'Street, service, risk'} }
 scr.deals = function(arg)
   local b = { { 'h', L('Дела', 'Affairs') } }
-  local gs = { { 'g', { L('Работа', 'Work'), function() U.go('work') end } },
-    { 'g', { L('Дом и ночлег', 'Home and bed'), function() U.go('home') end }, { L('Люди', 'People'), function() U.go('people') end } },
-    { 'g' }, { 'g', { L('Город', 'The town'), function() U.go('city') end } }, { 'g' } }
+  local gs = { { 'g', { L('Работа', 'Work'), U.link('work') } },
+    { 'g', { L('Дом и ночлег', 'Home and bed'), U.link('home') }, { L('Люди', 'People'), U.link('people') } },
+    { 'g' }, { 'g', { L('Город', 'The town'), U.link('city') } }, { 'g' } }
   for _, c in ipairs(A.CATS) do local g = gs[1]; g[#g + 1] = { S.T(c[2]), function() U.go('cat', c[1]) end } end
   for _, e in ipairs(U.dealsMore) do
     if not e[3] or e[3]() then local g = gs[DEAL_GROUP[e[2]] or 4]; g[#g + 1] = { S.T(e[1]), function() U.go(e[2]) end } end

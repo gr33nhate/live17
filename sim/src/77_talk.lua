@@ -404,6 +404,7 @@ local function run(id)
     local day = S.st.day
     if id == 'lesson' then
       h.learnDay = day
+      S.School.lesson(h,p)
       h.skill = min(teachTop(p), h.skill + (p.rel >= 55 and 2 or 1))
       if p.last ~= day then p.rel = clamp(p.rel + 5, 0, 100); p.last = day end
       return S.F(L('Умение: {1}. ', 'Skill: {1}. '), h.skill) .. fill(D:get('lesson')[day % 4 + 1], p)
@@ -838,7 +839,7 @@ S.on('week', function()
   if not h or h.dead or Scene.waiting() > 0 then return end
   local m = mem()
   -- somebody the hero knows comes with a request: once a month or two
-  if st.day - m.reqDay >= 28 and S.rnd(100) <= 22 then
+  if st.day - m.reqDay >= (st.detail==1 and 104 or st.detail==3 and 28 or 56) and S.rnd(100) <= 22 then
     local c = {}
     for _, p in ipairs(h.pp) do
       if not p.kin and p.town == h.town and p.rel >= 32 and st.day - (p.reqDay or -99) >= 56 then c[#c + 1] = p end

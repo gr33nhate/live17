@@ -153,8 +153,7 @@ local function befriend(ru, en, role, cid, trust)
   local fem = ru:find('Анна') or ru:find('Вера') or ru:find('сестра') or ru:find('Марта') or ru:find('тётя') or false
   local q = { name = { ru, en }, role = role, f = fem and true or false, n = 1, s = 1, age = 30 + S.hash(#ru, cid) % 30, town = cid, rel = trust,
     met = S.st.day, lent = 0, home = 0, work = 0 }
-  h.pp[#h.pp + 1] = q
-  return q
+  return S.People.add(q,true)
 end
 local function kinRoom(cid, q)
   local h, t = hero(), S.st.towns[cid]
@@ -787,7 +786,7 @@ scr.fate = function()
     if s.off then
       b[#b + 1] = { 'b', L('Вернуться к истории', 'Return to the story'), function() s.off = false; if s.ch == 1 and not s.pend and not s.wk then s.pend = true end; Story.tick() end }
     elseif not s.ended then
-      if s.pend then b[#b + 1] = { 'b', L('Открыть главу', 'Open the chapter'), function() U.go('story') end } end
+      if s.pend then b[#b + 1] = { 'b', L('Открыть главу', 'Open the chapter'), U.link('story') } end
       if s.cid and s.cid ~= h.town and c.aim and T(c.aim):find('{c}', 1, true) then
         b[#b + 1] = { 'b', L('Показать на карте', 'Show on the map'), function()
           local t = S.st.towns[s.cid]

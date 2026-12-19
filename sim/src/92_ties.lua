@@ -311,9 +311,7 @@ local function mk(a, rel, lt, call)
   local t = Hero.town()
   local p = { f = a.f, n = a.n, s = a.s, age = a.age or 30, town = t.id, rel = rel, met = day(), last = day(), lent = 0, home = spot(t, 'home'), work = spot(t, 'work'), lt = lt }
   job(p, call)
-  local pp = hero().pp
-  pp[#pp + 1] = p
-  return p
+  return P.add(p,true)
 end
 local function drop(p) local pp = hero().pp; for i = #pp, 1, -1 do if pp[i] == p then table.remove(pp, i) end end end
 -- the hero's business in this town: a building of his that is not a home
@@ -445,7 +443,11 @@ local function apply(o, a, fo)
   if v then table.insert(out, 1, say(v, a, s, k)) end
   add(x.make and bind('e', a, x.make))
   add(x.met and bind('f', a, x.met))
-  if x.pal then t.en = day() + 300 + rnd(200); add(S.F(L('{1} теперь в ваших знакомых.', '{1} is now among your contacts.'), P.name(mk(a, 35)))) end
+  if x.pal then
+    t.en = day() + 300 + rnd(200)
+    local q=mk(a,35)
+    if q then add(S.F(L('{1} теперь в ваших знакомых.', '{1} is now among your contacts.'),P.name(q))) end
+  end
   v = x.hate and e and hate(e, x.hate)
   add(fo and v)
   add(x.cl and p and a.lt == 'f' and near(p, x.cl))

@@ -93,7 +93,7 @@ local function jobKind()
   local k = j and S.Town.at(S.st.towns[j.town], j.plot)
   return k and k.id
 end
-local function grant(x, ok)
+local function grant(x, ok, person)
   if not x then return '' end
   local h, t = S.st.hero, Hero.town()
   -- the deed is the choice, whatever came of it; a failure may add its own
@@ -108,7 +108,7 @@ local function grant(x, ok)
   if ok and x.cnt then Check.cnt(x.cnt) end
   local who, mem = ok and x.who or not ok and x.bwho, ok and x.mem or not ok and x.bmem
   if who and mem and S.Memory then
-    local p = S.Memory.meet(t, who == 'child' and 7 + S.rnd(8) or 18 + S.rnd(35))
+    local p = person or S.Memory.meet(t, who == 'child' and 7 + S.rnd(8) or 18 + S.rnd(35))
     if p then
       S.Memory.remember(p, mem)
       -- he leaves for another town of the country; a promise made to him; the secret he holds
@@ -129,6 +129,7 @@ local function options(a)
   for i, o in ipairs(e[6]) do
     local c, x = o[2] ~= 0 and o[2] or nil, o[7] or {}
     local no
+    if x.prom and #(S.st.hero.prom or {}) >= 6 then no = L('Сначала исполните другие обещания.', 'Keep your other promises first.') end
     if x.job and jobKind() ~= x.job then no = L('Нужна работа: пожарный.', 'You need to work as a fireman.') end
     out[i] = { function()
         local l = S.T(o[1])
@@ -144,8 +145,14 @@ local function options(a)
         if res == 2 then f.fame = (f.fame or 0) + 3; f.mood = (f.mood or 0) + 5
         elseif res == 0 then f.health = (f.health or 0) - 4; f.energy = (f.energy or 0) - 8
         elseif res == -2 then f.health = (f.health or 0) - 6 end
+        local person
+        if ok and x.prom then
+          if #(S.st.hero.prom or {}) >= 6 then return L('Слишком много обещаний.', 'Too many promises.') end
+          person = S.Memory.meet(Hero.town(), 18 + S.rnd(35))
+          if not person then return L('Не удалось договориться. Вы ничего не обещали.', 'No agreement. You gave no promise.') end
+        end
         local parts2 = Self.apply(f, { why = 'ill' })
-        local s = S.T(text) .. grant(x, ok)
+        local s = S.T(text) .. grant(x, ok, person)
         local w = Self.words(parts2)
         if w ~= '' then s = s .. '\n' .. w end
         if c then s = s .. '\n' .. Check.say(res, n, parts) end
@@ -200,6 +207,9 @@ local function q10(v) return (v + 4) * 10 end
 scr.rpg = function()
   local h = S.st.hero
   local b = { { 'h', L('Персонаж', 'Character') }, { 's', L('Характеристики', 'Qualities') } }
+  S.Mind.rows(b,h)
+  b[#b+1]={'g',{L('Биография','Biography'),U.link('biography')},{L('Наставники','Mentors'),U.link('schoolmates')}}
+  b[#b+1]={'b',L('Отдых и увлечения','Rest and hobbies'),U.link('leisure')}
   for i = 1, 6 do b[#b + 1] = { 'bar', S.T(Hero.STATS[i][1]), q10(Check.q(i)), Check.q(i) + 4 } end
   b[#b + 1] = { 's', L('Что выросло за жизнь', 'What life has grown') }
   for i = 7, 13 do b[#b + 1] = { 'bar', S.T(Check.SEC[i - 6]), q10(Check.q(i)), Check.q(i) + 4 } end
@@ -214,10 +224,10 @@ scr.rpg = function()
     end
   end
   if not any then b[#b + 1] = { 't', L('Характер ещё не сложился: всё решат поступки.', 'Your character has not formed yet: deeds will decide.') } end
-  b[#b + 1] = { 'b', L('Особенности', 'Features'), function() U.go('perks') end }
-  b[#b + 1] = { 'b', L('Навыки', 'Skills'), function() U.go('skills') end }
-  b[#b + 1] = { 'b', L('Репутация в обществе', 'Standing in society'), function() U.go('rep') end }
-  b[#b + 1] = { 'b', L('Поступки', 'Deeds'), function() U.go('deeds') end }
+  b[#b + 1] = { 'b', L('Особенности', 'Features'), U.link('perks') }
+  b[#b + 1] = { 'b', L('Навыки', 'Skills'), U.link('skills') }
+  b[#b + 1] = { 'b', L('Репутация в обществе', 'Standing in society'), U.link('rep') }
+  b[#b + 1] = { 'b', L('Поступки', 'Deeds'), U.link('deeds') }
   return b
 end
 scr.perks = function()
