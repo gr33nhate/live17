@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.29.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.30.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -13,6 +13,10 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | ![Map](docs/img/sim/en/map.png) | ![Work](docs/img/sim/en/work.png) | ![Family](docs/img/sim/en/family.png) |
 | **Health** | **Newspaper** | **Court and law** |
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
+
+## New in 0.30.0
+
+Pay depends on the trade: an electrician earns more than a waiter, a miner more than a shop hand. The hero now has secrets. A witness to a theft or a colleague you blamed may come to blackmail you: pay, persuade, threaten or confess. With no witness, word can still leak. Promises have a date: repay a loan, come to a friend's wedding. A week before, the game reminds you, and people remember a broken word. All dates are on the Duties page under Affairs. The heir takes half of the family's good or bad name, and the last page of a life gives it a title.
 
 ## New in 0.29.0
 
@@ -64,7 +68,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.29.0.xtapp](LifeSim-0.29.0.xtapp).
+1. Download [LifeSim-0.30.0.xtapp](LifeSim-0.30.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

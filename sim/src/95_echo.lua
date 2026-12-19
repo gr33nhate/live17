@@ -568,7 +568,7 @@ local function apply(f, a, r)
   for _, k in ipairs({ 'mood', 'health', 'energy' }) do r[k] = (r[k] or 0) + (got[k] or 0) end
   if f.fame then r.fame = (r.fame or 0) + f.fame end
   if f.raise and h.job then
-    local n = Hero.pay(st.towns[h.job.town], h.job.tier) * f.raise // 100
+    local n = Hero.pay(st.towns[h.job.town], h.job.tier, h.job.plot) * f.raise // 100
     h.job.plus = (h.job.plus or 0) + n
     r.t[#r.t + 1] = (n >= 0 and L('Прибавка к жалованью: ', 'A rise in pay: ') or L('Жалованье меньше на ', 'Your pay is cut by ')) .. S.money(n >= 0 and n or -n) .. L(' в неделю.', ' a week.')
   end

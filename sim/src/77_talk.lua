@@ -851,7 +851,7 @@ S.on('week', function()
       local tpl = S.Self.choose(pool, 'req')
       if tpl == m.reqTpl then tpl = pool[1] == tpl and pool[2] or pool[1] end
       local amt = tpl == 1 and (24 + S.rnd(5) * 6) * RATE or tpl == 2 and 30 * RATE or tpl == 3 and 10 * RATE or tpl == 4 and 8 * RATE
-        or tpl == 5 and max(40, Hero.pay(st.towns[h.job.town], h.job.tier) // 6) or 16 * RATE
+        or tpl == 5 and max(40, Hero.pay(st.towns[h.job.town], h.job.tier, h.job.plot) // 6) or 16 * RATE
       if Scene.push('tk_req', ref(p, { tpl = tpl, amt = amt, v = S.rnd(#D:get('req' .. tpl)[5] + 1) - 1 })) then
         m.reqDay, m.reqTpl, p.reqDay = st.day, tpl, st.day
         return

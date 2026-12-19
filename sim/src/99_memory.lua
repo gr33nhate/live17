@@ -21,6 +21,7 @@ local KIND={
   study={{'Оплатил учёбу','Paid for schooling'},90,{gr=35,rp=10,tr=10}}, taught={{'Учил ремеслу','Taught a trade'},80,{gr=20,rp=20}},
   witness={{'Видел ваше преступление','Saw your crime'},90,{rp=-20,fe=10}}, wronged={{'Обида','A wrong'},70,{rs=25}},
   stood={{'Заступился','Stood up for them'},75,{gr=20,rp=15,tr=10}}, rescue={{'Пытался спасти','Tried to save them'},70,{gr=20,rp=10}},
+  kept={{'Сдержал слово','Kept his word'},60,{tr=15,gr=5}}, broke={{'Нарушил обещание','Broke a promise'},70,{tr=-25,rs=20}},
 }
 M.KIND=KIND
 local labels={} for k,v in pairs(KIND) do labels[k]=v[1] end
@@ -183,6 +184,18 @@ function M.meet(t,age)
     if k and k.cap>0 then list[#list+1]=i end
   end
   if #list==0 then return end
+  -- one met in a moment that matters is never lost for want of room: the most distant acquaintance makes way
+  local pp=S.st.hero.pp
+  if #pp>=P.MAX() then
+    local low
+    for i,q in ipairs(pp) do
+      local heavy=false
+      for _,m in ipairs(q.mem or {}) do if m.w>=80 then heavy=true end end
+      if not q.kin and not q.mate and (q.lent or 0)==0 and not heavy and (not low or q.rel<pp[low].rel) then low=i end
+    end
+    if not low then return end
+    table.remove(pp,low)
+  end
   local p=chance0(t,list[S.rnd(#list)],100)
   if p and age then p.age=age; if age<18 then p.work=0 end end
   return p

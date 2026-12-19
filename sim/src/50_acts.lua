@@ -199,7 +199,7 @@ act('shift', 'work', {'Отработать смену','Work a shift'}, { job =
   run = function(h, t)
     local job = h.job
     local k = Town.at(t, job.plot)
-    job.due = job.due + (S.Work and S.Work.shiftPay(h, job) or Hero.pay(t, job.tier) // 6)
+    job.due = job.due + (S.Work and S.Work.shiftPay(h, job) or Hero.pay(t, job.tier, job.plot) // 6)
     h.did.shift = S.st.day
     h.shifts = h.shifts + 1
     if S.Story then S.Story.shift(t.id) end
@@ -335,7 +335,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     if h.job then Hero.lose({ 'Вы ушли с прежнего места.', 'You have left your old post.' }) end
     Hero.hire(t, x.plot, x.tier)
     return S.F(L('Вас взяли: {1}, {2}. Плата {3} в неделю. Смена с 6 до 9 утра, шесть дней.', 'You are taken on: {1}, {2}. Pay {3} a week. Shifts start between 6 and 9, six days.'),
-      S.T(Town.at(t, x.plot).name), S.T(K.tier[x.tier].name), S.money(Hero.pay(t, x.tier)))
+      S.T(Town.at(t, x.plot).name), S.T(K.tier[x.tier].name), S.money(Hero.pay(t, x.tier, x.plot)))
   end })
 act('raise', 'work', {'Просить повышения','Ask for promotion'}, { job = true, mins = 30, week = true, to = 660,
   test = function(h, t)
@@ -357,7 +357,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
     if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 + S.Perks.bonus('work') + S.Rep.hire(t, job.plot) // 2 + S.Check.q(10) * 3 then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
     job.tier = nxt
     S.Check.cnt('promo')
-    return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt)))
+    return S.F(L('Повышение! Теперь вы {1}, плата {2} в неделю.', 'Promoted! You are now a {1}, pay {2} a week.'), S.T(K.tier[nxt].name), S.money(Hero.pay(t, nxt, job.plot)))
   end })
 act('quit', 'work', {'Уволиться','Leave the job'}, { job = true, sure = true,
   run = function() Hero.lose({ 'Вы уволились.', 'You have left your job.' }); return L('Вы уволились.', 'You have left your job.') end })

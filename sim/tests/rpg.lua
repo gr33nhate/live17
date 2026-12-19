@@ -186,5 +186,73 @@ do
   end
   check(bad == 0, 'every way out of every situation works')
 end
+-- promises: a loan given on one's word, repaid on the person's page; a visit not made is a promise broken
+do
+  h = S.st.hero
+  h.cash = h.cash + 10000
+  h.prom = {}   -- the sweep above answered every way, promises included
+  local function answer(k, j)
+    S.st.scenes = {}
+    assert(S.Scene.push('rpg', { k = k }))
+    S.U.home('scene')
+    local n = 0
+    for _, row in ipairs(S.U.screens.scene()) do if row[1] == 'b' then n = n + 1; if n == j then row[3](); break end end end
+    S.st.scenes = {}
+  end
+  answer('loan', 1)
+  check(h.prom and #h.prom == 1 and h.prom[1].k == 'money', 'a loan taken on one’s word is a promise')
+  local p = S.Secret.find(h.prom[1].w)
+  check(p and S.A.can(S.A.by.repay_promise, nil, p) == nil, 'the debt can be repaid on the person’s page')
+  S.A.run(S.A.by.repay_promise, nil, p)
+  check(#h.prom == 0 and S.Check.n('kept') == 1 and p.mem[#p.mem].k == 'kept', 'repaid: the word is kept and remembered')
+  answer('wedding', 1)
+  local o = h.prom[1]
+  local q = S.Secret.find(o.w)
+  check(o.k == 'visit' and q and q.town ~= h.town, 'a friend moves away and waits for the promised visit')
+  local tr0, waited = S.Memory.feel(q).tr, false
+  for i = 1, 100 do
+    S.st.scenes = {}; S.Day.live(1)
+    if S.st.scenes[1] and S.st.scenes[1].id == 'remind' then waited = true end
+    if #h.prom == 0 then break end
+  end
+  check(waited, 'a week before the day a page reminds of the promise')
+  check(#h.prom == 0 and S.Memory.feel(q).tr < tr0 and S.Self.trail('loyal') <= 1, 'the visit not made: a promise broken, trust lost')
+end
+-- secrets: a purse kept with a witness; the witness comes to blackmail; a confession ends it
+do
+  h = S.st.hero
+  h.sec = {}
+  S.Secret.add('theft', h.town, S.Memory.meet(S.Hero.town(), 30))
+  local s = h.sec[1]
+  local w = S.Secret.find(s.w)
+  S.Memory.feel(w).rs = 50
+  assert(S.save() and S.load()); h = S.st.hero
+  check(h.sec[1].w and S.Secret.find(h.sec[1].w), 'the secret and its witness survive a load')
+  local came
+  for i = 1, 400 do
+    S.st.scenes = {}; S.Day.live(1)
+    if S.st.scenes[1] and S.st.scenes[1].id == 'secret' then came = true; break end
+  end
+  check(came, 'a resentful witness comes to blackmail')
+  S.U.home('scene')
+  local n = 0
+  for _, row in ipairs(S.U.screens.scene()) do if row[1] == 'b' then n = n + 1; if n == 4 then row[3]() end end end
+  check(h.sec[1].pub and not h.sec[1].w, 'a confession makes the secret known and the witness harmless')
+  S.st.scenes = {}
+end
+-- the last page names the life; the heir takes half the family's standing
+do
+  h = S.st.hero
+  h.cnt.saved = 3
+  check(S.Secret.title(h):find('жизн') or S.Secret.title(h):find('lives'), 'a life of rescues is titled so')
+  h.rep = { workers = 60, police = -20 }
+  local heir = { pp = {}, cash = 0, bank = 0 }
+  local old = {}
+  for k, v in pairs(h) do old[k] = v end
+  old.dead = { day = S.st.day, age = 60, town = h.town, cause = 'ill' }
+  pcall(S.Legacy.bequeath, old, heir, 0)
+  check(heir.rep and heir.rep.workers == 30 and heir.rep.police == -10, 'the heir takes half the family standing')
+  check(#S.U.screens.duties() >= 2, 'the page of duties draws')
+end
 print('Failed checks', failures)
 if failures > 0 then os.exit(1) end

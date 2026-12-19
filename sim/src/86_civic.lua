@@ -524,7 +524,7 @@ local function apply(fx, a)
     elseif k == 'susp' or k == 'dirt' then addDirt(v); if v > 0 then out[#out + 1] = L('Об этом могут узнать.', 'People may find out.') end
     elseif k == 'votes' then if c.camp then c.camp.pts = c.camp.pts + v; line({'Голоса', 'Votes'}, v) end
     elseif k == 'honor' then c.honor = max(0, c.honor + v)
-    elseif k == 'pay' then local j = clerk(); if j then j.plus = (j.plus or 0) + Hero.pay(t, j.tier) * v // 100 end
+    elseif k == 'pay' then local j = clerk(); if j then j.plus = (j.plus or 0) + Hero.pay(t, j.tier, j.plot) * v // 100 end
     elseif k == 'work' then local g = workOf(t.id); if g then push(g, v * 10) end
     elseif k == 'e' then h.energy = max(0, h.energy - v)
     end
@@ -1018,7 +1018,7 @@ local function service(c, h)
       c.dirt = max(0, c.dirt - 2)
       if c.honor >= 12 then
         c.honor = 0
-        j.plus = (j.plus or 0) + Hero.pay(t, j.tier) * 6 // 100
+        j.plus = (j.plus or 0) + Hero.pay(t, j.tier, j.plot) * 6 // 100
         fame(t.id, 4)
         note({ 'Служба: за честную службу прибавили жалованье.', 'Service: a rise for honest service.' }, 0)
       end

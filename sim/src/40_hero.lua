@@ -109,7 +109,12 @@ local function posts(k, tier)
   local n = k.jobs * TSHARE[tier] // sum
   return n > 0 and n or 1
 end
-function Hero.pay(t, tier) return Town.wage(t, K.tier[tier].pay) end
+-- the pay of a post: the tier, the labour market of the town, and with a plot the trade and the post itself (83_work)
+function Hero.pay(t, tier, plot)
+  local n = Town.wage(t, K.tier[tier].pay)
+  if plot and S.Work and S.Work.payPct then n = n * S.Work.payPct(t, plot, tier) // 100 end
+  return n
+end
 -- what the hero is by trade, for the top line and the hero's page: a post at work, or the mayor's chair, which is a
 -- post too (86_civic pays its salary); nil when out of work
 function Hero.post(h)

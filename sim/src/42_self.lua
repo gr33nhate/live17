@@ -424,7 +424,7 @@ function Self.apply(fx, o)
   local q = x.stats
   if q then h.stats = h.stats or { 4, 4, 4, 4, 4, 4 }; for i = 1, #q, 2 do h.stats[q[i]] = clamp(h.stats[q[i]] + q[i + 1], 1, 9) end end
   if x.raise and h.job then
-    local n = Hero.pay(st.towns[h.job.town], h.job.tier) * x.raise // 100
+    local n = Hero.pay(st.towns[h.job.town], h.job.tier, h.job.plot) * x.raise // 100
     h.job.plus = (h.job.plus or 0) + n
   end
   if x.case and S.Law then S.Law.open(t.id, x.case[1], x.case[2] * (S.Story and S.Story.RATE or 40), x.case[3], x.case[4]) end

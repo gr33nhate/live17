@@ -70,7 +70,7 @@ local function boss()
   if not job then return end
   local t = S.st.towns[job.town]
   local k = Town.at(t, job.plot)
-  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier), t
+  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier, job.plot), t
 end
 -- a share of a week's pay from the employer's till, as much as the till has
 local function bonus(v)

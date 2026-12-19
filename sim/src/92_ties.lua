@@ -329,7 +329,7 @@ local function boss()
   local j = hero().job
   if not j then return end
   local t = S.st.towns[j.town]
-  return { t.id, Town.at(t, j.plot).pub and 'gov' or 'biz' }, Hero.pay(t, j.tier)
+  return { t.id, Town.at(t, j.plot).pub and 'gov' or 'biz' }, Hero.pay(t, j.tier, j.plot)
 end
 local function bite(pct, low) return max(low, min(hero().cash // RATE * pct // 100, 50000)) * RATE end
 

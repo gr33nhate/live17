@@ -545,7 +545,7 @@ local function temperWeek(h)
   if s.have.thrift and rnd(4) == 1 and h.stock < 20 then h.stock = h.stock + 1 end
   if not h.jail and not h.army then
     if s.have.hands then pay((2 + rnd(5)) * RATE, 'folk', 'wages') end
-    if s.have.work and h.job and h.job.town == h.town then pay(Hero.pay(Hero.town(), h.job.tier) * 6 // 100, boss(h)[2], 'wages') end
+    if s.have.work and h.job and h.job.town == h.town then pay(Hero.pay(Hero.town(), h.job.tier, h.job.plot) * 6 // 100, boss(h)[2], 'wages') end
   end
   if s.have.road then
     if s.at == h.town then s.stay = (s.stay or 0) + 1; if s.stay > 45 then Hero.fx({ mood = -2 }) end else s.at, s.stay = h.town, 0 end
@@ -696,7 +696,7 @@ do  -- a shift teaches the craft of the house, the craft adds to the pay; an acc
         B.kill('work', { 'Станок не остановили вовремя. Смену отпустили домой.', 'The machine was not stopped in time. The shift was sent home.' })
         return text
       end
-      local sum = math.min(Hero.pay(t, job.tier), t[acc[2]])
+      local sum = math.min(Hero.pay(t, job.tier, job.plot), t[acc[2]])
       if sum > 0 then S.pay(acc, 'hero', sum, 'wages') end
       text = B.hurt(({ 'arm', 'cut', 'burn', 'leg', 'ribs' })[rnd(5)], nil, 'work') .. F(L('Случилось на смене. Цех собрал вам {1}.', 'It happened at work. The shop collected {1} for you.'), S.money(sum))
       if rnd(100) <= (job.tier == 1 and 7 or 4) then

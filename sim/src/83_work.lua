@@ -230,6 +230,27 @@ end
 local function TT(v) if type(v) == 'string' then return L(v, v) end return T(v) end
 function M.resetTab() tab=1 end
 local function roleAt(t, plot) local k = Town.at(t, plot); return k and ROLES[k.id], k end
+-- Pay is not the same for every post of a tier: the trade, the danger and the load of the building, and the post itself
+-- (an electrician's helper earns more than a waiter, who lives on tips). Per cent of the tier's pay.
+local KPAY = { farm = -15, fishery = -5, sawmill = 5, mine = 25, workshop = 0, factory = 10, plant = 15, market = -10, shop = -10, store = -5,
+  tavern = -10, cafe = -10, restaurant = 0, inn = -10, bank = 15, bath = -10, club = 0, cinema = -5, theatre = 5, library = -5, stadium = 0,
+  park = -15, school = 0, college = 5, university = 10, clinic = 0, hospital = 5, pharmacy = 5, townhall = 10, post = -5, police = 10,
+  fire = 15, court = 20, paper = 5, station = 10, depot = 5, port = 10 }
+local RPAY = { ['Waiter'] = -10, ["Electrician's helper"] = 15, ["Plumber's mate"] = 10, ['Electrician'] = 15, ['Welder'] = 15, ['Lorry driver'] = 20,
+  ['Engine driver'] = 25, ['Fireman on a locomotive'] = 10, ['Miner'] = 15, ['Courier'] = -10, ['Security guard'] = 5, ['Barber'] = 5,
+  ['Cobbler'] = -5, ['Potter'] = -5, ['Baker'] = 0, ['Cabinetmaker'] = 10, ['Confectioner'] = 5, ['Head cook'] = 10, ['Bus driver'] = 15,
+  ['Crane operator'] = 15, ['Geologist'] = 15, ['Navigator'] = 15, ['Detective'] = 10, ['Barrister'] = 25, ['Judge'] = 20, ['Auditor'] = 15,
+  ['Architect'] = 20, ['Surgeon'] = 25, ['Typist'] = -5, ['Municipal janitor'] = -15, ['Farm day-laborer'] = -5, ['Cinema pianist'] = -5 }
+function M.payPct(t, plot, tier)
+  local r, k = roleAt(t, plot)
+  if not k then return 100 end
+  local n = 100 + (KPAY[k.id] or 0) + (r and r[2] == 3 and 5 or 0)
+  local l = r and r[5 + tier]
+  local name = type(l) == 'table' and l[plot % #l + 1] or nil
+  -- the English name is the key; in the package a name is a mark of the text bank, read here in English
+  if name then local was = S.ru; S.ru = false; name = TT(name); S.ru = was end
+  return n + (name and RPAY[name] or 0)
+end
 -- the name of a post: by the building, the tier and the plot (two shops need not call their people alike)
 function M.title(t, plot, tier)
   local r = roleAt(t, plot)
@@ -245,7 +266,7 @@ local function boss()
   if not job then return end
   local t = S.st.towns[job.town]
   local k = Town.at(t, job.plot)
-  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier), t, k
+  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier, job.plot), t, k
 end
 -- money to the hero from an account, as much as it has; below zero: from the hero, as much as he has. Answers the sum
 local function give(acct, n, why)
@@ -263,7 +284,7 @@ local function plusPct(h, tier) return clamp((h.skill - K.tier[tier].skill) // 3
 -- One calculation for a real shift, the character sheet, vacancies and the forecast.
 function M.shiftPay(h, job, tempo)
   local t = S.st.towns[job.town]
-  local base = Hero.pay(t, job.tier) // 6
+  local base = Hero.pay(t, job.tier, job.plot) // 6
   local day = base + S.Body.craftBonus(Town.at(t, job.plot), base)
   tempo = tempo or (S.st.wk and S.st.wk.tempo) or 2
   local extra = tempo == 3 and day * 15 // 100 or tempo == 1 and -(day // 10) or 0
@@ -1188,7 +1209,7 @@ S.on('week', function()
       if list[1] then
         local kd = kinds[S.rnd(#kinds)]
         w.tn = day + 75 + S.rnd(60)
-        if Scene.push('wk3', { id = 'tof', c = list[S.rnd(#list)], kd = kd, n = KIND:get(kd)[3] + S.rnd(3), m = 40 + Hero.pay(t, job.tier) * 6 // 100 }) then return end
+        if Scene.push('wk3', { id = 'tof', c = list[S.rnd(#list)], kd = kd, n = KIND:get(kd)[3] + S.rnd(3), m = 40 + Hero.pay(t, job.tier, job.plot) * 6 // 100 }) then return end
       end
     end
     if day >= w.tw and wks >= 2 and S.rnd(3) == 1 then
