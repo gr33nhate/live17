@@ -14,56 +14,9 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | **Health** | **Newspaper** | **Court and law** |
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
 
-## New in 0.33.1
+## What is new
 
-The game now writes saves in smaller batches and uses less memory for maps, buildings and portraits. Install the complete 0.33.1 package. The translation index format has changed.
-
-## New in 0.33.0
-
-- Added 350 situations in English and Russian. Doctors and teachers face different problems, school-age children need help and mayors answer to voters. Skills, past decisions and relationships affect your odds.
-- 80 choices can have consequences 2–30 weeks later. Check the countdown under Affairs → Home, family, people → Duties and read the outcome in your diary.
-- Set event frequency in the menu. Routine requests, work decisions and holiday invitations repeat less often on Normal. Urgent events and debts keep their own deadlines.
-- On the first two difficulty levels, a well-fed character with shelter has a better chance of recovering from serious illness in towns without a hospital.
-
-## New in 0.32.0
-
-- Open Biography and Mentors from Character. Three lessons with one professional make them your mentor. Train an apprentice in five sessions. Three months later they may return with an order and become a partner, a peer or a rival.
-- Find keepsakes and the family library at home or in your bag. Shelve a book from the shop and read it three times to discuss it with contacts. Studying Home doctor can help when you can only afford one of two bills for family care and tuition.
-- Books and keepsakes still in the family pass to your heir. You can also sell or give away keepsakes. Travel joins the list of hobbies.
-- After a move, local contacts help you settle in and find a job. Districts show cleanliness, prestige and local services. Rent quotes reflect the actual building.
-- Eight new historical events affect daily life. A bank run restricts credit, while motor transport makes travel cheaper.
-- Raises apply to shifts worked. Fixed a duplicate Monday payment.
-
-## New in 0.31.0
-
-- Work now has a team and 30 specializations. Pick a specialty after 12 shifts in a field. Colleagues remember favours and grudges, which affect promotion.
-- Choose one of five parenting styles on each child's page. Use the family will to split savings and cash. Your playable heir keeps the home and firms.
-- Find Stories and Hobbies under Affairs. Each of the 15 stories takes three decisions. Skills, reputation and earlier choices affect the outcome. Add a favourite from ten hobbies to your routine.
-- Overtime raises stress and can lead to burnout. Take days off, enjoy a quiet evening or practise a hobby.
-- Set optional weekly spending in eight categories in your personal budget. Payments respect the cash reserve.
-- Fixed pay rounding over six shifts, multiple loans from one person and promise reminders.
-
-## New in 0.30.0
-
-Pay depends on the trade: an electrician earns more than a waiter, a miner more than a shop hand. The hero now has secrets. A witness to a theft or a colleague you blamed may come to blackmail you: pay, persuade, threaten or confess. With no witness, word can still leak. Promises have a date: repay a loan, come to a friend's wedding. A week before, the game reminds you, and people remember a broken word. All dates are on the Duties page under Affairs. The heir takes half of the family's good or bad name, and the last page of a life gives it a title.
-
-## New in 0.29.0
-
-Who the hero is now shapes the life. A risky choice checks the qualities it needs: strength, dexterity, wits, charm, and what grows over a life, such as composure, observation and authority. The button names the chance in words; afterwards you see what helped and what hindered. Tiredness, an injury or a heavy heart get in the way.
-
-There are 16 new life situations: a fire, a drowning man, a fight in an alley, a lost purse, a machine at work, a strike, a bribe and more. They come only to the hero they fit: night work for the poor, a "sure thing" for the well-off, an old comrade for the veteran. Each has several ways out, some only for a given trade.
-
-People remember what you did for them. The child you saved, the colleague you blamed, the witness of a theft: each has trust, respect, gratitude, fear and resentment. Months or years later a grateful one offers you work or sends money; a wronged one talks about you in town and stands in your way when you apply for a post. A child whose schooling you paid for grows up a doctor or a teacher.
-
-The Character page (on the Skills tab) gathers the qualities, character traits, 19 skills, 36 features and what ten circles of society think of you: workers, police, officials, the press and others. Word of a deed reaches them only after a while.
-
-## New in 0.28.0
-
-Choose difficulty when creating a world. The hero page shows the current objective and shortcuts for the situation. Open Week plan to schedule activities by weekday, set pause rules and choose a savings target. Budget tracks the last 28 days of transfers and links to the next pay forecast.
-
-Use the chart on the map to compare towns. Open Work for your trade’s special action. Fate shows how deeds affect your character. The family page keeps a record of inheritance. A year after a town project, look for its results in the paper.
-
-Older saves use Simulation difficulty. Spending records and local shift counts start when you upgrade.
+The latest version is 0.33.1: the game uses less memory on the reader. Versions 0.29–0.33 brought checks of character, standing with groups, people who remember, secrets and promises, pay by trade, specialisations, upbringing, hobbies, mentors and over 350 situations. [All changes by version](docs/CHANGES.md).
 
 ## What is in the game
 
@@ -74,16 +27,24 @@ The world is a set of records that the rules read. Jobs, prices, illness, rumour
 - **The world.** The map, countries, towns, roads and the railway are made anew for every game. Towns grow and empty; buildings go up, wear out and lie in ruins. Epidemics travel along the roads, and prices rise over the years.
 - **The town.** Everything a town has stands on its plan: jobs, homes, shops, a hospital. No hospital means no doctor. No works means no work there.
 - **Work.** Four steps, from labourer to chief. They need schooling, skill and years of service. Without college you can still rise by long service: eight years at one place. Evening school, college and university take your evenings after the shift.
+- **Trade and pay.** An electrician earns more than a waiter, a miner more than a shop hand. After 12 shifts you can choose one of 30 specialisations. Colleagues remember help and grudges, and that weighs on promotion.
 - **Money and business.** A business of your own, building to a plan with a crew, houses and offices to let, loans, a hospital bill paid off week by week.
 - **Home.** A room, a flat or a house of your own. A house is built and improved room by room.
 - **Family.** Parents, a wedding, children, a family tree. When a life ends, an heir can go on.
+- **Upbringing and inheritance.** Five ways to raise a child, a will, books and heirlooms that pass to the heir together with the family's good or bad name.
 - **The body.** Health by parts of the body: eyes, arms, heart, back. Illness, injuries, plaster, operations. A village with no hospital can send for a town doctor, or you can travel to one.
 - **Character and regard.** Deeds leave a mark: honest, cruel, generous. Each town has its own opinion of you. A criminal record can be left behind by moving far away, or worn down by years of good deeds. Ordinary people earn regard too, only slowly.
+- **Checks of character.** A risky choice tests strength, wits, charm and 19 skills. The chance is told in words, and afterwards you see what helped and what hindered. Over a life the hero gains features, from Golden Hands to Coward.
+- **Standing with groups.** Workers, police, officials, the press and six more groups each see you their own way. Word of a deed reaches them in time.
+- **People remember.** Acquaintances remember what you did for them. A grateful one offers work, a wronged one spoils a hiring. Deeds have witnesses, and witnesses may blackmail. Promises have a date.
+- **Situations and stories.** Over 350 situations chosen by trade, means and age, many with a sequel weeks later. Fifteen stories in three stages. The frequency of situations is set in the menu.
+- **Everyday life.** A weekly plan, a personal budget, hobbies, mentors and pupils, keepsakes, a library of your own. Overwork brings stress and burnout.
 - **The law.** Each country has its own code, courts, lawyers, prison and a record.
 - **Power.** A mayor, the treasuries of the town and the country, taxes, great building works.
 - **Roads.** Bus, train, plane, your own car or cart, a lift by the roadside. A long journey is shown on the map.
 - **Newspaper and army.** News of the town and the world. Army service, and war.
 - **The end.** An obituary, life goals and challenges.
+- **Difficulty.** Chosen when the world is made.
 
 ## Play in the browser
 
@@ -100,8 +61,6 @@ You need the usual XTOS Licorice firmware, with no changes to it.
 1. Download [LifeSim-0.33.1.xtapp](LifeSim-0.33.1.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
-
-Version 0.27.1 can open older saves that stopped loading after a search of the ruins. It also fixes a crash that could happen years after patenting an invention. If the latest autosave is damaged, the game tries the previous copy. If writing to the card fails on exit, the game shows a warning and keeps the menu open.
 
 If syncing refuses the file, check whether the reader already has a file with the same name.
 
