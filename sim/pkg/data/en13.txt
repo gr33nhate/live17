@@ -1,0 +1,512 @@
+health care
+safety
+roads
+The town's trade will do better and its wages will rise ({1} to the economy).
+The town: {1} {2} of 10.
+The road to the next town on the railway becomes rails: a train, a station, cheap travel.
+what stays on the map
+ · opened in 
+ · begun in 
+Ready
+When it is done: 
+The whole work costs
+Upkeep
+Decayed: no use until it is mended.
+Your shifts and gifts
+Your name will be cut on the plaque: fame in the town and pride for life.
+Every shift and every {1} given count as one. At 25 your name is cut on the plaque: fame in the town and pride for life.
+A shift on the site: +{1}. 
+5 h
+The site is in another town: 
+You have worked your shift.
+Give money to the works
+All the works
+Built and building
+Propose
+Country and town
+A great work is built once and for good: a highway, a dam, a lighthouse, an observatory. The town and the country pay, and the work takes one to three years. A finished work makes the town richer for good, and some also make it cleaner, healthier or safer. You can help with a shift (paid from the town treasury, and your skill grows) or with money: the work goes faster, and the most devoted get their name cut on the plaque.
+Nobody is building anything great yet. Once in a year or two the country starts, or you may propose it yourself.
+since 
+. You pay for the drawings and the papers: {1}. The town and the country pay for the work itself, one to three years. Faster if you help.
+The town is already building. It cannot carry two great works at once.
+They will listen when they know you: fame 25 is needed.
+The town gets: {1} The whole work costs {2}. You pay for the drawings {3}.
+The plan is accepted. You drove in the first peg.
+{1}: the park was pulled down. In its place comes {2}.
+{1}: soon to open: {2}.
+{1}: taken apart for stone: {2}.
+Scandal: the mayor was dismissed for bribery, {1}. The bribe came to light: you face a trial.
+Bribery
+The court: you came back to the country that wants you. What was stolen went back to the treasury: {1}.
+Mayor
+Economy
+The town is recovering from a disaster.
+With your help
+Monument
+Districts
+Buy it through the mayor
+The building
+There is no deal any more.
+Buy: {1}
+The town sells its buildings only through the town hall. The paper will say "sale of surplus property"; the rest goes to the mayor himself.
+To the treasury
+Into the mayor's hand
+They say the mayor takes, and is not shy about it.
+They say the mayor is careful: he takes only from those he knows.
+They say the mayor is honest. Nobody goes to him with such offers.
+You have been this week.
+Make the offer
+The mayor called the police. There will be a trial.
+The mayor showed you the door and told the whole town.
+The mayor pretended not to understand. You are little known here.
+The town hall sold {1}: "surplus property".
+The deal is done. The building is yours: {1}. It brings in what is earned here.
+Resisting the police
+Arson
+Murder
+Violent felony
+Armed raid
+Assault & raid
+An attempted raid
+Robbery
+Attempted robbery
+Robbery and extortion
+Extortion
+Burglary
+Illegal enterprise
+Attempted bribery
+Desertion
+Carrying stolen goods
+Keeping stolen goods
+Confession
+A tip from a former partner
+Theft
+Escape
+Theft from the treasury
+A debt
+The ration
+A big man from the next cell took your bread and waits to see what happens. The whole table waits too. Spoons have stopped.
+Take it back
+You held your ground.
+It went badly.
+Give him the other half too
+He was taken aback. The next day he brought sugar.
+Call the guards
+The bread was returned. The talk at the table stopped for a long time.
+The envelope was opened and glued crookedly. The hand is familiar, two lines are blacked out, but the rest is all yours: it rains at home, the neighbour has a goose, they are waiting.
+Reread it and answer
+The answer took three evenings. The part about the goose came out best.
+Read it aloud to the cell
+Everyone worried about the goose. His name was put to a vote.
+The search
+At night they turned the whole cell over. Under your mattress is a shiv. You see it for the first time, and the man with the anchor is for some reason studying the ceiling.
+Take the blame
+The punishment cell, cold, hot water twice a day. But your back is now covered.
+"It is not mine"
+They did not believe you, but could not prove it.
+Point at your neighbour
+You were moved to another cell. The rumour got there first.
+A game with the governor
+The prison governor wants a chess partner. Everyone refused: winning is dangerous, losing is a shame. The board is set.
+Play fair
+Mate in thirty. He was silent for a minute, then asked for a rematch.
+You lost beautifully. He appreciated it.
+Let him win
+He noticed. But he was pleased.
+The cell approved. The board stood empty until evening.
+Cards made of bread
+The pack is moulded from bread and coloured with beet. At stake are sugar, socks and a place in the shower queue.
+Sit down to play
+You won the queen of spades and ate her.
+The socks are gone. They were good socks.
+Be the judge
+The judge sleeps best of all.
+The riot
+Bowls are flying out of the canteen. Someone set fire to a mattress, someone opened a door. The guards fell back to the gate and are forming up.
+Pull a wounded guard out
+He shook your hand through the bars. The papers went upstairs.
+Lock yourself in and wait
+By morning it smelled of smoke and porridge.
+Be in front
+You held out one night. It will be told about for longer.
+Letters
+The old man on the next bunk confessed in a whisper: he cannot read. For forty years others read to him, and he suspects they lied.
+Teach him in the evenings
+The first thing he read was his own sentence. "Nicely put," he said.
+Read to him yourself
+You read honestly. Even the dull parts.
+A man in a good coat came to visit, though you do not know him. "When you get out, you will carry a suitcase. Once. Until then nobody here will touch you."
+Agree
+You were handed cigarettes and somebody else's surname.
+He was not offended. He made a note.
+Matilda the rat
+A rat comes every evening, sits by the door and listens. The cell argues whether she informs or is just bored.
+Share a crust
+On the third evening she brought a button. The governor's.
+Teach her to carry notes
+The post is running. She charges cheese.
+She ate the note. Apparently after reading it.
+A tooth
+Your neighbour's cheek is swollen. The doctor comes on Thursday; today is Friday. There are a thread, a door and six advisers.
+The tooth flew into the corridor. The guards raised the alarm.
+Demand a doctor
+The whole cell banged. The doctor came in slippers.
+The choir
+The priest is gathering a choir. There are no tenors, only two burglars and one very loud swindler.
+Sing
+A pane cracked on the high note. The bars, sadly, did not.
+Turn the pages
+You turned two at once. Nobody noticed.
+Knocking in the wall
+Someone taps letters behind the wall. The same word for three nights.
+Work the word out
+"Third brick from the left." The brick is indeed loose.
+It says "porridge". Perhaps he is simply hungry.
+You traded a joke. Both laughed, through a metre of brick.
+Tell the guards
+The knocking stopped. The silence was worse.
+The cook is ill
+The cook fell ill after tasting his own. In the kitchen: three hundred bowls, a sack of groats and half an onion.
+Take the cauldron
+Even the watchtower asked for seconds.
+Carry off the onion
+It was divided with a thread, into eight.
+The governor's uniform
+The governor has grown stout and the parade is tomorrow. He stands in the corridor holding his trousers.
+Let out the seams
+At the parade he breathed. For the first time in a year.
+Sew a complaint into the lining
+The inspector found it while hanging the coat up. They began to salt the porridge.
+The yard
+Shovels were handed out at exercise. The yard is small, the sky is large, and the guard is colder than you.
+Work with a will
+Your hands remembered they were hands.
+Build the governor
+A good likeness, the belly above all. He came to see it himself.
+The judge next door
+The new neighbour used to be a judge. He says he jailed people for less, and asks for the upper bunk.
+Give it up for law lessons
+He went through your case for two evenings and found three mistakes. Two of them yours.
+Put him on trial
+He was sentenced to mop the floor. He did not appeal.
+Boots
+A man is leaving and his boots stay. Good ones, with hardly any history. Everyone is looking at them.
+Wrestle for them
+Propose drawing lots
+The man with the wooden leg won. He took one.
+The sick ward
+The doctor is tired and kind. "Any complaints?" There are clean sheets there and a window on the river.
+Cough convincingly
+A week by the river. The steamers hooted for you personally.
+"A stage cough, fifth row," the doctor wrote.
+Help him with the sick
+He taught you to bandage and to keep quiet.
+The portrait
+A guard asks you to draw his bride from a description. The description is: "beautiful".
+Draw her
+The bride said it was like her. The wedding was not called off.
+Take payment in bread first
+Four of you drew it. The nose was a joint effort.
+A bird in the corridor
+A jackdaw flew into the block and cannot find the way out. The whole prison is silently on her side.
+Let her out by the laundry window
+She flew. Nobody swore that evening.
+Remember where the window is
+The bird showed the way. All that remains is to be thinner.
+The cell
+The door shut as if for good. Six bunks, five pairs of eyes. The eldest, with an anchor tattoo, nods at the place by the door: "The new one sleeps in the draught. Or have you something to say?"
+Take the place by the door
+For a week you studied the draught. It came at three sharp.
+Tell a story
+They listened till dawn. You got the place by the window, for the sequel.
+"Yes: move over"
+Here again
+The eldest with the anchor was not even surprised. "We kept your bunk. The pillow we lost at cards." Your notches are still on the wall.
+Embrace the old hands
+They poured you tea as black as a sentence.
+Win the pillow back
+The pillow came back, and a blanket with it.
+Now the blanket is not yours either.
+Lie facing the wall
+The notches had to go on.
+The last evening
+The guard brought tea in a glass instead of a mug and stayed a while. Tomorrow morning. Outside somebody is learning the accordion.
+Write home
+The letter came out long. There is not a word in it about tomorrow.
+Listen to the accordion
+By night the tune came right.
+Keep quiet
+calmer nerves, the guards are pleased
+Work in the shop
+$1 a day, guards +, the craft grows
+The library
+law and science grow, calmer nerves
+The yard and weights
+strength and fighting, health
+Stay with the gang
+respect +, guards -, useful contacts
+Prepare an escape
+the tunnel grows, but if caught: term +10%
+Fedor Kryazh
+Made off with a bronze donkey from the square. It weighs as much as a real one.
+Kryazh's barrow
+The wheel was greased yesterday, there is bronze dust on the rim.
+The moon calendar
+A new moon that night: pitch dark.
+A cap
+Caps like this are sold by the hundred at the market.
+Wheel tracks
+Leads from the square to the river and stops.
+The sweeper
+I was sweeping the square around midnight.
+The donkey left on a barrow, which creaked.
+By the full moon I clearly saw Kryazh's face.
+By morning the donkey was gone.
+I did not see a face, only a cap like Kryazh's.
+Kryazh's wife
+My husband mended the roof all evening.
+He never touched the barrow: it has been broken since spring.
+At ten we had tea with the neighbour.
+At night he snored as usual.
+The neighbour borrowed the barrow and brought it back in the morning.
+Clara Muller
+Sold tickets to the end of the world. It did not come, and the money was not returned.
+A printer's receipt
+Posters ordered on 3 May, signed by Clara, in town.
+The kiosk sign
+"Closed on Wednesdays".
+A ticket
+On the back, a stamp: "Society of Astronomers".
+The poster
+"End of the world, 12 May. Entry $1".
+A buyer
+I saw the poster at the station.
+I bought the ticket from her in person, on Wednesday, at the kiosk.
+On the twelfth I waited till night. Nothing.
+I did not get my money back.
+I bought the ticket at the kiosk; I did not see the seller.
+Clara's sister
+Clara is kind, she feeds the pigeons.
+All spring she lived with me by the sea and never left.
+She knows nothing about astronomers.
+She has no money even now.
+She went to town once, to the dentist.
+Roman Strigun
+Robbed a bank and shot the watchman. Took just enough for a new hat.
+Roman's revolver
+Rusted through, not fired in twenty years.
+The bank clock
+Stopped by a bullet at 22:40.
+The timetable
+The last train from Zarechye arrives at 23:30.
+A hat
+Size 62, found by the bank.
+The cashier
+The robber came in before closing.
+He shot the watchman with this very rusty revolver.
+Running away, he lost his hat.
+His voice was low.
+He fired something new and shiny.
+Roman's sister
+Roman went to Zarechye to see our aunt.
+He came back on the last train at nine in the evening.
+Went straight to bed and did not go out.
+He never wears hats, they do not suit him.
+He came back on the last train, near midnight, covered in soot.
+Agatha Veresk
+Put salt in her rivals' jam at the fair. Three judges are in hospital.
+The record
+The jars were sealed at 11. All seals are intact.
+A photograph of the fair
+Agatha in a headscarf by the tables. Black and white.
+The grocer
+On Friday a woman in a blue scarf bought salt.
+The winner's recipe
+Raspberries, sugar and a pinch of salt.
+The jam judge
+We tasted a spoonful from every jar.
+At three o'clock we felt ill.
+At one o'clock I saw Agatha open somebody else's jar.
+Hers was the only sweet jar.
+In the morning Agatha hung about other jars, before the seals.
+Agatha's friend
+Agatha has made jam for forty years.
+She never wears scarves, wool makes her sneeze.
+She feels sorry for her rivals.
+She does not need the prize, only the glory.
+She has five scarves, all blue, like everybody's.
+Tikhon Grach
+Stole the mayor's favourite goose. It vanished on Tuesday.
+A feather
+Grey, a goose feather, from Grach's pocket.
+The vet
+The mayor's goose is white, without a spot.
+The bridge
+Closed for repairs since Monday.
+A tavern bill
+Grach, Tuesday: soup and pie, 14:10.
+The mayor's watchman
+The goose walked by the pond until lunch.
+On Tuesday Grach carried a white goose over the bridge.
+The goose cried "honk", I knew the voice.
+Then I went to the mayor.
+On Tuesday Grach was hanging about the pond with a sack.
+The innkeeper
+Grach is my regular.
+On Tuesday he sat from morning to night and ordered nothing.
+I saw no goose with him.
+A sack? He always has a sack.
+On Tuesday he came at lunch, had soup and left at three.
+Nina Lastochkina
+Set fire to a rival's hat shop. Forty hats burned.
+The firemen
+The fire started in the cellar. The cellar has no windows.
+The cellar key
+There is one, it hangs on the owner's neck.
+The weather report
+It rained all night.
+A cinema ticket
+For 21:00, in Nina's name, torn.
+The shop owner
+Nina and I have quarrelled for years.
+She threw a torch through the cellar window, I saw it.
+They were the best hats in town.
+The key is always on me.
+In the evening I saw her by the shop, smiling.
+Nina's brother
+Nina would not hurt a fly.
+All evening we walked under the stars.
+She makes the best hats.
+She forgave the owner long ago.
+All evening she was at the cinema and came back soaked.
+Let off with a warning
+A fine
+Corrective labour
+Prison
+The highest measure
+Three children at home and a granny with a temper. Nobody in the family has been in court before.
+The damage has been paid for, and a pie was added.
+The whole town asks for mercy. One signature is a paw.
+It is the third time. The other two files are in a thicker folder.
+The victim was left without firewood or faith in people.
+There was laughter at the questioning. Loud, according to the record.
+Answers calmly and looks straight at you.
+Repeats it word for word.
+Shrugs: that is how it was.
+Wipes the forehead and asks for water.
+Starts talking about the weather.
+Looks at the accused, then at the floor.
+Objection sustained: that is beside the point. The judge frowns.
+The witness only shrugged. The jurors yawn.
+A good piece of evidence, but not about this. The room giggles.
+For the defence
+Your client is innocent, and the prosecution's witness is lying somewhere. Catch them.
+Choose one of the witness's statements, then the evidence that contradicts it, and press Present. For example, the witness saw a face by moonlight, but the evidence says there was no moon.
+A mistake costs the court's trust: after three (two in a hard case) you lose. Pressing hints: a liar is nervous more often, but an honest witness sometimes is too. The fewer mistakes, the more stars.
+Your client is innocent, but the prosecution's witness swears otherwise. Somewhere they are lying.
+Your former client opened a shop and named a pie after you. A cabbage pie.
+In court
+One of two witnesses is lying. Find the lie and it will be clear whether the person is guilty. Then choose the sentence.
+At the top you switch between the witness for the prosecution and the one for the defence. Choose a statement, then the evidence that contradicts it, and press Present. The prosecution lied: innocent. The defence lied: guilty. After three mistakes you must decide blind.
+The law suggests the usual sentence. Mitigating circumstances make it a step lighter, aggravating ones a step harsher, but no further than prison unless the law itself suggests the highest measure. Every wrong piece of evidence costs a star.
+Today's case: two witnesses, and one of them will lie. The courtroom is full, and so is the buffet.
+Both bowed to you in the street: the one you convicted and the one you did not. They say it was fair.
+execution by sentence of the court
+next to no hope
+little hope
+it may go either way
+there is hope
+the hope is good
+for life
+ days
+ year
+ years
+ years
+ years
+ month
+ months
+Hardly anyone keeps order here.
+The police here watch with half an eye.
+The police here are awake.
+There is a policeman on every corner here.
+{1}. Detained! Court hearing scheduled in 3 days.
+execution in days: 
+for life · served 
+left 
+You are in custody: your job is lost.
+Your town has no prison. A barred railway car took you to {1}.
+The sentence is in force: you are no longer mayor.
+The board does not hear those sentenced to death.
+You may ask in: 
+The board meets every two weeks.
+The board agreed: you are free tomorrow.
+The board refused. Work and good terms with the guards help.
+The appeal was rejected. A handsome paper, with a crest.
+Death was replaced by prison for life.
+The higher court set another term: {1}.
+The higher court cut the term. Left: {1}.
+The answer: "Considered." There is nothing else in the letter.
+A pardon: prison for life instead of death.
+A pardon: fifteen years left instead of life.
+A pardon: what was left is cut by half.
+You are out. Better cross the border within ten days.
+Caught in the yard. Term +{1}.
+The court acquitted you: {1}. The judge asked you to keep out of his sight.
+The court sentenced you to death. There is time for an appeal and a petition.
+The sentence: prison for life.
+First offence: a suspended sentence. Keep clean for half a year or it will be added.
+The court was content with a fine: {1}.
+The sentence: {1} in prison.
+Tried in absence: a harsher sentence waits if you return.
+The case is too old now: nobody at home is looking for you. The detective even sent a postcard.
+ Respect 
+ Guards 
+ Term, days: 
+The day of the trial
+The room is full and somebody brought sandwiches. The clerk reads: {1}. The judge looks up: "What does the accused say?" By morning the court will decide.
+Not guilty. Let the defence speak
+They spoke for a long time. One juror wept, another counted flies.
+With no lawyer you spoke yourself. It came out short and human.
+With no lawyer you spoke yourself. The judge looked at the clock twice.
+I am guilty and I am sorry
+The room went quiet. There will be no acquittal, but the term will be shorter.
+Give the money back: 
+The suitcase went back to the treasury. The judge smiled for the first time that day.
+Death. In three or four months it will be carried out. Before that you may appeal and ask for a pardon. Or leave earlier.
+Prison for life. The board will hear you for the first time in many years. You may appeal.
+The term: 
+. You may appeal within a month.
+ They repeated it. It was the same.
+The sentence
+{1}. All rose, even those asleep. The judge read evenly, without commas.
+Hear it standing
+Ask to hear it again
+You are in prison.
+The days go by…
+At dawn a courier came, out of breath and without a hat: the execution is off. Now it is for life.
+An amnesty: life was replaced by twenty years.
+An amnesty: the term is a fifth shorter.
+An amnesty: the country is celebrating and terms are cut.
+The tunnel was found. Term +{1}.
+At night they took your blanket and parcel.
+You are free. This is {1}; you were given {2} for the way home.
+Sentence served, you are free.
+Case: 
+Term
+ or a fine of 
+The death penalty is possible
+Prison for life is possible
+No highest measure here
+convicted in absence, do not go home
+nobody looks for you across the border
+hearing in 
+the court is waiting
+A famous lawyer
+A lawyer
+You need 
+The famous lawyer is sharpening a pen.
+Your lawyer is preparing.
+Prepare your own speech · 2 h
+The judge wrote "persists" and underlined it.
+The speech was added to the file. It will help on the day of the hearing.
+You need 20 energy.

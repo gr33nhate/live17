@@ -12,9 +12,16 @@ for _,mode in ipairs{'line','whole'} do
   for _,name in ipairs{'ru','en'} do
     S.setLang(name=='ru')
     local n=0
-    for raw in fake.package:read(name..'.txt'):gmatch('([^\n]*)\n') do
-      if n>0 then assert(S.L(-n)==raw:gsub('\1','\n'),name..' line '..n) end
-      n=n+1
+    local block=0
+    while true do
+      local text=fake.package:read(name..block..'.txt')
+      if not text then break end
+      assert(#text<=56*1024)
+      for raw in text:gmatch('([^\n]*)\n') do
+        if n>0 then assert(S.L(-n)==raw:gsub('\1','\n'),name..' line '..n) end
+        n=n+1
+      end
+      block=block+1
     end
     assert(n>1 and S.bankMode==mode)
     print('OK index',mode,name,n-1)

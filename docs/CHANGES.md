@@ -4,6 +4,14 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.34.3
+
+- The large map still has 24 towns. The generator releases temporary data earlier and family choices are built on demand.
+- If a line read fails, the game loads a small block of text or data. A retry after a memory error no longer indexes an empty `all` field.
+- The game draws the dock icons before map details. This still needs testing on the reader.
+- Skill gains, pay bonuses and the displayed trade now agree at the police station, post office, stadium and inn. Previously earned skills are preserved.
+- Rental previews share the settlement formula. Events share Russian name inflections.
+
 ## New in 0.34.2
 
 - The game loads the code in 13 parts. Smaller parts near the end leave more memory for the parser.

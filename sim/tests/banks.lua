@@ -1,0 +1,55 @@
+-- Exercise a short line and a failed fallback read, then retry in the same session.
+local pkg=assert(os.getenv('SIM_PKG'))
+local fake,g=dofile('sim/tests/fake.lua')({seed=9,timers=true})
+local p=fake.package
+local read,open=p.read,p.open_text
+local fail,misses,maxBytes=true,0,0
+function p:read(name)
+  local data=read(self,name)
+  if name:find('%d+%.txt$') then
+    if fail then fail=false; error('not enough memory',0) end
+    maxBytes=math.max(maxBytes,#data)
+    assert(#data<=56*1024,name)
+  end
+  return data
+end
+function p:open_text(name)
+  local f=open(self,name)
+  local line=f.read_line
+  function f:read_line()
+    local s=line(self)
+    if fail or (s and #s>128) then misses=misses+1; return nil end
+    return s
+  end
+  return f
+end
+dofile(pkg..'/index.lua')
+on_load(fake)
+local S=Sim
+local ok,err=pcall(S.L,-1)
+assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
+for _,lang in ipairs{'ru','en','ru'} do
+  S.setLang(lang=='ru')
+  local i,block=0,0
+  while true do
+    local data=read(p,lang..block..'.txt')
+    if not data then break end
+    for raw in data:gmatch('([^\n]*)\n') do
+      if i>0 then assert(S.L(-i)==raw:gsub('\1','\n'),lang..' record '..i) end
+      i=i+1
+    end
+    block=block+1
+  end
+  assert(i>12000)
+end
+fail=true
+ok,err=pcall(S.Map.pic,g,'map',48,743)
+assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
+for _,name in ipairs{'map','place','hero','deals','journal'} do
+  local n=g:issued()
+  S.Map.pic(g,name,48,743)
+  assert(g:issued()>n,name)
+end
+on_leave()
+assert(misses>2 and maxBytes>0)
+print('OK failed bank read, retry, long lines, dock, exit. Largest fallback in bytes',maxBytes)

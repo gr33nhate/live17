@@ -58,10 +58,11 @@ local ROLES = S.data({
   depot = { rate={[11]=-10,[21]=15}, 19, 2, 'lathe', 'work', 'bus', { {'Курьер','Courier'} }, { {'Водитель автобуса','Bus driver'} } },
   port = { rate={[21]=15}, 26, 3, 'seek', 'work', false, { {'Матрос','Sailor'} }, { {'Штурман','Navigator'} } },
 })
-local CRAFT = S.data({ {'Кожевник','Leatherworker'}, {'Ткач и портной','Weaver & Tailor'}, {'Слесарь-металлист','Metalworker'}, {'Столяр-плотник','Carpenter'}, {'Гончар-стекольщик','Potter & Glazier'},
-  {'Механик-сборщик','Mechanic'}, {'Часовщик-ювелир','Watchmaker'}, {'Земледелец','Farmer'}, {'Торговец','Merchant'}, {'Городской мастер','Public Worker'},
-  {'Учёт и финансы','Accounting & Finance'}, {'Лечебное дело','Medicine'}, {'Наука и школа','Teaching & Science'}, {'Право и закон','Law & Justice'}, {'Журналистика','Journalism'}, {'Госслужба и политика','Politics & Governance'},
-  {'Электрик и связист','Electrician & Telecom'}, {'Сантехник','Plumber'}, {'Водитель','Driver'}, {'Повар и пекарь','Cook & Baker'}, {'Строитель','Builder'}, {'Программист','Programmer'}, {'Фото и кино','Photo & Film'}, {'Военное дело','Soldiering'}, {'Музыка и сцена','Music and stage'}, {'Море и недра','Sea and earth'} })
+-- One trade ID for the displayed specialty, training, job search and pay.
+function M.craftId(k)
+  local r = k and ROLES:get(k.id)
+  return r and r[1] or 10
+end
 local CARGO = S.data({ {'мука','flour'}, {'кирпич','bricks'}, {'посуда','crockery'}, {'яблоки','apples'}, {'рояль','a grand piano'}, {'стекло','glass'}, {'почта','mail'}, {'мебель','furniture'} })
 -- the games: the name of the task, what the boss calls for, how it comes back weeks later, what the board calls it
 local HAND = S.data({
@@ -245,7 +246,7 @@ function M.postName(id, plot, tier,year)
   if r.was and tier == 2 and year < 1912 then return TT(r.was) end
   return TT(l[plot % #l + 1])
 end
-local function craft(r) return r and T(CRAFT:get(r[1])) or L('Умение', 'Skill') end
+local function craft(r) return r and S.Body.craftName(r[1]) or L('Умение', 'Skill') end
 -- who pays the hero's wages, a week of them, the town, the kind of the building
 local boss = Hero.boss
 -- money to the hero from an account, as much as it has; below zero: from the hero, as much as he has. Answers the sum

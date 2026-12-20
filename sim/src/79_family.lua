@@ -145,23 +145,7 @@ local function try(j, base) return S.rnd(100) <= base + 30 + Hero.q(j) * 8 end
 
 -- Words -----------------------------------------------------------------------------------------------------------
 -- Russian forms of a first name: "у Веры", "привёл Ивана"
-local ODD = { ['Пётр'] = 'Петра', ['Отец'] = 'Отца' }
-local function cases(n, fem)
-  if not S.ru or ODD[n] then return ODD[n] or n, ODD[n] or n end
-  local s = n:match('^(.*)а$')
-  if s then
-    local hard = not (s:match('г$') or s:match('к$') or s:match('х$') or s:match('ж$') or s:match('ш$') or s:match('ч$') or s:match('щ$'))
-    return s .. (hard and 'ы' or 'и'), s .. 'у'
-  end
-  s = n:match('^(.*)ья$')
-  if s then return s .. 'ьи', s .. 'ью' end
-  s = n:match('^(.*)я$')
-  if s then return s .. 'и', s .. 'ю' end
-  if fem then return n, n end
-  s = n:match('^(.*)й$') or n:match('^(.*)ь$')
-  if s then return s .. 'я', s .. 'я' end
-  return n .. 'а', n .. 'а'
-end
+local cases = S.People.cases
 -- who a page is about: a child (k), a parent (kin), a name not yet given (nm), or the mate (p)
 local function nameOf(a)
   if a.who then return first(a.who) end
@@ -210,7 +194,7 @@ end
 local function costOf(op, a) local c = op.cost; if type(c) == 'function' then c = c(a) end; return c end
 -- a page in the old shape. An option: { label, changes or function(h, a, notes), what came of it [, changes],
 --   cost = cents or function(a), can = function(a) -> why not }
-local function page(id, t, x, opts, d)
+local function choices(t, x, opts, d)
   d = d or {}
   local o = {}
   for i, op in ipairs(opts) do
@@ -243,7 +227,17 @@ local function page(id, t, x, opts, d)
         return op.can and op.can(a) or c and short(c) or nil
       end }
   end
-  Scene.def('f_' .. id, { t = function(a) return say(t, a) end, x = function(a) return say(x, a) end, o = o, who = d.who })
+  return { t = function(a) return say(t, a) end, x = function(a) return say(x, a) end, o = o, who = d.who }
+end
+-- Keep the registration stable for queued scenes and habits. Only materialize the
+-- most recently read page, including its choices and their captured effects.
+local current, content
+local pageMeta = { __index = function(p, key)
+  if current ~= p then current, content = p, choices(p[1]()) end
+  return content[key]
+end }
+local function page(id, make)
+  Scene.def('f_' .. id, setmetatable({make}, pageMeta))
 end
 local function waits(id, a)
   for _, e in ipairs(S.st.scenes or {}) do if e.id == id and (not a or e.a.k == a.k and e.a.kin == a.kin) then return true end end
@@ -343,10 +337,10 @@ end
 
 -- The pages of two ------------------------------------------------------------------------------------------------
 local MATE = { who = whoMate }
-page('love_first', {'Вечер вдвоём', 'An evening for two'}, {'Вы вышли на час, а вернулись, когда гасили фонари. {n} рассказывает про город {c}, про детство на крыше сарая и про то, чего боится. На углу никто не спешит прощаться.', 'You went out for an hour and came back as the lamps were going out. {n} talks about {c}, about a childhood on a barn roof and about fears. At the corner nobody hurries to say goodbye.'}, {
+page('love_first', function() return {'Вечер вдвоём', 'An evening for two'}, {'Вы вышли на час, а вернулись, когда гасили фонари. {n} рассказывает про город {c}, про детство на крыше сарая и про то, чего боится. На углу никто не спешит прощаться.', 'You went out for an hour and came back as the lamps were going out. {n} talks about {c}, about a childhood on a barn roof and about fears. At the corner nobody hurries to say goodbye.'}, {
   { {'Проводить до двери', 'Walk to the door'}, { love = 8, mood = 14, stress = -10 }, {'«До завтра», — сказали вы оба. Завтра было уже сегодня.', '"See you tomorrow," you both said. It was tomorrow already.'} },
   { {'Рассказать о себе всё, как есть', 'Tell everything about yourself'}, { love = 12, stress = -6 }, {'{n} слушает и не отводит глаз. Самое трудное оказалось самым лёгким.', '{n} listens without looking away. The hardest part turned out to be the easiest.'} },
-  { {'Рассмешить', 'Make {him|her} laugh'}, { love = 10, mood = 16 }, {'Сторож погрозил вам палкой. Вы побежали, как дети.', 'The watchman shook his stick at you. You ran like children.'} } }, MATE)
+  { {'Рассмешить', 'Make {him|her} laugh'}, { love = 10, mood = 16 }, {'Сторож погрозил вам палкой. Вы побежали, как дети.', 'The watchman shook his stick at you. You ran like children.'} } }, MATE end)
 local function wed(feast)
   return function(h, a, notes)
     local q = mate()
@@ -360,31 +354,31 @@ local function wed(feast)
     else apply({ mood = 18, stress = -12, love = 14 }, a, notes) end
   end
 end
-page('wedding', {'Свадьба', 'The wedding'}, {'{n} стоит у окна и говорит, не оборачиваясь: «Мы живём как семья. Давай так и напишем, в бумаге».', '{n} stands by the window and says without turning: "We live as a family. Let us write it down that way, on paper."'}, {
+page('wedding', function() return {'Свадьба', 'The wedding'}, {'{n} стоит у окна и говорит, не оборачиваясь: «Мы живём как семья. Давай так и напишем, в бумаге».', '{n} stands by the window and says without turning: "We live as a family. Let us write it down that way, on paper."'}, {
   { {'Гулять всей улицей · $40', 'A feast for the whole street · $40'}, wed(true), {'Гармонист уснул в тарелке, тёща и тётка помирились, утром нашли чужой тромбон.', 'The accordionist fell asleep in his plate, two aunts made peace and in the morning there was a stranger\'s trombone.'}, cost = 40 * RATE },
   { {'Расписаться вдвоём · $5', 'Just the two of you · $5'}, wed(false), {'Чиновник дважды спросил, не передумали ли вы. Потом пожал обоим руки.', 'The clerk asked twice whether you had changed your minds. Then he shook both your hands.'}, cost = 5 * RATE, gov = true },
-  { {'Ещё подождать', 'Wait a little longer'}, { love = -8 }, {'«Хорошо, — говорит {n}. — Я {умел|умела} ждать и раньше».', '"All right," says {n}. "I have always been able to wait."'} } }, { who = whoMate, quiet = true })
-page('quarrel_money', {'Разговор о деньгах', 'A talk about money'}, {'На столе счета. {n} {считал|считала} два раза: «У нас опять не сходится. Ты хоть знаешь, сколько стоит хлеб?»', 'The bills are on the table. {n} counted them twice: "It does not add up again. Do you even know what bread costs?"'}, {
+  { {'Ещё подождать', 'Wait a little longer'}, { love = -8 }, {'«Хорошо, — говорит {n}. — Я {умел|умела} ждать и раньше».', '"All right," says {n}. "I have always been able to wait."'} } }, { who = whoMate, quiet = true } end)
+page('quarrel_money', function() return {'Разговор о деньгах', 'A talk about money'}, {'На столе счета. {n} {считал|считала} два раза: «У нас опять не сходится. Ты хоть знаешь, сколько стоит хлеб?»', 'The bills are on the table. {n} counted them twice: "It does not add up again. Do you even know what bread costs?"'}, {
   { {'Сесть и посчитать вместе', 'Sit down and count together'}, { love = 7, stress = 4, craft = {11, 1} }, {'Нашли ошибку и четыре доллара в старом пальто.', 'You found a mistake and four dollars in an old coat.'} },
   { {'Отдать $10 на хозяйство', 'Give $10 for the house'}, { cash = -10, love = 10 }, {'{n} молча достаёт масло, которое {прятал|прятала} до лучших времён.', '{n} silently takes out the butter hidden for better times.'} },
-  { {'Хлопнуть дверью', 'Slam the door'}, { love = -14, stress = -4, mood = -8 }, {'Дверь отвалилась. Чинить пришлось вдвоём, но молча.', 'The door came off. You both had to mend it, in silence.'} } }, MATE)
-page('quarrel_time', {'Тебя не бывает дома', 'You are never home'}, {'Ужин остыл второй раз. {n} накрывает его тарелкой. «Я не про еду. Я про то, что разговариваю с твоим пальто».', 'Dinner is cold for the second time. {n} covers it with a plate. "It is not about the food. It is that I talk to your coat."'}, {
+  { {'Хлопнуть дверью', 'Slam the door'}, { love = -14, stress = -4, mood = -8 }, {'Дверь отвалилась. Чинить пришлось вдвоём, но молча.', 'The door came off. You both had to mend it, in silence.'} } }, MATE end)
+page('quarrel_time', function() return {'Тебя не бывает дома', 'You are never home'}, {'Ужин остыл второй раз. {n} накрывает его тарелкой. «Я не про еду. Я про то, что разговариваю с твоим пальто».', 'Dinner is cold for the second time. {n} covers it with a plate. "It is not about the food. It is that I talk to your coat."'}, {
   { {'Остаться завтра дома', 'Stay home tomorrow'}, { love = 14, stress = -10, energy = 10 }, {'Целый день ничего не случилось. Это и было счастьем.', 'Nothing happened all day. That was what happiness looked like.'} },
   { {'Объяснить, ради чего работаешь', 'Explain what the work is for'}, { love = 2, stress = 3 }, {'{n} кивает. Но пальто всё же повесили на крючок подальше.', '{n} nods. But the coat was moved to a farther hook.'} },
-  { {'«Не начинай»', '"Do not start"'}, { love = -12, mood = -5 }, {'И правда, не начали. Сидели молча до ночи.', 'So nobody started. You sat in silence until night.'} } }, MATE)
-page('partner_ill', {'Жар', 'Fever'}, {'{n} {заболел|заболела}: лоб горячий, шутит невпопад. «Само пройдёт», — говорит {он|она} и роняет чашку.', '{n} is ill, with a hot forehead and odd jokes. "It will pass," {he|she} says and drops a cup.'}, {
+  { {'«Не начинай»', '"Do not start"'}, { love = -12, mood = -5 }, {'И правда, не начали. Сидели молча до ночи.', 'So nobody started. You sat in silence until night.'} } }, MATE end)
+page('partner_ill', function() return {'Жар', 'Fever'}, {'{n} {заболел|заболела}: лоб горячий, шутит невпопад. «Само пройдёт», — говорит {он|она} и роняет чашку.', '{n} is ill, with a hot forehead and odd jokes. "It will pass," {he|she} says and drops a cup.'}, {
   { {'Позвать врача · $9', 'Call a doctor · $9'}, { love = 12 }, {'Врач прописал порошки, тишину и вас рядом.', 'The doctor prescribed powders, quiet and your company.'}, cost = 9 * RATE, gov = true },
   { {'Сидеть ночами самому', 'Sit up nights yourself'}, { energy = -28, stress = 8, love = 15, craft = {12, 1} }, {'На третью ночь жар спал. Вы тоже уснули, сидя.', 'On the third night the fever broke. You fell asleep too, sitting up.'} },
-  { {'Понадеяться, что пройдёт', 'Hope it passes'}, { love = -15, mood = -6 }, {'Прошло. Но {n} {запомнил|запомнила}, кто приносил воду. Соседка.', 'It did. But {n} remembers who brought the water. The neighbour.'} } }, MATE)
-page('partner_offer', {'Хорошее место', 'A good position'}, {'{n} держит письмо: зовут старшим в мастерскую, деньги хорошие, но первый месяц на другом конце страны. «Я не поеду, если скажешь».', '{n} holds a letter: a senior post in a workshop, good money, but the first month is at the other end of the country. "I will not go if you say so."'}, {
+  { {'Понадеяться, что пройдёт', 'Hope it passes'}, { love = -15, mood = -6 }, {'Прошло. Но {n} {запомнил|запомнила}, кто приносил воду. Соседка.', 'It did. But {n} remembers who brought the water. The neighbour.'} } }, MATE end)
+page('partner_offer', function() return {'Хорошее место', 'A good position'}, {'{n} держит письмо: зовут старшим в мастерскую, деньги хорошие, но первый месяц на другом конце страны. «Я не поеду, если скажешь».', '{n} holds a letter: a senior post in a workshop, good money, but the first month is at the other end of the country. "I will not go if you say so."'}, {
   { {'«Поезжай, я справлюсь»', '"Go, I will manage"'}, function(h, a, notes) S.pay('world', 'hero', 26 * RATE, 'family'); apply({ love = 4, stress = 8 }, a, notes) end, {'Месяц вы жили на каше и письмах. Письма были лучше.', 'For a month you lived on porridge and letters. The letters were better.'} },
   { {'«Останься»', '"Stay"'}, { love = 8, mood = 6 }, {'Письмо порвано на мелкие части. {n} {смотрел|смотрела} на них чуть дольше, чем надо.', 'The letter was torn to pieces. {n} looked at them a little longer than needed.'} },
-  { {'«Решай {сам|сама}»', '"It is up to you"'}, function(h, a, notes) S.pay('world', 'hero', 14 * RATE, 'family'); apply({ love = -7 }, a, notes) end, {'{n} {решил|решила}. Но вопрос был не про работу.', '{n} decided. But the question had not been about the job.'} } }, MATE)
-page('partner_day', {'Забытая дата', 'A forgotten date'}, {'На столе скатерть и две свечи. {n} {нарядился|нарядилась} и смотрит с интересом: помните ли вы, какой сегодня день?', 'There is a tablecloth and two candles. {n} is dressed up and looks at you with interest: do you remember what day it is?'}, {
+  { {'«Решай {сам|сама}»', '"It is up to you"'}, function(h, a, notes) S.pay('world', 'hero', 14 * RATE, 'family'); apply({ love = -7 }, a, notes) end, {'{n} {решил|решила}. Но вопрос был не про работу.', '{n} decided. But the question had not been about the job.'} } }, MATE end)
+page('partner_day', function() return {'Забытая дата', 'A forgotten date'}, {'На столе скатерть и две свечи. {n} {нарядился|нарядилась} и смотрит с интересом: помните ли вы, какой сегодня день?', 'There is a tablecloth and two candles. {n} is dressed up and looks at you with interest: do you remember what day it is?'}, {
   { {'Достать подарок · $7', 'Produce a present · $7'}, { cash = -7, love = 14, mood = 10 }, {'Угадали. Почти: это был день, когда вы впервые поссорились.', 'You guessed right. Almost: it was the day of your first quarrel.'} },
   { {'Честно признаться, что забыли', 'Admit that you forgot'}, { love = 5, mood = 4 }, {'«Я тоже {забыл|забыла}, — смеётся {n}. — Просто захотелось свечей».', '"So did I," laughs {n}. "I just wanted candles."'} },
-  { {'«День получки?»', '"Payday?"'}, { love = -6, mood = 3 }, {'Свечи задули. Одну потом всё-таки зажгли снова.', 'The candles were blown out. One was lit again later.'} } }, MATE)
-page('leaving', {'Пустая вешалка', 'An empty hook'}, {'Чемодан стоит у двери. «Я не злюсь, — говорит {n}. — Просто здесь давно никого нет. Даже когда ты дома».', 'There is a suitcase by the door. "I am not angry," says {n}. "There has just been nobody here for a long time. Even when you are home."'}, {
+  { {'«День получки?»', '"Payday?"'}, { love = -6, mood = 3 }, {'Свечи задули. Одну потом всё-таки зажгли снова.', 'The candles were blown out. One was lit again later.'} } }, MATE end)
+page('leaving', function() return {'Пустая вешалка', 'An empty hook'}, {'Чемодан стоит у двери. «Я не злюсь, — говорит {n}. — Просто здесь давно никого нет. Даже когда ты дома».', 'There is a suitcase by the door. "I am not angry," says {n}. "There has just been nobody here for a long time. Even when you are home."'}, {
   { {'Просить остаться', 'Ask {him|her} to stay'}, function(h, a)
       local q = mate()
       if q and S.rnd(100) <= 60 + Hero.q(5) * 8 then q.love = 32; q.seen = S.st.day; return {'Чемодан вернулся на шкаф. Это последний раз, и вы оба это знаете.', 'The suitcase went back on the wardrobe. It is the last time, and you both know it.'} end
@@ -395,11 +389,11 @@ page('leaving', {'Пустая вешалка', 'An empty hook'}, {'Чемода
   { {'Помочь донести чемодан', 'Help to carry the suitcase'}, function(h, a)
       leave({ '{1} {2}: расстались по-доброму.', '{1} {2}: you parted kindly.' }); Hero.fx({ mood = -15 })
       return {'На станции вы говорили о погоде. Поезд был вовремя.', 'At the station you talked about the weather. The train was on time.'}
-    end } }, { who = whoMate, quiet = true })
-page('expecting', {'Нас будет больше', 'There will be more of us'}, {'{n} берёт вашу руку и говорит не сразу. К осени или к весне, врач ещё считает, но в доме точно станет шумно.', '{n} takes your hand and does not speak at once. The doctor is still counting the months, but the house will certainly get noisy.'}, {
+    end } }, { who = whoMate, quiet = true } end)
+page('expecting', function() return {'Нас будет больше', 'There will be more of us'}, {'{n} берёт вашу руку и говорит не сразу. К осени или к весне, врач ещё считает, но в доме точно станет шумно.', '{n} takes your hand and does not speak at once. The doctor is still counting the months, but the house will certainly get noisy.'}, {
   { {'Обнять и танцевать на кухне', 'Hug and dance in the kitchen'}, { love = 14, mood = 22, stress = -8 }, {'Соседи снизу постучали. Вы постучали в ответ.', 'The neighbours below knocked. You knocked back.'} },
   { {'Сразу мастерить колыбель', 'Start building a cradle'}, { love = 10, energy = -12, craft = {4, 4} }, {'Колыбель качается чуть вбок. Зато крепкая.', 'The cradle rocks slightly sideways. But it is solid.'} },
-  { {'Признаться, что страшно', 'Admit that you are scared'}, { love = 12, stress = -6 }, {'«Мне тоже», — говорит {n}. Вдвоём бояться легче.', '"Me too," says {n}. Being afraid is easier together.'} } }, MATE)
+  { {'Признаться, что страшно', 'Admit that you are scared'}, { love = 12, stress = -6 }, {'«Мне тоже», — говорит {n}. Вдвоём бояться легче.', '"Me too," says {n}. Being afraid is easier together.'} } }, MATE end)
 local function bornAs(d)
   return { function(a) tmp.f, tmp.n = a.f, freeName(a.f, a.i + d); return first(tmp) end, function(h, a)
     local k = addKid(a.f, 0, freeName(a.f, a.i + d))
@@ -409,53 +403,53 @@ local function bornAs(d)
     return L('Теперь в доме есть ', 'Now there is ') .. kidName(k) .. L('. Спать в ближайший год никто не будет.', ' in the house. Nobody will sleep for a year.')
   end }
 end
-page('born', {'Имя', 'A name'}, {'Ночь, белый коридор, чужие шаги за дверью. Потом крик, такой сердитый, будто {его|её} разбудили не вовремя. Осталось придумать имя.', 'A night, a white corridor, footsteps behind the door. Then a cry, so angry as if somebody had been woken at a bad time. What is left is the name.'},
-  { bornAs(0), bornAs(3) }, { quiet = true })
-page('adopt', {'Приют', 'The orphanage'}, {'Длинный коридор, железные кровати, двадцать пар глаз. {n}, {m} лет, не смотрит на вас нарочно: {он|она} чинит игрушечный паровоз и сердито сопит.', 'A long corridor, iron beds, twenty pairs of eyes. {n}, aged {m}, refuses to look at you on purpose: {he|she} is mending a toy engine and breathing angrily.'}, {
+page('born', function() return {'Имя', 'A name'}, {'Ночь, белый коридор, чужие шаги за дверью. Потом крик, такой сердитый, будто {его|её} разбудили не вовремя. Осталось придумать имя.', 'A night, a white corridor, footsteps behind the door. Then a cry, so angry as if somebody had been woken at a bad time. What is left is the name.'},
+  { bornAs(0), bornAs(3) }, { quiet = true } end)
+page('adopt', function() return {'Приют', 'The orphanage'}, {'Длинный коридор, железные кровати, двадцать пар глаз. {n}, {m} лет, не смотрит на вас нарочно: {он|она} чинит игрушечный паровоз и сердито сопит.', 'A long corridor, iron beds, twenty pairs of eyes. {n}, aged {m}, refuses to look at you on purpose: {he|she} is mending a toy engine and breathing angrily.'}, {
   { {'Подать инструмент и ждать', 'Hand over a tool and wait'}, function(h, a)
       local s = say({'Через час паровоз поехал. Через два {n} {спросил|спросила}: «А у вас дома есть рельсы?» Бумаги и одежда обошлись в $25.', 'In an hour the engine ran. In two, {n} asked: "Do you have rails at home?" Papers and clothes cost $25.'}, a)
       addKid(a.f, a.m, a.nm, true); Hero.fx({ mood = 18 })
       return s
     end, cost = 25 * RATE, gov = true },
-  { {'Уйти: вы ещё не готовы', 'Leave: you are not ready'}, { stress = 5 }, {'Паровоз за спиной стукнул по полу. Вы не обернулись.', 'The engine hit the floor behind you. You did not look back.'} } }, { quiet = true })
+  { {'Уйти: вы ещё не готовы', 'Leave: you are not ready'}, { stress = 5 }, {'Паровоз за спиной стукнул по полу. Вы не обернулись.', 'The engine hit the floor behind you. You did not look back.'} } }, { quiet = true } end)
 
 -- Growing up: one page at each of these ages ----------------------------------------------------------------------
 local KID = { who = whoKid }
-page('k1', {'Первый шаг', 'The first step'}, {'{n} стоит, держась за вашу штанину, смотрит на окно и вдруг отпускает руку.', '{n} stands holding your trouser leg, looks at the window and suddenly lets go.'}, {
+page('k1', function() return {'Первый шаг', 'The first step'}, {'{n} стоит, держась за вашу штанину, смотрит на окно и вдруг отпускает руку.', '{n} stands holding your trouser leg, looks at the window and suddenly lets go.'}, {
   { {'Ловить', 'Catch {him|her}'}, { bond = 8, mood = 12 }, {'Четыре шага и ваши руки. Потом ещё раз двадцать.', 'Four steps and your hands. Then twenty more times.'} },
-  { {'Дать дойти {самому|самой}', 'Let {him|her} get there alone'}, { bond = 5, mood = 12 }, {'{n} {дошёл|дошла} до окна и {ударил|ударила} по нему ладонью: моё.', '{n} reached the window and slapped it: mine.'} } }, KID)
-page('k3', {'Ночной кашель', 'A cough at night'}, {'{n} горит и зовёт вас не по имени, а просто криком. До утра далеко, до врача ещё дальше.', '{n} is burning up and calls for you with no name, just a cry. Morning is far off and the doctor is farther.'}, {
+  { {'Дать дойти {самому|самой}', 'Let {him|her} get there alone'}, { bond = 5, mood = 12 }, {'{n} {дошёл|дошла} до окна и {ударил|ударила} по нему ладонью: моё.', '{n} reached the window and slapped it: mine.'} } }, KID end)
+page('k3', function() return {'Ночной кашель', 'A cough at night'}, {'{n} горит и зовёт вас не по имени, а просто криком. До утра далеко, до врача ещё дальше.', '{n} is burning up and calls for you with no name, just a cry. Morning is far off and the doctor is farther.'}, {
   { {'Бежать за врачом · $10', 'Run for the doctor · $10'}, { bond = 8, energy = -14 }, {'Врач приехал в пальто поверх пижамы. Успели.', 'The doctor came in a coat over pyjamas. In time.'}, cost = 10 * RATE, gov = true },
   { {'Дать лекарство из аптеки', 'Give medicine from the chemist'}, { bond = 8, stress = 6 }, {'К рассвету {n} {спросил|спросила} про завтрак. Лучший вопрос на свете.', 'By dawn {n} asked about breakfast. The best question in the world.'}, cost = 25, shown = true, can = noMeds },
-  { {'Отпаивать чаем и не спать', 'Give tea and stay awake'}, { energy = -30, stress = 14, bond = 10 }, {'Три ночи. На четвёртую {n} {уснул|уснула} у вас на плече, и вы не шевелились до полудня.', 'Three nights. On the fourth {n} slept on your shoulder, and you did not move until noon.'} } }, KID)
-page('k5', {'Почему', 'Why'}, {'«Почему солнце не падает? Почему дядя хромает? Почему у нас мало денег?» {n} задаёт сорок вопросов за обед и на каждый ждёт ответа.', '"Why does the sun not fall? Why does that man limp? Why do we have little money?" {n} asks forty questions over lunch and wants an answer to each.'}, {
+  { {'Отпаивать чаем и не спать', 'Give tea and stay awake'}, { energy = -30, stress = 14, bond = 10 }, {'Три ночи. На четвёртую {n} {уснул|уснула} у вас на плече, и вы не шевелились до полудня.', 'Three nights. On the fourth {n} slept on your shoulder, and you did not move until noon.'} } }, KID end)
+page('k5', function() return {'Почему', 'Why'}, {'«Почему солнце не падает? Почему дядя хромает? Почему у нас мало денег?» {n} задаёт сорок вопросов за обед и на каждый ждёт ответа.', '"Why does the sun not fall? Why does that man limp? Why do we have little money?" {n} asks forty questions over lunch and wants an answer to each.'}, {
   { {'Отвечать на все', 'Answer them all'}, { bond = 10, energy = -8, kidedu = 1 }, {'На тридцать восьмом вы сами задумались.', 'The thirty-eighth made you think too.'} },
   { {'Придумывать смешные ответы', 'Invent funny answers'}, { bond = 9, mood = 8 }, {'Теперь вся улица знает, что солнце приколочено.', 'Now the whole street knows that the sun is nailed on.'} },
-  { {'«Вырастешь, узнаешь»', '"You will learn when you grow up"'}, { bond = -5 }, {'{n} {ушёл|ушла} спрашивать у соседей. Они отвечали охотно.', '{n} went to ask the neighbours. They answered gladly.'} } }, KID)
-page('k7', {'Школа', 'School'}, {'{n} {вырос|выросла} из всех рубашек. Учитель сказал: грифельная доска, ботинки и книги обойдутся в $8. Или пусть помогает дома, многие так делают.', '{n} has outgrown every shirt. The teacher says a slate, boots and books will cost $8. Or let the child help at home, as many do.'}, {
+  { {'«Вырастешь, узнаешь»', '"You will learn when you grow up"'}, { bond = -5 }, {'{n} {ушёл|ушла} спрашивать у соседей. Они отвечали охотно.', '{n} went to ask the neighbours. They answered gladly.'} } }, KID end)
+page('k7', function() return {'Школа', 'School'}, {'{n} {вырос|выросла} из всех рубашек. Учитель сказал: грифельная доска, ботинки и книги обойдутся в $8. Или пусть помогает дома, многие так делают.', '{n} has outgrown every shirt. The teacher says a slate, boots and books will cost $8. Or let the child help at home, as many do.'}, {
   { {'Собрать в школу · $8', 'Get ready for school · $8'}, { cash = -8, bond = 6, kidedu = 2 }, {'В первый день {n} {пришёл|пришла} без ботинок: {отдал|отдала} тому, у кого не было.', 'On the first day {n} came back without boots: {he|she} gave them to someone who had none.'} },
   { {'Учить дома по вечерам', 'Teach at home in the evenings'}, { energy = -16, bond = 12, kidedu = 2 }, {'Буквы учили по газете. Первое слово было «убыток».', 'You learned letters from the newspaper. The first word was "loss".'} },
-  { {'Пусть помогает по хозяйству', 'Let {him|her} help at home'}, { bond = -4, cash = 4 }, {'{n} таскает воду и смотрит вслед тем, кто идёт с книжками.', '{n} carries water and watches the ones who walk by with books.'} } }, KID)
-page('k9', {'Рыжая дворняга', 'A ginger mongrel'}, {'За пазухой у {g} что-то скулит. «Он сам за мной пошёл. Он почти не ест. Он будет сторожить». Пёс в это время ест ваш ботинок.', 'Something is whining inside {n}\'s coat. "He followed me. He hardly eats. He will be a watchdog." Meanwhile the dog is eating your boot.'}, {
+  { {'Пусть помогает по хозяйству', 'Let {him|her} help at home'}, { bond = -4, cash = 4 }, {'{n} таскает воду и смотрит вслед тем, кто идёт с книжками.', '{n} carries water and watches the ones who walk by with books.'} } }, KID end)
+page('k9', function() return {'Рыжая дворняга', 'A ginger mongrel'}, {'За пазухой у {g} что-то скулит. «Он сам за мной пошёл. Он почти не ест. Он будет сторожить». Пёс в это время ест ваш ботинок.', 'Something is whining inside {n}\'s coat. "He followed me. He hardly eats. He will be a watchdog." Meanwhile the dog is eating your boot.'}, {
   { {'Оставить', 'Keep him'}, { bond = 14, mood = 10, cash = -3 }, {'Пса назвали Генералом. Он боится кур.', 'They named the dog General. He is afraid of chickens.'} },
   { {'Найти псу хороший двор', 'Find the dog a good yard'}, { bond = 2, energy = -5 }, {'{n} ходит к нему каждый день. Генерал вырос и делает вид, что помнит.', '{n} visits him daily. The General grew up and pretends to remember.'} },
-  { {'Выгнать', 'Turn him out'}, { bond = -14, stress = 3 }, {'Три дня тишины. Вам не хватало даже «почему».', 'Three days of silence. You even missed the "why".'} } }, KID)
-page('k11', {'Чужие яблоки', 'Someone else\'s apples'}, {'Садовник привёл {v} за ухо. Полная рубашка яблок, колено разбито, а {он|она} смотрит не виновато, а с вызовом.', 'The gardener brought {n} in by the ear. A shirt full of apples, a grazed knee, and the look is not guilty but defiant.'}, {
+  { {'Выгнать', 'Turn him out'}, { bond = -14, stress = 3 }, {'Три дня тишины. Вам не хватало даже «почему».', 'Three days of silence. You even missed the "why".'} } }, KID end)
+page('k11', function() return {'Чужие яблоки', 'Someone else\'s apples'}, {'Садовник привёл {v} за ухо. Полная рубашка яблок, колено разбито, а {он|она} смотрит не виновато, а с вызовом.', 'The gardener brought {n} in by the ear. A shirt full of apples, a grazed knee, and the look is not guilty but defiant.'}, {
   { {'Вместе отработать у садовника', 'Work it off together'}, { bond = 12, energy = -14, fame = 1 }, {'К вечеру садовник {сам|сам} насыпал вам ведро.', 'By evening the gardener filled a bucket for you himself.'} },
   { {'Заплатить $4 и поговорить', 'Pay $4 and talk'}, { cash = -4, bond = 6 }, {'Выяснилось: яблоки были для соседской девочки, которая болеет.', 'It turned out the apples were for a sick girl next door.'} },
-  { {'Наказать', 'Punish'}, { bond = -10, stress = 4 }, {'{n} больше не {попался|попалась}. Это не одно и то же, что «не {брал|брала}».', '{n} was never caught again. That is not the same as never doing it again.'} } }, KID)
-page('k13', {'«Вы ничего не понимаете»', '"You understand nothing"'}, {'Дверь закрыта, за ней тихо. На двери бумажка: «Не входить». {n} {вырос|выросла} за одно лето и теперь стесняется вашей шляпы.', 'The door is shut and there is silence behind it. A note says "Keep out". {n} grew up in one summer and is now ashamed of your hat.'}, {
+  { {'Наказать', 'Punish'}, { bond = -10, stress = 4 }, {'{n} больше не {попался|попалась}. Это не одно и то же, что «не {брал|брала}».', '{n} was never caught again. That is not the same as never doing it again.'} } }, KID end)
+page('k13', function() return {'«Вы ничего не понимаете»', '"You understand nothing"'}, {'Дверь закрыта, за ней тихо. На двери бумажка: «Не входить». {n} {вырос|выросла} за одно лето и теперь стесняется вашей шляпы.', 'The door is shut and there is silence behind it. A note says "Keep out". {n} grew up in one summer and is now ashamed of your hat.'}, {
   { {'Подсунуть под дверь смешную записку', 'Slip a funny note under the door'}, { bond = 10, mood = 8 }, {'Через час записка вернулась с исправленными ошибками и рисунком.', 'An hour later it came back with the spelling corrected and a drawing.'} },
   { {'Оставить в покое', 'Leave {him|her} alone'}, { bond = 4 }, {'К ужину {n} {вышел|вышла} {сам|сама} и {сказал|сказала}: «Шляпа ничего».', 'By dinner {n} came out and said: "The hat is all right."'} },
-  { {'Снять дверь с петель', 'Take the door off'}, { bond = -12, craft = {4, 1} }, {'Теперь нет двери и нет разговора.', 'Now there is no door and no conversation.'} } }, KID)
-page('k15', {'Кем быть', 'What to become'}, {'{n} стоит с вами одного роста. «Мне пора решать. Учитель хвалит, мастер зовёт, а я не знаю. Ты как {выбирал|выбирал}?»', '{n} is as tall as you are. "It is time to decide. The teacher praises me, the craftsman wants me, and I do not know. How did you choose?"'}, {
+  { {'Снять дверь с петель', 'Take the door off'}, { bond = -12, craft = {4, 1} }, {'Теперь нет двери и нет разговора.', 'Now there is no door and no conversation.'} } }, KID end)
+page('k15', function() return {'Кем быть', 'What to become'}, {'{n} стоит с вами одного роста. «Мне пора решать. Учитель хвалит, мастер зовёт, а я не знаю. Ты как {выбирал|выбирал}?»', '{n} is as tall as you are. "It is time to decide. The teacher praises me, the craftsman wants me, and I do not know. How did you choose?"'}, {
   { {'Учиться дальше · $45', 'Study further · $45'}, { cash = -45, bond = 10, kidedu = 3 }, {'Письма из училища приходят по средам. В каждом просьба о варенье.', 'Letters from college come on Wednesdays. Each asks for jam.'} },
   { {'Взять в своё ремесло', 'Teach your own craft'}, function(h, a, notes)
       local k = kidOf(a)
       if k then k.lv = max(k.lv or 0, 12, h.skill // 2) end
       apply({ bond = 12, energy = -8 }, a, notes)
     end, {'Первая работа вышла кривой. Вы поставили её на видное место.', 'The first piece came out crooked. You put it where everyone can see it.'} },
-  { {'«Слушай себя»', '"Listen to yourself"'}, { bond = 8 }, {'{n} неделю {ходил|ходила} молча, а потом {сказал|сказала}: «Буду писать в газету».', '{n} was silent for a week and then said: "I will write for a newspaper."'} } }, KID)
+  { {'«Слушай себя»', '"Listen to yourself"'}, { bond = 8 }, {'{n} неделю {ходил|ходила} молча, а потом {сказал|сказала}: «Буду писать в газету».', '{n} was silent for a week and then said: "I will write for a newspaper."'} } }, KID end)
 local function toKid(n, fx)
   return function(h, a, notes)
     local k = kidOf(a)
@@ -464,14 +458,14 @@ local function toKid(n, fx)
     apply(fx, a, notes)
   end
 end
-page('k18', {'Чемодан у двери', 'A suitcase by the door'}, {'{n} {уложил|уложила} вещи. Мало, но книгу и тот самый паровозик {взял|взяла}. «Я буду писать. Правда».', '{n} has packed. Not much, but the book and that old toy are there. "I will write. I really will."'}, {
+page('k18', function() return {'Чемодан у двери', 'A suitcase by the door'}, {'{n} {уложил|уложила} вещи. Мало, но книгу и тот самый паровозик {взял|взяла}. «Я буду писать. Правда».', '{n} has packed. Not much, but the book and that old toy are there. "I will write. I really will."'}, {
   { {'Дать $30 на дорогу', 'Give $30 for the road'}, toKid(30 * RATE, { bond = 14, away = 1, mood = -4 }), {'Поезд ушёл. Вы ещё долго махали, уже просто семафору.', 'The train left. You kept waving for a long time, by then only at the signal.'}, can = function() return short(30 * RATE) end },
   { {'Обнять и отпустить', 'Hug and let go'}, { bond = 8, away = 1, mood = -6 }, {'Дома стало слышно часы.', 'At home you can hear the clock now.'} },
-  { {'Попросить остаться рядом', 'Ask {him|her} to stay near'}, { bond = -2, mood = 4 }, {'{n} {остался|осталась}. Чемодан стоит под кроватью, собранный.', '{n} stayed. The suitcase is under the bed, still packed.'} } }, KID)
-page('k_letter', {'Письмо от {g}', 'A letter from {n}'}, {'Почерк стал взрослым. {n} пишет о работе, о комнате с видом на депо и между строк спрашивает, здоровы ли вы.', 'The handwriting is grown-up now. {n} writes about work, about a room with a view of the depot and, between the lines, asks if you are well.'}, {
+  { {'Попросить остаться рядом', 'Ask {him|her} to stay near'}, { bond = -2, mood = 4 }, {'{n} {остался|осталась}. Чемодан стоит под кроватью, собранный.', '{n} stayed. The suitcase is under the bed, still packed.'} } }, KID end)
+page('k_letter', function() return {'Письмо от {g}', 'A letter from {n}'}, {'Почерк стал взрослым. {n} пишет о работе, о комнате с видом на депо и между строк спрашивает, здоровы ли вы.', 'The handwriting is grown-up now. {n} writes about work, about a room with a view of the depot and, between the lines, asks if you are well.'}, {
   { {'Ответить длинным письмом', 'Write a long answer'}, { bond = 8, stress = -8 }, {'Вы хотели написать три строки. Вышло шесть страниц.', 'You meant to write three lines. It came to six pages.'} },
   { {'Послать $10', 'Send $10'}, toKid(10 * RATE, { bond = 7 }), {'Через месяц деньги вернулись: «Купи себе пальто».', 'A month later the money came back: "Buy yourself a coat."'}, can = function() return short(10 * RATE) end },
-  { {'Позвать в гости', 'Invite {him|her}'}, { bond = 10, mood = 14, energy = -5 }, {'{n} {приехал|приехала} на два дня и {починил|починила} всё, что скрипело.', '{n} came for two days and mended everything that creaked.'} } }, KID)
+  { {'Позвать в гости', 'Invite {him|her}'}, { bond = 10, mood = 14, energy = -5 }, {'{n} {приехал|приехала} на два дня и {починил|починила} всё, что скрипело.', '{n} came for two days and mended everything that creaked.'} } }, KID end)
 local function fromKid(n)
   return function(h, a, notes)
     local k = kidOf(a)
@@ -480,26 +474,26 @@ local function fromKid(n)
     S.pay('world', 'hero', n, 'family')
   end
 end
-page('k_help', {'Помощь от детей', 'Help from the children'}, {'{n} кладёт на стол конверт. «Ты {кормил|кормил} меня восемнадцать лет. Не спорь».', '{n} puts an envelope on the table. "You fed me for eighteen years. Do not argue."'}, {
+page('k_help', function() return {'Помощь от детей', 'Help from the children'}, {'{n} кладёт на стол конверт. «Ты {кормил|кормил} меня восемнадцать лет. Не спорь».', '{n} puts an envelope on the table. "You fed me for eighteen years. Do not argue."'}, {
   { {'Принять', 'Accept'}, fromKid(24 * RATE), {'Принимать оказалось труднее, чем давать.', 'Accepting turned out harder than giving.'}, { bond = 4, mood = 8 } },
-  { {'Взять только на чай', 'Take just enough for tea'}, fromKid(4 * RATE), {'Чай пили до полуночи.', 'You drank tea until midnight.'}, { bond = 9, mood = 10 } } }, KID)
+  { {'Взять только на чай', 'Take just enough for tea'}, fromKid(4 * RATE), {'Чай пили до полуночи.', 'You drank tea until midnight.'}, { bond = 9, mood = 10 } } }, KID end)
 
 -- Parents ---------------------------------------------------------------------------------------------------------
 local KIN = { who = whoKin }
-page('kin_ill', {'Телеграмма из дома', 'A telegram from home'}, {'«{n} болеет. Спрашивает о тебе». Врач в городе {c} берёт деньги вперёд.', '"{n} is ill and asks about you." The doctor near {c} wants to be paid in advance.'}, {
+page('kin_ill', function() return {'Телеграмма из дома', 'A telegram from home'}, {'«{n} болеет. Спрашивает о тебе». Врач в городе {c} берёт деньги вперёд.', '"{n} is ill and asks about you." The doctor near {c} wants to be paid in advance.'}, {
   { {'Послать $20 на врача', 'Send $20 for a doctor'}, function(h, a) cure(a, 92); Hero.fx({ mood = 4 }) end, {'Через неделю пришла открытка: {n} уже {ругается|ругается} с врачом. Значит, жить будет.', 'A week later a postcard came: {n} is already arguing with the doctor. A good sign.'}, cost = 20 * RATE, gov = true },
   { {'Послать лекарство', 'Send medicine'}, function(h, a) cure(a, 80) end, {'Посылка шла четыре дня. Вы считали каждый.', 'The parcel took four days. You counted each one.'}, cost = 25, shown = true, can = noMeds },
-  { {'Написать, что приедете потом', 'Write that you will come later'}, function(h, a) cure(a, 55); Hero.fx({ mood = -5 }) end, {'«Потом» хорошее слово. Только длинное.', '"Later" is a good word. Only a long one.'} } }, KIN)
-page('kin_parcel', {'Посылка из дома', 'A parcel from home'}, {'Ящик, обшитый тканью. {n} {положил|положила} варенье, вязаные носки и записку: «Носи, не экономь. Мы не бедные».', 'A box sewn into cloth. {n} packed jam, knitted socks and a note: "Wear them, do not save them. We are not poor."'}, {
+  { {'Написать, что приедете потом', 'Write that you will come later'}, function(h, a) cure(a, 55); Hero.fx({ mood = -5 }) end, {'«Потом» хорошее слово. Только длинное.', '"Later" is a good word. Only a long one.'} } }, KIN end)
+page('kin_parcel', function() return {'Посылка из дома', 'A parcel from home'}, {'Ящик, обшитый тканью. {n} {положил|положила} варенье, вязаные носки и записку: «Носи, не экономь. Мы не бедные».', 'A box sewn into cloth. {n} packed jam, knitted socks and a note: "Wear them, do not save them. We are not poor."'}, {
   { {'Надеть носки сразу', 'Put the socks on at once'}, { rations = 2, mood = 14, stress = -8 }, {'Один длиннее другого. Теплее не бывает.', 'One is longer than the other. Nothing is warmer.'} },
-  { {'Отправить в ответ $8 и письмо', 'Send back $8 and a letter'}, { rations = 2, cash = -8, mood = 16, stress = -10 }, {'Деньги {n} {спрятал|спрятала}, а письмо {читал|читала} соседям.', '{n} hid the money and read the letter to the neighbours.'} } }, KIN)
-page('kin_help', {'Дома прохудилась крыша', 'The roof at home leaks'}, {'{n} пишет бодро, и это настораживает. В конце приписка: «Таз стоит ровно посередине, так что всё хорошо».', '{n} writes cheerfully, which is worrying. At the end: "The basin stands exactly in the middle, so all is well."'}, {
+  { {'Отправить в ответ $8 и письмо', 'Send back $8 and a letter'}, { rations = 2, cash = -8, mood = 16, stress = -10 }, {'Деньги {n} {спрятал|спрятала}, а письмо {читал|читала} соседям.', '{n} hid the money and read the letter to the neighbours.'} } }, KIN end)
+page('kin_help', function() return {'Дома прохудилась крыша', 'The roof at home leaks'}, {'{n} пишет бодро, и это настораживает. В конце приписка: «Таз стоит ровно посередине, так что всё хорошо».', '{n} writes cheerfully, which is worrying. At the end: "The basin stands exactly in the middle, so all is well."'}, {
   { {'Послать $12 на кровлю', 'Send $12 for the roof'}, { cash = -12, mood = 10 }, {'Таз теперь {у него|у неё} под цветами.', 'The basin now holds flowers.'} },
-  { {'Попросить соседей помочь', 'Ask the neighbours to help'}, { energy = -5, stress = 3 }, {'Починили за вечер и ужин. Ужин вам потом припомнят.', 'They mended it for one evening and one dinner. You will hear about that dinner.'} } }, KIN)
-page('kin_dead', {'Чёрная рамка', 'A black border'}, {'{n}. Письмо пришло с опозданием, как всё важное. В конверте лежит пуговица от старого пальто: вы играли ею, когда были маленькими.', '{n}. The letter came late, as important things do. There is a button from an old coat in the envelope: you used to play with it as a child.'}, {
+  { {'Попросить соседей помочь', 'Ask the neighbours to help'}, { energy = -5, stress = 3 }, {'Починили за вечер и ужин. Ужин вам потом припомнят.', 'They mended it for one evening and one dinner. You will hear about that dinner.'} } }, KIN end)
+page('kin_dead', function() return {'Чёрная рамка', 'A black border'}, {'{n}. Письмо пришло с опозданием, как всё важное. В конверте лежит пуговица от старого пальто: вы играли ею, когда были маленькими.', '{n}. The letter came late, as important things do. There is a button from an old coat in the envelope: you used to play with it as a child.'}, {
   { {'Поехать проститься · $10', 'Go to say goodbye · $10'}, { cash = -10, stress = 6, mood = -14, energy = -10 }, {'У могилы стояло больше людей, чем вы думали. Каждый рассказал что-то своё.', 'More people stood at the grave than you expected. Each told a story.'} },
-  { {'Зажечь свечу здесь', 'Light a candle here'}, { mood = -16, stress = 4 }, {'Свеча горела ровно, до конца.', 'The candle burned steadily to the end.'} } }, { quiet = true })
-page('kin_house', {'Ключ от дома', 'The key to the house'}, {'Родителей больше нет. Нотариус в городе {c} передал ключ: дом теперь ваш. Внутри пахнет так же, только никто не выходит навстречу.', 'Your parents are gone. A notary in {c} handed over a key: the house is yours now. It smells the same inside, but nobody comes to meet you.'}, {
+  { {'Зажечь свечу здесь', 'Light a candle here'}, { mood = -16, stress = 4 }, {'Свеча горела ровно, до конца.', 'The candle burned steadily to the end.'} } }, { quiet = true } end)
+page('kin_house', function() return {'Ключ от дома', 'The key to the house'}, {'Родителей больше нет. Нотариус в городе {c} передал ключ: дом теперь ваш. Внутри пахнет так же, только никто не выходит навстречу.', 'Your parents are gone. A notary in {c} handed over a key: the house is yours now. It smells the same inside, but nobody comes to meet you.'}, {
   { {'Оставить дом себе', 'Keep the house'}, {}, {'На косяке отметки вашего роста. Последняя в двенадцать лет.', 'There are marks of your height on the door frame. The last is from age twelve.'} },
   { {'Продать и взять деньги', 'Sell it'}, function(h, a)
       local home = h.home
@@ -507,22 +501,22 @@ page('kin_house', {'Ключ от дома', 'The key to the house'}, {'Роди
       local s = A.by.sell_home.run(h, S.st.towns[home.town])
       Hero.fx({ mood = -8 })
       return s .. ' ' .. L('Покупатель обещал не рубить яблоню.', 'The buyer promised not to cut down the apple tree.')
-    end } }, { quiet = true })
+    end } }, { quiet = true } end)
 
 -- Upbringing (src/71_kin.lua) -------------------------------------------------------------------------------------
 local PRICE = { priv = 14 * RATE, board = 24 * RATE, tut = 8 * RATE }
 local function price(a) return a.v end
-page('kn_snob', {'Приглашён граф', 'The count is coming'}, {'{n} просит вас не приходить на школьный праздник. Там будут родители с гербами, а у вас «слишком честные ботинки».', '{n} asks you not to come to the school party. There will be parents with crests, and your boots are "too honest".'}, {
+page('kn_snob', function() return {'Приглашён граф', 'The count is coming'}, {'{n} просит вас не приходить на школьный праздник. Там будут родители с гербами, а у вас «слишком честные ботинки».', '{n} asks you not to come to the school party. There will be parents with crests, and your boots are "too honest".'}, {
   { {'Прийти в этих ботинках', 'Come in those very boots'}, function(h, a)
       if try(5, 30) then near(a, 10); lift(kidOf(a), 2); return {'Граф спросил, кто шил. Ботинки обсуждали весь вечер. {n} {держал|держала} вас под руку.', 'The count asked who had made them. The boots were the talk of the evening. {n} held your arm all night.'} end
       near(a, -8); return {'Вы поскользнулись и увезли с собой скатерть. С графом, который за неё держался.', 'You slipped and took the tablecloth with you. And the count, who was holding on to it.'}
     end },
   { {'Купить новые · {m}', 'Buy new ones · {m}'}, function(h, a) near(a, 3); lift(kidOf(a), 5); return {'Ботинки жали, но сияли. {n} {понял|поняла}, как делаются знакомства, и это немного грустно.', 'The boots pinched but shone. {n} learned how acquaintances are made, which is a little sad.'} end, cost = price },
-  { {'Остаться дома', 'Stay at home'}, function(h, a) near(a, -6); return {'Вечером {n} {принёс|принесла} вам пирожное в кармане. Помятое, но своё.', 'In the evening {n} brought you a cake in a pocket. Squashed, but from the heart.'} end, { mood = -6 } } }, KID)
-page('kn_night', {'Окно второго этажа', 'A first-floor window'}, {'Телеграмма из пансиона: {n} {пропал|пропала} ночью вместе с простынёй. Утром звонят в дверь. На пороге простыня, в простыне {n}: «Я {соскучился|соскучилась}».', 'A telegram from the boarding school: {n} vanished in the night with a bedsheet. In the morning the doorbell rings. On the step is the sheet, and in it {n}: "I missed you."'}, {
+  { {'Остаться дома', 'Stay at home'}, function(h, a) near(a, -6); return {'Вечером {n} {принёс|принесла} вам пирожное в кармане. Помятое, но своё.', 'In the evening {n} brought you a cake in a pocket. Squashed, but from the heart.'} end, { mood = -6 } } }, KID end)
+page('kn_night', function() return {'Окно второго этажа', 'A first-floor window'}, {'Телеграмма из пансиона: {n} {пропал|пропала} ночью вместе с простынёй. Утром звонят в дверь. На пороге простыня, в простыне {n}: «Я {соскучился|соскучилась}».', 'A telegram from the boarding school: {n} vanished in the night with a bedsheet. In the morning the doorbell rings. On the step is the sheet, and in it {n}: "I missed you."'}, {
   { {'Оставить дома насовсем', 'Keep them home for good'}, function(h, a) local k = kidOf(a); k.sch = nil; near(a, 18); return {'Директор прислал счёт за простыню и вздох облегчения.', 'The headmaster sent a bill for the sheet and a sigh of relief.'} end, { mood = 12 } },
-  { {'Накормить и отвезти обратно', 'Feed them and take them back'}, function(h, a) near(a, -5); lift(kidOf(a), 2); return {'Ехали молча. На перроне {n} {сказал|сказала}: «Простыню оставь себе». Вы оставили.', 'You travelled in silence. On the platform {n} said: "Keep the sheet." You did.'} end, { stress = 6 } } }, KID)
-page('kn_gift', {'Дарование', 'A gift'}, {'Учитель бежит за вами три квартала. У {g} талант. Он не знает, к чему, но стены трясутся.', 'A teacher has run after you for three blocks. {n} has a talent. He does not know what for, but the walls shake.'}, {
+  { {'Накормить и отвезти обратно', 'Feed them and take them back'}, function(h, a) near(a, -5); lift(kidOf(a), 2); return {'Ехали молча. На перроне {n} {сказал|сказала}: «Простыню оставь себе». Вы оставили.', 'You travelled in silence. On the platform {n} said: "Keep the sheet." You did.'} end, { stress = 6 } } }, KID end)
+page('kn_gift', function() return {'Дарование', 'A gift'}, {'Учитель бежит за вами три квартала. У {g} талант. Он не знает, к чему, но стены трясутся.', 'A teacher has run after you for three blocks. {n} has a talent. He does not know what for, but the walls shake.'}, {
   { {'Оплатить занятия · {m}', 'Pay for lessons · {m}'}, function(h, a)
       local k = fit(kidOf(a)); local j = 1
       for i = 2, 6 do if k.st[i] > k.st[j] then j = i end end
@@ -535,19 +529,19 @@ page('kn_gift', {'Дарование', 'A gift'}, {'Учитель бежит з
       lift(k, j); near(a, 6)
       return {'Вы выучили больше, чем {n}. Но вместе, и это было главное.', 'You learned more than {n} did. But together, and that was the point.'}
     end, { energy = -16 } },
-  { {'Пусть просто растёт', 'Let them simply grow'}, function(h, a) near(a, 3); return {'Талант обиделся и ушёл в свист. Зато какой свист.', 'The talent took offence and went into whistling. But what whistling.'} end } }, KID)
-page('kn_fight', {'Синяк', 'A black eye'}, {'У {g} синяк, а у сына начальника полиции два. «Он сказал, что ты никто. Я {сказал|сказала}, что у тебя хотя бы есть я».', '{n} has a black eye, and the son of the police chief has two. "He said you are nobody. I said that at least you have me."'}, {
+  { {'Пусть просто растёт', 'Let them simply grow'}, function(h, a) near(a, 3); return {'Талант обиделся и ушёл в свист. Зато какой свист.', 'The talent took offence and went into whistling. But what whistling.'} end } }, KID end)
+page('kn_fight', function() return {'Синяк', 'A black eye'}, {'У {g} синяк, а у сына начальника полиции два. «Он сказал, что ты никто. Я {сказал|сказала}, что у тебя хотя бы есть я».', '{n} has a black eye, and the son of the police chief has two. "He said you are nobody. I said that at least you have me."'}, {
   { {'Молча приложить ложку', 'Press a cold spoon to it'}, function(h, a) near(a, 12); lift(kidOf(a), 1); return {'Ложка нагрелась, вы нет. Потом долго сидели рядом.', 'The spoon grew warm, you stayed cool. Then you sat side by side for a long time.'} end, { mood = 10 } },
-  { {'Отвести извиняться', 'Take them to apologise'}, function(h, a) near(a, -6); lift(kidOf(a), 5); return {'{n} {извинился|извинилась} так вежливо, что начальник полиции встал.', '{n} apologised so politely that the police chief stood up.'} end, { fame = 3 } } }, KID)
-page('kn_talk', {'«А мы богатые?»', '"Are we rich?"'}, {'{n} спрашивает за ужином: «А мы богатые или бедные?» Все перестали жевать. Вилка упала сама.', '{n} asks at dinner: "Are we rich or poor?" Everybody stopped chewing. A fork fell by itself.'}, {
+  { {'Отвести извиняться', 'Take them to apologise'}, function(h, a) near(a, -6); lift(kidOf(a), 5); return {'{n} {извинился|извинилась} так вежливо, что начальник полиции встал.', '{n} apologised so politely that the police chief stood up.'} end, { fame = 3 } } }, KID end)
+page('kn_talk', function() return {'«А мы богатые?»', '"Are we rich?"'}, {'{n} спрашивает за ужином: «А мы богатые или бедные?» Все перестали жевать. Вилка упала сама.', '{n} asks at dinner: "Are we rich or poor?" Everybody stopped chewing. A fork fell by itself.'}, {
   { {'Показать расходную книгу', 'Show the account book'}, function(h, a) lift(kidOf(a), 4); near(a, 4); return {'{n} {читал|читала} её два вечера и {нашёл|нашла} ошибку. В вашу пользу, к сожалению, уже прошлогоднюю.', '{n} read it for two evenings and found a mistake. In your favour, but sadly last year\'s.'} end },
-  { {'«Мы весёлые»', '"We are merry"'}, function(h, a) near(a, 8); return {'Ответ приняли. Теперь {n} так и пишет в анкетах.', 'The answer was accepted. {n} now writes it on forms.'} end, { mood = 8 } } }, KID)
-page('kn_widow', {'Две чашки', 'Two cups'}, {'Утром вы по привычке поставили две чашки. Дом, дети, счета и чужие недоделанные дела теперь на вас.', 'In the morning you put out two cups by habit. The house, the children, the bills and somebody else\'s unfinished business are yours now.'}, {
+  { {'«Мы весёлые»', '"We are merry"'}, function(h, a) near(a, 8); return {'Ответ приняли. Теперь {n} так и пишет в анкетах.', 'The answer was accepted. {n} now writes it on forms.'} end, { mood = 8 } } }, KID end)
+page('kn_widow', function() return {'Две чашки', 'Two cups'}, {'Утром вы по привычке поставили две чашки. Дом, дети, счета и чужие недоделанные дела теперь на вас.', 'In the morning you put out two cups by habit. The house, the children, the bills and somebody else\'s unfinished business are yours now.'}, {
   { {'Выпить обе', 'Drink both'}, {'Чай был крепкий. Потом вы встали и пошли чинить крышу, потому что кто-то должен.', 'The tea was strong. Then you got up and went to mend the roof, because somebody had to.'}, { stress = -10, energy = 10 } },
-  { {'Убрать вторую в буфет', 'Put the second one away'}, {'Она стоит за стеклом, ручкой к вам. Жизнь пошла дальше, немного боком.', 'It stands behind the glass, its handle towards you. Life went on, a little sideways.'}, { mood = 6 } } }, { quiet = true })
-page('kn_far', {'Наследник с вокзала', 'The heir from the station'}, {'Нотариус искал вас два года. Вы родня человеку, о котором не слышали. В руках у вас ключ, под ногами кот, и кот прилагается.', 'A notary spent two years looking for you. You are related to a person you never heard of. There is a key in your hand and a cat at your feet, and the cat comes with it.'}, {
+  { {'Убрать вторую в буфет', 'Put the second one away'}, {'Она стоит за стеклом, ручкой к вам. Жизнь пошла дальше, немного боком.', 'It stands behind the glass, its handle towards you. Life went on, a little sideways.'}, { mood = 6 } } }, { quiet = true } end)
+page('kn_far', function() return {'Наследник с вокзала', 'The heir from the station'}, {'Нотариус искал вас два года. Вы родня человеку, о котором не слышали. В руках у вас ключ, под ногами кот, и кот прилагается.', 'A notary spent two years looking for you. You are related to a person you never heard of. There is a key in your hand and a cat at your feet, and the cat comes with it.'}, {
   { {'Почесать кота', 'Scratch the cat'}, {'Кот принял вас в семью. Нотариус вычеркнул строчку «возражения».', 'The cat accepted you into the family. The notary crossed out the line "objections".'}, { mood = 14 } },
-  { {'Спросить, каким был тот человек', 'Ask what that person was like'}, {'Нотариус снял очки. Рассказ вышел длиннее завещания и лучше.', 'The notary took off his glasses. The story was longer than the will, and better.'}, { mood = 6 } } }, { quiet = true })
+  { {'Спросить, каким был тот человек', 'Ask what that person was like'}, {'Нотариус снял очки. Рассказ вышел длиннее завещания и лучше.', 'The notary took off his glasses. The story was longer than the will, and better.'}, { mood = 6 } } }, { quiet = true } end)
 
 -- The weeks of a family -------------------------------------------------------------------------------------------
 -- What the family eats (meals from the larder), what else it takes (cents) and what the husband or wife brings home

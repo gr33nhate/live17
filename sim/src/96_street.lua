@@ -70,18 +70,12 @@ local SC = S.data({
   { t = {'Переулок','The lane'}, x = {'Клерк с портфелем. Прижимает его к груди, как ребёнка.','A clerk with a case. He holds it like a child.'}, o = {
     { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
     { {'Пропустить','Let him pass'}, { fx = { mood = 2 }, s = {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } },
-  { t = {'Переулок','The lane'}, x = {'Господин в хорошем пальто, навеселе. Поёт и здоровается с фонарями.','A gentleman in a good coat, tipsy. He sings and greets the lamps.'}, o = {
-    { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
-    { {'Пропустить','Let him pass'}, { fx = { mood = 2 }, s = {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } },
-  { t = {'Переулок','The lane'}, x = {'Грузчик после смены. Плечи не помещаются в переулок.','A docker after his shift. His shoulders do not fit the lane.'}, o = {
-    { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
-    { {'Пропустить','Let him pass'}, { fx = { mood = 2 }, s = {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } },
+  { t = {'Переулок','The lane'}, x = {'Господин в хорошем пальто, навеселе. Поёт и здоровается с фонарями.','A gentleman in a good coat, tipsy. He sings and greets the lamps.'}, o = 1 },
+  { t = {'Переулок','The lane'}, x = {'Грузчик после смены. Плечи не помещаются в переулок.','A docker after his shift. His shoulders do not fit the lane.'}, o = 1 },
   { t = {'Переулок','The lane'}, x = {'Старуха с узлом. Смотрит прямо на вас: «Ты чей будешь?»','An old woman with a bundle. She looks straight at you: "Whose boy are you?"'}, o = {
     { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
     { {'Донести ей узел до дома','Carry the bundle home for her'}, { fx = { mood = 14, food = 25 }, s = {'Дома она накормила вас и спрятала кошелёк при вас, не стесняясь.','She fed you at home and hid her purse before your eyes, without shame.'} } } } },
-  { t = {'Переулок','The lane'}, x = {'Отставной военный, идёт в ногу сам с собой.','A retired soldier, marching in step with himself.'}, o = {
-    { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
-    { {'Пропустить','Let him pass'}, { fx = { mood = 2 }, s = {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } },
+  { t = {'Переулок','The lane'}, x = {'Отставной военный, идёт в ногу сам с собой.','A retired soldier, marching in step with himself.'}, o = 1 },
   { t = {'Переулок без фонарей','A lane without lamps'}, x = {'Трое отделились от стены. «Вечер добрый. Что в карманах?» Вопрос задан так, будто ответ им известен.','Three men left the wall. "Good evening. What have you in your pockets?" They ask as if they knew the answer.'}, o = {
     { {'Отдать кошелёк','Give them the wallet'}, { lose = 'm', fx = { mood = -10 }, s = {'Забрали {1}. Один пожелал хорошего вечера и, кажется, искренне.', 'They took {1}. One wished you a good evening and seemed to mean it.'} } },
     { {'Бежать','Run'}, { try = { 62, 'l' }, ok = { s = {'Вы бежали, пока не кончился город. Потом вернулись.', 'You ran until the town ended. Then you came back.'} },
@@ -203,8 +197,14 @@ local function run(o, a, x)
   return o.lt and y .. T(o.lt) or y
 end
 do
+  -- Several lane encounters differ only in the passer-by. Their choice list belongs to row 1.
+  local function option(a, k)
+    local opts = SC:get(a.k).o
+    if type(opts) == 'number' then opts = SC:get(opts).o end
+    return opts[k]
+  end
   local OPT = {}
-  for k = 1, 5 do OPT[k] = { function(a) return S.Story.sums(T(SC:get(a.k).o[k][1])) end, function(a) return run(SC:get(a.k).o[k][2], a) end } end
+  for k = 1, 5 do OPT[k] = { function(a) return S.Story.sums(T(option(a, k)[1])) end, function(a) return run(option(a, k)[2], a) end } end
   for _, n in ipairs({ 2, 3, 5 }) do Scene.def('sw' .. n, { t = function(a) return T(SC:get(a.k).t) end, x = function(a) return T(SC:get(a.k).x) end, o = table.move(OPT, 1, n, 1, {}) }) end
 end
 

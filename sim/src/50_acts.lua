@@ -5,11 +5,11 @@ local S = Sim
 local L, K, W, Town, Hero = S.L, S.K, S.W, S.Town, S.Hero
 local A = { list = {}, by = {} }
 S.A = A
+local defaults = { __index = { mins = 0, cost = 0, tire = 0, from = 0, to = S.DAY + 1 } }
 local function act(id, cat, name, t)
   if A.by[id] then error('duplicate id '..id) end
   t.id, t.cat, t.name = id, cat, name
-  t.mins, t.cost, t.tire = t.mins or 0, t.cost or 0, t.tire or 0
-  t.from, t.to = t.from or 0, t.to or S.DAY + 1
+  setmetatable(t, defaults)
   A.list[#A.list + 1] = t
   A.by[id] = t
   return t

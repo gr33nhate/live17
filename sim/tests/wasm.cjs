@@ -14,7 +14,8 @@ async function run() {
   }
   const pkgDir = process.env.SIM_PKG || 'sim/pkg'
   const codeParts = fs.readdirSync(pkgDir).filter(n => /^c\d+\.lua$/.test(n))
-  for (const name of [...codeParts, 'index.lua', 'data/ru.txt', 'data/en.txt', 'data/ruidx.txt', 'data/enidx.txt', 'data/decks.txt', 'data/decksidx.txt']) {
+  const data = fs.readdirSync(pkgDir + '/data').filter(n => n.endsWith('.txt')).map(n => 'data/' + n)
+  for (const name of [...codeParts, 'index.lua', ...data]) {
     await factory.mountFile('/sim/pkg/' + name, fs.readFileSync((process.env.SIM_PKG || 'sim/pkg') + '/' + name))
   }
   const lua = await factory.createEngine()

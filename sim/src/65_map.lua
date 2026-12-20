@@ -134,7 +134,6 @@ local function solid(x, y, rows)
 end
 
 -- Coasts, rivers and borders run along hex edges; a "raw" line set is rounded off so no hexagon shows through
-local function newRaw() return { id = {}, x = {}, y = {}, nb = {}, n = 0 } end
 local function rawVertex(r, x, y)
   x, y = round(x), round(y)
   local key = (x + 2048) * 8192 + y + 2048
@@ -548,8 +547,8 @@ end
 -- The part of the world round a hex, a hex 80 pixels wide
 local cells
 local function drawLocal(center, sel, pin, trace)
-  local grid, river, road, rails, line, water = newPen(), newPen(), newPen(), newPen(), newPen(), newPen()
-  local rawRiver, rawCoast, sea = newRaw(), newRaw(), {}
+  local river, road, rails, line, water = newPen(), newPen(), newPen(), newPen(), newPen()
+  local rawRiver, rawCoast, sea = newPen(), newPen(), {}
   local seen, busy = {}, {}
   local net = Wd.net()
   local function to(pen) return function(a, b, c, d) seg(pen, a, b, c, d) end end
@@ -569,11 +568,6 @@ local function drawLocal(center, sel, pin, trace)
       local j, e = near(i, d), d % 6 + 1
       local key = j and ekey(i, j)
       local x1, y1, x2, y2 = x + VX[d], y + VY[d], x + VX[e], y + VY[e]
-      -- only the corners of the hexes are marked: enough to aim at, and the land stays visible
-      if W(i) ~= 0 then
-        local ux, uy = (x2 - x1) / 46, (y2 - y1) / 46
-        seg(grid, x1, y1, x1 + ux * 4, y1 + uy * 4); seg(grid, x2, y2, x2 - ux * 4, y2 - uy * 4)
-      end
       if j and not seen[key] then
         seen[key] = true
         if Wd.river(i, j) then rawSeg(rawRiver, x1, y1, x2, y2) end
@@ -624,7 +618,7 @@ local function drawLocal(center, sel, pin, trace)
   rounded(rawCoast, function(a, b, c, d) seg(line, a, b, c, d); seg(line, a, b + 1, c, d + 1) end, 2.5)
   -- water lines along the shore, as on old engraved maps
   for q = 5, 15, 5 do
-    local r = newRaw()
+    local r = newPen()
     for _, s in ipairs(sea) do
       local a, b = sea[(s[1] + 2048) * 8192 + s[2] + 2048], sea[(s[3] + 2048) * 8192 + s[4] + 2048]
       local la, lb = max(0.3, (a[1] ^ 2 + a[2] ^ 2) ^ 0.5), max(0.3, (b[1] ^ 2 + b[2] ^ 2) ^ 0.5)
@@ -632,7 +626,26 @@ local function drawLocal(center, sel, pin, trace)
     end
     rounded(r, q == 15 and function(a, b, c, d) if fl(a + b) % 3 > 0 then seg(water, a, b, c, d) end end or to(water), 1)
   end
-  drawPen(line); drawPen(river); drawPen(road); drawPen(rails); drawPen(grid); drawPen(water)
+  drawPen(line); drawPen(river); drawPen(road); drawPen(rails)
+  -- The grid has many loose endpoints. Build it after releasing the road and coast graphs.
+  line, river, road, rails = nil, nil, nil, nil
+  rawRiver, rawCoast, sea, seen = nil, nil, nil, nil
+  S.collect()
+  local grid = newPen()
+  for _, cell in ipairs(cells) do
+    if W(cell[3]) ~= 0 then
+      local x, y = cell[1], cell[2]
+      for d = 1, 6 do
+        local e = d % 6 + 1
+        local x1, y1, x2, y2 = x + VX[d], y + VY[d], x + VX[e], y + VY[e]
+        local ux, uy = (x2 - x1) / 46, (y2 - y1) / 46
+        seg(grid, x1, y1, x1 + ux * 4, y1 + uy * 4); seg(grid, x2, y2, x2 - ux * 4, y2 - uy * 4)
+      end
+    end
+  end
+  drawPen(grid); drawPen(water)
+  grid, water = nil, nil
+  S.collect()
 
   -- towns, the chosen hex and the road just travelled
   local towns = 0
@@ -711,7 +724,7 @@ end
 local function drawOverview(sel, pin, trace)
   local sx, sy = 460 / Wd.w, 452 / Wd.h
   local coast, river, road, rails, lake = newPen(), newPen(), newPen(), newPen(), newPen()
-  local rc, rr = newRaw(), newRaw()
+  local rc, rr = newPen(), newPen()
   local net = Wd.net()
   local ex, ey = {}, {}
   for d = 1, 6 do ex[d], ey[d] = VX[d] * sx / 80, VY[d] * sy / 69 end
@@ -812,7 +825,7 @@ function M.ready()
   for k = 1, 4 do on = on * 2 + (M.on[k] and 1 or 0) end
   local key = table.concat({ on, M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
-  M.forget() -- release the previous frame before building a new one
+  if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
   rec, spent, seed = {}, 0, st.seed
   -- the whole world is long work on a large map: ask the reader for time first, as the making of a world does
   local b = ctx and ctx.budget
@@ -820,6 +833,7 @@ function M.ready()
   if M.big then drawOverview(M.sel, M.pin, M.trace) else drawLocal(M.center, M.sel, M.pin, M.trace) end
   M.rec, M.cells, keyNow = rec, cells, key
   rec, cells = {}, nil
+  S.collect() -- drop construction tables before expanding strokes for the display
 end
 function M.forget() keyNow, M.rec, M.cells = nil, nil, nil end
 function M.draw(g)

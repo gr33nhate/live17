@@ -185,14 +185,18 @@ function S.saveTitle()
   local ru, en = header:match('^([^\n]*)\n?(.*)$')
   return not S.ru and en ~= '' and en or ru
 end
+-- Verify the old slot before a new world and its serialized copy compete for space.
+function S.prepareSave()
+  if active or not (ctx and ctx.storage) then return end
+  local a, f, b, g = copies()
+  if number(a) then
+    local ok, st = pcall(decode, a)
+    if not ok and tostring(st):find('memory', 1, true) then error(st, 0) end
+    active = ok and st and f or g
+  elseif b then active = g end
+end
 local function commit(body)
-  if not active then
-    local a, f, b, g = copies()
-    if number(a) then
-      local ok, st = pcall(decode, a)
-      active = ok and st and f or g
-    elseif b then active = g end
-  end
+  S.prepareSave()
   local dest = active == FILE2 and FILE or FILE2
   local n = seq + 1
   local data = 'S1' .. body .. '\n!' .. checksum(body, n) .. '\n#' .. n

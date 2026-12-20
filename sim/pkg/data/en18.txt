@@ -1,0 +1,512 @@
+{n} opens a door with your own key: it fits the closet, as it turns out. "Your grandfather's things are in there. Take those at least."
+Take them and say thank you
+In the pocket of his coat was a note: "The receipt is with the watchmaker."
+Look over the whole house "by accident"
+Grandfather's name and a year are carved in a beam. That will be useful in court.
+You were shown out through the kitchen. They did give you some pie.
+The turret case
+The receipt was found, but the ink has faded. The judge holds it over a lamp. The other side offers a settlement.
+Go on to the end
+The signature came up over the lamp, and a stain of grandfather's tea.
+The paper caught fire. The judge apologised on behalf of the lamp.
+Accept the settlement
+You got the right to buy the house first. Grandfather would not have liked it, but he would have signed.
+Another buyer
+A hotel offers more for the house and wants to pull it down. {n} hesitates: there are grandchildren to think of.
+Persuade {n} not to sell for demolition
+{n} ran a hand along the banister and sent the hotel its deposit back.
+You had to pay extra. The banister is worth it.
+Make a noise in the newspaper
+"The turret the town remembers." The hotel found another place.
+The article ran under an advertisement for that very hotel.
+The first night
+The stove smokes, the roof holds, the pigeons have negotiated the top floor. A tin is walled into the chimney. Grandfather's hand on the lid: "For the one who comes back."
+Open it with the family
+Buttons, a caramel and a drawing of the turret signed "by eye".
+Wall it up again for those to come
+You added a note of your own. You will tell nobody what it says.
+The guide's terms
+{n} agrees to lead but asks you to take a nephew. The nephew is afraid of heights and sings.
+Take the nephew
+He was the first to hear the avalanche. Afraid of heights, but a fine ear.
+By the third day he had sung all he knew. Then he began to compose.
+{n} nodded and made no more jokes that day.
+The newspaper pays
+A newspaper will pay for the trip if you name the mountain after its owner, who weighs twenty-two stone and has never been outdoors in winter.
+So the paper wrote that you would never get there. That helped more than money.
+Agree and take the money
+He has already ordered a map and a globe.
+Promise him a brook
+The brook touched him. "I used to sail paper boats."
+He wanted a river at least.
+A storm on the saddle
+For the third day you hold the tent up by hand. Rusks for a week, the summit a day away. {n} looks at the sky and says nothing, which is a bad sign.
+An hour later there was nothing where the tent had stood, not even the slope.
+Make for the summit
+You did not reach the top, but you saw the way. Nobody had seen it before.
+Two people carried you down. One of them was the nephew, and he did not sing.
+Dig into the snow and wait
+The storm left by itself. You heard it slam the door.
+The rusks ran out. The second violin was burned and nobody objected.
+The last metres
+One rope and little air. {n} stops ten steps from the summit and lets you go first.
+Go up together, hand in hand
+There was room at the top for exactly two. And a crow.
+Go first
+You stood above everybody. It was quiet and slightly awkward.
+The cornice broke off. {n} held the rope, and you with it.
+Goats
+Goats came in the night. They ate twenty-seven saplings and the sign "A forest will be here". Their owner shrugs: animals.
+Build a fence together with the owner
+She held the stakes and the goats gave advice.
+It was a handsome fence. The goats come to look at it.
+Keep watch at night
+The goats respect you. So do the saplings, it seems.
+On the fifth night you fell asleep. You woke up without shoelaces.
+Drought
+Not a drop since May. The river is far and there are two buckets. The forester, {n}, counts leaves and stumbles over the word "dry".
+Carry water every day
+You know every tree by name. One is named after you.
+A third was saved. It was that third that became the forest.
+Talk the firemen round
+The firemen watered the forest and wrote it down as a drill.
+They came when the rain started.
+An axe
+A cold winter. You caught a man in the forest with an axe and a sledge. On the sledge sits a girl in two shawls.
+Give him dead wood for a week
+In spring he came with a spade. The girl carried a sapling.
+Drive him away
+The trees are safe. The sledge tracks could be seen until March.
+Fell one pine for him yourself
+You chose the one named after you.
+The peg
+They have decided to build a warehouse here. At the meeting sits a man with a plan on which your forest is painted grey. You are given the floor.
+Invite everybody into the forest and speak there
+There was no need to speak: it was June.
+Half of them got lost. They were found by evening, with mushrooms and doubts.
+Show papers and the law
+By law the forest turned out to be a forest. Nobody had checked before.
+On paper there is no forest. The woodpecker disagreed.
+Give up half
+The warehouse was built. Its windows face the trees, and the storekeeper is silent in the mornings.
+The theatre went under in a season. The building is a salt store now. But the watchman recites monologues in the evenings, and the acoustics are good.
+The theatre plays on Saturdays. The house is half full, always with the same people, and they know all the parts.
+There were seven curtain calls. At the eighth the audience climbed onto the stage. The theatre took your name before you could refuse.
+Your brother listened, gave the photograph back and shut the gate. A year later a card came with no words, only a wooden horse.
+You write to each other once a month. You are learning to be family slowly, like a foreign language.
+He said, "You missed the train," and you both laughed, and then you did not. Now there are not enough chairs at holidays.
+The belt stayed in its case. You took from the ring a broken nose and the habit of rising at six.
+The judges argued for an hour and called it a draw. You held the belt; it is heavier than it looks.
+The belt is yours. Your photograph is in that very window now, and a boy stands before it.
+The turret came down in the first autumn. You live in what is left, and the key fits nothing.
+The house stands. You live in two rooms in winter and in all of them in summer, and the pigeons pay in music.
+A lamp burns in the turret window, and old people greet the house. The key fits the door again: you had the lock made for it.
+The mountain was named, not by you and not for you: you fell short, and the next one got there in your footsteps.
+A brook with your name appeared on the map. It is small, but it flows into a real river.
+On the new maps the mountain bears your name. Schoolchildren misspell it, and that is what fame is.
+The warehouse was built. One tree was left at the gate, and the lorries go round it without knowing why.
+It is a small forest, ten minutes to walk through. Everybody takes an hour.
+The forest was put on the map. There is a bench at its edge with no inscription: everybody knows whose it is.
+Not as it was dreamed
+Almost as it was dreamed
+The dream came true
+It was worth trying all the same
+You said it aloud, and it began to sound true.
+Dream of nothing more
+That night you dreamed that it was not so.
+Celebrate with everybody
+They left towards morning. You stayed and looked for a long time.
+Be alone with it
+Quiet. So that is how it sounds.
+What do you want?
+Evening, a roof, the town below lights its windows. An old neighbour smokes beside you and suddenly asks: "And in general? Not for tomorrow. For life."
+Choose a dream
+You said it aloud. It cannot be taken back.
+"Just to live, for now"
+"That is something too," said the neighbour. You can choose a dream later: Affairs, Dream.
+The dream gathers dust
+You were looking for matches and found a folder. "{m}". You have not opened it for five years. The spiders did not mind.
+Blow off the dust and begin again
+The folder coughed along with you. Progress +25.
+Put it back
+You never did find the matches.
+Saved for the dream
+Fame in 
+Contacts with trust 35+
+Your best craft
+Fighting skill
+Wins in the ring
+Settlements seen
+Be in 
+Days gone by
+journalism
+teaching and science
+A novel about rain
+A book they will read on trains and put under their heads.
+The first sentence
+A hero who will not obey
+The middle, where everybody gets stuck
+Cross out the best parts
+The last full stop
+Eleven people bought it. Nine of them to prop up a wardrobe. Two read it, and come to see you on Thursdays.
+A critic wrote: "One gets wet." It was praise.
+On the day it came out it rained, and nobody opened an umbrella. On trains people miss their stops.
+watchmaker
+metalworker
+A clock with a dancing bear
+A tower clock. At noon a bear comes out and dances; at midnight he only bows.
+A drawing on the tablecloth
+Seven hundred cogs
+The bear
+A chime that startles nobody
+Up the tower
+The bear came out at noon and got stuck. Now the pigeons dance, around him.
+The bear dances, with a slight limp. That is exactly why the town loves him.
+The whole town stood gaping. The bear danced, bowed and, the children swear, winked.
+medicine
+A cure for the fog cough
+Half the country coughs with it. Incurable, they say. So say those who have not tried.
+Forty jars of mould
+The mouse survived
+The mouse bit the professor
+A hundred volunteers
+The factory and the first batch
+The cough stayed, but the hiccups are gone. Grateful hiccuppers write to you.
+It helps seven out of ten. The other three say it tastes good.
+For the first time in a hundred years it is quiet in the fog. People go out at night to listen.
+builder
+carpenter
+The bridge that sings
+Over the river where three bridges have drowned. This one will sing in the wind, if the cables are right.
+Ask the river
+The piers
+The cables
+March an elephant across
+The first note
+The bridge stands and keeps silent. In a strong wind it grumbles a little.
+The bridge sings one note. The piano tuner says it is an A, and comes to listen.
+The wind rose and the bridge began to sing. A cabman stopped his horse, took off his hat and put it on the horse.
+music and stage
+photo and film
+An opera for one saucepan
+All in earnest: love, death, a chorus. The saucepan has the leading part.
+A tune from the kitchen
+Find the right saucepan
+The chorus does not laugh
+Rehearsal with no light
+The audience laughed in the third act, where the death is. The saucepan bore up best of all.
+A standing ovation. There were no seats, to be sure.
+After the last stroke there was a minute of silence. Then the whole house went home and hugged their saucepans.
+farmer
+cook and baker
+An apple tree that blooms in winter
+A variety that does not exist. You saw it in a dream and remember the taste.
+Two hundred grafts
+One blossom
+An apple
+The tree blooms in May, like any other. But you talk to it, and it listens.
+In January a single blossom opened. They guarded it with lanterns.
+Snow, the moon, and a white tree that smelled of summer. People walked to it all night.
+Three in the morning
+You woke up and understood that "{m}" is no good. None at all. Even the cat has left the room.
+Redo half of it
+You redid half of it. The other half took fright and improved by itself.
+Go back to sleep
+In the morning it was splendid. At three at night one should not judge even soup.
+In the morning you found a hole in the middle. The cat was sitting in it.
+Mice and water
+A pipe has burst, and the mice took refuge on what you have been busy with for years. "{m}" is afloat. The mice look guilty.
+Dry it sheet by sheet, screw by screw
+It took a week. It revealed a mistake that nobody would have seen without the water.
+Hire people · {s}
+Six dried, the seventh played them the accordion. Nothing was lost except the accordion.
+Leave it as it is, mice and all
+You called it freedom. The mice agree.
+Somebody was faster
+The paper says {n} has finished almost the same thing. In the photograph there is a smile, and nearly your idea, only made of cardboard.
+Hurry to overtake
+You did not sleep for nine days. You overtook, though afterwards you looked long for what exactly.
+Go and have a look
+Cardboard. But one idea you took away with you, under your hat.
+Send congratulations
+does the same thing
+The answer came: "Yours will be better. I saw you at the window at night." You bought curtains.
+The man with a sack
+A manufacturer offers {s} and asks for a trifle: that "{m}" should advertise his soap. Just a little. At the very end. In large letters.
+Take the money and the soap
+The soap smells of lilac. "Hardly noticeable," said the manufacturer, and paid: {s}.
+He left a bar of soap to remember him by. You washed your hands and sat down to work.
+Hide the soap where nobody finds it
+The manufacturer searched for an hour and paid for not finding it: {s}.
+A critic found the soap. He wrote in foam.
+It is finished
+You took a step back, then two more. "{m}". Nothing depends on you any more. Your hands do not know what to do with themselves.
+Show it to people
+Show it unsigned
+Half a locket
+Since childhood you have worn half a locket. Mother says she bought it at a fair, and drops a cup every time.
+Ask the jewellers
+Somebody else's name
+One letter in your birth certificate has been scraped out. The ink is different, the stamp has slipped. The clerk, they say, was in a great hurry that day.
+Dig in the archive
+Somebody with your face
+In a nearby town people greeted you, paid you back a debt and called you by another name. You had never been there.
+Question the travellers
+An unknown benefactor
+Every autumn a money order comes without a name. The form always says one word: "Live." The hand shakes more each year.
+Watch the post office
+The jeweller squints
+The jeweller looks at your locket, then at you, then locks the door. "The other half was brought to me for repair. The lady wept and paid double."
+Ask her name
+He wrote the name on a bill and ate the bill. But you had time to read it.
+He wrote the name on a bill and ate the bill. You remember only the smell of ink.
+Leave your address
+He put the address in his finest drawer. "One does not hurry such things."
+The house with a turret
+You were brought to a big house. On the wall is a portrait of a child with a whole locket. The maid dropped the tray and said: "The eyes are found."
+Question the maid in the kitchen
+Over a pie everything is simple: there was a nurse, a fire and the wrong train. You both cried, and the pie got too salty.
+Leave before the owners are called
+You left through the garden. At the gate the dog caught up with you and lay down on your shoes. Dogs do not forget.
+Tea with the lady
+The lady of the house talks about the weather for forty minutes. Her hand never leaves the other half of the locket. The cup rattles.
+Put your half on the table
+The halves met with a quiet click. That was the end of the weather.
+Talk about the weather too
+You learned all about clouds. Seeing you out, she straightened your collar, as one does only for one's own.
+Two halves
+A will, a parish book and one old nurse agree: you are the lost child of this house. It remains to decide whether you wish to be found.
+Be found
+your mother by blood
+You were hugged so hard that the locket cracked. You did not ask for the house with the turret, but were given {s}.
+The lady's nephew hired three lawyers, and your papers were not enough. The locket was ruled "similar". She sent you jam all the same.
+Stay who you were
+You went home. The mother who had raised you asked where you had been. "At a fair," you said. The cup stayed whole.
+The letter
+The archivist showed you the register of births. On your day two were entered, and both crossed out. Then one was written in again, in another hand.
+Copy both lines
+You saw what the archive had missed: the fathers' names are swapped.
+You copied them. One of the lines proved to be a soup recipe.
+Treat the archivist
+After the third glass the archive began to talk. The clerk was called to his superior that very night, and came out in new boots.
+The new boots
+The old clerk is alive. He is wearing those very boots. "I swapped your fathers. For the boots. The other child thinks he is you."
+Write it down and have him sign
+He signed with relief and took off the boots. He left barefoot, with a young step.
+Shout at him
+He nodded. Nobody had shouted at him for forty years, and he had been waiting.
+The one who thinks he is you
+{n} is living your life: a rich house, dull guests and your grandfather's portrait in the dining room. The portrait looks past the owner, at you.
+Introduce yourself and tell
+You were heard in silence. Then came the question: "And was it fun, over there, at yours?" You thought and said yes.
+Go away and think
+Grandfather in the portrait followed you with his eyes to the door.
+Whose name
+The court is ready to correct the letter. You would become another person with a good surname, and {n} would become nobody on the same day.
+Correct the letter
+The judge struck his hammer. You got back the name and a part of the house, in money {s}. A person with no name was looking out of the window.
+Without the clerk's word the court spread its hands. The letter stayed, and so did the boots.
+Leave it as it is
+is living your life
+You shook hands. Once a year you now change places for a week. The guests have become livelier.
+You have had your lunch
+The inn refuses to serve you: you have just had lunch and left without paying. The landlord knew you by the mole. You do have that mole.
+Pay and ask which way you went
+"To the station. And you had a better hat." You ran after yourself.
+Prove that you are not you
+It took an hour. Towards the end you began to doubt it yourself.
+A poster
+On the poster is your face and another name: "{n}, the one who vanishes". The show was yesterday.
+Talk to the showman
+"A foundling, like all good artists. Found in a basket; an empty ribbon was tied to the second handle." You remember that ribbon: you have it.
+He offered you a contract. Two vanishing people pay better, he said.
+Take the poster as a keepsake
+The poster hangs in your home. Guests praise the moustache you do not have.
+A letter to yourself
+A letter has come in your own hand, but not from you: "I know that you exist. All my life somebody has been taking up half of my bed. Do not look for me. I will come."
+Answer, to be called for
+You wrote three words. The postman asked why one would write to oneself.
+You now sleep on one half of the bed. Just in case.
+The other half of the bed
+{n} is at the door. You both said "hello" at the same moment and fell silent at the same moment. The guest has a railway ticket and somebody's watch: people are coming after it.
+Hide them and say it was you
+your other half
+You came out to the police twice, from two doors. The sergeant sat down on the step and asked for water. There are two of you now, and nothing better has ever happened to you.
+It did not work: both were arrested, to be on the safe side. You talked all night in the cell and agreed on everything but soup.
+Give money for the road
+You stood on the platform on both sides of the glass. You breathed on it in the same way and drew the same thing.
+Close the door
+Somebody stood behind the door and left with your walk. The bed has been wide ever since.
+The autumn order
+Another money order: {m}. The postmaster swears he does not know the sender, and sweats. There is a stain on the form; it smells of machine oil.
+Take it and smell it again
+Not machine oil. It is the oil they use for artificial limbs.
+You smelled the money before the whole queue. The queue smelled it too.
+Send it back with a question
+It came back in a week: the money, and after "Live" somebody had added "please".
+The man on the platform
+You watched the post. An old man with a wooden leg dropped in an envelope, saw you and took off his hat. The train moved; he had no time either to board it or to run.
+Go up and say hello
+"I am {n}, a friend of your father's," he said. And sat down on your suitcase.
+Pretend not to recognise him
+He stood for a while and left, knocking. You heard the knocking all night.
+A photograph of a platoon
+The old man sent a photograph. Twelve soldiers, one circled: your father. Another crossed out: himself. On the back is the date nobody mentions at home.
+Find the others in the picture
+One was found. "Your father carried him for two days. One of the two came back, and it was not your father."
+The addresses are old, and so are the people. You found only the cook, and he remembers nothing but the porridge.
+Put it on the table
+Your father in it is younger than you. You apologised to him for that.
+The last order
+This time it was not a form that came, but the old man. "I am living his life. He stayed there instead of me. I wanted to pay it back, and it was never enough." On the table lies {m}.
+Hug him and give the money back
+your father's friend
+He wept into your jacket and knocked with his leg. Now he comes on Sundays and mends what is not broken.
+Take it and ask him about your father
+The story took three evenings. Your father, it turned out, could not cook porridge either. The money is yours: {s}.
+Ask him to leave
+He nodded as if he had expected it all these years. In autumn no money came.
+A life's work, a triumph: {1}.
+A life's work completed: {1}.
+A life's work, a modest one: {1}.
+A dream was born: {1}.
+A dream was given up: {1}.
+A life's work begun: {1}.
+A dream came true: {1}.
+A dream almost came true: {1}.
+A dream did not come true: {1}.
+your brother
+A secret: {1}.
+ in the dream fund.
+Fame 
+The work is better for it.
+The work has suffered.
+It is clearer now.
+ They are still looking for the author. You are looking along with everybody.
+Your wallet is empty.
+It moves on: +12.
+It worked! +30.
+It did not work: -4, mood -6.
+You need at least 20 energy.
+The expert was silent for five minutes and asked for water. 
+The expert said: "It lives." And showed where it hurts. 
+The expert praised the weather. Then honestly said the rest. 
+You mended what you could. The quality now is 
+Today everything fell into place by itself. One writes such days down.
+Slow. But there will be nothing to redo.
+Fast. At one point you closed your eyes.
+Fast, and it hardly shows.
+The last chapter is closed.
+The chapter is closed. Next: "
+".
+the dream "{1}"
+the life's work "{1}"
+the secret "{1}"
+Give up the dream?
+The money comes back. No new dream for a year.
+Give up
+ In all it takes about 
+Yes, this is my dream
+The big dream
+one at a time
+Four chapters and a real ending: a triumph, half of one or a bitter lesson. Tap a line.
+The old dream still aches. Days until a new one: 
+about 
+lived
+too late
+You can choose a new dream in days: 
+Dream on
+ of 4
+All quiet: things are ripening. The chapter opens in days: 
+. You can already put money aside.
+yes
+It is time
+The work is done. What is left is unmarked above.
+The next step in days: 
+2 hours, energy -10 · for sure +12
+3 hours, energy -18 · 
+: +30, otherwise -4
+Put aside from your wallet:
+Work on it every week: yes
+Work on it every week: no
+Give up the dream
+Begin
+A life's work
+one, but your own
+Five steps, several years, your own hands. You need 35 of 100 in the craft. The thing will remain when you are gone.
+ or 
+ It brings a week 
+Begin another work
+The step is done. Something will happen within days.
+Next time in days: 
+Work with care
+3 hours, energy -12 · slow but good
+Work fast
+2 hours, energy -14 · twice as fast, sometimes shoddy
+Show it to an expert
+tells the truth and helps
+Dream
+Life's work
+"Do not die poor"
+"Do not end up alone"
+"See the world"
+"Stay decent"
+They gave you a receipt with a flourish. The flourish cost more than the paper. Expect news in half a year or a year.
+You have already put money into one wonder. The second can wait.
+A lorry for two
+You and {n} pooled money and resold an old lorry. It brought twice what you expected, but only you know that yet. {n} waits at the gate warming {his|her} hands.
+Split it evenly
+{n} counted twice, decided you had made a mistake, and then understood you had not.
+Your half: {s}.
+Say you barely broke even
+{n} shrugged: "It happens." A week later {he|she} met the buyer.
+You kept {s}.
+For one night
+{n} stands at the door with a suitcase and looks back. "Keep it until tomorrow. Do not open it. If I do not come, give it to whoever asks about the pigeon."
+Take it and not open it
+Nine days later somebody asked about the pigeon. They took it without even weighing it.
+Open it at night
+Letters and money inside. You took {s} and burned the letters.
+Shut the door
+The steps went down. Then somebody else's did.
+A one-way ticket
+{n} from the next yard got into the university in the capital and cannot go: $14 short for a ticket and a coat. {He|She} does not ask, just tells you, looking at your shoes.
+Give the money
+A postcard came from the station: "I shall get there. I shall pay back."
+"One can study here too"
+{He|She} nodded and went to look for a job at the warehouse.
+The boy from the river
+The doctor reads your card, takes off the glasses and looks at you for a long time. "{m}. The jetty. You pulled me out." {n} is a surgeon now, and his hands do not shake.
+Let him examine you
+Everything they found was cured. From now on he calls you in himself once a year, free of charge.
+Say it was not you
+"You have a rope scar on your palm," he said, and wrote out the medicine anyway.
+A voice from the bank
+A young man at the next table knew your voice. "{m}. I was drowning and you were calling for grown-ups. I heard it all." {n} is not angry, just curious.
+"I was afraid. Forgive me"
+"So was I," he said and passed you the bread.
+Eat up and leave
+The soup was hot. You still remember it.
+That very newcomer
+The new manager walks the shops and stops at your place. {n}. In {m} he wrote down every word you said, including "oops". He still has the notebook.
+Ask for a raise
+He signed without looking at the sum. "You taught me that: count first, argue later."
+Ask for new machines for all
+The machines came in May. One has a plate with your name.
+The square drill
+The new manager called in only you. {n}. In {m} you sent him for a square drill. "Sit down. I have an errand to the warehouse for you."
+Go and bring the drill
+You made it yourself overnight. The manager had it framed.
+You searched till evening while the whole warehouse watched. By night you were both laughing.
+Apologise
+"Never mind. I have since sent ten others for it."
+Take offence
+A pity. The drill he would have forgiven.
+The bridge fell
+The bridge for which an envelope was left on your desk in {m} has lain down in the river. There was nobody under it but a duck. {n} of the newspaper has already dug out the old estimate.
+Build a new one at your own cost
+At the opening nobody asked why you.
+Blame the contractor
+The contractor was taken away. He shouted your name, but the train was louder.
+The contractor had kept a copy of the envelope.
+Confess

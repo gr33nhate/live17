@@ -83,4 +83,18 @@ do
   h.ill={sev=2,days=1,len=8}
   assert(A.by.medicine.test(h) and not H.medicate(h,3) and h.ill.len==8)
 end
+do
+  life()
+  for id,skill in pairs{police=24,post=10,inn=9,stadium=24} do
+    local k=S.K.list[assert(S.K.by[id])]
+    assert(S.Body.jobCraft(k)==skill and #S.Body.craftName(skill)>0,id)
+    S.st.hero.crafts={[skill]=10000}
+    assert(S.Body.craftBonus(k,100)==25,id)
+  end
+  local lane=S.Scene.defs.sw3
+  for _,k in ipairs{2,3,5} do
+    for _,option in ipairs(lane.o) do assert(option[1]({k=k})==option[1]({k=1})) end
+  end
+  assert(lane.o[3][1]({k=4})~=lane.o[3][1]({k=1}))
+end
 print('OK refusal scope, old memories, rent, profession, army settlement and medicine')

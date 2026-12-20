@@ -371,10 +371,7 @@ local function person(key, salt)
   local r = hash(S.st.seed, key, salt, 85)
   return { f = r % 5 < 2, n = r // 5 % 12 + 1, s = r // 60 % 16 + 1, age = 30 + r // 960 % 41 }
 end
-local function odds(n)
-  return n >= 70 and L('почти наверняка', 'almost certain') or n >= 50 and L('скорее да', 'likely') or n >= 30 and L('как повезёт', 'a toss-up')
-    or n >= 15 and L('вряд ли', 'unlikely') or L('почти без шансов', 'next to no chance')
-end
+local odds = S.moneyOdds
 local function late(mins)
   if S.st.min + mins > S.DAY then S.note(L('Сегодня уже не успеть.', 'Too late for that today.')); return true end
 end

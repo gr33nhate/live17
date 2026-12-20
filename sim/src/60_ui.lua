@@ -269,7 +269,6 @@ end
 U.chevron = chevron
 
 local TABS = { { 'map', {'Карта','Map'} }, { 'place', {'Место','Place'} }, { 'hero', {'Герой','Hero'} }, { 'deals', {'Дела','Affairs'} }, { 'journal', {'Дневник','Journal'} } }
-local WD = { {'Пн','Mon'}, {'Вт','Tue'}, {'Ср','Wed'}, {'Чт','Thu'}, {'Пт','Fri'}, {'Сб','Sat'}, {'Вс','Sun'} }
 U.bare = { start = true, new = true, gen = true, dead = true }   -- screens outside a life: no bars, no dock
 U.plain = {}
 -- what later modules add: U.dealsMore { {pair, screen, shown()} } to Affairs, U.spotMore { fn(blocks, town, plot) } to a
@@ -314,7 +313,7 @@ local function frame()
     hit(0, 36, 60, 44, U.link('menu'))
   end
   fill(60, 36, 2, 44)
-  bold(70, 39, S.T(WD[S.weekday()]), 17)
+  bold(70, 39, S.weekdayName(), 17)
   text(70, 58, string.format('%02d.%02d.%d', st.day % 28 + 1, S.month(), S.year()), 16)
   fill(198, 36, 2, 44)
   local job = h.job
@@ -339,7 +338,6 @@ local function frame()
     local bx = (i - 1) * 96
     local on = root == tab[1]
     if on then fill(bx + 8, DOCK, 80, 6) end
-    S.Map.pic(g, tab[1], bx + 48, 743)
     mid(bx, 96, 774, S.T(tab[2]), 16, on)
     hit(bx, DOCK, 96, 94, function() U.home(tab[1]) end)
   end
@@ -381,6 +379,11 @@ function U.draw(canvas)
   g:clear(0)
   local top = U.stack[#U.stack]
   if not top then return end
+  -- Submit the dock before the map consumes the reader's polyline buffer.
+  -- Text and hit targets still belong to frame(), above the page controls.
+  if S.st and S.st.hero and not U.bare[top[1]] and not U.plain[top[1]] then
+    for i, tab in ipairs(TABS) do S.Map.pic(g, tab[1], (i - 1) * 96 + 48, 743) end
+  end
   if U.busy then frame(); mid(0, W, 380, U.busy, 22, true); U.hits = {}; return end
   local blocks = U.screens[top[1]](top[2]) or {}
   local note = S.saveError and L('Игра не сохранена. Проверьте свободное место.', 'Game not saved. Check free space.') or S.said

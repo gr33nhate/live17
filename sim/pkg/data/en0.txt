@@ -1,0 +1,512 @@
+OK17
+Jan
+Feb
+Mar
+Apr
+May
+Jun
+Jul
+Aug
+Sep
+Oct
+Nov
+Dec
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+Sun
+Wooden house
+House
+Row house
+Apartment house
+Panel block
+Farm
+Fishery
+Sawmill
+Mine
+Workshop
+Factory
+Works
+Market
+Shop
+Department store
+Tavern
+Cafe
+Restaurant
+Inn
+Bank
+Bathhouse
+Church
+Club
+Cinema
+Theatre
+Library
+Stadium
+Park
+School
+College
+University
+Medical post
+Hospital
+Pharmacy
+Town hall
+Post office
+Police station
+Fire station
+Court
+Newspaper
+Railway station
+Bus station
+Landing stage
+Office building
+labourer
+skilled hand
+specialist
+chief
+no schooling
+school
+college
+university
+House with a garden
+House with a shed
+Small house
+House with a porch
+Brick house
+House with an attic
+Two-family house
+Two-storey house
+Barrack
+Two-storey brick house
+House over a shop
+Brick apartment house
+Courtyard house
+Old tenement
+Tower block
+Long block
+Arfeld
+Klenova
+Mshary
+Crowford
+Zalesye
+Quiet Haven
+Kamenka
+Foxnose
+Whitehill
+Sosnovka
+Olkhovets
+Copperwell
+Windmills
+Oldyards
+Rakitnoe
+Gremyachy
+Farcorner
+Yasnopole
+Reeds
+Burntbridge
+Clearwater
+Polyn
+Cranes
+Redbank
+on foot
+by a passing cart
+by bus
+by train
+North March
+Primorye
+Upper Lands
+Old Ridge
+South Shore
+capital
+village
+small town
+town
+Your house is finished. You can move in.
+{1}: a new building has opened: {2}.
+{1}: a building has closed: {2}. Too few people.
+{1}: building has begun: {2}. There will be work.
+{1}: closed down: {2}. People are out of work.
+hunger
+cold: nights in the street
+illness
+old age
+an accident at work
+despair
+exhaustion
+Strength
+heavy work, the road
+Stamina
+things tire you less
+Dexterity
+the craft grows faster
+Wits
+study goes quicker
+Charm
+people, hiring, friendships
+Luck
+illness, chance, meetings
+You
+Mayor, {1}
+Schooling needed: {1}, or eight years at this place and skill 50.
+Schooling needed: {1}.
+Skill {1} needed, you have {2}.
+Your workplace has closed. You are out of work.
+You have fallen ill. Stay in bed or see a doctor.
+Pay day: {1} in hand, taxes {2}.
+You have been dismissed for missing work.
+Your buildings have brought in {1} this week.
+You are paying for a room in another town: {1}, {2}. You can give it up under "Home and bed".
+You have been evicted for not paying the rent.
+No money for the rent. One more week of debt and you will be put out.
+No money for firewood. The house is cold.
+No money for soap and lamp oil.
+You are starving. Your health is failing.
+Almost no food. Buy food or eat at a tavern.
+A winter night in the street. You will not last long like this.
+A night in the open.
+You are well again.
+The illness has turned grave. You need a hospital.
+The fever broke. The illness has eased, but is not gone.
+New year: {1}. You are {2}.
+Eyes
+see well
+poor sight
+one eye
+blind
+glasses
+Ears
+hear well
+hard of hearing
+deaf
+a hearing aid
+Arms
+sound
+a stiff arm
+a lost arm
+an artificial arm
+Legs
+a limp
+a lost leg
+an artificial leg
+Back
+sound
+a bad back
+Lungs
+weak
+chronic lung disease
+Heart
+sound
+weak
+Stomach
+sound
+delicate
+Appendix
+in place
+removed
+It needs good eyesight.
+It needs hearing.
+It needs both hands.
+It needs sound legs.
+A bad back carries no loads.
+The lungs will not stand it.
+The heart will not stand it.
+driving a car
+a bicycle
+heavy work
+the army
+the ring
+work that needs eyes
+The letters have started to swim: your sight is failing. Glasses will help; a doctor fits them.
+You have started asking people to repeat themselves: your hearing is going.
+The breathlessness stays: the doctors speak of a chronic lung disease. It is for good.
+Pneumonia: fever, a cough, it hurts to breathe. You need a doctor.
+Get glasses fitted
+A hearing aid
+Not enough money.
+The world is sharp again. Now you look for your glasses on your forehead.
+The aid whistles near the stove, but you can hear the talk again.
+money
+position
+schooling
+name in town
+a record, old or far away
+a record
+a stranger
+looks
+charm
+a maimed body
+word of honesty
+one of us: ten years in town
+good deeds
+with contempt|coldly|reservedly|evenly|kindly|politely|with deference
+They will not talk to you here.
+This is not for you.
+health
+energy
+food
+mood
+fame
+skill
+food in store
+closeness
+house
+cleanliness
+a recommendation
+Not enough money: {1} needed.
+You left your job.
+Negotiation
+Trade
+Leadership
+Medicine
+Survival
+Self-defence
+Shooting
+Stealth
+Investigation
+Eloquence
+Finance
+Managing people
+Building
+Cooking
+Driving
+Teaching
+Psychology
+Law
+Engineering
+novice
+apprentice
+master
+expert
+virtuoso
+Willpower
+Composure
+Observation
+Discipline
+Authority
+Experience
+Resilience
+tiredness
+an injury
+a heavy heart
+experience of the trade
+life experience
+a hard task
+an easy task
+the body fails
+features
+what people think of you
+a friend helps
+Past deeds
+Stress
+Burnout
+Specialty
+almost surely
+likely
+a toss-up
+unlikely
+a long shot
+Brilliant
+Success
+Success, at a price
+Failure
+A disaster
+the odds were: 
+Helped: 
+Hindered: 
+Nerves of steel
+live through several dangers
+calmer in danger
+Golden hands
+master building or engineering
+crafts and building go well, but people come for free help
+One of us
+ten years in one town and good deeds
+the town helps you more readily
+A head for business
+become a finance specialist and grow well-off
+better deals; relatives ask for money more often
+Crowd favourite
+great fame and charm
+people take your side, but the papers write everything
+Street school
+live on the street for two months
+you survive where others go under
+Mentor
+teach three people
+your pupils remember you
+Family man
+long years married with children
+home heals you faster, but leaving is harder
+Veteran
+serve in the army
+composure in danger
+A man of his word
+keep five promises
+people believe you; lying comes hard
+Self-taught
+become a specialist without schooling
+you learn faster on your own
+A second chance
+rise again after ruin
+crises hit you less
+Strongman
+great strength and heavy work
+heavy and dangerous things suit you, fine work less
+Healer
+become a specialist in medicine
+you heal and save better; called to the sick at night
+Sleuth
+become a specialist in investigation
+you see what is hidden
+Orator
+become a specialist in eloquence
+you sway people and crowds
+Lucky devil
+three brilliant strokes
+a little luck in everything
+Rescuer
+save a life
+you are respected; first to be called for help
+Kind-hearted
+many kind deeds
+people trust you; so do swindlers know it
+Workaholic
+work hard and long
+you rise faster at work, but tire and quarrel at home
+Cool-headed
+courage and a clear head
+you keep your head in danger, but are cold with people
+Adventurer
+take many risks
+you find odd ways out, and trouble
+Thrifty
+save money
+you spend less; family takes offence
+A man of principle
+honesty and courage
+honest people back you, compromise comes hard
+Careerist
+win promotion twice
+you rise faster; colleagues envy you
+Steadfast
+come through three hard times
+troubles weigh less
+Bookworm
+read ten books
+wits and learning, weaker in a fight
+Born boss
+manage people for long
+people obey; staff fear you a little
+Hale old age
+reach seventy in good shape
+age hinders less
+A bad name
+cheat a lot
+the underworld is yours, honest folk keep away
+Brute
+cruel deeds
+people fear you, but do not like you
+Coward
+cowardly deeds
+danger goes worse
+Miser
+greed
+money piles up, people turn away
+Idler
+idleness at work
+work goes worse
+Unreliable
+betray people
+people do not believe you
+Worn down
+many failures in a row
+everything is harder until luck turns
+A bad feature has appeared: "{1}". {2}.
+A new feature: "{1}". {2}.
+You are rid of the feature "{1}".
+Workers
+Business people
+Police
+The underworld
+Officials
+Intelligentsia
+The military
+Doctors
+Clergy
+The press
+help getting hired, support in disputes
+contracts and deals
+leniency in court, trust
+protection and dark connections
+posts, permits, the court
+study, learned acquaintances
+support of comrades
+advice, treatment
+support of the parish
+publicity and influence
+stand by you
+respect you
+think well of you
+indifferent
+dislike you
+distrust you
+hostile
+Food
+Leisure
+Health
+Study
+Errands
+The life is over.
+There is no such place in this town.
+You have no home here.
+You have no job here.
+Closed on Sunday.
+Closed for today (open till {1}).
+Too late for that today.
+No strength left.
+Done already today.
+You have met {1}.
+Buy food for a week
+The larder is full as it is.
+Bought 14 portions for seven days.
+Have a meal
+A hot meal.
+Dine at the restaurant
+The doorman blocks the door: "This is a respectable establishment."
+A fine dinner.
+Have a coffee
+The coffee has woken you up.
+Eat from your larder
+The larder is empty.
+You are not hungry.
+You have eaten.
+Sit in the tavern
+An evening in the tavern.
+Go to the pictures
+A good picture.
+See a play
+A play to remember.
+Go dancing
+Dancing till you drop.
+Read in the library
+A quiet hour over a book.
+Train at the stadium
+A training session.
+Walk in the park
+A walk in the park.
+Go to church
+It is quiet in the church.
+Take a stroll
+A stroll and some air.
+Wash at the bathhouse
+Clean and light.
+See the doctor
+The doctor shakes his head: only a hospital will do.
+You are in good health.
+The doctor has helped: the illness is gone.
+The doctor prescribed a cure. You feel better.
+Five days in hospital
+They will not take you in: you are not that bad.
+Five days in hospital. You are on your feet.

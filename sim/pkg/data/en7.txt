@@ -1,0 +1,512 @@
+"Are we rich?"
+{n} asks at dinner: "Are we rich or poor?" Everybody stopped chewing. A fork fell by itself.
+Show the account book
+{n} read it for two evenings and found a mistake. In your favour, but sadly last year's.
+"We are merry"
+The answer was accepted. {n} now writes it on forms.
+Two cups
+In the morning you put out two cups by habit. The house, the children, the bills and somebody else's unfinished business are yours now.
+Drink both
+The tea was strong. Then you got up and went to mend the roof, because somebody had to.
+Put the second one away
+It stands behind the glass, its handle towards you. Life went on, a little sideways.
+The heir from the station
+A notary spent two years looking for you. You are related to a person you never heard of. There is a key in your hand and a cat at your feet, and the cat comes with it.
+Scratch the cat
+The cat accepted you into the family. The notary crossed out the line "objections".
+Ask what that person was like
+The notary took off his glasses. The story was longer than the will, and better.
+There was not enough for the children's food and shoes.
+There is no money for the nanny and the school. The children came home together with the bills.
+A new chapter: you are {1}. Life goes on.
+Years passed: {1}.
+dating
+living together
+married
+taught at home
+goes to school
+no school
+a private school
+a boarding school
+aged {1}
+ lives in 
+Evening together
+A good evening. Closeness +5.
+You have already spent this evening together.
+A present
+A letter and a present
+Closeness +8.
+There was a present this week already.
+Live together
+{1} {2}: we live together now.
+You need a home in the same town.
+Too early: closeness 60 is needed.
+Ask to move here
+The family moved to {1}.
+Closeness 50 is needed.
+Expecting a child
+Want a child: yes
+Want a child: no
+Weeks left: 
+Part
+Part?
+This cannot be undone. The children stay with you.
+{1} {2}: you parted.
+Legacy
+Will
+generation 
+: closeness
+No partner yet. Once closeness reaches 45, a person's page shows "Ask out".
+lives apart
+at home
+The family costs {1} a week and {2} days of food from the larder.
+The family has one purse: everything earned goes into your money, and anyone may spend it. A week, after taxes, they bring: 
+Children who have left home live on their own money.
+Adopt a child
+The orphanage sees you once a month.
+born 
+born 
+For now the lessons are a spoon, stairs and words.
+Education: 
+Learning your trade: 
+Character: 
+Parenting
+Closeness +4.
+A letter is already on its way.
+Send money
+the money has arrived, 
+. It stays in the family.
+there was money not long ago. You will spoil them.
+Own savings
+The children are at home and you are away.
+Enough for today: bedtime.
+Play
+Walk and talk
+Teach your craft
+Upbringing and study
+If your life ends, you can go on as this person.
+school starts at seven.
+the school years are over.
+there is no school at home. Only a boarding school is left.
+a suitcase has left, with a child and some jam. Home on holidays.
+a uniform with a crest, the crest has a goose. The goose is extra.
+the common school, but it is a five-minute run.
+Upbringing: 
+the children cost 
+School, ages 7 to 17
+Common
+free
+Private
+Boarding
+Now: {1}.
+too early yet
+Private: intellect and charm. Boarding: intellect and endurance, but closeness melts without you.
+A tutor, ages 6 to 18
+Dismiss the tutor
+Hire a tutor
+a tutor is for ages six to eighteen.
+the tutor is strict and eats the biscuits.
+the tutor is gone, the biscuits are safe.
+The family tree
+Parents
+ · you
+wife
+husband
+no partner
+More children: 
+, listed below.
+No children yet. Family has a Want a child button. Or the orphanage, in a big town.
+The tree grows from a wedding: you may move in and marry somebody close.
+Who goes on
+The house, the firms, the things and most of the money stay in the family. Debts and office go. For a child under 16 years will pass.
+After-tax share
+daughter
+son
+distant kin
+will arrive with a single suitcase
+the house, the children, the memory
+weakest 
+ · own money 
+gets half of the money
+the children stay with you
+Rations (1 day)
+A supper on the road or when broke
+Medicine
+Shortens mild illness by up to 3 days
+Work clothes
+Physical shift: -4 fatigue
+Formal suit
+Office job interview: +6 points
+Tool kit
+Trade skill: +1 more per shift
+Mechanics manual
+Mechanics skill: +1 more per shift
+Tent & bedroll
+Shelter for the night on the road
+Folding boat
+Opens routes across water
+Engine parts
+Repairs your own vehicle
+Mobile phone
+Call a hospital from afar
+Shoulder bag +8L
+City pack +18L
+Hiking pack +40L
+Expedition +65L
+Walking cane
+Limp: walking costs less
+Hearing aid
+Deafness: normal conversations
+Warm coat
+Fewer winter colds
+Market pies
+Food +24. Now and then with a surprise
+The filling was older than you. The stomach objects.
+Smoked fish
+Food +38, then thirst: energy -3
+Oranges
+Health +2, mood +4. Dear in the north
+Coffee beans
+Energy +16, stress +5
+Herbal tea
+Stress -9, makes you sleepy: energy -3
+A present. Or for yourself: mood +7
+A tooth made itself known.
+Health +3, food +10. A good present
+Stress -12, mood +8, health -2
+Strong bitters
+Stress -20, health -4. Shame in the morning
+In the morning a hat and $3 were missing.
+Tobacco and pipe
+Stress -10, health -3
+Sturdy boots
+Walking 15% easier. They pinch at first
+Warm underwear
+Fewer winter colds. Idle in summer
+Fashionable hat
+Charm +10%. The wind takes it away
+The wind tried on your hat and left in it.
+Charm +6%, a welcome present
+Umbrella
+Stress -1 a week. Likes to stay behind
+The umbrella stayed in somebody's hall. It is happier there.
+White sun hat
+In the heat energy +4 a week
+Scent or cologne
+Charm +12%, 10 weeks. Not everybody sneezes
+Shaving set
+Job interviews +2. Cuts at times
+You cut yourself hurrying to look better.
+Guitar
+Mood +3 a week, good for a musician. The neighbours disagree
+The neighbours knocked in time. Then out of time.
+Gramophone
+At home: mood +4, records $0.5
+Radio set
+At home: mood +3. The news: stress +1
+Television
+At home: mood +5, energy -3
+Sewing machine
+At home: $2.5 a week, energy -4
+Chess set
+Stress -2 a week. Losing hurts
+Mated in seven moves by the neighbour's child.
+Camera
+Photos: mood +2, $1 a week, film
+The camera was stolen. The thief was in the picture, but he had the picture.
+Paraffin stove
+At home: $1 a week off food. It may flare
+The stove flared up. The eyebrow will grow back.
+Potted fig
+At home: mood +1. Dries up without you
+The fig shed its leaves. A draught, they say. Or you.
+Cat in a basket
+Stress -3, mood +3. Eats $0.7 a week
+At three in the morning the cat remembered something important.
+The cat left on business and did not say when he would be back.
+Wrist watch
+Interviews +3, stress -1. Thieves like them
+In the crowd somebody asked the time. The watch was gone.
+Fishing rod
+By water: food +12 a week, stress -2
+You caught a boot. A left one. So was the last.
+Mood +5 for three weeks, too little sleep
+Book of jokes
+Jokes work more often: +20%. Stale in 12 weeks
+Accounting self-taught
+Accounting +1 a week, 12 weeks. Energy -3
+Home doctor
+Medicine +1, 12 weeks. You find everything in yourself
+Code of laws
+Law +1 a week, 14 weeks. Sends you to sleep
+Cookery book
+Cooking +1, food +4 a week. Experiments happen
+The soup from the new recipe had to be buried.
+Electrician's manual
+Electrics +1 a week, 12 weeks. Gives shocks
+You checked the chapter on voltage in person.
+Guidebook
+Tells about two towns nearby
+Dr Flock's mixture
+Health +8 or -6. The doctor has not tried it
+The mixture turned out to be paint. Good, lasting paint.
+Vitamins
+Health +1 a week, 6 weeks
+Cod-liver oil
+Health +1, mood -2, 5 weeks
+Calming drops
+Stress -25, energy -12
+Pep powder
+Energy +35, then health -5, stress +10
+Bandages and iodine
+Health +5. Stings: mood -1
+Work gloves
+Manual work: stress -2 a week, 12 weeks
+Pocket torch
+Fewer robberies at night
+Vacuum flask
+In frost energy +5 a week. It breaks
+The flask tinkled inside. Those were its last words.
+A present. Withers in a week
+Toy
+Children at home: closeness +6. Others may like it too
+A present for friends. Fragile
+The cup broke for good luck. Whose, is not clear.
+Silver brooch
+A dear present. Charm +8%. Thieves notice
+The brooch came undone. Or was undone.
+Lottery ticket
+One in seven wins. Usually a neighbour
+Stamped gingerbread
+Local pride. Dearer elsewhere
+Clay whistle
+Local pride. The neighbours hate it
+Wheel of cheese
+Local pride. Food +45, and the smell
+Lace collar
+Local pride. Charm +8%
+Local pride. Masters like it
+Mountain balm
+Local pride. Health +4, stress -8, tipsy
+Knitted shawl
+Local pride. Warm in winter, charm +4%
+Clasp knife
+Local pride. Commands respect
+Cloudberry jam
+Local pride. Mood +8, food +12
+Crystal ball
+Local pride. The future is hazy
+Your face appeared in the ball. A tired one.
+"Swift" bicycle
+light, needs no hay
+Farm cart
+carries a lot, moves slowly
+Sprung chaise
+quick, made for travel
+Covered wagon
+almost a house on wheels
+Forward T
+simple and tough
+Fallow
+a family car
+Volant Luxe
+fast and expensive
+Percheron lorry
+a lorry for business
+Grasshopper motorcycle
+cheap and breezy
+Dawn
+a reliable town car
+Boar off-roader
+not afraid of bad roads
+Pony
+tiny, but your own
+Meridian
+made for long roads
+Atlas truck
+carries a whole workshop
+Punt
+for lakes and quiet shores
+Sailing boat
+goes under sail
+Seagull launch
+the fastest on water
+Carriage and coachman
+in view of the whole town
+the pharmacist's widow
+a retired captain
+a garage at the edge of town
+a physics teacher
+the heirs
+a hill farmer
+a former cabman
+a dealer
+A bang, and the car began to limp. A flat tyre.
+A wheel quietly left the game. It says "everlasting" on it.
+The engine coughed and fell silent as if it remembered an insult.
+Something sighed under the bonnet, and one could hear the grasshoppers.
+No luck. But the paper is good.
+One digit short. As for everybody.
+The ticket next to yours won.
+Pockets
+Shoulder bag
+City pack
+Hiking pack
+Expedition pack
+Books
+Chemist
+Road
+Presents
+Used
+Warm clothes have kept a cold away.
+Too heavy (send to storage)
+Not enough bag volume
+Unavailable
+Not sold here
+Not enough money
+Your bag is already as good.
+You already have a tent.
+Bought and put in storage (Housing).
+: bought and put on at once, the bag stays free.
+Not bought here.
+Shop out of cash
+You already have one.
+Does not fit in your bag.
+At home it fell into parts, some of them spare. The seller is gone.
+Lucky: it will serve a while.
+You are full.
+ The number matched!
+ The children are delighted.
+{1}: work about {2} a week, a room {3}
+none
+The guidebook. {1}/wk.
+ Noted: 
+There is no room in the bag for it.
+{1}: read and given to the neighbours.
+{1}: withered.
+{1}: used up.
+{1}: has served its time.
+But they have remembered you: call again.
+You are short of {1}.
+Four vehicles are a fleet, not a household. Sell one.
+Purchase: {1}.
+It turned out the condition is not {1} but {2}/10.
+Nobody in town has the money to buy it.
+You need {1}.
+Mended. The bill is longer than the list of faults.
+You have lain under the car today already.
+You need 22 energy.
+It got worse. Now only the garage can help.
+Mechanics +{1}. Condition: {2}/10.
+By the roadside
+You did not manage it yourself. The mechanic is left.
+Change the wheel yourself
+Look for the fault yourself
+The spare parts in your bag have saved the day. 
+Mechanics +{1}. It took minutes: {2}.
+A mechanic is needed, and he takes money.
+Call a mechanic · 50 min, {1}
+The mechanic came, hummed and struck once. He took the money for knowing where.
+The mechanic asks for {1}. You do not have that much.
+Wait for a kind soul · 2.5 h
+Over two hours later a man with spanners drove by. He took no money, only your word that you will help the next one.
+ kg · 
+ L
+ · cheap
+ · dear
+ left
+ wk 
+ worn
+ owned
+Use
+Store it
+Sell 
+Buy 
+new 
+used, no promises
+Shops
+From the neighbours
+Bag 
+ kg, 
+ L · till 
+Nothing here this month. New goods come on the first, and another town has other shelves.
+Weight of 
+ kg
+Volume of 
+ l
+Empty. Useful things are sold in shops.
+Take off
+Put on
+Worn: 
+weeks: 
+Storage
+Transport
+Take: 
+Leave at home: 
+Vehicle market
+offers change every two weeks
+Nobody is selling anything now. Come back in a couple of weeks.
+new, 10/10
+checked: 
+the owner says 
+cargo +
+an hour: 
+ km on a road
+Check 
+The mechanic shook his head: really {1}/10.
+The mechanic nodded: the owner is honest.
+Buy
+Buy: 
+Price {1}, condition {2}/10{3}. You have {4}.
+ by the owner's word
+Mechanics
+ · in use
+condition 
+ · cargo +
+Garage 
+Yourself · 2 h
+From parts
+Use it
+Sell: 
+You will get {1}.
+None of your vehicles is here. They wait where you left them.
+Things
+: what is sold
+Give: 
+{1}: the present is taken. Closeness {2}.
+A stitch in the side
+You woke at night: low on the right it feels like a nail. By morning the nail is bigger.
+To hospital at once · $30
+Appendicitis. The surgeon showed it in a jar and offered it to you.
+The operation was an hour too late.
+With no hospital near, a medic cut on a kitchen table. You were lucky.
+A hot-water bottle and patience
+It let go. Doctors later called it a miracle and asked you not to repeat it.
+A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.
+A weight on the chest
+On the stairs there is suddenly no air. Your left arm is not yours, the rail is sinking.
+Sit down and call for help · $20
+They brought you round. The heart now needs care and treatment.
+Help was running up the stairs. One floor short.
+Walk on to your room
+You got there and lay down. In the morning everything was grey, but it was there.
+They found the key in the lock, already turned.
+A strange smell
+The kitchen smells of gas, or of the neighbour's soup. It is dark, the matches are at hand.
+Strike a match
+It was not quite soup. No eyebrows for now.
+It was not the soup.
+Open the window and leave
+It was soup. The neighbour took offence, but better so.
+A cry from the river
+A boy has fallen through the jetty. People stand about and advise. The water is cold.
+Jump in
+For a week the boy's mother brought you pies.
+You pushed the boy onto the jetty but did not get out. Later his son was given your name.
+Throw a rope
+The rope reached him at the third throw. It was enough.
+Call for grown-ups
+You are the grown-up. A fisherman pulled him out.
+White and firm
+A neighbour brought a basket of mushrooms. One is suspiciously pretty. "I have eaten these all my life," says the neighbour, aged twenty.
+Fry them all

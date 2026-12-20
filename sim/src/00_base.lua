@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.34.2', ru = true }
+Sim = { ver = '0.34.3', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -36,57 +36,78 @@ local function bounds(idx, n)
   for k = i, stop - 1, 2 do off = off + digits[idx:byte(k)] * 64 + digits[idx:byte(k + 1)] end
   return off, off + signs(idx,stop,2)
 end
-local function bankWhole(b)
-  if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
-  b.all = ctx.package:read(b.name .. '.txt')
-  if type(b.all) ~= 'string' then error('no texts: ' .. b.name, 0) end
-  if b.name~='decks' then S.bankMode, S.bankBytes = 'whole', #b.all end
+-- Text and data are split into files of 512 records. Offsets in the index are global.
+-- A failed open or short read must never promote the whole language to a Lua string.
+local function closeBlock(b)
+  if b.rd then pcall(b.rd.close, b.rd) end
+  b.rd, b.block, b.buf = nil, nil, nil
 end
 local function bankOpen(name)
-  local p = ctx.package
-  local b = { name = name, idx = p and p:read(name .. 'idx.txt'), cache = {}, n = 0 }
-  if type(b.idx) ~= 'string' then error('no texts: ' .. name, 0) end
-  local ok, rd = pcall(p.open_text, p, name .. '.txt')
-  if ok and rd then
-    local good, line = pcall(function() rd:seek(0); return rd:read_line() end)
-    if good and type(line) == 'string' and line:gsub('[\r\n]+$', '') == 'OK17' then b.rd = rd else pcall(rd.close, rd) end
+  local idx = ctx.package:read(name .. 'idx.txt')
+  if type(idx) ~= 'string' then error('no index: ' .. name, 0) end
+  return {name=name, idx=idx, cache={}, n=0}
+end
+local function readLine(rd, off)
+  if rd:seek(off) == false then return end
+  return rd:read_line()
+end
+local function record(b, n)
+  local block = n // 512
+  local off, stop = bounds(b.idx, n)
+  if b.block ~= block then
+    closeBlock(b)
+    b.start = bounds(b.idx, block * 512)
+    b.file = b.name .. block .. '.txt'
+    local p = ctx.package
+    if p.open_text then
+      local ok, rd = pcall(p.open_text, p, b.file)
+      if ok and rd then b.rd = rd end
+    end
+    b.block = block
   end
-  if not b.rd then bankWhole(b) end
-  return b
+  off, stop = off - b.start, stop - b.start
+  if b.rd then
+    local ok, line = pcall(readLine, b.rd, off)
+    if ok and type(line) == 'string' then
+      line = line:gsub('[\r\n]+$', '')
+      if #line == stop - off - 1 then return line end
+    end
+    closeBlock(b)
+    S.collect()
+  end
+  if not b.buf then
+    -- Leave the record retryable even if the host throws or returns nil.
+    b.block = nil
+    local buf = ctx.package:read(b.file)
+    if type(buf) ~= 'string' or #buf < stop then error('cannot read ' .. b.file, 0) end
+    b.buf, b.block = buf, block
+  end
+  if b.buf:byte(stop) ~= 10 then
+    closeBlock(b)
+    error('bad record ' .. n .. ' in ' .. b.file, 0)
+  end
+  return b.buf:sub(off + 1, stop - 1)
 end
 local function bankGet(n, once)
   local b
   if once then
-    -- A single deck reader survives language changes. The parsed cache is shared too.
-    if not decks then decks=bankOpen('decks'); S.decksOpen=true end
+    if not decks then decks=bankOpen('decks') end
     b=decks
   else
     local name = S.ru and 'ru' or 'en'
     if not bank or bank.name~=name then
-      if bank then
-        if bank.rd then pcall(bank.rd.close,bank.rd) end
-        bank=nil; S.collect()
-      end
-      S.bankMode,S.bankBytes='line',nil
+      if bank then closeBlock(bank); bank=nil; S.collect() end
+      S.bankMode = ctx.package.open_text and 'line' or 'whole'
       bank=bankOpen(name)
     end
     b=bank
   end
   local s = b.cache[n]
   if s then return s end
-  local off, nxt = bounds(b.idx, n)
-  if b.rd then
-    local ok, line = pcall(function() b.rd:seek(off); return b.rd:read_line() end)
-    if ok and type(line) == 'string' then
-      line = line:gsub('[\r\n]+$', '')
-      if #line == nxt - off - 1 then s = line end
-    end
-    if not s then bankWhole(b) end
-  end
-  if not s then s = b.all:sub(off + 1, nxt - 1) end
+  s = record(b,n)
   if s:find('\1', 1, true) then s = s:gsub('\1', '\n') end
   if once then return s end
-  if b.n >= 100 then b.cache, b.n = {}, 0 end
+  if b.n >= 64 then b.cache, b.n = {}, 0 end
   b.cache[n], b.n = s, b.n + 1
   return s
 end
@@ -211,11 +232,12 @@ local WEEKDAYS = { {'Пн','Mon'}, {'Вт','Tue'}, {'Ср','Wed'}, {'Чт','Thu'
 function S.year() return S.st.y0 + S.st.day // 336 end
 function S.month() return S.st.day % 336 // 28 + 1 end
 function S.weekday() return S.st.day % 7 + 1 end       -- 1 is Monday
+function S.weekdayName() return S.T(WEEKDAYS[S.weekday()]) end
 function S.week() return S.st.day % 336 // 7 + 1 end
 function S.winter() local m = S.month(); return m == 12 or m <= 2 end
 function S.dateText()
   local st = S.st
-  return S.T(WEEKDAYS[S.weekday()]) .. ' ' .. (st.day % 28 + 1) .. ' ' .. S.T(MONTHS[S.month()]) .. ' ' .. S.year()
+  return S.weekdayName() .. ' ' .. (st.day % 28 + 1) .. ' ' .. S.T(MONTHS[S.month()]) .. ' ' .. S.year()
 end
 function S.clock(min) min = min or S.st.min; return string.format('%d:%02d', 6 + min // 60, min % 60) end
 function S.span(min)

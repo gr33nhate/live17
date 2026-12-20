@@ -1,0 +1,512 @@
+With potatoes it was splendid. Nearly all of it.
+The neighbour was saved: the pretty one was not his.
+Throw the pretty one away
+The neighbour respectfully tapped his temple.
+A strange dog
+A dog with foam on its muzzle bit your leg and went about its business. The wound is small.
+The injections · $15
+Forty injections. Now you spot that dog from afar and cross the road first.
+Wash it and forget
+The dog had simply been eating soap. It happens.
+A month later a glass of water frightened you. It was too late.
+The roof leaks
+It drips right on the pillow. There is a ladder, the rain goes on, the roofer comes on Thursday.
+Climb up yourself
+The roof leaks no more.
+You fixed the roof. You came down faster than you meant to.
+You fixed the roof. The way down was shorter than the way up.
+Put a basin under it
+By morning the basin had played two symphonies.
+A fish bone
+Lunch, pike, and suddenly no breath and no words. The others go on arguing about the weather.
+Bang on the table
+The cook hugged you from behind so hard that the bone flew into the jug.
+Swallow some bread
+It went down. You have had no respect for pike since.
+The bread helped neither the bone nor you.
+Nerves at the limit
+The kettle whistled and you jumped. The spoon rattles in the glass by itself. Something must be done before it does itself.
+To the bar, among people · $4
+The third toast was to silence. It was shouted.
+The bath house · $3
+You came out red, light and owing nothing to anyone.
+Shrug it off
+In the evening you shouted at the coat stand. It kept silent, the neighbours did not.
+It did not go away, but it did not get worse.
+Show every way
+You took a sheet and wrote down what helps.
+The stomach speaks up
+You caught yourself reading the menu in somebody's window. Aloud. With feeling.
+The canteen · $2
+Soup, porridge, stewed fruit. Life is back in its place.
+Drop in on friends "for a minute"
+The minute took three plates.
+Tighten the belt
+It went dark before your eyes right on the stairs. You sat for a while and it passed.
+No strength left
+You sat down to tie a shoelace and found that twenty minutes had passed. The lace is not tied.
+Ask for leave and sleep
+You slept so hard that the neighbours knocked to check.
+Coffee, more coffee · $1
+The hands shake, but quickly.
+Bear it
+Health is failing
+On the second step you stopped to admire the view. There is no view on the stairs.
+A doctor at home · $8
+The doctor listened, sighed and prescribed what you knew already.
+Two days in bed with broth
+A neighbour brought the broth. It cures loneliness too.
+It will pass
+By evening it was worse. The body keeps a record.
+Yes, that is me
+So be it. There is no arguing with oneself, only haggling.
+Fight it
+You fought fairly. The one you have known longest won.
+For a month you watched yourself like a detective. The habit took offence and left.
+A bit of string
+In the chest of drawers you found a box marked "Bits of string, no use for anything". The hand is yours. The bits are sorted.
+A thunderstorm
+Lightning struck a tree close by. Everybody lay down. You stood there finishing an apple. Now people look at you oddly, and the apple is gone too.
+Seven cats
+You noticed that you are feeding seven cats, two neighbours and the postman. The postman comes even without letters.
+Dry eyes
+At the funeral everybody wept, even the horse. You counted the boards in the fence. There were forty-one.
+A spoon up the sleeve
+In a restaurant the waiter found a spoon up your sleeve. You had hidden it yourself, out of habit, before the soup.
+The suitcase
+You have lived here a long time, and the suitcase is still packed. Socks, a map and a rusk, in case of the unforeseen.
+Three locks
+You fitted a third lock and now get into your own home at the fifth try. A burglar would have left by then.
+Laughter in the queue
+You made the queue at the council laugh so hard that the head came out to look. Then you told it to him too. The paper was signed on the floor.
+It used to be better
+You said "snow used to be whiter" and realised that you were saying it to the snow.
+Somebody's iron
+While visiting you mended the host's iron, the clock and the son, who had a stuck button. Dinner began at midnight.
+Sunday
+You came to work on Sunday. It was closed. You swept the outside.
+The second cup
+You bought a new cup and noticed that you do not need a second one. You and the wardrobe are on first-name terms.
+Somebody's watch
+You shook hands with an acquaintance and went home. At home his watch was ticking on the table. You do not remember doing it.
+The medical guide
+You read a medical guide and found you had everything but childbirth. The doctor asked for the book back.
+You signed a bill in a shop, and the shopkeeper framed it. He wants the money separately.
+A coin
+You tossed a coin to decide whether to toss a coin. It landed on its edge, and you liked that.
+The pocket opened by itself
+You left the shop with somebody's silver whistle. Your hand says it was not her.
+Return it and whistle goodbye
+The shopkeeper was touched and gave you the whistle. Now it is honestly yours.
+The whistle went for {g}.
+The buyer blew it. The police came: it was theirs. A fine of $30.
+A quiet Wednesday
+Nothing has happened for three months. Your blood stands still. On the corner they play the shell game, and you have already seen where the pea is.
+Bet {m}
+The pea was nowhere at all. That too is beautiful in its way.
+The pea was there. The man was surprised too. You take {g}.
+Walk past with clenched fists
+You walked past. Three times, to and fro.
+A weak heart
+short breath, a heavy chest
+drops and rest
+Tuberculosis
+a cough, fever in the evenings
+treatment of the lungs
+A stomach ulcer
+pain on an empty stomach
+an operation
+A tumour
+losing weight for no reason
+Diabetes
+thirst and weakness
+injections and a diet
+A bad back
+hard to straighten up in the morning
+massage and mud baths
+A broken leg
+A broken arm
+Concussion
+A burn
+A deep wound
+Broken ribs
+early
+middle
+severe
+A lost arm
+A lost leg
+A lost eye
+A limp
+appendicitis
+the heart
+a gas explosion
+drowned saving a child
+mushroom poisoning
+rabies
+a fall from the roof
+a fish bone
+a crash on the road
+an accident
+tuberculosis
+a stomach ulcer
+a tumour
+diabetes
+Lightning struck a tree. You were under it.
+A piece of ice fell off a roof. March.
+An iron, a gown, a wire. The neighbours checked theirs afterwards.
+The stove was shut too early, the fumes came in your sleep.
+strength
+spirits
+your name in town
+noticeable
+great
+very great
+age
+dangerous work
+poor health
+a serious illness
+nights in the open
+chance
+almost certainly
+more likely than not
+a matter of luck
+seldom
+no
+Health is spent by illness, hunger, injuries and nights outdoors. It grows slowly: sleep, food, a doctor.
+Energy
+Energy comes back with sleep: all of it at home, nearly all at a friend's, hardly half in the street. A shift takes about a half.
+Food
+Food is used up every day. Below 30 illness comes easier. Zero is hunger, and health goes.
+Nerves
+The nerves show in the spirits: the lower, the worse. At the bottom the craft stops growing and health goes. Shifts, dirt, hunger and loneliness eat them; people, a bath, a walk and a good dinner bring them back.
+Evening school (certificate)
+Trade & technical college
+State University degree
+Correspondence college
+Online university
+Apprentice
+Journeyman
+Master
+Senior Master
+Grandmaster
+Leatherworker
+Weaver & Tailor
+Metalworker
+Carpenter
+Potter & Glazier
+Mechanic
+Watchmaker
+Farmer
+Merchant
+Public Worker
+Accounting & Finance
+Medicine
+Teaching & Science
+Law & Justice
+Journalism
+Politics & Governance
+Electrician & Telecom
+Plumber
+Driver
+Cook & Baker
+Builder
+Programmer
+Photo & Film
+Soldiering
+Music and stage
+Sea and earth
+Thrift
+food lasts longer, but nobody calls you generous: persuading -3
+Fearlessness
+fights +8, threats +5, flight -5: you always start running too late
+A kind heart
+persuading +8, threats -8, you are attacked more often
+A hard heart
+threats +8, persuading -6, stronger nerves
+Prison temper
+fights +6, threats +6, caught less often, persuading -5
+Dust of the road
+flight +6, persuading +3, but staying put is dreary
+Distrust
+attacked and robbed less often, persuading -5
+A merry temper
+persuading +6, the mood rises by itself, threats -5: nobody believes you
+Grumpiness
+threats +5, persuading -4, grumbling heals the nerves
+the neighbours bring things to mend: a little money every week, and a little less rest
+Workaholism
+a bonus for zeal on top of the pay; energy and mood drain away
+Used to being alone
+stealth +6, stronger nerves, persuading -4
+Light fingers
+stealth +6, caught less often, but things jump into your pocket by themselves
+Hypochondria
+you take care of your health, not of your nerves
+Used to fame
+persuading +7, stealth -6: you are recognised everywhere
+A taste for risk
+fights +3, flight +3, a quiet life is annoying
+No hospital here
+Hospital open, but no beds today
+Injury: {1}. {2}
+An accident on the way.
+A check-up
+The doctor frowned and wrote something down. An illness you did not know of was found.
+The doctor listened, tapped and said "Fit". Nothing new was found.
+Plaster and bandages
+You have no injury.
+The injury is being treated.
+Plaster and bandages. It will heal faster and cleanly.
+Send for a town doctor
+There is a doctor here.
+The nearest doctor is too far: he would not come by evening.
+The doctor says hospital: this is not treated at home.
+the illness is gone
+he prescribed a cure
+he set a cast
+The doctor came from {1} by noon: {2}. He left on the last bus.
+The free queue
+The free queue is once a week.
+You were seen for free. Recovery will be slower.
+Treatment
+There is nothing to treat.
+The treatment still holds.
+The operation took three hours. The surgeon did all he could.
+: cured.
+: it has gone quiet. Repeat the treatment in half a year.
+: it did not help. You may try again.
+Lie down
+Two hours passed like two minutes.
+A day of rest in bed
+The day has begun: a day of rest starts in the morning.
+That helped.
+Invite yourself to dinner
+The door opened on the chain: nobody asks you in looking like that.
+You know nobody here well enough to drop in.
+You were fed this week already. They gave you a rusk and looked at the clock.
+They fed you. And told you of all their ailments.
+Life left its mark: {1}.
+From now on this settles itself, in one line of the journal. To cancel: Affairs, Habits.
+Always decide this way, do not ask
+As usual. {1}: {2}.
+A familiar matter
+the usual way
+Habits
+These settle themselves, in one line of the journal. Tap a line to be asked again.
+Nothing yet. Answer a familiar page the same way three times and it will stop taking the screen.
+Habits are off: ask about everything
+Habits are on
+The machine was not stopped in time. The shift was sent home.
+It happened at work. The shop collected {1} for you.
+The machine was stopped a second too late.
+Crafts
+A craft grows at its own work and adds to the pay: a title at 20, 45, 70 and 90.
+You have learnt no craft yet. A craft comes with the shifts.
+Class {1} of {2}.
+Graduated: {1}. Wits {2}.
+Enrol
+This is not taught here.
+Employer required
+Your employer has no money for it now.
+You are enrolled. Classes are on Tuesday, Wednesday and Thursday evenings.
+University seminar
+The seminar is for those with a degree.
+Three hours of science. The head hums, in a good way.
+Study alone
+Enrol first: Affairs, Study.
+You have left the town of your studies.
+ ({1} of 4) · wits {2}
+Lessons
+Classes run Tue, Wed and Thu evenings if you are in town with 14 energy. Missed: {1}.
+Study alone · +1 lesson
+You left the study town: classes are missed. Missed: {1}.
+Transfer here
+Way back: 
+Drop out
+Drop out?
+Finished lessons and the fee are lost.
+Drop out
+Your employer paid: work {1} more weeks or return part of the fee.
+You have a degree. Doctors, lawyers, scientists and bankers are open to you.
+Lessons: {1}, evenings on Tue, Wed and Thu. Fits with a job. The diploma adds +1 wits.
+Enroll and pay
+Let the employer pay · 8 weeks bond
+A university
+A college
+A school
+ is not available here.
+Nearest towns that teach it:
+fee 
+ {1} was taken from the account.
+ On the hospital bill: {1}, paid off a little every week.
+Ailments
+Doctors
+Put right
+Severe illness
+Mild illness
+ · recovering, {1} d
+You are not ill
+Admissions open (doctor on duty)
+Hospital bill: {1}. 
+Short of cash: the rest comes from the account, then goes on the hospital bill.
+See a doctor
+Send for the doctor of {1}
+Other hospitals nearby
+Go to a doctor
+walking is risky
+No other open hospitals are known.
+Age {1} · the most health {2}
+Risk to die within a year: 
+It is made of: 
+: a doctor or medicine
+ · heals in weeks: {1}
+ · treated
+quiet, days left: {1}
+Treat
+. Cures it: 
+; quiet for half a year: 
+. Deaths on the table: 
+it happens
+ Short of cash: the account pays the rest, then the hospital bill.
+Treat it
+You feel nothing. Good, but some illnesses are silent at first: have a check-up once a year.
+The body
+Closed: 
+Last check-up, days ago: {1}
+Spirits
+What helps now:
+Go to bed right now
+Talk to people
+Character
+what life has made of you
+Traits come by themselves, out of what you have lived. One person has room for five.
+So far you are a blank sheet. Years of poverty, roads, prison, kindness and other people's purses will leave their mark.
+About me
+Character: traits {1} of 5
+How to put yourself right
+How you feel
+Ice, a porch, three steps.
+The wound is infected. You need a doctor.
+The wound was neglected. The surgeon chose life.
+{1}: it healed badly. {2} -1.
+{1}: healed.
+In your sleep, in your own bed. A cup of tea was left unfinished.
+The heart stopped in the middle of an ordinary day.
+The illness outlived you, but not by much.
+This is now dangerous.
+You should see a doctor.
+Tuition bond broken: paid back {1}.
+Farm day-laborer
+Fisherman
+Lumberjack
+Lorry driver
+Cab driver
+Survey labourer
+Miner
+Geologist
+a tractor stopped in mid-field
+Workshop apprentice
+Cobbler
+Potter
+Workshop artisan
+Cabinetmaker
+Tailor
+Car mechanic
+Electrician's helper
+Electrician
+Welder
+Shift foreman
+Workshop manager
+Production manager
+Building labourer
+Plumber's mate
+Plant technician
+Crane operator
+Chief engineer
+Power engineer
+Company director
+Shop helper
+Courier
+Baker
+Barber
+Senior shop clerk
+Confectioner
+Security guard
+Buyer for the plant
+Senior accountant
+Waiter
+Cook
+Head cook
+Hotel porter
+Bank teller
+Junior bookkeeper
+Auditor
+Stockbroker
+Chief economist
+Orchestra musician
+Cinema pianist
+Projectionist
+Actor
+Conductor
+Librarian
+Sports coach
+Municipal janitor
+School teacher
+Typist
+Translator
+University professor
+Archaeologist
+Architect
+a patient in a village, the roads are washed out
+Orderly
+Attending doctor
+Clinic paramedic
+Nurse
+Chief physician
+Pharmacist
+Town hall clerk
+Deputy mayor aide
+Department head
+Postman
+Telephone operator
+something is missing and all point at each other
+Constable
+Detective
+City prosecutor
+Firefighter
+two brothers divide one cow
+Legal counsel
+Barrister
+Judge
+they saw something the telephone does not believe
+Newspaper reporter
+Typesetter
+Photographer
+Designer
+Advertising agent
+Train attendant
+Fireman on a locomotive
+Engine driver
+Bus driver
+Sailor
+Navigator
+flour
+bricks
+crockery
+apples
+a grand piano
+glass
+mail
+furniture
+A melody
+You play in an hour and the notes have just come. Wet.
+That melody is whistled under your window. Almost right.
+The seating
+Six guests stand in the doorway, each with a condition on where to sit.
+Two from that seating got married. You are invited to the wedding, to seat the guests.
+The search
+The plot is large and the day is short. Search with wit.
+Your find stands under glass. Your name is smaller than the inventory number.
+a search
+An operation
+A patient was brought in. There is one surgeon, and it is you.

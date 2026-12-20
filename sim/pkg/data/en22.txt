@@ -1,0 +1,512 @@
+He joined the chorus. You found him.
+He has a shelter.
+The family still waits.
+The first piece
+A newcomer wants an apprenticeship.
+Set a trial task
+The apprentice spoiled expensive material.
+Explain the mistake
+The master brings the final test.
+Lead the exam
+Your pupil got a job and remembers you.
+The apprenticeship continues.
+The novice quit.
+The empty platform
+Neighbours need a voice at the meeting.
+Write a programme
+A rival promises twice as much.
+Hold a debate
+One final speech before the vote.
+Address the hall
+Your plan passed. City hall knows you.
+One motion passed.
+The hall voted against you.
+An old stain
+An old file bears your surname.
+Collect clippings
+A witness statement is missing.
+Find a duplicate
+The family has a right of reply.
+Print a rebuttal
+The family name is restored.
+A correction ran in small print.
+The old story spreads again.
+One schoolbook
+The children argue over who should study.
+Hear both sides
+The older child hid the schoolbook.
+Swap their roles
+The school awaits a decision.
+Make two timetables
+Both study and help one another.
+They will take turns.
+The quarrel divided the children.
+Old scores
+Someone you wronged demands answers.
+Admit your part
+Witnesses hear about the old quarrel.
+Offer peace
+One meeting remains.
+Ask forgiveness
+A handshake. The grudge is gone.
+You agree to stay apart.
+You have an open enemy.
+This story has ended.
+You leave this story behind.
+Meet again in {1} days.
+Seek support
+Earlier success helps.
+Earlier mistakes hurt.
+It could go either way.
+Walk away
+Meet in {1} in {2} days. The story expires 84 days after that.
+No active story yet.
+Left behind.
+Rebuild town
+Shifts {1}/18 or home {2}/4
+Savings
+Family and property
+Plans and legacy
+Home
+Find a bed
+Court case
+Odd jobs
+Start shift
+Buy food
+Wash
+Repair home
+Overview
+Shortcuts
+Energy
+Fullness
+Mood
+Food for {1} days · {2} meals · bank {3}
+Go to bed
+Bed
+Take-home
+Rent
+Relatives
+My trade
+Safety
+Openings
+Jobs · best weekly net · rent · care
+Suitable jobs
+In current trade
+Net pay up to
+Rooms from
+Care
+ · hospital
+On map
+Plan trip
+Earnings
+Business
+Other income
+Housing
+Healthcare
+Travel
+Taxes
+Education
+Projects
+Other costs
+Business costs
+Debts and interest
+Lifestyle
+Hobbies
+Personal budget
+Cash
+Bank
+Debt
+Over {1} days  {2}
+28-day outlook
+Loan payments
+Four normal weeks at current prices after loan payments. Excludes one-off costs.
+The last 28 days of income and expenses. Bank transfers between your accounts are excluded.
+Still needed
+At this rate, about {1} days to go.
+Savings target
+Property
+Strict
+Skill and stamina, weaker bond
+Caring
+Charm and bond, more stress
+Freedom
+Dexterity and skill
+Demanding
+Wits and skill, weaker bond
+Hands off
+Strength +, stress and bond -
+Default
+Results after a year in one style. Changing it restarts the year.
+Weeks left
+Default parenting
+Divide cash and savings after tax. Your playable heir keeps the home, belongings and firms. With no shares assigned they keep all the money too.
+Distant family will inherit for now.
+Tap a name to assign 0 to 4 shares.
+Shares
+Equal shares
+Revoke will
+Honesty
+Dishonesty
+Kindness
+Cruelty
+Courage
+Cowardice
+Generosity
+Greed
+Diligence
+Laziness
+Caution
+Recklessness
+Loyalty
+Betrayal
+Modesty
+Vanity
+Opposing deeds offset each other. A lead of two points affects encounters and events.
+Age
+Shifts
+Cause of death —
+Stage
+Since records began. Total losses can exceed 100 as health recovers.
+Sick days
+Nights outside
+Hungry days
+Low mood days
+Our reader {1} helped fund the work. In {2} days the population went from {3} to {4}. Cleanliness, care and safety at opening — {5}. Today — {6}.
+ · Town accounts
+Treasury {1}. Unemployed {2} of {3}. By {4}.
+{1}. Days since “{2}” ({3}) — {4}. Population then {5}, now {6}. Cleanliness, care and safety now {7}.
+Cleanliness · care · safety (out of 10)
+Today
+Residents
+Contribution
+Before
+After
+ days later
+No recorded family projects yet.
+Destitute
+Poor
+Comfortable
+Well-off
+Rich
+Lineage
+Save up
+Family debt
+Food
+Pantry and mood
+Clothing
+Better dress
+Home comforts
+Cleanliness and rest
+Prevention
+Better health
+Entertainment
+Stress relief
+Lessons
+Child skills every month
+Travel
+Save 10 or 20% on tickets
+Household help
+Energy and burnout relief
+Extra per week
+Tap a row to change level. Monday bills are paid in order, leaving the reserve intact.
+Paid {1}. Skipped {2}.
+off
+No child aged 6-17 at home
+Needs a local home
+Turn all off
+Helped with a personal matter
+Discussed a book
+Mentored you
+Partnership
+Help in hard times
+Financial help
+Loan repaid
+Help refused
+Saved a life
+A threat
+Paid for schooling
+Taught a trade
+Saw your crime
+A wrong
+Stood up for them
+Tried to save them
+Kept his word
+Broke a promise
+Offer financial help
+Meet in person first.
+Already helped this year.
+You need $2.
+ will remember your help.
+Pay for schooling
+Schooling is paid for children.
+Schooling is already paid for.
+You need $40.
+ will go to school. This will not be forgotten.
+{1} remembers your family’s help in {2}. A job reference arrived from {3}.
+{1} has not forgotten what you did ({3}). Offers you work: {4}.
+{1} sent money: "You helped me once." {2}.
+{1} works at the hospital and treats you without waiting.
+{1} is talking about you in {2}. The past is not forgotten.
+{1}, whose schooling you paid for, now works at: {2}, {3}.
+Gratitude
+Fear
+Resentment
+very strong
+strong
+some
+The story of you two
+ · came back
+Knew your family.
+Grudge settled.
+Reach 50 closeness to reconcile.
+Sent a job reference.
+$2 · 30 min
+$40 · 30 min
+Quiet evening
+You rested. Stress -16, burnout -5.
+Hunting
+Chess
+Sports
+Painting
+Photography
+Collecting
+Gardening
+Writing
+Travel
+Choose a hobby.
+Explore another town. Once per town.
+Requires water nearby.
+No forest nearby.
+Available from 1888.
+Needs a local home.
+Not enough cash.
+Spend an hour
+ · +3 meals
+ · health +3
+ · fame +2
+Rest and hobbies
+At 50+ stress, checks get harder. Shifts at 65+ stress cause burnout. At 60+ burnout you lose energy and work suffers. Rest or slow down.
+Materials
+Every fifth session offers a reward. Add your favourite to your routine.
+Selected for routine
+Set as favourite
+Routine
+Work, food, washing and sleep.
+Career
+Practise your trade or read. Look for a suitable job.
+Cheap groceries. On Saturdays deposit half the cash above your reserve if the bank is open.
+Spend the evening with children, a partner or relatives.
+Walk and rest. Care follows your settings.
+Study on your course or visit the library.
+Business
+Inspect your business for a 7-day 8% efficiency boost.
+Custom
+Choose an activity for each day.
+Your favourite hobby, or a quiet evening if unavailable.
+Bankruptcy. Check the new payment schedule.
+Overworked. Plan some rest.
+Skipped expenses. Check your budget.
+Health below limit.
+Cash below reserve.
+Two portions or less left.
+Savings target reached.
+ is ill.
+A suitable job is available.
+New chapter available.
+Cash and bank balance, in whole dollars.
+yes
+Pause time
+Severe illness, eviction, dismissal and decisions always pause the plan. Tap a row to change a limit.
+Health below
+Cash below
+One day of food
+Suitable job
+Mild illness → doctor
+Skip minor errands
+Doctor uses spare cash above your reserve. Skip minor errands without follow-ups or rewards.
+Family illness
+Savings reach
+Clear target
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Pick a hobby
+Plan
+Pause rules
+Fire
+A house is burning on the next street. No firemen yet. A child is screaming at a window on the first floor.
+Break down the door
+You carried the child out. Your hair will grow back.
+The door held. The neighbours had to drag you out.
+Climb in at the window
+Up the drainpipe, in at the window and back. The child is safe.
+The pipe came away. You fell into the front garden.
+Get people going with buckets
+A chain from the well to the porch. The fire was beaten down and the child led out.
+While they argued who was in charge, the firemen came.
+Use the fire gear
+You know what to do. The child is saved, and the house too.
+Even with the gear you were too late.
+Walk away
+The evening paper will say how it ended. You will not read it.
+At the river
+Someone is floundering by the bridge. The current is strong.
+Jump in
+You pulled them out, racing the current.
+The current took you both. It threw you up on a shoal.
+Throw a rope
+At the third throw it reached. The man is ashore.
+The rope fell short.
+Shout for help
+The boatmen came running. They did the rest.
+In the alley
+Three lads have a passer-by against the wall and are turning out his pockets.
+Step in
+Two ran, the third apologised.
+They beat you both. Together, at least.
+Shame them
+The lads gave it all back and left, muttering.
+They did not understand words.
+Call the police
+By the time you ran back they were gone. A report was written.
+You walked faster.
+A purse
+A fat purse lies on the pavement. Inside: money and a calling card.
+Return it to the address
+The owner shook your hand a long time and wrote down your name.
+Nobody saw. It seems.
+A woman was watching from the window opposite. She will remember you.
+The machine
+The machine has jammed and the belt is about to snap. A new hand is standing next to it.
+Stop it by hand
+In time. The foreman put you down for a bonus.
+The belt lashed your arm. A week in bandages.
+Pull the new hand away and call the foreman
+The machine stopped by itself. The new hand is safe and follows you about.
+While you ran the belt snapped. No harm done.
+Somebody else’s mistake
+The management are looking for whoever spoilt an order. A colleague whispers that it was you.
+Clear yourself
+You showed the papers. No more questions.
+They did not believe you. A reprimand.
+Take the blame
+Docked from your pay. The colleague looks away and thanks you.
+Pin it on the colleague
+The colleague was sacked. He will remember you.
+Everyone saw who was lying.
+The strike
+The hands have decided not to work until pay goes up. They wait for your word.
+Lead it
+The owner gave way. A rise for everyone.
+The owner held firm and the ringleaders were noted.
+Back it quietly
+You stayed out with everyone.
+Go to work
+You were paid double. Your mates remembered it.
+The envelope
+A visitor puts an envelope on your desk: sign a paper without checking it.
+Quietly. The money in your pocket, the paper signed.
+It got out. Whispers in the corridors.
+The visitor took the envelope to the next desk.
+Report it
+The briber was arrested. You were thanked.
+The management hushed it up and looks askance at you.
+Night work
+A man in a cap offers night work unloading a cart. No questions about the crates. Good pay.
+Heavy crates, easy money. Nobody saw.
+The police came. You ran, but you were recognised.
+The man in the cap shrugged.
+A sure thing
+A charming gentleman offers a share in a mine. Double in a year, he promises. The papers are handsome.
+Check the papers
+The mine does not exist. You walked the gentleman to the police.
+The papers looked honest. The gentleman vanished with the money.
+Put money in without looking
+Unbelievably the mine was real. The money came.
+The gentleman vanished with the money.
+Decline
+The gentleman bowed politely and left.
+A knock at night
+A neighbour: her husband is ill, he cannot breathe. There is no doctor in the house.
+Help yourself
+You propped him up and opened the window. By morning it eased.
+You did what you could. Your skill was not enough.
+Run for a doctor
+The doctor came in time. The neighbours will remember.
+The doctor was out. You had to wait till morning.
+The knocking stopped.
+A thief at the market
+A boy has cut a woman’s purse and is diving into the crowd.
+Chase him
+Caught at the fence. The purse went back to its owner.
+The boy got away through the gardens.
+Note his looks
+He was found by evening from your description.
+Half the boys of the town fitted the description.
+Let him run
+The woman screams. You look the other way.
+A pupil
+A neighbour’s youngster asks you to teach him your trade. He says he will work hard.
+Take him on
+A month of evenings. The lad picks it up fast.
+The lessons went hard, but he took some of it in.
+Say no
+The youngster went to another master.
+At the station a man in a greatcoat calls out to you. You served together. He has no money to get home.
+Buy his ticket · $8
+You embraced. He wrote down your address.
+Pretend not to know him
+He knew you. He will remember.
+An interview
+A reporter from the town paper asks you to talk about yourself. His notebook is already open.
+Talk
+It came out well. The corner shop pinned up the cutting.
+They twisted your words. The town is laughing.
+The reporter wrote about your neighbour.
+A check
+A policeman stops you in the street: "Papers. You are on our books, aren’t you?"
+Explain calmly
+The policeman saluted and moved on.
+A night in the cells "until it is cleared up".
+Slip him a coin
+The policeman saw nothing.
+A loan
+A neighbour sees you are hard up: "I will lend you fifteen dollars. Pay it back in two months and that is that."
+Take it and give your word
+The neighbour pencilled the date on his door.
+Thank him and refuse
+"As you like. The offer stands."
+An old friend is moving to another town and asks you to his wedding in three months. "Will you come? I won't start without you."
+Promise to come
+He hugged you and wrote the address on a ticket.
+Say honestly you cannot
+"A pity. Send a card at least."
+{1} will remember you.
+Keep your other promises first.
+You need to work as a fireman.
+Too many promises.
+No agreement. You gave no promise.
+Character
+Qualities
+Biography
+Mentors
+What life has grown
+Character
+a trait
+a leaning
+Your character has not formed yet: deeds will decide.
+Features
+Skills
+Standing in society
+Features come from the life you live. Bad ones go when you change.
+None yet.
+bad
+Can be earned
+Skills grow at work, in hard deeds, from books and from a teacher. Doing the same easy thing will not make you a master.
+You have not learnt anything in particular yet.
+What the circles of society think of you. Word of a deed takes time to arrive.
+After three lessons, {1} has become your mentor.
+Needs a local adult acquaintance.

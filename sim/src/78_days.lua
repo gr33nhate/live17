@@ -15,21 +15,7 @@ local function pct(n) return S.rnd(100) <= clamp(n, 5, 95) end
 
 -- Words ---------------------------------------------------------------------------------------------------------
 -- Russian forms of a first name: "у Глеба", "обнять Клару"
-local ODD = { ['Лев'] = 'Льва', ['Пётр'] = 'Петра', ['Павел'] = 'Павла' }
-local function cases(n, fem)
-  if not S.ru or ODD[n] then return ODD[n] or n, ODD[n] or n end
-  local s = n:match('^(.*)а$')
-  if s then
-    local hard = not (s:match('г$') or s:match('к$') or s:match('х$') or s:match('ж$') or s:match('ш$') or s:match('ч$') or s:match('щ$'))
-    return s .. (hard and 'ы' or 'и'), s .. 'у'
-  end
-  s = n:match('^(.*)я$')
-  if s then return s .. 'и', s .. 'ю' end
-  if fem then return n, n end
-  s = n:match('^(.*)й$') or n:match('^(.*)ь$')
-  if s then return s .. 'я', s .. 'я' end
-  return n .. 'а', n .. 'а'
-end
+local cases = S.People.cases
 -- {n} the person of the page, {g} {v} the name in two Russian cases, {c} the town, {he|she} by the person,
 -- <he|she> by the hero, $N a sum of the old game
 local function say(v, a)

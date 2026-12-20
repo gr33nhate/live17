@@ -1,0 +1,512 @@
+Give yourself up
+The detective poured tea. You slept at last, on a chair.
+A return visit
+At night a stone came through the window, wrapped in a map of the town. Your house is circled.
+Strike first
+By morning the map had been redrawn.
+They were waiting for just that.
+Pay for peace · $40
+They sent you a new pane. With a letter cut into it.
+Leave for a while
+A suitcase under the bed was always a good idea.
+An apprentice
+A boy of twelve wants to join the gang. He says he has stolen a tram. The tram was returned.
+Lead him to school by the ear
+The teacher asked if you had studied here. You had.
+Let him carry notes
+He read the notes and corrected the spelling.
+Not now.
+No strength for such a job.
+Enough for today. The greedy are caught first.
+The streets of {1} are yours now.
+People needed: 
+After the last job wait days: 
+The watchman remembered your faces. A trial follows.
+You left by the roof with nothing.
+Clean. In all {1}, your share {2}.
+The bell rang. It was a fight to the corner. 
+ did not come back.
+ You were identified, a trial follows.
+Nobody takes the streets alone. Gather people.
+Five is plenty: the table is full.
+"And who are you?" First make a name by deeds.
+An advance: 
+Not enough cash
+Match rained out — {1} stake refunded.
+LOSS 0:2! Lost stake -{1}.
+WIN 2:1! Payout +{1}!
+You already worked there today.
+Evening at the counter: +{1}.
+You refused.
+{1} went to the detective and told everything.
+{1} left without a word.
+A raid. You were dragged out of bed and given three days until the trial.
+The street
+Street name
+Police attention
+Abroad you are wanted less: every country searches for itself.
+Jobs
+Gang
+ · on your conscience 
+Nobody to rob in the woods. Squirrels are poor.
+A big job with the gang
+Change your mind
+ · people 
+ · up to 
+Murder costs up to a hundred days, and the dreams last longer.
+Break into a house at night
+strength 
+ · loyalty 
+Dismiss
+A week gives: {1} after shares
+ · waits in the pub
+Take · 
+The town is yours. While you are here with your people nobody argues.
+The street boss: {1}. {2}
+You are clearly stronger.
+About even, with the edge on your side.
+He is a little stronger than you.
+He is far stronger: not yet.
+Remove the boss...
+the town is yours
+a firm hold
+half the streets
+only a foothold
+ · income 
+Three towns, and they will call you king of the streets.
+Club and underworld
+Betting
+Syndicate
+Recent weeks: 
+ · ban 
+Bet $5
+Bet $20
+A win pays 2.4 to 1. People win less often than they lose: over time the house always comes out ahead.
+Evening at the counter · $7, 3 h, 9 energy
+Ban myself from betting for 28 days
+ · missions done: 
+Mission: {1}. Pay {2}. You may die here yourself or end up in court.
+This cannot be undone: the person is gone for good.
+No missions, come back in {1} d
+Take a dangerous mission · 4 h, 20 energy
+Join the city group
+Ask for the next rank
+No higher rank.
+Missions needed: {1}, done {2}
+Single-city org: max rank is City Boss
+URGENT: Dangerous mission
+Rails to {1}: goods reach the market with hardly any loss, and trains run.
+The railway has reached {1}. The whole town and a band met the first train.
+Water mains and sewers across the country
+Clean water in every town: fewer epidemics, cleaner streets.
+The country has finished its water mains. The wells are shut and the buckets are bored.
+A university in the capital
+A great university for the whole country.
+A university has opened in the capital. The students already argue with the professors.
+Country doctors
+Doctors and nurses paid by the country in every town.
+Doctors paid by the treasury now work across the country. The quacks are offended.
+A national police
+The country's police help the constables: less theft, calmer streets.
+A national police has been formed. The pickpockets have called a meeting.
+Electrification
+Power stations and wires across the country: workshops and shops work longer.
+The country has switched the bulbs on. The oil sellers are retraining as electricians.
+Paved highways
+Paved roads between towns: goods arrive in better shape, the spring mud no longer matters.
+The country has laid its highways. The carters complain there is nothing to complain about.
+Airlines
+Airfields and mail planes: urgent goods and post go by air.
+Mail planes fly over the country. The pigeons have lodged a complaint.
+A housing programme
+The country builds and mends housing in every town: moving is easier, people live healthier.
+The country has finished its housing programme. The newcomers argue over who got the balcony.
+A new railway station
+A big stone station: more trains, easier for newcomers.
+{1}: the new station is open. The clock on the tower runs fast, but it is beautiful.
+Paved streets
+Cobbles in every street: cleaner, and the carts do not get stuck in spring.
+{1}: the streets are paved. The mud has moved to the next town.
+A town water main
+Water in every house: less illness, cleaner streets.
+{1}: the water main works. The water carriers have opened a tavern.
+An embankment and a square
+A place to walk: the town is prettier and people move here more gladly.
+{1}: the square is open. The pigeons took the best benches.
+A new hospital
+A hospital of forty beds with a surgeon.
+{1}: a new hospital has opened. Sneezing is no longer frightening.
+A tram
+A tram across the town: brisker trade, easier living.
+{1}: the tram runs. The cabmen watch it go.
+A town power station
+Light in houses and streets: shops stay open later, the nights are calmer.
+{1}: the electricity is on. The candle shop has everyone's sympathy.
+A great stadium
+A stadium for ten thousand: the town gets noticed.
+{1}: the great stadium is open. The stands are already arguing about the referee.
+{1}: the country has raised its tax to {2}% — the treasury is short of money.
+{1}: the country has lowered its tax to {2}% — the treasury has a reserve.
+{1}: these are uneasy times; the country has raised its tax to {2}%.
+{1}: the country has begun a great work — {2}.
+built
+comes in {1}
+needs {1} residents
+needs a railway
+The country and great works
+The tax has two parts. The town's is set by the mayor. The country's is the same in all its towns, and the mayor cannot change it. Both are taken from official pay; odd jobs and dark dealings pay none.
+Town tax
+Country treasury
+debt 
+Last year the country's treasury took in {1} and paid out {2}: help for towns with an empty treasury, and works.
+Short of money, the country raises its tax; with a reserve, it lowers it. In war and uneasy years the tax grows.
+Works of the country
+Being built: {1}. {2} weeks left, {3} a week.
+{1}: built in {2}, condition {3}/10{4}.
+, decayed
+Next: {1} — {2} It costs {3}; it begins when the treasury holds the whole sum.
+Works of the town — {1}
+Town treasury
+ in {1}. Condition {2}/10, upkeep {3} a week.
+ Decayed: no use.
+Costs
+{1}, {2} weeks
+The town is building already.
+The town's treasury is short of money.
+Begin the work
+The work has begun: {1}. The treasury pays every week.
+The mayor begins the town's works when the treasury has the money.
+Built by the town: 
+craftsmen
+Cheap and unhurried.
+contractor
+The usual price and the usual time.
+firm from the capital
+Dear, but quick.
+Looks you in the eye, names the time with room to spare, asks no extra advance.
+Promises it quick and haggles over every plank. Seems to keep his word.
+Talks a lot, swears on his mother's health and will not meet your eye.
+Works done: {1}, late {2}, skimped {3}. 
+Few know them.
+Said to be reliable.
+They drag on at times.
+A bad name.
+{1} skimped: {2} stayed at {3}/10.
+The repair is done: {1}, condition {2}/10.
+You lack the money to pull it down.
+The treasury lacks the money.
+{1}: by the mayor's decision a building is being pulled down — {2}.
+The crew has taken the job ({1}): about {2} weeks. The building is shut.
+The pulling down is done: {1}. The plot is clear.
+Upkeep: the line "{1}", {2}% of the usual.
+Money is short: it wears faster.
+It wears more slowly.
+Your building: you pay for repairs.
+Not the town's building, but the treasury may mend it: it cannot be pulled down.
+The town's building: mended when the treasury has money.
+A private building: its owner mends it.
+Being pulled down: about {1} weeks left.
+Worth {1} with the land. 
+Walls: {1}. 
+Repair under way to {1}/10.
+ Let you have {1}% off.
+Talk to {1}
+The crew
+What he is like you will learn by talking to him.
+He lets you have {1}% off.
+It is too late today.
+Talk
+30 min
+You have talked this week.
+Haggle
+A deal: {1}% off.
+He would not give a cent.
+He has given a discount already.
+You haggled this week.
+The building is gone
+Repair: {1}
+Mend up to
+Tap the scale to choose the condition to mend up to.
+Repair under way to {1}/10: {2}.
+Only the owner may mend this building.
+ of your money
+ from the treasury
+Time
+{1} weeks, paid by the week
+Choose a condition above the present one on the scale.
+You are short of money.
+Begin the repair up to {1}/10
+Repair ordered: {1}, up to {2}/10, about {3} weeks.
+Stop the repair
+Who will do it
+Already being pulled down: about {1} weeks left.
+Pull down: {1}
+The plot stays yours: build again or sell the land. If you live here, you must move out.
+The plot will be empty. Those who worked here lose their places.
+ People will be unhappy: they need this building.
+Who will do it
+about {1} weeks
+Pull it down · {1}
+Clear the ruin · {1}
+How it is laid out
+The building inside
+Prices over the year: {1}, wages: {2}.
+prestigious district
+low-cost district
+the middle of the town
+the edge of the town
+good neighbours (a park, shops)
+a works or ruins next door
+the town does well, the streets are quiet
+the town is in decline or unsafe
+It is cold at home: there was no money for fuel.
+Prices since you were born
+Wages since you were born
+What moves prices now: {1}.
+Prices creep slowly: these are peaceful times.
+First tools
+Father’s watch
+Wedding ring
+Service medal
+A friend’s portrait
+First travel ticket
+In the family
+Sold
+Given away
+Lost
+A new keepsake. {1}.
+Keepsake
+No longer available.
+They are not here.
+No buyer.
+Your gift will be treasured.
+Give
+Keepsakes
+Items kept in the family pass to your heir.
+A first shift, wedding or journey will leave a memento.
+Passed down {1} times
+Give to a friend
+The departing train
+You left something on a bench. {1}. Going back means missing the last cheap train.
+Walk back
+You kept it, but the walk took its toll.
+Needs 20 energy.
+Ask for help
+Your friend made it in time. You owe them a favour.
+Needs a local friend.
+Leave it
+The keepsake stayed behind.
+Shelve
+You need a copy from the shop.
+ is now at home.
+Read at home
+Not on your shelf.
+ · stress -4
+Discuss a book
+Read the book first.
+Try again next week.
+Home library
+Move books from your bag to the family shelf. After three readings you can discuss a book with friends.
+Return home to read.
+Empty for now. Shops sell books.
+Discuss
+Cash flow since {1}, excluding transfers between your accounts.
+{1} cherishes your memory.
+Deeds
+Stories
+Traits
+Standing
+You moved to {1}. Time to meet neighbours.
+You feel at home in {1}.
+Meet the neighbours
+The streets feel more familiar.
+Adjustment
+It is harder to get hired here. About {1} days at home left.
+You are seventeen. You live with your parents: {1}.
+A house of my own
+Rooms to let
+Shops and workshops below, rooms above
+Offices to let
+There is no free land left: something must go.
+{1} took the job. They promise {2} weeks.
+The plot is yours and the materials are there. About {1} days of work: "My building site" on the plot.
+Building
+ · step 1 of 2: what to build
+What it is for
+ · {1} fl.
+Such a building is not built of wood.
+Floors
+Rooms a floor
+Each room can be given another use on the plan of the house once it stands. The ground floor costs more: the foundation.
+Rooms in the plan: {1}. More can be added later on the plan of the building.
+The plan: {1}
+The plot
+Walls: {1} · {2}% of the usual price of a cell.
+Next: who will build it
+Building: {1}
+ · step 2 of 2: who builds and with what money
+Who will build it
+Myself, with my own hands
+You pay for materials only. It is slow: three or four hours a day. You eat more and lose strength and health faster.
+The money
+ with the plot
+{1} days of your own work
+Build with my own money · {1}
+Build from the treasury · {1}
+The last nail is in. You can move in from Monday.
+Another day on the site. Days left: {1}.
+The site is in another town.
+With a post: one turn on the site a day at most.
+My building site: work
+3.5 h
+Days of work left: {1}.
+Surgery
+Psychiatry
+Public health
+Diagnosis
+Medical management
+Detective work
+Patrol
+Forensics
+Tutoring
+Lecturing
+Construction
+Foreman
+Investigations
+Editing
+Haulage
+Dispatch
+Lending
+Auditing
+Local law
+Diplomacy
+Purchasing
+Sales
+Service
+Fieldwork
+Machinery
+Leadership
+People skills
+Return to your workplace.
+Work 12 shifts in the field.
+Already chosen.
+Change in {1} days.
+Specialize
+ · 5% premium
+Supervisor
+Colleague
+Rival
+Seek advice
+Cover for a colleague
+Make peace
+Shift the blame
+Colleague unavailable.
+Once a week.
+You got a reference. Your rival remembers the lie.
+Your colleague owes you. Stress +4.
+The talk went badly.
+You learnt a lesson.
+Tensions eased.
+Shifts in field
+Choose after 12 shifts. Gain 5% pay, an advantage in skill checks and practice every 6 shifts. Switch every 84 days.
+Relationships and burnout affect promotion. One action per week.
+Mentors and pupils
+not met yet
+Relationship
+The last shift
+Machines are leaving the shop. It closes in a month.
+Check the estimate
+An order comes in but the equipment is worn.
+Repair the line
+The board will decide the fate of the shop.
+Show the trial batch
+The order is signed. The shift stays.
+There is work for one season.
+A rival got the order.
+Two chairs
+Over dinner a child asks why you are always at work.
+Listen to the end
+Your chair is empty. The family is silent.
+Hold a family evening
+Someone brings a drawing of a house without doors.
+Discuss the drawing
+A door appears. You eat together again.
+They set a place for you on Sundays.
+The drawing is gone. The children no longer wait.
+The bank queue
+Savers demand cash. The cashier has locked the door.
+Reconcile balances
+Cash is short. Someone forged a receipt.
+Find the forgery
+The bank rules on claims tomorrow.
+Defend the savers
+Withdrawals resume. Your audit earns a fee.
+Withdrawals are staggered.
+The crowd blames you for the panic.
+The second seal
+Kin found a second will with the same date.
+Study the seal
+The notary remembers just one letter.
+Compare signatures
+The hearing requires the original.
+Prove forgery
+The court restored the family share.
+The relatives settled.
+Fees consumed the estate.
+A stranger’s hand
+A missing invoice bears your signature. You never signed it.
+Find the copy
+The clerk changed his story.
+Check the dates
+The inspector reads the charges aloud.
+Reconstruct the route
+The record clears you.
+The case lacks evidence.
+Suspicion lingers at work.
+Two ledgers
+The town paid twice for one bridge.
+Trace the bills
+A clerk asks you to forget the second payment.
+Take a statement
+The editor needs a story by dawn.
+Publish the papers
+Funds are back in the treasury. The paper names you.
+The editor removed the names.
+The issue was seized. City hall shuns you.
+No return address
+A scrap of a family letter arrived stained with coal.
+Read the postmark
+The station recalls a traveller of that name.
+Follow the tracks
+His case is at a hostel.
+Trace the addresses
+The family is reunited.
+A note arrived. He is staying away.
+The trail ends at the crossing.
+The buyer
+A rival is buying up your bills.
+Plan repayments
+A supplier threatens to defect.
+Revise the contract
+The final offer is on the table.
+Defend control
+Sales resume. You earn an advance.
+You keep the firm without new orders.
+The rival took your customers.
+The fever
+Two whole households are ill.
+Map the cases
+All drank from the same well.
+Trace the source
+The town must decide if the water is safe.
+Test the water
+The well closed in time. Doctors thank you.
+Water must be boiled all season.
+The rounds cost you your health.
+A soldier’s tag
+A missing comrade’s tag arrives.
+Check the number
+He was seen on the road after discharge.
+Follow the trail
+On a farm a man has lost his memory.
+Sing the old song

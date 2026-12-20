@@ -328,19 +328,7 @@ local function bite(pct, low) return max(low, min(hero().cash // RATE * pct // 1
 
 -- ---------------------------------------------------------------- words
 -- Russian forms of a first name: "у Глеба", "обнять Клару"
-local function cases(n, fem)
-  if not S.ru then return n, n end
-  local s = n:match('^(.*)а$')
-  -- after г к х ж ш ч щ the ending is и (letters are two bytes, and a first byte never stands second)
-  if s then return s .. (('гкхжшчщ'):find(s:sub(-2), 1, true) and 'и' or 'ы'), s .. 'у' end
-  s = n:match('^(.*)я$')
-  if s then return s .. 'и', s .. 'ю' end
-  if n == 'Пётр' then return 'Петра', 'Петра' end
-  if fem then return n, n end
-  s = n:match('^(.*)й$') or n:match('^(.*)ь$')
-  if s then return s .. 'я', s .. 'я' end
-  return n .. 'а', n .. 'а'
-end
+local cases = S.People.cases
 -- {n} the name, {g} {v} the first name in two Russian cases, {m} what the page is about, {s} the sum, {k} a number,
 -- {he|she} by the person, <he|she> by the hero, $N a sum of the old game
 local function say(v, a, s, k)

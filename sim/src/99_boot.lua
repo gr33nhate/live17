@@ -39,6 +39,7 @@ function S.begin(year, place, who, origin, code, nations)
   local seed = (ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis() // 1) or 1) % 1000000 + year
   if code and code ~= '' then seed = tonumber(code) + year * 1000000 end
   W.size(S.Create and S.Create.size)
+  S.prepareSave()
   local step = W.make(seed, year, nations)
   U.home('gen', 20)
   local function finish()
@@ -61,7 +62,7 @@ function S.begin(year, place, who, origin, code, nations)
     if S.Story then S.Story.tick() end
   end
   -- a step comes from a timer; a tap on the waiting screen moves the work on as well, should a timer be lost
-  local waiting = false
+  local waiting, floorKB = false, S.memKB()
   local go
   local function tick()
     if not waiting or S.genTap ~= tick then return end
@@ -80,7 +81,16 @@ function S.begin(year, place, who, origin, code, nations)
     while step do
       alive(20000)
       local left = step()
-      if left == 0 then step = nil; S.genTap = nil; finish(); break end
+      if left == 0 then
+        step, S.genTap = nil, nil
+        S.collect()
+        finish()
+        break
+      end
+      if S.memKB() > floorKB + 96 then
+        S.collect()
+        floorKB = S.memKB()
+      end
       U.stack[1][2] = left
       waiting = later(tick)
       if waiting then break end

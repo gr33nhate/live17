@@ -1,0 +1,512 @@
+You are not ill.
+The chemist says: this needs a hospital.
+Another dose will not speed recovery.
+Buy medicine
+The medicine will speed your recovery.
+A lesson at evening school
+A class at the college
+A lecture at the university
+Put money in the bank
+You have not got that much.
+There is {1} in the bank now.
+Take money from the bank
+There is not that much in the account.
+{1} is left in the bank.
+Buy a paper with the notices
+The paper lists posts in all the towns around. See "Work".
+Buy a decent suit
+Your suit is still good.
+A good suit helps when you ask for a post.
+Write a letter
+There is nobody to write to.
+This person is here in town.
+There is no post office where this person lives.
+You have written already today.
+The letter has gone to {1}.
+Work a shift
+The shift starts before nine. You are too late today.
+Sunday is a day off.
+You are ill. A sick day is not counted against you.
+You will not be let in looking like this. Wash first.
+An accident at work. You are hurt.
+An accident at work! You are hurt.
+The shift is done. Due on pay day: {1}.
+Spring sowing
+The soil is cold and smells of iron. By evening your back knows every furrow.
+Log driving on high water
+The logs come like a wall. You held on to your pole and to the foreman's song.
+Birch sap to sell
+The sap is sweet, the buyers are sleepy and the sun is warm already.
+Fishing with the crew
+You and an old man hauled in the net, and he stopped teaching you.
+Haymaking
+You started before the dew dried. Lunch was under a haystack, with one jug of milk for all.
+Berries from the far wood
+A full basket and a blue mouth. The bear left you half of the clearing.
+Mend roofs before the rains
+From above the town is small and makes perfect sense.
+Potato harvest
+You are paid partly in potatoes. An honest currency: you can eat it.
+Mushrooms to sell
+Silence, moss, a basket. There was one you did not recognise, so it stayed in the wood.
+Helping at the mill
+The miller is deaf from the stones and so he shouts kind words.
+Cutting river ice
+The blocks are clear, with a blade of grass inside. In summer they will keep the butter on them.
+Wood and coal round the yards
+Every yard offers tea. At the ninth you begged for mercy.
+Ice fishing
+One perch, but with character.
+Sewing and mending by lamplight
+A blizzard outside and the needle moves by itself. The landlady reads a novel aloud from the end.
+Clear snow in the square
+By the end of the first path it was snowing over again.
+Lend a hand wherever
+You carried, held and handed things. By evening they called you by name.
+Seasonal work
+There is no work here in winter.
+They have hands enough today.
+Earned {1}.
+ Food in store: +{1}.
+ You got hurt.
+A box at the opera
+The hero took forty minutes to die. The third row managed to nap and wake up.
+The tenor took a note and would not give it back. The audience clapped to make him let go.
+A day at the races
+Your horse was frightened by a hat and came first. You won {1}.
+Your horse ran beautifully, thinking of other things. It arrived, but later.
+A day at the spa
+The water smelt of eggs and the neighbours of generals. All day nobody wanted anything from you.
+A portrait in oils
+The paint on the last one is still wet: once in five years.
+The painter removed the double chin and added a horse. You have no horse, but nobody asks.
+A balloon flight
+You landed in the mayor's pond. The mayor was there with a rod. But you got acquainted.
+From above the town is small, and debts cannot be seen at all.
+A ball at your house
+A ball is given in a house of one's own, not in a rented room.
+The parquet has not forgiven the last ball yet.
+They danced until morning. Two spoons and a count went missing; the count was found. Everyone you know in town is closer now.
+A fountain with your name
+Your fountain is already here. The pigeons are pleased.
+A fountain was opened, named after {1}.
+A band, a ribbon, a speech. The water came at the third attempt, straight at the mayor.
+A trip on a steamer
+An iceberg was seen, but from afar. The captain let you hold the wheel, and regretted it.
+Rent a dacha for the summer
+Dachas are taken in May and June.
+You have a dacha this summer already.
+A veranda, a samovar, a hammock between two birches. From June to August every week will be easier.
+Ask for the post
+The post is gone.
+A mayor serves only the town: no other post, though a business of his own is allowed.
+This is the post you hold.
+You have been refused already. Come back in a week.
+Refused: they took someone else.
+You have left your old post.
+You are taken on: {1}, {2}. Pay {3} a week. Shifts start between 6 and 9, six days.
+Ask for promotion
+There is nowhere higher to rise here.
+You asked not long ago. Wait a month.
+Not yet: "Work on a while."
+Promoted! You are now a {1}, pay {2} a week.
+Leave the job
+You have left your job.
+Rent a room
+There is no such house.
+There is no room in this house.
+This is where you live.
+The first week costs {1}.
+You have rented: {1}. {2} is due every Monday.
+Buy a house
+Such houses are not sold whole.
+People live in the house.
+The house is yours already.
+The house costs {1}.
+This house is yours now: {1}. No more rent to pay.
+Sell the house
+The house is not yours.
+The house is sold for {1}.
+Move out
+You have no home.
+A house of your own can only be sold.
+You have moved out.
+Build a house of your own
+Houses are built from "Home and bed".
+Buy the building
+There is nothing to buy here.
+It is yours already.
+This belongs to the town: it is not for sale.
+These are ruins: they can only be pulled down.
+It is still being built.
+The price is {1}.
+Bought: {1}. The income comes on Mondays; the upkeep is yours.
+Sell the building
+It is not yours.
+You live here: sell it under Home and bed.
+Sold for {1}.
+Move into your own house
+You have no house of your own here.
+The house is still being built.
+You are home. A house of your own!
+Go to bed at home
+Morning.
+A room for the night
+Morning in a hired room: clean sheets and somebody coughing behind the wall.
+Sleep in the street
+Morning. The night in the street has left its mark.
+Travel
+There is no road there.
+There is no such way of getting there.
+Too late today. Set out in the morning.
+No strength for such a journey.
+You have arrived: {1}. The journey took {2}.
+Ivan
+Pyotr
+Fyodor
+Stepan
+Grigory
+Zakhar
+Nikolai
+Matvei
+Osip
+Savva
+Timofei
+Yakov
+Anna
+Maria
+Vera
+Olga
+Darya
+Zoya
+Nina
+Tatyana
+Glafira
+Ksenia
+Raisa
+Sofya
+Koval
+Melnik
+Bondar
+Gonchar
+Lesnik
+Rybak
+Shevchuk
+Soroka
+Zayats
+Drozd
+Kravets
+Stolyar
+Zhuk
+Chaika
+Skripnik
+Pasechnik
+Your mother. 
+Your father. 
+Aged {1}. {2}.
+Works at: {1}.
+Out of work.
+Lives in: {1}.
+Has no home.
+You owe: {1}.
+Your parents' house is yours now.
+Your parents are gone. The rent is yours to pay now.
+{1} {2} is out of work now: the building has closed.
+Someone you knew has died: {1} {2}.
+Someone you know has gone to look for work: {1}. It is {2} {3}.
+This person is in another town.
+Call in for a talk
+You have met already today.
+A talk with {1}.
+Ask to the tavern
+A good evening with {1}.
+Ask to stay the night
+This person has no home either.
+You do not know each other that well.
+{1} put you up for the night.
+Ask about work
+This person is out of work too.
+"We are looking for someone: {1}, {2}. Say I sent you."
+"We have no openings now." ({1})
+Borrow $2
+Pay back the old debt first.
+Money is lent to close friends.
+This person has nothing to live on.
+{1} lends you $2.
+Pay the debt back
+You owe nothing.
+The debt is paid.
+Face
+Hair
+Hair colour
+Brows
+Nose
+Mouth
+Beard
+Clothes
+Thing
+Proportions
+Mark
+Erase
+Everything
+Half
+One tenth
+Clear
+Enter the sum.
+Map
+Place
+Hero
+Affairs
+Journal
+Back
+Mood
+Fed
+Str
+Hl
+No work
+Day
+Week
+Earlier
+More
+Game not saved. Check free space.
+To the top
+Error log
+The file simlog.txt lies next to the saves. If the game crashed, send it or a photo of this screen.
+at 
+Yes
+In hand 
+On deposit 
+You have no cash.
+The account is empty.
+Seventeen roads. One life.
+Go on: 
+Go on with the life
+The save cannot be read.
+A new life
+Random fate
+Making the world
+Building the towns. Left: {1}.
+What this town has not got:
+the nearest is {1}, {2} away
+nowhere in these parts
+The map
+No
+Home and bed
+You live with your parents and pay no rent.
+The house is yours.
+Your flat, {1} rooms. {2} a week for the upkeep of the house.
+{1} is due every Monday.
+You have no home.
+My house: rooms and tenants
+Everything I own
+The night ends the day. You sup from your store before bed, if there is any.
+Nobody lets a room for the night here: no inn, no tavern.
+Stay the night with {1}
+Move into your house: {1}
+Rooms to let:
+ a week
+Flats for sale:
+{1} rooms {2}
+Sell the flat
+Sell the flat?
+Sell
+The flat is sold: {1}.
+Nobody in the town has a room to let this week. Ask again in a week.
+Give up the room in {1}
+One more house: to live in or to let
+A house of your own:
+Build a house
+from 
+There is no free land in the town.
+Sea
+Lake
+Meadows
+Fields
+Forest
+Hills
+Wooded hills
+Mountains
+Settlements
+Roads
+Railways
+Hills and forest
+What the map shows
+Compare towns
+My places
+You are here: 
+Home: 
+Work: 
+What I own
+Only the town you are in can be seen closer. You have to get to this one first.
+Only towns can be seen closer: tap one of them first.
+{1}, {2} people
+You are here
+Into town
+The way: {1}
+No road
+ · rail
+Set out
+Nobody lives here.
+Tap a town to learn the way.
+ruins
+wrecked
+very poor
+run down
+fair
+good
+as new
+Condition {1}/10, {2}.
+The {3} family put up this house in {1}. All the relations built it, on Sundays.
+{2} {3} built this house in {1} for a big family: eight children and a mother-in-law.
+In {1} {2} {3} brought a young wife here and built a house with carved window frames. The frames outlived everyone.
+In {1} {2} {3} started his own business here, the {4}. The whole street lived off it.
+{2} {3} opened his business here in {1}, the {4}. The first year he worked alone, the second he hired two, the third he bought a hat.
+In {1} {2} {3} opened his own place here, the {4}. He painted the sign himself, with a spelling mistake.
+From {1} {2} {3} traded here: the {4}, the best on the street, in his own words.
+The town put this building up in {1}, the {4}. A band played at the opening; the mayor's speech was forgotten by evening.
+The merchant {2} {3} gave the money, and in {1} a building for everyone went up here, the {4}.
+In {5} the roof caught fire one night. The fire barrel was empty: it had been borrowed for a wedding.
+{2} {3} died in {5}. Three heirs went to law for eleven years, until the roof settled it for them.
+In {5} the owners left for the capital and a better life. They left the key with a neighbour, and the neighbour lost it.
+In {5} the {3}s sold what they could and went abroad. One letter came, with no return address.
+In the snowy winter of {5} the roof fell in. There was no money to mend it, and later nobody to.
+In the summer of {5} lightning struck the chimney. Twice, they say.
+The cholera year of {5} took the owners, and with them anyone's wish to live here.
+In the spring of {5} the great water came. The water went, and the walls never dried.
+In {5} somebody set it alight. Who was never found, though the whole town knows.
+In {5} the town took the building for debts, and then forgot it had.
+In {5} it all went bust. The bank took everything that could be carried and left the walls: those cannot.
+In {5} {2} {3} lost it all at cards. The winner came to have a look, spat and left.
+Now a birch grows through the floor; it is twenty years old already.
+Over the door a piece of the sign still holds: "...{3} and Sons".
+Boys look for treasure in the cellar. So far they have found a cat.
+The neighbours quietly take the bricks for their own stoves.
+They say somebody lights a candle here at night.
+In summer a goat grazes here. It has no owner either.
+Nettles to the waist, and somebody's galoshes still stand on the porch.
+The old people remember how loud it was here on Saturdays.
+On the wall that still stands, in charcoal: "{2} + Glafira". Who Glafira was, the town still argues.
+The pigeons think the place is theirs, and they are right.
+The building did not survive the disaster: {1}.
+Your plot
+Empty land of yours. Build on it with no land to pay for.
+An empty plot
+The land is free. The plot costs {1}.
+Ruins: 
+Walls without a roof. They can only be pulled down to build anew.
+Being built with your own hands.
+Being built, weeks left: {1}.
+Abandoned, the doors are boarded up. 
+{1} of {2} live here. 
+{1} of {2} work here. 
+ It is yours.
+ It belongs to the town.
+ You live here.
+ Your work.
+As a list
+Home
+Work
+Go in
+More
+Work here
+Homes
+Build here
+, the capital
+. {1} people.
+Tap a building or a plot.
+Drawing the town…
+Build a house here
+You are not in this town.
+The price includes pulling down what stands here: {1}.
+Open a business here
+Sell the land to the town
+Sell the land to the town?
+The town has no money to buy it.
+The land is sold: {1}.
+Income
+you live here yourself
+Price
+What sets the price: {1}.
+Rent a room here
+Buy and move in
+Ask for the post: 
+There is nothing for you to do here now.
+Show on the town plan
+Works
+Leisure
+School and health
+The town
+Abandoned and ruins
+Empty plots
+People
+{1}, free room in homes {2}
+{1} posts, {2} hands
+Out of work
+Country
+Treasury
+What the town has. Tap to see every building:
+Town history
+The railway runs through the town.
+yours
+the town's
+No home
+Away from home
+Own house
+With parents
+Own flat
+Renting
+/wk
+Now
+Skills
+Family
+Fate
+Schooling
+Skill
+Character: traits, skills, standing
+Looks
+Deeds and character
+A life without a story.
+Every day
+Home, family, people
+Money and business
+The town and power
+Street, service, risk
+People
+The rest
+They say hands are wanted nearby: {1}.
+The life is over
+You lived {1} years. Cause of death: {2}. Place: {3}.
+Shifts worked
+Money left
+A flat
+There are no free flats here any more.
+You are short of money.
+The flat is yours. The keys are in your pocket.
+A flat of {1} rooms
+. The house is in condition {1}/10.
+Upkeep of the house
+No more rent. Move to another home and the flat is sold for four fifths of its price.
+{1} rooms
+You have a house of your own.
+Buy with my own money · {1}
+Male
+Female
+Name
+Random
+Sex
+-1 y
++1 y
+No free points: lower something first.
+Nobody is born above 7: life gives the rest.
+Free points: 
+from 1 to 7, 24 points for the six
+Next: the world
+Free points are left. Press again if you mean it.
+Character name
+Space
+Clear
+Del
+Cancel
+Done
+Appearance
+Grow old

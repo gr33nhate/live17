@@ -240,6 +240,23 @@ local function sync(t, i, rec, grow)
   if n > w or grow and n < w then setNum(t, i, w) end
 end
 
+-- The preview and the actual settlement use the same full-occupancy rent.
+local function lettingValue(t, rec, full, family)
+  local y
+  if family then
+    y = full * (has(rec, 'f') and 102 or 85) // 100
+  else
+    local furn = has(rec, 'f') and 120 or 100
+    local pop = Town.pop(t)
+    local sum = (count(rec.r, 'r') * 100 + count(rec.r, 'd') * 150) * furn // 100
+      + count(rec.r, 's') * (pop < 150 and 70 or pop < 1500 and 110 or 140) + count(rec.r, 'p') * (has(rec, 'p') and 150 or 110)
+    if sum == 0 then return 0 end
+    y = full * sum // (total(rec.r) * 100)
+    if y > full * 5 // 4 then y = full * 5 // 4 end
+  end
+  return y
+end
+
 -- ----------------------------------------------------------------------------------------------------- the money
 -- What a home of the hero's brings in a week. The whole of it, rooms and comforts, is worth K.cost + inv, and a
 -- tenth of that a year is what it brings when it is full, sound and let: a family pays a little less, lodgers and
@@ -260,18 +277,7 @@ local function income(t, i, live)
   end
   rec = rec or plan(t, i)
   local w = want(t, i, rec, live, k)
-  local y
-  if rec.m == 1 and not live then
-    y = full * (has(rec, 'f') and 102 or 85) // 100
-  else
-    local furn = has(rec, 'f') and 120 or 100
-    local pop = Town.pop(t)
-    local sum = (count(rec.r, 'r') * 100 + count(rec.r, 'd') * 150) * furn // 100
-      + count(rec.r, 's') * (pop < 150 and 70 or pop < 1500 and 110 or 140) + count(rec.r, 'p') * (has(rec, 'p') and 150 or 110)
-    if sum == 0 then return 0 end
-    y = full * sum // (total(rec.r) * 100)
-    if y > full * 5 // 4 then y = full * 5 // 4 end
-  end
+  local y = lettingValue(t, rec, full, rec.m == 1 and not live)
   if w > 0 then y = y * min(num, w) // w end
   return y * sound // 100
 end
@@ -1123,16 +1129,7 @@ local function wouldPay(t, i, rec, mode)
   local cond = Town.condOf(p)
   if cond < 3 then return 0 end
   local full = (K.cost(k) + rec.inv) // 500
-  local y
-  if mode == 1 then y = full * (has(rec, 'f') and 102 or 85) // 100
-  else
-    local furn = has(rec, 'f') and 120 or 100
-    local pop = Town.pop(t)
-    local sum = (count(rec.r, 'r') * 100 + count(rec.r, 'd') * 150) * furn // 100
-      + count(rec.r, 's') * (pop < 150 and 70 or pop < 1500 and 110 or 140) + count(rec.r, 'p') * (has(rec, 'p') and 150 or 110)
-    y = full * sum // (total(rec.r) * 100)
-    if y > full * 5 // 4 then y = full * 5 // 4 end
-  end
+  local y = lettingValue(t, rec, full, mode == 1)
   return y * (70 + cond * 3) // 100
 end
 

@@ -33,6 +33,7 @@ local function odds(n)
   return n >= 70 and L('почти наверняка', 'almost certain') or n >= 50 and L('скорее да', 'likely') or n >= 30 and L('как повезёт', 'a toss-up')
     or n >= 15 and L('вряд ли', 'unlikely') or L('почти без шансов', 'next to no chance')
 end
+S.moneyOdds = odds
 local function hit(n) return S.rnd(100) <= n end
 local function ask(title, text, label, fn) U.ask(title, text, label, fn) end
 local function ab(id, x, label, sub, after)

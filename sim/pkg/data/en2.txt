@@ -1,0 +1,512 @@
+Horses, steam and kerosene. A letter takes a week.
+Motor cars, radio, the first aeroplanes.
+Highways, fridges, a television next door.
+A television for all, a computer at the institute.
+50 km
+The world
+{1} towns and villages, {2} × {3} km
+Takes half a minute to create
+Takes under a minute to create
+Takes about a minute to create
+First year
+Countries
+every country has its own masters and its own law
+World code
+random
+the same code always gives the same world
+small
+middling
+large
+World size
+Story
+Simulation
+Realism
+Difficulty
+Lower risks. Care costs 25% less.
+Higher risks. Care costs 50% more.
+Normal risks and medical costs.
+Next: fate
+Write the code down or give it to a friend: the map will be the same. An empty line means a random world.
+Clear
+Nothing has happened
+Go on
+New case. The twelve weeks start over.
+An ordinary life
+Home town, a little money, no secrets
+A forgotten village
+No clinic, no work, $6 in your pocket
+A town in ruins
+Half the homes lie in ruins. Yours still stands
+Rich town, a lame leg
+You have money, but every step is harder
+Rich town, a burned face
+People stare and offices do not call back
+Weak lungs
+The doctor tells you to leave the factory smoke
+Deafness
+A craftsman's hands and silence around
+watchmaker, knows signs
+A family debt
+Your father left a name and a $180 debt
+After prison
+Freedom, $11 and a record everyone sees
+former cellmate
+The inheritance
+A strange town and a house about to collapse
+A refugee
+A foreign country, no family, no friends
+An orphan seeks a sister
+You were parted in an orphanage long ago
+A soldier after the war
+A kitbag, shell shock and a letter not yours
+A sailor ashore
+The ship was scrapped and land feels strange
+from your ship
+The disinherited
+A rich family, a shut door, one good suit
+A penniless artist
+One good painting, and a creditor has it
+An exile
+Deported for an article. Report on Fridays
+Mortgaged land
+A house, a field, a cow and $140 owed
+Limp
+Steps cost half as much again, carry 4 kg less. A cane, transport and desk work help.
+Facial burns
+Offices and shops hesitate until you have half a year of work. A suit, skill and friends help.
+Health capped at 90, more illness. A clean town, a warm coat and a roof help.
+Talks bring people closer more slowly. A hearing aid helps (from 1930).
+Shell shock
+Stress grows a little every day. People, rest and a story lived to its end help.
+Criminal record
+Hiring is harder until you have 26 weeks of work.
+Foreigner
+Trust grows more slowly for the first 26 weeks of work.
+An old promissory note
+In your father's drawer you found a note: a man called Savva from {c} borrowed money twenty years ago and never returned it. The paper is yellow, but the signature is clear.
+Visit him one day
+Travel to {c}
+Savva is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.
+Take $30, all he has
+Forgive the debt
+baker
+Ask to be taught a trade
+Live your own life for two more months
+A letter from {c}. Savva writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+Keep the letter
+The road out
+Your grandmother says people leave this place only once. There is no doctor and no shop here, and {c} is a day away. You need at least $25 for the road and the first week.
+Save $25: farm work or odd jobs
+You have the money. In the evening a neighbour came: the village wants to dig a well, and $20 and hands are missing. "If you go, we will understand," he said.
+Give $20 for the well
+Well
+Keep the money and go
+Reach {c}
+{c}. Noise, shop signs, nobody says hello. No one knows whose child you are. You can become anyone, but first you need a corner under a roof.
+Rent a place and work four weeks
+A letter from the village. Grandmother asks you not for money but for a visit. Below, in another hand: "The young ones ask how you did it."
+Invite the young ones
+followed you
+Send $15 home
+Raise the town
+Half the streets are rubble. The wells are filled in, the doctor has gone, and at night one lamp burns: yours. People sleep in cellars and look at your house. If it stands, others can.
+Clear rubble with everyone
+Work here for 3 weeks or repair your house to 4/10
+People gathered in the square. There is money for one thing only, and they argue until they shout. Then everyone falls silent and turns to you.
+Wells and rubbish ($15 of yours)
+Open a medical post ($15 of yours)
+A night watch ($5 of yours)
+Live here for half a year
+A shop opened on the corner. Not an aid store, but a real shop with prices and a grumpy owner. They call you to the town hall: "Someone has to lead. We will sign for you."
+Agree and prepare for the election
+Refuse: your own house is enough
+Your own way
+You are used to it: people see the ailment first and you second. A small notice in the paper: in {c} craftsmen and clerks with injuries run a workshop together. They need hands and heads.
+Remember the address
+The workshop is noisy. Nobody pities you or looks away. Vera, the elder, shows the shelves: "What do you want? A craft, a thing that makes the day easier, or people you can come to?"
+A craft: learn from the masters
+A thing ($10 for materials)
+They made you: {1}.
+People
+elder
+Work 12 weeks at any job
+A boy of about sixteen stopped you in the street. He has the same trouble and looks at you as if you knew the answer. "They hired you. How?"
+Tell him honestly and help
+your pupil
+Give him the address
+Father's debt
+Your father left you a name, a hat with a hole and a $180 debt. Lazar the creditor is not cruel, he simply counts. "Five dollars a week," he said, "and we might even become friends."
+Bring the debt down to $90 (the Fate page)
+Lazar came himself. "Half. I respect that. There is a way to close the rest in one evening: carry a suitcase and do not ask what is in it."
+Carry the suitcase (risk of court)
+A patrol stopped you at the station. A trial is set.
+The debt is closed. You never learned what was inside.
+Refuse and keep paying
+Pay the debt off
+Lazar returned the paper. On the back, in your father's hand: "Not for cards. For medicine for the little one. They will understand." The little one was you.
+Keep the paper
+former creditor
+A comrade's letter
+There is a letter in the lining of your kitbag. Andrew gave it to you on the last night: "If anything happens, take it yourself. Do not trust the post." The envelope says {c}, with no street or house.
+Deliver it
+Read it first
+The postman knew the address. A woman with flour on her hands opened the door and understood everything from your coat. A boy with Andrew's eyes hides behind her. There had been no letters for two years.
+Give the letter and tell the truth
+bakes bread
+Say he died a hero
+Leave the letter and $15
+Return to peaceful life: work 8 weeks
+For the first time the silence did not wake you. In the morning there is a parcel: a loaf and a lined page. The boy writes that he will build bridges one day and asks whether you and his father were ever on a bridge.
+Write all you remember
+Send a drawing set · $8
+The shore
+The ground does not sway, and that makes you sick. "That is it, we have arrived," says the boatswain. "Now learn to live where the house stands still." The office gave you your pay and the address of a doss-house.
+Rent a place and work 4 weeks
+The boatswain brought news that smells of tar: your "Seagull" is in {c}. They did not scrap her! She is laid up, and they want people who know the engine.
+Go and see
+Let it lie
+The "Seagull" is rusty, strange and dear. The owner offers: send her to sea again or moor her at the quay for good and open a canteen. "You decide. You can hear her."
+To sea: take a share and let go
+To the quay: the Seagull canteen
+cook at the Seagull
+The shut door
+Your father said it in front of guests, without raising his voice. Now you have a suit, good manners and no key. The old butler put bread in your pocket: "You will surprise them yet."
+Earn your own way: work 10 weeks
+The butler waits at your gate. Your father is ill and lets nobody in. "He will not ask. But he has turned his chair to face the gates."
+Come
+Stay away
+Live two more months
+The notary took off his hat and wiped his glasses. The will was rewritten a day before the end. The house goes to the town as a hospital, and for you there is an envelope: "I saw you at the mill gate. You held your back straight. Forgive me. I did not know how else."
+Take the $150 and remember
+Give the money to the hospital
+The painting
+You have painted a hundred canvases and one picture. A creditor took it for a $12 debt. Now they say it hangs in a drawing room in {c}, and guests fall silent before it.
+See it once more
+The lady of the house did not know the author. She offers three things: a portrait commission, a post as a drawing teacher, or the picture itself, but for $30.
+Paint the portrait
+Teach children to draw
+Buy the picture back · $30
+Live half a year without giving up the brush
+The second picture came by itself, towards dawn. You stepped back to the door, looked and realised that you no longer ask whether it is good. A museum in the capital sent a man with a tape measure.
+Sell it to the museum
+Hang it in the local hospital
+Fridays abroad
+One article earned you a suitcase and a foreign border. On Fridays you sign the book at the officer's desk. He yawns but keeps the book open.
+Sign
+Sign and misspell his name
+Work 12 weeks without a new court case
+The officer put down his pen. "They ask us to print that you repent. Then you may go home. And our paper asks you to write why not. Then you stay for good."
+Write the truth
+Sign the repentance
+Keep silent
+Live here for half a year more
+On Friday you came out of habit. The book is shut and there is tea on top of it. "Sit down," says the officer. "No more signing. But do come. It is dull here without you."
+Stay: this is home now
+plays chess
+Ask for a visa home
+The land
+The bank sent a paper with a seal: $140, or the field goes to auction. The cow looks as if she has read it. Grandfather used to say: "You do not sell land. You stand on it."
+Bring the debt down to $70 (the Fate page)
+A man in clean boots came. A road will run through the field, and he will pay at once. The neighbours stand silently at the fence: if you give in, everyone will.
+Sell a strip for $60
+Bargain together with the neighbours
+Refuse
+You burned the sealed paper in the stove. In spring the same even row came up as in Grandfather's time. A neighbour's boy stands at the edge: "Will you teach me?"
+Teach him
+Start a cooperative
+The name on the door
+The desk drawer is as it was: glasses, a comb, a squared notebook. Your name and year of birth are on the first page, and the rest is blank. It seems the notebook was waiting for you to go on.
+Write down the first day
+Put the notebook back
+Stand on your own feet: work 10 weeks
+An old man stopped you in the street. "The same face. The same walk. I still owe your parent, I always meant to pay." He digs in his pocket and looks at you with hope.
+Take the money
+Ask for a story instead
+Live your own life for half a year
+The plate on the door has faded. The engraver asks which name to cut into the new one: the old, yours or both. There is room for two.
+Both names
+Only mine
+Keep the old one
+A second time
+The gate closed behind you. You have $11 and a paper. The guard said: "The first month decides everything." Gregory, your cellmate, is already waiting across the road.
+Nod to him and look for work
+Work 4 weeks
+Gregory came at night with a parcel. "Keep it for a week, you get $30. You know I have no one else." He does not look you in the eye.
+Take the parcel and $30
+Two days later the police searched your place. A trial is set.
+Offer him a job with you
+works honestly
+Reach 26 weeks of honest work
+The office gave you a new paper with your name, trade and service. The line about prison is gone. The clerk did not even look up: for him it is an ordinary Tuesday.
+Fold the paper and walk out
+A distant aunt's house
+You never met this aunt. She left you a house: the roof sags, a birch grows in the hall, and the neighbours bet on which winter will finish it.
+Repair the house to 4/10 (Place → Housing)
+Under a floorboard you found a tin of letters. All her life your aunt wrote to someone who signed with one letter. A dealer offers $35. The envelopes have a return address.
+Sell the letters
+Write to the address
+Bring the house to 8/10
+The house stands straight and the windows are lit. An old man in a travelling coat waits on the porch, hat in hand. He says he is forty years late and asks to sit in the hall for five minutes.
+Put the kettle on
+your aunt's friend
+A foreign tongue
+You crossed the border with a single bundle. Here people greet and stay silent differently. The hostel keeper wrote your name with a mistake and you lacked the words to correct it.
+Rent a place and find a job
+At the market you heard your own language. A woman with a child is counting coins and cannot finish: her hands shake. A month ago you were her.
+Give $10 and show her the hostel
+from home
+Show her the way
+Walk past
+Work 26 weeks
+The clerk read your name aloud without a mistake and handed you a passport. Outside a neighbour asked the time and did not notice your accent. You answered, and only then realised you had not had to think.
+Stay
+The sister
+They led you down different corridors when you were seven. All that is left of her is half a postcard with a windmill. The orphanage archive is in {c}.
+Reach the archive: {c}
+The archivist shakes his head: he is not allowed to. There is cold tea on his desk and a pile of files up to the ceiling.
+Give him $10
+Sort his files for a day
+Tell him about the postcard
+He was silent for a long time. Then he opened the cabinet.
+You have the address: {c}
+A woman with your eyebrows opened the door. You silently showed the postcard. She went inside, rattled drawers for a long time and brought out the other half of the windmill.
+Stay near her
+your sister
+Your sister has a room for you: housing in this town is free now.
+Write to each other
+{1}: the story is over.
+The story is over.
+Waits for your decision
+ shifts
+ d
+The body forbids
+Here you are met {1}
+What it is made of: 
+You are like everybody here.
+own home|buildings|plots|businesses|vehicles|securities
+All you own: {1}
+With cash and savings; debts not taken off.
+honest|not to be trusted|kind|cruel|brave|a coward|generous|mean
+What people say of you
+The beginning: {1}. {2}.
+Nothing to pay with.
+The family debt is paid off.
+How does this life begin? Tap a line.
+Start this life
+The story
+chapter 
+ of 
+Clean {1}/10 · care {2}/10 · safety {3}/10
+Left
+Short
+Live without a story
+Put the story aside
+Story and goal
+Now: 
+Return to the story
+Open the chapter
+Show on the map
+Put it aside
+Family debt
+Pay {1} off the debt
+No money.
+A thing
+Bedroom
+one is enough: without a bedroom you rise less rested
+Kitchen
+one is enough: food +5 a day
+Living room
+one is enough: mood +2 a day
+skill +1 a week for each, up to two
+evening earnings from your craft
+Nursery
+closeness with the children +1 a week
+Gym
+health +1 a week, mood +1 a day
+Office
+your businesses in this town bring in a twentieth more
+Room to let
+a lodger pays every week, quiet and calm
+Bunk beds
+four bunks: one and a half times the income, faster wear
+Shop
+let as a shop, ground floor only; a big town pays more
+Production
+let for production, ground floor only; noise: mood -2
+mood +3 every evening, always clean; ground floor only
+Garage
+vehicles do not rust, repairs are half price; ground floor only
+A new boiler
+better health in winter: +1 a week
+Boiler
+Fine windows
+quiet and warm: mood +1 a day
+Windows
+Facing of the front
+tenants pay 20% more, the house is worth more
+Front
+A water filter
+health +1 a week
+Filter
+plain
+good
+fine
+Hall
+Rows of benches under a chandelier.
+Altar
+The altar table, a cross and candles under a tall window.
+Bell tower
+A bell and a rope all the way down.
+Classroom
+A blackboard, desks and pupils.
+Ward
+Beds for the sick and a cross on the wall.
+Surgery
+A table under a bright lamp, and the surgeon.
+Cell
+A plank bed behind bars.
+Counter
+A barred window: the cashier, the clerk, the man on duty.
+Store
+Crates up to the ceiling.
+Vault
+A fireproof safe with a wheel lock.
+Stage
+The curtain and whoever is on stage now.
+Laboratory
+Flasks, jars and a long table.
+Boiler room
+A boiler, a gauge and a pipe.
+Barn
+Bales of hay and the animals.
+Smelting shop
+A furnace, a ladle and heat to the ceiling: the dearest plant of all.
+Assembly shop
+Benches, machines and a belt of parts.
+Maternity ward
+Cradles in a row and the midwife.
+X-ray room
+A heavy apparatus behind a lead screen.
+Flower beds
+Beds of flowers: tulips in spring, roses in summer.
+Fountain
+A basin, jets of water and coins on the bottom.
+Statue
+A bronze townsman on a granite plinth.
+Hedge
+Clipped bushes as tall as a man.
+Avenue
+Limes, a lamp and a bench.
+Stalls
+An awning, a counter and a market woman with scales.
+Stand
+Benches in tiers and the fans.
+Pitch
+Grass, white lines and a goal.
+Wood
+Brick
+Stone
+Concrete
+Repair first: the house is below 4.
+You are short of 
+Not in a flat: it takes a house of your own.
+Not invented yet. Wait until 
+.
+Only on the ground floor.
+This is the last room you live in yourself.
+A new room upstairs, rooms now: 
+The extension is ready, rooms now: 
+A new stove
+Radiators
+No fine rooms in a wooden house.
+: done.
+Enough at the bench for today.
+Not enough energy.
+No orders today: the neighbours have empty pockets.
+An evening at the bench: +
+, skill +1
+Nobody can live in the house now.
+Every room is let, there is nowhere to sleep. Keep at least one.
+Repair first: at least 3/10.
+Let. Now you need a bed yourself: see Home and bed.
+Looking for a family of tenants.
+Looking for lodgers for the rooms.
+The lodger
+Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?
+Yes
+Passers-by now stop under your windows. Some with a slipper in hand.
+Yes, for $6
+He paid at once and played something ironic.
+No
+The piano was taken away. In the evenings he drums his fingers on the table.
+{1}: the tenants have left your house. It needs repair.
+{1}: tenants have moved into your house.
+{1}: the lodgers are wearing your house out. Condition {2} of 10.
+The lodgers of your house have paid {1}.
+Empty room
+Bare walls and a bucket of paint. Decide what it will be.
+Still being built
+Boarded up: needs repair
+You live here; the lodgers pay 
+You live here
+No tenants: needs repair
+Income 
+ a week
+No tenants yet: looking
+Empty
+You own nothing. Houses and land are bought and built under "Home and bed".
+{1}
+The plot is in another town.
+The building is in another town.
+On the map
+Business
+A ruin.
+Condition {1}/10.
+What I own
+The house: rooms and tenants
+Look inside
+The house is gone.
+ · condition 
+/10 · squares 
+/10 · rooms 
+ of 25
+ of 12
+A new floor
+An extension at the side
+A room on floor 
+Walls and floor; the ground floor costs more for the foundation. You decide later what it will be.
+Build it · 
+ · floor 
+What will it be?
+in
+Affairs
+A room on floor 
+The house grows by a room, up to 12. You decide later what it will be.
+Build the room · 
+I live here
+To a family
+/wk
+Room by room
+no rooms
+First set rooms aside to let: tap a room in the picture.
+The town fills a big house: {1} of {2} now.
+A cook
+A maid
+in service · 
+hire · 
+Hired. Wages are paid every week.
+Paid off.
+The house is being pulled down: about {1} weeks left.
+Repair
+Nothing to mend.
+Pull down
+This building cannot be pulled down now.
+Sell · 
+Sell the house?
+. Available from 
+
+Already there.
+Install · 
+Change purpose
+An evening · 3 h
+The house is not yours: you can only look.

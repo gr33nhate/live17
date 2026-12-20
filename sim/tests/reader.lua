@@ -57,11 +57,46 @@ if session then
   assert(not S.err,S.err)
   print('previous save OK')
 end
-S.Create.reroll()
-S.Create.size,S.Create.p.age=3,22
-S.begin(1900,3,S.Create.p,nil,'3589',1)
-for i=1,300 do if c.turn()==0 then break end end
-assert(S.st.hero and not S.err)
+-- Follow the actual random-fate buttons and redraw between every generation timer.
+local function tap(x,y)
+  host.on_input(c,{type='touch',x=x,y=y})
+  draw(c,g)
+  assert(not S.err,S.err)
+end
+S.U.home('start')
+draw(c,g)
+for _,r in ipairs(S.U.hits) do
+  if r[1]>210 and r[2]>440 then tap(r[1]+12,r[2]+10);break end
+end
+assert(S.U.stack[#S.U.stack][1]=='origin')
+tap(298,750)
+assert(S.genTap)
+for i=1,300 do
+  local n=c.turn()
+  draw(c,g)
+  assert(not S.err,S.err)
+  if n==0 then break end
+end
+assert(S.st.hero and not S.genTap and not S.saveError)
+assert(S.st.sz==3 and #S.st.towns==24)
+-- The dock must have all five pictures even if later vector commands are dropped.
+local function checkDock()
+  local tabs={}
+  for i,op in ipairs(g:ops()) do
+    if i>100 then break end
+    if op[1]=='P' and op[3]>=712 and op[3]<774 then tabs[op[2]//96+1]=true end
+  end
+  for i=1,5 do assert(tabs[i],'missing early dock picture '..i) end
+end
+S.U.home('map')
+for i=1,6 do
+  S.Map.center=S.st.towns[i].cells[1]
+  S.U.prepare()
+  for j=1,30 do if c.turn()==0 then break end end
+  draw(c,g)
+  assert(not S.err and g:issued()<=1024,S.err or g:issued())
+  checkDock()
+end
 for _,ru in ipairs{true,false,true} do
   S.setLang(ru)
   for _,screen in ipairs{'hero','place','wards','work','home','clinic'} do

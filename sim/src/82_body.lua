@@ -160,8 +160,6 @@ local KIND = S.data({
 })
 local AILS = { 'heart', 'tb', 'ulcer', 'tumor', 'sugar', 'back' }
 local TRAITS = { 'thrift', 'brave', 'kind', 'hard', 'jail', 'road', 'wary', 'merry', 'grump', 'hands', 'work', 'lone', 'light', 'ill', 'star', 'risk' }
--- the craft of every kind of building; anything else is the work of a town hand
-local TRADES = ' farm=8 fishery=26 sawmill=4 mine=26 workshop=3 factory=6 plant=6 market=9 shop=9 store=9 tavern=20 cafe=20 restaurant=20 bank=11 club=25 cinema=23 theatre=25 library=13 school=13 college=13 university=13 clinic=12 hospital=12 pharmacy=12 townhall=16 post=17 police=14 court=14 paper=15 station=19 depot=19 port=26 '
 
 -- ================================================================ small tools
 local gained = 0
@@ -661,7 +659,8 @@ scr.habits = function()
 end
 
 -- ================================================================ crafts
-local function craftOf(k) return tonumber(TRADES:match(' ' .. (k and k.id or '') .. '=(%d+)')) or 10 end
+function B.craftName(id) return T(DATA:get('craft')[id]) end
+local function craftOf(k) return S.Work.craftId(k) end
 -- 0..100 in a craft, and its title
 B.jobCraft = craftOf
 function B.craft(id) local c = hero().crafts; return (c and c[id] or 0) // 100 end

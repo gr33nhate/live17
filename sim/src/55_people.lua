@@ -21,6 +21,23 @@ end
 function P.pairs(p) if p.name then return p.name, {'', ''} end return (p.f and WOMEN or MEN)[p.n], FAMILY[p.s] end
 function P.MAX() return 12 end
 
+local ODD = { ['Отец'] = 'Отца', ['Лев'] = 'Льва', ['Пётр'] = 'Петра', ['Павел'] = 'Павла' }
+function P.cases(n, fem)
+  if not S.ru then return n, n end
+  if ODD[n] then return ODD[n], ODD[n] end
+  local s = n:match('^(.*)а$')
+  if s then
+    local hard = not (s:match('г$') or s:match('к$') or s:match('х$') or s:match('ж$') or s:match('ш$') or s:match('ч$') or s:match('щ$'))
+    return s .. (hard and 'ы' or 'и'), s .. 'у'
+  end
+  s = n:match('^(.*)я$')
+  if s then return s .. 'и', s .. 'ю' end
+  if fem then return n, n end
+  s = n:match('^(.*)й$') or n:match('^(.*)ь$')
+  if s then return s .. 'я', s .. 'я' end
+  return n .. 'а', n .. 'а'
+end
+
 -- a plot of the town by the look of its kind, chosen by a number
 local function somePlot(t, r, home)
   local list = {}

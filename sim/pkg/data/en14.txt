@@ -1,0 +1,512 @@
+Acquittal: 
+ · the lawyer
+ · your speech
+ · your name
+ · knowing the law
+ · earlier terms
+Court and law
+Betting is allowed. 
+Betting needs a licence. 
+Betting is banned. 
+Debtors may be jailed for a week. 
+No jail for debts. 
+Courts are independent and a lawyer often helps.
+Courts are not independent; a lawyer helps little.
+The code
+A suspended sentence: days left 
+Dark deeds
+Petty theft
+Bribes in office
+Illegal business
+Treasury: taking 
+The criminal code
+The laws are mild. 
+The laws are ordinary. 
+The laws are stern. 
+There is a death penalty: for murder
+ of several people
+, desertion in war
+ and stealing a whole treasury. 
+There is no death penalty. 
+There is prison for life. 
+There is no prison for life. 
+The longest term: 
+A second term is a quarter longer. Several cases add up. A confession, a lawyer, a speech and giving the money back shorten it. Abroad a case grows old: in some years it is closed if nobody died.
+You are free
+Appeals and petitions
+Sentence: 
+Death.
+Prison for life.
+Appeal
+It has been heard; they do not take a second one.
+An appeal is taken in the first month. It has passed.
+One try. If it works: the term is halved, death becomes life, life becomes a term.
+A famous one · 
+An ordinary lawyer · 
+Ask for a pardon
+Free, twice a year. Years served, fame, war service and good terms with the guards help.
+Write a petition · 
+Petitions are read twice a year. Days until the next: 
+Parole
+The board will hear you in: 
+The board is ready to hear you.
+Ask for parole · 
+Escape tonight?
+If caught, the term grows by a tenth. If you get away, this country will look for you.
+Escape
+Walk out of the gate
+Prison of 
+ · sentence number 
+Stress
+Respect
+Guards
+How the days are spent
+Month
+Year
+To the end
+Escape!
+Parole
+Petitions
+Eleven people already agree. You are the twelfth, and they want their lunch.
+Juror for a day
+Guilty, and the sentence fits. The room rose in silence.
+You convicted an innocent person. A week later the real culprit was found.
+ h
+A juror cannot have a record.
+You have already sat this week.
+a fall in the ruins
+Coal will last
+{1}: the last shift at the mine. The coal is gone. The miners handed in their lamps without a word.
+{1}: the mine goes deeper and gets poorer. They say there is coal for a couple of years.
+Timber will last
+{1}: the sawmill has stopped. Stumps all round, as far as the eye can see.
+{1}: the forest is cut faster than it grows. The sawmill has not long left.
+Fish will last
+{1}: the nets come back empty. The fishery has broken up.
+{1}: the catch is smaller every year. The old men say the fish have gone.
+it has run out
+for a couple of years
+for about five years
+for about ten years
+for a long time
+Cholera
+{1}: cholera. The wells are nailed shut; water comes in barrels from across the river.
+Typhus
+{1}: typhus. The hospitals are full, the schools closed, the market empty.
+Smallpox
+{1}: smallpox. A chalk cross on the doors of the sick; doctors go from house to house with a needle.
+Spanish flu
+{1}: the Spanish flu. Everyone coughs, there are funerals every day. People greet each other through a handkerchief.
+Diphtheria
+{1}: diphtheria. The children are ill. The mothers do not sleep, nor do the doctors.
+Influenza
+{1}: a great flu. Half the town is off sick; the trams run half empty.
+an old mine watchman
+The watchman shows you a bunch of keys to doors nobody will open again. "They still pay me. Forgot to cross me off, I suppose. I don't remind them."
+an old couple
+The old couple sat you down to tea from the samovar. "The children asked us to the city. But how can we leave the graves? And our apple tree still bears."
+a foreman's widow
+The foreman's widow remembers where every shop stood and who kept it. She tells it as if the street outside were still busy.
+a solitary hunter
+The hunter watched you over the fence for a long time, then opened up after all. "It's quiet here. Quiet is what I want." He gave you some dried game for the road.
+a tramp living in the ruined tavern
+The tramp has made a whole household in the old tavern: a stove from a barrel, an armchair missing a leg. "No rent, quiet neighbours. What more do you want?"
+a painter looking for quiet
+The painter has been painting the empty streets for three years. "In a living town everything fidgets. Here the houses finally keep still."
+{1}: bare walls, broken glass, last year's leaves on the floor. Nothing to take.
+{1}: everything was carried off before you, even the door handles. On the wall, in charcoal: "We were here".
+{1}: a tin of coins under a floorboard, {2}. Somebody saved and never came back.
+{1}: a forgotten cash box in an office desk: {2}.
+{1}: a crate of tins in the cellar. Not all of them have swollen: food for a couple of days.
+{1}: a bundle of letters from {2}, tied with a ribbon. You read till dark: of a wedding, a harvest, and how everyone waited for the railway.
+{1}: a photograph on the wall: a wedding, everyone laughing. You left it hanging.
+{1}: a rotten floorboard gave way underfoot. Scrapes and a twisted ankle.
+{1}: a beam came down from the ceiling and missed you by a miracle. Dust, coughing, a cut elbow.
+{1}: someone asleep on rags in the corner. He woke, looked at you and turned to the wall.
+The town hall's watchman caught you in the abandoned building. A fine for trespassing: {1}.
+The owner of the plot caught you in his ruins. You paid {1} so that he would not call the police.
+A night in the ruins: {1}. The roof leaks and something rustles in the corners, but there is no wind.
+A night in the ruins: {1}. In winter it is almost the street, only without snow on the blanket.
+{1}: the ruins of the abandoned town were taken apart for bricks. Where the streets were there are fields and weeds now.
+{1}: new people have come to the abandoned town: {2}. There is smoke over the roofs again.
+{1}: the last shop has closed and everyone who could has left. The town is abandoned: the windows are boarded up, grass grows on the square.
+{1}: people have come back to the abandoned town. The first thing they unlocked was the tavern.
+In the crush by the market somebody took your purse: {1}. There are hardly any police in town.
+Thieves got into the house at night: {1} gone. The neighbour heard it all and decided it was the cat.
+Two men stopped you in a dark lane and politely asked for {1}. You did not argue.
+{1}: {2} has come along the road from {3}.
+You have fallen ill: {1}. You need a doctor.
+town improvement donation
+taxes of residents and businesses
+pay of the town's staff
+upkeep of buildings
+to the country's treasury
+help from the country
+surplus to the country
+services above the usual
+land sold
+fines
+building
+repairs
+debt
+town rules
+The treasury's ledger comes in a week.
+The treasury last week
+{1}: closed: {2}. The goods did not pay for the road to market{3}.
+ ({1})
+Search the abandoned building
+This is not abandoned.
+You have been all over it today.
+Spend the night in the ruins
+You had to spend the night in the street.
+Call on the last residents
+There is no one to call on here.
+You called on them this week.
+The town has stood abandoned since {1}.
+ The ruins have been taken apart for bricks.
+Still living here: 
+ and 
+You may search the empty houses for what was left and sleep under a roof. There is no one here to catch you.
+There is {1} in the town. Take care: it is catching.
+Local tax
+Country tax
+There are no roads: goods are sold only to those who come for them.
+Goods are sold here and sent on along the town's own roads.
+The market for the goods made here is {1}, {2} km by rail: the road takes almost nothing.
+The market for the goods made here is {1}, {2} km along the highway: part of the takings goes on the road.
+The market for the goods made here is {1}, {2} km along a poor road: it eats a good part of the takings.
+The spring mud: carts get stuck, trade is half stopped.
+The tax is mild: people are glad to come.
+The tax is heavy: people and businesses leave for easier places.
+The tax is usual.
+The treasury is empty: the police are paid late and the streets are not safe.
+The treasury is thin: the police and the doctors are paid now and then.
+Bread is dear now.
+Bread is cheaper after the harvest.
+The town is empty: anyone may walk in.
+The building belongs to the town. Get caught inside and you are fined.
+The ruins have an owner. Get caught inside and you will have to pay.
+over a disputed border
+over the mines
+over a strait and its duties
+after a shot at a parade
+over the grain lands
+War: {1} against {2}, {3}. It lasted {4} years.
+{1} came to {2}. There were funerals every day and the schools stood shut.
+A bank crash in {1}: the banks shut for a month and the mills stopped.
+A failed harvest in {1}. Bread on ration cards; in the villages they ate goosefoot.
+The great fire: a whole quarter of {1} burned down.
+Chronicle: the years before you
+What happened before you were born. The old remember it better than yesterday.
+History
+private
+sergeant
+lieutenant
+colonel
+general
+The first week: they teach you to dig. Digging turned out to be the chief military craft.
+The kitchen fell behind, but the band caught up. You march to music and hunger.
+There is a new map at headquarters. The old one went to the cook, with stains marking the supplies.
+Rain for the third week. The boots lead a life of their own and walk by themselves.
+At night they sang on the other side. A known tune, foreign words.
+The mail came. Somebody was sent socks, and the whole company discusses them.
+They say this is the last offensive. They said so last time too.
+It is spring and a lark sings over no man's land. Both sides listen.
+Somebody planted onions on the parapet. They came up before the order did.
+a medal for bravery
+a medal for saving a comrade
+an order, heavy and on a pin
+After that you remember only the sky and somebody's hands under your arms.
+It grew dark. Both sides went back to where they had begun, and both called it a success.
+The trench is taken. There was tea in it, still warm, and a letter in a foreign language.
+The front is broken. The staff left on carts, and the map was forgotten on the table.
+Everything stayed almost where it was. Except the people.
+The line moved forward. On the map it is the width of a pencil.
+A breakthrough! The enemy retreats leaving its kitchens. They are still hot.
+Strength and agility are lower by 2. Heavy work and the wheel are closed until there is an artificial arm.
+Agility and stamina are lower. Every step is twice as hard, easier with an artificial leg.
+Luck is lower by 2. No driving for a living and no ranks.
+Blindness
+Luck is lower by 3. Only work where one listens and speaks: school, radio, telephone, music, the town hall. No driving.
+Boxing
+Gloves, a referee and a gong. The quick do well.
+Wrestling
+A mat, holds and fair rules. The strong do well.
+Cellar fights
+No rules and no doctor. Triple pay, police behind the door.
+A student in glasses
+took off his glasses and cannot see you
+Savva the Baker
+kneads whatever comes to hand
+Lynx the Postman
+every dog of the district cheers for him
+Tikhon the Docker
+silent, because he counts the blows
+Millstone the Miller
+deaf in both ears, cannot hear the gong
+Anchor the Sailor
+sways even on dry land
+Gromov the Smith
+shakes hands so that fingers are found later
+Boulder the Butcher
+apologises before the fight
+Iron Mark the Champion
+lost once, to a clock
+Folk songs
+Waltzes and romances
+Brass band
+Jazz
+Tango
+Rock and roll
+Songs with a guitar
+Electronic music
+violin
+drums
+bass
+trumpet
+accordion
+piano
+voice
+fast
+slow
+funny
+Three Suitcases
+The Late Tram
+North Wind
+The Copper Kettle
+The Downstairs Neighbours
+Moon Carpenters
+Second Wind
+Emergency Exit
+The Ginger Cat
+A Full Carriage
+The last
+The wet
+The neighbour's
+The night
+The paper
+The old
+The loving
+Another's
+The blue
+The tipsy
+tram
+umbrella
+platform
+snow
+postman
+waltz
+lighthouse
+suitcase
+lantern
+rain
+address
+drum
+In the street, by the fountain
+A cafe
+A club
+The theatre
+The stadium
+The floor heaves. The barmaid dances with a fire extinguisher.
+Nobody claps at the last note: they fear to scare it off.
+The watch is forgotten. So is the ceiling.
+Laughter, then silence, then they are yours.
+Everyone sings. You merely hold on.
+The fast one was faster than the hall.
+Slow. Too slow. Somebody yawned in key.
+The solo pleased the one who played it.
+The joke reached the fifth row and stayed there.
+The big song was spent at the wrong time.
+Another life
+{n} For the first week everybody whispers as if you were asleep. Then both they and you grow tired of it.
+Learn everything again
+On the third day you tied your shoelace. On the tenth, somebody else's.
+Find others like you and talk
+There was a whole cafe of them. Their jokes make the healthy blush.
+Draw the curtains
+A week later a neighbour opened the curtains. Without knocking, with soup.
+A pension
+A paper with three stamps has come: you have a disability pension. In the box "cause" somebody wrote in a fine hand: "The country".
+Sign for it
+The money will come every week.
+The unit is called out
+It is war. Your unit leaves today. The parade ground is unusually quiet, and even the sergeant major speaks in an ordinary voice.
+Go with the others
+Resign
+Your paper was taken in silence. They lent you the ink.
+The call-up papers
+The postman handed it over against a signature and for some reason apologised. Report with a spoon, a mug and a change of linen. The war goes on, and the country has remembered you by name.
+Report to the recruiting office
+Hide with friends
+Three weeks in somebody's attic. The papers went back marked "gone away". Better keep off the square.
+A patrol came on the third day: one of the neighbours can count plates.
+The papers take about ten days to go round the offices. If by then you are on the other side of the border, the law of this country will not reach you. If not, a patrol will come.
+A patrol
+Two men with armbands and a third with a paper. The paper has your name on it, spelt without a mistake.
+Go with them
+An offer before the fight
+He smells of cigars and other people's money. "On Saturday you go down in the second round. Here is {n}. If you do not, you go down on Sunday."
+Take it and go down
+You fell beautifully. A boy in the gallery cried; he had bet a nickel on you.
+He shrugged and put his money on you.
+On Sunday three of them met you. But on Saturday you won.
+Take the money and win
+You won and were paid twice. At night somebody was silent under your windows for a long time.
+You were beaten fairly, which hurts the most.
+A quarrel about the name
+{n} thinks the names on the poster should go by the alphabet. {His|Her} name, naturally, starts with the right letter.
+By the alphabet then
+The poster got longer and the group got closer.
+Only the group's name
+Everyone was equally hurt. That is unity too.
+An admirer
+He has followed you through three towns, knows every word and corrects you when you slip.
+Let him carry the instruments
+He carries them with care and tells every station about you.
+Sign a photograph
+He asked you to write: "The words of line two are correct."
+The critic
+The paper says: "The musicians bravely did without talent." The signature cannot be read.
+Print it on the poster
+People came to check in person.
+Rehearse out of spite
+The critic came again and forgot his pencil.
+The lost case
+An instrument went off in the wrong luggage van. A telegram came: "Plays well, will return tomorrow."
+Play what is at hand
+The saucepan sounded honest. They asked for an encore with the saucepan.
+Hire another · $9
+Somebody had scratched on it: "Cheer up."
+The radio calls
+They give you six minutes live, between the weather and the price of grain.
+Play something new
+You were heard in every kitchen.
+The grain was liked better.
+Play the sure thing
+The speaker forgot the prices and nobody noticed.
+The doubles
+In the next town a group performs under your name. Out of tune, they say, but with soul.
+Come and join them on stage
+The public guessed who was real and got it wrong. But it was fun.
+Go to court · $12
+The judge asked for a song. You won by ear.
+Poached
+{n} has an offer from a famous orchestra: a salary, tails and a personal hat peg.
+Pay $30 and put up a peg
+It was the peg that settled it.
+Let the bird fly
+You played a farewell duet. Then a place on the stage stood empty.
+A song in the yard
+Children are singing your song. Their words are different, about a goat, and it must be said: better.
+Take the goat verse
+The authors were paid in ice cream. The next day there were twenty of them.
+Sing it the right way
+They heard you out. "The goat is better."
+No strength left. Rest first.
+a sure thing
+likely to go well
+{1}: {2}. {3}This is for life.
+{1}: this is for life.
+The job had to go.
+war
+An artificial arm · 
+An artificial leg · 
+Eye surgery · 
+free for a veteran
+Sight came back.
+The bandage came off. The first thing you saw was a pair of glasses and a smile above them.
+It did not help. The doctor washed his hands for a long time in silence.
+The artificial arm creaks and is the first to shake hands. You will get used to it in a week.
+The artificial leg knocks louder than a boot. But you walk by yourself.
+You were given boots, a spoon and a number. The boots are small.
+A mayor is not called up.
+Nobody is called up from behind bars.
+You are not eighteen yet. "Grow up first," said the clerk and gave the paper back.
+The medical board looked and sighed: 
+not taken into the ranks
+. You were sent home.
+You have gone to the front.
+You have joined the army.
+Did not come back from the battlefield.
+Wounded at the front.
+: this is for life.
+A month in hospital, and you are whole again.
+A shell hit the headquarters.
+You are promoted: 
+You were given a regiment: you are a colonel.
+The front is behind you. Rank: {1}, award: {2}.
+The front is behind you. Rank: {1}.
+The unit is back in its barracks, and you with it.
+You were seen off from the service with honours and a pension.
+Your post was kept for you.
+Left the front without leave.
+Three nights through woods and other people's barns. They did not find you, but better keep off the square.
+A patrol met you at the second barn.
+The sergeant major looked at you and said nothing. He has no higher praise.
+Drill, the range, the obstacle course. By evening the boots fitted.
+On the course you got stuck under the wire. The company waited and gave advice.
+Drill 
+The service
+You are not in the service.
+Desert?
+Resign?
+If you are caught there will be a trial, and a strict country hangs deserters in war. If not, you will remember it yourself.
+You keep the rank but not the pay.
+Leave
+Hand in the paper
+The front
+rank: 
+ · battles behind 
+ of 3
+ · pay 
+Barracks, the parade ground, guard duty. In peace an army is busy getting ready.
+Health 
+ · drill 
+Drill · 3 h
+Your unit is quartered in another town.
+The war is over for you: a stretcher, a train, white sheets.
+Your term is over. A band plays at the station, and nobody knows how fast.
+Going home with you: 
+Home
+A battle lies ahead. You command the troops.
+The attack is in three weeks. Your part is to reach that trench.
+Into battle
+Days to the attack: {1}. Time moves by the buttons "Day" and "Week" at the top.
+Slip away through the wood at night
+Days passed: {1}.
+This town has no ring.
+The bruises are still there. Days to the next fight: 
+The doctor at the door shook your shoulder: no ring for you.
+They will not let you in with an injury.
+The doctor at the door shakes his head: health below 45.
+You need at least 35 energy.
+He lies there counting the lamps. 
+The referee raised your hand. 
+Yours: 
+First in the cellars of the land.
+Champion of the country: {1}.
+ You are the champion!
+The ceiling was closer than you thought. 
+The referee raised the other hand. 
+For courage 
+The fight ended before the blow did.
+ Health -
+ A raid! Everyone was written down, there will be a trial.
+a win
+a loss
+Fights
+wins 
+ · losses 
+ · earned 
+ · champion
+ · rung 
+ of 9
+, power 
+ · prize 
+Your chances: 
+Step in
+With a stake 
+A fight takes two hours. The loser loses the stake, the winner takes as much from the public.
+a legend
+stars
+known in the region

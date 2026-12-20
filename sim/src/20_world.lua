@@ -109,13 +109,13 @@ end
 local function makeLand(st)
   local seed, n = st.seed, W.w * W.h
   local hgt, out = {}, {}
-  local sides = {}
+  local sides, edge = {}, {}
   for k = 1, 4 do sides[k] = hash(seed, 31, k) % 3 == 0 and 1 or 0 end
   sides[hash(seed, 32) % 4 + 1] = 2
   for i = 1, n do
     local x, y = W.xy(i)
     local v = (field(seed, 1, x, y, 4) * 2 + field(seed, 5, x, y, 2)) // 3 + 14
-    local edge = { x, W.w - 1 - x, y, W.h - 1 - y }
+    edge[1], edge[2], edge[3], edge[4] = x, W.w - 1 - x, y, W.h - 1 - y
     for k = 1, 4 do if edge[k] < 3 then v = v - sides[k] * (3 - edge[k]) * 26 end end
     hgt[i] = v
   end
@@ -134,7 +134,6 @@ local function makeLand(st)
     local x, y = W.xy(i)
     local v, wood = hgt[i], field(seed, 2, x, y, 3)
     out[i] = sea[i] and 's' or v < 80 and 'l' or v > 196 and 'm' or v > 168 and (wood > 130 and 'H' or 'h') or wood > 136 and 'f' or 'p'
-    if out[i] == 'p' and v < 92 then out[i] = 'p' end
   end
   -- the mainland: the largest piece of land
   local part, best, size = {}, 0, 0
@@ -164,9 +163,11 @@ local function hexAt(cx, cy)
   if x < 0 or x >= W.w then return end
   return y * W.w + x + 1
 end
-local function corner(X, Y)   -- the three hexes and the three corners around a corner
-  if Y % 3 == 1 then return { hexAt(X, Y + 2) or 0, hexAt(X - 1, Y - 1) or 0, hexAt(X + 1, Y - 1) or 0 }, { X, Y - 2, X - 1, Y + 1, X + 1, Y + 1 } end
-  return { hexAt(X, Y - 2) or 0, hexAt(X - 1, Y + 1) or 0, hexAt(X + 1, Y + 1) or 0 }, { X, Y + 2, X - 1, Y - 1, X + 1, Y - 1 }
+-- The three hexes and three neighbours of a river vertex. Reuse buffers while tracing a river.
+local function corner(X, Y, hx, nb)
+  local d = Y % 3 == 1 and 1 or -1
+  hx[1], hx[2], hx[3] = hexAt(X, Y + 2*d) or 0, hexAt(X - 1, Y - d) or 0, hexAt(X + 1, Y - d) or 0
+  if nb then nb[1], nb[2], nb[3], nb[4], nb[5], nb[6] = X, Y - 2*d, X - 1, Y + d, X + 1, Y + d end
 end
 local function makeRivers(st, hgt)
   local seed, land = st.seed, st.land
@@ -178,6 +179,7 @@ local function makeRivers(st, hgt)
   end
   table.sort(heads, function(a, b) if a[2] ~= b[2] then return a[2] < b[2] end return a[1] < b[1] end)
   local riv, set, wetCorner = {}, {}, {}
+  local hx, nb, h2 = {}, {}, {}
   local made = 0
   for _, hd in ipairs(heads) do
     if made >= 6 then break end
@@ -187,7 +189,7 @@ local function makeRivers(st, hgt)
     for _ = 1, 70 do
       local key = (X + 8) * 256 + Y + 8
       seen[key] = true
-      local hx, nb = corner(X, Y)
+      corner(X, Y, hx, nb)
       if wetCorner[key] and #edges > 0 then ok = true; break end
       local done = false
       for k = 1, 3 do if hx[k] > 0 and wet(hx[k]) then done = true end end
@@ -196,7 +198,7 @@ local function makeRivers(st, hgt)
       for k = 1, 5, 2 do
         local nx, ny = nb[k], nb[k + 1]
         if not seen[(nx + 8) * 256 + ny + 8] then
-          local h2 = corner(nx, ny)
+          corner(nx, ny, h2)
           local sum, cnt, a, b = 0, 0, nil, nil
           for q = 1, 3 do
             local i = h2[q]
@@ -262,7 +264,7 @@ end
 local STEP = { p = 3, a = 3, f = 4, h = 6, H = 7, m = 15 }
 local function spread(st, from, to, laid)
   local land = st.land
-  local cost, prev, buckets, top = { [from] = 0 }, {}, { [0] = { from } }, 0
+  local cost, prev, buckets, top = { [from] = 0 }, to and {} or nil, { [0] = { from } }, 0
   local stray
   if to then
     local function at(i) local x, y = W.xy(i); return x + y % 2 * 0.5, y * 0.866 end
@@ -274,6 +276,7 @@ local function spread(st, from, to, laid)
   while c <= top do
     local b = buckets[c]
     if b then
+      buckets[c] = nil
       for n = 1, #b do
         local i = b[n]
         if cost[i] == c then
@@ -287,7 +290,7 @@ local function spread(st, from, to, laid)
               end
               local v = c + w
               if not cost[j] or v < cost[j] then
-                cost[j] = v; prev[j] = i
+                cost[j] = v; if prev then prev[j] = i end
                 local q = buckets[v]; if not q then q = {}; buckets[v] = q end
                 q[#q + 1] = j
                 if v > top then top = v end
@@ -314,10 +317,15 @@ local function makeRoads(st, far)
     roads[#roads + 1] = { a, b, far[a][b], 0, {} }
   end
   for a = 1, #T do
-    local near = {}
-    for b = 1, #T do if b ~= a then near[#near + 1] = { b, far[a][b] * 100 + b } end end
-    table.sort(near, function(p, q) return p[2] < q[2] end)
-    link(a, near[1][1]); link(a, near[2][1])
+    -- Only two neighbours are used. Keep the old distance and town-ID tie break.
+    local first, second
+    for b = 1, #T do
+      if b ~= a then
+        if not first or far[a][b] < far[a][first] then second, first = first, b
+        elseif not second or far[a][b] < far[a][second] then second = b end
+      end
+    end
+    link(a, first); link(a, second)
   end
   local group = {}
   local function root(a) while group[a] ~= a do a = group[a] end return a end
@@ -500,6 +508,8 @@ function W.make(seed, year, nations)
     if stage == 0 then
       local hgt, part, main = makeLand(st)
       makeRivers(st, hgt)
+      hgt = nil
+      S.collect()
       local at = sites(st, part, main)
       local land = {}
       for i = 1, #st.land do land[i] = st.land:sub(i, i) end
@@ -525,7 +535,7 @@ function W.make(seed, year, nations)
     elseif stage == 2 then
       for _ = 1, 8 do
         road = road + 1
-        if st.roads[road] then layRoad(st, st.roads[road], laid) else makeRails(st); stage = 3; break end
+        if st.roads[road] then layRoad(st, st.roads[road], laid) else makeRails(st); laid = nil; stage = 3; break end
       end
     else
       id = id + 1

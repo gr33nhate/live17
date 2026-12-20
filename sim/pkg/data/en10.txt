@@ -1,0 +1,512 @@
+The business trip is over. Time to go home.
+Business trip: you did not come back in time.
+almost certain
+likely
+next to no chance
+you are loved here
+people speak well of you
+hardly anybody knows you
+people speak ill of you
+you are feared here
+{1} years old
+on time
+overdue
+second notice
+wage garnishment
+court order
+Dawn
+Progress
+Titan
+Lind Brothers
+North
+Phoenix
+Orion
+Hope
+Granite
+Mercury
+Atlas
+Sunrise
+crown
+lira
+thaler
+franc
+dinar
+peso
+ducat
+mark
+won an order from the navy
+hired a night shift
+made a novelty, sold out before noon
+paid off its debts
+a fire in the warehouse
+the director left no address
+a whole batch was sent back
+the workers stopped the machines
+greedy: loves figures
+stubborn: it was his grandfather's
+kind: listens to people
+timid: afraid of the dark
+"Another buyer? Sit down. We shall count aloud."
+"If it is about selling, goodbye. If it is about tea, good day."
+"Come in. Mind the cat."
+"Who sent you? Nobody? That is even worse."
+"You speak well. I can hear the price going up."
+"My grandfather died here, my father was born here and I am having dinner. No."
+"Forgive me. I am used to these walls more than to people."
+"I must ask my mother." Mother said no.
+"{1}: the one who returned the umbrella"
+"The town rests on people like {1}"
+"{1} feeds the pigeons and, it seems, all of us"
+"{1} on bread, conscience and the weather"
+"Where is the money from, {1}?"
+"{1} and the shadow on the fence"
+"Seven questions {1} will not answer"
+"{1} did not greet the monument yesterday"
+Hospitals
+Schools
+Police and fire
+Water and streets
+Doctors
+Nurses, orderlies
+Medicines, bandages
+Repairs, heating, food
+Teachers
+Caretakers
+Books, heating, repairs
+Policemen
+Firemen
+Cars, uniforms, radios
+Fitters, engineers
+Sweepers, dustmen
+Pipes, pumps, lorries
+The town decides what to spend it on. The roads will show.
+Medicines, doctors, beds. The hospital is mended with your money.
+They bought bandages and a thermometer. Your name is on the thermometer.
+Schools
+Books, stoves, teachers. The school is mended with your money.
+They bought a globe. They are looking for where you come from.
+Parks
+Trees, sweepers, clean water. A town building is mended with your money.
+They planted a lime tree. The first dog has approved it.
+The poor
+A soup kitchen and coal for winter. Not all say thanks, but all remember.
+your name on a plaque
+an honorary citizen
+a street named after you
+A night train, a false passport
+The passport belongs to a man with a moustache. You will have to grow one.
+The guard looked at the passport, at you, and asked where the moustache was. The money is taken.
+A smugglers' boat
+Reliable, but they take a sixth of all you carry.
+The boat ran aground under a searchlight. The money is taken.
+An official visit
+Free and with a band. If nobody suspects you yet.
+The band played while the suitcase was opened. The money is taken.
+Loan
+Student loan
+Business loan
+Mortgage
+Hospital bill
+The debt to the bank is paid off.
+The bank sold your building for the debt: {1}.
+Loan payment overdue: {1}.
+The bank will take a quarter of your wages.
+Court debt judgment issued
+Bankruptcy. Interest frozen, instalments halved. No new loans for a year.
+.
+The bank
+On deposit
+ · 2% a year
+Weekly payments
+40% of wages
+Bankruptcy. Days until credit resumes
+Banks are only in towns.
+Pay 
+ a year · 
+/wk · 
+Pay towards it
+Left 
+ · in hand 
+Pay
+You have no loans.
+The bank offers up to {1} at 10.4% a year.
+Without a job, business or house only a student loan is possible.
+You already have such a loan. Pay it off first.
+Take a loan
+A loan
+How much? The years and the payment are on the next page.
+Next:
+Student loan $120 · 7.5% · $8 a week
+Take the student loan?
+$120 · 7.5% · $8 a week
+Take
+Credit suspended after bankruptcy.
+Student loan requires guarantor (trust 60+) or income
+State loan
+Whole market fund
+Digital coin
+currency
+4% a year, a steady price
+a little of every plant
+rests on a word of honour
+No broker can be reached from here.
+Not enough for a single one, or no more are sold to you.
+Bought: {1} for {2}.
+Cannot sell now.
+Sold for {1}, profit {2}.
+Sold for {1}, loss {2}.
+Shares in the paper are one thing, the plant is another. Go and see for yourself.
+You saw fresh gates and a sign, behind them waste ground and a watchman. The machines are painted on the fence.
+You saw three shifts, a queue of lorries, laughter in the canteen. The shares are cheaper than the plant.
+You saw half the shops locked and a director with a new motor car. The shares are too dear.
+You saw an ordinary plant and ordinary smoke. The price is fair.
+"{1}": there was no plant. Only a gate and a sign.
+The exchange has crashed. Brokers are counting what a pencil costs.
+Dividends and interest: {1}.
+: devalued by decree, on a Friday evening.
+: there was no plant. Only a gate and a sign.
+The exchange
+shares, loans, currencies
+Your papers are worth 
+Market
+Mine
+My issue
+worth 
+ · sold {1}%
+Holders
+glad
+wait
+angry
+The exchange lists firms from {1}. Yours makes {2}.
+No more than 80% can be sold.
+Sell shares: {1}%?
+You get {1}. This part of the profit will go to people every week.
+Issue
+{1}: shares sold {2}%.
+Buy back
+Buy the shares back?
+Buy
+When you own a plant or a shop you may sell a part of it to people. Money at once, but the profit is shared, and giving away more than half is dangerous: they may dismiss you.
+you hold 
+void
+No papers yet. The calmest is the state loan.
+in a month 
+You hold {1} worth {2}, paid {3}
+You hold none
+Broker's fee 
+The exchange is in big towns. No trading from here.
+See the plant · 2 h
+The plant is in 
+Tell the paper
+The paper printed the photo of the fence. You get $60 and fame +10.
+You exposed a plant that never was: "{1}".
+Buy shares
+Keep money for food and rent: selling may take time.
+Buy for
+Sell half
+Sell all
+{1}: the shareholders removed you and paid you your part.
+The shareholders meet
+. Forty people with five shares and ten questions each. The first: why are there no sandwiches.
+Serve sandwiches · $10
+You need $10.
+The other questions were dropped unanimously.
+Show an honest report
+The figures were read aloud. One old lady found an error of one cent.
+Promise mountains of gold
+They applauded standing. Now you must find the mountains.
+A whisper at the desk
+The broker leans over: "{1}. Do not ask how I know. Tomorrow everybody will."
+Buy for $30
+You need $30.
+You bought. So did the broker: from you.
+Thank him and leave
+By evening he was whispering it to the whole hall.
+The door is closed. Try again in days: 
+You do not have that much.
+The hand was out before you finished. "Agreed. Today. Now." It seems it could have been cheaper.
+A long silence, a sigh. "All right. I will sell for {1}."
+Loud laughter. "For that I will sell you the door handle. One."
+"Too little. Are you bargaining or saying hello?"
+The hand reached for the pen and stopped. "Almost. A little more."
+ The talk is over for ten days.
+ You may name another sum, times: 
+You have already tried today. Tomorrow.
+There is nothing more to give. Name a sum.
+"You know, it is hard for me here alone." Now a smaller sum will do.
+You are already feared here. Name a sum.
+The paper was folded for a long time, with shaking hands. "Very well. Name your price."
+"You? The whole street knows you, you take cats down from roofs. Go home."
+A gun was taken from the wall and you were asked to say it louder.
+"Out." The door closed, and behind it a telephone clicked.
+The court: {1}. A fine of {2}.
+Threats and extortion
+ There will be a trial.
+The owner has put up no notice. Ask him yourself: the Owner button on the page of the building.
+Combined payments exceed 40% of earnings.
+There is no bank in the town.
+You have a mortgage already: pay it off first.
+Pay off the old business loan first.
+The bank lends no more than {1}.
+With a record the bank lends nothing.
+A mortgage is for those with a job.
+The bank lent {1}: {2}, {3} a week.
+On a mortgage…
+On credit…
+from {1} down
+Sum
+First payment
+Years
+{1} yrs
+Your own now
+The bank lends
+Rate
+ a year
+Payment
+You will pay in all
+The bank says no. 
+The bank says yes.
+Miss a Monday and the payment is overdue. Three weeks, and the bank takes your cash against the debt. Four, the court: the bank sells the pledge, then another building of yours. You may pay off early any day under "The bank", with no fee.
+Sign the contract
+Signed. {1} a week; the debt is under "The bank".
+You need {1} of your own.
+You do not know the real price: too few books read.
+You would say a deal could be struck at {1} to {2}.
+The owner
+There is nobody to talk to here any more.
+owner: 
+Agreed: will sell to you for 
+Advertised for sale: 
+Frightened, waits for your price
+Ready to hear a price
+No notice was put up, but you may ask
+Persuading: 
+. A threat: 
+Buy at this price
+It cannot be bought now.
+Name your price
+Talk the price down · 1 h
+Just talk
+You talked of the weather and of prices. Of prices, longer.
+Threaten: sell it to me
+Buying
+Buying: 
+How much will you pay for this place? Too small a sum offends, and after three refusals the talk is over.
+Offer {1} for this place
+Notices
+ · the plan shows the same
+A plot to build on
+, closed
+Nobody sells today. Talk to the owners on the town plan.
+The paper: {1}. Fame {2}.
+The journalist
+This town has no newspaper.
+journalist of the town paper
+writes what is seen
+writes what is ordered
+"Ah, the hero of my column! The tea is hot, so is the news."
+"You? Here by yourself? Wait, let me take my notebook."
+"Sit down on that pile of papers. No, on yesterday's."
+Silent: writes nothing about you.
+Bought: writes good things.
+Writes of you warmly.
+Digs for dirt on you.
+Is watching you.
+The paper: 
+Enough talk for today.
+Have tea · 1 h
+You talked of commas and parted almost friends.
+Give an interview
+Tomorrow in print: 
+One interview a month.
+Bribe
+The envelope was photographed and returned. 
+The envelope went into the drawer with manuscripts. The drawer closed by itself.
+Frighten
+For half a year the column will be about the weather.
+The threat was printed. With your name misspelt, on purpose. 
+Journalist
+The owner: 
+sells
+Loans and deposits
+The exchange: shares, loans, currencies
+The journalist of the town paper
+Across the street
+The scaffolding opposite your business is down. The sign is twice the size of yours; the owner is called {n}. The window shows the same as yours, plus a cat.
+Go in and say hello
+{n} gave you tea and asked about prices. You answered about the weather. You parted almost friends.
+Copy down all the prices
+You have the prices in your pocket. The cat saw it and said nothing.
+{n} caught you with the pencil and dictated the prices, all of them wrong.
+Order a bigger sign
+Yours is bigger now. The sun no longer looks into the windows opposite. -{s}.
+Prices go down
+{n} has put up a poster: "Cheaper than across the street". Across the street is you. By noon your place is empty.
+Go lower still
+A price war has begun, eight weeks of it. You sell almost for nothing, and so does {n}.
+Keep the price and scrub the floor
+Your place is clean and nothing squeaks. Half of those who left came back and apologised.
+You washed the floors, and under them there were holes. Buyers are not blind.
+Hang beside it: "Ours is fresh, though"
+The town laughs for a week. {n} took the poster down at night, in person.
+The town concluded that stale goods do happen, and began sniffing at yours.
+Your foreman is being tempted
+Your best worker is crumpling his cap. {n} has offered him double pay and a chair with a back.
+Match it and buy the chair
+An oak chair. He never sits on it but shows it to everybody. You spent {s}.
+Recall how you started together
+He stayed, and the next day brought his brother.
+He shed a tear and left. The secret of your paint left with him.
+Let him go, with a rumour in his pocket
+He told them you were going over to cardboard. {n} urgently bought cardboard. A wagon of it.
+He forgot the rumour on the way but remembered the recipe.
+Tea for two
+{n} invites you to the back room and closes the shutters. "We are choking each other. Let us keep one price, a higher one. Nobody will know but the cat."
+Shake on it
+Both prices rose on the same day. The law calls it collusion; you call it tea.
+"A pity," said {n}, and drank your tea as well.
+Agree and cheat
+{n} raised the price and you did not. For a week there was a queue at your door.
+You both cheated, on the same day, with the same posters.
+A big order
+The town wants a supply for the whole year. Two have applied: you and {n}. The envelopes are opened tomorrow; the secretary is in the buffet today.
+Name an honest price
+You won! Sales are higher for half a year.
+{n} bid one cent less. Exactly one cent.
+Treat the secretary
+The order is yours. The secretary has eaten twice in a day for the first time. You spent {s}.
+The secretary ate and wrote down who had paid. There will be a trial.
+Leave the order to the other
+{n} sent a note saying "Thank you" and a bagel.
+An inspection, by letter
+Two inspectors came with an unsigned letter. You know the hand: it writes the price tags across the street.
+Show everything as it is
+They found one nail against regulations. But now you have a paper with a seal, and it is in the window.
+They found plenty. The fine is {s}.
+Write a letter just like it
+The inspectors crossed the street and stayed till evening. They came out fed and stern.
+You forgot to disguise your hand. Now both inspectors laugh at both letters.
+Go over and ask outright
+"It was me," said {n}. "I am ashamed. A bad year." There were no more letters.
+"Prove it," said {n}, and straightened a price tag.
+An offer
+{n} lays a cheque on your table: {m}. "For everything, sign and all. You are tired, one can see it."
+Sell and leave in style
+You got {s}. The sign came down in an hour; the wall beneath was another colour.
+Tear up the cheque
+{n} gathered the scraps: cheque paper is dear these days. Your people saw it all and told the town.
+Keep the cheque as a bookmark
+It turned out to be a good book. About trade.
+Fire across the street
+At night your rival's store caught fire. {n} is carrying buckets alone. Your pump stands by your wall, dry and new.
+Run with the pump
+You saved the store. {n} was silent for a long time and then gave you the cat.
+Guard your own wall
+Your wall is safe. Half the goods opposite burned, and buyers came to you, looking away.
+Sell water
+The till +{s}. The town will remember it longer than the fire.
+Keys on the table
+{n} came without a hat and put down the keys. "The bank takes it on Friday. Better you than the bank."
+Take {n} on as a manager
+Now {n} runs your business and knows all its weak spots, having found them in the first place.
+Buy the fittings for a song
+Your place is as good as new for {s}. A name is scratched on one shelf; you did not rub it out.
+Lend until spring
+You lent {s}. The street decided you were either a saint or bad at sums.
+The debt in spring
+The time is up. {n} stands in your doorway.
+Open the door
+{n} counted out {s}, interest included, and a pie on top. The till is fuller.
+"No money, but I have a new sign! Seen it?" You have. It was bought with yours.
+Advertise all over town
+Your name is on every post. The posts are pleased.
+A price war, 8 weeks
+You dropped your prices. There will be hardly any profit, but {n} bleeds every day too.
+Poach the foreman
+The foreman crossed the street with his hammer. {n} watched from the window.
+The foreman took the advance and bought a bicycle. He rides past you to work, over there.
+Start a rumour
+By evening the town knew there were mice in the flour opposite. By morning the mice had {n}'s surname.
+The rumour went round the town and came back with your name on it. The mice are yours now.
+Offer one price for both
+{n} closed the shutters and shook your hand. For a year you charge more. If it comes out, there will be a trial.
+"I will think about it," said {n}, and thought aloud, in front of the customers.
+"To you? I would rather burn it," said {n} and took out the matches. The matches were damp.
+{n} signed and took the cat. The street is yours, for three years or so, until somebody new arrives.
+{n} looks at the figure for a long time. "A little more and I shall start packing."
+"Is that for the window? The window is sold separately."
+{n} laughs so hard that the cat comes to see.
+Factory Emergency · Machine Injury!
+At "{b}", a machinist's sleeve caught in a lathe! The shop floor has stopped and awaits your decision:
+Pay clinic, family aid & safety guards (-{c})
+Paid medical care & safety guards
+Blame the worker (-{c}, inspection & court risk!)
+Workers angry over injury handling!
+A complaint to the inspectors after the injury!
+Emergency · Workshop Fire!
+Wiring caught fire near the raw material bay at "{b}"!
+Pay fire & electrical crew (-{c}, save stock)
+Fire contained, stock saved (-{s})
+Fight fire ourselves ($0 · lose stock & -3 cond)
+Raw stock burned, machines damaged (-3)!
+Labor Dispute · Strike Threat
+Workers at "{b}" demand a {c} bonus this week or threaten a walkout:
+Pay crew bonus (-{c}, output +20%)
+Bonus paid — crew boosted output!
+Refuse demands (1-week strike shutdown!)
+The shop will stand idle for a week!
+A guest with a tail
+A mouse sits in the middle of the room washing its paws. The public pretends it was your idea.
+Give it a name and a place
+Her name is Clara. People come to see her.
+Send for a cat · $3
+The cat sat down by the mouse. Now there are two of them.
+On credit
+An old teacher has paid "tomorrow" for three months. He writes it all down and has never been wrong.
+Tear up the bill
+Next morning his whole old class came to you. The class of thirty years ago.
+Ask him to pay
+He paid in coins, in a neat pile, exactly.
+An inspection
+The inspector ran a finger along the shelf, looked at the finger, then at you. The finger is clean. The inspector is upset.
+Treat the inspector on the house
+The word "exemplary" appeared in the report.
+Wait till the end
+One wrong comma was found on the sign. It was corrected before witnesses.
+A celebrity
+A famous singer came in, sat in the corner and asked to let nobody in. Forty people stand at the door.
+Close the doors
+She signed the wall. The wall is no longer washed.
+Let them in for a dollar each
+She left through the kitchen and sang a song about it.
+The pipe
+A pipe burst. Water to the ankles, the guests lifted their feet and carry on.
+Call a plumber · $12
+The plumber fixed it and stayed till closing.
+Fix it yourself
+The leak was found. Then a second one.
+A rival
+Exactly the same house opened across the street. Even the curtains match. The owner waves to you.
+Wave back and be better
+In a month he came to you as a guest and liked it.
+Cut the price
+So did he. The town had a splendid month.
+A wedding
+They ask you to host a wedding for a hundred. Tomorrow. The bride has chosen where to cry.
+Take it on
+Everybody cried, the cook too. The onions were praised.
+Decline with good wishes
+They hung your card where all could see it.
+A queue round the corner
+Somebody said the vault was empty. By opening time the whole town is at the door, with chairs. They want {m}, today.
+Pay everyone to the last cent
+Put sacks of gold in the window
+There was gold on top and sand below. The cat fell asleep on a sack, and that convinced everybody. The queue broke up.
+A sack burst. The sand was from the beach.
+Close "to count the mice"
+For three days the bank counted mice. The money survived, and so did the memory of the mice.
+A tidy cashier
+{n} has not been late once in twenty years. Yesterday {n} bought a yacht.
+Go through the books at night
+You found the yacht on page 211. Half came back; the other half is already sailing. The till +{s}.
+The books were perfect. By morning both the books and the cashier were gone. The till -{s}.

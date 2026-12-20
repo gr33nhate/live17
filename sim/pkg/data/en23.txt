@@ -1,0 +1,512 @@
+This is your mentor.
+Training complete.
+Finish the current course first.
+Needs a relationship of 20.
+Needs a skill of 20 or trade of 35.
+One session a week.
+Train an apprentice
+Apprenticeship complete. Expect news in three months.
+Contact was lost.
+Now partners. Your pupil helps with local work.
+Now you learn from one another.
+You are competitors. Local promotions are harder.
+The apprentice returns
+You lost contact.
+Your pupil has surpassed you and is taking orders.
+Your pupil has an independent commission.
+Propose a partnership
+Share expertise
+Undercut the bid
+Partner
+Fellow professional
+Competitor
+End apprenticeship
+End early?
+End
+Graduate
+Take three lessons from a professional to gain a mentor. Train a contact in five weekly sessions from their page.
+Your mentor
+a crooked deal
+a purse kept
+a bribe
+a colleague blamed
+the night unloading
+Word is going round {1}: {2}. {3}
+Blackmail
+The one who knew your secret will say nothing more.
+{1} takes you aside: "I remember what happened: {2}. Silence costs {3}."
+The money is taken. How long will the silence last?
+Talk them into silence
+You came to terms. It stays between you.
+The witness told.
+You failed. By morning the whole town knew.
+Threaten
+The witness went pale and fell silent. For good?
+The witness went to the police.
+Confess
+You told it all yourself. They judged you, but less than you feared. It is easier now.
+You did not keep your word: {1}.
+You promised
+There is nobody left to keep the promise to.
+Soon you must repay {1}: {2}. Repay on the person’s page.
+Soon you are expected: {1}, in {2}. Be there before the day.
+Repay the debt
+: "You keep your word. I will remember it."
+You came as promised: {1} is glad.
+Duties
+Repay 
+Visit: 
+You are owed 
+You have promised nobody anything.
+in {1} d.
+Decisions pending
+In {1} days · {2}
+Secrets only you, and perhaps someone else, know: {1}.
+The one who saved lives
+Master of the underworld
+The one who raised a town
+A magnate of his time
+The people’s doctor
+A teacher of generations
+The workers’ champion
+Founder of a line
+The one who lost everything
+An honest man
+A kind soul
+A sharp operator
+An ordinary man of his century
+Visit the sick
+Treat one sick contact in town. Care +1 until next Monday.
+Investigate thefts
+Safety +1 until next Monday. Fame +2.
+Public lesson
+Child skill +2, bond +4. The class will write back in a year.
+Repair your house
+Restore one point of condition without hiring a crew.
+Review town accounts
+Publish treasury and employment figures. Fame +4.
+Get a rail pass
+Free rail tickets to and from work for seven days. Overnight stays cost extra.
+Review loan file
+Credit limit +20% for a week before rounding and the maximum cap.
+Help an apprentice
+Trade practice and +1 fame.
+Trade task
+You are busy or sick.
+Available in {1} days.
+You need a damaged, occupied home here.
+ has recovered.
+Home condition
+{1}. Treasury {2}. Unemployed {3} of {4}. By {5}.
+ · done
+Your former students remembered the lesson and sent a reference.
+Trade
+2 h · energy -12
+Credit limit
+Pass valid, days
+Circumstances changed.
+Requires Medicine 15 or three readings of Home doctor.
+The deadline passed.
+An old friend took your parent to the doctor. Classes must wait.
+Both bills wait. The illness remains.
+The doctor helped. Another child got the place.
+Tuition paid. Your parent still needs care.
+The treatment worked.
+A doctor is still needed.
+Two bills
+The family managed without you.
+A doctor’s visit costs {1}. Tuition costs the same. {2} needs an answer today. You can afford one bill.
+Pay the doctor
+Pay tuition
+Pay tuition and treat at home
+Ask friends for help
+Rain drips onto your bed.
+Retile the roof
+The ceiling stayed dry through several downpours.
+Sand in the yard pump.
+Replace the filter
+Neighbours thank you for clean water.
+The cellar potatoes are sprouting.
+Bake potato cakes to sell
+The inn bought the last batch.
+A choir rehearses next door.
+Agree on quiet hours
+The choir left you two tickets.
+Dark spots under the wallpaper.
+Trace the damp
+The wall dried and the smell vanished.
+Rats got into the granary.
+Hang the sacks high
+The saved grain was milled into flour.
+A rotten stair gives way.
+Organise a repair crew
+The crew fixed your door too.
+Broken furniture fills the attic.
+Build a swing from the scraps
+The whole street comes to use your swing.
+Two heating bills for one month.
+Compare the receipts
+The council adopted your bookkeeping method.
+A neighbour cannot read her son's letters.
+Teach her in the kitchen
+She read the next letter aloud to you.
+The stove smokes in an east wind.
+Fit a chimney cap
+Milk soured before breakfast.
+Make curds
+Muddy footprints cover the hall.
+Lay a grate outside
+A draught blows across your pillow.
+Pack the frame with moss
+An old samovar takes up a shelf.
+Find a collector
+Sparrows nest above your door.
+Lure them to a feeder
+A neighbour moved the fence.
+Check the boundary map
+The sewing machine snaps its thread.
+Adjust the tension
+A squall tore off the shutters.
+Fit new hinges
+Guests arrive unannounced.
+Serve a feast of leftovers
+Nobody wants to sweep the yard.
+Draw up a rota
+Moths in the kitchen.
+Sort the grain
+Laundry prices just rose.
+Price out washing at home
+First frost tonight.
+Cover the yard vegetable beds
+Loose floorboards shift underfoot.
+Wedge them tight
+Two tenants fight over a clothesline.
+Allocate washing days
+The clock strikes midnight twice.
+Reset the chime
+A heap of apples after the fair.
+Dry slices for winter
+Coins rattle below the floor.
+Fish them out with a hook
+The yard gate is buried in snow.
+Lead a shovelling party
+A cart wheel is stuck in a rut.
+Back the horse out
+Fog hides the road home.
+Follow the bells
+The cabman charges for a detour.
+Negotiate the usual fare
+Keys lie beside the well.
+Trace the mark on the ring
+A pedestrian collapses in the square.
+Assist until help arrives
+Bruised pears are going free.
+Select fruit for jam
+A little girl is lost at the fair.
+Describe her from the stage
+A puddle blocks the shop door.
+Lay a plank crossing
+An extra weight on the butcher's scales.
+Recalculate the change
+The bathhouse queue turns ugly.
+Suggest numbered tickets
+The organ grinder's handle sticks.
+Inspect the gears
+The baker needs a taster.
+Compare sourdough starters
+Blackberries ripen in the hollow.
+Clear a path through thorns
+Rowboats for hire in the park.
+Row a lap upstream
+Unpriced books on a stall.
+Spot a first edition
+Two teams booked the same pitch.
+Organise a tournament
+A strongman invites challengers.
+Try arm wrestling
+Luggage covers the last train seat.
+Ask for a seat
+Litter along the riverbank.
+Hand out cleanup bags
+The club needs a reader tonight.
+Recite a fable
+A photographer broke a tripod.
+Make a folding support
+The market awning blew loose.
+Tighten the guy ropes
+A dealer swaps crockery for scraps.
+Put together a good bundle
+Library cards are mixed up.
+Sort the catalogue by subject
+A parcel has the wrong address.
+File a return
+Your boots rubbed your heels raw.
+Visit the dressing station
+A torn poster lacks its title.
+Guess the play from its cast
+A stray fears the crowd.
+Coax it through with a game
+The miller offers a sack of bran.
+Bake travelling biscuits
+Porters mixed up laundry bundles.
+Sort the tags for a fee
+Three critical patients arrive together.
+Triage the patients
+A survivor wrote to the paper.
+Two charts bear one surname.
+Check examination dates
+A patient fears anaesthesia.
+Explain the operation
+The night ward lacks linen.
+Release emergency stock
+Two thermometers disagree.
+Test the instruments
+Trainees mix up ward notes.
+Lead a practice round
+A relative demands a patient's file.
+Defend confidentiality
+Staff have missed three days off.
+Replan cover
+A witness recalls a vanished sign.
+Check old photos
+The photo confirmed the defendant's alibi.
+The interpreter never signed.
+Request a fresh hearing
+A boy fears identifying a robber.
+Interview him with his mother
+An unusual knot links two thefts.
+Compare the exhibits
+A mob demands instant punishment.
+Explain due process
+A factory owner hid the timesheets.
+Demand the records
+The evidence log is missing.
+Reconstruct it from receipts
+Neighbours dispute a shared shed.
+Negotiate a settlement
+Night students doze after work.
+Use factory examples in class
+The entire class passed for the first time.
+A student hides a notebook.
+Speak privately after class
+Parents oppose a new textbook.
+Give an open lesson
+Two essays match word for word.
+Hold an oral test
+Tutors want an empty room.
+Plan evening rentals
+The back row has no desks.
+Salvage tables from storage
+Older pupils mock newcomers.
+Pair up the pupils
+The staff meeting enters hour four.
+Call a vote
+A machine jolts when stopping.
+Insist on a brake inspection
+You earned a bonus for preventing a crash.
+The floor sags under a workbench.
+Reinforce the joists
+The workshop lacks blanks.
+Swap materials with another shop
+A newcomer got a double quota.
+Reassign the work
+Metal scraps go to waste.
+Turn scraps into fasteners
+Defects appear only late in the day.
+Compare shift logs
+A foreman retires without drawings.
+Document the techniques
+Dust hangs in the workshop.
+Check the extractor
+An unsigned payroll reaches the paper.
+Verify it with the treasurer
+Your article prompted an audit.
+A headline blames an innocent man.
+Rewrite the front page
+A censor cut half an interview.
+Appeal the ban
+The last letter vanishes in print.
+Adjust the type frame
+A poet withholds permission.
+Negotiate edits
+An advertiser missed the deadline.
+Lay out a supplement
+Fire victims avoid reporters.
+Listen without taking notes
+An obituary names a living person.
+Contact the family
+A broken axle blocks the route.
+Route traffic around it
+Merchants adopted your detour.
+Two shipments got mixed up.
+Sort them by waybill
+Passengers demand refunds for a delay.
+Arrange a connection
+A cable snapped by the depot.
+Inspect the hoist
+A load differs from the manifest.
+Inspect the seals
+A relief crew is stranded in snow.
+Lead them to shelter
+A gate turn is too tight.
+Mark a safe approach
+The night route is unlit.
+Set out signal lamps
+A widow faces foreclosure.
+Reschedule the debt
+The family paid off the debt and kept the house.
+An extra zero in the accounts.
+Trace the original entries
+A depositor wants everything in cash.
+Negotiate instalments
+A power of attorney postdates a death.
+Halt the transaction
+Two firms pay for one storeroom.
+Consolidate leases
+The till closes before shift end.
+Arrange on-site payments
+A clerk struggles with interest.
+Teach with an abacus
+One company lists three addresses.
+Check the register
+A village vanished from the aid list.
+Reinstate its application
+The village received its first flour shipment.
+New house numbers delay letters.
+Cross-reference addresses
+A new fee confuses the public.
+Explain with a worked example
+An old man files his tenth complaint.
+Investigate earlier refusals
+A pass carries two different seals.
+Verify the stamps
+Two departments pass a complaint back and forth.
+Assign a case officer
+The budget uses last year's prices.
+Update procurement costs
+A queue formed at dawn.
+Arrange a second counter
+Shoppers pass the window by.
+Group goods by purpose
+You earned commission on higher sales.
+A discount wipes out the margin.
+Calculate a minimum order
+A shopper blames the apprentice.
+Count the change in public
+A costly watch lacks a serial number.
+Verify its origin
+A bread queue blocks another stall.
+Redirect shoppers
+Cloth sits unsold.
+Hold a sample show
+A regular stopped coming.
+Find out what went wrong
+A delivery lacks papers.
+Demand an invoice
+A banquet moved up an hour.
+Resequence the courses
+The organiser booked a second banquet.
+One cook faces a full dining room.
+Delegate simple dishes
+Milk arrives instead of cream.
+Adapt the sauce recipe
+Two families booked one table.
+Offer adjoining tables
+Feed is spoiling in damp sacks.
+Dry it on a platform
+A shed winch seized.
+Replace its bushing
+Fresh produce loses value by dusk.
+Find a preserving cooperative
+Seasonal hands have no lunch.
+Set up a field kitchen
+Your child wants to count change.
+Play shop
+Your child caught a mistake at the market.
+Your child dreads the blackboard.
+Rehearse at home
+Your child volunteered first today.
+School needs a model bridge.
+Build a span together
+Your bridge held the most weights.
+Your child lost a borrowed book.
+Face the owner together
+The book turned up under a school bench.
+Music lessons end in tears.
+Try a familiar tune
+Colds spread at school.
+Arrange a check-up
+Class overlaps your shift.
+Arrange another time
+Your child plays a tree.
+Write the tree a monologue
+Coins vanished from a piggy bank.
+Trace purchases together
+School breakfasts cost more.
+Pool orders with parents
+Your child dreams of camping.
+Pitch a backyard tent
+A quarrel split up a playgroup.
+Plan a reconciliation
+Toy train wheels fell off.
+Explain how an axle works
+School records show the wrong birth year.
+Correct the entry
+Children have nowhere to play ball.
+Secure a yard space
+Your child refuses porridge.
+Make breakfast together
+The primer bores your child.
+Make a street-sign alphabet
+Your child saves for skates.
+Start a savings book
+The bicycle is too big.
+Teach balance
+Your child wants a different club.
+Find a trial lesson
+Your partner misses home.
+Plan a surprise reunion
+Relatives offered help at home.
+Your budgets clash.
+Try a shared envelope
+You agreed on your first joint purchase.
+Your anniversary approaches.
+Write a duet
+The duet became your family song.
+Your schedules barely overlap.
+Arrange a shared day off
+Friends invite you out, your partner wants quiet.
+Agree on a short visit
+Your partner misses a childhood dish.
+Recreate it from memories
+You both need work space.
+Partition the room
+A note from your first date is missing.
+Search old coat pockets
+Your partner wants to dance.
+Learn the steps together
+A bad swap tempts your partner.
+Find a counteroffer
+Relatives dispute married names.
+Explain the couple's rights
+You gathered a winter's worth of mushrooms.
+Sort the haul
+Work makes your partner jealous.
+Agree on work boundaries
+One of you does all the chores.
+Divide responsibilities
+Your partner wants a loom.
+Make a trial frame
+Family portraits have no names.
+Ask relatives to identify faces
+A cousin found the other half of the album.
+A relative complains of fatigue.
+Visit the doctor together
+A follow-up put the family at ease.
+Family land papers are missing.
+Request an archive copy
+The excess land fee was refunded.
+An old feud resurfaces at supper.
+Break the tension with a story
+Relatives received a sack of flour.
+Bake together

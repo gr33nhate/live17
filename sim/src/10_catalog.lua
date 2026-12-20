@@ -6,10 +6,10 @@
 local S = Sim
 local K = { list = {}, by = {}, tag = {} }
 S.K = K
+local defaults = { __index = { cap = 0, jobs = 0, pop = 0, per = 0, max = 1, from = 0, tiers = '1' } }
 local function kind(id, name, cat, t)
   t.id, t.name, t.cat = id, name, cat
-  t.cap, t.jobs, t.pop, t.per, t.max, t.from = t.cap or 0, t.jobs or 0, t.pop or 0, t.per or 0, t.max or 1, t.from or 0
-  t.tiers = t.tiers or '1'
+  setmetatable(t, defaults)
   local n = #K.list + 1
   if K.by[id] then error('duplicate id '..id) end
   K.list[n], K.by[id] = t, n
