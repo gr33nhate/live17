@@ -69,7 +69,7 @@ table.sort(hG)for j=1,#hG-1,2 do local i,e=bd(hG[j]*fN),bd(hG[j+1]*fN);if e>i th
 end
 end
 local function dJ(h,m,r,c)Q[#Q+1]={bd(h*fN),bd(m*fN),N(1,bd(r*fN)),w=N(1,bd(c*fN))}end
-local function DK(c)local F,k={},#c;for j=1,k,2 do F[#F+1]=50+c[j];F[#F+1]=c[j+1]end;for j=k-1,1,-2 do if c[j]>0 then F[#F+1]=50-c[j];F[#F+1]=c[j+1]end end;return F end
+local function DL(c)local F,k={},#c;for j=1,k,2 do F[#F+1]=50+c[j];F[#F+1]=c[j+1]end;for j=k-1,1,-2 do if c[j]>0 then F[#F+1]=50-c[j];F[#F+1]=c[j+1]end end;return F end
 local function bX(g)local D={};for j=1,#g,2 do D[j],D[j+1]=100-g[j],g[j+1]end;return D end
 local function hL(h,m,l,k,mZ)local g={};k=k or 12;for f=0,k do local i=f/k*6.2832;g[#g+1]=h+jN(i)*l;g[#g+1]=m+j2(i)*(mZ or l)end;return g end
 local function kt(h,m,l)dp(hL(h,m,l,8))end
@@ -78,20 +78,20 @@ for f,g in ipairs(dk.PARTS)do b[f]=N(1,L(g[2],b[f]or 1))end
 return b
 end
 local uO={[3]=8,[4]=8,[6]=8,[8]=8,[12]=9,[13]=5,[14]=2,[11]=2,[16]=2,[17]=8,[18]=8,[20]=8,[21]=8,[24]=7,[19]=5,[25]=2,[26]=6}
-local rj={[8]=4,[20]=10,[21]=4,[24]=11,[19]=4,[3]=4}function dk.random(E7,n,gr)local function l(f,k)return n and e9(n,990+f,k)or ce.rollHero(k)end
-local x=E7==2
+local rj={[8]=4,[20]=10,[21]=4,[24]=11,[19]=4,[3]=4}function dk.random(E8,n,gr)local function l(f,k)return n and e9(n,990+f,k)or ce.rollHero(k)end
+local x=E8==2
 local function er(f,b)return b[l(f,#b)]end
 local eN=x and er(1,{6,7,8,9,10,14,15,16,7,14})or er(1,{1,2,4,5,1,2,3,5,12,13,13,11})
-local BX=uO[gr]and l(13,4)>1 and uO[gr]or x and er(10,{1,4,3,6,4})or er(10,{1,2,3,5,6,2})local FG=rj[gr]and l(14,5)<=(gr==24 and 4 or 2)and not(x and rj[gr]==4)and rj[gr]or l(11,3)==1 and(x and er(12,{2,9,6,3,9})or er(12,{2,3,4,5,2,12}))or 1
-return table.concat({x and er(2,{1,2,4,5,7,8})or l(2,8),eN,l(3,3),x and er(4,{1,2,4,4,6,5})or er(4,{1,2,3,5,6,1}),x and er(5,{2,5,1,4,2})or l(5,6),x and er(6,{1,2,5,1,4})or l(6,6),x and er(7,{1,2,3,3,4,6})or er(7,{1,2,4,5,1,6}),x and 1 or l(8,2)==1 and 1 or l(9,9),BX,FG,l(15,7),l(16,2)==1 and 1 or l(17,6)},'.')
+local BY=uO[gr]and l(13,4)>1 and uO[gr]or x and er(10,{1,4,3,6,4})or er(10,{1,2,3,5,6,2})local FH=rj[gr]and l(14,5)<=(gr==24 and 4 or 2)and not(x and rj[gr]==4)and rj[gr]or l(11,3)==1 and(x and er(12,{2,9,6,3,9})or er(12,{2,3,4,5,2,12}))or 1
+return table.concat({x and er(2,{1,2,4,5,7,8})or l(2,8),eN,l(3,3),x and er(4,{1,2,4,4,6,5})or er(4,{1,2,3,5,6,1}),x and er(5,{2,5,1,4,2})or l(5,6),x and er(6,{1,2,5,1,4})or l(6,6),x and er(7,{1,2,3,3,4,6})or er(7,{1,2,4,5,1,6}),x and 1 or l(8,2)==1 and 1 or l(9,9),BY,FH,l(15,7),l(16,2)==1 and 1 or l(17,6)},'.')
 end
 local function a5(n)local k=7;for j=1,#(n or'')do k=(k*31+n:byte(j))%99991 end;return k end
 local AO={{12,50,0,0},{13.5,49,1,1},{10.5,50,-1,0},{12.5,53,1,1},{11.5,47,-2,-2},{13,51,3,2},{11,51,2,-1}}local function k8(x,be,c6)local en=b9 and 1 or 0
 local gi=(be>=58 and x[3]==1)and 3 or be>=66 and 3 or x[3]local aS=AO[x[11]]if be<15 then aS={12.6,55,1,1};x[8],x[9],x[10],x[1]=1,x[9]%2==1 and 3 or 1,1,x[1]%2==1 and 2 or 3;if x[4]==3 then x[4]=2 end;if x[5]==3 then x[5]=5 end end
-local f6,bB,DU,aU=aS[1],aS[2],64+aS[3],75+aS[4]
+local f6,bB,DV,aU=aS[1],aS[2],64+aS[3],75+aS[4]
 local eh=AZ:get(x[1])local r=eh[7]local dK,e=x[10],x[8]local eN=uU:get(x[2])or nil
 if eN and eN[2]and(dK==4 or dK==5 or dK==10 or dK==11)and not eN[1]and not eN.two then eN=uU:get(2)end
-local function hY(g,Fu,id)local q={}for f,p in ipairs(Fu or{})do q[f]=bt(p,true)end
+local function hY(g,Fv,id)local q={}for f,p in ipairs(Fv or{})do q[f]=bt(p,true)end
 if gi==1 then dp(g,b9 and q or nil)else fK(g);if gi==2 then if b9 then bZ(g,2,q,1.2)else bZ(g,2,nil,1.2)end else for C,p in ipairs(q)do bL(p,0)end end;bL(g,en)end
 end
 if eN and eN[1]then hY(bt(eN[1]),eN[4])end
@@ -100,15 +100,15 @@ if gO then fK({38,74,62,74,63,100,37,100,38,74})end
 d6({bt({39,78,38.5,90,34,96},true),bt({61,78,61.5,90,66,96},true)},en)bZ({40,80,60,80,61,92,54,94,40,87,40,80},b9 and 2 or 3)local o=x[9]local eS=bt({0,113,5,102,20,96,36,92,50,99,64,92,80,96,95,102,100,113},true)
 local cn={table.unpack(eS)};cn[#cn+1],cn[#cn+2]=0,113
 if gO or o~=2 and o~=6 and o~=7 then fK(cn,not gO and 96)end
-local FH={48,100,52,100,54,113,46,113,48,100}if o==1 then d6({{36,92,42,104,50,99,58,104,64,92},{50,100,50,113}},en);kt(52.5,107,1);i5({70,96,95,102,100,113,76,113,70,96})
-elseif o==2 then dp(cn);fK({37,91,50,114,63,91,50,98,37,91});d6({{37,91,43,103,50,99,57,103,63,91}},0);dp(FH);dJ(24,103,8,1);dJ(30,96,1,9);dJ(69,96,1,9)elseif o==3 then d6({bt({36,91,42,98,50,100,58,98,64,91},true),bt({33,94,40,102,50,104,60,102,67,94},true)},en);for f=0,5 do local h=8+f*14;bL({h,111,h+4,105,h+8,111,h+12,105},0)end
+local FI={48,100,52,100,54,113,46,113,48,100}if o==1 then d6({{36,92,42,104,50,99,58,104,64,92},{50,100,50,113}},en);kt(52.5,107,1);i5({70,96,95,102,100,113,76,113,70,96})
+elseif o==2 then dp(cn);fK({37,91,50,114,63,91,50,98,37,91});d6({{37,91,43,103,50,99,57,103,63,91}},0);dp(FI);dJ(24,103,8,1);dJ(30,96,1,9);dJ(69,96,1,9)elseif o==3 then d6({bt({36,91,42,98,50,100,58,98,64,91},true),bt({33,94,40,102,50,104,60,102,67,94},true)},en);for f=0,5 do local h=8+f*14;bL({h,111,h+4,105,h+8,111,h+12,105},0)end
 elseif o==4 then bZ(cn,3,{bt({34,93,41,106,50,110,59,106,66,93},true)},-0.6);fK(bt({36,90,42,104,50,108,58,104,64,90,50,98}));bL(bt({35,92,41,105,50,109,59,105,65,92},true),en);for f=0,6 do local i=0.5+f*0.357;kt(50+jN(i)*12,91+j2(i)*9,1.3)end
 elseif o==5 then bZ(cn,2,nil,0.5);fK({37,91,50,114,63,91,50,98,37,91});d6({{36,91,30,101,38,103,49,113},{64,91,70,101,62,103,51,113},{38,92,44,102,50,99,56,102,62,92}},en)elseif o==6 then dp(cn);dp({37,84,63,84,65,97,35,97,37,84});dJ(38,90,24,1);dJ(38,94,24,1)
 elseif o==7 then dp(cn);fK({41,92,50,99,59,92,57,97,50,101,43,97,41,92});for f=0,2 do dJ(49,103+f*4,2.4,2.4)end;for C,p in ipairs({8,78})do dJ(p,100,14,1);dJ(p,103,14,1)end;dJ(34,97,1,8);dJ(65,97,1,8)elseif o==8 then d6({{37,92,43,102,50,99,57,102,63,92}},en);dp({30,94,35,92,38,105,62,105,65,92,70,94,70,113,30,113,30,94});dJ(33,101,3,3);dJ(64,101,3,3);dJ(43,109,14,1)
 else d6({{37,92,40,106,50,113,60,106,63,92},{43,95,50,102,57,95}},en);i5({43,95,50,101,57,95,57,106,50,111,43,106,43,95},0.2);bL(bt({33,94,34,106,42,110,44,107},true),2);bL(bt({67,94,68,103,66,108},true),2);kt(66,109,2.4)end
 bL(eS,en)for C,p in ipairs({-1,1})do local t=bt({50+p*(r-2),46,50+p*(r+3),43,50+p*(r+5.5),48,50+p*(r+3.5),56,50+p*(r-1),61});if gO then fK(t)end;bL(t,en);if b9 then bL(bt({50+p*(r+3),47,50+p*(r+0.5),51,50+p*(r+2.5),55},true),0)end end
-local y0=bt(DK(eh));fK(y0,not gO and 74)local E8={50+eh[5]+0.5,eh[6],50+eh[7],eh[8],50+eh[9],eh[10],50+eh[11],eh[12],50+eh[13],eh[14],50+eh[13]-4,eh[14]-2,50+eh[11]-6,eh[12]-3,50+eh[9]-9,eh[10],50+eh[7]-5,eh[8]+3,50+eh[5]-3,eh[6]+2}
-i5(bt(E8),0.85);bL(y0,en)local t=x[4]for C,p in ipairs({-1,1})do
+local y0=bt(DL(eh));fK(y0,not gO and 74)local E9={50+eh[5]+0.5,eh[6],50+eh[7],eh[8],50+eh[9],eh[10],50+eh[11],eh[12],50+eh[13],eh[14],50+eh[13]-4,eh[14]-2,50+eh[11]-6,eh[12]-3,50+eh[9]-9,eh[10],50+eh[7]-5,eh[8]+3,50+eh[5]-3,eh[6]+2}
+i5(bt(E9),0.85);bL(y0,en)local t=x[4]for C,p in ipairs({-1,1})do
 local h=50+p*f6
 local function _(...)local b={...};for j=1,#b,2 do b[j]=h+p*b[j];b[j+1]=bB+b[j+1]end;return b end
 local c=t==2 and 4.2 or t==3 and 2 or t==5 and 2.6 or 3.3
@@ -126,9 +126,9 @@ if l==2 then i,A,H=-8.5,-12.5,-8 elseif l==4 then i,A,H=-11.5,-10.5,-6 elseif l=
 dp(bt(_(-8,i,0,A,8.5,H,1,A+b,-7.5,i+b)))
 end
 local k=x[6]local jU=k==4 and 7 or k==5 and 5 or k==1 and 4.2 or 5.2
-local cI=DU+(k==2 and 2 or k==3 and 2.5 or k==1 and-1 or 0)local a6=k==3 and 4.5 or k==6 and 4.5 or 2.6
-local EK=k==5 and bt({52.5,cI-8,53,cI-5},true)or bt({53.5,bB-2,50+a6-(k==2 and 0.6 or 0),(bB+cI)/2-1,k==6 and 51 or 52.5,cI-5,54,cI-2},true)
-bL(EK,k==3 and en or 0)if k==5 then bL(hL(50,cI-2.5,4,12,3.6),0)end
+local cI=DV+(k==2 and 2 or k==3 and 2.5 or k==1 and-1 or 0)local a6=k==3 and 4.5 or k==6 and 4.5 or 2.6
+local EL=k==5 and bt({52.5,cI-8,53,cI-5},true)or bt({53.5,bB-2,50+a6-(k==2 and 0.6 or 0),(bB+cI)/2-1,k==6 and 51 or 52.5,cI-5,54,cI-2},true)
+bL(EL,k==3 and en or 0)if k==5 then bL(hL(50,cI-2.5,4,12,3.6),0)end
 bL(bt({50-jU,cI-3,50-jU-0.6,cI,50-jU+2,cI+1.2,47.5,cI+0.4,50,cI+2,52.5,cI+0.4,50+jU-2,cI+1.2,50+jU+0.6,cI,50+jU,cI-3},true),0)dp(hL(50-jU*0.52,cI+0.4,1.5,8,0.9));dp(hL(50+jU*0.52,cI+0.4,1.5,8,0.9))
 i5({53,bB+4,56,cI-6,50+jU+2,cI-2,53.5,cI-3,53,bB+4},0.6,2)if b9 then d6({{49,cI+4,48.6,aU-4},{51,cI+4,51.4,aU-4}},0)end
 local A=c6==1 and(x[7]==6 and 6 or 2)or c6==2 and 5 or x[7]local O,l,da=-1,-1,0
@@ -271,7 +271,7 @@ if ai~='place'and a.TownArt then a.TownArt.forget()end
 a.collect()end
 function s.pad(e,gA,dt,gG)gA=math.max(0,gA)if dt()>gA then gG(gA)end
 e[#e+1]={'img',282,function(u,h,m,r)local K=dt()
-s.round(h,m,r,48);s.mid(h,r,m+9,a.money(K*100),26,true)local function I(o,l,Df,aR,a4)s.btn(h+o*90,m+58+l*56,Df,46,aR,a4)end
+s.round(h,m,r,48);s.mid(h,r,m+9,a.money(K*100),26,true)local function I(o,l,Dg,aR,a4)s.btn(h+o*90,m+58+l*56,Dg,46,aR,a4)end
 local function aa(k,xR)return function()local y=dt();gG(y>(gA-k)//xR and gA or y*xR+k)end end
 for k=1,9 do I((k-1)%3,(k-1)//3,84,tostring(k),aa(k,10))end
 I(0,3,84,'0',aa(0,10));I(1,3,84,'00',aa(0,100));I(2,3,84,d(-761),function()gG(dt()//10)end)I(3,0,178,d(-762),function()gG(gA)end);I(3,1,178,d(-763),function()gG(gA//2)end)I(3,2,178,d(-764),function()gG(gA//10)end);I(3,3,178,d(-765),function()gG(0)end)
@@ -288,7 +288,7 @@ s.back();lJ=0
 local l=i[5](k)if type(l)=='string'then a.note(l)end
 a.save()end,nil,lJ<1 and d(-766)or nil}return e
 end
-function s.ask(bO,at,aR,a4,cu,Eg)s.go('ask',{bO,at,aR,a4,cu,Eg})end
+function s.ask(bO,at,aR,a4,cu,Eh)s.go('ask',{bO,at,aR,a4,cu,Eh})end
 function s.go(ai,cu)
 local e0=s.stack[#s.stack]if e0 then e0.page=s.page end
 s.stack[#s.stack+1]={ai,cu};s.page=1;oF,ne={},0;s.lean(ai)end
@@ -319,7 +319,7 @@ elseif M=='g'then return((#e-1)+1)//2*52
 elseif M=='img'then return e[2]end
 return 0
 end
-local function Cf(e,m)local M=e[1]if M=='h'then
+local function Cg(e,m)local M=e[1]if M=='h'then
 for j,aD in ipairs(e.lines)do at(b_,m+(j-1)*32,aD,26)end
 elseif M=='t'then
 for j,aD in ipairs(e.lines)do at(b_,m+(j-1)*26,aD,20)end
@@ -408,8 +408,8 @@ for f=0,2 do cV(14,47+f*9,32,4)end
 dB(0,36,60,44,s.link('menu'))end
 cV(60,36,2,44)iX(70,39,a.weekdayName(),17)at(70,58,string.format('%02d.%02d.%d',q.day%28+1,a.month(),a.year()),16)
 cV(198,36,2,44)local S=c.job
-local mE=a.Hero.post(c)or d(-777)mE=a.cap(mE)local Dl=a.Town.name(a.Hero.town())if hb(mE,17)>138 then mE=j9(mE,17,138)[1]end
-iX(208,39,mE,17);at(208,58,Dl,16)dB(200,36,150,44,function()s.home('deals');s.go('work')end)
+local mE=a.Hero.post(c)or d(-777)mE=a.cap(mE)local Dm=a.Town.name(a.Hero.town())if hb(mE,17)>138 then mE=j9(mE,17,138)[1]end
+iX(208,39,mE,17);at(208,58,Dm,16)dB(200,36,150,44,function()s.home('deals');s.go('work')end)
 for j=1,2 do
 local a6=352+(j-1)*64
 cV(a6,36,2,44)for f=1,j do tB(a6+33-j*7+(f-1)*13,41,14)end
@@ -454,10 +454,13 @@ if s.page>s.pages then s.page=s.pages end
 if o2 and s.pages>1 then
 local fT=s.page<s.pages and d(-781)or d(-783)
 s.btn(J-b_-140,738,140,48,fT,function()s.page=s.page%s.pages+1 end,true)end
-local m=o2 and 46 or k4
-for C,e in ipairs(g1[s.page])do Cf(e,m);m=m+e.tall end
-bi()end
-function s.tap(h,m)for k=#s.hits,1,-1 do
+bi()local Bz=s.hits
+s.hits={}local m=o2 and 46 or k4
+for C,e in ipairs(g1[s.page])do Cg(e,m);m=m+e.tall end
+for C,c in ipairs(Bz)do s.hits[#s.hits+1]=c end
+end
+function s.tap(h,m)
+for k=#s.hits,1,-1 do
 local c=s.hits[k]if h>=c[1]and h<c[1]+c[3]and m>=c[2]and m<c[2]+c[4]then
 a.said=nil
 c[5](h,m)return true
@@ -474,8 +477,7 @@ return false
 end
 function s.key(f)if f=='back'then return s.back()end
 local ax=s.stack[#s.stack]if ax and ax[1]=='map'and a.Map and not a.Map.big then
-local v=({left={-1,0},right={1,0},up={0,-1},down={0,1}})[f]
-if v then a.Map.move(v[1],v[2]);return true end
+local v=({left={-1,0},right={1,0},up={0,-1},down={0,1}})[f]if v then a.Map.move(v[1],v[2]);return true end
 end
 if s.pages>1 then
 if f=='down'or f=='right'then s.page=s.page%s.pages+1
@@ -509,10 +511,10 @@ if ic then for b in tostring(ic):gmatch('[^\n]+')do if b:find('%.lua:%d')then aD
 eH.keep()end
 function eH.note(at)aD(at)end
 local ic
-local function CM(t)ic=debug and debug.traceback and debug.traceback(tostring(t),2)or nil;return t end
+local function CN(t)ic=debug and debug.traceback and debug.traceback(tostring(t),2)or nil;return t end
 function eH.call(cZ,a4,...)ic=nil
 local ad,t
-if xpcall then ad,t=xpcall(a4,CM,...)else ad,t=pcall(a4,...)end
+if xpcall then ad,t=xpcall(a4,CN,...)else ad,t=pcall(a4,...)end
 if not ad then eH.err(cZ,t,ic)end
 return ad,t
 end
@@ -692,7 +694,7 @@ end
 ae(g)end
 ap.hatch=i5
 local function lD(i,e,o,v,b6)local b0,b8=_(i[1],i[2],i[3]);local a6,a3=_(e[1],e[2],e[3]);local a9,bp=_(o[1],o[2],o[3]);local cF,c8=_(v[1],v[2],v[3])i5(b0,b8,a6,a3,a9,bp,cF,c8,b6)end
-local function Gg(b0,b8,a6,a3,H,c,k,r)
+local function Gh(b0,b8,a6,a3,H,c,k,r)
 local g={}local d2=a6-b0
 for f=1,k do
 local o=b0+d2*f/(k+1)-r/2
@@ -710,7 +712,7 @@ end
 local function cY(aW,bS,aJ,aX,fM,dU,D)D=D or{}local hX,gZ=_(aW,aX,fM);local g_,cH=_(aJ,aX,fM);local gF,mZ=_(aJ,bS,fM)local c=dU-fM
 local x=D.fl or 1
 local sy=c/x
-local Gc=N(2,L(D.wh or 5,a7(sy*0.5)))if(D.nl or 0)>0 then for f=0,x-1 do Gg(hX,gZ,g_,cH,f*sy+sy*0.32,Gc,D.nl,D.w or 2)end end
+local Gd=N(2,L(D.wh or 5,a7(sy*0.5)))if(D.nl or 0)>0 then for f=0,x-1 do Gh(hX,gZ,g_,cH,f*sy+sy*0.32,Gd,D.nl,D.w or 2)end end
 if(D.dark or 3)>0 then i5(g_,cH,gF,mZ,gF,mZ-c,g_,cH-c,D.dark or 3)end
 aD({aW,aX,fM,aJ,aX,fM,aJ,bS,fM,aJ,bS,dU,aJ,aX,dU,aJ,aX,fM,aJ,aX,dU,aW,aX,dU,aW,aX,fM})fe({aW,aX,fM,aJ,aX,fM,aJ,bS,fM,aJ,bS,dU,aJ,aX,dU,aW,aX,dU})end
 ap.walls=cY
@@ -744,7 +746,7 @@ lD({aW,aX,H},{aJ,aX,H},qh,qh,b6+2);lD({aJ,aX,H},{aJ,bS,H},jX,qh,2)
 aD({aW,aX,H,aJ,aX,H,aJ,bS,H,o,v,H+l,i,e,H+l,aJ,aX,H,i,e,H+l,aW,aX,H})fe({aW,aX,H,aJ,aX,H,aJ,bS,H,o,v,H+l,i,e,H+l})end
 end
 ap.hip=f9
-local function ES(az,y,l,fG,fM,dU,bM,pp)local h,m=_(az,y,0)local f=kA/eW
+local function ET(az,y,l,fG,fM,dU,bM,pp)local h,m=_(az,y,0)local f=kA/eW
 local g={}local function vD(a9,bp,kP,aZ,au,k)for p=0,k do local i=aZ+(au-aZ)*p/k;g[#g+1]=a9+kP*math.cos(i);g[#g+1]=bp+kP*f*math.sin(i)end end
 local k=l>=7 and 8 or 4
 if bM=='dome'or bM=='cone'then
@@ -772,10 +774,10 @@ if#p>=4 then ae(p)end
 end
 g={h-fG,m-dU}vD(h,m-fM,l,math.pi,0,k)g[#g+1]=h+fG;g[#g+1]=m-dU
 ae(g);eq(g)end
-ap.round=ES
-local function pt(az,y,l,DC)local h,m=_(az,y,0)
+ap.round=ET
+local function pt(az,y,l,DD)local h,m=_(az,y,0)
 local g={}for p=0,12 do local i=math.pi*p/6;g[#g+1]=h+l*math.cos(i);g[#g+1]=m+l*kA/eW*math.sin(i)end
-ae(g);if DC then eq(g)end
+ae(g);if DD then eq(g)end
 end
 ap.disc=pt
 local function bk(az,y,n,mr)local h,m=_(az,y,0)if mr then
@@ -821,18 +823,18 @@ ae(g)end
 function ap.car(az,y,rH)local h,m=_(az,y,0)local f=kA/eW*(rH and 1 or-1)local g={}
 for p=0,3 do local i,e=-5,5;if p%2==1 then i,e=e,i end;g[#g+1]=h+i;g[#g+1]=m+i*f-p;g[#g+1]=h+e;g[#g+1]=m+e*f-p end
 ae(g)ae({h-3,m-3*f-4,h-2,m-2*f-6,h+2,m+2*f-6,h+3,m+3*f-4})eq({h-5,m-5*f-4,h+5,m+5*f-4,h+5,m+5*f,h-5,m-5*f})end
-local Gm,Fm,FU=string.byte,string.pack,table.unpack
+local Gn,Fn,FV=string.byte,string.pack,table.unpack
 local oL,cj={},{}function ap.pack(g)local k=#g
 local x=oL[k]if not x then x='>'..string.rep('I2',k);oL[k]=x end
 for f=1,k do
 local y=math.floor(g[f]+0.5)+1024
 cj[f]=y<0 and 0 or y>65535 and 65535 or y
 end
-return Fm(x,FU(cj,1,k))end
-local Fx,FM=string.unpack,table.pack
+return Fn(x,FV(cj,1,k))end
+local Fy,FN=string.unpack,table.pack
 function ap.unpack(n)local k=#n//2
 local x=oL[k]if not x then x='>'..string.rep('I2',k);oL[k]=x end
-local g=FM(Fx(x,n))g[k+1],g.n=nil,nil
+local g=FN(Fy(x,n))g[k+1],g.n=nil,nil
 for B=1,k do g[B]=g[B]-1024 end
 return g,k
 end
@@ -857,7 +859,7 @@ for j=#fk,k+1,-1 do fk[j]=nil end
 ap.out,gb,T,aB,bP={},{},{},{},nil
 local hl={}local function cq(h,m,y)local I=(m//ka)*64+h//ka;local o=hl[I];if not o then o={};hl[I]=o end;o[#o+1]=y end
 for f=1,k do local g=fk[f];cq(g[1],g[2],f);cq(g[#g-1],g[#g],-f)end
-local function F3(eu,e4,fx,f1,v)if v<=2 then return true end
+local function F4(eu,e4,fx,f1,v)if v<=2 then return true end
 local tg=0
 local gP=gP
 local dc,di=(fx-eu)/v,(f1-e4)/v
@@ -868,7 +870,7 @@ if gP[((hQ+di*p)//1|0)*iT+h//gM]>>h%gM&1==0 then tg=tg+1;if tg>1 then return fal
 end
 return true
 end
-local function DR(h,m)local aq,cQ=nil,cX+1
+local function DS(h,m)local aq,cQ=nil,cX+1
 local a9,bp=h//ka,m//ka
 for d4=0,2 do
 for ky=bp-d4,bp+d4 do for kx=a9-d4,a9+d4 do
@@ -879,7 +881,7 @@ local y=o[B]local f=y<0 and-y or y
 if not fk[f]then o[B]=o[#o];o[#o]=nil
 else
 local g=fk[f]local cv,bu=g[1],g[2]if y<0 then cv,bu=g[#g-1],g[#g]end
-local v=N(math.abs(cv-h),math.abs(bu-m))if v<cQ and F3(h,m,cv,bu,v)then aq,cQ=y,v end
+local v=N(math.abs(cv-h),math.abs(bu-m))if v<cQ and F4(h,m,cv,bu,v)then aq,cQ=y,v end
 end
 end
 end
@@ -909,7 +911,7 @@ if k>0 and bP[k-1]==g[1]and bP[k]==g[2]then aZ=3 end
 table.move(g,aZ,#g,k+1,bP)else for B=1,#g,2 do aa(g[B],g[B+1])end end
 else for B=#g-1,1,-2 do aa(g[B],g[B+1])end end
 uj=uj+1;if uj%25==0 then ce.pause(8)end
-y=DR(bP[#bP-1],bP[#bP])end
+y=DS(bP[#bP-1],bP[#bP])end
 while lL<#cp do
 lL=lL+1
 cp[lL]=ap.pack(cp[lL])end
@@ -930,14 +932,14 @@ local ei=6
 local hf,iK,rc,k4,nh,rd=40,30,240,130,526,165
 local dd={cache=nil}a.TownArt=dd
 local function eb(az,y,r,v,c,l,rO,tp)hR(az,y,az+r,y+v,c,l,rO);cY(az,y,az+r,y+v,0,c,{nl=tp or 2,wh=4})end
-local function et(aW,bS,aJ,aX,c,CE,tp,r)it(aW,bS,aJ,aX,c);cY(aW,bS,aJ,aX,0,c,{nl=tp,fl=CE,w=r or 2})end
-local function BZ(aW,aX,aJ,fM,dU,k)local b={}for f=0,k-1 do
+local function et(aW,bS,aJ,aX,c,CF,tp,r)it(aW,bS,aJ,aX,c);cY(aW,bS,aJ,aX,0,c,{nl=tp,fl=CF,w=r or 2})end
+local function B_(aW,aX,aJ,fM,dU,k)local b={}for f=0,k-1 do
 local az=aW+(aJ-aW)*(f+0.5)/k
 local h,m=_(az,aX,0)for p=0,2 do local i,e=m-fM,m-dU;if p%2==1 then i,e=e,i end;b[#b+1]=h-1+p;b[#b+1]=i;b[#b+1]=h-1+p;b[#b+1]=e end
 if f<k-1 then local cr,cs=_(aW+(aJ-aW)*(f+1.5)/k,aX,0);b[#b+1]=h+1;b[#b+1]=m-dU;b[#b+1]=cr-1;b[#b+1]=cs-dU;b[#b+1]=cr-1;b[#b+1]=cs-fM end
 end
 ap.path(b)end
-local function ov(aW,bS,aJ,aX,c,l,k)hR(aW,bS,aJ,aX,c,l,'v',3)BZ(aW+0.02,aX,aJ-0.02,1,c-1,k)cY(aW,bS,aJ,aX,0,c,{})aD({aW-0.04,aX+0.05,0,aJ+0.04,aX+0.05,0,aJ+0.04,bS,0})end
+local function ov(aW,bS,aJ,aX,c,l,k)hR(aW,bS,aJ,aX,c,l,'v',3)B_(aW+0.02,aX,aJ-0.02,1,c-1,k)cY(aW,bS,aJ,aX,0,c,{})aD({aW-0.04,aX+0.05,0,aJ+0.04,aX+0.05,0,aJ+0.04,bS,0})end
 local function lh(aW,bS,aJ,aX)local b={}
 local function es(i,e,o,v,k)for f=0,k do local p=f/k;local az,y=i+(o-i)*p,e+(v-e)*p;for C,H in ipairs({3,5,0,3})do b[#b+1]=az;b[#b+1]=y;b[#b+1]=H end end end
 es(aW,aX,aJ,aX,7);es(aJ,aX,aJ,bS,7)aD(b)end
@@ -1060,7 +1062,7 @@ local function f0()aD({0.76,0.3,0,0.76,0.3,58,0.2,0.3,58,0.2,0.3,55,0.79,0.3,55,
 cY(0.2,0.26,0.68,0.66,0,16,{nl=4,fl=1,wh=6})for f=0,4 do aD({0.2+f*0.12,0.66,16,0.2+f*0.12,0.66,30})end
 aD({0.2,0.66,23,0.68,0.66,23,0.68,0.26,23});aD({0.2,0.66,30,0.68,0.66,30,0.68,0.26,30})local h,m=_(0.46,0.86,0);ap.path({h-9,m,h-3,m-5,h+3,m-5,h+9,m,h-9,m});return 60
 end
-local function Gi()ap.smoke(0.8,0.3,40,7);eL(0.8,0.3,3,2,0,40);hR(0.1,0.16,0.4,0.84,13,9,'v');cY(0.1,0.16,0.4,0.84,0,13,{nl=2});hR(0.42,0.4,0.72,0.84,13,9,'v');cY(0.42,0.4,0.72,0.84,0,13,{nl=2});return 44 end
+local function Gj()ap.smoke(0.8,0.3,40,7);eL(0.8,0.3,3,2,0,40);hR(0.1,0.16,0.4,0.84,13,9,'v');cY(0.1,0.16,0.4,0.84,0,13,{nl=2});hR(0.42,0.4,0.72,0.84,13,9,'v');cY(0.42,0.4,0.72,0.84,0,13,{nl=2});return 44 end
 local function w6(az,y,l)
 local h,m=_(az,y,0)local b={h-l,m,h-l*0.6,m-l*0.5,h-l*0.3,m-l*0.45,h,m-l*0.8,h+l*0.3,m-l*0.55,h+l*0.7,m-l*0.4,h+l,m,h-l,m}ap.path(b);for f=0,4 do local i=h-l*0.6+f*l*0.3;ap.path({i,m-2-f%3*2,i+4,m-4-f%2*2,i+3,m-1})end
 ap.mark(b)end
@@ -1098,7 +1100,7 @@ eb(0.14,0.14,0.44,0.32,10,9,'u',2);return 26
 end,sawmill=function(n)for f=0,2 do local i,e={_(0.56,0.6+f*0.1,3)},{_(0.92,0.6+f*0.1,3)};ap.path({i[1],i[2],e[1],e[2],e[1],e[2]-3,i[1],i[2]-3,i[1],i[2]})end
 ap.smoke(0.2,0.2,30,6);eL(0.2,0.2,3,2,0,30);hR(0.1,0.28,0.76,0.52,12,9,'u',4);cY(0.1,0.28,0.76,0.52,0,12,{nl=0});bk(0.2,0.86,13,true);return 34
 end,mine=function(n)w6(0.68,0.72,17);w6(0.3,0.8,12)aD({0.36,0.44,0,0.42,0.4,44,0.56,0.44,0,0.5,0.4,44,0.42,0.4,44,0.46,0.4,52,0.5,0.4,44,0.86,0.3,14})aD({0.38,0.44,14,0.54,0.44,14,0.4,0.44,28,0.52,0.44,28})eb(0.62,0.14,0.28,0.3,14,8,'v',1);eb(0.1,0.12,0.3,0.24,9,7,'u',2);return 54
-end,workshop=Gi,factory=function(n,m,o,cn)return aG[13](n,m,o,cn)end,plant=function(n,m,o,cn)return aG[15](n,m,o,cn)end,market=function()return aG[21]()end,shop=function(n)return aG[19](n)end,store=function(n,m)return aG[20](n,m)end,
+end,workshop=Gj,factory=function(n,m,o,cn)return aG[13](n,m,o,cn)end,plant=function(n,m,o,cn)return aG[15](n,m,o,cn)end,market=function()return aG[21]()end,shop=function(n)return aG[19](n)end,store=function(n,m)return aG[20](n,m)end,
 tavern=function(n)rN(0.2,0.62,0.62,10);f9(0.16,0.2,0.7,0.6,14,9);cY(0.16,0.2,0.7,0.6,0,14,{nl=3,w=3,wh=5});local h,m=_(0.8,0.8,0);ap.path({h-6,m,h-6,m-8,h+6,m-8,h+6,m,h-6,m,h-6,m-4,h+6,m-4});bk(0.86,0.36,13);return 26 end,cafe=function(n)rN(0.18,0.7,0.66,10);it(0.16,0.22,0.72,0.64,14);cY(0.16,0.22,0.72,0.64,0,14,{nl=4,w=4,wh=5});for f=0,2 do ap.disc(0.3+f*0.2,0.86,4)end;bk(0.88,0.5,12);return 24 end,
 restaurant=function(n)return aG.club(n)end,inn=function(n)eb(0.56,0.5,0.32,0.34,11,9,'u',2);f9(0.12,0.16,0.6,0.46,22,9);cY(0.12,0.16,0.6,0.46,0,22,{nl=4,fl=2,wh=4});lh(0.08,0.08,0.94,0.94);return 34 end,bank=function()return aG.bank()end,
 bath=function(n)ap.smoke(0.72,0.3,30,7);eL(0.72,0.3,3,2,0,30);eb(0.14,0.24,0.5,0.42,11,9,'u',2);eL(0.8,0.74,7,7,0,8);bk(0.2,0.86,12);return 34 end,church=function(n)return aG.church(n)end,club=function(n)ap.flag(0.4,0.4,22,12);f9(0.14,0.2,0.78,0.62,16,9);nG(0.46,0.62,8);cY(0.14,0.2,0.78,0.62,0,16,{nl=6,wh=5});bk(0.88,0.8,13);return 34 end,
@@ -1111,19 +1113,19 @@ station=function()return aG[6]()end,depot=function()return aG[5]()end,port=funct
 local h,m=_(0.6,0.78,0);ap.path({h-20,m-3,h+20,m-3,h+14,m+5,h-14,m+5,h-20,m-3});ap.path({h-6,m-3,h-6,m-11,h+8,m-11,h+8,m-3});ap.path({h+2,m-11,h+2,m-20,h+6,m-20,h+6,m-11})
 aD({0.06,0.66,0,0.94,0.66,0});for f=0,5 do aD({0.1+f*0.16,0.66,0,0.1+f*0.16,0.66,-5})end
 eb(0.12,0.14,0.5,0.3,12,8,'u',3);return 28
-end,}local function Cq(b,v,n)local o=bV.raw(b.cells[v])if o=='f'or o=='H'then if n%3>0 then return j8(n,n%2==0)end
+end,}local function Cr(b,v,n)local o=bV.raw(b.cells[v])if o=='f'or o=='H'then if n%3>0 then return j8(n,n%2==0)end
 elseif o=='a'then if n%3==0 then return eM(n)end
 elseif n%5==0 then return j8(n,true)end
 return zV(n)end
-local function Cj(b,v,k)local n=a5(a.st.seed,b.id*43+k,841)%1000
-local f,g=w.at(b,k)if not f then return Cq(b,v,n)end
+local function Ck(b,v,k)local n=a5(a.st.seed,b.id*43+k,841)%1000
+local f,g=w.at(b,k)if not f then return Cr(b,v,n)end
 local dF=w.stageOf(g)
 if dF==1 then return f0()end
 if w.condOf(g)==0 then return mY(n)end
 if dF==2 then gQ()end
 local x=b7[f.id]return x and x(n,a.year(),1,dF==2,f.v)or 20
 end
-local function Ef(b,v,j,B,nd,q3)local n=a5(a.st.seed,b.id*53+v*400+(j+9)*20+B+9,843)%1000
+local function Eg(b,v,j,B,nd,q3)local n=a5(a.st.seed,b.id*53+v*400+(j+9)*20+B+9,843)%1000
 if nd and B-j>=7 then return j7(n)end
 if q3 and n%4==0 and ap.lod==0 then return j8(n,true)end
 if n%3==0 then zV(n)end
@@ -1140,8 +1142,8 @@ local h,m=rc+(j-B)*hf,rd+(j+B+1)*iK
 if h>-hf and h<480+hf and m>k4-iK and m<nh+iK+30 then
 ap.at(j,B)if j>=0 and j<ei and B>=0 and B<ei then
 local k=(v-1)*ei*ei+B*ei+j+1
-fW[B*ei+j+1]=Cj(b,v,k)or 10
-aD({0.04,0.96,0,0.96,0.96,0,0.96,0.04,0,0.04,0.04,0,0.04,0.96,0})elseif not(ap.lod>1 and(j+B)%2==0)then Ef(b,v,j,B,nd,q3)end
+fW[B*ei+j+1]=Ck(b,v,k)or 10
+aD({0.04,0.96,0,0.96,0.96,0,0.96,0.04,0,0.04,0.04,0,0.04,0.96,0})elseif not(ap.lod>1 and(j+B)%2==0)then Eg(b,v,j,B,nd,q3)end
 end
 end
 end
@@ -1175,7 +1177,7 @@ local I=op(b,v)if o and o.key==I then return o end
 dd.cache=nil
 o=pW(b,v,I)if not o then
 local F,fW
-for Dq=0,3 do ap.lod=Dq;F,fW=k8(b,v);if#F<=800 then break end end
+for Dr=0,3 do ap.lod=Dr;F,fW=k8(b,v);if#F<=800 then break end end
 ap.lod=0
 ap.out={}for k=1,36 do fW[k]=(fW[k]or 10)//1 end
 o={key=I,out=F,tall=fW}cp(b,v,o)end
@@ -1228,7 +1230,7 @@ local function J(j)local o=bV.raw(j);if o=='s'then return 0 elseif o=='l'then re
 local function G(j)local o=bV.raw(j);return o=='m'and 3 or(o=='h'or o=='H')and 2 or 1 end
 local function aB(j)local o=bV.raw(j);return(o=='f'or o=='H')and 1 or o=='a'and 2 or o=='p'and 3 or 5 end
 local function c7(j)local C,m=bV.xy(j);return m<bV.h//3 and 1 or 2 end
-local function C4()return false end
+local function C5()return false end
 local cM,pw=bV.side,bV.ekey
 local nk,nl=700,56
 local qP=false
@@ -1237,7 +1239,7 @@ fH=fH+1
 Z[#Z+1]=a.Iso.pack(as)
 end
 local function dp(h,m,r,c)fH=fH+1;ce.ink(h,m,r,c)end
-local function BW(bW,aT,cr,cs)if bW>=0 and cr>=0 and bW<=479 and cr<=479 and aT>=oX and cs>=oX and aT<=oY and cs<=oY then
+local function BX(bW,aT,cr,cs)if bW>=0 and cr>=0 and bW<=479 and cr<=479 and aT>=oX and cs>=oX and aT<=oY and cs<=oY then
 return a7(bW+0.5),a7(aT+0.5),a7(cr+0.5),a7(cs+0.5)end
 local lK,ot,cF,c8=0,1,cr-bW,cs-aT
 for n=1,4 do
@@ -1256,7 +1258,7 @@ local function zR(e_,h,m)local I=h*1024+m
 local y=e_.id[I]if not y then y=e_.n+1;e_.n=y;e_.id[I]=y;e_.x[y],e_.y[y],e_.nb[y]=h,m,{}end
 return y
 end
-local function dS(e_,bW,aT,cr,cs)bW,aT,cr,cs=BW(bW,aT,cr,cs)if not bW or(bW==cr and aT==cs)then return end
+local function dS(e_,bW,aT,cr,cs)bW,aT,cr,cs=BX(bW,aT,cr,cs)if not bW or(bW==cr and aT==cs)then return end
 local i,e=zR(e_,bW,aT),zR(e_,cr,cs)local eY=e_.nb[i]for f=1,#eY do if eY[f]==e then return end end
 local bK=e_.nb[e]eY[#eY+1]=e;bK[#bK+1]=i
 end
@@ -1399,7 +1401,7 @@ as[k+1],as[k+2],as[k+3],as[k+4]=i,m-c-f,e,m-c-f
 end
 bL(as)local q5=m-a7(c*0.55)bL({h,m-c,h,m,h+r-1,m,h+r-1,m-c})for f=1,fZ or 1 do dp(h+bd(r*f/((fZ or 1)+1))-1,q5-1,2,3)end
 end
-local A7=a.data(165,0,14,"|v1:01|v2:02|v3:03|t1:04|t2:05|t3:06|c1:07|c2:08|c3:09|c4:0A|gh:0B|mh:0C|mt:0D|mc:0E")local function FL(ai,h,m)local v=A7:get(ai,true)local function g0(e)return e-(e>92 and 41 or 40)end
+local A7=a.data(165,0,14,"|v1:01|v2:02|v3:03|t1:04|t2:05|t3:06|c1:07|c2:08|c3:09|c4:0A|gh:0B|mh:0C|mt:0D|mc:0E")local function FM(ai,h,m)local v=A7:get(ai,true)local function g0(e)return e-(e>92 and 41 or 40)end
 for f=1,#v[4],4 do
 local g,p,r,c=v[4]:byte(f,f+3)local O=h+g0(g)-v[1]local l=L(480,O+g0(r));O=N(0,O)if l>O then fH=fH+1;ce.cut(O,m+g0(p)-v[2],l-O,g0(c))end
 end
@@ -1407,7 +1409,7 @@ for r in v[3]:gmatch('%S+')do
 local b={r:byte(1,-1)}for f=1,#b,2 do b[f],b[f+1]=V(g0(b[f])-v[1]+h,0,479),g0(b[f+1])-v[2]+m end
 bL(b)end
 end
-local function Ch(j,h,m,kn)local z1=J(j)local function l(f,k)return e9(j,900+f,k)-1 end
+local function Ci(j,h,m,kn)local z1=J(j)local function l(f,k)return e9(j,900+f,k)-1 end
 if z1==0 then
 local i,e=l(1,24)-12,l(2,16)-8
 ac(h+i,m-14+e,{-12,1,-8,-1,-4,1,0,-1,4,1,8,-1,12,1});ac(h-i,m+12+e,{-8,1,-4,-1,0,1,4,-1,8,1})if e9(j,71,30)==1 then
@@ -1416,7 +1418,7 @@ end
 return
 elseif z1 then
 for f=-2,2 do local O=24-math.abs(f)*5+l(f+5,6);ac(h+l(f+9,8)-4,m+f*8,{-O,0,O,0})end
-if C4(j)then ac(h,m,{-8,-8,8,8,0,0,8,-8,-8,8,0,0,0,-11,0,11,0,0,-11,0,11,0})end
+if C5(j)then ac(h,m,{-8,-8,8,8,0,0,8,-8,-8,8,0,0,0,-11,0,11,0,0,-11,0,11,0})end
 return
 end
 local mV,iW=G(j),aB(j)local nB=c7(j)==1
@@ -1477,14 +1479,14 @@ local function w7(Q,h,m,aL)local F={}if aL then
 for f=1,#Q do local i,e=Q[f][1],Q[f][2];F[f]={{i,e},{i+(h-i)*0.3,e+(m-e)*0.3}}end
 return F
 end
-local function BB(g,p)local as={}for f=0,4 do
+local function BC(g,p)local as={}for f=0,4 do
 local b=f/4
 as[f+1]={(1-b)^2*g[1]+2*b*(1-b)*h+b*b*p[1],(1-b)^2*g[2]+2*b*(1-b)*m+b*b*p[2]}
 end
 return as
 end
 if#Q==1 then return{{Q[1],{h,m}}}end
-F[1]=BB(Q[1],Q[2])local da=F[1][3]for f=3,#Q do F[f-1]={Q[f],da}end
+F[1]=BC(Q[1],Q[2])local da=F[1][3]for f=3,#Q do F[f-1]={Q[f],da}end
 return F
 end
 local function lw(as,D)local F={}for f=1,#as do
@@ -1513,19 +1515,19 @@ local i,e=b[p],b[p+1]b[p],b[p+1]=i-(i>92 and 1 or 0)+h,e-(e>92 and 1 or 0)+m
 end
 u:polyline(b)end
 end
-local function FK(b,j,pl)
+local function FL(b,j,pl)
 local bD,l=w.pop(b),e9(j,77,6)local ye=w.count(b,'factory')+w.count(b,'plant')+w.count(b,'mine')>0
 if not pl then return bD>=1500 and't'..(l%2+1)or'v'..(l%3+1)end
 if bD<200 then return'v'..(l%3+1)end
 if bD<1200 then return ye and't3'or't'..(l%2+1)end
 if b.id==1 then return'c4'end
 return ye and l>2 and'c3'or'c'..(l%2+1)end
-local function Ck(j,h,m,b,ft)local pl=b.cells[1]==j
+local function Cl(j,h,m,b,ft)local pl=b.cells[1]==j
 if ft then
 if pl then dp(h-4,m-4,9,9)else dp(h-2,m-2,5,5)end
 return
 end
-FL(FK(b,j,pl),h,m)end
+FM(FL(b,j,pl),h,m)end
 local oN={{-1,1},{-2,2},{-2,2},{-1,1},{-3,3},{-4,4},{-4,-4,-2,2,4,4},{-4,-4,-2,2,4,4},{-2,2},{-2,2},{-2,-1,1,2},{-2,-1,1,2},{-2,-1,1,2}}
 local function kE(h,m,cq)local f=1
 while f<=#oN do
@@ -1535,12 +1537,12 @@ for B=1,#aI,2 do cq(h+aI[B],m+f-1,aI[B+1]-aI[B]+1,k)end
 f=f+k
 end
 end
-local function CW(h,m,D8)
-local bu=D8 and(m-22)or m
+local function CX(h,m,D9)
+local bu=D9 and(m-22)or m
 ce.cut(h-13,bu-21,27,30)ce.ink(h-11,bu-19,23,23)local bZ={}for f=0,8 do local r=N(1,11-a7(f*1.3));bZ[#bZ+1]={-r,r}end
 cd(h,bu+4,bZ)kE(h,bu-15,ce.cut)end
 local ea
-local function Cg(la,dE,mO,ic)local lG,bv,hu,aD,j7=gd(),gd(),gd(),gd(),gd()
+local function Ch(la,dE,mO,ic)local lG,bv,hu,aD,j7=gd(),gd(),gd(),gd(),gd()
 local tI,tH,hy=gd(),gd(),{}local bE,kn={},{}local fj=bV.net()local function au(e_)return function(i,e,o,v)dS(e_,i,e,o,v)end end
 local a9,bp=bV.xy(la)local qe=V(a9*80+bp%2*40,200,bV.w*80-240)bp=V(bp,3,bV.h-4)
 ea={}for j=1,bV.w*bV.h do
@@ -1608,7 +1610,7 @@ for f=1,#ea do if bV.owner(ea[f][3])then fm=fm+1 end end
 local ft=fm*30>nk-fH-120
 local eW,kA,hp
 for f=1,#ea do
-local h,m,j=ea[f][1],ea[f][2],ea[f][3]local z=bV.owner(j)if z and h>=26 and h<=453 then Ck(j,h,m,a.st.towns[z],ft and j~=mO)end
+local h,m,j=ea[f][1],ea[f][2],ea[f][3]local z=bV.owner(j)if z and h>=26 and h<=453 then Cl(j,h,m,a.st.towns[z],ft and j~=mO)end
 if j==dE then
 for p=0.94,0.84,-0.05 do
 local as={}for v=1,7 do local t=(v-1)%6+1;as[#as+1]=V(bd(h+iR[t]*p),0,479);as[#as+1]=bd(m+iS[t]*p)end
@@ -1637,10 +1639,10 @@ local gD=kn[j]and 20 or 0
 if J(j)==0 then if j%3==0 then ac(h,m,{-8,1,-4,-1,0,1,4,-1,8,1})end
 elseif J(j)then ac(h,m,{-14,0,14,0})elseif G(j)==3 then ac(h-gD,m-gD/2,{-12,9,-1,-10,11,9,4,-2,1,4,-1,-10})elseif aB(j)==1 then kV({{h-gD-6,m+8,13},{h-gD+7,m+9,12}})
 elseif G(j)==2 then ac(h-gD,m+4,{-12,3,-6,-3,1,-4,7,-1,12,3})end
-else Ch(j,h,m,kn[j])end
+else Ci(j,h,m,kn[j])end
 end
 end
-if eW and eW>16 and eW<463 then CW(eW,kA,hp)end
+if eW and eW>16 and eW<463 then CX(eW,kA,hp)end
 for f=1,#ea do
 local h,m,j=ea[f][1],ea[f][2],ea[f][3]local z=bV.owner(j)if R.on[1]and z and a.st.towns[z].cells[1]==j and m>=118 and m<=524 then
 local ai=w.name(a.st.towns[z])local r=L(150,a.U.width(ai,17)+14)local a3=m+18;local a6=V(h-r//2,6,(a3>298 and 416 or 474)-r)ce.cut(a6-1,a3-1,r+2,26);ce.box(a6,a3,r,24);ce.box(a6+1,a3+1,r-2,22)aR(a6+7,a3+2,ai,17)end
@@ -1649,7 +1651,7 @@ ce.cut(10,544,78,24);ce.box(10,544,78,24)
 aR(22,546,bV.KM..a.L(' км',' km'),16)end
 local function qf(j,dc,di)local i,e=bV.xy(j)return 10.001+(i+0.25+e%2*0.5)*dc,110.001+(e+0.5)*di
 end
-local function Ci(dE,mO,ic)local dc,di=460/bV.w,452/bV.h
+local function Cj(dE,mO,ic)local dc,di=460/bV.w,452/bV.h
 local mk,lG,bv,hu,xo=gd(),gd(),gd(),gd(),gd()
 local mT,kP=gd(),gd()local fj=bV.net()local dK,bB={},{}for v=1,6 do dK[v],bB[v]=iR[v]*dc/80,iS[v]*di/69 end
 local function la(j)local h,m=qf(j,dc,di)return bd(h),bd(m)end
@@ -1719,7 +1721,7 @@ if R.rec then R.forget();a.collect()end
 Z,fH,cb={},0,q.seed
 local e=ctx and ctx.budget
 if e and e.extend then pcall(e.extend,e,20000)end
-if R.big then Ci(R.sel,R.pin,R.trace)else Cg(R.center,R.sel,R.pin,R.trace)end
+if R.big then Cj(R.sel,R.pin,R.trace)else Ch(R.center,R.sel,R.pin,R.trace)end
 R.rec,R.cells,pX=Z,ea,I
 Z,ea={},nil
 a.collect()end
@@ -1784,7 +1786,7 @@ local k=al-a.Money.own(M,al)c.cash=c.cash+k
 local aj=T.can(T.by[z],nil,h)c.cash=c.cash-k
 if not aj then e[#e+1]=a.Money.creditRow(M,al,function()return T.run(T.by[z],nil,h)and true or false end,I)end
 end
-local function De(b,cJ)local bE,F={},{}for C,j in ipairs(w.find(b,cJ))do
+local function Df(b,cJ)local bE,F={},{}for C,j in ipairs(w.find(b,cJ))do
 local M=w.kindOf(b.plots[j])if not bE[M]then bE[M]=true;F[#F+1]=j end
 end
 return F
@@ -1843,7 +1845,7 @@ e[#e+1]=s.moneyRow(i,nil)else kI[#kI+1]=i end
 elseif i.id=='letter'then
 if not w.has(b,i.tag)then kI[#kI+1]=i end
 else
-local ac=De(b,i.tag)for C,j in ipairs(ac)do e[#e+1]=ey(i,j,nil,a.T(w.at(b,j).name)..': '..a.T(i.name))end
+local ac=Df(b,i.tag)for C,j in ipairs(ac)do e[#e+1]=ey(i,j,nil,a.T(w.at(b,j).name)..': '..a.T(i.name))end
 if#ac==0 then kI[#kI+1]=i end
 end
 end
@@ -1960,10 +1962,10 @@ dE,hE,qo=bj,v,b.id
 s.home('place')end
 local AG={townhall=1,station=1,hospital=1,market=1,church=1}local Ac={[0]={'0DU','0DU'},{'0DV','0DV'},{'0DW','0DW'},{'0DW','0DW'},{'0DX','0DX'},{'0DX','0DX'},
 {'0DY','0DY'},{'0DY','0DY'},{'0DZ','0DZ'},{'0DZ','0DZ'},{'0Da','0Da'}}local function r6(g)local o=w.condOf(g);return a.F(d(-869),o,a.T(Ac[o]))end
-local AS=a.data(197,0,7,"|home:01|prod:02|trade:03|other:04|fall:05|biz:06|left:07")local function ET(b,j,f)local c=a.hash(b.id,j,77,a.st.seed or 0)local bH=a.st.y0
+local AS=a.data(197,0,7,"|home:01|prod:02|trade:03|other:04|fall:05|biz:06|left:07")local function EU(b,j,f)local c=a.hash(b.id,j,77,a.st.seed or 0)local bH=a.st.y0
 local km=bH-15-c%50
-local Cx=km+4+c//7%math.max(1,bH-km-5)
-local av={n=1+c//13%12,s=1+c//31%16}local k,x=_.pairs(av)local ew={km,a.T(k),a.T(x),a.lower(a.T(f.name)),Cx}local function er(I,lH)local Q=AS:get(I);return a.F(a.T(Q[1+c//lH%#Q]),table.unpack(ew))end
+local Cy=km+4+c//7%math.max(1,bH-km-5)
+local av={n=1+c//13%12,s=1+c//31%16}local k,x=_.pairs(av)local ew={km,a.T(k),a.T(x),a.lower(a.T(f.name)),Cy}local function er(I,lH)local Q=AS:get(I);return a.F(a.T(Q[1+c//lH%#Q]),table.unpack(ew))end
 local d9=(f.cat=='home'or f.cat=='prod'or f.cat=='trade')and f.cat or'other'
 local n=er(d9,3)..' '..er((d9=='prod'or d9=='trade')and c%3==0 and'biz'or'fall',5)local i=a.Civic and a.Civic.ruin and a.Civic.ruin(b)if i and c%2==0 then n=er(d9,3)..' '..a.F(d(-901),i)end
 return n..' '..er('left',11)end
@@ -2042,7 +2044,7 @@ end
 if f.cap>0 and f.cap<=8 and w.numOf(g)==0 and w.isOpen(b,j)then e[#e+1]=ey('buy_home',nil,j,d(-942),a.money(w.price(b,j)))xY(e,'h',w.price(b,j),'buy_home',j,b.id*1000+j)else e[#e+1]=ey('buy',nil,j,nil,a.money(w.price(b,j)));xY(e,'b',w.price(b,j),'buy',j,b.id*1000+j)end
 end
 end
-ar.spot=function(j)local q,c,b=a.st,a.st.hero,E.town()local ai,aD=yf(b,j)local e={{'h',ai},{'t',a.Civic.ward(b,w.wardOf(j))..'. '..aD}}local f,g=w.at(b,j)if f and w.condOf(g)==0 then e[#e+1]={'note',ET(b,j,f)}end
+ar.spot=function(j)local q,c,b=a.st,a.st.hero,E.town()local ai,aD=yf(b,j)local e={{'h',ai},{'t',a.Civic.ward(b,w.wardOf(j))..'. '..aD}}local f,g=w.at(b,j)if f and w.condOf(g)==0 then e[#e+1]={'note',EU(b,j,f)}end
 local k=#e
 if f and w.isOpen(b,j)then
 for C,i in ipairs(T.list)do

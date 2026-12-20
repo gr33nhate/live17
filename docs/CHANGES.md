@@ -4,6 +4,11 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.34.4
+
+- Part of the menu no longer vanishes on the map. The top bar and the bottom bar's labels and pictures are now drawn before the map. The reader draws about 1024 commands a frame and silently drops the rest. The menu used to come last, from about command 780, and was lost first. Now it starts at command 85, and a shortage costs the last bits of land.
+- Checked on a computer; still to be checked on the reader.
+
 ## New in 0.34.3
 
 - The large map still has 24 towns. The generator releases temporary data earlier and family choices are built on demand.

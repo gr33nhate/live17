@@ -2,7 +2,7 @@ return{function()
 do
 local a=Sim
 local R,U,aO,s,d=a.Incidents,a.Check,a.Hero,a.U,a.L
-local Dg={{'366','366'},{'367','367'},{'0FC','0FC'},{'368','368'},{'369','369'},{'36A','36A'},{'36B','36B'},{'36C','36C'}}
+local Dh={{'366','366'},{'367','367'},{'0FC','0FC'},{'368','368'},{'369','369'},{'36A','36A'},{'36B','36B'},{'36C','36C'}}
 local sr={60,140,190,240,270,295,325,350}function R.category(z)for j,eC in ipairs(sr)do if z<=eC then return j end end
 end
 local function bz(i)if i.uid then return a.Secret.find(i)end
@@ -55,7 +55,7 @@ R.fits=gv
 local function dh(c)if not c.inc then c.inc={seen={},wait={},last={}}end
 return c.inc
 end
-local Fl={56,42,35,56,112,84,84,35}local function BN(u,c,y,Y)local eE=(sr[u-1]or 0)+1
+local Fm={56,42,35,56,112,84,84,35}local function BO(u,c,y,Y)local eE=(sr[u-1]or 0)+1
 local b5=sr[u]-eE+1
 local lw=a.hash(a.st.seed,Y,u,33)%b5
 for k=0,b5-1 do
@@ -69,12 +69,12 @@ if(not eC or Y-eC>=672)and gv(z,c)and(#y.wait<8 or not R.deck:get(z)[5])then ret
 end
 end
 function R.pick(c,Y)local y=dh(c)local aq,ax=nil,0
-for u,b1 in ipairs(Fl)do
+for u,b1 in ipairs(Fm)do
 local be=Y-(y.last[u]or(c.day0-b1))if be>=b1 then
 local bs=math.min(300,be*100//b1)+a.hash(a.st.seed,Y,u)%80
 if u==3 and(c.stress or 0)>50 or u==5 and a.Self.trail('crook')>=3 or u==6 and c.mayor then bs=bs+60 end
 if bs>ax then
-local z=BN(u,c,y,Y)if z then aq,ax=z,bs end
+local z=BO(u,c,y,Y)if z then aq,ax=z,bs end
 end
 end
 end
@@ -89,8 +89,8 @@ if not a.Scene.push('incident',i)then return end
 y.seen[z],y.last[R.category(z)]=q.day,q.day
 return true
 end
-local Fp={build=1,eng=4,cook=3,talk=5,probe=9,surv=2,lead=11,money=4,teach=5,trade=5,mind=8,law=4,manage=10,drive=3,med=4,speech=5,fight=1,sneak=3}
-local sf={'careful','diligent','loyal','kind','honest','brave','generous','diligent'}local function nA(i,t)local u=R.category(i.id)local eP,f=t[1],e6(i)return{s={Fp[eP],u==2 and 10 or 6},sk=eP,p=bz(i)or(f and{rel=f.bond}),history=t[2]=='dirty'and'crook'or sf[u],g=a.Rep.NAME[t[2]]and t[2]or nil,
+local Fq={build=1,eng=4,cook=3,talk=5,probe=9,surv=2,lead=11,money=4,teach=5,trade=5,mind=8,law=4,manage=10,drive=3,med=4,speech=5,fight=1,sneak=3}
+local sf={'careful','diligent','loyal','kind','honest','brave','generous','diligent'}local function nA(i,t)local u=R.category(i.id)local eP,f=t[1],e6(i)return{s={Fq[eP],u==2 and 10 or 6},sk=eP,p=bz(i)or(f and{rel=f.bond}),history=t[2]=='dirty'and'crook'or sf[u],g=a.Rep.NAME[t[2]]and t[2]or nil,
 dom=eP=='med'and'med'or u==2 and'work'or u==5 and'danger'or'social',d=(u==7 and 12 or u==5 and 8 or 0)-a.Pulse.edge(u),body=(eP=='build'or eP=='eng'or eP=='fight')and'arms'or nil}end
 local function zH(i)local c=a.st.hero
 if c.cash<e7(i.id)then return d(-12685)end
@@ -148,7 +148,7 @@ tN(i,2)return a.Self.words(a.Self.apply({mood=2}))elseif u==5 then
 a.Rep.add('crime',-3,true);a.Self.mark('honest')
 return dX(i,'police')elseif u==6 then return dX(i,'press')elseif u==7 then U.learn('money',1);return dX(i,'rest')elseif u==8 then a.Self.mark('modest');return dX(i,'meal')elseif u==2 then a.Mind.change(a.st.hero,-2);return d(-12701)end
 return a.Self.words(a.Self.apply({mood=2,trust=1}))end
-a.Scene.def('incident',{t=function(i)return a.T(Dg[R.category(i.id)])end,who=bz,x=function(i)local t=R.deck:get(i.id)local f=e6(i)return(f and a.Family.kidName(f)..' · 'or'')..a.T(t[3])..'\n'..a.T(U.SK[U.SKBY[t[1]]][2])..' · '..U.word(U.odds(nA(i,t)))
+a.Scene.def('incident',{t=function(i)return a.T(Dh[R.category(i.id)])end,who=bz,x=function(i)local t=R.deck:get(i.id)local f=e6(i)return(f and a.Family.kidName(f)..' · 'or'')..a.T(t[3])..'\n'..a.T(U.SK[U.SKBY[t[1]]][2])..' · '..U.word(U.odds(nA(i,t)))
 end,o={{function(i)local cN=e7(i.id)return a.T(R.deck:get(i.id)[4])..d(-12702)..(cN>0 and' · '..a.money(cN)or'')end,aC,can=zH},{function(i)return a.T(jG[R.category(i.id)])end,jj,can=function(i)if i.town~=a.st.hero.town or not gv(i.id,a.st.hero,i)then return d(-12703)end
 end},{{'0p4','0p4'},function()end}}})function R.resolve()local c,Y=a.st.hero,a.st.day
 if not c.inc or c.dead then return end
@@ -156,7 +156,7 @@ local dN=c.inc.wait
 for j=#dN,1,-1 do
 local i=dN[j]if Y>=i.due then
 table.remove(dN,j)if(not i.uid or bz(i))and(not i.kid or e6(i))then
-local t=R.deck:get(i.id)local BR=dX(i,t[7],true)a.Press.tell('life',0,{t[3],t[6]},BR)U.cnt('followed')end
+local t=R.deck:get(i.id)local BS=dX(i,t[7],true)a.Press.tell('life',0,{t[3],t[6]},BS)U.cnt('followed')end
 end
 end
 end
@@ -170,8 +170,8 @@ y.day=q.day
 y.next=q.day+({36,19,8})[q.detail or 2]+a.hash(q.seed,q.day,z)%5
 else y.next=q.day+5 end
 end
-a.on('night',R.tick)local DI=s.screens.menu
-s.screens.menu=function()local e,q=DI(),a.st
+a.on('night',R.tick)local DJ=s.screens.menu
+s.screens.menu=function()local e,q=DJ(),a.st
 if q and q.hero and not q.hero.dead then
 table.insert(e,4,{'b',d(-12706),function()q.detail=(q.detail or 2)%3+1;a.save();s.redraw()end,a.T(mK[q.detail or 2])})end
 return e

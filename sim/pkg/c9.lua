@@ -45,20 +45,20 @@ return k
 end
 function l7.has(b,I)return K(b,I)>0 end
 local bf=a.Rules
-local En,EW=bf.pct,bf.scales
-function bf.pct(b,bG)return N(10,En(b,bG)+K(b,bG))end
-function bf.scales(b,v)EW(b,v)v.care,v.clean,v.safe=v.care+K(b,'care'),v.clean+K(b,'clean'),v.safe+K(b,'safe')
+local Eo,EX=bf.pct,bf.scales
+function bf.pct(b,bG)return N(10,Eo(b,bG)+K(b,bG))end
+function bf.scales(b,v)EX(b,v)v.care,v.clean,v.safe=v.care+K(b,'care'),v.clean+K(b,'clean'),v.safe+K(b,'safe')
 end
-local DE=a_.market
-function a_.market(b)local cX,ef,bR,h2=DE(b)if ef then
+local DF=a_.market
+function a_.market(b)local cX,ef,bR,h2=DF(b)if ef then
 cX=cX+K(b,'reach')local gB=a.month()if not h2 and(gB==3 or gB==4)and K(b,'mud')>0 then cX=cX+15 end
 cX=L(99,cX)end
 return cX,ef,bR,h2
 end
-local Ev=w.pull
-function w.pull(b)return Ev(b)+K(b,'pull')end
+local Ew=w.pull
+function w.pull(b)return Ew(b)+K(b,'pull')end
 local function mM(k)local bM=a_.capital({nat=k});return bM and a_.people(bM)or 0 end
-local function EA(k)local aq
+local function EB(k)local aq
 for C,b in ipairs(a.st.towns)do
 if jg(b)==k and not b.cap and w.pop(b)>=400 and not w.rail(b)and not(a.Towns.gone and a.Towns.gone(b))and(not aq or w.pop(b)>w.pop(aq))then aq=b end
 end
@@ -68,8 +68,8 @@ local bR=0
 for C,gX in ipairs(ae.legs)do if gX[4]~=1 then bR=bR+gX[3]end end
 return aq,ae,bR
 end
-local function DP(k,t)if t[1]=='rail'then
-local b,C,bR=EA(k)if not b then return end
+local function DQ(k,t)if t[1]=='rail'then
+local b,C,bR=EB(k)if not b then return end
 return N(50000,bR*2500)*100,20+bR//2,b
 end
 if t[1]=='univ'then local bM=a_.capital({nat=k});if not bM or w.count(bM,'university')>0 then return end end
@@ -77,12 +77,12 @@ return N(150000,mM(k)*t[3])*100,t[4]end
 local function tl(k,l)
 local m=a.year()for C,t in ipairs(l4)do
 if m>=t[2]and(t[1]=='rail'or not l.d[t[1]])then
-local al,dG,b=DP(k,t)if al then return t,al,dG,b end
+local al,dG,b=DQ(k,t)if al then return t,al,dG,b end
 end
 end
 end
 function l7.next(k,l)return tl(k,l)end
-local function DQ(k,l)local o=l.c
+local function DR(k,l)local o=l.c
 l.c=nil
 local t=l4[rr[o[1]]]
 local bM=a_.capital({nat=k})local nW=a.st.hero and jg(a.Hero.town())if o[1]=='rail'then
@@ -103,7 +103,7 @@ if w.scan(b).res<t[7]then return a.F(d(-10905),t[7])end
 if t[8]=='rail'and not w.rail(b)then return d(-10906)end
 end
 local function zz(b,t)local al,dG=oz(b,t)b.bw={t[1],dG,al//dG+1}w.touch(b)end
-local function FJ(b)local z=b.bw[1]b.bw=nil
+local function FK(b)local z=b.bw[1]b.bw=nil
 b.big=b.big or{}b.big[z]=a.year()local t=k5[rz[z]]if t[9]then w.build(b,af.by[t[9]],true,1)end
 local X=a.st.civ and a.st.civ.of
 if X and X.c==b.id then X.appr=V(X.appr+6,0,100)end
@@ -129,7 +129,7 @@ if dO then
 if b.gov>=dO[3]then
 a.pay({b.id,'gov'},{b.id,'folk'},dO[3],'works')
 dO[2]=dO[2]-1
-if dO[2]<=0 then FJ(b)end
+if dO[2]<=0 then FK(b)end
 end
 end
 if b.cap then
@@ -140,7 +140,7 @@ end
 if o and b.state>=o[3]then
 local ac=q.towns[o[4]or b.id]or b
 a.pay(bg,{ac.id,'folk'},o[3],'works')o[2]=o[2]-1
-if o[2]<=0 then DQ(k,l)end
+if o[2]<=0 then DR(k,l)end
 end
 local ax=a_.people(b)*3000+30000000
 if b.state>ax then a.pay(bg,'world',b.state-ax,'reserve')end
@@ -344,9 +344,9 @@ local vQ=bT.canRaze(b,f,g,j)
 s.btn(8,m+64,vQ and 228 or 464,54,d(-1523),function()s.go('repair',{t=b.id,i=j})end,true)if vQ then s.btn(244,m+64,228,54,d(-1525),function()s.go('hall_raze',{t=b.id,i=j})end)end
 end
 end
-function bT.crewRows(e,b,aH,dE,D7,av)
+function bT.crewRows(e,b,aH,dE,D8,av)
 for k,o in ipairs(gR(b))do
-e[#e+1]={'b',(dE==k and'[x]  'or'[  ]  ')..bT.crewName(o),function()D7(k)end,a.money(bT.price(o,aH,av=='hero'))}e[#e+1]={'s',G(aG:get(o.k)[2])..' '..bT.fame(o)..(av=='hero'and o.cut and a.F(d(-10963),o.cut)or'')}
+e[#e+1]={'b',(dE==k and'[x]  'or'[  ]  ')..bT.crewName(o),function()D8(k)end,a.money(bT.price(o,aH,av=='hero'))}e[#e+1]={'s',G(aG:get(o.k)[2])..' '..bT.fame(o)..(av=='hero'and o.cut and a.F(d(-10963),o.cut)or'')}
 end
 local o=gR(b)[dE]if o then e[#e+1]={'b',a.F(d(-10964),a.People.name(o)),function()s.go('crew',{t=b.id,n=dE})end}end
 end
@@ -514,8 +514,8 @@ if l and l.sick and l.sick>=2 then
 for C,e in ipairs(q.towns)do
 local kL=q.tl and q.tl[e.id]if e~=i and not(kL and(kL.sick or kL.sy==m))and w.pop(e)>=30 then
 local v=J.dist(i.cells[1],e.cells[1])local h2=w.rail(i)and w.rail(e)if v*J.KM<=40 or h2 and v*J.KM<=120 then
-local cj=a.Civic and a.Civic.scales and a.Civic.scales(e)local CP=cj and(cj.care or 4)+(cj.clean or 5)or 9
-local aV=V(130-CP*6,15,130)//(1+v//(h2 and 8 or 4))if a5(q.seed,q.day,i.id*97+e.id,9802)%1000<aV then a.Towns.outbreak(e,l.sk,i)end
+local cj=a.Civic and a.Civic.scales and a.Civic.scales(e)local CQ=cj and(cj.care or 4)+(cj.clean or 5)or 9
+local aV=V(130-CQ*6,15,130)//(1+v//(h2 and 8 or 4))if a5(q.seed,q.day,i.id*97+e.id,9802)%1000<aV then a.Towns.outbreak(e,l.sk,i)end
 end
 end
 end
@@ -601,8 +601,8 @@ o={{{'2iY','2iY'},function()aO.fx({energy=-20});return d(-11043)end,can=functi
 return d(-11046)end,can=function(i)
 local g=i.uid and a.Secret.find({uid=i.uid})if not g or g.town~=a.st.hero.town or g.rel<40 then return d(-11047)end
 end},{{'2ie','2ie'},function(i)local l=nu(a.st.hero,i.i)if l then l.status=4;a.Mind.change(a.st.hero,6)end
-return d(-11049)end}}})local FI={'speech','talk','money','med','law','cook','eng','surv'}local function eR(j)return FI[j-47]end
-local function Fb(c)return c.home and c.home.town==c.town and a.Town.isOpen(aO.town(),c.home.plot)end
+return d(-11049)end}}})local FJ={'speech','talk','money','med','law','cook','eng','surv'}local function eR(j)return FJ[j-47]end
+local function Fc(c)return c.home and c.home.town==c.town and a.Town.isOpen(aO.town(),c.home.plot)end
 T.register('shelve','archive',{'2ig','2ig'},{home=true,mins=10,test=function(c,b,j,k)if not k or not eR(k)or not a.Things.has(k)or c.books and c.books[k]then return d(-11051)end
 end,run=function(c,b,j,k)
 a.Things.take(k);c.books=c.books or{};c.books[k]=true
@@ -616,7 +616,7 @@ if l>=0 then
 g.rel=math.min(100,g.rel+6);a.Memory.remember(g,'studyGroup');U.learn(eP,3,'teacher')else a.Mind.change(c,2)end
 return U.say(l,k,a1)end})s.screens.shelf=function()local c=a.st.hero
 local e={{'h',d(-11059)},{'s',d(-11060)}}
-if not Fb(c)then e[#e+1]={'note',d(-11061)}end
+if not Fc(c)then e[#e+1]={'note',d(-11061)}end
 local de=false
 for k=48,55 do
 local eP=eR(k)if c.books and c.books[k]then
@@ -744,7 +744,7 @@ local uY='simlang.txt'function a.setLang(dm)a.ru=dm
 if ctx and ctx.storage then pcall(function()ctx.storage:write(uY,dm and'ru'or'en')end)end
 s.page=1
 end
-local function f4(DL)local e=ctx and ctx.budget;if e and e.extend then pcall(e.extend,e,DL or 4000)end end
+local function f4(DM)local e=ctx and ctx.budget;if e and e.extend then pcall(e.extend,e,DM or 4000)end end
 local function s3(a4)if not(ctx and ctx.after)then return false end
 local ad,l,t=pcall(function()return ctx:after(30,a4)end)return ad and l~=false and not t
 end
@@ -847,8 +847,8 @@ local function tn(b)return not(S.at and w.ownerOf(b.plots[S.at])==2)end
 local function eE(b,f,K)local q,c=a.st,a.st.hero
 local av,o=S.who,S.c>0 and bT.crews(b)[S.c]
 local dP=av=='hero'and tn(b)and w.land(b)or 0
-local ay=S.at and b.plots[S.at]~=0 and w.at(b,S.at)local BV=ay and bT.razeCost(b,ay)or 0
-K=K+BV
+local ay=S.at and b.plots[S.at]~=0 and w.at(b,S.at)local BW=ay and bT.razeCost(b,ay)or 0
+K=K+BW
 if bT.purse(b,av)<K+dP then a.note(av=='hero'and d(-994)or d(-6564));return false end
 if ay and w.condOf(b.plots[S.at])>0 then w.close(b,S.at,'razed')end
 if ay and b.rp then b.rp[S.at]=nil end

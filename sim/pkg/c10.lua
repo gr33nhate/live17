@@ -64,7 +64,7 @@ if l.next and l.next>a.st.day then return a.F(d(-11144),l.next-a.st.day)end
 end
 T.register('specialize','career',{'2k9','2k9'},{mins=120,tire=8,test=bU,run=function(c,b,j,k)local x=eM(c.job)local l=c.trades[x]l.pick,l.next=k,a.st.day+84
 return a.T(nL:get(x)[k][1])..d(-11146)
-end})local EO={{'2kB','2kB'},{'2kC','2kC'},{'2kD','2kD'}}local ki={{'2kE','2kE'},{'2kF','2kF'},{'2kG','2kG'},{'2kH','2kH'}}
+end})local EP={{'2kB','2kB'},{'2kC','2kC'},{'2kD','2kD'}}local ki={{'2kE','2kE'},{'2kF','2kF'},{'2kG','2kG'},{'2kH','2kH'}}
 T.register('teamwork','career',{'1Ey','1Ey'},{mins=60,tire=8,test=function(c,b,j,k)if not k or not bf.member(c,math.min(3,k))or c.job.town~=b.id then return d(-11154)end
 if(c.teamNext or 0)>a.st.day then return d(-11155)end
 end,run=function(c,b,j,k)local g=bf.member(c,math.min(3,k))c.teamNext=a.st.day+7
@@ -90,7 +90,7 @@ return e
 end
 s.screens.team=function()local c=a.st.hero
 local e={{'h',d(-5052)},{'s',d(-11163)}}
-e[#e+1]={'b',d(-11164),s.link('schoolmates')}for j,kN in ipairs(EO)do
+e[#e+1]={'b',d(-11164),s.link('schoolmates')}for j,kN in ipairs(EP)do
 local g=bf.member(c,j)e[#e+1]={'r',a.T(kN),g and _.name(g)or d(-11165)}if g then
 e[#e+1]={'bar',d(-11166),g.rel,g.rel}
 e[#e+1]=s.action('teamwork',nil,j,a.T(ki[j]))if j==3 then e[#e+1]=s.action('teamwork',nil,4,a.T(ki[4]))end
@@ -109,7 +109,7 @@ local function q4(c)
 local B=c.job
 if B and B.town==c.town and G.isOpen(a.Hero.town(),B.plot)then return B.plot end
 end
-local function FP(f,c)local b=a.Hero.town()local fq=a.st.fam and a.st.fam.kids or{}if f=='mill'then
+local function FQ(f,c)local b=a.Hero.town()local fq=a.st.fam and a.st.fam.kids or{}if f=='mill'then
 local j=q4(c)local z=j and G.at(b,j).id
 if z=='plant'or z=='workshop'or z=='factory'then return true,nil,j end
 elseif f=='family'or f=='kids'then
@@ -150,7 +150,7 @@ local eE=a.hash(a.st.seed,v,311)%R.list.n
 for b6=1,R.list.n do
 local j=(eE+b6-1)%R.list.n+1
 if not(c.chapters and c.chapters[j])then
-local t=R.list:get(j)local lV,g,bj=FP(t[1],c)
+local t=R.list:get(j)local lV,g,bj=FQ(t[1],c)
 if lV then
 i={id=j,stage=1,score=0,due=v,town=c.town,uid=g and a.Memory.id(g),plot=bj,kind=bj and G.at(a.Hero.town(),bj).id,firm=t[1]=='firm'}c.arc=i
 break
@@ -219,7 +219,7 @@ do
 local a=Sim
 local s,d,aO,G,T=a.U,a.L,a.Hero,a.Town,a.A
 local ak={}a.Dashboard=ak
-local function c5(aR,EX,cu)return{aR,function()s.go(EX,cu)end}end
+local function c5(aR,EY,cu)return{aR,function()s.go(EY,cu)end}end
 function ak.rows(e,c,b)local q,ab,hA=a.st,c.home,a.st.story
 local bn=ab and ab.town==b.id
 local a0=bn and ab.own and G.condOf(b.plots[ab.plot])local g=a.Plan.get()if hA and not hA.off and not hA.ended and a.Story.def()then
@@ -241,11 +241,11 @@ elseif c.job and not T.can(T.by.shift)then c1={d(-11337),s.action('shift')[3]}el
 if a0 and a0>0 and a0<10 then g6=c5(d(-11340),'repair',{t=b.id,i=ab.plot})end
 e[#e+1]={'g',c1,g6}e[#e+1]={'g',c5(d(-11341),'overview'),c5(d(-11342),'shortcuts')}for C,z in ipairs(c.favs or{})do e[#e+1]=s.action(z)end
 e[#e+1]={'bar',d(-457),c.health}e[#e+1]={'bar',d(-11343),c.energy}e[#e+1]={'bar',d(-11344),c.food}e[#e+1]={'bar',d(-11345),c.mood}e[#e+1]={'bar',d(-6473),c.clean}e[#e+1]={'t',a.F(d(-11346),c.stock//2,c.stock,a.money(c.bank))}
-e[#e+1]={'g',c5(d(-5058),'week_plan'),c5(d(-6547),'budget')}local Fk=bn and not T.can(T.by.sleep_home)and{d(-11347),s.action('sleep_home')[3]}or c5(d(-11348),'home')local kG=c5(d(-11338),'cat','food')
+e[#e+1]={'g',c5(d(-5058),'week_plan'),c5(d(-6547),'budget')}local Fl=bn and not T.can(T.by.sleep_home)and{d(-11347),s.action('sleep_home')[3]}or c5(d(-11348),'home')local kG=c5(d(-11338),'cat','food')
 if c1[1]==kG[1]then kG=c5(d(-457),'body')end
-e[#e+1]={'g',kG,Fk}local C1=c1==mW or g6==mW
+e[#e+1]={'g',kG,Fl}local C2=c1==mW or g6==mW
 local oE=c1==fL or g6==fL
-e[#e+1]={'g',C1 and c5(d(-3638),'legacy')or c5(d(-11333),'home'),
+e[#e+1]={'g',C2 and c5(d(-3638),'legacy')or c5(d(-11333),'home'),
 oE and c5(d(-845),'compare')or c5(d(-919),'work')}end
 local y5={{'2nL','2nL'},{'2nM','2nM'},{'00q','00q'},{'2nN','2nN'},{'2nO','2nO'},{'2nP','2nP'}}
 local function xL(b)local c=a.st.hero
@@ -318,7 +318,7 @@ end
 return fj,bZ
 end
 function ag.signed(k)return(k>0 and'+'or'')..ao(k)end
-function ag.net(b,fg)local Dp,Fq=aO.tax(b,fg)return fg-Dp-Fq
+function ag.net(b,fg)local Dq,Fr=aO.tax(b,fg)return fg-Dq-Fr
 end
 function ag.forecast(dG)dG=dG or 1
 local c,q,aL=a.st.hero,a.st,aO.town()local B,ab=c.job,c.home

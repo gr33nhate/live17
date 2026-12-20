@@ -120,7 +120,7 @@ end
 return k
 end
 local function bc(...)a.Press.note('life',...)end
-local function DS(c)return a.Self.class(c)<=2 end
+local function DT(c)return a.Self.class(c)<=2 end
 function R.week()local q,c=a.st,a.st.hero
 for C,g in ipairs(c.pp)do
 local A=R.last(g)if A and not A.u and q.day-A.d>=28 then
@@ -141,7 +141,7 @@ local b=q.towns[g.town]if x.gr>=35 and x.gr>x.rs and g.age>=18 then
 if not c.job and not c.hasRec and not c.mayor and not c.jail and not c.army and g.work>0 and G.isOpen(b,g.work)then
 A.u='ref';c.hasRec=true
 bc({'2pr','2pr'},0,_.full(g),g.f and'а'or'',aR(A.k),G.at(b,g.work).name)
-elseif DS(c)and A.w>=60 and b.folk>=50 then
+elseif DT(c)and A.w>=60 and b.folk>=50 then
 A.u=true
 local k=L(2000,(b.folk or 0)//50)if k>0 then a.pay({b.id,'folk'},'hero',k,'gift');bc({'2ps','2ps'},0,_.full(g),a.money(k))end
 elseif c.ill and g.town==c.town and g.work>0 and a.Rep.at(b,g.work)=='med'and a.Hero.medicate(c,5)then
@@ -179,8 +179,8 @@ end
 end
 end
 end
-end)local BQ=_.chance
-function _.chance(b,j,aV,nY)local g=BQ(b,j,aV,nY)local u=g and a.Rep.at(b,g.work)if u then g.rel=V(g.rel+a.Rep.get(u)//10,0,100)end
+end)local BR=_.chance
+function _.chance(b,j,aV,nY)local g=BR(b,j,aV,nY)local u=g and a.Rep.at(b,g.work)if u then g.rel=V(g.rel+a.Rep.get(u)//10,0,100)end
 return g
 end
 function R.meet(b,be)local Q={}for j=1,#b.plots do
@@ -189,18 +189,18 @@ if f and f.cap>0 then Q[#Q+1]=j end
 end
 if#Q==0 then return end
 local g
-for Go=1,6 do
+for Gp=1,6 do
 g=_.chance(b,Q[a.rnd(#Q)],100,true)if g then break end
 end
 if g and be then g.age=be;if be<18 then g.work=0 end end
 return g
 end
 local Ag={{'tr',{'1UT','1UT'}},{'rp',{'1my','1my'}},{'gr',{'2pw','2pw'}},{'fe',{'2px','2px'}},{'rs',{'2py','2py'}}}
-local function DM(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
+local function DN(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
 s.personMore[#s.personMore+1]=function(e,g)if g.rs then
 for C,v in ipairs(Ag)do
 local k=g.rs[v[1]]or 0
-if k>=15 then e[#e+1]={'r',a.T(v[2]),DM(k)}end
+if k>=15 then e[#e+1]={'r',a.T(v[2]),DN(k)}end
 end
 end
 if g.mem and#g.mem>0 then
@@ -251,8 +251,8 @@ if c.food<25 then v=v+3 end
 if cZ=='street'then v=v+4 end
 if c.jail then v=v+6 end
 if v>1 then v=math.max(1,v-a.clamp(U.q(13),-2,2))end
-local CX=(c.stress or 0)>=65
-R.change(c,v,not fw and-5 or CX and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
+local CY=(c.stress or 0)>=65
+R.change(c,v,not fw and-5 or CY and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
 if c.stress>=80 then aO.fx({mood=-2})end
 end
 a.on('night',R.night)T.register('quiet','leisure',{'2q8','2q8'},{mins=120,once=true,run=function(c)R.change(c,-16,-5);aO.fx({mood=5,energy=10})return d(-11529)

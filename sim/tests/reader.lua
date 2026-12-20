@@ -87,6 +87,14 @@ local function checkDock()
     if op[1]=='P' and op[3]>=712 and op[3]<774 then tabs[op[2]//96+1]=true end
   end
   for i=1,5 do assert(tabs[i],'missing early dock picture '..i) end
+  -- the bars and the dock labels come before the map, so the reader's limit cuts the land, not the menu
+  local bar,label
+  for i,op in ipairs(g:ops()) do
+    if i>200 then break end
+    if op[1]=='T' and op[3]==7 then bar=true end
+    if op[1]=='T' and op[3]>=760 then label=true end
+  end
+  assert(bar and label,'menu drawn after the map')
 end
 S.U.home('map')
 for i=1,6 do

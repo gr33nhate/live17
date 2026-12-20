@@ -399,9 +399,15 @@ function U.draw(canvas)
     local more = U.page < U.pages and L('Дальше', 'More') or L('В начало', 'To the top')
     U.btn(W - PAD - 140, 738, 140, 48, more, function() U.page = U.page % U.pages + 1 end, true)
   end
+  -- The bars and the dock go to the reader before the page: when a heavy page (the map) runs past the reader's
+  -- limit of drawing commands, it loses the last of its own strokes, not the menu. The bars' buttons still answer
+  -- before the page's, as when they were drawn last.
+  frame()
+  local bars = U.hits
+  U.hits = {}
   local y = bare and 46 or TOP
   for _, b in ipairs(pages[U.page]) do draw(b, y); y = y + b.tall end
-  frame()
+  for _, h in ipairs(bars) do U.hits[#U.hits + 1] = h end
 end
 
 -- A tap: the button under it; keys turn the pages

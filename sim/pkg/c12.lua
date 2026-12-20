@@ -7,10 +7,10 @@ local jB={}a.RPG=jB
 jB.LIST=a.data(1714,18,18,nil)local hd
 local function aY(i)if not hd then hd={};for j=1,jB.LIST.n do hd[jB.LIST:get(j)[1]]=j end end
 local j=i and hd[i.k]return j and jB.LIST:get(j)end
-local function C7()local B=a.st.hero.job
+local function C8()local B=a.st.hero.job
 local f=B and a.Town.at(a.st.towns[B.town],B.plot)return f and f.id
 end
-local function CN(h,ad,bz)if not h then return''end
+local function CO(h,ad,bz)if not h then return''end
 local c,b=a.st.hero,E.town()local ef=ad and h.mark or h.bmark or h.mark
 if ef then aQ.mark(ef)end
 local eP=ad and h.sec and not h.secw and h.sec
@@ -30,13 +30,13 @@ if not(jf=='betray'or jf=='wronged'or jf=='witness')then g.rel=a.clamp(g.rel+20,
 return'\n'..a.F(d(-11750),a.People.name(g),g.f and'а'or'')end
 end
 return''end
-local function Ea(i)local t=aY(i)if not t then return end
+local function Eb(i)local t=aY(i)if not t then return end
 local F={}for j,D in ipairs(t[6])do
 local o,h=D[2]~=0 and D[2]or nil,D[7]or{}local aj
 if h.prom and#(a.st.hero.prom or{})>=6 then aj=d(-11751)end
-if h.job and C7()~=h.job then aj=d(-11752)end
+if h.job and C8()~=h.job then aj=d(-11752)end
 F[j]={function()local O=a.T(D[1])return o and O..' · '..bb.word((bb.odds(o)))or O
-end,function(Gl)local cA,k,a1=1,nil,nil
+end,function(Gm)local cA,k,a1=1,nil,nil
 if o then cA,k,a1=bb.roll(o,'rpg'..i.k..j)end
 local ad=cA>=0
 local an,at=ad and D[3]or D[5]or D[3],ad and D[4]or D[6]or D[4]
@@ -49,7 +49,7 @@ if ad and h.prom then
 if#(a.st.hero.prom or{})>=6 then return d(-11753)end
 bz=a.Memory.meet(E.town(),18+a.rnd(35))if not bz then return d(-11754)end
 end
-local Em=aQ.apply(x,{why='ill'})local n=a.T(at)..CN(h,ad,bz)local r=aQ.words(Em)
+local En=aQ.apply(x,{why='ill'})local n=a.T(at)..CO(h,ad,bz)local r=aQ.words(En)
 if r~=''then n=n..'\n'..r end
 if o then n=n..'\n'..bb.say(cA,k,a1)end
 a.news({'{1}.','{1}.'},a.st.hero.town,t[4])return n
@@ -59,7 +59,7 @@ end
 am.def('rpg',setmetatable({t=function(i)local t=aY(i);return t and a.T(t[4])or''end,
 x=function(i)local t=aY(i);return t and a.T(t[5])or''end,},{__index=function(C,f)if f~='o'then return end
 local p=a.st.scenes
-return Ea(p and p[1]and p[1].a)end}))function jB.pick()local q=a.st
+return Eb(p and p[1]and p[1].a)end}))function jB.pick()local q=a.st
 q.rpg=q.rpg or{next=q.day+20,seen={}}local Q,nf,K={},{},0
 for j=1,jB.LIST.n do
 local t=jB.LIST:get(j)local ac=q.rpg.seen[t[1]]if not(ac and q.day-ac<1344)and aQ.match(t[2])then
@@ -120,7 +120,7 @@ do
 local a=Sim
 local s,d,T,_,U,G=a.U,a.L,a.A,a.People,a.Check,a.Town
 local R={}a.School=R
-local function Do(c,g)if g and g.town==c.town then for C,p in ipairs(c.pp)do if g==p then return true end end end
+local function Dp(c,g)if g and g.town==c.town then for C,p in ipairs(c.pp)do if g==p then return true end end end
 end
 local function eM(g)local b=a.st.towns[g.town]if not g.work or g.work<=0 or not G.isOpen(b,g.work)then return end
 local f=G.at(b,g.work).id
@@ -143,7 +143,7 @@ return aq
 end
 local function t4(c)return c.pupil and a.Secret.find({uid=c.pupil})
 end
-local function kM(c,g)if not Do(c,g)or g.age<16 or g.mate or g.kin then return d(-11775)end
+local function kM(c,g)if not Dp(c,g)or g.age<16 or g.mate or g.kin then return d(-11775)end
 if g.uid and c.mentor==g.uid then return d(-11776)end
 if g.grad then return d(-11777)end
 local p=t4(c)if p and p~=g then return d(-11778)end
@@ -197,7 +197,7 @@ if g.grad.result==1 then k=k+5 elseif g.grad.result==3 and(g.rs and g.rs.rs or 0
 end
 end
 return a.clamp(k,-10,10)end
-local Ee={{'2uJ','2uJ'},{'2uK','2uK'},{'2uL','2uL'}}function R.rows(e,c)local tf=c.mentor and a.Secret.find({uid=c.mentor})
+local Ef={{'2uJ','2uJ'},{'2uK','2uK'},{'2uL','2uL'}}function R.rows(e,c)local tf=c.mentor and a.Secret.find({uid=c.mentor})
 if tf then e[#e+1]={'b',_.name(tf),function()s.go('person',tf)end,d(-335)}end
 local p=t4(c)if p then
 e[#e+1]={'b',_.name(p),function()s.go('person',p)end,d(-4282)..' · '..p.course.n..'/5'}e[#e+1]={'b',d(-11798),function()
@@ -205,7 +205,7 @@ s.ask(d(-11799),_.name(p),d(-11800),function()if t4(c)==p then p.course=nil;c.pu
 end)end}end
 for C,g in ipairs(c.pp)do
 if g.grad then e[#e+1]={'b',_.name(g),function()s.go('person',g)end,
-g.grad.result and a.T(Ee[g.grad.result])or d(-11801)}end
+g.grad.result and a.T(Ef[g.grad.result])or d(-11801)}end
 end
 end
 s.screens.schoolmates=function()local e={{'h',d(-11164)},{'t',d(-11802)}}R.rows(e,a.st.hero)return e
@@ -228,9 +228,9 @@ for C,p in ipairs(a.st.hero.pp)do if l.uid and l.uid==p.uid or not l.uid and(p.f
 end
 jC.find=dZ
 local aG={deal={{'2uS','2uS'},nil,'police'},theft={{'2uT','2uT'},'theft','police'},bribe={{'2uU','2uU'},'bribe','police'},
-betray={{'2uV','2uV'},nil,'workers'},illegal={{'2uW','2uW'},'illegal','police'}}function jC.add(f,aL,Gh,Et)local c=a.st.hero
+betray={{'2uV','2uV'},nil,'workers'},illegal={{'2uW','2uW'},'illegal','police'}}function jC.add(f,aL,Gi,Eu)local c=a.st.hero
 c.sec=c.sec or{}if#c.sec>=8 then table.remove(c.sec,1)end
-table.insert(c.sec,{k=f,d=a.st.day,t=aL,w=lF(Gh),pub=Et or nil})
+table.insert(c.sec,{k=f,d=a.st.day,t=aL,w=lF(Gi),pub=Eu or nil})
 end
 local function s5(n,aN)n.pub=true
 local t=aG[n.k]or aG.theft
@@ -262,7 +262,7 @@ local function pW(j,g)
 local c=a.st.hero
 table.remove(c.prom,j)bb.cnt('kept')aQ.mark('loyal')if g then a.Memory.remember(g,'kept');g.rel=L(100,g.rel+10)end
 end
-local function BI(j,D,g)local c=a.st.hero
+local function BJ(j,D,g)local c=a.st.hero
 table.remove(c.prom,j)aQ.mark('faithless')if g then a.Memory.remember(g,'broke');g.rel=N(0,g.rel-15)end
 if D.k=='money'and g and a.Law then a.Law.open(g.town,'debt',D.sum*P,0)end
 a.Press.note('life',{'2ul','2ul'},0,g and _.full(g)or'?')end
@@ -284,12 +284,12 @@ end})s.personMore[#s.personMore+1]=function(e,g)for C,p in ipairs(a.st.hero.prom
 if p.k=='money'and dZ(p.w)==g then e[#e+1]=s.action('repay_promise',nil,g,nil,a.money(p.sum*P));break end
 end
 end
-local function tF(F_)local q=a.st
+local function tF(F0)local q=a.st
 local c=q.hero
 if not c or c.dead then return end
 local aS=c.prom or{}for j=#aS,1,-1 do
-local D=aS[j]local g=dZ(D.w)if not g then table.remove(aS,j)elseif q.day>D.due then BI(j,D,g)elseif D.k=='visit'and not(q.way or c.jail or c.army)and c.town==g.town then pW(j,g);a.Press.note('life',{'2us','2us'},0,_.full(g),g.f and'а'or'')
-elseif not F_ and not D.told and D.due-q.day<=7 then
+local D=aS[j]local g=dZ(D.w)if not g then table.remove(aS,j)elseif q.day>D.due then BJ(j,D,g)elseif D.k=='visit'and not(q.way or c.jail or c.army)and c.town==g.town then pW(j,g);a.Press.note('life',{'2us','2us'},0,_.full(g),g.f and'а'or'')
+elseif not F0 and not D.told and D.due-q.day<=7 then
 if not D.uid then c.promiseId=(c.promiseId or 0)+1;D.uid=c.promiseId end
 D.told=am.push('remind',{uid=D.uid})or nil
 end
@@ -372,7 +372,7 @@ and(i==c.railTown or e==c.railTown)and kN(c)==6
 end
 local function g7(b,I)b.service=b.service or{}b.service[I]=a.st.day//7+1
 G.touch(b)end
-local FA=T.register('trade_task','trade',{'2vT','2vT'},{job=true,mins=120,tire=12,test=function(c,b)if c.army or c.jail or c.ill or a.st.way then return d(-11870)end
+local FB=T.register('trade_task','trade',{'2vT','2vT'},{job=true,mins=120,tire=12,test=function(c,b)if c.army or c.jail or c.ill or a.st.way then return d(-11870)end
 if(c.taskUntil or 0)>a.st.day then return a.F(d(-11871),c.taskUntil-a.st.day)end
 if kN(c)==4 then
 local y=c.home
@@ -408,7 +408,7 @@ c.hasRec,c.pupils=true,nil
 a.Press.note('life',{'2vb','2vb'},0)end
 end)s.screens.trade_skill=function()local c=a.st.hero
 local l=kN(c)
-local e={{'h',aO.post(c)or d(-11878)},{'t',a.T(lo[l][2])},s.action(FA,nil,nil,a.T(lo[l][1]),d(-11879))}if l==7 then e[#e+1]={'r',d(-11880),a.money(a.Money.limit())}end
+local e={{'h',aO.post(c)or d(-11878)},{'t',a.T(lo[l][2])},s.action(FB,nil,nil,a.T(lo[l][1]),d(-11879))}if l==7 then e[#e+1]={'r',d(-11880),a.money(a.Money.limit())}end
 if l==6 and R.pass(c.town,c.job.town)then e[#e+1]={'s',d(-11881)..' '..c.railUntil-a.st.day}end
 return e
 end
