@@ -836,9 +836,9 @@ function U.home(name, arg)
   return home(name, arg)
 end
 local live = S.Day.live
-function S.Day.live(n)
+function S.Day.live(n,resume)
   if film then if film.st == S.st then return land() end film = nil end
   if on() then return R.night() end
-  return live(n)
+  return live(n,resume)
 end
 S.on('begin', function() film = nil; if S.st then S.st.way = nil end end)

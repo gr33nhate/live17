@@ -354,7 +354,13 @@ local function signed(n) return (n > 0 and ' +' or ' ') .. n end
 function Self.apply(fx, o)
   o = o or {}
   local x = fx
-  if o.as then x = {}; for k, v in pairs(fx) do x[o.as[k] or k] = v end end
+  if o.as then
+    -- A targeted effect (tr) wins over the generic one (trust), in either hash order.
+    x={}
+    for k,v in pairs(fx) do
+      if o.as[k] or x[k]==nil then x[o.as[k] or k]=v end
+    end
+  end
   local st, h = S.st, S.st.hero
   local t = o.town or Hero.town()
   local parts = o.parts or {}

@@ -541,7 +541,7 @@ end
 local function temperWeek(h)
   local s, day = B.temper(), S.st.day
   count(h)
-  for k in pairs(s.have) do local w = KIND:get(k).w; if w then Hero.fx(w, 'gloom') end end
+  for _,k in ipairs(TRAITS) do local w = s.have[k] and KIND:get(k).w; if w then Hero.fx(w, 'gloom') end end
   if s.have.thrift and rnd(4) == 1 and h.stock < 20 then h.stock = h.stock + 1 end
   if not h.jail and not h.army then
     if s.have.hands then pay((2 + rnd(5)) * RATE, 'folk', 'wages') end
@@ -1088,7 +1088,9 @@ S.on('week', function()
   for _, k in ipairs(AILS) do
     local e = h.ail and h.ail[k]
     if not e then
-      if rnd(480000) <= S.risk(yearly(h, k)) then B.catch(k) end
+      local risk=yearly(h,k)
+      if h.pred==k and ((h.stress or 0)>=60 or h.food<30) then risk=risk+risk//2 end
+      if rnd(480000) <= S.risk(risk) then B.catch(k) end
     elseif held(e) then    -- quiet for half a year
     elseif e.s == 3 then
       local d = DATA:get(k)

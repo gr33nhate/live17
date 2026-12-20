@@ -121,7 +121,7 @@ local function check(a,e)
   local sk,k=e[1],child(a)
   return {s={stat[sk],g==2 and 10 or 6},sk=sk,p=person(a) or (k and {rel=k.bond}),
     history=e[2]=='dirty' and 'crook' or deeds[g],g=S.Rep.NAME[e[2]] and e[2] or nil,
-    dom=sk=='med' and 'med' or g==2 and 'work' or g==5 and 'danger' or 'social',d=g==7 and 12 or g==5 and 8 or 0,
+    dom=sk=='med' and 'med' or g==2 and 'work' or g==5 and 'danger' or 'social',d=(g==7 and 12 or g==5 and 8 or 0)-S.Pulse.edge(g),
     body=(sk=='build' or sk=='eng' or sk=='fight') and 'arms' or nil}
 end
 local function unable(a)

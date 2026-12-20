@@ -599,6 +599,7 @@ scr.person = function(p)
   b = { card(p) }
   if S.said then b[#b + 1] = { 'note', S.said } end
   b[#b + 1] = { 't', P.about(p) }
+  S.Pulse.about(b,p)
   b[#b + 1] = { 'b', L('Поговорить', 'Have a talk'), function() Tk.open(p); U.go('talk', p) end, nil, here(p) }
   for id in ('treat stay repay letter'):gmatch('%a+') do
     local a = A.by[id]

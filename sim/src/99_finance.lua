@@ -47,8 +47,9 @@ function F.net(t, gross)
   local localTax, stateTax = H.tax(t, gross)
   return gross - localTax - stateTax
 end
--- Seven ordinary days at today's prices. Do not turn the calendar or spend the world's RNG.
-function F.forecast()
+-- One or four weeks at today's prices. Do not turn the calendar or spend the world's RNG.
+function F.forecast(weeks)
+  weeks=weeks or 1
   local h, st, town = S.st.hero, S.st, H.town()
   local j, home = h.job, h.home
   local rent, keep, meal, gross, shifts = 0, 0, 0, 0, 0
@@ -65,29 +66,30 @@ function F.forecast()
   local store = S.Plan.market(town)
   local stock, hunger = h.stock, h.food
   -- Cash arrives on Saturday night. Work after that goes towards the following pay day.
-  local payIn=(5-st.day%7)%7
+  local pay,due=0,j and j.due or 0
   local pending=j and {town=j.town,plot=j.plot,tier=j.tier,plus=j.plus,wn=j.wn or 0}
-  if j then gross=j.due end
-  for d = 0, 6 do
+  for d = 0, weeks*7-1 do
     if j and j.town == town.id and not h.ill and (st.day + d) % 7 < 6 and (d > 0 or not A.can(A.by.shift)) then
-      if d<=payIn then
-        gross=gross+S.Work.shiftPay(h,pending)
-        pending.wn=pending.wn+1
-      end
+      due=due+S.Work.shiftPay(h,pending)
+      pending.wn=pending.wn+1
       shifts = shifts + 1
       hunger = math.max(0, hunger - 10)
+    end
+    if j and (st.day+d)%7==5 then
+      pay=pay+F.net(st.towns[j.town],due)
+      gross,due,pending.wn=gross+due,0,0
     end
     if stock < 3 and store then meal = meal + A.costOf(A.by.buy_food, town, store); stock = stock + 14 end
     for _ = 1, 2 do if hunger <= 75 and stock > 0 then hunger = math.min(100, hunger + 35); stock = stock - 1 end end
     hunger = math.max(0, hunger - 40)
   end
-  local pay = j and F.net(st.towns[j.town],gross) or 0
   if not j and h.mayor and st.civ and st.civ.of then
     local c=st.towns[st.civ.of.c]
-    gross=math.min(S.Civic.salary(c),math.max(0,c.gov))
+    gross=math.min(weeks*S.Civic.salary(c),math.max(0,c.gov))
     pay=gross
   end
-  local living=S.Living.quote()
+  local living=weeks*S.Living.quote()
+  rent,keep=rent*weeks,keep*weeks
   return { living=living, pay = pay, shifts = shifts, rent = rent + keep, food = meal, net = pay - rent - keep - meal - living,
     short = not store and stock < 3, tax = gross - pay }
 end
@@ -98,9 +100,9 @@ U.screens.budget = function()
   local b = { {'h', L('Личный бюджет','Personal budget')}, {'r', L('На руках','Cash'), money(h.cash)},
     {'r', L('В банке','Bank'), money(h.bank)}, {'r', L('Долги','Debt'), money((h.debt or 0) + S.Money.owed())},
     {'t', S.F(L('За {1} дн.  {2}','Over {1} days  {2}'), n, F.signed(net))} }
-  local month=F.forecast()
+  local month=F.forecast(4)
   local service=S.Money.service(4)
-  b[#b+1]={'r',L('Прогноз на 28 дней','28-day outlook'),F.signed(month.net*4-service)}
+  b[#b+1]={'r',L('Прогноз на 28 дней','28-day outlook'),F.signed(month.net-service)}
   b[#b+1]={'b',L('Платежи по кредитам','Loan payments'),U.link('bank'),money(service)}
   b[#b+1]={'s',L('Четыре обычные недели по текущим ценам за вычетом платежей банку. Без разовых расходов.','Four normal weeks at current prices after loan payments. Excludes one-off costs.')}
   b[#b+1]={'b',L('Уровень расходов','Living expenses'),U.link('living'),money(S.Living.quote())}

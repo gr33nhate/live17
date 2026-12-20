@@ -398,7 +398,7 @@ function W.route(from, to, only)
   local best, prev, done = { [from] = 0 }, {}, {}
   while true do
     local at
-    for id, d in pairs(best) do if not done[id] and (not at or d < best[at]) then at = id end end
+    for id, d in pairs(best) do if not done[id] and (not at or d < best[at] or d==best[at] and id<at) then at = id end end
     if not at or at == to then break end
     done[at] = true
     for _, r in ipairs(W.roadsOf(at)) do
@@ -425,7 +425,7 @@ function W.reach(from)
   local best, done = { [from] = 0 }, {}
   while true do
     local at
-    for id, d in pairs(best) do if not done[id] and (not at or d < best[at]) then at = id end end
+    for id, d in pairs(best) do if not done[id] and (not at or d < best[at] or d==best[at] and id<at) then at = id end end
     if not at then break end
     done[at] = true
     for _, r in ipairs(W.roadsOf(at)) do

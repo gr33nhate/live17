@@ -30,9 +30,8 @@ S.Scene.def('newchief',{
   t={'Вчера за соседним столом','Yesterday at the next desk'},
   who=S.Secret.find,
   x=function(a)
-    local p=S.Secret.find(a)
-    return (p and P.name(p) or '')..L(' теперь руководит отделом. Первое поручение — проверить старые табели. У напарника пропущен день.',
-      ' now runs the department. You check the old timesheets and spot a missing day for a colleague.')
+    return L('Ваш напарник теперь руководит отделом. Первое поручение — проверить старые табели. У напарника пропущен день.',
+      'Your colleague now runs the department. You check the old timesheets and spot a missing day for a colleague.')
   end,
   o={
     {{'Сообщить как есть','Report the gap'},function(a)
@@ -49,7 +48,7 @@ S.Scene.def('newchief',{
     end,can=patient}
   }})
 local function advance(p,h,month)
-  if p.age<18 or p.mate or p.kin then return end
+  if not p.age or p.age<18 or p.mate or p.kin or not p.work then return end
   local st=S.st
   local uid=S.Memory.id(p)
   local roll=S.hash(st.seed,uid,month,731)
@@ -72,10 +71,10 @@ local function advance(p,h,month)
   end
   if working and rank<3 and roll//100000%100<(aim==1 and 8 or 3) then
     rank=rank+1
-    if rank==3 and S.Career.member(h,2)==p and not h.chiefDay and S.Scene.push('newchief',{uid=uid}) then
+    if rank==3 and S.Career.member(h,2)==p and not h.job.chiefDay and S.Scene.push('newchief',{uid=uid}) then
       local team=h.job.team
       team[1],team[2]=uid,team[1]
-      h.chiefDay=st.day
+      h.job.chiefDay=st.day
     else S.news({'Повышение на службе у {1}.','{1} earned a promotion.'},0,P.full(p)) end
   end
   p.grade=math.max(1,rank)
@@ -99,8 +98,8 @@ function X.about(b,p)
   if p.sibling then b[#b+1]={'s',p.f and L('Сестра','Sister') or L('Брат','Brother')} end
   if not p.aim or p.mate then return end
   b[#b+1]={'s',(p.aim==1 and L('Цель — карьера','Goal — career') or p.aim==2 and L('Цель — семья','Goal — family') or L('Цель — достаток','Goal — savings'))
-    ..L(' · достаток ',' · means ')..p.means..L('/100 · ранг ','/100 · rank ')..(p.work>0 and p.grade or 0)..'/3'
-    ..(p.wed and L(' · в браке, детей ',' · married, children ')..(p.children or 0) or '')}
+    ..L(' · достаток',' · means')..' '..p.means..L('/100 · ранг','/100 · rank')..' '..(p.work>0 and p.grade or 0)..'/3'
+    ..(p.wed and L(' · в браке, детей',' · married, children')..' '..(p.children or 0) or '')}
 end
 S.Scene.def('division',{
   t={'Спор о наследстве','Disputed estate'},who=S.Secret.find,
@@ -141,4 +140,87 @@ function X.inherit(old,h,k,far,sibs)
       break
     end
   end
+end
+local branch={{'дочь','daughter'},{'сын','son'},{'дальняя родня','distant kin'},{'супруги','spouses'}}
+function X.tree(b,h)
+  for _,p in ipairs(h.pp) do
+    if p.sibling then b[#b+1]={'b',P.name(p),function() U.go('person',p) end,p.f and L('Сестра','Sister') or L('Брат','Brother')} end
+  end
+  if h.pred then b[#b+1]={'s',(h.pred=='heart' and L('Семейный риск болезней сердца','Family heart risk') or L('Семейный риск диабета','Family diabetes risk'))..
+    L(' выше при стрессе от 60 или сытости ниже 30.',' rises at stress 60 or fullness below 30.')} end
+  if h.talent then b[#b+1]={'s',L('Семейное мастерство дало +5 к навыку.','Family expertise gave +5 skill.')} end
+  for _,r in ipairs(S.st.heritage or {}) do
+    b[#b+1]={'t',(r.person and P.name(r.person) or r.who)..(r.heir and ' → '..S.T(branch[r.heir]) or '')
+      ..((r.firms or 0)>0 and L(' · семейных дел',' · family firms')..' '..r.firms or '')}
+  end
+  b[#b+1]={'g',{L('Наследие','Legacy'),U.link('legacy')},{L('Завещание','Will'),U.link('testament')}}
+end
+-- Only actions safe to repeat without an object, person or amount are pinnable.
+local ids=' shift read walk stroll wash buy_food meal pray sport doctor medicine sleep_home '
+local function pos(list,id)
+  for i,k in ipairs(list or {}) do if k==id then return i end end
+end
+function X.recent(id)
+  if not id or not ids:find(' '..id..' ',1,true) then return end
+  local h=S.st.hero
+  local list=h.lastActs or {}
+  h.lastActs=list
+  local i=pos(list,id)
+  if i then table.remove(list,i) end
+  table.insert(list,1,id)
+  list[5]=nil
+end
+U.screens.shortcuts=function()
+  local h=S.st.hero
+  local b={{'h',L('Быстрые действия','Shortcuts')}}
+  if h.lastActs then
+    b[#b+1]={'s',L('Недавние','Recent')}
+    for _,id in ipairs(h.lastActs) do b[#b+1]=U.action(id) end
+  end
+  b[#b+1]={'t',L('Закрепите до двух действий на главной. Повторное нажатие уберёт кнопку.','Pin up to two actions on the home screen. Tap again to unpin.')}
+  for id in ids:gmatch('%S+') do
+    local i=pos(h.favs,id)
+    b[#b+1]={'b',(i and '- ' or '+ ')..S.T(A.by[id].name),function()
+      local list=h.favs or {}
+      if i then table.remove(list,i) elseif #list<2 then list[#list+1]=id end
+      h.favs=list
+    end,nil,not i and h.favs and #h.favs>=2 and L('Сначала снимите одну кнопку.','Unpin another action first.') or nil}
+  end
+  return b
+end
+U.screens.overview=function()
+  local st,h=S.st,S.st.hero
+  local b={{'h',L('Сводка','Overview')}}
+  local function row(name,link,info) b[#b+1]={'b',name,U.link(link),info} end
+  if h.ill or h.inj or h.health<40 then row(L('Нужно лечение','Treatment needed'),'clinic') end
+  if (h.burnout or 0)>=60 then row(L('Выгорание. Снизить темп','Burnout. Adjust pace'),'week_plan') end
+  if h.stock<3 then b[#b+1]=U.action('buy_food',nil,nil,L('Мало еды. Пополнить запас','Low food. Restock')) end
+  if not h.home then row(L('Нужен ночлег','Find a bed'),'home') end
+  if (h.stress or 0)>=60 then row(L('Высокий стресс','High stress'),'schedule') end
+  if st.story and st.story.pend and not st.story.off then row(L('Ждут решения','Pending decision'),'story') end
+  if st.wk and (st.wk.rem or 0)>0 then row(L('Продолжить план','Resume plan'),'week_plan',st.wk.rem..L(' дн.',' d')) end
+  local due,late=S.Money.service(4)
+  if late>0 then row(L('Просрочка по кредиту','Loan overdue'),'bank') end
+  local days
+  for _,o in ipairs(h.prom or {}) do days=math.min(days or o.due,o.due) end
+  row(L('Обязательства','Duties'),'duties',days and math.max(0,days-st.day)..L(' дн.',' d') or nil)
+  row(L('Прогноз на 28 дней','28-day outlook'),'budget',S.Funds.signed(S.Funds.forecast(4).net-due))
+  if H.town().scarcity then b[#b+1]={'s',L('Нехватка кадров. На квалифицированной работе +','Staff shortage. Skilled pay +')..H.town().scarcity..'%'} end
+  row(L('Семейное древо','Family tree'),'tree')
+  row(L('Настройки плана','Plan settings'),'stops')
+  row(L('Память и версия','Memory and version'),'performance')
+  b[#b+1]={'t',L('Последние периоды по плану','Recent planned periods')}
+  for _,r in ipairs(h.reviews or {}) do
+    b[#b+1]={'r',L('Дни','Days')..' '..(r[1]+1)..'–'..(r[1]+r[2]),S.Funds.signed(r[3])}
+    b[#b+1]={'s',S.F(L('Здоровье {1} · настрой {2} · навык {3} · стресс {4}','Health {1} · mood {2} · skill {3} · stress {4}'),r[4],r[5],r[6],r[7])}
+  end
+  return b
+end
+U.screens.performance=function()
+  return {{'h','LifeSim '..S.ver},
+    {'r',L('Память Lua','Lua heap'),S.memKB()..' KiB'},
+    {'r',L('Пик при переходах','Screen peak'),S.Log.peak..' KiB'},
+    {'s',S.Log.at..' · '..tostring(S.bankMode)},
+    {'b',L('Журнал ошибок','Error log'),U.link('log')},
+    {'b',L('Освободить временные данные','Collect garbage'),function() S.collect() end}}
 end

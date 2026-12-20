@@ -4,9 +4,11 @@ local L,U,H,T,A=S.L,S.U,S.Hero,S.Town,S.A
 local M={}
 S.Bio=M
 function M.record(h,debit,sum)
-  local r=S.st.wk and S.st.wk.pending
+  local w=S.st.wk
+  local r=w and (w.pending or (w.rem or 0)>0 and w.report)
   if r and h==S.st.hero then
     local key=debit and 'outflow' or 'inflow'
+    if not w.pending then key='pause'..key end
     r[key]=(r[key] or 0)+sum
   end
   local k=debit and 'spentLife' or 'earnedLife'

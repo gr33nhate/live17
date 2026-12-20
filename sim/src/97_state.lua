@@ -249,9 +249,9 @@ S.on('week', function()
     local wk = st.day // 7
     if t.big then
       t.bq = t.bq or {}
-      for id in pairs(t.big) do
-        local e = TOWNW[TBY[id]]
-        if e then t.bq[id] = keep({ t.id, 'gov' }, t.gov, townCost(t, e) // 1500, t, t.bq[id], wk) end
+      for _,e in ipairs(TOWNW) do
+        local id=e[1]
+        if t.big[id] then t.bq[id] = keep({ t.id, 'gov' }, t.gov, townCost(t, e) // 1500, t, t.bq[id], wk) end
       end
     end
     local bw = t.bw
@@ -268,9 +268,9 @@ S.on('week', function()
       local c = r.c
       local acc = TL.stateAcc(t)
       r.q = r.q or {}
-      for id in pairs(r.d) do
-        local e = NATW[NBY[id]]
-        if e and e[3] > 0 then r.q[id] = keep(acc, t.state, people(n) * e[3] * 100 // 1500, t, r.q[id], wk) end
+      for _,e in ipairs(NATW) do
+        local id=e[1]
+        if r.d[id] and e[3] > 0 then r.q[id] = keep(acc, t.state, people(n) * e[3] * 100 // 1500, t, r.q[id], wk) end
       end
       if c and t.state >= c[3] then
         -- the country's builders are paid where the work is

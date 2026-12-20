@@ -4,6 +4,15 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.34.0
+
+- Choose One month in Week plan. After a pause, choose the remaining days to keep one report of income, expenses, shifts and changes in health and mood. Pause rules can allow doctor visits for mild illness using cash above your reserve and skip minor errands without follow-ups. Both settings start off.
+- Overview shows alerts, the closest promise deadline, a 28-day budget forecast and six recent reports. Shortcuts lets you repeat four recent actions or pin two to your home screen.
+- Acquaintances get promoted, start families and share food. A colleague may become your supervisor. Honesty, ambition, empathy, risk tolerance, discipline and the need for approval grow out of past decisions and experience and affect your choices and odds.
+- Skilled wages rise when a town is short of workers. Similar businesses compete for income. Inherited firms gain a family bonus. The bank considers combined loan payments. Five consecutive missed payments can lead to bankruptcy after collection.
+- The family tree includes siblings and records succession. Children may inherit expertise and a predisposition to illness. Unequal shares can lead to an inheritance dispute.
+- Open Memory and version in Overview to check Lua memory and the error log.
+
 ## New in 0.33.1
 
 The game now writes saves in smaller batches and uses less memory for maps, buildings and portraits. Install the complete 0.33.1 package. The translation index format has changed.

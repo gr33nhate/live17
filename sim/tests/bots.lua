@@ -15,18 +15,23 @@
 --   SCEN=mix LIVES=30 YEARS=60 SIM_PKG=sim/pkg lua5.4 sim/tests/bots.lua
 -- 20 lives on the whole game: a bot that works, studies, saves, spends when rich, answers every page at random
 local LIVES, YEARS = tonumber(os.getenv('LIVES') or 20), tonumber(os.getenv('YEARS') or 40)
-local files = {}
-local fake = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
-files['simlang.txt'] = 'ru'
 dofile('sim/tests/strict.lua')
-dofile(os.getenv('SIM_PKG') .. '/index.lua'); on_load(fake)
-local S = Sim
-local A, Hero, Town, W = S.A, S.Hero, S.Town, S.W
-S.Create.level=tonumber(os.getenv('LEVEL') or '2')
-assert(S.Create.level==1 or S.Create.level==2 or S.Create.level==3)
-local RATE = S.RATE or 40
+local files,fake,S,A,Hero,Town,W,U
 local function turn() for q = 1, 200 do if fake.turn() == 0 then break end end end
-turn()
+local function boot()
+  files={['simlang.txt']='ru'}
+  fake=dofile('sim/tests/fake.lua')({timers=true,files=files,seed=9})
+  ctx=nil
+  dofile(os.getenv('SIM_PKG')..'/index.lua')
+  on_load(fake)
+  S=Sim
+  A,Hero,Town,W,U=S.A,S.Hero,S.Town,S.W,S.U
+  S.Create.level=tonumber(os.getenv('LEVEL') or '2')
+  assert(S.Create.level==1 or S.Create.level==2 or S.Create.level==3)
+  turn()
+end
+boot()
+local RATE = S.RATE or 40
 local function total() local st, h = S.st, S.st.hero; local s = st.world + (st.worldBig or 0) * 1000000000 + h.cash + h.bank; for _, t in ipairs(st.towns) do s = s + t.folk + t.biz + t.gov + (t.state or 0) end; return s end
 local function try(id, i, x) local a = A.by[id]; if not a then return false end; local ok, r = pcall(A.run, a, i, x); if not ok then ERR(id .. ': ' .. tostring(r)); return false end; return r end
 local errs, errN = {}, 0
@@ -55,7 +60,6 @@ local function wise(o, a, list)
   end
   return best[S.rnd(#best)]
 end
-local U = S.U
 -- press the first enabled button of the top screen whose label matches; a confirm page is answered yes
 local function press(pats)
   local top = U.stack[#U.stack]
@@ -141,6 +145,8 @@ for life = tonumber(os.getenv('FIRST') or '1'), LIVES do
   SCEN = SCEN0 == 'mix' and MIX[(life - 1) % #MIX + 1] or SCEN0=='dozen' and DOZEN[(life-1)%#DOZEN+1] or SCEN0
   local year = ({ 1890, 1905, 1925, 1950 })[life % 4 + 1]
   if profile then seen,distinct,repeats={},0,0 end
+  -- A batch must not import the previous bot’s hall, archive or module caches.
+  if SCEN0=="dozen" and S.st then boot() end
   S.st = nil
   fake.seed = life * 7919
   if SCEN0=='dozen' then S.Face.seed(fake.seed) end -- independent of FIRST and batch size
@@ -195,7 +201,7 @@ for life = tonumber(os.getenv('FIRST') or '1'), LIVES do
             elseif type(v) == 'function' then local i = 1; while true do local nm, x = debug.getupvalue(v, i); if not nm then break end; n = n + size(x); i = i + 1 end end
             parts[#parts + 1] = { k, n }
           end
-          table.sort(parts, function(a, b) return a[2] > b[2] end)
+          table.sort(parts, function(a, b) return a[2] > b[2] or a[2]==b[2] and a[1]<b[1] end)
           local out = {}
           for i = 1, 25 do if parts[i] then out[#out + 1] = parts[i][1] .. '=' .. parts[i][2] // 1024 end end
           io.stderr:write('  parts ', table.concat(out, ' '), '\n')
@@ -262,7 +268,12 @@ for life = tonumber(os.getenv('FIRST') or '1'), LIVES do
           end
           if h.ill then lg.ill = lg.ill + 1; if not try('ward') then if not try('doctor') then if not try('queue') then try('medicine') end end end end
           if h.inj then try('cast') end
-          for k in pairs(h.ail or {}) do lg.cureTry = (lg.cureTry or 0) + 1; local ok = try('cure', nil, k); if ok then lg.cure = (lg.cure or 0) + 1 elseif os.getenv('AILDBG') and st.day % 28 == 0 then io.stderr:write('AIL ', k, ' s', tostring(h.ail[k].s), ' v', tostring(h.ail[k].v), ' no: ', tostring(A.can(A.by.cure, nil, k)), ' cash ', h.cash // 100, '\n') end end
+          if h.ail then
+            local order={}
+            for k in pairs(h.ail) do order[#order+1]=k end
+            table.sort(order)
+            for _,k in ipairs(order) do lg.cureTry = (lg.cureTry or 0) + 1; local ok = try('cure', nil, k); if ok then lg.cure = (lg.cure or 0) + 1 elseif os.getenv('AILDBG') and st.day % 28 == 0 then io.stderr:write('AIL ', k, ' s', tostring(h.ail[k].s), ' v', tostring(h.ail[k].v), ' no: ', tostring(A.can(A.by.cure, nil, k)), ' cash ', h.cash // 100, '\n') end end
+          end
           if h.health < 50 and not h.ill then try('doctor'); try('queue') end
           if not (h.home and h.home.town == t.id) and (SCEN~='homeless' or st.day-start>=336) then
             local best, br
@@ -465,7 +476,7 @@ print("secs", os.clock() - clk); print("-- deaths"); for k, v in pairs(deaths) d
 print('-- errors', errN); for k, v in pairs(errs) do print(v, k:sub(1, 200)) end
 local list = {}
 for k, v in pairs(scenes) do list[#list + 1] = { k, v } end
-table.sort(list, function(a, b) return a[2] > b[2] end)
+table.sort(list, function(a, b) return a[2] > b[2] or a[2]==b[2] and a[1]<b[1] end)
 print('-- pages seen', #list)
 local line = {}
 for _, r in ipairs(list) do line[#line + 1] = r[1] .. '=' .. r[2] end

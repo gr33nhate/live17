@@ -38,6 +38,8 @@ function D.rows(b,h,t)
   elseif h.clean<20 then first=link(L('Помыться','Wash'),'cat','rest') end
   if cond and cond > 0 and cond < 10 then second=link(L('Ремонт дома','Repair home'),'repair',{t=t.id,i=home.plot}) end
   b[#b+1] = {'g',first,second}
+  b[#b+1]={'g',link(L('Сводка','Overview'),'overview'),link(L('Быстрые действия','Shortcuts'),'shortcuts')}
+  for _,id in ipairs(h.favs or {}) do b[#b+1]=U.action(id) end
   b[#b+1] = {'bar',L('Здоровье','Health'),h.health}
   b[#b+1] = {'bar',L('Силы','Energy'),h.energy}
   b[#b+1] = {'bar',L('Сытость','Fullness'),h.food}

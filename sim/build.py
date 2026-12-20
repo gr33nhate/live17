@@ -177,6 +177,16 @@ def main():
     out = ROOT / f"LifeSim-{version}.xtapp"
     if out.exists() and "--force" not in sys.argv:
         sys.exit(f"{out.name} exists: raise ver in sim/src/00_base.lua (the reader's sync refuses a repeated name) or pass --force")
+    # Only package a full game that passed the reader-facing regression checks.
+    # SIM_PKG builds above may deliberately omit modules for profiling.
+    if banks:
+        env = dict(os.environ, SIM_PKG=str(PKG))
+        for test in ("release", "pulse"):
+            result = subprocess.run(["lua5.4", f"sim/tests/{test}.lua"], env=env, cwd=ROOT,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            if result.returncode:
+                sys.exit(result.stdout)
+            print(f"{test} OK")
     py = ROOT / ".venv" / "bin" / "python"
     res = subprocess.run([str(py), str(ROOT / "tools" / "xtpack.py"), str(PKG), "-o", str(out), "--big"], capture_output=True, text=True)
     if res.returncode != 0:

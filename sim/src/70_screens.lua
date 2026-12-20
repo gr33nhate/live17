@@ -19,6 +19,7 @@ local function button(a, i, x, label, sub, after)
   local no = A.can(a, i, x)
   local function run()
     local ok = A.run(a, i, x)
+    if ok and S.Pulse then S.Pulse.recent(a.id) end
     if S.st.hero.dead then S.forget(); U.home('dead') elseif ok then
       if a.cat == 'sleep' or a.id == 'ward' or a.id == 'stay' then S.save(); U.home('hero') elseif after then after() end
     end

@@ -38,7 +38,7 @@ function P.add(who,important)
   if #h.pp >= P.MAX() then
     local low
     for n, q in ipairs(h.pp) do
-      if (important or q.rel <= who.rel) and not (q.lt or q.kin or q.mate or (q.lent or 0)>0 or S.Memory and S.Memory.protected(q)) and (not low or q.rel < h.pp[low].rel) then low = n end
+      if (important or q.rel <= who.rel) and not (q.lt or q.kin or q.sibling or q.mate or (q.lent or 0)>0 or S.Memory and S.Memory.protected(q)) and (not low or q.rel < h.pp[low].rel) then low = n end
     end
     if low then table.remove(h.pp,low)
     elseif not (who.lt or who.name) then return end -- life ties and named origin characters must exist

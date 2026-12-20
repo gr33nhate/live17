@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.33.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.34.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -16,11 +16,11 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 
 ## What is new
 
-The latest version is 0.33.1: the game uses less memory on the reader. Versions 0.29–0.33 brought checks of character, standing with groups, people who remember, secrets and promises, pay by trade, specialisations, upbringing, hobbies, mentors and over 350 situations. [All changes by version](docs/CHANGES.md).
+In 0.34.0 you can plan 28 days, pause for a decision and get one report for the whole period. Open Overview and Shortcuts from the home screen. People start families and get promoted, and heirs can dispute the estate. [All changes by version](docs/CHANGES.md).
 
 ## What is in the game
 
-One life in an invented world of the last century. A turn is a day or a week. There is no goal you must reach: what becomes of you is up to you and to chance.
+One life in an invented world of the last century. Play a day, a week or a planned month. There is no goal you must reach: what becomes of you is up to you and to chance.
 
 The world is a set of records that the rules read. Jobs, prices, illness, rumours and regard come from what the world holds, not from cards drawn at random.
 
@@ -58,7 +58,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.33.1.xtapp](LifeSim-0.33.1.xtapp).
+1. Download [LifeSim-0.34.0.xtapp](LifeSim-0.34.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

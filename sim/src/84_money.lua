@@ -92,8 +92,10 @@ local TX = S.data({
 local KIND = { g = {'Кредит','Loan'}, s = {'Учебный заём','Student loan'}, b = {'Кредит на дело','Business loan'}, h = {'Ипотека','Mortgage'}, m = {'Долг больнице','Hospital bill'} }
 local function loanOf(k) for _, l in ipairs(mon().ln) do if l.k == k then return l end end end
 -- How much the bank trusts this person with: eight weekly incomes, more against property
+local function income(h) return h.job and S.Work.weekPay(h,h.job) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
 function M.limit()
   local h, t = hero(), Hero.town()
+  if (h.insolvent or 0)>S.st.day then return 0 end
   local lim, own = h.job and S.Work.weekPay(h,h.job) * 8 or S.st.civ and S.st.civ.of and S.wx(1240) * 8 or 0, false
   for i = 1, #t.plots do if t.plots[i] >> 16 & 3 == 2 then own = true; lim = lim + Town.price(t, i) // 4 end end
   for _, l in ipairs(mon().ln) do if l.k ~= 's' then lim = lim - l.p end end
@@ -215,7 +217,12 @@ scr.bank = function()
   local h, m, t = hero(), mon(), Hero.town()
   local here = Town.has(t, 'bank')
   local b = { { 'h', L('Банк', 'The bank') }, { 'r', L('На счёте', 'On deposit'), money(h.bank) .. L(' · 2% в год', ' · 2% a year') } }
-  if (h.insolvent or 0)>S.st.day then b[#b+1]={'s',L('Банкротство. До снятия запрета на кредит, дн. ','Bankruptcy. Days until credit resumes ')..(h.insolvent-S.st.day)} end
+  local service=M.service(1)
+  if service>0 then
+    b[#b+1]={'r',L('Взносы за неделю','Weekly payments'),money(service)}
+    b[#b+1]={'r',L('40% заработка','40% of wages'),money(income(h)*2//5)}
+  end
+  if (h.insolvent or 0)>S.st.day then b[#b+1]={'s',L('Банкротство. До снятия запрета на кредит, дн.','Bankruptcy. Days until credit resumes')..' '..(h.insolvent-S.st.day)} end
   if here then
     b[#b + 1] = U.moneyRow('put')
     b[#b + 1] = U.moneyRow('take')
@@ -249,7 +256,7 @@ scr.bank = function()
   local pal = h.job
   for _, p in ipairs(h.pp) do if p.rel >= 60 then pal = true end end
   b[#b + 1] = { 'b', sums(L('Учебный заём $120 · 7,5% · $8 в неделю', 'Student loan $120 · 7.5% · $8 a week')), function() ask(L('Взять учебный заём?', 'Take the student loan?'), sums(L('$120 · 7,5% · $8 в неделю', '$120 · 7.5% · $8 a week')), L('Взять', 'Take'), function() borrow('s', 120 * RATE, 75, 8 * RATE) end) end, nil,
-    loanOf('s') and L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.')
+    (h.insolvent or 0)>S.st.day and L('После банкротства кредит закрыт.','Credit suspended after bankruptcy.') or loanOf('s') and L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.')
     or not pal and L('Для студенческого займа нужен поручитель (знакомый с доверием 60+) или доход', 'Student loan requires guarantor (trust 60+) or income') or nil }
   return b
 end
@@ -726,12 +733,11 @@ local function weekly(n, r, years)
 end
 -- the least of one's own the bank asks
 function M.own(kind, cost) return cost * DOWN[kind][1] // 100 end
-local function income(h) return h.job and S.Work.weekPay(h,h.job) or S.st.civ and S.st.civ.of and S.wx(1240) or 0 end
 -- the bank answers: nil for yes, else why not
 local function burden(kind,h,w,cost)
   if (h.insolvent or 0)>S.st.day then return L('После банкротства кредит закрыт.','Credit suspended after bankruptcy.') end
   local inc=income(h)+(kind=='b' and cost//150 or 0)
-  if w>0 and (inc>0 or kind=='g') and M.service(1)+w>inc*2//5 then
+  if w>0 and M.service(1)+w>inc*2//5 then
     return L('Все платежи вместе выше 40% заработка.','Combined payments exceed 40% of earnings.')
   end
 end
@@ -745,7 +751,6 @@ local function refuse(kind, h, t, w, cost)
   if h.traits and h.traits.record then return L('С судимостью банк в долг не даёт.', 'With a record the bank lends nothing.') end
   local inc = income(h) + (kind == 'b' and cost // 150 or 0)
   if kind == 'h' and inc == 0 then return L('Ипотеку дают тем, у кого есть работа.', 'A mortgage is for those with a job.') end
-  if w > 0 and inc == 0 then return F(L('Платёж больше двух пятых заработка ({1} в неделю): возьмите взнос больше или срок длиннее.', 'The payment is over two fifths of your earnings ({1} a week): pay more first or take longer.'), money(inc)) end
 end
 function M.credit(kind, cost, fn, key, d, y)
   local h = hero()

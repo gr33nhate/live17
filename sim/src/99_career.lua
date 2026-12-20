@@ -50,7 +50,7 @@ function R.support(h)
     local p=R.member(h,i)
     if p then
       local f=p.rs
-      points=points+S.clamp((p.rel+(f and f.tr-f.rs or 0)-20)//12,-6,6)
+      points=points+S.clamp((p.rel+(f and f.tr-f.rs or 0)-20)//12,-6,6)*(i==1 and 2 or 1)
     end
   end
   return points+S.School.support(h)

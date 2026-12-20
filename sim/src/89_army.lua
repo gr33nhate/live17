@@ -502,10 +502,10 @@ function U.go(name, arg)
   return oldGo(name, arg)
 end
 local oldLive = S.Day.live
-function S.Day.live(n)
+function S.Day.live(n,resume)
   local f = front()
   if not f then
-    oldLive(n)
+    oldLive(n,resume)
     if front() then U.home('front') end
     return
   end

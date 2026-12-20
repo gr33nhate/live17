@@ -267,6 +267,7 @@ local function leave(pair)
   if not q then return end
   S.news(pair, 0, P.pairs(q))
   q.mate, q.love, q.seen, q.eve, q.gift, q.asked = nil, nil, nil, nil, nil, nil
+  q.ex=true
   q.rel = min(q.rel, 25)
   f.m, f.want = nil, nil
   if q.f then f.due = nil end
@@ -277,7 +278,7 @@ end
 local function courtOdds(p) return 40 + p.rel // 2 + Hero.q(5) * 6 - ((hero().traits or {}).scar and 8 or 0) end
 function Fam.canCourt(p)
   local age = Hero.age()
-  return not mate() and not p.kin and p.rel >= 45 and age >= 18 and p.age >= 17 and math.abs(p.age - age) <= 20
+  return not mate() and not (p.kin or p.sibling or p.wed) and p.rel >= 45 and age >= 18 and p.age >= 17 and math.abs(p.age - age) <= 20
 end
 local function court(p)
   local st, h = S.st, hero()
@@ -796,6 +797,8 @@ function Fam.continueAs(i)
     for j, o in ipairs(f.kids) do
       if j ~= i then
         local p = { f = o.f, n = o.n, s = h.s, age = kidAge(o), town = town, rel = clamp(40 + o.bond // 3, 40, 80), met = st.day, lent = 0, home = home and home.plot or 0, work = 0, look = lookOf(o) }
+        p.sibling=true
+        p.contest=old.testament and (old.testament[j] or 0)<(old.testament[i] or 0) or nil
         h.pp[#h.pp + 1] = p
         if p.age >= 16 then sibs[#sibs + 1] = p end
       end
@@ -831,6 +834,7 @@ function Fam.continueAs(i)
   if i == 'sp' then push('kn_widow', {}) elseif far then push('kn_far', {}) end
   if S.Map then S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil end
   S.fire('begin')
+  S.Pulse.inherit(old,h,k,far,sibs)
   S.save()
   U.home('hero')
   return true
@@ -1101,6 +1105,7 @@ scr.tree = function()
         if n <= 3 then U.text(x + 5, y + 52, kidAge(k) < 7 and L('дома', 'at home') or learning(k), 14) end
       end
     end } }
+  S.Pulse.tree(b,h)
   if #kids > 5 then b[#b + 1] = { 's', L('Ещё детей: ', 'More children: ') .. (#kids - 5) .. L(', они ниже.', ', listed below.') } end
   if n == 0 then
     b[#b + 1] = { 't', q and L('Детей пока нет. В «Семье» есть кнопка «Хотим ребёнка». Или приют, если город большой.', 'No children yet. Family has a Want a child button. Or the orphanage, in a big town.')

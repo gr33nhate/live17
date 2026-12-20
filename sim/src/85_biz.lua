@@ -981,7 +981,7 @@ scr.biz_one = function(key)
   if stage == 1 then b[3] = { 't', L('Здание строится. Дело откроется, когда уйдут строители.', 'The building is going up. The business opens when the builders leave.') }; return b end
   b[#b + 1] = { 'r', L('Доход', 'Income'), money(Town.yield(t, i))  .. L('/нед', '/wk') }
   b[#b + 1] = { 'r', L('Прошлая неделя', 'Last week'), money(f.w or 0) }
-  b[#b+1]={'s',L('Конкуренция −','Competition −')..min(12,max(0,Town.count(t,k.id)-1)*2)..'%'..(f.family and L(' · семейное дело +5%',' · family firm +5%') or '')}
+  b[#b+1]={'s',L('Конкуренция -','Competition -')..min(12,max(0,Town.count(t,k.id)-1)*2)..'%'..(f.family and L(' · семейное дело +5%',' · family firm +5%') or '')}
   b[#b + 1] = { 'r', L('Состояние', 'Condition'), Town.condOf(p) .. '/10' }
   if stage == 2 then
     b[#b + 1] = { 'b', L('Открыть снова', 'Reopen'), cb(shut, key, false), money(cost // 20) }

@@ -1031,7 +1031,7 @@ end
 
 -- The plan of the week and its summary ----------------------------------------------------------------------------------------
 local D = S.Day
-local function clearWork() res, paid, halt, tab = nil, 0, nil, 1 end
+local function clearWork() res, paid, halt, tab = nil, 0, nil, 1; S.Plan.running=nil end
 S.on('load', clearWork)
 S.on('begin', function()
   clearWork()
@@ -1085,8 +1085,11 @@ local function advance(st, r)
       end
       if p.quiet then S.Plan.running=r end
     end
-    D.one()
-    S.Plan.running=nil
+    if S.Plan.running then
+      local ok,err=pcall(D.one)
+      S.Plan.running=nil
+      if not ok then error(err) end
+    else D.one() end
     r.n = r.n + st.day - day
     stop = h.dead and '' or st.day == day and L('Нужно ваше участие.', 'Your input is needed.')
       or h.ill and (not ill and (r.want==1 or not S.Plan.get().auto) or h.ill.sev == 2 and r.want > 1) and L('Требуется лечение.', 'Treatment needed.')
@@ -1129,6 +1132,9 @@ function D.live(n,resume)
   local r=resume and (w.pending or w.report)
   if r and r.want-r.n==n and r.day+r.n==st.day then
     paid=r.paid or 0
+    r.inflow=(r.inflow or 0)+(r.pauseinflow or 0)
+    r.outflow=(r.outflow or 0)+(r.pauseoutflow or 0)
+    r.pauseinflow,r.pauseoutflow=nil,nil
   else
     r={ stress=h.stress or 0, want=min(28,n), n=0, cash=h.cash+h.bank, hl=h.health, en=h.energy, fd=h.food,
     md=h.mood, sk=h.skill, sh=h.shifts, day=st.day, tasks0=S.Plan.get().count or 0 }
@@ -1176,9 +1182,9 @@ scr.week_report = function()
     if r.stop and r.stop ~= '' then b[#b+1] = {'note', r.ru == S.ru and r.stop or L('План прерван.', 'Plan paused.')} end
     b[#b+1] = {'b', L('Изменение средств','Net change'), U.link('budget'), S.Funds.signed(r.diff)}
     b[#b+1] = {'s', S.F(L('Смен {1} · начислено {2} · занятий по плану {3}', 'Shifts {1} · gross pay {2} · activities {3}'), r.done, money(r.paid), r.tasks)}
-    b[#b+1]={'s',F(L('Получено {1} · уплачено {2}','Received {1} · paid {2}'),money(r.inflow or 0),money(r.outflow or 0))}
+    if r.inflow or r.outflow then b[#b+1]={'s',F(L('Получено {1} · уплачено {2}','Received {1} · paid {2}'),money(r.inflow or 0),money(r.outflow or 0))} end
     if r.visits or r.minor then b[#b+1]={'s',F(L('Приёмов врача {1} · пропущено поручений {2}','Doctor visits {1} · errands skipped {2}'),r.visits or 0,r.minor or 0)} end
-    if r.press then b[#b+1]={'s',L('Стресс ','Stress ')..(r.stress or 0)..' → '..r.press} end
+    if r.press then b[#b+1]={'s',L('Стресс','Stress')..' '..(r.stress or 0)..' → '..r.press} end
     if r.skill > r.sk then b[#b+1] = {'s', L('Умение +','Skill +') .. (r.skill-r.sk)} end
     local function need(label, now, was) b[#b + 1] = { 'bar', label .. (now ~= was and (now > was and ' +' or ' ') .. now - was or ''), now } end
     need(L('Здоровье', 'Health'), r.after[1], r.hl); need(L('Бодрость', 'Energy'), r.after[2], r.en)
