@@ -569,7 +569,7 @@ local function costs(h, f, q)
   local home = h.home
   if home and home.rent and heads > 0 then
     local t = S.st.towns[home.town]
-    if Town.isOpen(t, home.plot) then cents = cents + Town.rent(t, (Town.at(t, home.plot)), home.plot) * min(heads, 4) // 5 end   -- a bigger room
+    if Town.isOpen(t, home.plot) then cents = cents + Town.rentAt(t,home.plot) * min(heads, 4) // 5 end   -- a bigger room
   end
   local pay = 0
   if tog and not baby and q.work > 0 then

@@ -72,12 +72,8 @@ local function metrics(t)
     end
   end
   r.pay = S.Funds.net(t,r.pay)
-  for i=1,#t.plots do
-    if T.roomAt(t,i) then
-      local rent = T.rent(t,T.at(t,i),i)
-      if not r.rent or rent < r.rent then r.rent=rent end
-    end
-  end
+  local _,rent=T.rooms(t,h.home)
+  r.rent=rent
   for _,p in ipairs(h.pp) do if (p.kin or p.mate) and p.town==t.id then r.kin=r.kin+1 end end
   r.score = {r.pay,-(r.rent or 100000000),(r.hospital and 20 or 0)+r.care,r.kin,skill and r.same or r.jobs,r.safe}
   return r

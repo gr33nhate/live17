@@ -323,12 +323,7 @@ local function biz()
   end
 end
 local function ownHome() local h = hero(); return h.home and h.home.own and h.home.town == h.town and h.home.plot end
-local function boss()
-  local j = hero().job
-  if not j then return end
-  local t = S.st.towns[j.town]
-  return { t.id, Town.at(t, j.plot).pub and 'gov' or 'biz' }, Hero.pay(t, j.tier, j.plot)
-end
+local boss = Hero.boss
 local function bite(pct, low) return max(low, min(hero().cash // RATE * pct // 100, 50000)) * RATE end
 
 -- ---------------------------------------------------------------- words

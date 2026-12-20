@@ -155,12 +155,13 @@ function M.bequeath(old,h,years)
   h.debt=old.debt
   local n=0
   for _,p in ipairs(old.pp) do
-    if p.memory and not p.kin and not p.mate and p.age+years<80 and n<3 and #h.pp<S.People.MAX() then
+    local m=S.Memory.last(p)
+    if m and not p.kin and not p.mate and p.age+years<80 and n<3 and #h.pp<S.People.MAX() then
       local known=false
       for _,q in ipairs(h.pp) do if q==p then known=true end end
       if not known then
-        p.age,p.rel,p.last=p.age+years,p.memory.kind=='refuse' and 8 or 40,S.st.day
-        p.memory.family=true
+        p.age,p.rel,p.last=p.age+years,m.k=='refuse' and 8 or 40,S.st.day
+        m.family=true
         h.pp[#h.pp+1]=p
         n=n+1
       end

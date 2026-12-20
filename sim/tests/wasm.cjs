@@ -12,7 +12,9 @@ async function run() {
     'sim/tests/strict.lua', 'sim/tests/heap.lua', 'sim/tests/' + test + '.lua']) {
     await factory.mountFile('/' + path, fs.readFileSync(path))
   }
-  for (const name of ['index.lua', 'data/ru.txt', 'data/en.txt', 'data/ruidx.txt', 'data/enidx.txt']) {
+  const pkgDir = process.env.SIM_PKG || 'sim/pkg'
+  const codeParts = fs.readdirSync(pkgDir).filter(n => /^c\d+\.lua$/.test(n))
+  for (const name of [...codeParts, 'index.lua', 'data/ru.txt', 'data/en.txt', 'data/ruidx.txt', 'data/enidx.txt', 'data/decks.txt', 'data/decksidx.txt']) {
     await factory.mountFile('/sim/pkg/' + name, fs.readFileSync((process.env.SIM_PKG || 'sim/pkg') + '/' + name))
   }
   const lua = await factory.createEngine()

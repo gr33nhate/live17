@@ -65,13 +65,7 @@ local function cold(a) local p = person(a); if p then p.vq = S.st.day end end
 -- old dollars to or from the hero; the people of the town are the other side, the rest of the country when they
 -- have not got so much. Answers the cents that moved
 -- who pays the hero's wages, a week of them, the town
-local function boss()
-  local job = hero().job
-  if not job then return end
-  local t = S.st.towns[job.town]
-  local k = Town.at(t, job.plot)
-  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier, job.plot), t
-end
+local boss = Hero.boss
 -- a share of a week's pay from the employer's till, as much as the till has
 local function bonus(v)
   local acct, pay, t = boss()

@@ -154,12 +154,16 @@ act('ward', 'care', {'Лечь в больницу на пять дней','Five
     end
     return L('Пять дней в больнице. Вы на ногах.', 'Five days in hospital. You are on your feet.')
   end })
+local function medicineTest(h)
+  if not h.ill then return L('Вы не больны.', 'You are not ill.') end
+  if h.ill.sev == 2 then return L('Аптекарь говорит: здесь нужна больница.', 'The chemist says: this needs a hospital.') end
+  if h.ill.len<=h.ill.days+1 then return L('Ещё одна доза не ускорит выздоровление.', 'Another dose will not speed recovery.') end
+end
 act('medicine', 'care', {'Купить лекарство','Buy medicine'}, { tag = 'medicine', mins = 20, cost = 25, to = 720,
-  test = function(h)
-    if not h.ill then return L('Вы не больны.', 'You are not ill.') end
-    if h.ill.sev == 2 then return L('Аптекарь говорит: здесь нужна больница.', 'The chemist says: this needs a hospital.') end
-  end,
-  run = function(h) h.ill.len = h.ill.len - 3; return L('Лекарство ускорит выздоровление.', 'The medicine will speed your recovery.') end })
+  test=medicineTest, run=function(h)
+    Hero.medicate(h,3)
+    return L('Лекарство ускорит выздоровление.', 'The medicine will speed your recovery.')
+  end })
 
 -- Study: evening classes; a level takes many evenings ----------------------------------------------------------------
 for lv = 1, 3 do
@@ -321,7 +325,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     if not open then return L('Места уже нет.', 'The post is gone.') end
     if S.st.civ and S.st.civ.of then return L('Мэр служит только городу: другую должность не взять, своё дело — можно.', 'A mayor serves only the town: no other post, though a business of his own is allowed.') end
     if h.job and h.job.town == t.id and h.job.plot == x.plot and h.job.tier == x.tier then return L('Вы здесь и работаете.', 'This is the post you hold.') end
-    if h.tried[x.plot * 10 + x.tier] then return L('Вам уже отказали. Приходите через неделю.', 'You have been refused already. Come back in a week.') end
+    if h.tried[Hero.vacancyKey(t,x)] then return L('Вам уже отказали. Приходите через неделю.', 'You have been refused already. Come back in a week.') end
     return Hero.unfit(x.tier, t, x.plot)
   end,
   run = function(h, t, i, x)
@@ -330,7 +334,7 @@ act('apply', 'work', {'Попроситься на место','Ask for the post
     local chance = S.Self.regard(t) * 6 + (j > w and 90 or 55) - (x.tier - 1) * 15 + h.skill // 3 - (h.clean < 30 and 30 or 0) + ((h.dress or 0) > 50 and 15 or 0) + Hero.q(5) * 4 + Hero.q(6) * 2 - Hero.marked() + (h.hasRec and 10 or 0)
       + S.Rep.hire(t, x.plot)   -- the circle of the building, and who there remembers the hero (47_rep, 99_memory)
     if S.rnd(100) > chance then
-      h.tried[x.plot * 10 + x.tier] = true
+      h.tried[Hero.vacancyKey(t,x)] = true
       return L('Отказали: взяли другого.', 'Refused: they took someone else.')
     end
     if h.job then Hero.lose({ 'Вы ушли с прежнего места.', 'You have left your old post.' }) end
@@ -342,8 +346,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
   test = function(h, t)
     local job = h.job
     local k = Town.at(t, job.plot)
-    local nxt
-    for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
+    local nxt=Hero.nextTier(k,job.tier)
     if not nxt then return L('Выше здесь расти некуда.', 'There is nowhere higher to rise here.') end
     if S.st.day - job.asked < 28 and job.asked > 0 then return L('Вы недавно просили. Подождите месяц.', 'You asked not long ago. Wait a month.') end
     return Hero.unfit(nxt, t, job.plot)
@@ -351,8 +354,7 @@ act('raise', 'work', {'Просить повышения','Ask for promotion'}, 
   run = function(h, t)
     local job = h.job
     local k = Town.at(t, job.plot)
-    local nxt
-    for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
+    local nxt=Hero.nextTier(k,job.tier)
     job.asked = S.st.day
     -- the boss promotes sooner one the town looks up to (42_self)
     if S.rnd(100) > 25 + (h.skill - K.tier[nxt].skill) + S.Self.regard(t) * 5 + S.Perks.bonus('work') + S.Rep.hire(t, job.plot) // 2 + S.Check.q(10) * 3 + (S.Career and S.Career.support(h) or 0) then return L('Пока нет: «Поработайте ещё».', 'Not yet: "Work on a while."') end
@@ -369,7 +371,7 @@ act('quit', 'work', {'Уволиться','Leave the job'}, { job = true, sure =
 -- free of rent and pays a little for the upkeep of the house; leaving it for another home sells it back.
 -- h.home = { town, plot, flat = rooms }
 function A.flatPrice(t, i, n) local k = Town.at(t, i); return Town.price(t, i) * 3 * n // (2 * k.cap) end
-function A.flatFee(t, i, n) local k = Town.at(t, i); return Town.rent(t, k, i) * n // 4 end
+function A.flatFee(t, i, n) return Town.rentAt(t,i) * n // 4 end
 function A.sellFlat(h)
   local home = h.home
   if not (home and home.flat) then return 0 end
@@ -383,17 +385,16 @@ act('rent', 'home', {'Снять жильё','Rent a room'}, { mins = 60,
   cost = function(t, i) return 0 end,
   test = function(h, t, i, x)
     if not (x and Town.isOpen(t, x)) then return L('Такого дома нет.', 'There is no such house.') end
-    local k = Town.at(t, x)
     if not Town.roomAt(t, x) then return L('В этом доме нет места.', 'There is no room in this house.') end
     if h.home and h.home.town == t.id and h.home.plot == x then return L('Вы здесь и живёте.', 'This is where you live.') end
-    if h.cash < Town.rent(t, k, x) then return S.F(L('Плата за первую неделю — {1}.', 'The first week costs {1}.'), S.money(Town.rent(t, k, x))) end
+    if h.cash < Town.rentAt(t,x) then return S.F(L('Плата за первую неделю — {1}.', 'The first week costs {1}.'), S.money(Town.rentAt(t,x))) end
   end,
   run = function(h, t, i, x)
     local k = Town.at(t, x)
-    S.pay('hero', { t.id, 'biz' }, Town.rent(t, k, x), 'rent')
+    S.pay('hero', { t.id, 'biz' }, Town.rentAt(t,x), 'rent')
     A.sellFlat(h)
     h.home = { town = t.id, plot = x, rent = true, owe = 0 }
-    return S.F(L('Вы сняли жильё: {1}. Плата {2} по понедельникам.', 'You have rented: {1}. {2} is due every Monday.'), S.T(k.name), S.money(Town.rent(t, k, x)))
+    return S.F(L('Вы сняли жильё: {1}. Плата {2} по понедельникам.', 'You have rented: {1}. {2} is due every Monday.'), S.T(k.name), S.money(Town.rentAt(t,x)))
   end })
 act('buy_home', 'home', {'Купить дом','Buy a house'}, { mins = 120, week = true, to = 660,
   test = function(h, t, i, x)

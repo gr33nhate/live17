@@ -120,7 +120,8 @@ end
 function Hero.post(h)
   local of = S.st.civ and S.st.civ.of
   if of and S.st.towns[of.c] then return S.F(L('Мэр, {1}', 'Mayor, {1}'), Town.name(S.st.towns[of.c])) end
-  return h.job and S.T(K.tier[h.job.tier].name)
+  local j=h.job
+  if j then return S.Work.title(S.st.towns[j.town],j.plot,j.tier) end
 end
 -- the hero is at work: a post, or the mayor's office, which is a full post of its own (only a business goes with it)
 function Hero.works(h) return h.job ~= nil or (S.st.civ and S.st.civ.of) ~= nil end
@@ -141,6 +142,24 @@ function Hero.leads(t, most)
     e.best, e.vac = e.best or e.vac[1], nil
   end
   return list
+end
+-- A refusal belongs to a particular building in a particular town, until Monday.
+function Hero.vacancyKey(t,v) return t.id*10000+v.plot*10+v.tier end
+S.on('load',function(st)
+  local h=st.hero
+  local old=h and h.tried
+  if not old then return end
+  for k in pairs(old) do
+    if k<10000 then
+      local keys={}
+      for n,v in pairs(old) do keys[n<10000 and h.town*10000+n or n]=v end
+      h.tried=keys
+      break
+    end
+  end
+end)
+function Hero.nextTier(k,tier)
+  for c in k.tiers:gmatch('%d') do if tonumber(c)>tier then return tonumber(c) end end
 end
 -- The posts open in a town this week. They come from the buildings that stand: a post falls vacant now and then,
 -- and oftener where the building is big and where hands are short
@@ -193,16 +212,35 @@ function Hero.tax(t, due)
   local sa = TL.stateAcc(t)
   return due * TL.tax(t) // 100, sa and due * TL.ntax(t) // 100 or 0, sa
 end
+local function payer(t,k) return {t.id,k and k.pub and 'gov' or 'biz'} end
+function Hero.employer(h)
+  local j=h.job
+  if not j then return end
+  local t=S.st.towns[j.town]
+  local k=Town.at(t,j.plot)
+  return payer(t,k),k,t
+end
+function Hero.boss()
+  local h=S.st.hero
+  local acct,k,t=Hero.employer(h)
+  if acct then return acct,Hero.pay(t,h.job.tier,h.job.plot),t,k end
+end
 function Hero.wage(t, plot, due)
-  S.pay({ t.id, select(1, Town.at(t, plot)).pub and 'gov' or 'biz' }, 'hero', due, 'wages')
+  S.pay(payer(t,Town.at(t,plot)), 'hero', due, 'wages')
   local c, n, sa = Hero.tax(t, due)
   S.pay('hero', { t.id, 'gov' }, c, 'tax')
   if sa then S.pay('hero', sa, n, 'state') end
   return due - c - n, c + n
 end
+function Hero.settle(job)
+  if not job or job.due<=0 then return end
+  local net,tax=Hero.wage(S.st.towns[job.town],job.plot,job.due)
+  job.due=0
+  return net,tax
+end
 function Hero.lose(pair)
   local h = S.st.hero
-  if h.job and h.job.due > 0 then Hero.wage(S.st.towns[h.job.town], h.job.plot, h.job.due) end
+  Hero.settle(h.job)
   h.job = nil
   S.news(pair, h.town)
   S.note(S.T(pair))
@@ -218,16 +256,22 @@ function Hero.closed(t, i, why)
   if S.People then S.People.closed(t, i) end
 end
 
+Hero.illNews={ 'Вы заболели. Лежите дома или сходите к врачу.', 'You have fallen ill. Stay in bed or see a doctor.' }
+-- A mild illness can end on the next night at the earliest.
+function Hero.medicate(h,days)
+  local ill=h.ill
+  if not ill or ill.sev~=1 or ill.len<=ill.days+1 then return false end
+  ill.len=math.max(ill.days+1,ill.len-days)
+  return true
+end
+
 -- The night ends the day ----------------------------------------------------------------------------------------
 local function weekEnd(h)
-  local st = S.st
   local job = h.job
   if job then
-    local t = st.towns[job.town]
-    if job.due > 0 then
-      local net, tax = Hero.wage(t, job.plot, job.due)
+    local net,tax=Hero.settle(job)
+    if net then
       S.news({ 'Получка: {1} на руки, налоги {2}.', 'Pay day: {1} in hand, taxes {2}.' }, h.town, S.money(net), S.money(tax))
-      job.due = 0
     end
     if job.miss >= 3 then Hero.lose({ 'Вас уволили за прогулы.', 'You have been dismissed for missing work.' }) else job.miss = 0 end
   end
@@ -255,7 +299,7 @@ local function weekStart(h)
   end
   if home and home.rent then
     local t = st.towns[home.town]
-    local rent = Town.rent(t, (Town.at(t, home.plot)), home.plot)
+    local rent = Town.rentAt(t,home.plot)
     if h.cash >= rent then
       S.pay('hero', { t.id, 'biz' }, rent, 'rent'); home.owe = 0
       if home.town ~= h.town then S.news({ 'Вы платите за жильё в другом городе: {1}, {2}. Съехать можно в разделе «Дом и ночлег».', 'You are paying for a room in another town: {1}, {2}. You can give it up under "Home and bed".' }, 0, Town.pair(t), S.money(rent)) end
@@ -349,7 +393,7 @@ function Hero.night(where)
     if S.BodyParts.get(h, 'lungs') >= 1 then odds = odds * (S.BodyParts.get(h, 'lungs') + 1) end
     if S.rnd(1000) <= S.risk(odds) then
       h.ill = { sev = 1, days = 0, len = 4 + S.rnd(4) }
-      S.news({ 'Вы заболели. Лежите дома или сходите к врачу.', 'You have fallen ill. Stay in bed or see a doctor.' }, h.town)
+      S.news(Hero.illNews, h.town)
     elseif indoors and h.food >= 40 then Hero.fx({ health = 2 }) end
   end
   if h.health > Hero.top() then h.health = Hero.top() end

@@ -192,7 +192,8 @@ local function act(a)
     result=effect(a,e[2])
     if e[2]~='bond' then relate(a,2) end
     local p=person(a)
-    if p and a.uid and (not p.memory or p.memory.kind~='assisted') then S.Memory.remember(p,'assisted') end
+    local last=p and S.Memory.last(p)
+    if p and a.uid and (not last or last.k~='assisted') then S.Memory.remember(p,'assisted') end
     if r==0 then S.Mind.change(h,3); result=result..L(' · стресс +3',' · stress +3') elseif r==2 then C.learn(e[1],2,'teacher') end
     if e[5] then
       v.wait[#v.wait+1]={id=a.id,town=a.town,uid=a.uid,kid=a.kid,born=a.born,due=S.st.day+7*e[5]}

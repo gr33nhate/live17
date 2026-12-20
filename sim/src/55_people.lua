@@ -200,8 +200,8 @@ act('tip', {'Спросить про работу','Ask about work'}, { mins = 2
     local k = Town.at(t, p.work)
     for _, v in ipairs(Hero.vacancies(t)) do
       if v.plot == p.work and not Hero.unfit(v.tier, t, v.plot) then
-        h.tried[v.plot * 10 + v.tier] = nil
-        return S.F(L('«У нас как раз ищут: {1}, {2}. Скажите, что от меня».', '"We are looking for someone: {1}, {2}. Say I sent you."'), S.T(k.name), S.T(K.tier[v.tier].name))
+        h.tried[Hero.vacancyKey(t,v)] = nil
+        return S.F(L('«У нас как раз ищут: {1}, {2}. Скажите, что от меня».', '"We are looking for someone: {1}, {2}. Say I sent you."'), S.T(k.name), S.Work.title(t,v.plot,v.tier))
       end
     end
     return S.F(L('«У нас сейчас мест нет». ({1})', '"We have no openings now." ({1})'), S.T(k.name))

@@ -114,7 +114,7 @@ function P.stop(h)
   if (p.job or p.mode == 2 or mode(p) == 2) and (p.search or -1) <= S.st.day then
     local t = Hero.town()
     for _, v in ipairs(Hero.vacancies(t)) do
-      if (not h.job or v.tier > h.job.tier) and not Hero.unfit(v.tier, t, v.plot) and not h.tried[v.plot*10+v.tier] then
+      if (not h.job or v.tier > h.job.tier) and not Hero.unfit(v.tier, t, v.plot) and not h.tried[Hero.vacancyKey(t,v)] then
         p.search = S.st.day + 7
         return L('Подходит вакансия в городе.', 'A suitable job is available.')
       end

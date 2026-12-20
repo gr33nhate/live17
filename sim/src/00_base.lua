@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.34.0', ru = true }
+Sim = { ver = '0.34.1', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -19,7 +19,7 @@ end
 -- Texts ------------------------------------------------------------------------------------------------------
 -- The build moves texts to the data section (tools/text_bank.py): L('рус','eng') becomes L(-n), a pair becomes a
 -- mark of four bytes. A line is read when it is shown; a few hundred are remembered.
-local SIGNS, bank = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-', nil
+local SIGNS, bank, decks = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-', nil
 local digits = {}
 for i = 1, #SIGNS do digits[SIGNS:byte(i)] = i - 1 end
 local function signs(s, i, n)
@@ -40,11 +40,9 @@ local function bankWhole(b)
   if b.rd then pcall(b.rd.close, b.rd); b.rd = nil end
   b.all = ctx.package:read(b.name .. '.txt')
   if type(b.all) ~= 'string' then error('no texts: ' .. b.name, 0) end
-  S.bankMode, S.bankBytes = 'whole', #b.all
+  if b.name~='decks' then S.bankMode, S.bankBytes = 'whole', #b.all end
 end
 local function bankOpen(name)
-  -- the old bank goes before the new one is read: two whole banks do not fit in the reader's memory
-  if bank then if bank.rd then pcall(bank.rd.close, bank.rd) end; bank = nil; S.collect() end
   local p = ctx.package
   local b = { name = name, idx = p and p:read(name .. 'idx.txt'), cache = {}, n = 0 }
   if type(b.idx) ~= 'string' then error('no texts: ' .. name, 0) end
@@ -53,14 +51,27 @@ local function bankOpen(name)
     local good, line = pcall(function() rd:seek(0); return rd:read_line() end)
     if good and type(line) == 'string' and line:gsub('[\r\n]+$', '') == 'OK17' then b.rd = rd else pcall(rd.close, rd) end
   end
-  S.bankMode = 'line'
   if not b.rd then bankWhole(b) end
-  bank = b
+  return b
 end
 local function bankGet(n, once)
-  local name = S.ru and 'ru' or 'en'
-  if not bank or bank.name ~= name then bankOpen(name) end
-  local b = bank
+  local b
+  if once then
+    -- A single deck reader survives language changes. The parsed cache is shared too.
+    if not decks then decks=bankOpen('decks'); S.decksOpen=true end
+    b=decks
+  else
+    local name = S.ru and 'ru' or 'en'
+    if not bank or bank.name~=name then
+      if bank then
+        if bank.rd then pcall(bank.rd.close,bank.rd) end
+        bank=nil; S.collect()
+      end
+      S.bankMode,S.bankBytes='line',nil
+      bank=bankOpen(name)
+    end
+    b=bank
+  end
   local s = b.cache[n]
   if s then return s end
   local off, nxt = bounds(b.idx, n)

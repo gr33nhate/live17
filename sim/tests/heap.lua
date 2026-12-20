@@ -20,7 +20,8 @@ local function heap(S,fake)
   local bytes = 0
   if counted and S.bankMode then
     sizes[name] = sizes[name] or fake.package:size(name)
-    bytes = sizes[name]
+    sizes.decks = sizes.decks or fake.package:size('decks.txt') or 0
+    bytes = sizes[name] + (S.decksOpen and sizes.decks or 0)
   end
   gc('collect')
   return math.floor(gc('count')-bytes/1024)

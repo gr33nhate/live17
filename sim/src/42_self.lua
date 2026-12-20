@@ -419,7 +419,7 @@ function Self.apply(fx, o)
     if not who then for _, p in ipairs(h.pp) do if p.town == t.id and not p.kin and (not who or p.rel > who.rel) then who = p end end end
     if who then local was = who.rel; who.rel = clamp(was + x.trust, 0, 100); who.last = st.day; add('trust', who.rel - was) end
   end
-  if x.meds and h.ill and h.ill.sev == 1 then h.ill.len = h.ill.len - (o.meds or 3) end
+  if x.meds then Hero.medicate(h,o.meds or 3) end
   local hm = x.cond and x.cond ~= 0 and h.home
   if hm and hm.own then
     local ht = st.towns[hm.town]

@@ -35,7 +35,7 @@ local RATE = S.RATE or 40
 local function total() local st, h = S.st, S.st.hero; local s = st.world + (st.worldBig or 0) * 1000000000 + h.cash + h.bank; for _, t in ipairs(st.towns) do s = s + t.folk + t.biz + t.gov + (t.state or 0) end; return s end
 local function try(id, i, x) local a = A.by[id]; if not a then return false end; local ok, r = pcall(A.run, a, i, x); if not ok then ERR(id .. ': ' .. tostring(r)); return false end; return r end
 local errs, errN = {}, 0
-function ERR(s) errN = errN + 1; s = s:gsub('index.lua:%d+', 'idx'); errs[s] = (errs[s] or 0) + 1 end
+function ERR(s) errN = errN + 1; s = s:gsub('[%w_]+%.lua:%d+', 'idx'); errs[s] = (errs[s] or 0) + 1 end
 
 local SCEN0 = os.getenv('SCEN') or 'worker'
 local SCEN = SCEN0

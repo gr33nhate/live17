@@ -25,7 +25,7 @@ S.U.go('broken')
 for _ = 1, 5 do on_draw(fake, canvas) end
 local f = files['simlog.txt'] or ''
 check(f:find('ERROR draw', 1, true), 'the error of drawing is in the file at once')
-check(f:find('index.lua:%d+'), 'the error has its place in the code')
+check(f:find('%.lua:%d+'), 'the error has its place in the code')
 check(select(2, f:gsub('ERROR draw', '')) == 1, 'the same error at every frame is written once')
 check(f:find('> map', 1, true) and f:find('> menu', 1, true), 'the trail of screens is in the file')
 check(f:find('NEW LIFE year 1905', 1, true), 'a new life is told')

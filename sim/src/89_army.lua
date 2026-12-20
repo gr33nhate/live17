@@ -297,9 +297,9 @@ local function enlist(toWar)
   end
   local j = h.job
   if j then
-    local t = S.st.towns[j.town]
-    if j.due > 0 then S.pay({ t.id, Town.at(t, j.plot).pub and 'gov' or 'biz' }, 'hero', j.due, 'wages'); j.due = 0 end
-    h.job = nil
+    Hero.settle(j)
+    j.wn=0
+    h.job=nil
   end
   m.f = { r = m.mil or h.edu >= 3 and 3 or 1, n = 1, sum = 0, q = rnd(3), at = S.st.day + 21, job = toWar and j or nil, nat = W.natOf(Hero.town()), town = h.town, war = toWar or nil }
   h.army = true

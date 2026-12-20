@@ -200,7 +200,7 @@ scr.home = function()
     local k = Town.at(ht, home.plot)
     b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
       or home.own and L('Это ваш дом.', 'The house is yours.')
-      or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rent(ht, k,home.plot)))) }
+      or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rentAt(ht,home.plot)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
   S.Archive.rows(b)
   S.Bio.rows(b,h)
@@ -221,20 +221,13 @@ scr.home = function()
     end
   end
   -- rooms to let: the cheapest house of every kind that has room
-  local best = {}
-  for i = 1, #t.plots do
-    if Town.roomAt(t, i) then
-      local k = Town.at(t, i)
-      local j=best[k.id]
-      if not (home and home.town==t.id and home.plot==i) and (not j or Town.rent(t,k,i)<Town.rent(t,k,j)) then best[k.id]=i end
-    end
-  end
+  local best=Town.rooms(t,h.home)
   local any
   for kind = 1, 5 do
     local i = best[K.list[kind].id]
     if i then
       if not any then b[#b + 1] = { 't', L('Сдаётся жильё:', 'Rooms to let:') }; any = true end
-      b[#b + 1] = button('rent', nil, i, S.T(K.list[kind].name), S.money(Town.rent(t,K.list[kind],i)) .. L(' в нед.', ' a week'))
+      b[#b + 1] = button('rent', nil, i, S.T(Town.at(t,i).name), S.money(Town.rentAt(t,i)) .. L(' в нед.', ' a week'))
     end
   end
   -- flats for sale: in every house of many families that has room, by the number of rooms
@@ -244,7 +237,7 @@ scr.home = function()
       if any ~= 2 then b[#b + 1] = { 't', L('Продаются квартиры:', 'Flats for sale:') }; any = 2 end
       local row = { 'g' }
       for n = 2, 4 do row[#row + 1] = { S.F(L('{1}-комн. {2}', '{1} rooms {2}'), n, S.money(A.flatPrice(t, i, n))), function() U.go('flat', { t = t.id, i = i, n = n }) end } end
-      b[#b + 1] = { 's', S.T(K.list[kind].name) }
+      b[#b + 1] = { 's', S.T(Town.at(t,i).name) }
       b[#b + 1] = row
     end
   end
@@ -590,7 +583,7 @@ local function deeds(b, t, i)
     local why = S.Life and S.Life.why(t, i)
     if why and #why > 0 then b[#b + 1] = { 's', S.F(L('На цену влияет: {1}.', 'What sets the price: {1}.'), table.concat(why, ', ')) } end
     if k.cap > 0 and Town.isOpen(t, i) then
-      b[#b + 1] = button('rent', nil, i, L('Снять здесь жильё', 'Rent a room here'), S.money(Town.rent(t, k, i)) .. L(' в нед.', ' a week'))
+      b[#b + 1] = button('rent', nil, i, L('Снять здесь жильё', 'Rent a room here'), S.money(Town.rentAt(t,i)) .. L(' в нед.', ' a week'))
     end
     if k.cap > 0 and k.cap <= 8 and Town.numOf(p) == 0 and Town.isOpen(t, i) then b[#b + 1] = button('buy_home', nil, i, L('Купить и въехать', 'Buy and move in'), S.money(Town.price(t, i)))
       onCredit(b, 'h', Town.price(t, i), 'buy_home', i, t.id * 1000 + i)
@@ -617,7 +610,7 @@ scr.spot = function(i)
     end
     if h.job and h.job.town == t.id and h.job.plot == i then b[#b + 1] = button('shift') end
     for _, v in ipairs(Hero.vacancies(t)) do
-      if v.plot == i then b[#b + 1] = button('apply', nil, v, L('Попроситься: ', 'Ask for the post: ') .. S.T(K.tier[v.tier].name), S.money(S.Work.weekPay(h,{town=t.id,plot=i,tier=v.tier})) .. L(' в нед.', ' a week')) end
+      if v.plot == i then b[#b + 1] = button('apply', nil, v, L('Попроситься: ', 'Ask for the post: ') .. S.Work.title(t,i,v.tier), S.money(S.Work.weekPay(h,{town=t.id,plot=i,tier=v.tier})) .. L(' в нед.', ' a week')) end
     end
   end
   deeds(b, t, i)

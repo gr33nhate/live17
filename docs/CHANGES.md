@@ -4,6 +4,12 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.34.1
+
+- The game should no longer stop with "not enough memory" when it opens on the reader. The code lies in nine files read one after another, with memory cleared after each. Before, the whole code was parsed as one file and the parser's leftovers piled up to the end. On a computer the peak at the start went from 4082 to 3747 KB; 0.33.1 had 4053 KB.
+- Game data moved to a file of its own in the data bank, and local names in the code are shorter.
+- Not yet checked on the reader.
+
 ## New in 0.34.0
 
 - The map, town plan, district overview and building cards use the same district names. Tap a district in the overview to open its plan. Home, work and property links now select the right district. Existing names survive town growth.

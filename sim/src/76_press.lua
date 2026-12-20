@@ -813,7 +813,7 @@ local function addJobs(a, t)
   -- the same leads as the work page's (Hero.leads); the ninth field is the way in minutes (old issues keep km in the eighth)
   for _, e in ipairs(Hero.leads(t, 5)) do
     local q, best = st.towns[e.id], e.best
-    a[#a + 1] = { 2, 'J', e.id, Town.kindOf(q.plots[best.plot]), best.tier, S.Work.weekPay(st.hero,{town=q.id,plot=best.plot,tier=best.tier}), e.n, 0, e.mins }
+    a[#a + 1] = { 2, 'J', e.id, Town.kindOf(q.plots[best.plot]), best.tier, S.Work.weekPay(st.hero,{town=q.id,plot=best.plot,tier=best.tier}), e.n, 0, e.mins, best.plot }
   end
   for _, r in ipairs(W.roadsOf(t.id)) do
     local id = r[1] == t.id and r[2] or r[1]
@@ -898,9 +898,10 @@ local function article(e)
     return L('Из большого мира', 'From the wide world'), y and T(y[2]) or ''
   elseif kind == 'J' then
     local k = K.list[e[4]]
+    local title=e[10] and k and S.Work.postName(k.id,e[10],e[5],S.year()) or S.T(K.tier[e[5]].name)
     return nm(e[3]) .. ' · ' .. S.money(e[6]) .. L(' в нед.', ' a week'),
-      (e[9] and S.F(L('{1}, {2}. Всего мест: {3}, дорога {4}.', '{1}, {2}. Openings: {3}, {4} away.'), k and S.T(k.name) or '?', S.T(K.tier[e[5]].name), e[7], S.span(e[9]))
-        or S.F(L('{1}, {2}. Всего мест: {3}, до города около {4} км.', '{1}, {2}. Openings: {3}, about {4} km away.'), k and S.T(k.name) or '?', S.T(K.tier[e[5]].name), e[7], e[8])), e[3]
+      (e[9] and S.F(L('{1}, {2}. Всего мест: {3}, дорога {4}.', '{1}, {2}. Openings: {3}, {4} away.'), k and S.T(k.name) or '?', title, e[7], S.span(e[9]))
+        or S.F(L('{1}, {2}. Всего мест: {3}, до города около {4} км.', '{1}, {2}. Openings: {3}, about {4} km away.'), k and S.T(k.name) or '?', title, e[7], e[8])), e[3]
   elseif kind == 'D' then
     return nm(e[3]) .. L(' теряет работу', ' is losing jobs'), L('Цеха стоят, жалованье урезали. За работой туда лучше не ехать.', 'Workshops are idle and pay is down. Do not go there for work.')
   elseif kind == 'U' then

@@ -129,10 +129,13 @@ def compact_offsets(at):
     return "".join(parts)
 
 
-def data_files(ru, en, *, compact=False):
+def data_files(ru, en, *, compact=False, decks=None):
     """The lines and a single line of encoded offsets, including the final line."""
     files = {}
-    for name, lines in (("ru", ru), ("en", en)):
+    sections = [("ru", ru), ("en", en)]
+    if decks is not None:
+        sections.append(("decks", [FIRST, *decks]))
+    for name, lines in sections:
         blob, at, off = bytearray(), [], 0
         for line in lines:
             assert "\n" not in line and "\r" not in line

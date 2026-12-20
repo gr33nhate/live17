@@ -15,7 +15,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
     _G.ctx = nil
     dofile('sim/tests/strict.lua')
     dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
-    local S = Sim
+    local S -- the reader's loader reads the game's code in on_load
     -- how long one call works, in VM instructions
     local steps, longest, where = 0, 0, ''
     local function timed(name, fn, ...)
@@ -30,6 +30,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
       check(ok, name .. ': ' .. tostring(err))
     end
     timed('on_load', on_load, fake)
+    S = Sim
     local seen, draws, most = {}, 0, 0
     -- every cent moves from one account to another (S.pay): between two looks at the same life the sum stays
     local lastSt, lastLo, lastHi

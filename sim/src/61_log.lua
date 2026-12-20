@@ -35,7 +35,7 @@ function Log.err(where, e, trace)
   if tostring(e) == lastE then same = same + 1; if same == 10 or same == 100 then line('  the same again x' .. same) end; return end
   lastE, same = tostring(e), 0
   line('ERROR ' .. where .. ': ' .. tostring(e))
-  if trace then for t in tostring(trace):gmatch('[^\n]+') do if t:find('index.lua:', 1, true) then line('  ' .. t:gsub('^%s+', ''):sub(1, 120)) end end end
+  if trace then for t in tostring(trace):gmatch('[^\n]+') do if t:find('%.lua:%d') then line('  ' .. t:gsub('^%s+', ''):sub(1, 120)) end end end
   Log.keep()
 end
 function Log.note(text) line(text) end

@@ -24,7 +24,7 @@ fake.storage.write = function(self, k, v)
 end
 local bad, taps, seenErr = 0, 0, {}
 local function fail(where, what)
-  local key = where .. ': ' .. tostring(what):gsub('index.lua:%d+', 'idx'):sub(1, 160)
+  local key = where .. ': ' .. tostring(what):gsub('[%w_]+%.lua:%d+', 'idx'):sub(1, 160)
   if not seenErr[key] then seenErr[key] = true; bad = bad + 1; print('FAIL ' .. key) end
 end
 local function total()

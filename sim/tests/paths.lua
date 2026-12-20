@@ -215,7 +215,7 @@ do
   assert(not h.hasRec)
   st.day=st.day+1
   S.Memory.week()
-  assert(h.hasRec and p.memory.used)
+  assert(h.hasRec and S.Memory.last(p).u=='ref')
   S.Memory.remember(p,'refuse')
   st.day=st.day+28
   p.rel=25
@@ -229,7 +229,7 @@ do
   draw('mortality')
   assert(S.Family.continueAs(1))
   assert(st.hero.debt==375 and st.heritage[1].who==S.Hero.name(h))
-  assert(p.memory.family and p.rel==8 and st.hero.pp[#st.hero.pp]==p)
+  assert(S.Memory.last(p).family and p.rel==8 and st.hero.pp[#st.hero.pp]==p)
   assert(S.save() and S.load() and S.st.hero.debt==375)
   draw('legacy')
   print('OK gratitude, resentment, inheritance and cause of death')
@@ -246,7 +246,7 @@ do
     local before=T.condOf(t.plots[h.home.plot])
     assert(A.run(A.by.trade_task))
     assert(not A.run(A.by.trade_task))
-    if i==1 then assert(not p.sick and t.service.care and p.memory.kind=='doctor')
+    if i==1 then assert(not p.sick and t.service.care and S.Memory.last(p).k=='doctor')
     elseif i==2 then assert(t.service.safe)
     elseif i==3 then assert(kid.bond==39 and h.pupils)
     elseif i==4 then assert(T.condOf(t.plots[h.home.plot])==before+1)

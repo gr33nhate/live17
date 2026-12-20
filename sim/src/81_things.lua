@@ -42,7 +42,7 @@ local IDX = {
 '7 1 100 0 9999 280 2 2 200 kgh7', '7 1 100 0 9999 160 8 8 0 ngh8', '7 1 100 0 9999 480 11 10 300 kgh9', }
 local GOODS = S.data({
   {{'Провизия (1 дн.)','Rations (1 day)'},{'Ужин в дороге или без денег','A supper on the road or when broke'}},
-  {{'Лекарство','Medicine'},{'Снимает одну ступень болезни','Cures one stage of illness'}},
+  {{'Лекарство','Medicine'},{'Ускоряет выздоровление при лёгкой болезни на 1–3 дня','Shortens mild illness by up to 3 days'}},
   {{'Рабочая спецовка','Work clothes'},{'Смена на ногах: -4 усталости','Physical shift: -4 fatigue'}},
   {{'Деловой костюм','Formal suit'},{'Приём на службу в контору: +6 баллов','Office job interview: +6 points'}},
   {{'Набор инструмента','Tool kit'},{'Ремесло растёт быстрее на +1 за смену','Trade skill: +1 more per shift'}},
@@ -154,7 +154,6 @@ local LINES = S.data({
   {'Карманы','Pockets'}, {'Сумка через плечо','Shoulder bag'}, {'Городской ранец','City pack'}, {'Походный рюкзак','Hiking pack'}, {'Экспедиционный рюкзак','Expedition pack'},
 })
 local DEP = { {'Еда','Food'}, {'Одежда','Clothes'}, {'Дом','Home'}, {'Книги','Books'}, {'Аптека','Chemist'}, {'Дорога','Road'}, {'Подарки','Presents'}, {'С рук','Used'} }
-local ILL = {'Вы заболели. Лежите дома или сходите к врачу.', 'You have fallen ill. Stay in bed or see a doctor.'}   -- the words of 40_hero
 local WARM = {'Тёплая одежда уберегла от простуды.', 'Warm clothes have kept a cold away.'}
 local LIT = { [0] = 0, 8, 18, 40, 65 }
 local N = #IDX
@@ -419,11 +418,11 @@ local function use(id)
   local e = GOODS:get(id)
   local text = S.T(e[1]) .. '. '
   if id == 2 then
-    if not h.ill then return L('Вы не больны.', 'You are not ill.') end
-    if h.ill.sev == 2 then return L('Аптекарь говорит: здесь нужна больница.', 'The chemist says: this needs a hospital.') end
-    h.ill.len = h.ill.len - 3
+    local medicine=A.by.medicine
+    local no=medicine.test(h)
+    if no then return no end
     take(id)
-    return L('Лекарство ускорит выздоровление.', 'The medicine will speed your recovery.')
+    return medicine.run(h)
   end
   if not flag(id, 'n') then return end
   local fx = e.fx or {}
@@ -456,7 +455,8 @@ local function use(id)
     for k = 1, 2 do
       local c = S.st.towns[k == 1 and a or b or 0]
       if c then
-        local s = S.F(L('{1}: работа около {2} в неделю, жильё {3}', '{1}: work about {2} a week, a room {3}'), Town.name(c), S.money(Hero.pay(c, 1)), S.money(Town.rent(c, K.list[K.by.house])))
+        local _,rent=Town.rooms(c,h.home)
+        local s = S.F(L('{1}: работа около {2} в неделю, жильё {3}', '{1}: work about {2} a week, a room {3}'), Town.name(c), S.money(Hero.pay(c, 1)), rent and S.money(rent) or L('нет','none'))
         note({ 'Путеводитель. {1}/нед.', 'The guidebook. {1}/wk.' }, s)
         text = text .. (k == 1 and L(' Записано: ', ' Noted: ') or '; ') .. s
       end
@@ -558,7 +558,7 @@ S.on('night', function(where)
   if ill and ill.days == 0 and ill.sev == 1 and S.winter() and (worn(17) or own(29) > 0 or own(76) > 0) and S.rnd(100) <= 40 then
     h.ill = nil
     local n = st.news[1]
-    if n and n[3] == ILL[1] then n[3], n[4] = WARM[1], WARM[2] end
+    if n and n[3] == Hero.illNews[1] then n[3], n[4] = WARM[1], WARM[2] end
   end
 end)
 -- work clothes save strength on a labourer's shift, tools teach the craft, the manual teaches machines
@@ -575,8 +575,8 @@ end
 local apply0 = A.by.apply.run
 A.by.apply.run = function(h, t, i, x)
   local out = apply0(h, t, i, x)
-  if h.tried[x.plot * 10 + x.tier] and S.rnd(100) <= Th.bonus('job') * 3 then
-    h.tried[x.plot * 10 + x.tier] = nil
+  if h.tried[Hero.vacancyKey(t,x)] and S.rnd(100) <= Th.bonus('job') * 3 then
+    h.tried[Hero.vacancyKey(t,x)] = nil
     out = out .. ' ' .. L('Но вас запомнили: зайдите ещё раз.', 'But they have remembered you: call again.')
   end
   return out

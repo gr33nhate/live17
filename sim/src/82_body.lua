@@ -186,12 +186,7 @@ local function pay(n, who, why)
   return n
 end
 -- the account of the house the hero works for
-local function boss(h)
-  local job = h.job
-  local t = S.st.towns[job.town]
-  local k = Town.at(t, job.plot)
-  return { t.id, k and k.pub and 'gov' or 'biz' }, k, t
-end
+local boss = Hero.employer
 -- nil when a doctor sees people here today, otherwise why not
 local function shut(tag)
   local t = Hero.town()

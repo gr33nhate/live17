@@ -122,6 +122,20 @@ function Town.rent(t, k, i)
   local cond = i and condOf(t.plots[i]) or 8
   return S.px(k.rent * (room < c.cap // 20 and 130 or room > c.cap // 4 and 85 or 100) // 100 * (60 + cond * 5) // 100)
 end
+-- Always quote the variant that actually occupies this plot.
+function Town.rentAt(t,i) return Town.rent(t,Town.at(t,i),i) end
+function Town.rooms(t,home)
+  local best,lowest={}
+  for i=1,#t.plots do
+    if Town.roomAt(t,i) and not (home and home.town==t.id and home.plot==i) then
+      local id=Town.at(t,i).id
+      local price=Town.rentAt(t,i)
+      if not best[id] or price<Town.rentAt(t,best[id]) then best[id]=i end
+      if not lowest or price<lowest then lowest=price end
+    end
+  end
+  return best,lowest
+end
 -- What things cost here. Land is dearer in a big town; a building is worth what it would cost to put up, less its wear
 function Town.land(t) return S.px(4000 + Town.scan(t).res * 2) end
 function Town.spot(t, i) return 100 end -- 98_life: the place of the plot, per cent

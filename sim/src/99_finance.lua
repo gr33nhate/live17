@@ -57,10 +57,10 @@ function F.forecast(weeks)
     local t = st.towns[home.town]
     local k = T.at(t, home.plot)
     if k then
-      if home.rent then rent = T.rent(t, k, home.plot) end
+      if home.rent then rent = T.rentAt(t,home.plot) end
       if home.flat then rent = rent + A.flatFee(t, home.plot, home.flat) end
       if t == town then keep = S.winter() and 70 or 40 end
-      if home.own and S.winter() then keep = keep + S.px(100 + math.min(k.cap,30) * 8) end
+      keep = keep + S.Life.fuel(h)
     end
   end
   local store = S.Plan.market(town)
@@ -69,6 +69,7 @@ function F.forecast(weeks)
   local pay,due=0,j and j.due or 0
   local pending=j and {town=j.town,plot=j.plot,tier=j.tier,plus=j.plus,wn=j.wn or 0}
   for d = 0, weeks*7-1 do
+    if j and d>0 and (st.day+d)%7==0 then pending.wn=0 end
     if j and j.town == town.id and not h.ill and (st.day + d) % 7 < 6 and (d > 0 or not A.can(A.by.shift)) then
       due=due+S.Work.shiftPay(h,pending)
       pending.wn=pending.wn+1
@@ -77,7 +78,7 @@ function F.forecast(weeks)
     end
     if j and (st.day+d)%7==5 then
       pay=pay+F.net(st.towns[j.town],due)
-      gross,due,pending.wn=gross+due,0,0
+      gross,due=gross+due,0
     end
     if stock < 3 and store then meal = meal + A.costOf(A.by.buy_food, town, store); stock = stock + 14 end
     for _ = 1, 2 do if hunger <= 75 and stock > 0 then hunger = math.min(100, hunger + 35); stock = stock - 1 end end

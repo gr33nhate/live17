@@ -15,7 +15,7 @@ def short_names():
                 yield head + "".join(tail)
 
 
-def shrink_locals(code: str, token) -> str:
+def shrink_locals(code: str, token, *, preserve=()) -> str:
     toks = [(m.lastgroup, m.group(0)) for m in token.finditer(code)]
     sig = [i for i, (k, _) in enumerate(toks) if k not in ("comment", "space")]
     text = [toks[i][1] for i in sig]
@@ -65,7 +65,8 @@ def shrink_locals(code: str, token) -> str:
         i += 1
 
     # 3. the most used names get the shortest replacements
-    uses, taken = {}, set(KEYWORDS) | {"io", "os"}
+    declared.difference_update(preserve)
+    uses, taken = {}, set(KEYWORDS) | {"io", "os"} | set(preserve)
     for i in range(n):
         if kind[i] == "name" and not field[i] and text[i] not in KEYWORDS:
             if text[i] in declared:

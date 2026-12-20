@@ -176,17 +176,18 @@ S.on('week', function()
 end)
 
 -- ------------------------------------------------------------------ fuel for a house of one's own in winter
+function Life.fuel(h)
+  local home=h.home
+  if not home or not home.own or h.dead or h.jail or h.army or not S.winter() then return 0 end
+  local t=S.st.towns[home.town]
+  local k=t and Town.at(t,home.plot)
+  return k and S.px(100 + min(k.cap,30)*8) or 0
+end
 S.on('week', function()
-  local st = S.st
-  local h = st and st.hero
-  if not h or h.dead or h.jail or h.army or not S.winter() then return end
-  local hm = h.home
-  if not (hm and hm.own) then return end
-  local t = st.towns[hm.town]
-  local k = t and Town.at(t, hm.plot)
-  if not k then return end
-  -- coal or wood by the size of the house: a cottage a dollar a week, a big house more
-  local sum = S.px(100 + min(k.cap, 30) * 8)
+  local h=S.st and S.st.hero
+  local sum=h and Life.fuel(h) or 0
+  if sum==0 then return end
+  local t=S.st.towns[h.home.town]
   local paid = min(sum, h.cash)
   if paid > 0 then S.pay('hero', { t.id, 'biz' }, paid, 'fuel') end
   if paid < sum then h.mood = max(0, h.mood - 6); S.news({ 'Дома холодно: на топливо не хватило денег.', 'It is cold at home: there was no money for fuel.' }, 0) end

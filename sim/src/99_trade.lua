@@ -3,8 +3,6 @@ local S=Sim
 local U,L,A,T,H=S.U,S.L,S.A,S.Town,S.Hero
 local M={}
 S.Trade=M
-local roles={clinic=1,hospital=1,pharmacy=1,police=2,court=2,school=3,college=3,university=3,
-  plant=4,workshop=4,factory=4,sawmill=4,paper=5,station=6,bank=7}
 local jobs={
   {{'Обойти больных','Visit the sick'},{'Лечение одного близкого в городе. Медицина +1 до следующего понедельника.','Treat one sick contact in town. Care +1 until next Monday.'}},
   {{'Расследовать кражи','Investigate thefts'},{'Безопасность +1 до следующего понедельника. Известность +2.','Safety +1 until next Monday. Fame +2.'}},
@@ -17,7 +15,8 @@ local jobs={
 local function role(h)
   local j=h.job
   local k=j and T.at(S.st.towns[j.town],j.plot)
-  local r=k and roles[k.id] or 8
+  local r=S.Career.field(j) or 8
+  if r>7 then r=8 end
   if r==1 and j.tier<2 or r==3 and j.tier<3 then r=8 end
   return r,k
 end

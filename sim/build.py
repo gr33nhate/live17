@@ -11,6 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from build import TOKEN, compact_lua  # noqa: E402
+from lua_shrink import shrink_locals  # noqa: E402
 from text_bank import bank_texts, data_files  # noqa: E402
 
 SRC, PKG = ROOT / "sim" / "src", ROOT / "sim" / "pkg"
@@ -143,6 +144,77 @@ def shelve_data(code, base):
     return "".join(out), lines
 
 
+def compact_checked(code):
+    # A name that is local in one module can also be a global in another.
+    small = shrink_locals(code, TOKEN, preserve=("ctx", "Sim", "self", "_ENV"))
+    def compile_lua(source):
+        result = subprocess.run(["luac5.4", "-s", "-o", "-", "-"], input=source.encode(), capture_output=True)
+        if result.returncode or not result.stdout:
+            sys.exit("could not check packed Lua: " + result.stderr.decode())
+        return result.stdout
+    if compile_lua(code) != compile_lua(small):
+        sys.exit("local name compression changed the Lua bytecode")
+    return small
+
+
+PART_MAX = 120_000
+# index.lua on the reader: the code lies in c1..cN.lua, read, run and let go one by one with a collection between
+# them, so the parser's leftovers of the whole code never pile up at once (0.34.0: 4082 -> 3739 KB at the start on a
+# Mac). Hosts with collectgarbage (computer tests, emulator, browser) read the parts at once, next to this file.
+# The reader has neither collectgarbage nor package: its parts come by require when on_load brings ctx.gc, and the
+# callbacks it gets stay these forwarders, in case the firmware keeps the functions it saw first.
+LOADER = """local N=%d
+local NAMES={'on_load','on_draw','on_input','on_tick','on_resume','on_leave'}
+local dir
+if rawget(_G,'package')and dofile then
+local d=debug and debug.getinfo and debug.getinfo(1,'S')local s=d and d.source
+dir=type(s)=='string'and s:sub(1,1)=='@'and(s:sub(2):match('^(.*/)')or'')or''
+end
+local function run(c)
+for i=1,N do
+local t=dir and dofile(dir..'c'..i..'.lua')or require('c'..i)
+local f=t[1]t[1]=nil
+f()f,t=nil,nil
+if c and c.gc then pcall(c.gc.collect,c.gc)elseif rawget(_G,'collectgarbage')then collectgarbage()end
+end
+end
+if rawget(_G,'collectgarbage')then run()return end
+local game,pass={},{}
+for _,n in ipairs(NAMES)do pass[n]=function(...)local g=game[n]if g then return g(...)end end end
+function pass.on_load(c,...)
+if not game.on_load then
+run(c)
+for _,n in ipairs(NAMES)do game[n]=rawget(_G,n)_G[n]=pass[n]end
+end
+return game.on_load(c,...)
+end
+for _,n in ipairs(NAMES)do _G[n]=pass[n]end
+"""
+
+
+def split_parts(code):
+    # Every module is one top-level do ... end block: cut after a block's end, about PART_MAX bytes a part.
+    # A cut inside a module would leave a part that does not compile, and the build stops.
+    cuts = [m.start() + 5 for m in re.finditer(r"\nend\ndo\n", code)] + [len(code)]
+    parts, start, last = [], 0, 0
+    for c in cuts:
+        if c - start > PART_MAX and last > start:
+            parts.append(code[start:last])
+            start = last
+        last = c
+    parts.append(code[start:])
+    out = []
+    for i, body in enumerate(parts, 1):
+        text = "return{function()\n" + body + "\nend}\n"
+        res = subprocess.run(["luac5.4", "-p", "-"], input=text, capture_output=True, text=True)
+        if res.returncode:
+            sys.exit(f"code part {i} does not compile on its own: " + res.stderr)
+        out.append(text)
+    if len(out) > 30:
+        sys.exit("too many code parts for the reader (32 files at most)")
+    return out
+
+
 def main():
     version = re.search(r"ver = '([\d.]+)'", (SRC / "00_base.lua").read_text(encoding="utf-8")).group(1)
     parts = []
@@ -156,19 +228,25 @@ def main():
     banks = {}
     if "--plain" not in sys.argv:
         code, ru, en = bank_texts(code, TOKEN)
-        code, decks = shelve_data(code, len(ru))
-        ru += decks; en += decks
+        code, decks = shelve_data(code, 1)
+        if len(set(decks)) != len(decks):
+            sys.exit("duplicate record in shared game data")
         seen = {}
         for i, pair in enumerate(zip(ru, en)):
             if pair in seen:
                 sys.exit(f"duplicate RU/EN bank record at lines {seen[pair]} and {i}")
             seen[pair] = i
         print(f"data entries: {len(decks)}")
-        banks = data_files(ru, en, compact=True)
+        banks = data_files(ru, en, compact=True, decks=decks)
+        if not os.environ.get("SIM_RAW"):
+            code = compact_checked(code)
         print(f"texts: {len(ru) - 1} lines")
     # Check the complete build before replacing any files used by the emulator.
-    if banks and len(code.encode("utf-8")) > 1024 * 1024:
-        sys.exit("the Lua entry exceeds 1 MiB")
+    # Conservative target for individual reader files. The device installer gives no size diagnostic.
+    if banks and not os.environ.get("SIM_RAW"):
+        for name, content in {"index.lua": code.encode(), **banks}.items():
+            if len(content) > 990_000:
+                sys.exit(f"{name} exceeds the reader build target of 990000 bytes")
     res = subprocess.run(["luac5.4", "-p", "-"], input=code, capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit("the code does not compile: " + res.stderr)
@@ -180,8 +258,16 @@ def main():
     for old in (PKG / "data").glob("*.txt"):
         if old.name not in banks:
             old.unlink()
+    pieces = split_parts(code)
+    for i, text in enumerate(pieces, 1):
+        temp = PKG / f"c{i}.tmp"
+        temp.write_text(text, encoding="utf-8")
+        temp.replace(PKG / f"c{i}.lua")
+    for stale in PKG.glob("c*.lua"):
+        if re.fullmatch(r"c\d+\.lua", stale.name) and int(stale.name[1:-4]) > len(pieces):
+            stale.unlink()
     temp = PKG / "index.tmp"
-    temp.write_text(code, encoding="utf-8")
+    temp.write_text(LOADER % len(pieces), encoding="utf-8")
     temp.replace(PKG / "index.lua")
     manifest = {"app_id": "lifesim", "display_name": "Life17 Sim", "version": version, "author": "Life17",
                 "description": "Life simulator: a world made of buildings. RU / EN", "entry": "index.lua", "api": "2.0", "permissions": []}
@@ -189,7 +275,7 @@ def main():
     icon = ROOT / "Life17" / "icon.png"
     if icon.exists() and not (PKG / "icon.png").exists():
         (PKG / "icon.png").write_bytes(icon.read_bytes())
-    print(f"code: {len(code.encode('utf-8'))} bytes")
+    print(f"code: {len(code.encode('utf-8'))} bytes in {len(pieces)} parts, the largest {max(len(t.encode()) for t in pieces)}")
     if os.environ.get("SIM_PKG"):
         return
     out = ROOT / f"LifeSim-{version}.xtapp"

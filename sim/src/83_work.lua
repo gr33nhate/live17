@@ -247,13 +247,7 @@ function M.postName(id, plot, tier,year)
 end
 local function craft(r) return r and T(CRAFT:get(r[1])) or L('Умение', 'Skill') end
 -- who pays the hero's wages, a week of them, the town, the kind of the building
-local function boss()
-  local job = S.st.hero.job
-  if not job then return end
-  local t = S.st.towns[job.town]
-  local k = Town.at(t, job.plot)
-  return { t.id, k and k.pub and 'gov' or 'biz' }, Hero.pay(t, job.tier, job.plot), t, k
-end
+local boss = Hero.boss
 -- money to the hero from an account, as much as it has; below zero: from the hero, as much as he has. Answers the sum
 local function give(acct, n, why)
   if n > 0 then
@@ -440,7 +434,7 @@ apply.run = function(h, t, i, x)
   local job = h.job
   if job and job.since == S.st.day and job.plot == x.plot and job.tier == x.tier and job.due == 0 then
     return F(L('Вы приняты: {1} ({2}), {3} в неделю. Смена с 6 до 9 утра, шесть дней.', 'Hired as: {1} ({2}), {3} a week. Shifts start between 6 and 9, six days.'), M.title(t, x.plot, x.tier), T(Town.at(t, x.plot).name), money(weekPay(h, job)))
-  elseif h.tried[x.plot * 10 + x.tier] then
+  elseif h.tried[Hero.vacancyKey(t,x)] then
     local tip = not h.hasRec and L('Поможет рекомендация', 'A recommendation helps') or h.shifts < 72 and L('Нужен стаж', 'Get more tenure') or L('Нужен навык', 'Get more skill')
     if (h.dress or 0) <= 50 then tip = tip .. L(' или деловой костюм', ' or a formal suit') end
     return s .. ' ' .. tip .. '.'
@@ -967,9 +961,8 @@ scr.work = function()
     b[#b+1] = {'b', L('Возможности профессии','Trade skills'),U.link('trade_skill')}
     if w.run or M.mode() then b[#b + 1] = { 'b', w.run and L('Ваш рейс', 'Your run') or M.mode() == 'call' and L('Выезды', 'Calls') or L('Рейсы', 'Runs'), U.link('run') } end
     if r and jt == t then b[#b + 1] = { 'b', (st.day - w.hl >= 7 or w.hc) and L('Трудное дело', 'A hard task') or L('Трудное дело: позже', 'A hard task: later'), M.hard, nil, hardWhy() } end
-    local nxt
-    for c in k.tiers:gmatch('%d') do if tonumber(c) > job.tier and not nxt then nxt = tonumber(c) end end
-    if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(weekPay(h, {town=jt.id, plot=job.plot, tier=nxt})) .. L(' в нед.', ' a week')) end
+    local nxt=Hero.nextTier(k,job.tier)
+    if nxt and jt == t then b[#b + 1] = button('raise', nil, nil, L('Повышение: ', 'Promotion: ') .. M.title(jt, job.plot, nxt), money(weekPay(h, {town=jt.id, plot=job.plot, tier=nxt, plus=job.plus})) .. L(' в нед.', ' a week')) end
     if w.trip then b[#b + 1] = { 'b', L('Командировка', 'Business trip'), U.link('mission') } end
     b[#b + 1] = { 'g', { L('План недели', 'Week plan'), U.link('week_plan') }, { L('Уволиться', 'Resign'), function() U.ask(L('Уволиться?', 'Leave the job?'), L('Место займут сразу.', 'The post will be filled at once.'), L('Уволиться', 'Leave'), function() return (select(2, A.run(A.by.quit))) end) end } }
   elseif st.civ and st.civ.of and st.towns[st.civ.of.c] then
@@ -1022,7 +1015,7 @@ scr.job_leave = function(to)
   local jt = st.towns[job.town]
   b[2] = { 't', M.title(jt, job.plot, job.tier) .. ' (' .. T(Town.at(jt, job.plot).name) .. ')' }
   b[3] = { 't', F(L('Вы числитесь на работе в этом городе ({1} в неделю). Нельзя просто бросить смены и уехать ({2}) без решения:', 'You are employed in this town ({1} a week). Choose how to handle your job before leaving for {2}:'), money(weekPay(h, job)), Town.name(goal)) }
-  b[4] = { 'b', F(L('Уволиться, получить расчёт (+{1}) и ехать', 'Resign, collect earned pay (+{1}) & depart'), money(job.due)), function() Hero.lose({ 'Вы уволились.', 'You have left your job.' }); leave() end }
+  b[4] = { 'b', F(L('Уволиться, получить расчёт (+{1}) и ехать', 'Resign, collect earned pay (+{1}) & depart'), money(S.Funds.net(jt,job.due))), function() Hero.lose({ 'Вы уволились.', 'You have left your job.' }); leave() end }
   local can = (job.wks or 0) >= 1 or job.tier >= 2 or h.hasRec
   b[5] = { 'b', L('Взять отпуск без оплаты на 7 дней и ехать', 'Take 7-day unpaid leave & depart'), function() job.leave = st.day + 7; leave() end, nil, not can and L('Отработайте хотя бы 1 неделю для отпуска', 'Work at least 1 week first') or nil }
   b[6] = { 'b', L('Остаться в городе (отменить поездку)', 'Stay in town (cancel trip)'), function() U.back() end }
