@@ -11,6 +11,7 @@ local function kind(id, name, cat, t)
   t.cap, t.jobs, t.pop, t.per, t.max, t.from = t.cap or 0, t.jobs or 0, t.pop or 0, t.per or 0, t.max or 1, t.from or 0
   t.tiers = t.tiers or '1'
   local n = #K.list + 1
+  if K.by[id] then error('duplicate id '..id) end
   K.list[n], K.by[id] = t, n
   for tag in (t.tags or ''):gmatch('%S+') do
     K.tag[tag] = K.tag[tag] or {}
@@ -82,6 +83,8 @@ K.edu = { {'без школы','no schooling'}, {'школа','school'}, {'уч�
 -- a home costs years of a labourer's pay; a works costs by its posts
 -- what a building of this kind costs to put up in an ordinary town; 75_house counts it from the cells of its plan
 -- (K.worth) and replaces this first guess
+-- Retail premises already carry both the trade category and the food tag.
+function K.retail(k) return k.cat=='trade' and k.tags and k.tags:find('food',1,true)~=nil end
 function K.cost(k) return (K.worth and K.worth(k) or k.cap > 0 and 20000 + k.cap * 4000 or 4000 + k.jobs * 1500) * (k.pct or 100) // 100 end
 function K.weeks(k) return 6 + (k.jobs + k.cap) // 8 end
 

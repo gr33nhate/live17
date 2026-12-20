@@ -506,7 +506,7 @@ function Town.yield(t, i)
     if k and k.cap>0 and Press.active('influx',t.id) then y=y*11//10
     elseif k and k.cap==0 then
       if Press.active('panic',t.id) or Press.active('crisis',t.id) or Press.active('revolt',t.id) then y=y*4//5 end
-      if Press.active('air',t.id) or Press.active('television',t.id) or k.cat=='shop' and Press.active('motors',t.id) then y=y*11//10 end
+      if Press.active('air',t.id) or Press.active('television',t.id) or K.retail(k) and Press.active('motors',t.id) then y=y*11//10 end
     end
   end
   if y > 0 and events() and Press.active('fair', t.id) then

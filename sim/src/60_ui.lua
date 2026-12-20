@@ -360,6 +360,13 @@ local function split(blocks, foot)
     b.tall = b.tall or tall(b)
     local nx = blocks[n + 1]
     local need = b.tall + ((b[1] == 'h' or b[1] == 's' and nx and nx[1] == 'b') and nx and (nx.tall or tall(nx)) or 0)
+    if b.keep then
+      for j=n+1,n+b.keep do
+        local row=blocks[j]
+        row.tall=row.tall or tall(row)
+        need=need+row.tall
+      end
+    end
     if used > 0 and used + need > foot - TOP then page = page + 1; pages[page] = {}; used = 0 end
     if not (b[1] == 'gap' and used == 0) then
       pages[page][#pages[page] + 1] = b

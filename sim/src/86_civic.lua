@@ -189,7 +189,6 @@ local LIST = S.data({
   rich = { {'Риверсайд','Riverside'}, {'Липки','The Limes'}, {'Горка','The Hill'}, {'Сады','Gardens'}, {'Бельвю','Belleview'}, {'Дубки','The Oaks'} },
   poor = { {'Слобода','Old Row'}, {'Затон','Backwater'}, {'Выселки','Far End'}, {'Кирпичи','Brickyard'}, {'Пески','The Sands'}, {'Овраги','Gullies'} },
   fair = { {'Вишнёвый','Cherry Row'}, {'Посад','Newgate'}, {'Мельницы','The Mills'}, {'Северный','Northside'}, {'Южный','Southside'}, {'Ямская','Coachway'} },
-  kinds = { {'центр','the centre'}, {'пригород','a suburb'}, {'за рекой','over the river'}, {'окраина','the outskirts'} },
   mon = { {'Памятник коту с вокзала','A monument to the station cat'}, {'Памятник неизвестному дворнику','A monument to the unknown street sweeper'}, {'Бронзовый всадник без коня','A bronze rider without a horse'}, {'Памятник первому трамваю','A monument to the first tram'},
     {'Девушка с зонтом','A girl with an umbrella'}, {'Памятник букве «Ё»','A monument to the letter Yo'}, {'Гранитный хлеб','The granite loaf'}, {'Памятник тем, кто ждёт','A monument to those who wait'} },
   econ = { { {'На подъёме','Booming'}, {'Процветание и подъём: цеха и конторы активно ищут людей (+18% к окладам).','Economic boom: plants and offices are actively hiring (+18% pay).'} },
@@ -393,14 +392,13 @@ end
 
 -- ---------------------------------------------------------------- districts
 local function wardRank(t, d)
-  local n, s = #t.cells, S.st.seed
+  local n, s = t.wardBase or #t.cells, S.st.seed
   if n < 2 then return 0 end
   local r = S.hash(s, t.id, 981) % 100 < 45 and 1 or 2 + S.hash(s, t.id, 982) % (n - 1)
   local p = (r + S.hash(s, t.id, 983) % (n - 1)) % n + 1
   return d == r and 1 or d == p and -1 or 0
 end
 function C.ward(t, d)
-  if #t.cells < 2 then return L('Деревня', 'Village') end
   if d == 1 then return L('Центр', 'Centre') end
   local r = wardRank(t, d)
   return S.T(LIST:get(r > 0 and 'rich' or r < 0 and 'poor' or 'fair')[(S.hash(S.st.seed, t.id, 984) % 6 + d) % 6 + 1])
@@ -414,8 +412,8 @@ local function wardInfo(t, d)
     if k then
       local cond = Town.condOf(p)
       if cond == 0 then ruins = ruins + 1 else sum, n = sum + cond, n + 1 end
-      if Town.stageOf(p) == 0 then
-        if k.cat=='shop' or k.id=='school' or k.id=='hospital' or k.id=='clinic' or k.id=='bank' or k.id=='post' then services=services+1 end
+      if cond>0 and Town.stageOf(p) == 0 then
+        if K.retail(k) or k.id=='school' or k.id=='hospital' or k.id=='clinic' or k.id=='bank' or k.id=='post' then services=services+1 end
         if k.cat == 'prod' and k.jobs >= 8 then smoke = smoke + 1 elseif k.id == 'park' then green = 1 elseif k.id == 'police' then police = 1 end
       end
     end
@@ -423,7 +421,9 @@ local function wardInfo(t, d)
   local sc = scales(t)
   local wealth = clamp(3 + cls(t) + min(3, t.folk // max(Town.pop(t), 1) // 400) - sc.un // 3 + wardRank(t, d) * 3 + green - (smoke >= 3 and 1 or 0) - (ruins >= 8 and 2 or ruins >= 4 and 1 or 0), 1, 10)
   local clean=clamp(sc.clean+green*2-smoke-ruins//3,1,10)
-  return {clean=clean,services=services,prestige=clamp((wealth+clean+sc.safe+min(10,services*2))//4,1,10), wealth = wealth, cond = clamp(n > 0 and sum // n or 1, 1, 10), safe = clamp(sc.safe + (wealth - 5) // 2 + police, 1, 10) }
+  local safe=clamp(sc.safe+(wealth-5)//2+police,1,10)
+  return {clean=clean,services=services,prestige=clamp((wealth+clean+safe+min(10,services*2))//4,1,10),
+    wealth=wealth,cond=n>0 and sum//n or 1,safe=safe}
 end
 C.wardInfo = wardInfo
 scr.wards = function()
@@ -431,16 +431,16 @@ scr.wards = function()
   local b = { { 'h', S.F(L('{1}: районы', '{1}: districts'), Town.name(t)) } }
   for d = 1, #t.cells do
     local m = wardInfo(t, d)
-    b[#b + 1] = { 'img', 30, function(g, x, y) U.bold(x, y, C.ward(t, d) .. (#t.cells > 1 and d > 1 and ' · ' .. S.T(LIST:get('kinds')[d]) or ''), 20) end }
+    b[#b+1]={'b',C.ward(t,d),function() U.openWard(d) end,L('На плане','Show on plan'),keep=6}
     b[#b + 1] = { 'bar', L('Достаток', 'Wealth'), m.wealth * 10, m.wealth }
-    b[#b + 1] = { 'bar', L('Дома', 'Houses'), m.cond * 10, m.cond }
+    b[#b + 1] = { 'bar', L('Здания', 'Buildings'), m.cond * 10, m.cond }
     b[#b + 1] = { 'bar', L('Порядок', 'Order'), m.safe * 10, m.safe }
     b[#b+1]={'bar',L('Чистота','Cleanliness'),m.clean*10,m.clean}
     b[#b+1]={'bar',L('Престиж','Prestige'),m.prestige*10,m.prestige}
     b[#b+1]={'r',L('Мест услуг','Services'),tostring(m.services)}
     b[#b + 1] = { 'gap', 8 }
   end
-  b[#b + 1] = { 's', L('В богатом районе платят больше, но и жалуются чаще. В бедном никто ничего не видел.', 'In a rich district people pay more, and complain more. In a poor one nobody saw anything.') }
+  b[#b+1]={'s',L('Престиж района влияет на цену жилья и аренду. Нажмите название, чтобы открыть район.', 'Prestige affects property prices and rent. Tap a name to open the district.')}
   b[#b + 1] = { 'b', L('План города', 'Town plan'), function() U.home('place') end }
   return b
 end

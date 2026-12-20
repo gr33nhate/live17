@@ -18,6 +18,10 @@ local function plot(kind, stage, num, owner, cond) return kind | stage << 6 | nu
 Town.kindOf, Town.stageOf, Town.numOf, Town.condOf, Town.setCond = kindOf, stageOf, numOf, condOf, setCond
 function Town.ownerOf(p) return p >> 16 & 3 end
 
+function Town.wardOf(i) return (i-1)//36+1 end
+function Town.wardAt(t,cell)
+  for d,c in ipairs(t.cells) do if cell==c then return d end end
+end
 function Town.name(t) return S.T(W.NAMES[t.n]) end
 function Town.pair(t) return W.NAMES[t.n] end
 function Town.touch(t) Town.cache[t.id] = nil end
@@ -158,6 +162,8 @@ local function grow(t)
     end
   end
   if not best then return false end
+  -- Preserve the original rich/poor assignment when an established town expands.
+  if not t.rank and #t.cells>=2 and not t.wardBase then t.wardBase=#t.cells end
   t.cells[#t.cells + 1] = best
   for _ = 1, 36 do t.plots[#t.plots + 1] = 0 end
   W.own = nil; Town.touch(t)

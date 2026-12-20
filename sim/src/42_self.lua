@@ -269,7 +269,6 @@ local AFF = S.data({
   -- a house of one's own (75_house)
   house_mice = 'poor:200 wealthy:60', house_wall = 'poor:150', house_leak = 'poor:150', house_guests = 'rich:200 famous:200 kind:150 greedy:50',
   house_lodger = 'wealthy:150', house_orchard = '',
-  h_mice = 'poor:200 wealthy:60', h_wall = 'poor:150', h_leak = 'poor:150', h_guests = 'rich:200 famous:200 kind:150 greedy:50',
   -- what an acquaintance asks of the hero (77_talk, templates 1..6): money of the rich, a word of the boss, help of the kind
   req_1 = 'rich:250 generous:200 poor:40 greedy:50', req_2 = 'wealthy:200 kind:150', req_3 = 'kind:200 educated:150',
   req_4 = 'worker:150 strong:200', req_5 = 'boss:300 clerk:150', req_6 = 'record:200 crook:250 honest:40',

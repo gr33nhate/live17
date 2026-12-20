@@ -121,10 +121,23 @@ def shelve_data(code, base):
             i += 1
         if code[i] != ")":
             sys.exit("S.data takes one table")
-        first, n = base + len(lines), len(entries)
-        lines += entries + [v for _, v in keyed]
-        keys = "{" + ",".join(f"{k}={n + j + 1}" for j, (k, _) in enumerate(keyed)) + "}" if keyed else "nil"
-        out.append(code[pos:m.start()] + f"S.data({first},{n},{n + len(keyed)},{keys})")
+        offset, n = len(lines), len(entries)
+        # Keep numbered positions stable. Only named, immutable strings can share a line.
+        lines.extend(entries)
+        indexes, strings = {}, {}
+        for key, value in keyed:
+            if key in indexes:
+                sys.exit(f"duplicate S.data key: {key}")
+            if value in strings:
+                indexes[key] = strings[value]
+                continue
+            lines.append(value)
+            indexes[key] = len(lines) - offset
+            if value.startswith('"'):
+                strings[value] = indexes[key]
+        total = len(lines) - offset
+        keys = "{" + ",".join(f"{k}={i}" for k, i in indexes.items()) + "}" if indexes else "nil"
+        out.append(code[pos:m.start()] + f"S.data({base + offset},{n},{total},{keys})")
         pos = i + 1
     out.append(code[pos:])
     return "".join(out), lines
@@ -145,6 +158,11 @@ def main():
         code, ru, en = bank_texts(code, TOKEN)
         code, decks = shelve_data(code, len(ru))
         ru += decks; en += decks
+        seen = {}
+        for i, pair in enumerate(zip(ru, en)):
+            if pair in seen:
+                sys.exit(f"duplicate RU/EN bank record at lines {seen[pair]} and {i}")
+            seen[pair] = i
         print(f"data entries: {len(decks)}")
         banks = data_files(ru, en, compact=True)
         print(f"texts: {len(ru) - 1} lines")
@@ -181,7 +199,7 @@ def main():
     # SIM_PKG builds above may deliberately omit modules for profiling.
     if banks:
         env = dict(os.environ, SIM_PKG=str(PKG))
-        for test in ("release", "pulse"):
+        for test in ("release", "pulse", "districts"):
             result = subprocess.run(["lua5.4", f"sim/tests/{test}.lua"], env=env, cwd=ROOT,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             if result.returncode:

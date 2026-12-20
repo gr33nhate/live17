@@ -6,6 +6,7 @@ local L, K, W, Town, Hero = S.L, S.K, S.W, S.Town, S.Hero
 local A = { list = {}, by = {} }
 S.A = A
 local function act(id, cat, name, t)
+  if A.by[id] then error('duplicate id '..id) end
   t.id, t.cat, t.name = id, cat, name
   t.mins, t.cost, t.tire = t.mins or 0, t.cost or 0, t.tire or 0
   t.from, t.to = t.from or 0, t.to or S.DAY + 1

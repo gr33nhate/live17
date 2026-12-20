@@ -789,9 +789,7 @@ scr.fate = function()
       if s.pend then b[#b + 1] = { 'b', L('Открыть главу', 'Open the chapter'), U.link('story') } end
       if s.cid and s.cid ~= h.town and c.aim and T(c.aim):find('{c}', 1, true) then
         b[#b + 1] = { 'b', L('Показать на карте', 'Show on the map'), function()
-          local t = S.st.towns[s.cid]
-          S.Map.center, S.Map.sel = t.cells[1], t.cells[1]
-          U.home('map')
+          U.mapAt(S.st.towns[s.cid])
         end }
       end
       b[#b + 1] = { 'b', L('Отложить историю', 'Put it aside'), function() s.off = true end }

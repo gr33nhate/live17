@@ -87,7 +87,7 @@ U.screens.biography=function()
 end
 -- A move of residence starts adjustment. A visit, a train change and daily commuting do not.
 local function district(h)
-  if h.home and h.home.town==h.town then return S.Civic.wardInfo(H.town(),1+(h.home.plot-1)//36) end
+  if h.home and h.home.town==h.town then return S.Civic.wardInfo(H.town(),T.wardOf(h.home.plot)) end
 end
 function M.speed(h)
   local n,family=0,false

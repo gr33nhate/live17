@@ -121,7 +121,7 @@ U.screens.city_card = function(id)
     {'r',L('Медицина','Care'),r.care..'/10'..(r.hospital and L(' · больница',' · hospital') or '')},
     {'r',L('Безопасность','Safety'),r.safe..'/10'}, {'r',L('Родные','Relatives'),tostring(r.kin)},
     {'b',L('История города','Town history'),function() U.go('local_history',t.id) end},
-    {'b',L('На карте','On map'),function() local m=S.Map; m.sel,m.center,m.big=t.cells[1],t.cells[1],false; U.home('map') end}}
+    {'b',L('На карте','On map'),function() U.mapAt(t) end}}
   if t.id==h.town then b[#b+1]={'b',L('Работа','Work'),function() S.Work.resetTab(); U.go('work') end}
   elseif mins then b[#b+1]={'b',L('Проложить путь','Plan trip'),function() U.go('trip',t.id) end,S.span(mins)} end
   return b

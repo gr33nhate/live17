@@ -522,26 +522,7 @@ local function mine()
 end
 -- what a page of the house gives: the one applier of 42_self
 local function fx(e) S.Self.apply(e, { why = 'tired', from = 'world' }) end
-local function short(n) return function() if S.st.hero.cash < n * RATE then return S.F(L('Нужно {1}.', 'You need {1}.'), S.money(n * RATE)) end end end
 if Scene then
-  Scene.def('house_leak', { t = {'Капает', 'Dripping'}, x = {'Ночью с потолка упала первая капля. К утру их уже хватает на кастрюлю, ведро и вашу любимую кружку.', 'The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.'},
-    o = { { function() return sums(L('Нанять кровельщика · $14', 'Hire a roofer · $14')) end, function() fx({ cash = -14, cond = 1 }); return L('Он нашёл в крыше гнездо и аккуратно обошёл его.', 'He found a nest in the roof and carefully worked around it.') end, can = short(14) },
-      { {'Лезть самому', 'Climb up yourself'}, function()
-        local ok = S.rnd(100) <= 45 + S.st.hero.skill // 2 + Hero.q(3) * 5
-        fx(ok and { energy = -20, skill = 1 } or { energy = -20, health = -8, cond = -1 })
-        return ok and L('Сухо! Почти.', 'Dry! Almost.') or L('Вы спустились быстрее, чем поднялись.', 'You came down faster than you went up.')
-      end },
-      { {'Подставить ещё одно ведро', 'Put another basin'}, function() fx({ cond = -1, mood = -4 }); return L('Ночью квартира играет на вёдрах. Мелодия однообразная.', 'At night the house plays the basins. The tune is dull.') end } } })
-  Scene.def('house_mice', { t = {'Мыши', 'Mice'}, x = {'Кто-то прогрыз мешок с крупой и оставил записку из трёх точек. По ночам за стеной слышно, как они отмечают.', 'Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.'},
-    o = { { {'Завести кота', 'Get a cat'}, function() fx({ mood = 12, cash = -2 }); return L('Кот посмотрел на мышей, на вас и лёг спать. Но мыши ушли.', 'The cat looked at the mice, at you, and went to sleep. But the mice left.') end },
-      { {'Забить щели', 'Block the holes'}, function() fx({ energy = -12, skill = 1 }); return L('Девятнадцать щелей. Двадцатую вы оставили из уважения.', 'Nineteen holes. You left the twentieth out of respect.') end } } })
-  Scene.def('house_wall', { t = {'Что за обоями', 'Behind the wallpaper'}, x = {'Обои отошли, а под ними газеты полувековой давности, детский рисунок и заколоченная ниша.', 'The wallpaper came loose. Under it are newspapers half a century old, a child\'s drawing and a boarded-up niche.'},
-    o = { { {'Вскрыть нишу', 'Open the niche'}, function()
-        local r = S.rnd(3)
-        fx(r == 1 and { cash = 18, mood = 8 } or r == 2 and { mood = 10 } or { cond = -1 })
-        return r == 1 and L('Там стояла банка с монетами.', 'There was a jar of coins.') or r == 2 and L('Там лежал оловянный солдатик. Он дождался.', 'There was a tin soldier. He had waited long enough.') or L('Там была труба. Теперь она в комнате.', 'There was a pipe. Now it is in the room.')
-      end },
-      { {'Сохранить рисунок и заклеить', 'Keep the drawing and paper over'}, function() fx({ mood = 13 }); return L('Рисунок повесили в рамку. На нём этот же дом, только с флагом.', 'You framed the drawing. It shows this very house, with a flag.') end } } })
   Scene.def('house_lodger', { t = {'Жилец', 'The lodger'}, x = {'Ваш жилец тихий, платит вовремя и вдруг просит об одном: можно ли поставить в комнате пианино?', 'Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?'},
     o = { { {'Можно', 'Yes'}, function() fx({ mood = 20, fame = 2 }); return L('Теперь прохожие останавливаются под вашими окнами. Некоторые с тапком.', 'Passers-by now stop under your windows. Some with a slipper in hand.') end },
       { function() return sums(L('Можно, но за $6', 'Yes, for $6')) end, function()
@@ -550,23 +531,6 @@ if Scene then
         fx({ mood = 4 }); return L('Он заплатил сразу и сыграл что-то ироничное.', 'He paid at once and played something ironic.')
       end },
       { {'Нельзя', 'No'}, function() fx({ mood = -4 }); return L('Пианино увезли. Жилец по вечерам стучит пальцами по столу.', 'The piano was taken away. In the evenings he drums his fingers on the table.') end } } })
-  Scene.def('house_orchard', { t = {'Урожай', 'Harvest'}, x = {'Яблоня решила отыграться за все годы: ветки лежат на земле, соседи приносят вёдра и смотрят с надеждой.', 'The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.'},
-    o = { { {'Раздать соседям', 'Give to the neighbours'}, function() fx({ fame = 4, mood = 8 }); return L('Месяц вас угощали вашими же яблоками в разных пирогах.', 'For a month you were treated to your own apples in various pies.') end },
-      { {'Отвезти на рынок', 'Take to the market'}, function()
-        local t = Hero.town()
-        if t.folk >= 11 * RATE then S.pay({ t.id, 'folk' }, 'hero', 11 * RATE, 'trade') end
-        fx({ energy = -14 }); return L('Купили всё. Даже червивые, «для честности».', 'Everything was sold. Even the wormy ones, "for honesty".')
-      end },
-      { {'Варить варенье', 'Make jam'}, function() fx({ stock = 4, energy = -10 }); return L('Двадцать банок. Крышек было девятнадцать.', 'Twenty jars. There were nineteen lids.') end } } })
-  Scene.def('house_guests', { t = {'Просители', 'Visitors asking'}, x = {'С тех пор как у вас завелись деньги, в дверь стучат чаще. Сегодня трое: дальний родственник, изобретатель и дама из общества помощи.', 'Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.'},
-    o = { { function() return sums(L('Дать обществу $25', 'Give the society $25')) end, function() fx({ cash = -25, fame = 14, mood = 8 }); return L('В приюте появились новые одеяла. И ваша фамилия, с ошибкой.', 'The shelter got new blankets. And your surname, misspelled.') end, can = short(25) },
-      { function() return sums(L('Дать изобретателю $30', 'Give the inventor $30')) end, function()
-        local ok = S.rnd(5) <= 2
-        if ok then S.pay('world', 'hero', 45 * RATE, 'story') else S.pay('hero', 'world', min(S.st.hero.cash, 30 * RATE), 'story') end
-        fx({ mood = 4 })
-        return ok and L('Машинка для чистки картошки пошла! Ваша доля уже здесь.', 'The potato peeler sells! Here is your share.') or L('Аппарат взлетел. Это был аппарат для чистки картошки.', 'The machine took off. It was a potato peeler.')
-      end, can = short(30) },
-      { {'Никого не принимать', 'See nobody'}, function() fx({ fame = -4, mood = 2 }); return L('За дверью долго спорили, кто из них виноват.', 'They argued outside for a long time about whose fault it was.') end } } })
 end
 
 S.on('week', function()
@@ -640,7 +604,7 @@ S.on('week', function()
     end
   end
   -- what the home gives to the one who lives in it
-  local rec, t, i = homeRec()
+  local rec, t = homeRec()
   if rec and t.id == h.town then
     local m = S.month()
     local shelves = count(rec.r, 'o')
@@ -648,22 +612,6 @@ S.on('week', function()
     local heal = (count(rec.r, 'g') > 0 and 1 or 0) + (has(rec, 's') and (m >= 11 or m <= 3) and 1 or 0) + (has(rec, 'w') and 2 or 0) + (has(rec, 'y') and 1 or 0)
     if heal > 0 then Hero.fx({ health = heal }) end
     if has(rec, 'g') and m >= 5 and m <= 10 and h.stock < 12 then h.stock = h.stock + 2 end
-  end
-  -- now and then something happens at home
-  if not Scene then return end
-  if not h.houseGap then h.houseGap = st.day + 30 end
-  if st.day < h.houseGap then return end
-  local can = {}
-  if rec and t.id == h.town then
-    can = { 'house_mice', 'house_wall' }
-    if Town.condOf(t.plots[i]) <= 7 then can[#can + 1] = 'house_leak'; can[#can + 1] = 'house_leak' end
-    if count(rec.r, 'r') > 0 and Town.numOf(t.plots[i]) > 0 then can[#can + 1] = 'house_lodger' end
-    if has(rec, 'g') and (S.month() == 9 or S.month() == 8) then can[#can + 1] = 'house_orchard'; can[#can + 1] = 'house_orchard' end
-  end
-  if h.cash >= 600 * RATE then can[#can + 1] = 'house_guests' end
-  if #can > 0 and S.rnd(3) == 1 then
-    local id = S.Self.choose(can)   -- weighed by who the hero is (42_self)
-    if id ~= h.houseLast and Scene.push(id, {}) then h.houseLast = id; h.houseGap = st.day + 35 + S.rnd(30) end
   end
 end)
 S.on('night', function(where)
@@ -1231,9 +1179,7 @@ scr.estates = function(a)
         if open then if here then ensure(t, i) end; U.go('house', { t = t.id, i = i, own = true })
         elseif here then U.go('spot', i) else S.note(L('Здание в другом городе.', 'The building is in another town.')) end
       end }, { L('На карте', 'On the map'), function()
-        local M = S.Map
-        if M then M.sel = t.cells[1]; M.center = M.sel; M.big = false end
-        U.home('map')
+        U.mapAt(t,i)
       end } }
       -- a business that runs here has its page from the same row of the one list of property
       local key = S.Biz and S.Biz.of and S.Biz.of(t, i)

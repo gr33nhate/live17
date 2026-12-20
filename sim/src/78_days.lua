@@ -344,15 +344,15 @@ local PAGES = S.data({
   v_peace = { t = {'Примирение', 'Making up'}, x = {'На лавке у вашей двери сидит {n} и ковыряет доску ногтем. «Глупо вышло, — говорит {он|она}. — Я {принёс|принесла} яблок».', '{n} sits on the bench by your door, picking at the wood. "That was silly," {he|she} says. "I brought apples."'},
     o = { { {'Сесть рядом и взять яблоко', 'Sit down and take an apple'}, { tr = 20, mood = 10, stress = -10, satiety = 5 }, {'Яблоки оказались кислыми. Съели все.', 'The apples were sour. You ate them all.'} },
       { {'Принять извинения, но помнить', 'Accept, but remember'}, { tr = 8, stress = -3 }, {'Мир худой, зато без заноз.', 'A thin peace, but without splinters.'} } } },
-  h_leak = { t = {'Капает', 'Dripping'}, x = {'Ночью с потолка упала первая капля. К утру их уже хватает на кастрюлю, ведро и вашу любимую кружку.', 'The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.'},
+  house_leak = { t = {'Капает', 'Dripping'}, x = {'Ночью с потолка упала первая капля. К утру их уже хватает на кастрюлю, ведро и вашу любимую кружку.', 'The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.'},
     o = { { {'Нанять кровельщика · $14', 'Hire a roofer · $14'}, { cash = -14, cond = 1 }, {'Он нашёл в крыше гнездо и аккуратно обошёл его.', 'He found a nest in the roof and carefully worked around it.'} }, { {'Лезть самому', 'Climb up yourself'}, { try = 3, { energy = -20, craft = {4, 3} }, { energy = -20, health = -8, cond = -1 }, {' Сухо! Почти.', ' Dry! Almost.'}, {' Вы спустились быстрее, чем поднялись.', ' You came down faster than you went up.'} } }, { {'Подставить ещё одно ведро', 'Put another basin'}, { cond = -1, stress = 4 }, {'Ночью квартира играет на вёдрах. Мелодия однообразная.', 'At night the house plays the basins. The tune is dull.'} } } },
-  h_mice = { t = {'Мыши', 'Mice'}, x = {'Кто-то прогрыз мешок с крупой и оставил записку из трёх точек. По ночам за стеной слышно, как они отмечают.', 'Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.'},
+  house_mice = { t = {'Мыши', 'Mice'}, x = {'Кто-то прогрыз мешок с крупой и оставил записку из трёх точек. По ночам за стеной слышно, как они отмечают.', 'Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.'},
     o = { { {'Завести кота', 'Get a cat'}, { mood = 8, stress = -4, cash = -2 }, {'Кот посмотрел на мышей, на вас и лёг спать. Но мыши ушли.', 'The cat looked at the mice, at you, and went to sleep. But the mice left.'} }, { {'Забить щели', 'Block the holes'}, { energy = -12, craft = {4, 1} }, {'Девятнадцать щелей. Двадцатую вы оставили из уважения.', 'Nineteen holes. You left the twentieth out of respect.'} } } },
-  h_wall = { t = {'Что за обоями', 'Behind the wallpaper'}, x = {'Обои отошли, а под ними газеты полувековой давности, детский рисунок и заколоченная ниша.', 'The wallpaper came loose. Under it are newspapers half a century old, a child\'s drawing and a boarded-up niche.'},
+  house_wall = { t = {'Что за обоями', 'Behind the wallpaper'}, x = {'Обои отошли, а под ними газеты полувековой давности, детский рисунок и заколоченная ниша.', 'The wallpaper came loose. Under it are newspapers half a century old, a child\'s drawing and a boarded-up niche.'},
     o = { { {'Вскрыть нишу', 'Open the niche'}, { pick = 3, { { cash = 18, mood = 8 }, {' Там стояла банка с монетами.', ' There was a jar of coins.'} }, { { mood = 10 }, {' Там лежал оловянный солдатик. Он дождался.', ' There was a tin soldier. He had waited long enough.'} }, { { cond = -1 }, {' Там была труба. Теперь она в комнате.', ' There was a pipe. Now it is in the room.'} } } }, { {'Сохранить рисунок и заклеить', 'Keep the drawing and paper over'}, { mood = 8, stress = -5 }, {'Рисунок повесили в рамку. На нём этот же дом, только с флагом.', 'You framed the drawing. It shows this very house, with a flag.'} } } },
-  h_orchard = { t = {'Урожай', 'Harvest'}, x = {'Яблоня решила отыграться за все годы: ветки лежат на земле, соседи приносят вёдра и смотрят с надеждой.', 'The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.'},
+  house_orchard = { t = {'Урожай', 'Harvest'}, x = {'Яблоня решила отыграться за все годы: ветки лежат на земле, соседи приносят вёдра и смотрят с надеждой.', 'The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.'},
     o = { { {'Раздать соседям', 'Give to the neighbours'}, { trust = 8, fame = 4, mood = 8 }, {'Месяц вас угощали вашими же яблоками в разных пирогах.', 'For a month you were treated to your own apples in various pies.'} }, { {'Отвезти на рынок', 'Take to the market'}, { cash = 11, energy = -14 }, {'Купили всё. Даже червивые, «для честности».', 'Everything was sold. Even the wormy ones, "for honesty".'} }, { {'Варить варенье', 'Make jam'}, { rations = 4, energy = -10 }, {'Двадцать банок. Крышек было девятнадцать.', 'Twenty jars. There were nineteen lids.'} } } },
-  h_guests = { t = {'Просители', 'Visitors asking'}, x = {'С тех пор как у вас завелись деньги, в дверь стучат чаще. Сегодня трое: дальний родственник, изобретатель и дама из общества помощи.', 'Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.'},
+  house_guests = { t = {'Просители', 'Visitors asking'}, x = {'С тех пор как у вас завелись деньги, в дверь стучат чаще. Сегодня трое: дальний родственник, изобретатель и дама из общества помощи.', 'Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.'},
     o = { { {'Дать обществу $25', 'Give the society $25'}, { cash = -25, fame = 14, mood = 8 }, {'В приюте появились новые одеяла. И ваша фамилия, с ошибкой.', 'The shelter got new blankets. And your surname, misspelled.'} }, { {'Дать изобретателю $30', 'Give the inventor $30'}, { luck = 40, { cash = 45, mood = 4 }, { cash = -30, mood = 4 }, {' Машинка для чистки картошки пошла! Ваша доля уже здесь.', ' The potato peeler sells! Here is your share.'}, {' Аппарат взлетел. Это был аппарат для чистки картошки.', ' The machine took off. It was a potato peeler.'} }, need = 30 }, { {'Никого не принимать', 'See nobody'}, { fame = -4, stress = -2 }, {'За дверью долго спорили, кто из них виноват.', 'They argued outside for a long time about whose fault it was.'} } } },
   -- pages that come only to a hero in a certain state (the gate is a weight rule in 42_self: '!blind:0' and so on)
   s_blind = { t = {'Перекрёсток', 'The crossing'}, x = {'Вы стоите у края и слушаете улицу: копыта, колёса, чей-то смех. Кто-то трогает вас за локоть: «Позвольте, я переведу».', 'You stand at the kerb and listen to the street: hooves, wheels, somebody laughing. Someone touches your elbow: "Allow me to take you across."'},
@@ -562,37 +562,46 @@ local function run(d, o, a)
   if text == '' then text = L('Так и сделали.', 'So it was done.') end
   -- the diary keeps the title and the choice in both languages; a choice with a sum in it or on a page about
   -- a person (a name, he or she: not the same in both languages) is left out
+  if S.Body and S.Body.busy then return text end  -- automatic habits already log their outcome
   local t, label = d.t, o[1]
   if a.n or a.name or S.T(label):find('[{<$]') then S.news({ '{1}.', '{1}.' }, hero().town, { t[1], t[2] })
   else S.news({ '{1}: {2}.', '{1}: {2}.' }, hero().town, { t[1], t[2] }, { label[1], label[2] }) end
   return text
 end
 local function cur() local q = S.st.scenes; local e = q and q[1]; return e and e.a end
-Scene.def('day', setmetatable({
-  t = function(a) local d = pageOf(a.id); return d and S.T(d.t) or '' end,
-  x = function(a)
-    local d = pageOf(a.id)
-    if not d then return '' end
-    local s = say(d.x, a)
-    local m = d.more
-    if m then s = s .. '\n' .. say(m[(S.year() + #a.id) % #m + 1], a) end
-    return s
-  end,
-  who = function(a) return person(a) end,
-}, { __index = function(_, k)
-  -- the choices of the page that is being looked at
-  if k ~= 'o' then return end
-  local a = cur()
-  local d = a and a.id and pageOf(a.id)
-  if not d then return end
-  local out = {}
-  for i, o in ipairs(d.o) do
-    local need = o.need or (o[2] and not o[2].try and not o[2].luck and (o[2].cash or 0) < 0 and -o[2].cash)
-    local c = o[2] and Days.spec(o[2])
-    out[i] = { mark = o.mark, function(x) local l = say(o[1], x); return c and l .. ' · ' .. S.Check.word((S.Check.odds(c))) or l end, function(x) return run(d, o, x) end, can = need and function() return short(need) end or nil }
-  end
-  return out
-end }))
+-- Fixed ids keep saved house scenes and automatic habits usable even without an active queue.
+local function pageDef(fixed)
+  return setmetatable({
+    t = function(a) local d = pageOf(fixed or a.id); return d and S.T(d.t) or '' end,
+    x = function(a)
+      local d = pageOf(fixed or a.id)
+      if not d then return '' end
+      local s = say(d.x, a)
+      local m = d.more
+      if m then s = s .. '\n' .. say(m[(S.year() + #(fixed or a.id)) % #m + 1], a) end
+      return s
+    end,
+    who = function(a) return person(a) end,
+  }, { __index = function(_, k)
+    -- the choices of the page that is being looked at
+    if k ~= 'o' then return end
+    local a = cur()
+    local id = fixed or a and a.id
+    local d = id and pageOf(id)
+    if not d then return end
+    local out = {}
+    for i, o in ipairs(d.o) do
+      local need = o.need or (o[2] and not o[2].try and not o[2].luck and (o[2].cash or 0) < 0 and -o[2].cash)
+      local c = o[2] and Days.spec(o[2])
+      out[i] = { mark = o.mark, function(x) local l = say(o[1], x); return c and l .. ' · ' .. S.Check.word((S.Check.odds(c))) or l end, function(x) return run(d, o, fixed and {id=fixed} or x) end, can = need and function() return short(need) end or nil }
+    end
+    return out
+  end })
+end
+Scene.def('day',pageDef())
+for id in ('house_mice house_wall house_leak house_guests house_orchard'):gmatch('%S+') do
+  Scene.def(id,pageDef(id))
+end
 
 -- When -----------------------------------------------------------------------------------------------------------
 -- What the old trades had is given to the buildings where such work is done; LO and HI are the posts it suits
@@ -621,8 +630,8 @@ Days.page = pageOf
 
 -- the clocks of a life: n the next day of an ordinary page, v of a page of somebody the hero knows, h of the home,
 -- r of the road, last the day of the last page of any kind, u the stories of people already told (bits)
-local function clocks()
-  local st = S.st
+local function clocks(st)
+  st = st or S.st
   local d = st.days
   if not d then
     local day = st.day
@@ -632,6 +641,22 @@ local function clocks()
   st.seen = st.seen or {}
   return d
 end
+-- Merge both old household clocks and any queued family pages when loading an older save.
+S.on('load',function(st)
+  local h=st.hero
+  if h and h.houseGap then
+    local d=clocks(st)
+    if h.houseGap>=d.h then d.h,d.hl=h.houseGap,h.houseLast end
+    h.houseGap,h.houseLast=nil,nil
+  end
+  local d=st.days
+  if d and d.hl then d.hl=d.hl:gsub('^h_', 'house_') end
+  for _,e in ipairs(st.scenes or {}) do
+    if e.id=='day' and e.a and e.a.id and e.a.id:sub(1,2)=='h_' then
+      e.id,e.a='house_'..e.a.id:sub(3),{}
+    end
+  end
+end)
 -- some stories want frost, heat or a certain age; none comes back soon
 local function fits(id, gap, tier)
   local at = S.st.seen[id]
@@ -704,26 +729,30 @@ local function people(d)
     end
   end
 end
--- the roof over the hero's head: his parents' house in the town where he is (a house of his own has its stories in
--- the house module), and the callers that money brings
+-- One set of events and one cooldown for a family home and a home of one's own.
 local function atHome(d)
   local h, st = hero(), S.st
-  local home = h.home
-  local list = {}
-  if home and home.own and S.House then return end   -- the house module tells the stories of a house of one's own
+  local home, list = h.home, {}
   if home and home.town == h.town and (home.own or home.kin) then
     local t = st.towns[home.town]
     local k, p = Town.at(t, home.plot)
-    list[1], list[2] = 'h_mice', 'h_wall'
-    if Town.condOf(p) <= 7 then list[#list + 1] = 'h_leak'; list[#list + 1] = 'h_leak' end
-    local m = S.month()
-    if k and k.garden and (m == 8 or m == 9) then list[#list + 1] = 'h_orchard'; list[#list + 1] = 'h_orchard' end
+    if k and k.cap>0 and Town.isOpen(t,home.plot) then
+      list[1], list[2] = 'house_mice', 'house_wall'
+      if Town.condOf(p) <= 7 then list[#list + 1] = 'house_leak'; list[#list + 1] = 'house_leak' end
+      local garden = k.garden
+      if home.own and S.House then
+        garden = S.House.has('garden')
+        if Town.numOf(p)>0 and S.House.has('rent') then list[#list+1]='house_lodger' end
+      end
+      local m = S.month()
+      if garden and (m == 8 or m == 9) then list[#list + 1] = 'house_orchard'; list[#list + 1] = 'house_orchard' end
+    end
   end
-  if h.cash >= 600 * RATE then list[#list + 1] = 'h_guests' end
+  if h.cash >= 600 * RATE then list[#list + 1] = 'house_guests' end
   if #list == 0 or S.rnd(3) > 1 then return end
   local id = S.Self.choose(list)
-  if id and id ~= d.hl and push(id, {}, d) then
-    d.hl = id
+  if id and id ~= d.hl and Scene.push(id, {}) then
+    d.hl, d.last = id, st.day
     d.h = st.day + 35 + S.rnd(30)
     return true
   end

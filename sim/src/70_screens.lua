@@ -283,15 +283,23 @@ scr.layers = function()
   for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.on[k] = not M.on[k] end } end
   return b
 end
+-- World hexes, plan tabs and buildings share the order of t.cells.
+function U.mapAt(t,plot)
+  M.sel=t.cells[plot and Town.wardOf(plot) or 1]
+  M.center,M.big=M.sel,false
+  U.home('map')
+end
 -- My places: home, work and what the hero owns; a tap shows the place on the map
 scr.spots = function()
   local st, h = S.st, S.st.hero
   local b = { { 'h', L('Мои места', 'My places') } }
-  local function row(t, text) b[#b + 1] = { 'b', text, function() M.sel = t.cells[1]; M.center = M.sel; M.big = false; U.home('map') end } end
+  local function row(t,text,plot)
+    b[#b+1]={'b',text,function() U.mapAt(t,plot) end}
+  end
   b[#b+1] = {'b', L('Сравнить города','Compare towns'), U.link('compare')}
   row(Hero.town(), L('Вы здесь: ', 'You are here: ') .. Town.name(Hero.town()))
-  if h.home then local t = st.towns[h.home.town]; row(t, L('Дом: ', 'Home: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.home.plot)).name)) end
-  if h.job then local t = st.towns[h.job.town]; row(t, L('Работа: ', 'Work: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.job.plot)).name)) end
+  if h.home then local t = st.towns[h.home.town]; row(t, L('Дом: ', 'Home: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.home.plot)).name),h.home.plot) end
+  if h.job then local t = st.towns[h.job.town]; row(t, L('Работа: ', 'Work: ') .. Town.name(t) .. ', ' .. S.T((Town.at(t, h.job.plot)).name),h.job.plot) end
   -- what the hero owns is one list (75_house, 'estates'); each row there has its own way to the map
   if scr.estates then b[#b + 1] = { 'b', L('Моя собственность', 'What I own'), U.link('estates') } end
   return b
@@ -317,7 +325,7 @@ scr.map = function()
           -- one step closer each time: the whole world, the map, the town itself
           if M.big then M.big = false; M.center = M.sel or M.pin; return end
           local id = W.owner(M.sel or M.pin)
-          if id == here.id then U.home('place')
+          if id == here.id then U.openWard(Town.wardAt(here,M.sel or M.pin))
           elseif id then S.note(L('Ближе видно только город, в котором вы находитесь. До этого сначала надо доехать.', 'Only the town you are in can be seen closer. You have to get to this one first.'))
           else S.note(L('Ближе видно только города и деревни: сначала нажмите на один из них.', 'Only towns can be seen closer: tap one of them first.')) end
         end },
@@ -352,12 +360,15 @@ scr.map = function()
       U.bold(88, 590, Town.name(t), 22)
       U.text(88, 620, S.F(L('{1}, жителей {2}', '{1}, {2} people'), Town.class(t), pop), 17)
       if id == here.id then
-        U.text(88, 644, L('Вы здесь', 'You are here'), 17)
-        push(g, 316, 596, 146, 90, L('В город', 'Into town'), function() U.home('place') end, true)
+        local d=Town.wardAt(t,sel)
+        U.text(88,644,L('Вы здесь','You are here'),17)
+        U.text(88,666,S.Civic.ward(t,d),16)
+        push(g,316,596,146,90,L('В город','Into town'),function() U.openWard(d) end,true)
       else
         local mins = W.reach(here.id)[id]
         U.text(88, 644, mins and S.F(L('Дорога: {1}', 'The way: {1}'), S.span(mins)) or L('Дороги нет', 'No road'), 17)
-        if Town.rail(t) then U.text(88, 666, L('Железная дорога', 'On the railway'), 16) end
+        local label=S.Civic.ward(t,Town.wardAt(t,sel))
+        U.text(88,666,label..(Town.rail(t) and L(' · ж/д',' · rail') or ''),16)
         push(g, 316, 596, 146, 90, L('В путь', 'Set out'), function() U.go('trip', id) end, true)
       end
     else
@@ -375,11 +386,22 @@ end
 -- The way to a town: every road out of here that leads there, by every way of going
 
 -- The town from above. A tap on a building tells what it is; the door leads to what can be done there
-local sel, ward = nil, 1
+local sel,ward,placeId
+local function resetPlace() sel,ward,placeId=nil,1,nil end
+S.on('begin',resetPlace)
+S.on('load',resetPlace)
+local function syncPlace(t)
+  if placeId~=t.id or not t.cells[ward] then sel,ward,placeId=nil,1,t.id end
+end
+function U.openWard(d,plot)
+  local t=Hero.town()
+  if not t.cells[d] then return end
+  sel,ward,placeId=plot,d,t.id
+  U.home('place')
+end
 local NAMED = { townhall = 1, station = 1, hospital = 1, market = 1, church = 1 }
 local COND = { [0] = {'руины','ruins'}, {'всё убито','wrecked'}, {'ветхое','very poor'}, {'ветхое','very poor'}, {'запущено','run down'}, {'запущено','run down'},
   {'сносное','fair'}, {'сносное','fair'}, {'хорошее','good'}, {'хорошее','good'}, {'как новое','as new'} }
-local WARD = { {'Центр','Centre'}, {'Посад','Suburb'}, {'Слобода','Quarter'}, {'Выселки','Outskirts'} }
 local function condLine(p) local c = Town.condOf(p); return S.F(L('Состояние {1}/10, {2}.', 'Condition {1}/10, {2}.'), c, S.T(COND[c])) end
 -- What a ruin was: who built it and when, what befell it, what is left. Told the same way every time from the town
 -- and the plot, so nothing is kept in the save. {1} the year it was built, {2} {3} the builder, {4} what it was, {5} the
@@ -460,17 +482,18 @@ end
 scr.place = function()
   local st, h, t = S.st, S.st.hero, Hero.town()
   local nd = #t.cells
-  if ward > nd then ward = 1 end
-  if sel and (sel < (ward - 1) * 36 + 1 or sel > ward * 36) then sel = nil end
+  syncPlace(t)
+  if sel and Town.wardOf(sel)~=ward then sel=nil end
   local function picture(g)
     -- the districts and the list
-    local names = { L('Центр', 'Centre'), L('Посад', 'Suburb'), L('Слобода', 'Quarter'), L('Выселки', 'Outskirts') }
-    local n = nd + 1
-    local bw = (464 - (n - 1) * 6) // n
-    for d = 1, n do
-      local x = 8 + (d - 1) * (bw + 6)
-      local label = d <= nd and names[d] or L('Списком', 'As a list')
-      U.btn(x, 88, bw, 33, label, d <= nd and function() ward = d; sel = nil end or U.link('city'), false, d == ward)
+    local n,x=nd+1,8
+    for d=1,n do
+      local bw=(464-(n-1)*6)//n
+      -- Leave room for long district names on the five-button strip.
+      if nd==4 then bw=d==1 and 68 or d==n and 78 or 98 end
+      local label=d<=nd and S.Civic.ward(t,d) or L('Списком','As a list')
+      U.btn(x,88,bw,33,label,d<=nd and function() ward=d; sel=nil end or U.link('city'),false,d==ward)
+      x=x+bw+6
     end
     local c = Art.draw(g, t, ward)
     U.hit(0, 126, 480, 404, function(x, y)
@@ -523,7 +546,7 @@ end
 -- the picture of a district is long work: it is done between two frames, with a word on the screen meanwhile
 U.heavy.place = function()
   local t = Hero.town()
-  if ward > #t.cells then ward = 1 end
+  syncPlace(t)
   if Art.stale(t, ward) then return function() Art.ready(t, ward) end, L('Рисую город…', 'Drawing the town…') end
 end
 
@@ -578,7 +601,7 @@ end
 scr.spot = function(i)
   local st, h, t = S.st, S.st.hero, Hero.town()
   local name, line = plotLine(t, i)
-  local b = { { 'h', name }, { 't', WARD[(i - 1) // 36 + 1] and S.T(WARD[(i - 1) // 36 + 1]) .. '. ' .. line or line } }
+  local b = { { 'h', name }, { 't', S.Civic.ward(t,Town.wardOf(i)) .. '. ' .. line } }
   local k, p = Town.at(t, i)
   if k and Town.condOf(p) == 0 then b[#b + 1] = { 'note', ruinTale(t, i, k) } end
   local n = #b
@@ -600,7 +623,7 @@ scr.spot = function(i)
   deeds(b, t, i)
   for _, fn in ipairs(U.spotMore) do fn(b, t, i) end
   if #b == n then b[#b + 1] = { 's', L('Вам здесь сейчас нечего делать.', 'There is nothing for you to do here now.') } end
-  b[#b + 1] = { 'b', L('Показать на плане города', 'Show on the town plan'), function() ward, sel = (i - 1) // 36 + 1, i; U.home('place') end }
+  b[#b + 1] = { 'b', L('Показать на плане города', 'Show on the town plan'), function() U.openWard(Town.wardOf(i),i) end }
   return b
 end
 local CATS = { { 'home', {'Жильё','Homes'} }, { 'prod', {'Производство','Works'} }, { 'trade', {'Торговля','Trade'} }, { 'fun', {'Досуг','Leisure'} },
@@ -641,8 +664,8 @@ scr.list = function(cat)
     if catOf(t, i) == cat then
       local k, p = Town.at(t, i)
       -- by district: its name stands once above its buildings
-      local d = (i - 1) // 36 + 1
-      if d ~= last then last = d; b[#b + 1] = { 'gap', 6 }; b[#b + 1] = { 's', S.T(WARD[d]) } end
+      local d = Town.wardOf(i)
+      if d ~= last then last = d; b[#b + 1] = { 'gap', 6 }; b[#b + 1] = { 's', S.Civic.ward(t,d) } end
       local sub
       if not k then sub = S.money(Town.land(t))
       else

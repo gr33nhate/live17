@@ -71,7 +71,6 @@ function Town.wage(t, base) return S.wx(wage0(t, base)) end
 
 -- ------------------------------------------------------------------ the place of a plot
 local WARD_EDGE = 4                                  -- each quarter beyond the first is this much cheaper
-local SPOT = setmetatable({}, { __mode = 'k' })      -- town -> { week, [plot] = per cent }
 local function near(t, i)
   local d, c = (i - 1) // 36, (i - 1) % 36
   local x, y = c % 6, c // 6
@@ -83,9 +82,11 @@ local function near(t, i)
         local k, p = Town.at(t, d * 36 + ny * 6 + nx + 1)
         if k then
           if Town.condOf(p) == 0 or Town.stageOf(p) == 2 then v = v - 3
-          elseif k.id == 'park' then v = v + 8
-          elseif k.cat == 'prod' then v = v - (k.jobs >= 40 and 8 or 4)
-          elseif k.cat == 'fun' or k.cat == 'shop' then v = v + 2 end
+          elseif Town.stageOf(p) == 0 then
+            if k.id == 'park' then v = v + 8
+            elseif k.cat == 'prod' then v = v - (k.jobs >= 40 and 8 or 4)
+            elseif k.cat == 'fun' or K.retail(k) then v = v + 2 end
+          end
         end
       end
     end
@@ -112,12 +113,13 @@ Life.townPart = townPart
 function Town.spot(t, i)
   if not (S.st and i and t.plots[i]) then return 100 end
   local wk = S.st.day // 7
-  local c = SPOT[t]
-  if not c or c.w ~= wk then c = { w = wk, town = townPart(t) }; SPOT[t] = c end
+  local scan=Town.scan(t)
+  local c=scan.spot
+  if not c or c.w ~= wk then c = { w = wk, town = townPart(t) }; scan.spot=c end
   local v = c[i]
   if not v then
     -- Negative cache slots are the local housing premium, shared by 36 plots for the week.
-    local d=1+(i-1)//36
+    local d=Town.wardOf(i)
     if not c[-d] then c[-d]=(S.Civic.wardInfo(t,d).prestige-5)*2 end
     v=clamp(100+middle(i)+near(t,i)+c.town+c[-d],40,165)
     c[i]=v
@@ -128,7 +130,7 @@ end
 function Life.why(t, i)
   local out = {}
   local m, n, tp = middle(i), near(t, i), townPart(t)
-  local prestige=S.Civic.wardInfo(t,1+(i-1)//36).prestige
+  local prestige=S.Civic.wardInfo(t,Town.wardOf(i)).prestige
   if prestige>=7 then out[#out+1]=L('престижный район','prestigious district')
   elseif prestige<=3 then out[#out+1]=L('недорогой район','low-cost district') end
   if m >= 8 then out[#out + 1] = L('центр города', 'the middle of the town') elseif m < 0 then out[#out + 1] = L('окраина', 'the edge of the town') end

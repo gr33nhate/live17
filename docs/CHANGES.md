@@ -6,6 +6,8 @@ Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md
 
 ## New in 0.34.0
 
+- The map, town plan, district overview and building cards use the same district names. Tap a district in the overview to open its plan. Home, work and property links now select the right district. Existing names survive town growth.
+- Opening or closing a shop immediately affects local services and nearby property prices. Five household stories now share the same rules and cooldown in your own home and your parents’ home.
 - Choose One month in Week plan. After a pause, choose the remaining days to keep one report of income, expenses, shifts and changes in health and mood. Pause rules can allow doctor visits for mild illness using cash above your reserve and skip minor errands without follow-ups. Both settings start off.
 - Overview shows alerts, the closest promise deadline, a 28-day budget forecast and six recent reports. Shortcuts lets you repeat four recent actions or pin two to your home screen.
 - Acquaintances get promoted, start families and share food. A colleague may become your supervisor. Honesty, ambition, empathy, risk tolerance, discipline and the need for approval grow out of past decisions and experience and affect your choices and odds.

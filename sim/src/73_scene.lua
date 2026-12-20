@@ -8,7 +8,7 @@ local L, U = S.L, S.U
 local scr = U.screens
 local Scene = { defs = {} }
 S.Scene = Scene
-function Scene.def(id, d) Scene.defs[id] = d end
+function Scene.def(id, d) if Scene.defs[id] then error('duplicate id '..id) end Scene.defs[id] = d end
 local function val(v, a) if type(v) == 'function' then return v(a) end return S.T(v) end
 function Scene.push(id, a)
   local st = S.st

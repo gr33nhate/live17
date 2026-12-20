@@ -244,4 +244,37 @@ do
   for i=1,16 do a[i]={who='A',day=st.day,age=80,town=t.id,cause='age',cash=1,rank=1,shifts=1,heir=1,firms=1} end
   budget('family history',a,16)
 end
+
+-- Old saves used two different ids and timers for the same household event.
+do
+  local h,t,st=life()
+  for i,k in ipairs(S.K.list) do assert(S.K.by[k.id]==i,k.id) end
+  for _,a in ipairs(A.list) do assert(A.by[a.id]==a,a.id) end
+  local aff=S.Self.AFF
+  if aff.keys then assert(aff.keys.house_wall and aff.keys.house_wall==aff.keys.house_leak) end
+  h.houseGap,h.houseLast=st.day+41,'house_wall'
+  st.days={h=st.day+18,hl='h_guests',n=100,v=100,r=10,last=0,u=0}
+  st.scenes={{id='day',a={id='h_mice'}},{id='house_leak',a={}}}
+  st.habit={on={house_mice={id='house_mice',i=2,a={}}},seen={},no={}}
+  assert(S.save() and S.load())
+  st=S.st
+  assert(st.days.h==st.day+41 and st.days.hl=='house_wall' and not st.hero.houseGap and not st.hero.houseLast)
+  for _,id in ipairs{'house_mice','house_leak'} do
+    assert(st.scenes[1].id==id)
+    draw('scene')
+    table.remove(st.scenes,1)
+  end
+  for _,id in ipairs{'house_mice','house_wall','house_leak','house_orchard','house_guests'} do
+    local d=S.Scene.defs[id]
+    local p=assert(S.Days.page(id))
+    assert(d.t({})==S.T(p.t) and #d.o==#p.o)
+  end
+  local energy=st.hero.energy
+  assert(S.Scene.push('house_mice',{}) and S.Scene.waiting()==0)
+  assert(st.hero.energy==energy-12)
+  st.hero.cash=0
+  assert(S.Scene.defs.house_mice.o[1].can({}) and S.Scene.defs.house_guests.o[2].can({}))
+  assert(S.save() and S.load() and S.st.days.hl=='house_wall')
+  print('OK unique catalog ids, house events, clocks, saved queue and habit')
+end
 print('pulse OK')
