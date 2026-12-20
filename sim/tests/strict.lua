@@ -6,7 +6,7 @@ local MAY_SET = { Sim = true, ctx = true }
 local MAY_MISS = { ctx = true, collectgarbage = true }   -- the reader has no collectgarbage; ctx comes with on_load
 local function game(level)
   local info = debug.getinfo(level, 'S')
-  return info and (info.source:find('index%.lua$') or info.source:find('sim/src/', 1, true))
+  return info and (info.source:find('index%.lua$') or info.source:find('/c%d+%.lua$') or info.source:find('sim/src/', 1, true))
 end
 local function stop(what, name)
   io.stderr:write('STRICT: the game ' .. what .. ' the global "' .. tostring(name) .. '"\n' .. debug.traceback('', 3) .. '\n')

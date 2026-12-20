@@ -1,23 +1,23 @@
 -- An engraved portrait put together from parts: solid black, hatching and white cuts. One code for every size.
 -- The parts and the drawing are those of the old game (src/04b_face.lua); only the way in is new.
-local Sim = Sim
-local fl, min, max, clamp = math.floor, math.min, math.max, Sim.clamp
+local S = Sim
+local fl, min, max, clamp = math.floor, math.min, math.max, S.clamp
 local function round(v) return math.floor(v + 0.5) end
-local L = Sim.L
-local function roll(s, k, n) return Sim.hash(s, k) % n + 1 end
+local L = S.L
+local function roll(s, k, n) return S.hash(s, k) % n + 1 end
 local free = 12345
 local V = { oy = 0, pause = function() end }
 function V.rollHero(n) free = (free * 16807 + 11) % 2147483647; return 1 + free // 7 % n end
 function V.cut(x, y, w, h) V.g:rect(round(x), round(y), round(w), round(h), { fill = true, color = 0 }) end
 local Face = {}
-Sim.Face = Face
+S.Face = Face
 -- parts of a look, in this order; a save of the older kind simply has no last two
 Face.PARTS = {
   { {'Лицо','Face'}, 8 }, { {'Причёска','Hair'}, 16 }, { {'Цвет волос','Hair colour'}, 3 }, { {'Глаза','Eyes'}, 6 }, { {'Брови','Brows'}, 6 },
   { {'Нос','Nose'}, 6 }, { {'Рот','Mouth'}, 6 }, { {'Борода, усы','Beard'}, 9 }, { {'Одежда','Clothes'}, 9 }, { {'Вещь','Thing'}, 13 },
   { {'Пропорции','Proportions'}, 7 }, { {'Примета','Mark'}, 6 },
 }
-local S, list = 1, nil -- S is the scale here, not the game
+local zoom, list = 1, nil
 local big = true
 local sin, cos = math.sin, math.cos
 -- a smooth closed (or open) line through the points
@@ -41,7 +41,7 @@ local function put(t) if #t >= 4 then list[#list + 1] = t end end
 local function stroke(q, fat)
   for k = 0, fat or 1 do
     local t = {}
-    for i = 1, min(#q, 120), 2 do t[i] = round(q[i] * S) + (k == 1 and 1 or k == 3 and -1 or 0); t[i + 1] = round(q[i + 1] * S) + (k == 2 and 1 or 0) end
+    for i = 1, min(#q, 120), 2 do t[i] = round(q[i] * zoom) + (k == 1 and 1 or k == 3 and -1 or 0); t[i + 1] = round(q[i + 1] * zoom) + (k == 2 and 1 or 0) end
     put(t)
   end
 end
@@ -51,7 +51,7 @@ local function strokes(l, fat) for _, p in ipairs(l) do stroke(p, fat) end end
 local function rows(q, gap, cuts, turn)
   local ca, sa = cos(turn or 0), sin(turn or 0)
   local p, y0, y1 = {}, 1e9, -1e9
-  for i = 1, #q, 2 do local x, y = q[i] * S, q[i + 1] * S; p[i], p[i + 1] = x * ca + y * sa, y * ca - x * sa; y0, y1 = min(y0, p[i + 1]), max(y1, p[i + 1]) end
+  for i = 1, #q, 2 do local x, y = q[i] * zoom, q[i + 1] * zoom; p[i], p[i + 1] = x * ca + y * sa, y * ca - x * sa; y0, y1 = min(y0, p[i + 1]), max(y1, p[i + 1]) end
   local open = {}
   -- small pictures lose the crumbs: a piece of one or two dots is not seen, but costs a command
   local function out(c) if #c.p > (big and 2 or 4) or #c.p == 4 and math.abs(c.p[3] - c.p[1]) > 2 then put(c.p) end end
@@ -65,7 +65,7 @@ local function rows(q, gap, cuts, turn)
       local a, b = round(xs[i]), round(xs[i + 1]) - 1
       if cuts then
         local h = {}
-        for _, c in ipairs(cuts) do for e = 1, #c - 3, 2 do local m, n = c[e + 1] * S, c[e + 3] * S; if (m <= v) ~= (n <= v) then h[#h + 1] = round((c[e] + (v / S - c[e + 1]) / (c[e + 3] - c[e + 1]) * (c[e + 2] - c[e])) * S) end end end
+        for _, c in ipairs(cuts) do for e = 1, #c - 3, 2 do local m, n = c[e + 1] * zoom, c[e + 3] * zoom; if (m <= v) ~= (n <= v) then h[#h + 1] = round((c[e] + (v / zoom - c[e + 1]) / (c[e + 3] - c[e + 1]) * (c[e + 2] - c[e])) * zoom) end end end
         table.sort(h)
         for _, x in ipairs(h) do if x > a and x < b then spans[#spans + 1] = { a, x - 1 }; a = x + 1 end end
       end
@@ -97,45 +97,45 @@ local function white(q, from)
   local y0, y1 = 1e9, -1e9
   for i = 2, #q, 2 do y0, y1 = min(y0, q[i]), max(y1, q[i]) end
   y0 = max(y0, from or y0)
-  for y = fl(y0 * S), fl(y1 * S), 3 do
-    local v, xs = (y + 1.5) / S, {}
+  for y = fl(y0 * zoom), fl(y1 * zoom), 3 do
+    local v, xs = (y + 1.5) / zoom, {}
     for i = 1, #q - 3, 2 do local a, b, c, d = q[i], q[i + 1], q[i + 2], q[i + 3]; if (b <= v) ~= (d <= v) then xs[#xs + 1] = a + (v - b) / (d - b) * (c - a) end end
     table.sort(xs)
-    for i = 1, #xs - 1, 2 do local a, b = round(xs[i] * S), round(xs[i + 1] * S); if b > a then list[#list + 1] = { a, y, b - a, w = 3 } end end
+    for i = 1, #xs - 1, 2 do local a, b = round(xs[i] * zoom), round(xs[i + 1] * zoom); if b > a then list[#list + 1] = { a, y, b - a, w = 3 } end end
   end
 end
-local function cut(x, y, w, h) list[#list + 1] = { round(x * S), round(y * S), max(1, round(w * S)), w = max(1, round(h * S)) } end
+local function cut(x, y, w, h) list[#list + 1] = { round(x * zoom), round(y * zoom), max(1, round(w * zoom)), w = max(1, round(h * zoom)) } end
 local function mirror(h) local out, n = {}, #h; for i = 1, n, 2 do out[#out + 1] = 50 + h[i]; out[#out + 1] = h[i + 1] end; for i = n - 1, 1, -2 do if h[i] > 0 then out[#out + 1] = 50 - h[i]; out[#out + 1] = h[i + 1] end end; return out end
 local function flip(p) local o = {}; for i = 1, #p, 2 do o[i], o[i + 1] = 100 - p[i], p[i + 1] end; return o end
 local function circle(x, y, r, n, ry) local p = {}; n = n or 12; for k = 0, n do local a = k / n * 6.2832; p[#p + 1] = x + cos(a) * r; p[#p + 1] = y + sin(a) * (ry or r) end; return p end
 local function dot(x, y, r) ink(circle(x, y, r, 8)) end
 
 -- half of the outline from the crown to the chin
-local SHAPE = {
+local SHAPE = S.data({
   { 0, 14, 17, 17, 27, 30, 29, 46, 27, 62, 20, 77, 9, 87, 0, 89 }, { 0, 16, 19, 19, 30, 33, 32, 50, 30, 66, 22, 79, 10, 86, 0, 87 }, { 0, 15, 19, 18, 28, 30, 29, 46, 28, 64, 25, 78, 13, 88, 0, 89 },
   { 0, 11, 15, 14, 24, 28, 26, 46, 24, 64, 18, 80, 9, 91, 0, 93 }, { 0, 14, 20, 17, 30, 31, 30, 46, 26, 61, 17, 76, 7, 87, 0, 89 }, { 0, 15, 17, 18, 26, 31, 28, 46, 30, 64, 26, 80, 13, 89, 0, 90 },
   { 0, 14, 18, 17, 26, 29, 30, 48, 25, 64, 19, 80, 11, 88, 0, 89 }, { 0, 14, 16, 17, 25, 30, 27, 46, 25, 63, 16, 80, 5, 91, 0, 93 },
-}
+})
 local PARTED = { 46, 15, 34, 21, 25, 33, 22, 52, 17, 57, 15, 38, 20, 18, 34, 7, 52, 5, 68, 8, 80, 19, 85, 38, 83, 57, 78, 52, 75, 33, 64, 21 }
 -- hair: what is behind the head, what is in front, and the white strands in it
-local HAIR = {
-  { nil, { 21, 49, 17, 32, 22, 15, 38, 5, 60, 4, 77, 13, 84, 30, 79, 49, 76, 33, 69, 24, 54, 26, 38, 20, 28, 28, 25, 38 }, { { 34, 18, 48, 10, 66, 10 }, { 40, 19, 56, 15, 72, 19 }, { 24, 26, 30, 14, 42, 8 } } },
-  { nil, { 22, 44, 20, 27, 29, 13, 50, 7, 71, 13, 80, 27, 78, 44, 75, 29, 63, 22, 50, 20, 37, 22, 25, 29 }, { { 32, 19, 46, 12, 60, 12 }, { 60, 16, 70, 20, 75, 27 } } },
-  { nil, { 21, 60, 17, 51, 18, 37, 23, 31, 25, 44, 23, 56 }, two = true },
-  { nil, 'curls' },
-  { nil, { 22, 47, 18, 27, 29, 9, 50, 3, 71, 9, 82, 27, 78, 47, 75, 29, 62, 18, 50, 15, 38, 18, 25, 29 }, { { 30, 22, 36, 11, 46, 5 }, { 42, 16, 46, 10, 54, 5 }, { 56, 15, 58, 10, 66, 8 }, { 68, 22, 70, 15, 76, 16 } } },
-  { { 12, 98, 10, 62, 13, 28, 30, 7, 50, 3, 70, 7, 87, 28, 90, 62, 88, 98, 72, 101, 28, 101 }, PARTED, { { 22, 46, 25, 27, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, { { 17, 92, 15, 64, 18, 40 }, { 22, 96, 20, 70, 20, 58 }, { 83, 92, 85, 64, 82, 40 }, { 78, 96, 80, 70, 80, 58 } } },
+local HAIR = S.data({
+  { false, { 21, 49, 17, 32, 22, 15, 38, 5, 60, 4, 77, 13, 84, 30, 79, 49, 76, 33, 69, 24, 54, 26, 38, 20, 28, 28, 25, 38 }, { { 34, 18, 48, 10, 66, 10 }, { 40, 19, 56, 15, 72, 19 }, { 24, 26, 30, 14, 42, 8 } } },
+  { false, { 22, 44, 20, 27, 29, 13, 50, 7, 71, 13, 80, 27, 78, 44, 75, 29, 63, 22, 50, 20, 37, 22, 25, 29 }, { { 32, 19, 46, 12, 60, 12 }, { 60, 16, 70, 20, 75, 27 } } },
+  { false, { 21, 60, 17, 51, 18, 37, 23, 31, 25, 44, 23, 56 }, two = true },
+  { false, 'curls' },
+  { false, { 22, 47, 18, 27, 29, 9, 50, 3, 71, 9, 82, 27, 78, 47, 75, 29, 62, 18, 50, 15, 38, 18, 25, 29 }, { { 30, 22, 36, 11, 46, 5 }, { 42, 16, 46, 10, 54, 5 }, { 56, 15, 58, 10, 66, 8 }, { 68, 22, 70, 15, 76, 16 } } },
+  { { 12, 98, 10, 62, 13, 28, 30, 7, 50, 3, 70, 7, 87, 28, 90, 62, 88, 98, 72, 101, 28, 101 }, 'parted', { { 22, 46, 25, 27, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, { { 17, 92, 15, 64, 18, 40 }, { 22, 96, 20, 70, 20, 58 }, { 83, 92, 85, 64, 82, 40 }, { 78, 96, 80, 70, 80, 58 } } },
   { { 12, 74, 11, 40, 22, 13, 50, 3, 78, 13, 89, 40, 88, 74, 76, 79, 24, 79 }, { 20, 46, 19, 24, 32, 9, 50, 4, 68, 9, 81, 24, 80, 46, 75, 38, 62, 39, 50, 37, 38, 39, 25, 38 }, { { 30, 34, 34, 18, 44, 9 }, { 44, 35, 46, 20, 52, 9 }, { 58, 36, 60, 20, 62, 11 }, { 70, 35, 71, 24, 70, 15 } }, { { 17, 70, 16, 50 }, { 83, 70, 84, 50 } } },
-  { nil, PARTED, { { 22, 44, 26, 26, 44, 13 }, { 28, 26, 36, 14, 50, 9 }, { 78, 44, 74, 26, 58, 12 } }, bun = true },
-  { nil, PARTED, { { 22, 44, 26, 26, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, braid = true },
+  { false, 'parted', { { 22, 44, 26, 26, 44, 13 }, { 28, 26, 36, 14, 50, 9 }, { 78, 44, 74, 26, 58, 12 } }, bun = true },
+  { false, 'parted', { { 22, 44, 26, 26, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, braid = true },
   { { 8, 94, 14, 80, 7, 66, 13, 52, 9, 36, 20, 13, 50, 2, 80, 13, 91, 36, 87, 52, 93, 66, 86, 80, 92, 94, 76, 99, 24, 99 }, { 21, 52, 14, 36, 21, 15, 42, 4, 66, 5, 83, 18, 87, 38, 79, 53, 76, 36, 66, 24, 44, 21, 30, 32 }, { { 28, 30, 36, 16, 54, 8 }, { 46, 20, 62, 13, 76, 22 } }, { { 13, 90, 18, 78, 12, 66, 17, 52 }, { 87, 90, 82, 78, 88, 66, 83, 52 } } },
   false,
-  { nil, { 20, 52, 15, 34, 20, 14, 34, 2, 46, 7, 56, 0, 66, 6, 78, 6, 85, 20, 86, 36, 79, 52, 75, 36, 66, 30, 58, 33, 50, 26, 42, 33, 34, 27, 25, 38 }, { { 30, 24, 34, 12, 40, 7 }, { 50, 22, 54, 10, 60, 6 }, { 68, 26, 72, 16, 74, 12 } } }, -- shock of hair
-  { nil, { 24, 40, 22, 26, 30, 14, 42, 8, 40, 2, 52, 4, 66, 1, 76, 12, 80, 28, 77, 42, 74, 30, 66, 23, 54, 20, 40, 21, 28, 28 }, { { 42, 18, 50, 9, 64, 5 }, { 54, 17, 64, 12, 72, 14 } } }, -- quiff
+  { false, { 20, 52, 15, 34, 20, 14, 34, 2, 46, 7, 56, 0, 66, 6, 78, 6, 85, 20, 86, 36, 79, 52, 75, 36, 66, 30, 58, 33, 50, 26, 42, 33, 34, 27, 25, 38 }, { { 30, 24, 34, 12, 40, 7 }, { 50, 22, 54, 10, 60, 6 }, { 68, 26, 72, 16, 74, 12 } } }, -- shock of hair
+  { false, { 24, 40, 22, 26, 30, 14, 42, 8, 40, 2, 52, 4, 66, 1, 76, 12, 80, 28, 77, 42, 74, 30, 66, 23, 54, 20, 40, 21, 28, 28 }, { { 42, 18, 50, 9, 64, 5 }, { 54, 17, 64, 12, 72, 14 } } }, -- quiff
   { { 14, 80, 10, 56, 14, 26, 30, 7, 50, 3, 70, 7, 86, 26, 90, 56, 86, 80, 92, 86, 74, 88, 26, 88, 8, 86 }, { 20, 56, 15, 36, 22, 14, 40, 5, 64, 5, 80, 15, 86, 38, 80, 56, 78, 38, 70, 27, 62, 21, 46, 33, 30, 35 }, { { 26, 33, 36, 20, 56, 9 }, { 44, 31, 58, 18, 70, 13 }, { 70, 26, 78, 32, 82, 44 } }, { { 16, 78, 14, 58, 17, 40 }, { 84, 78, 86, 58, 83, 40 } } }, -- waves to the shoulder
-  { nil, PARTED, { { 22, 44, 26, 26, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, crown = true }, -- plait round the head
+  { false, 'parted', { { 22, 44, 26, 26, 44, 13 }, { 78, 44, 74, 26, 58, 12 } }, crown = true }, -- plait round the head
   { { 18, 64, 12, 44, 18, 16, 50, 3, 82, 16, 88, 44, 82, 64, 70, 66, 30, 66 }, { 20, 48, 17, 28, 28, 10, 50, 4, 72, 10, 83, 28, 81, 48, 78, 34, 72, 30, 60, 24, 44, 22, 34, 30, 25, 36 }, { { 28, 28, 38, 14, 56, 9 }, { 48, 21, 64, 15, 76, 24 } } }, -- short wave
-}
+})
 
 function Face.parse(s)
   local t = {}
@@ -163,11 +163,11 @@ local function build(f, age, mood)
   local pr = PROP[f[11]]
   if age < 15 then pr = { 12.6, 55, 1, 1 }; f[8], f[9], f[10], f[1] = 1, f[9] % 2 == 1 and 3 or 1, 1, f[1] % 2 == 1 and 2 or 3; if f[4] == 3 then f[4] = 2 end; if f[5] == 3 then f[5] = 5 end end
   local ew, ey, nose, lip = pr[1], pr[2], 64 + pr[3], 75 + pr[4]
-  local shape = SHAPE[f[1]]
+  local shape = SHAPE:get(f[1])
   local w = shape[7]
   local ex, b = f[10], f[8]
-  local hair = HAIR[f[2]] or nil
-  if hair and hair[2] and (ex == 4 or ex == 5 or ex == 10 or ex == 11) and not hair[1] and not hair.two then hair = HAIR[2] end
+  local hair = HAIR:get(f[2]) or nil
+  if hair and hair[2] and (ex == 4 or ex == 5 or ex == 10 or ex == 11) and not hair[1] and not hair.two then hair = HAIR:get(2) end
   -- one mass of hair: black with white strands, hatched, or light with a few lines
   local function mass(p, strands, turn)
     local st = {}
@@ -282,7 +282,7 @@ local function build(f, age, mood)
       local st = {}; for q = 0, 6 do local a = 3.6 + q * 0.4; local x, y = 50 + cos(a) * 30, 41 + sin(a) * 29; st[#st + 1] = { x - 3, y + 2, x - 1, y - 2, x + 3, y - 1, x + 2, y + 3 } end
       mass(smooth(p), st)
     else
-      local p = smooth(hair[2]); mass(p, hair[3]); if hair.two then mass(flip(p)) end
+      local p = smooth(hair[2] == 'parted' and PARTED or hair[2]); mass(p, hair[3]); if hair.two then mass(flip(p)) end
     end
     if hair.bun then mass(circle(50, 1, 10, 16, 8), { { 43, 1, 50, -4, 57, 1 }, { 45, 5, 50, 1, 55, 5 } }) end
     if hair.crown then for q = 0, 8 do local a = 3.5 + q * 0.348; mass(circle(50 + cos(a) * 31, 36 + sin(a) * 31, 5.6, 10, 4.4)) end end
@@ -314,7 +314,7 @@ function Face.draw(g, x, y, scale, look, age, mood)
   local key = scale .. ':' .. tostring(look) .. ':' .. band .. ':' .. (mood or 0)
   local l = cache[key]
   if not l then
-    S, list, big = scale, {}, scale >= 0.7 and not Face.coarse
+    zoom, list, big = scale, {}, scale >= 0.7 and not Face.coarse
     build(Face.parse(look), band, mood)
     V.pause(3)
     -- kept as bytes: a tenth of the memory that tables would take
@@ -353,8 +353,8 @@ Face.dice = V.rollHero
 function Face.seed(n) free = n % 2147483647 + 1 end
 -- the hero as he is today
 function Face.hero(g, x, y, scale, h, mood)
-  h = h or Sim.st.hero
-  Face.draw(g, x, y, scale, h.look, h.age or Sim.Hero.age(), mood)
+  h = h or S.st.hero
+  Face.draw(g, x, y, scale, h.look, h.age or S.Hero.age(), mood)
 end
 -- anybody of the town: the same person always has the same face
 function Face.who(g, x, y, scale, p, mood)

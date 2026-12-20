@@ -4,6 +4,13 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.34.2
+
+- The game loads the code in 13 parts. Smaller parts near the end leave more memory for the parser.
+- The game keeps the chapters of the current story in memory and reads building plans, portrait details and career specializations on demand.
+- Screen preparation and world generation errors reach `simlog.txt`. A failed generation returns to the menu and the game skips saving the unfinished world on exit.
+- Tested on desktop Lua and WebAssembly. Testing on the reader is still pending.
+
 ## New in 0.34.1
 
 - The game should no longer stop with "not enough memory" when it opens on the reader. The code lies in nine files read one after another, with memory cleared after each. Before, the whole code was parsed as one file and the parser's leftovers piled up to the end. On a computer the peak at the start went from 4082 to 3747 KB; 0.33.1 had 4053 KB.

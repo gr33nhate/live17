@@ -6,7 +6,7 @@ S.Career=R
 local branch={clinic=1,hospital=1,pharmacy=1,police=2,court=2,school=3,college=3,university=3,library=3,
   plant=4,workshop=4,factory=4,mine=4,sawmill=4,fire=4,paper=5,station=6,depot=6,port=6,bank=7,offices=7,
   townhall=8,post=8,market=9,shop=9,store=9,tavern=10,restaurant=10,cafe=10,inn=10,farm=11,fishery=11}
-local fields={
+local fields=S.data({
   {{{'Хирургия','Surgery'},'med'},{{'Психиатрия','Psychiatry'},'mind'},{{'Санитария','Public health'},'surv'},{{'Диагностика','Diagnosis'},'probe'},{{'Главврач','Medical management'},'manage'}},
   {{{'Сыск','Detective work'},'probe'},{{'Патруль','Patrol'},'fight'},{{'Криминалистика','Forensics'},'law'}},
   {{{'Наставничество','Tutoring'},'teach'},{{'Лекторство','Lecturing'},'speech'},{{'Психология','Psychology'},'mind'}},
@@ -18,7 +18,7 @@ local fields={
   {{{'Закупки','Purchasing'},'trade'},{{'Продажи','Sales'},'talk'}},
   {{{'Кухня','Kitchen'},'cook'},{{'Обслуживание','Service'},'talk'}},
   {{{'Полевые работы','Fieldwork'},'surv'},{{'Механизация','Machinery'},'eng'}},
-  {{{'Руководство','Leadership'},'lead'},{{'Работа с людьми','People skills'},'talk'}}}
+  {{{'Руководство','Leadership'},'lead'},{{'Работа с людьми','People skills'},'talk'}}})
 local function field(j)
   if not j then return end
   local t=S.st.towns[j.town]
@@ -29,7 +29,7 @@ R.field=field
 function R.spec(h,j)
   local f=h.trades and field(j or h.job)
   local r=f and h.trades[f]
-  return r and fields[f][r.pick]
+  return r and fields:get(f)[r.pick]
 end
 function R.bonus(h,sk)
   local e=R.spec(h)
@@ -65,7 +65,7 @@ function R.shift(h,t,day)
   h.trades=h.trades or {}
   local r=h.trades[f] or {days=0}
   h.trades[f]=r; r.days=r.days+1
-  local e=fields[f][r.pick]
+  local e=fields:get(f)[r.pick]
   if e and r.days%6==0 then C.learn(e[2],2,'teacher') end
   -- Introductions are part of the first shifts. Never evict someone for a colleague.
   if h.town~=t.id then return end
@@ -93,7 +93,7 @@ end
 local function need(h,t,i,n)
   local j=h.job
   local f=field(j)
-  if not f or t.id~=j.town or not fields[f][n] then return L('Нужно быть на месте работы.','Return to your workplace.') end
+  if not f or t.id~=j.town or not fields:get(f)[n] then return L('Нужно быть на месте работы.','Return to your workplace.') end
   local r=h.trades and h.trades[f]
   if not r or r.days<12 then return L('Нужно 12 смен по профилю.','Work 12 shifts in the field.') end
   if r.pick==n then return L('Уже выбрано.','Already chosen.') end
@@ -103,7 +103,7 @@ A.register('specialize','career',{'Выбрать профиль','Specialize'},
   local f=field(h.job)
   local r=h.trades[f]
   r.pick,r.next=n,S.st.day+84
-  return S.T(fields[f][n][1])..L(' · доплата 5%',' · 5% premium')
+  return S.T(fields:get(f)[n][1])..L(' · доплата 5%',' · 5% premium')
 end})
 local roles={{'Руководитель','Supervisor'},{'Напарник','Colleague'},{'Соперник','Rival'}}
 local acts={{'Попросить совета','Seek advice'},{'Подменить коллегу','Cover for a colleague'},{'Помириться','Make peace'},{'Свалить вину','Shift the blame'}}
@@ -140,7 +140,7 @@ U.screens.career=function()
   local r=h.trades and h.trades[f]
   b[#b+1]={'r',L('Смен по профилю','Shifts in field'),tostring(r and r.days or 0)}
   b[#b+1]={'t',L('После 12 смен выберите профиль. Оклад +5%, преимущество в проверках навыка, практика каждые 6 смен. Смена профиля раз в 84 дня.','Choose after 12 shifts. Gain 5% pay, an advantage in skill checks and practice every 6 shifts. Switch every 84 days.')}
-  for i,e in ipairs(fields[f]) do
+  for i,e in ipairs(fields:get(f)) do
     b[#b+1]=U.action('specialize',nil,i,S.T(e[1]),S.T(C.SK[C.SKBY[e[2]]][2]))
   end
   return b

@@ -4,8 +4,8 @@ const { LuaFactory } = require(process.env.WASMOON || 'wasmoon')
 
 async function run() {
   const [, , test, count] = process.argv
-  if (!['ui', 'memory'].includes(test) || !/^[1-9]\d*$/.test(count)) {
-    throw Error('Usage: node sim/tests/wasm.cjs ui 5000 | memory 60')
+  if (!['ui', 'memory', 'reader'].includes(test) || (test !== 'reader' && !/^[1-9]\d*$/.test(count))) {
+    throw Error('Usage: node sim/tests/wasm.cjs ui 5000 | memory 60 | reader')
   }
   const factory = new LuaFactory()
   for (const path of ['tools/font_widths.lua', 'tests/pkg.lua', 'sim/tests/fake.lua',

@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.34.1', ru = true }
+Sim = { ver = '0.34.2', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -132,10 +132,18 @@ end
 local recent,order,pos={},{},1
 local Deck = {}
 Deck.__index = Deck
+-- Named records use |name: followed by a two-digit line number (sim/build.py).
+function Deck:index(k)
+  if self.raw then return self.raw[k] ~= nil and k or nil end
+  if type(k) == 'number' then return k end
+  if self.keys and type(k) == 'string' and not k:find('[|:]') then
+    local _, stop = self.keys:find('|' .. k .. ':', 1, true)
+    if stop then return signs(self.keys, stop + 1, 2) end
+  end
+end
 function Deck:get(k, transient)
-  local i = k
-  if type(k) ~= 'number' then i = self.keys and self.keys[k] end
   if self.raw then return self.raw[k] end
+  local i = self:index(k)
   if not i or i < 1 or i > self.total then return nil end
   -- Each line is unique across all decks. Keep at most 20 decoded records in total.
   local key = self.base+i-1

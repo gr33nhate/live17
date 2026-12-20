@@ -47,5 +47,22 @@ S, fake, canvas = boot()
 f = files['simlog.txt'] or ''
 check(not f:find('ENDED WITHOUT LEAVE', 1, true), 'a session that left is not told as a crash')
 check(#f < 12000, 'the file stays small: ' .. #f .. ' bytes')
+-- Preparation and world generation also run outside on_input.
+S.U.heavy.start = function() error('test prepare') end
+on_draw(fake, canvas)
+S.U.heavy.start = nil
+check(files['simlog.txt']:find('ERROR prepare', 1, true), 'screen preparation error is visible')
+local a, b = files['sim.txt'], files['simb.txt']
+check(a or b, 'previous life is saved')
+S.W.make = function()
+  S.st = {day = 0}
+  return function() error('test generation') end
+end
+S.begin(1900, 2, nil, nil, '9', 1)
+fake.turn()
+check(files['simlog.txt']:find('ERROR generation', 1, true), 'timer error reaches the log')
+check(not S.genTap and not S.st and S.U.stack[1][1] == 'start', 'failed generation returns to start')
+on_leave()
+check(a == files['sim.txt'] and b == files['simb.txt'] and S.load(), 'failed generation preserves the old save')
 print(fails == 0 and 'log OK' or ('log: ' .. fails .. ' failures'))
 if fails > 0 then print(f) os.exit(1) end

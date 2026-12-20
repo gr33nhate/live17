@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.34.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.34.2.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -16,7 +16,7 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 
 ## What is new
 
-0.34.1 fixes running out of memory when the game opens on the reader: the code is now read in parts, and the peak at the start is about 330 KB lower. Install the whole 0.34.1 package.
+Version 0.34.2 loads chapters only for the current story. With a copy of an existing save, the Lua 5.5 test measured a startup peak 231 KiB below 0.34.1. This build still needs testing on the reader.
 
 In 0.34.0 you can plan 28 days, pause for a decision and get one report for the whole period. Open Overview and Shortcuts from the home screen. People start families and get promoted, and heirs can dispute the estate. [All changes by version](docs/CHANGES.md).
 
@@ -60,7 +60,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.34.1.xtapp](LifeSim-0.34.1.xtapp).
+1. Download [LifeSim-0.34.2.xtapp](LifeSim-0.34.2.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

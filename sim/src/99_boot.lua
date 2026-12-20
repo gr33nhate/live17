@@ -63,7 +63,19 @@ function S.begin(year, place, who, origin, code, nations)
   -- a step comes from a timer; a tap on the waiting screen moves the work on as well, should a timer be lost
   local waiting = false
   local go
-  local function tick() if waiting then waiting = false; go() end end
+  local function tick()
+    if not waiting or S.genTap ~= tick then return end
+    waiting = false
+    local ok, err = S.Log.call('generation', go)
+    if not ok then
+      -- Never autosave a half-built world on exit. The previous save stays available.
+      waiting, step, S.genTap, S.st = false, nil, nil, nil
+      S.err = err
+      U.home('start')
+      S.note(tostring(err))
+      U.redraw()
+    end
+  end
   go = function()
     while step do
       alive(20000)
@@ -75,9 +87,8 @@ function S.begin(year, place, who, origin, code, nations)
     end
     U.redraw()
   end
-  S.genTap = tick
-  waiting = later(tick)
-  if not waiting then go() end
+  S.genTap, waiting = tick, true
+  if not later(tick) then tick() end
 end
 
 function on_load(c)
@@ -90,8 +101,9 @@ end
 function on_draw(a, b)
   local g = b or a
   alive()
-  if not U.busy then pcall(U.prepare) end
-  local ok, err = S.Log.call('draw', U.draw, g)
+  local ok, err = true
+  if not U.busy then ok, err = S.Log.call('prepare', U.prepare) end
+  if ok then ok, err = S.Log.call('draw', U.draw, g) end
   if not ok then g:clear(0); pcall(function() g:text(8, 8, 'ERR', { font = U.font(20) }); g:text_box(8, 40, 464, 700, tostring(err), { font = U.font(16) }) end); S.err = err end
 end
 local downX, downY

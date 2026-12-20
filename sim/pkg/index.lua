@@ -1,4 +1,4 @@
-local N=9
+local N=13
 local NAMES={'on_load','on_draw','on_input','on_tick','on_resume','on_leave'}
 local dir
 if rawget(_G,'package')and dofile then

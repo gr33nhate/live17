@@ -51,7 +51,7 @@ local UPBY = {}
 for _, u in ipairs(UP) do UPBY[u[1]] = u end
 local MAX_ROOMS, MAX_ROW, MAX_FLOORS = 12, 5, 5 -- no building is wider than five cells or taller than five floors
 -- what a house has when nobody has changed it yet: by the kind and by the look, in the order of the catalogue
-local PLAN = {
+local PLAN = S.data({
   hut = { { 'kb' }, { 'kb', up = 'g' }, { 'kbw' }, { 'b' }, { 'klb' } },
   house = { { 'kl', 'b' }, { 'kl', 'bb', up = 's' }, { 'kl', 'b', 'e' }, { 'kb', 'kb' } },
   rows = { { 'rrrr', 'rrrr' }, { 'ddddd' }, { 'rrrrr', 'rrrrr', up = 's' }, { 'srrr', 'rrrr' } },
@@ -68,7 +68,7 @@ local PLAN = {
   clinic = { { 'NH' } }, hospital = { { 'NHIXB', 'HHHRZ', 'HHHHf' } }, pharmacy = { { 'sF', 'Z' } }, townhall = { { 'NAAf', 'ffff' } },
   post = { { 'NFF', 'f' } }, police = { { 'NKKK', 'ff' } }, fire = { { 'cccB', 'rrU' } }, court = { { 'NAAf', 'ff' } },
   paper = { { 'ppf', 'ff' } }, station = { { 'AANA', 'kf' } }, depot = { { 'ccAN' } }, port = { { 'FFFN', 'f' } },
-}
+})
 -- the rooms of buildings that are not homes: name, what it is, what its fittings cost in dollars
 local XROOM = S.data({
   A = { {'Зал','Hall'}, {'Ряды скамей под люстрой.','Rows of benches under a chandelier.'}, 25 },
@@ -154,7 +154,7 @@ local function comforts(up) local v = 0; for c in (up or ''):gmatch('.') do v = 
 local WORTH = {}
 function K.worth(k)
   local v = WORTH[k.id]
-  if not v then local list = PLAN[k.id]; v = list and cells(list[1], k) + comforts(list[1].up) or false; WORTH[k.id] = v end
+  if not v then local list = PLAN:get(k.id); v = list and cells(list[1], k) + comforts(list[1].up) or false; WORTH[k.id] = v end
   return v or nil
 end
 -- a village is cheap to build in, a big town dear: per cent, counted once a day (a count of the town is dear)
@@ -171,10 +171,10 @@ H.byLoc = byLoc
 function Town.cost(t, k) return byLoc(K.cost(k), t) end
 local function famSize(t, i, cap) return min(cap, 2 + S.hash(S.st.seed, keyOf(t, i), 77) % 4) end
 -- the house as its look gives it; nothing is kept
-function H.drawn(k) return PLAN[k.id] ~= nil end
+function H.drawn(k) return PLAN:index(k.id) ~= nil end
 local function plan(t, i)
   local k, p = Town.at(t, i)
-  local list = PLAN[k.id] or PLAN.hut
+  local list = PLAN:get(k.id) or PLAN:get('hut')
   local pl = list[((k.v or 1) - 1) % #list + 1] or list[1]
   local rec = { k = p & 63, r = {}, up = '', inv = 0, m = 0, w = 0, q = famSize(t, i, k.cap) }
   for f = 1, #pl do rec.r[f] = pl[f] end
@@ -310,8 +310,8 @@ function H.setWall(t, i, w) S.st.wall = S.st.wall or {}; S.st.wall[keyOf(t, i)] 
 -- wood wears faster than stone: per cent of the usual wear (30_town)
 function Town.wear(t, i) local w = wallOf(t, i); return w and WALL:get(w)[3] or 100 end
 -- what a plan costs to put up in this town: its cells with these walls, and the fittings of its rooms
-function H.cost(t, k, rows, w) return byLoc(cells(rows, k, w and WALL:get(w)[2]) + (k.cap > 0 and comforts(((PLAN[k.id] or PLAN.hut)[1]).up) or 0), t) end
-function H.plan(k) return (PLAN[k.id] or PLAN.hut)[1] end
+function H.cost(t, k, rows, w) return byLoc(cells(rows, k, w and WALL:get(w)[2]) + (k.cap > 0 and comforts(((PLAN:get(k.id) or PLAN:get('hut'))[1]).up) or 0), t) end
+function H.plan(k) return (PLAN:get(k.id) or PLAN:get('hut'))[1] end
 local function worth(t, i)
   local k = Town.at(t, i)
   local rec = get(t, i)
@@ -1174,7 +1174,7 @@ scr.estates = function(a)
     if not k then
       b[#b + 1] = { 'b', L('Пустой участок', 'An empty plot'), function() if here then U.go('spot', i) else S.note(L('Участок в другом городе.', 'The plot is in another town.')) end end }
     else
-      local open = Town.condOf(p) > 0 and PLAN[k.id]
+      local open = Town.condOf(p) > 0 and PLAN:index(k.id)
       b[#b + 1] = { 'g', { S.T(k.name), function()
         if open then if here then ensure(t, i) end; U.go('house', { t = t.id, i = i, own = true })
         elseif here then U.go('spot', i) else S.note(L('Здание в другом городе.', 'The building is in another town.')) end
@@ -1217,7 +1217,7 @@ local function page(g, a)
   local st, h = S.st, S.st.hero
   local t, i = st.towns[a.t], a.i
   local k, p = Town.at(t, i)
-  if not k or not PLAN[k.id] or Town.condOf(p) == 0 then
+  if not k or not PLAN:index(k.id) or Town.condOf(p) == 0 then
     U.bold(16, 92, L('Дома больше нет.', 'The house is gone.'), 22)
     U.btn(16, 140, 200, 50, L('Назад', 'Back'), function() U.back() end)
     return
@@ -1409,7 +1409,7 @@ U.heavy.house = function()
   local t = st and a and st.towns[a.t]
   if not t then return end
   local k, p = Town.at(t, a.i)
-  if not k or not PLAN[k.id] or Town.condOf(p) == 0 then return end
+  if not k or not PLAN:index(k.id) or Town.condOf(p) == 0 then return end
   local rec = view(t, a.i)
   if cache and cache.key == stamp(t, a.i, rec, Town.condOf(p)) then return end
   return function() drawing(t, a.i, rec) end, L('Рисую дом…', 'Drawing the house…')

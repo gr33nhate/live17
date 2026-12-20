@@ -251,7 +251,7 @@ do
   for i,k in ipairs(S.K.list) do assert(S.K.by[k.id]==i,k.id) end
   for _,a in ipairs(A.list) do assert(A.by[a.id]==a,a.id) end
   local aff=S.Self.AFF
-  if aff.keys then assert(aff.keys.house_wall and aff.keys.house_wall==aff.keys.house_leak) end
+  if aff.keys then assert(aff:index("house_wall") and aff:index("house_wall")==aff:index("house_leak")) end
   h.houseGap,h.houseLast=st.day+41,'house_wall'
   st.days={h=st.day+18,hl='h_guests',n=100,v=100,r=10,last=0,u=0}
   st.scenes={{id='day',a={id='h_mice'}},{id='house_leak',a={}}}

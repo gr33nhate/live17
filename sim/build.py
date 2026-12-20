@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 from build import TOKEN, compact_lua  # noqa: E402
 from lua_shrink import shrink_locals  # noqa: E402
-from text_bank import bank_texts, data_files  # noqa: E402
+from text_bank import bank_texts, data_files, code_of  # noqa: E402
 
 SRC, PKG = ROOT / "sim" / "src", ROOT / "sim" / "pkg"
 # SIM_PKG=<dir> builds into another folder and makes no package; SIM_SKIP=<file name> leaves one module out:
@@ -137,7 +137,8 @@ def shelve_data(code, base):
             if value.startswith('"'):
                 strings[value] = indexes[key]
         total = len(lines) - offset
-        keys = "{" + ",".join(f"{k}={i}" for k, i in indexes.items()) + "}" if indexes else "nil"
+        # Store the name and a fixed-width index together, without a Lua hash table per deck.
+        keys = json.dumps("".join(f"|{k}:{code_of(i, 2)}" for k, i in indexes.items())) if indexes else "nil"
         out.append(code[pos:m.start()] + f"S.data({base + offset},{n},{total},{keys})")
         pos = i + 1
     out.append(code[pos:])
@@ -158,6 +159,7 @@ def compact_checked(code):
 
 
 PART_MAX = 120_000
+BOUNDARY = "--@sim-module\n"
 # index.lua on the reader: the code lies in c1..cN.lua, read, run and let go one by one with a collection between
 # them, so the parser's leftovers of the whole code never pile up at once (0.34.0: 4082 -> 3739 KB at the start on a
 # Mac). Hosts with collectgarbage (computer tests, emulator, browser) read the parts at once, next to this file.
@@ -192,17 +194,21 @@ for _,n in ipairs(NAMES)do _G[n]=pass[n]end
 """
 
 
-def split_parts(code):
-    # Every module is one top-level do ... end block: cut after a block's end, about PART_MAX bytes a part.
-    # A cut inside a module would leave a part that does not compile, and the build stops.
-    cuts = [m.start() + 5 for m in re.finditer(r"\nend\ndo\n", code)] + [len(code)]
-    parts, start, last = [], 0, 0
-    for c in cuts:
-        if c - start > PART_MAX and last > start:
-            parts.append(code[start:last])
-            start = last
-        last = c
-    parts.append(code[start:])
+def split_parts(modules):
+    # Only split at source file boundaries. An end followed by do can also occur inside a module.
+    parts, current, size = [], [], 0
+    # Leave less parser scratch space in use as the resident game grows towards the end.
+    lengths = [len(module.encode("utf-8")) for module in modules]
+    remaining = sum(lengths)
+    for module, length in zip(modules, lengths):
+        limit = max(24_000, min(PART_MAX, remaining // 2))
+        if current and size + length > limit:
+            parts.append("".join(current))
+            current, size = [], 0
+        current.append(module)
+        size += length
+        remaining -= length
+    parts.append("".join(current))
     out = []
     for i, body in enumerate(parts, 1):
         text = "return{function()\n" + body + "\nend}\n"
@@ -223,7 +229,9 @@ def main():
             continue
         parts.append(f"do -- {path.name}\n{path.read_text(encoding='utf-8')}\nend\n")
     # SIM_RAW=1 keeps the code as written: the lines of the built file are the lines of sim/src (for coverage)
-    code = "".join(parts) if os.environ.get("SIM_RAW") else compact_lua("".join(parts))
+    if not os.environ.get("SIM_RAW"):
+        parts = [compact_lua(part) + "\n" for part in parts]
+    code = BOUNDARY.join(part.removesuffix("\n") for part in parts) + "\n"
     (PKG / "data").mkdir(parents=True, exist_ok=True)
     banks = {}
     if "--plain" not in sys.argv:
@@ -241,6 +249,11 @@ def main():
         if not os.environ.get("SIM_RAW"):
             code = compact_checked(code)
         print(f"texts: {len(ru) - 1} lines")
+    modules = code.split(BOUNDARY)
+    if len(modules) != len(parts):
+        sys.exit("module boundary lost or duplicated during packing")
+    modules = [m + "\n" for m in modules[:-1]] + modules[-1:]
+    code = "".join(modules)
     # Check the complete build before replacing any files used by the emulator.
     # Conservative target for individual reader files. The device installer gives no size diagnostic.
     if banks and not os.environ.get("SIM_RAW"):
@@ -258,7 +271,7 @@ def main():
     for old in (PKG / "data").glob("*.txt"):
         if old.name not in banks:
             old.unlink()
-    pieces = split_parts(code)
+    pieces = split_parts(modules)
     for i, text in enumerate(pieces, 1):
         temp = PKG / f"c{i}.tmp"
         temp.write_text(text, encoding="utf-8")
@@ -285,7 +298,7 @@ def main():
     # SIM_PKG builds above may deliberately omit modules for profiling.
     if banks:
         env = dict(os.environ, SIM_PKG=str(PKG))
-        for test in ("release", "pulse", "districts"):
+        for test in ("release", "pulse", "districts", "consistency", "reader"):
             result = subprocess.run(["lua5.4", f"sim/tests/{test}.lua"], env=env, cwd=ROOT,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             if result.returncode:
