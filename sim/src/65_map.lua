@@ -593,14 +593,28 @@ local function drawPin(g, p)
   g:polygon({x-5,y+5, x-4,y+1, x,y, x+4,y+1, x+5,y+5},WHITE)
 end
 
-local function drawTown(i, x, y, t, cuts, small)
-  local core = t.cells[1] == i
-  local name = small and (core and 'mc' or 'mt') or townName(t, i, core)
+local function townCut(cuts, name)
   local d = cuts[name]
-  if not d then d = TOWNS:get(name, true); cuts[name] = d end
-  rec[#rec+1] = {x, y, d, 0, 5}
-  spent = spent + #d[4] // 4 + 1
-  for _ in d[3]:gmatch(' ') do spent = spent + 1 end
+  if not d then
+    d = TOWNS:get(name, true)
+    local n = #d[4] // 4 + 1
+    for _ in d[3]:gmatch(' ') do n = n + 1 end
+    d = { d, n }
+    cuts[name] = d
+  end
+  return d
+end
+-- The picture of a town hex. lean 0: every hex its woodcut; 1: the outer hexes of a town a plain sign, the middles
+-- still woodcuts; 2: plain signs, but the hero's town. Chosen for the whole view at once, so a tap never changes it
+local function townKind(t, i, lean, pin)
+  local core = t.cells[1] == i
+  if lean == 0 or lean == 1 and core or i == pin then return townName(t, i, core) end
+  return core and 'mc' or 'mt'
+end
+local function drawTown(x, y, cuts, name)
+  local d = townCut(cuts, name)
+  rec[#rec+1] = {x, y, d[1], 0, 5}
+  spent = spent + d[2]
 end
 
 -- The part of the world round a hex, a hex 80 pixels wide
@@ -692,20 +706,26 @@ local function drawLocal(center, sel, pin, trace)
   S.collect()
 
   -- towns, the chosen hex and the road just travelled
-  local towns, cuts = 0, {}
-  for _, c in ipairs(cells) do
-    if c[1] >= 26 and c[1] <= 453 and Wd.owner(c[3]) then towns = towns + 1 end
-  end
+  local cuts = {}
 
+  -- Towns come before the land, which takes what is left. The woodcuts give way to plain signs only when the towns
+  -- alone would not fit, and for the whole view at once: the chosen hex does not change how a town is drawn
+  local lean = 0
+  while lean < 2 do
+    local need = 0
+    for k = 1, #cells do
+      local x, i = cells[k][1], cells[k][3]
+      local id = Wd.owner(i)
+      if id and x >= 26 and x <= 453 then need = need + townCut(cuts, townKind(S.st.towns[id], i, lean, pin))[2] end
+    end
+    if spent + need <= budget - 40 then break end
+    lean = lean + 1
+  end
   local hx, hy, hs
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
-    if id and x >= 26 and x <= 453 then
-      local small = spent + towns * 36 > budget - 115 and i ~= pin and i ~= sel
-      drawTown(i, x, y, S.st.towns[id], cuts, small)
-      towns = towns - 1
-    end
+    if id and x >= 26 and x <= 453 then drawTown(x, y, cuts, townKind(S.st.towns[id], i, lean, pin)) end
     -- Only the selected hex has a visible outline.
     if i == sel then
       for q = 0.94, 0.84, -0.05 do
@@ -953,6 +973,8 @@ end
 -- the reader's watchdog closes the app for. A lack of memory gets one retry after the picture is dropped.
 local retrying = false
 M.limits = 0
+-- the map's budget, read or set by the tests
+function M.budget(n) if n then budget = n; keyNow = nil end return budget end
 function M.draw(g)
   local ok, err = pcall(paint, g)
   if ok then retrying = false; return end

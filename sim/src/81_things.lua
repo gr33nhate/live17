@@ -813,7 +813,7 @@ local function shelfCard(t, id, y, closed)
   plate(y, 88)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, dec(kg) .. L(' кг · ', ' kg · ') .. dec(l) .. L(' л', ' L') .. (id >= 18 and (pr * 5 <= base * 4 and L(' · дёшево', ' · cheap') or pr * 4 >= base * 5 and L(' · дорого', ' · dear')) or ''), 16)
-  if e[2] then small(16, y + 30, S.T(e[2]), 446) end
+  if e[2] then small(16, y + 27, S.T(e[2]), 446) end
   local w = mine and life > 0 and gear().w[id]
   U.text(16, y + 58, (qty > 0 and qty .. L(' шт.', ' left') or '') .. (w and L(' нед. ', ' wk ') .. w or mine and (worn(id) and L(' надето', ' worn') or L(' есть', ' owned')) or ''), 16)
   if mine and (now or id == 2) then U.btn(138, y + 44, 100, 40, L('Применить', 'Use'), function() said(use(id)) end)
@@ -827,7 +827,7 @@ local function usedCard(t, id, y, closed)
   plate(y, 88)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, L('новая ', 'new ') .. S.money((price(t, id))), 16)
-  small(16, y + 30, S.T(e[2]), 446)
+  small(16, y + 27, S.T(e[2]), 446)
   U.text(16, y + 58, L('подержанная, без гарантии', 'used, no promises'), 16)
   if not closed then U.btn(344, y + 44, 126, 40, L('Купить ', 'Buy ') .. S.money(usedPrice(t, id)), function() said(buyUsed(t, id)) end, true) end
 end

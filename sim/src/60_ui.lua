@@ -52,8 +52,17 @@ local function wrap(s, n, w)
   for para in (s .. '\n'):gmatch('(.-)\n') do
     local line = ''
     for word in para:gmatch('%S+') do
-      local try = line == '' and word or line .. ' ' .. word
-      if line ~= '' and width(try, n) > w then out[#out + 1] = line; line = word else line = try end
+      if width(word, n) > w then
+        -- a word wider than the line (a file path in the log) is cut where it reaches the edge
+        if line ~= '' then out[#out + 1] = line end
+        line = ''
+        for ch in word:gmatch('[\0-\127\194-\244][\128-\191]*') do
+          if line ~= '' and width(line .. ch, n) > w then out[#out + 1] = line; line = ch else line = line .. ch end
+        end
+      else
+        local try = line == '' and word or line .. ' ' .. word
+        if line ~= '' and width(try, n) > w then out[#out + 1] = line; line = word else line = try end
+      end
     end
     out[#out + 1] = line
   end

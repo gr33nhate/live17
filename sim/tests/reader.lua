@@ -167,6 +167,24 @@ local function checkViews()
 end
 for i=1,4 do if not M.on[i] then M.toggle(i) end end
 checkViews()
+-- Towns keep their woodcuts when the map is made lighter, and a tap on a hex never changes how a town is drawn
+local function signs()
+  local plain,all=0,0
+  for _,r in ipairs(M.rec) do if type(r)=='table' and r[5]==5 then all=all+1; if #r[3][3]<60 then plain=plain+1 end end end
+  return plain,all
+end
+for _,b in ipairs{560,315,200} do
+  for i=1,6 do
+    M.budget(b); M.sel=nil; M.center=S.st.towns[i].cells[1]
+    checkMap()
+    local plain,all=signs()
+    assert(all>0 and plain==0,'plain town signs at budget '..b)
+    for _,cell in ipairs(M.cells) do
+      if S.W.owner(cell[3]) and cell[3]~=M.center then M.sel=cell[3]; checkMap(); assert(signs()==plain,'a tap changed the towns'); break end
+    end
+  end
+end
+M.budget(560); M.sel=nil
 -- The town card and action button each use one native rounded outline.
 M.sel=S.st.towns[S.st.hero.town==1 and 2 or 1].cells[1]
 checkMap()

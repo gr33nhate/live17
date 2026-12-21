@@ -1,6 +1,6 @@
 -- The crawler: every screen and every kind of building, every button on it pressed, and every screen a button opens
 -- crawled the same way. After each tap: no swallowed error (S.err), at most 1024 drawing commands, no call longer
--- than the reader allows, and not a cent appeared or vanished.
+-- than the reader allows, no text out of its frame or on other text, and not a cent appeared or vanished.
 --   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en] [most taps]
 local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 6000
 local files = {}
@@ -45,6 +45,39 @@ local function timed(fn, ...)
   return ok, err, steps <= (fake.extended >= 20000 and 8000000 or 1500000)
 end
 local function where() local top = U.stack[#U.stack]; return top and top[1] or '?' end
+-- Text against the frames and other text on the frame just drawn: a line that runs out of its plate or button,
+-- or into another line, or off the screen. A bold line is two texts a pixel apart and counts as one
+local function layout(at)
+  local texts, boxes = {}, {}
+  for _, op in ipairs(canvas.ops()) do
+    if op[1] == 'T' then
+      local last = texts[#texts]
+      if not (last and last.y == op[3] and last.s == op[6] and op[2] == last.x + 1) then
+        texts[#texts + 1] = { x = op[2], y = op[3], w = U.width(op[6], op[4]), h = op[4], s = op[6] }
+      end
+    elseif op[1] == 'R' and op[6] == 0 and op[4] > 14 and op[5] > 14 then
+      boxes[#boxes + 1] = { op[2], op[3], op[2] + op[4] - 1, op[3] + op[5] - 1 }
+    end
+  end
+  for _, t in ipairs(texts) do
+    -- the glyphs of a line of size h stand in y+2 .. y+h
+    local x1, y1, x2, y2 = t.x, t.y + 2, t.x + t.w, t.y + t.h
+    if x1 < 0 or x2 > 480 then fail(at, 'text off the screen: ' .. t.s) end
+    for _, b in ipairs(boxes) do
+      local cross = x1 < b[3] and x2 > b[1] and y1 < b[4] and y2 > b[2]
+      local inside = x1 > b[1] and x2 < b[3] and y1 >= b[2] and y2 <= b[4] + 1
+      if cross and not inside then fail(at, 'text out of its frame: ' .. t.s) end
+    end
+  end
+  for i = 1, #texts do
+    for j = i + 1, #texts do
+      local a, b = texts[i], texts[j]
+      local ox = math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x)
+      local oy = math.min(a.y + a.h, b.y + b.h) - math.max(a.y, b.y) - 2
+      if ox > 2 and oy > 3 and not (a.s == b.s and a.y == b.y) then fail(at, 'text on text: ' .. a.s .. ' / ' .. b.s) end
+    end
+  end
+end
 local function look(tag, quiet)
   local ok, err, fast = timed(on_draw, fake, canvas)
   if quiet and (not ok or S.err) then S.err = nil; return false end
@@ -52,6 +85,7 @@ local function look(tag, quiet)
   if not fast then fail(tag .. ' draw ' .. where(), 'longer than the reader allows: ' .. steps) end
   if S.err then fail(tag .. ' ' .. where(), S.err); S.err = nil end
   if canvas.issued() > 1024 then fail(tag .. ' ' .. where(), 'drawing commands ' .. canvas.issued()) end
+  if ok then layout(tag .. ' ' .. where()) end
   return ok
 end
 -- back to the saved life when this one cannot go on (death, prison, the front, a new life)

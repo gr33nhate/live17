@@ -3,7 +3,7 @@ do
 local a=Sim
 local d,s,aO=a.L,a.U,a.Hero
 local c1={}a.Living=c1
-local pZ={{{'2p1','2p1'},35,{'2p2','2p2'}},{{'2p3','2p3'},20,{'2p4','2p4'}},{{'2p5','2p5'},30,{'2p6','2p6'}},
+local p_={{{'2p1','2p1'},35,{'2p2','2p2'}},{{'2p3','2p3'},20,{'2p4','2p4'}},{{'2p5','2p5'},30,{'2p6','2p6'}},
 {{'2p7','2p7'},42,{'2p8','2p8'}},{{'2p9','2p9'},24,{'2pA','2pA'}},{{'2pB','2pB'},48,{'2pC','2pC'}},{{'2pD','2pD'},25,{'2pE','2pE'}},
 {{'2pF','2pF'},65,{'2pG','2pG'}}}local function sB(c,j)if j==6 then
 for C,f in ipairs(a.st.fam and a.st.fam.kids or{})do
@@ -13,10 +13,10 @@ return false
 end
 return j~=3 and j~=8 or c.home and c.home.town==c.town
 end
-local function cL(j,k)return a.px(pZ[j][2]*(k==2 and 3 or k))end
+local function cL(j,k)return a.px(p_[j][2]*(k==2 and 3 or k))end
 function c1.quote()local c,K=a.st.hero,0
 if c.living and not(c.jail or c.army or a.st.way)then
-for j in ipairs(pZ)do if sB(c,j)then K=K+cL(j,c.living[j]or 0)end end
+for j in ipairs(p_)do if sB(c,j)then K=K+cL(j,c.living[j]or 0)end end
 end
 return K
 end
@@ -26,7 +26,7 @@ return k-((c.passEnd or 0)>a.st.day and k*(c.discount or 0)//10 or 0)end
 function c1.week()local c,v=a.st.hero,a.st.day
 if not c or c.dead or c.jail or c.army or a.st.way or not c.living or c.billed==v then return end
 c.billed,c.skipped,c.spent,c.unpaidLiving=v,0,0,nil
-for j in ipairs(pZ)do
+for j in ipairs(p_)do
 local k=c.living[j]or 0
 if k>0 and sB(c,j)then
 local K=cL(j,k)if c.cash-K<(c.plan and c.plan.floor or 0)then
@@ -51,7 +51,7 @@ end
 a.on('week',c1.week)s.screens.living=function()local c=a.st.hero
 local e={{'h',d(-5096)},{'r',d(-11473),a.money(c1.quote())},{'s',d(-11474)}}
 if c.billed then e[#e+1]={'s',a.F(d(-11475),a.money(c.spent),c.skipped)}end
-for j,u in ipairs(pZ)do
+for j,u in ipairs(p_)do
 local k=c.living and c.living[j]or 0
 local aS=k==0 and d(-11476)or(k==1 and'+'or'++')..' '..a.money(cL(j,k))
 e[#e+1]={'b',a.T(u[1])..' · '..aS,function()c.living=c.living or{};c.living[j]=(k+1)%3
@@ -120,7 +120,7 @@ end
 return k
 end
 local function bd(...)a.Press.note('life',...)end
-local function D9(c)return a.Self.class(c)<=2 end
+local function Eb(c)return a.Self.class(c)<=2 end
 function Q.week()local q,c=a.st,a.st.hero
 for C,g in ipairs(c.pp)do
 local A=Q.last(g)if A and not A.u and q.day-A.d>=28 then
@@ -141,7 +141,7 @@ local b=q.towns[g.town]if x.gr>=35 and x.gr>x.rs and g.age>=18 then
 if not c.job and not c.hasRec and not c.mayor and not c.jail and not c.army and g.work>0 and G.isOpen(b,g.work)then
 A.u='ref';c.hasRec=true
 bd({'2pr','2pr'},0,_.full(g),g.f and'а'or'',aS(A.k),G.at(b,g.work).name)
-elseif D9(c)and A.w>=60 and b.folk>=50 then
+elseif Eb(c)and A.w>=60 and b.folk>=50 then
 A.u=true
 local k=L(2000,(b.folk or 0)//50)if k>0 then a.pay({b.id,'folk'},'hero',k,'gift');bd({'2ps','2ps'},0,_.full(g),a.money(k))end
 elseif c.ill and g.town==c.town and g.work>0 and a.Rep.at(b,g.work)=='med'and a.Hero.medicate(c,5)then
@@ -179,8 +179,8 @@ end
 end
 end
 end
-end)local B3=_.chance
-function _.chance(b,j,aW,n2)local g=B3(b,j,aW,n2)local t=g and a.Rep.at(b,g.work)if t then g.rel=V(g.rel+a.Rep.get(t)//10,0,100)end
+end)local B5=_.chance
+function _.chance(b,j,aW,n3)local g=B5(b,j,aW,n3)local t=g and a.Rep.at(b,g.work)if t then g.rel=V(g.rel+a.Rep.get(t)//10,0,100)end
 return g
 end
 function Q.meet(b,be)local R={}for j=1,#b.plots do
@@ -189,18 +189,18 @@ if f and f.cap>0 then R[#R+1]=j end
 end
 if#R==0 then return end
 local g
-for GK=1,6 do
+for GM=1,6 do
 g=_.chance(b,R[a.rnd(#R)],100,true)if g then break end
 end
 if g and be then g.age=be;if be<18 then g.work=0 end end
 return g
 end
-local As={{'tr',{'1UT','1UT'}},{'rp',{'1my','1my'}},{'gr',{'2pw','2pw'}},{'fe',{'2px','2px'}},{'rs',{'2py','2py'}}}
-local function D3(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
+local Au={{'tr',{'1UT','1UT'}},{'rp',{'1my','1my'}},{'gr',{'2pw','2pw'}},{'fe',{'2px','2px'}},{'rs',{'2py','2py'}}}
+local function D5(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
 s.personMore[#s.personMore+1]=function(e,g)if g.rs then
-for C,v in ipairs(As)do
+for C,v in ipairs(Au)do
 local k=g.rs[v[1]]or 0
-if k>=15 then e[#e+1]={'r',a.T(v[2]),D3(k)}end
+if k>=15 then e[#e+1]={'r',a.T(v[2]),D5(k)}end
 end
 end
 if g.mem and#g.mem>0 then
@@ -243,16 +243,16 @@ end
 function Q.night(cZ)local q,c=a.st,a.st.hero
 if not c or c.dead or c.mindDay==q.day then return end
 c.mindDay=q.day
-local ft=c.workDay==q.day-1
-local mN=q.wk and q.wk.tempo or 2
-local v=ft and(mN==3 and 7 or mN==1 and-2 or 1)or-8
+local fw=c.workDay==q.day-1
+local mO=q.wk and q.wk.tempo or 2
+local v=fw and(mO==3 and 7 or mO==1 and-2 or 1)or-8
 if c.ill then v=v+3 end
 if c.food<25 then v=v+3 end
 if cZ=='street'then v=v+4 end
 if c.jail then v=v+6 end
 if v>1 then v=math.max(1,v-a.clamp(U.q(13),-2,2))end
-local Dc=(c.stress or 0)>=65
-Q.change(c,v,not ft and-5 or Dc and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
+local De=(c.stress or 0)>=65
+Q.change(c,v,not fw and-5 or De and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
 if c.stress>=80 then aO.fx({mood=-2})end
 end
 a.on('night',Q.night)T.register('quiet','leisure',{'2q8','2q8'},{mins=120,once=true,run=function(c)Q.change(c,-16,-5);aO.fx({mood=5,energy=10})return d(-11529)
@@ -276,19 +276,19 @@ c.visited=c.visited or{};c.visited[b.id]=true
 a.Archive.keep(6)local g=a.Memory.meet(b,20+a.rnd(35))if g then g.rel=math.max(20,g.rel)end
 end
 Q.change(c,-u[4],-1)aO.fx({mood=4})
-local kB=U.learn(u[2],2)local dG=a.T(u[1])..' · '..a.T(U.SK[U.SKBY[u[2]]][2])..' +'..kB
+local kB=U.learn(u[2],2)local dF=a.T(u[1])..' · '..a.T(U.SK[U.SKBY[u[2]]][2])..' +'..kB
 if b3%5==0 then
 local l,aW,a2=U.roll({s={u[5],6},sk=u[2],d=5},'hobby'..k)if l>=0 then
 if k==1 or k==2 or k==9 then
-c.stock=c.stock+3;dG=dG..d(-11547)
-elseif k==4 then aO.fx({health=3});dG=dG..d(-11548)elseif k==3 or k==8 then
-local g=a.Memory.meet(b,18+a.rnd(40))if g then g.rel=25;dG=dG..' · '..a.People.name(g)end
+c.stock=c.stock+3;dF=dF..d(-11547)
+elseif k==4 then aO.fx({health=3});dF=dF..d(-11548)elseif k==3 or k==8 then
+local g=a.Memory.meet(b,18+a.rnd(40))if g then g.rel=25;dF=dF..' · '..a.People.name(g)end
 else
 a.Self.fame(b.id,2);a.Rep.add(k==7 and'press'or'intel',2,true)
-dG=dG..d(-11549)end
+dF=dF..d(-11549)end
 end
-dG=dG..'\n'..U.say(l,aW,a2)end
-return dG
+dF=dF..'\n'..U.say(l,aW,a2)end
+return dF
 end})function Q.rows(e,c)e[#e+1]={'bar',d(-301),c.stress or 0,c.stress or 0}e[#e+1]={'bar',d(-302),c.burnout or 0,c.burnout or 0}
 end
 s.screens.leisure=function()local c=a.st.hero
@@ -314,10 +314,10 @@ local xZ={{{'1FZ','1FZ'},{'2qb','2qb'}},{{'2qc','2qc'},{'2qd','2qd'}},
 local c=a.st.hero
 c.plan=c.plan or{mode=1,days={},floor=0,health=40,target=0,family=true}return c.plan
 end
-local function bL(g)return g.mode==8 and(g.days[a.weekday()]or 1)or g.mode
+local function bM(g)return g.mode==8 and(g.days[a.weekday()]or 1)or g.mode
 end
 function _.market(b)local R=w.find(b,'food')local c2=R[1]local g=a.st.hero.plan
-if not g or bL(g)~=3 then return c2 end
+if not g or bM(g)~=3 then return c2 end
 for C,j in ipairs(R)do
 if T.costOf(T.by.buy_food,b,j)<T.costOf(T.by.buy_food,b,c2)then c2=j end
 end
@@ -330,7 +330,7 @@ end
 function _.evening(c,b)if not c.plan or c.jail or c.army or a.st.way or a.Scene.waiting()>0 then return end
 local g,Y=c.plan,a.st.day
 if g.done==Y then return end
-local A=bL(g)if A==1 then return end
+local A=bM(g)if A==1 then return end
 local ac
 if A==2 then
 if c.job and c.job.town==b.id and sR(c,60)then
@@ -343,12 +343,12 @@ local K=(c.cash-math.max(500,g.floor))//2
 if K>0 then ac=T.run(T.by.put,nil,K)end
 end
 elseif A==4 then
-local x,e5=a.st.fam
+local x,e4=a.st.fam
 for C,f in ipairs(x and x.kids or{})do
-if not f.away and(not e5 or f.bond<e5.bond)then e5=f end
+if not f.away and(not e4 or f.bond<e4.bond)then e4=f end
 end
-if e5 and c.home and c.home.town==c.town and sR(c,75)then
-e5.bond=math.min(100,e5.bond+3)E.fx({mood=4});ac=true
+if e4 and c.home and c.home.town==c.town and sR(c,75)then
+e4.bond=math.min(100,e4.bond+3)E.fx({mood=4});ac=true
 else
 for C,p in ipairs(c.pp)do
 if(p.kin or p.mate)and T.run(T.by.talk,nil,p)then ac=true;break end
@@ -389,7 +389,7 @@ p.told=true
 return a.People.name(p)..d(-11576)elseif not p.sick then p.told=nil end
 end
 end
-if(g.job or g.mode==2 or bL(g)==2)and(g.search or-1)<=a.st.day then
+if(g.job or g.mode==2 or bM(g)==2)and(g.search or-1)<=a.st.day then
 local b=E.town()for C,y in ipairs(E.vacancies(b))do
 if(not c.job or y.tier>c.job.tier)and not E.unfit(y.tier,b,y.plot)and not c.tried[E.vacancyKey(b,y)]then
 g.search=a.st.day+7
@@ -405,12 +405,12 @@ end
 local function ah(j)return a.T(xZ[j][1])end
 local function qg(f,R)local g=_.get()for j,k in ipairs(R)do if k==g[f]then g[f]=R[j%#R+1];break end end
 end
-local function oD(f,aS)local g=_.get()return{'b',aS,function()g[f]=not g[f]end,g[f]and d(-11580)or d(-4269)}
+local function oF(f,aS)local g=_.get()return{'b',aS,function()g[f]=not g[f]end,g[f]and d(-11580)or d(-4269)}
 end
 s.screens.stops=function()local g=_.get()local e={{'h',d(-11581)},{'s',d(-11582)},
-{'b',d(-11583),function()qg('health',{40,50,65,80,0})end,tostring(g.health)},{'b',d(-11584),function()qg('floor',{0,100,500,1000,2500,5000})end,a.money(g.floor)},oD('food',d(-11585)),oD('job',d(-11586)),
-oD('auto',d(-11587)),oD('quiet',d(-11588)),{'s',d(-11589)},
-oD('family',d(-11590)),{'b',d(-11591),_.target,a.money(g.target)}}if g.target>0 then e[#e+1]={'b',d(-11592),function()y5(0)end}end
+{'b',d(-11583),function()qg('health',{40,50,65,80,0})end,tostring(g.health)},{'b',d(-11584),function()qg('floor',{0,100,500,1000,2500,5000})end,a.money(g.floor)},oF('food',d(-11585)),oF('job',d(-11586)),
+oF('auto',d(-11587)),oF('quiet',d(-11588)),{'s',d(-11589)},
+oF('family',d(-11590)),{'b',d(-11591),_.target,a.money(g.target)}}if g.target>0 then e[#e+1]={'b',d(-11592),function()y5(0)end}end
 e[#e+1]={'b',d(-1021),function()a.save();s.back()end}
 return e
 end

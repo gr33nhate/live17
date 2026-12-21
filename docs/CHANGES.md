@@ -4,6 +4,14 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.35.4
+
+- Towns on the map no longer change when tapped. When the map ran short, some towns were drawn as plain signs, but the chosen hex always got its woodcut, so a tap seemed to "improve" the sign. On the reader this happened after every refusal, when the map gets lighter. Now towns are drawn before the land and always as woodcuts; a shortage costs trees and hills. Plain signs are left only for when even the towns do not fit, and then they are chosen for the whole view at once.
+- In the shop the line about a thing is three pixels higher and no longer touches the top of Sell and Buy.
+- A word wider than the line, such as a file path in the error log, is now cut letter by letter and stays on the screen.
+- The crawl over every button (`crawl.lua`) now checks on each frame that no text runs out of its plate or button, onto other text, or off the screen.
+- Checked on a computer; still to be checked on the reader.
+
 ## New in 0.35.3
 
 - The map no longer closes the game. On the reader a few swipes led to `limit_exceeded` and then "App timed out and closed". On the reader's refusal the map dropped itself and was rebuilt in the middle of a frame. A second refusal became an error, and the rebuilding was long work the watchdog closes the app for.
