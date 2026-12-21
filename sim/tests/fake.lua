@@ -8,7 +8,7 @@ return function(opt)
   local canvas = {
     ops = function() return ops end, issued = function() return count end,
     clear = function(_, c) ops, count = { { 'C', c or 0 } }, 0 end,
-    rect = function(_, x, y, w, h, st) add({ 'R', x, y, w, h, st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1 }) end,
+    rect = function(_, x, y, w, h, st) add({ 'R', x, y, w, h, st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1, st and st.radius, st and st.line_width }) end,
     line = function(_, a, b, c, d) add({ 'L', a, b, c, d }) end,
     polyline = function(_, p) assert(#p <= 256, 'polyline over 128 points'); local op = { 'P' }; for k = 1, #p do op[k + 1] = p[k] end; add(op) end,
     -- filled shapes the reader draws in one command (00-platform-build): black, or white with color = 0

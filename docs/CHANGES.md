@@ -4,6 +4,25 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.35.2
+
+- Older saves open with the detailed map even when the lightweight map was previously enabled. Other layer preferences are preserved.
+- Country borders, mountains and tracks use fewer drawing commands. The world overview builds coastlines in batches and the local map reuses memory for trees.
+- All five navigation icons have been redrawn. Location cards and primary buttons, including Set out, now have a single bold outline.
+
+## New in 0.35.1
+
+- Removed the marks at hex corners. The selected hex, routes and country borders remain visible.
+- Engraved settlements, groves, hatched slopes and ploughed fields are back on the lightweight map. Trees and grass are spaced further apart and the coast uses fewer lines.
+- The map stores just the position of each grass tuft and a single copy of each visible town engraving. This reduces the memory needed for detailed maps.
+
+## New in 0.35.0
+
+- Layers now offers a lightweight map with settlement silhouettes and simpler terrain. The detailed map is still the default. Layer controls also apply to the world overview.
+- When building the detailed map runs out of memory, the game discards the partial drawing and tries the lightweight map once. A rejected polyline due to a drawing limit requests a fresh frame. Your map style and layers are saved with your life.
+- Map strokes and fills stay between the panels. Roads and coastlines use fewer temporary tables.
+- Tested in emulation. Physical reader testing is pending.
+
 ## New in 0.34.4
 
 - Part of the menu no longer vanishes on the map. The top bar and the bottom bar's labels and pictures are now drawn before the map. The reader draws about 1024 commands a frame and silently drops the rest. The menu used to come last, from about command 780, and was lost first. Now it starts at command 85, and a shortage costs the last bits of land.

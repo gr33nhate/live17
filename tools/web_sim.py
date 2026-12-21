@@ -59,11 +59,20 @@ def render_ops_to_image(ops) -> Image.Image:
             if fill:
                 dr.rectangle((x, y, x + w - 1, y + h - 1), fill=ink_val)
             else:
-                dr.rectangle((x, y, x + w - 1, y + h - 1), outline=18)
+                radius, weight = op[7:9] if len(op) >= 9 else (0, 1)
+                dr.rounded_rectangle((x, y, x + w - 1, y + h - 1), radius=radius, outline=18, width=weight)
         elif kind == "L":
             dr.line((op[1], op[2], op[3], op[4]), fill=18, width=1)
         elif kind == "P":
             dr.line([(op[k], op[k + 1]) for k in range(1, len(op) - 1, 2)], fill=18, width=1)
+        elif kind in ("G", "O"):
+            fill, color = op[1:3] if kind == "G" else op[4:6]
+            style = {"fill" if fill else "outline": 248 if color == 0 else 18}
+            if kind == "G":
+                dr.polygon(list(zip(op[3::2], op[4::2])), **style)
+            else:
+                x, y, r = op[1:4]
+                dr.ellipse((x-r, y-r, x+r, y+r), **style)
         elif kind == "T":
             x, y, sz, bold, txt = op[1], op[2], op[3], op[4], op[5]
             dr.text((x, y), txt, fill=18, font=get_font(sz, bool(bold)))

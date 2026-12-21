@@ -263,17 +263,17 @@ end
 -- ---------------------------------------------------------------- the five places of the dock
 local M, Art = S.Map, S.TownArt
 local LAND = { s = {'Море','Sea'}, l = {'Озеро','Lake'}, p = {'Луга','Meadows'}, a = {'Поля','Fields'}, f = {'Лес','Forest'}, h = {'Холмы','Hills'}, H = {'Лесистые холмы','Wooded hills'}, m = {'Горы','Mountains'} }
-local function card(g, y, h) U.round(8, y, 464, h, 10); U.round(10, y + 2, 460, h - 4, 8) end
+local function card(g, y, h) U.round(8, y, 464, h, 10, 2) end
 local function push(g, x, y, w, h, label, fn, heavy) U.btn(x, y, w, h, label, fn, heavy) end
 -- the road just travelled is marked on the map, and the map looks at where the hero is now
 
 -- The map: the land round the hero, a card about the chosen hex, the way there
 -- What the map shows
 scr.layers = function()
-  local names = { L('Города и деревни', 'Settlements'), L('Дороги', 'Roads'), L('Железные дороги', 'Railways'), L('Рельеф и лес', 'Hills and forest') }
+  local names = { L('Названия городов', 'Town names'), L('Дороги', 'Roads'), L('Железные дороги', 'Railways'), L('Рельеф и лес', 'Hills and forest') }
   local b = { { 'h', L('Что показывать на карте', 'What the map shows') } }
   b[#b+1] = {'b', L('Сравнить города','Compare towns'), U.link('compare')}
-  for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.on[k] = not M.on[k] end } end
+  for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.toggle(k) end } end
   return b
 end
 -- World hexes, plan tabs and buildings share the order of t.cells.

@@ -31,14 +31,9 @@ local function text(x, y, s, n) g:text(x, y, s, { font = font(n) }) end
 U.text = text
 local function fill(x, y, w, h) g:rect(x, y, w, h, { fill = true }) end
 U.fill = fill
--- a card with its corners cut, as the old plates had
--- A plate with rounded corners: one pen line. r is the corner (8 by default)
-function U.round(x, y, w, h, r)
-  r = r or 8
-  if r * 2 > h then r = h // 2 end
-  local q = r * 3 // 10
-  g:polyline({ x + r, y, x + w - r, y, x + w - q, y + q, x + w, y + r, x + w, y + h - r, x + w - q, y + h - q, x + w - r, y + h,
-    x + r, y + h, x + q, y + h - q, x, y + h - r, x, y + r, x + q, y + q, x + r, y })
+-- A single native outline. Include the endpoints of the original polyline.
+function U.round(x, y, w, h, r, weight)
+  g:rect(x, y, w + 1, h + 1, {radius = math.min(r or 8, h // 2), line_width = weight or 1})
 end
 -- The foot of a plate drawn twice: the button stands a little above the page
 local function foot(x, y, w, h, r)
@@ -239,12 +234,10 @@ function U.scale(x, y, w, i, n, lo, hi, set)
 end
 local function mid(x, w, y, s, n, heavy) local tx = x + (w - width(s, n)) // 2; if heavy then bold(tx, y, s, n) else text(tx, y, s, n) end end
 U.mid = mid
--- A button anywhere on a hand-laid screen: a rounded plate on a foot. heavy: the main thing to do here (a second
--- line inside and bold words). on: pressed in, as a tab that is open
+-- Main actions have one bold outline. The underline marks the active tab.
 function U.btn(x, y, w, h, label, fn, heavy, on)
-  U.round(x, y, w, h)
-  if on then fill(x + 8, y + h - 5, w - 16, 3) else foot(x, y, w, h) end
-  if heavy then U.round(x + 3, y + 3, w - 6, h - 6, 6) end
+  U.round(x, y, w, h, 8, heavy and 2 or 1)
+  if on then fill(x + 8, y + h - 5, w - 16, 3) elseif not heavy then foot(x, y, w, h) end
   local size = width(label, 20) > w - 12 and 16 or 20
   mid(x, w, y + (h - size) // 2 - 3, label, size, heavy or on)
   if fn then hit(x, y, w, h, fn) end

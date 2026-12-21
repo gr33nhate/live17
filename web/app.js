@@ -64,10 +64,19 @@ function drawFrame(ops) {
       g.fillStyle = op[1] === 0 ? PAPER : INK;
       g.fillRect(0, 0, 480, 800);
     } else if (k === 'R') {
-      const [, x, y, w, h, fill, col] = op;
+      const [, x, y, w, h, fill, col, radius = 0, weight = 1] = op;
       if (w <= 0 || h <= 0) continue;
       if (fill) { g.fillStyle = col === 0 ? PAPER : INK; g.fillRect(x, y, w, h); }
-      else { g.strokeStyle = INK; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
+      else if (radius || weight > 1) {
+        g.save();
+        g.strokeStyle = INK;
+        g.lineWidth = weight;
+        g.beginPath();
+        const method = g.roundRect ? 'roundRect' : 'rect';
+        g[method](x + weight / 2, y + weight / 2, w - weight, h - weight, radius);
+        g.stroke();
+        g.restore();
+      } else { g.strokeStyle = INK; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); }
     } else if (k === 'L' || k === 'P') {
       g.strokeStyle = INK;
       g.beginPath();

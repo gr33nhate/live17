@@ -326,7 +326,7 @@ Forest
 Hills
 Wooded hills
 Mountains
-Settlements
+Town names
 Roads
 Railways
 Hills and forest

@@ -8,13 +8,20 @@ S.Map = M
 local fl, max, min, abs = math.floor, math.max, math.min, math.abs
 local function round(v) return fl(v + 0.5) end
 local clamp = S.clamp
-local YA, YB, MIDY = 80, 575, 319
+local YA, YB, MIDY = 82, 575, 319
 local VX, VY = {40,40,0,-40,-40,0}, {-23,23,46,23,-23,-46}
 local rec, spent, seed = {}, 0, 0
-local V = { pause = function() end }
-function V.cut(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 0 } end
-function V.ink(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 1 } end
-function V.box(x, y, w, h) rec[#rec + 1] = { x, y, w, h, 3 } end
+local BLACK, WHITE = {fill=true}, {fill=true, color=0}
+local V = {}
+local function rect(x, y, w, h, style, g)
+  local top, bottom = max(YA, y), min(YB + 1, y + h)
+  if top >= bottom then return end
+  if g then g:rect(x, top, w, bottom - top, style == 0 and WHITE or BLACK)
+  else rec[#rec + 1] = { x, top, w, bottom - top, style } end
+end
+function V.cut(x, y, w, h) rect(x, y, w, h, 0) end
+function V.ink(x, y, w, h) rect(x, y, w, h, 1) end
+function V.box(x, y, w, h) rect(x, y, w, h, 3) end
 local function label(x, y, s, size) rec[#rec + 1] = { x, y, s, size, 2 } end
 local function roll(i, s, n) return hash(seed, i, s) % n + 1 end
 -- the land as the old drawing code asks for it
@@ -25,12 +32,16 @@ local function Z(i) local _, y = Wd.xy(i); return y < Wd.h // 3 and 1 or 2 end
 local function ice() return false end
 local near, ekey = Wd.side, Wd.ekey
 
-local MAP_BUDGET, MAX_PTS = 700, 56
-local thin = false
+local MAP_BUDGET, MAX_PTS = 560, 56
 -- a stroke is kept as a string, two bytes a coordinate (offset by 1024): a table of numbers would cost the reader
 -- about eight times the memory, and the map holds some four hundred strokes
-local function stroke(pts)
+local function traceLine(g, pts)
+  local _, err = g:polyline(pts)
+  if err == 'limit_exceeded' then error(err, 0) end
+end
+local function storeStroke(pts, g)
   if #pts < 4 then return end
+  if g then return traceLine(g, pts) end
   spent = spent + 1
   rec[#rec + 1] = S.Iso.pack(pts)
 end
@@ -54,44 +65,76 @@ local function clip(x1, y1, x2, y2)
   return round(x1 + t0 * dx), round(y1 + t0 * dy), round(x1 + t1 * dx), round(y1 + t1 * dy)
 end
 
+-- Towns, selected hexes and landscape ornaments bypass the road graph.
+-- Clip only paths crossing the viewport. Keep disconnected runs separate.
+local function stroke(pts, g)
+  for i = 2, #pts, 2 do
+    if pts[i] < YA or pts[i] > YB or pts[i-1] < 0 or pts[i-1] > 479 then
+      local run = {}
+      for j = 1, #pts - 3, 2 do
+        local x, y, u, v = clip(pts[j], pts[j+1], pts[j+2], pts[j+3])
+        if x then
+          if #run == 0 or x ~= run[#run-1] or y ~= run[#run] then
+            storeStroke(run, g)
+            run = { x, y }
+          end
+          run[#run+1], run[#run+2] = u, v
+        end
+      end
+      storeStroke(run, g)
+      return
+    end
+  end
+  storeStroke(pts, g)
+end
+
 -- A pen collects segments in any order and then draws them in as few strokes as it can, going back over
 -- its own line when that is cheaper than lifting
-local function newPen() return { id = {}, x = {}, y = {}, nb = {}, n = 0 } end
+-- Flat adjacency lists avoid one Lua table per point. Screen coordinates fit in a single integer.
+local function newPen() return { id = {}, pos = {}, head = {}, dest = {}, prev = {} } end
+local function edge(pen, a, b)
+  local k = #pen.dest + 1
+  pen.dest[k], pen.prev[k], pen.head[a] = b, pen.head[a], k
+end
 local function vertex(pen, x, y)
   local key = x * 1024 + y
   local v = pen.id[key]
-  if not v then v = pen.n + 1; pen.n = v; pen.id[key] = v; pen.x[v], pen.y[v], pen.nb[v] = x, y, {} end
+  if not v then v = #pen.pos + 1; pen.id[key], pen.pos[v], pen.head[v] = v, key, 0 end
   return v
 end
 local function seg(pen, x1, y1, x2, y2)
   x1, y1, x2, y2 = clip(x1, y1, x2, y2)
   if not x1 or (x1 == x2 and y1 == y2) then return end
   local a, b = vertex(pen, x1, y1), vertex(pen, x2, y2)
-  local na = pen.nb[a]
-  for k = 1, #na do if na[k] == b then return end end
-  local nb = pen.nb[b]
-  na[#na + 1] = b; nb[#nb + 1] = a
+  local k = pen.head[a]
+  while k ~= 0 do
+    if pen.dest[k] == b then return end
+    k = pen.prev[k]
+  end
+  edge(pen, a, b); edge(pen, b, a)
 end
 local function ply(pen, pts) for k = 1, #pts - 3, 2 do seg(pen, pts[k], pts[k + 1], pts[k + 2], pts[k + 3]) end end
 local function drawPen(pen)
-  local out, nbs = {}, pen.nb
+  local out, head, dest, prev = {}, pen.head, pen.dest, pen.prev
   local function put(v)
     if #out >= MAX_PTS * 2 then
       local x, y = out[#out - 1], out[#out]
-      stroke(out); out = { x, y }
+      storeStroke(out); out = { x, y }
     end
-    out[#out + 1] = pen.x[v]; out[#out + 1] = pen.y[v]
+    local xy = pen.pos[v]
+    out[#out + 1] = xy // 1024; out[#out + 1] = xy % 1024
   end
   -- the next line from here, taken off the lists of both its ends
   local function take(v)
-    local l = nbs[v]
-    local n = #l
-    local w = l[n]
-    if not w then return end
-    l[n] = nil
-    local b = nbs[w]
-    local m = #b
-    for k = 1, m do if b[k] == v then b[k] = b[m]; b[m] = nil; break end end
+    local k = head[v]
+    if k == 0 then return end
+    local w = dest[k]
+    head[v] = prev[k]
+    -- Swap the reverse edge with the head, keeping the traversal order stable.
+    local top = head[w]
+    k = top
+    while dest[k] ~= v do k = prev[k] end
+    dest[k], head[w] = dest[top], prev[top]
     return w
   end
   local function walk(s)
@@ -104,36 +147,22 @@ local function drawPen(pen)
       else
         -- dead end: walk back to the last fork
         local k = #st - 1
-        while k > 0 and #nbs[st[k]] == 0 do k = k - 1 end
+        while k > 0 and head[st[k]] == 0 do k = k - 1 end
         if k == 0 then break end
         if #st - k <= 24 then for j = #st - 1, k, -1 do put(st[j]) end
-        else stroke(out); out = {}; put(st[k]) end
+        else storeStroke(out); out = {}; put(st[k]) end
         for j = #st, k + 1, -1 do st[j] = nil end
       end
     end
-    stroke(out); out = {}
-    V.pause(1)
+    storeStroke(out); out = {}
   end
   -- loose ends first: an open line is then drawn from end to end
-  for v = 1, pen.n do if #nbs[v] == 1 then walk(v) end end
-  for v = 1, pen.n do while #nbs[v] > 0 do walk(v) end end
-end
-
--- Solid figure from rows {left, right} going down one pixel at a time
-local function solid(x, y, rows)
-  local pts, flip = {}, false
-  for k = 1, #rows do
-    local a, b = x + rows[k][1], x + rows[k][2]
-    if flip then a, b = b, a end
-    flip = not flip
-    local n = #pts
-    pts[n + 1], pts[n + 2], pts[n + 3], pts[n + 4] = a, y + k - 1, b, y + k - 1
-    if #pts >= MAX_PTS * 2 then stroke(pts); pts = { b, y + k - 1 } end
-  end
-  stroke(pts)
+  for v = 1, #pen.pos do if head[v] ~= 0 and prev[head[v]] == 0 then walk(v) end end
+  for v = 1, #pen.pos do while head[v] ~= 0 do walk(v) end end
 end
 
 -- Coasts, rivers and borders run along hex edges; a "raw" line set is rounded off so no hexagon shows through
+local function newRaw() return { id = {}, x = {}, y = {}, nb = {}, n = 0 } end
 local function rawVertex(r, x, y)
   x, y = round(x), round(y)
   local key = (x + 2048) * 8192 + y + 2048
@@ -152,7 +181,6 @@ end
 local function rounded(r, put, wob, steps)
   steps = steps or 3
   for v = 1, r.n do
-    if v % 50 == 0 then V.pause(2) end
     local nb, x, y = r.nb[v], r.x[v], r.y[v]
     if #nb == 2 then
       local ax, ay = (x + r.x[nb[1]]) / 2, (y + r.y[nb[1]]) / 2
@@ -174,6 +202,12 @@ local function rounded(r, put, wob, steps)
   end
 end
 
+-- The border is one continuous three-pass dash. It never joins a road or a river.
+local function border(ax, ay, bx, by, localMap)
+  ax, ay, bx, by = round(ax), round(ay), round(bx), round(by)
+  local dy = localMap and 1 or 0
+  stroke({ax,ay, bx,by, bx+1,by+dy, ax+1,ay+dy, ax,ay+1+dy, bx,by+1+dy})
+end
 -- Engraved trees: light left side, hatched right side. Two neighbours share one stroke along the ground
 local function firPts(pts, x, y, h)
   local w = round(h * 0.42)
@@ -197,23 +231,22 @@ local function oakPts(pts, x, y, s)
   p(-1, 0); p(-1, -5); p(-5, -5); p(-7, -8); p(-5, -11); p(-5, -14); p(-1, -16); p(3, -15); p(6, -12); p(7, -8); p(5, -5); p(1, -5)
   p(5, -6); p(6, -8); p(1, -7); p(6, -10); p(5, -12); p(1, -10); p(1, 0)
 end
+-- A fir has at most 24 points and an oak 19. Share a short baseline where trees touch.
+-- stroke() packs immediately, so both the points and their storage can be reused.
+local treePts
+local function tree(x, y, h, oak, join)
+  if oak then oakPts(treePts, x, y, h / 15) else firPts(treePts, x, y, h) end
+  if not join then
+    stroke(treePts)
+    for i = #treePts, 1, -1 do treePts[i] = nil end
+  end
+end
 local function trees(list)
-  local k = 1
-  if thin and #list > 4 then for j = #list, 1, -1 do if j % 3 == 2 then table.remove(list, j) end end end
-  while k <= #list do
-    local t, n = list[k], list[k + 1]
-    local pts = {}
-    local pair = n and not (t[4] and n[4]) and abs(n[1] - t[1]) <= 24 and abs(n[2] - t[2]) <= 5
-    for j = k, pair and k + 1 or k do
-      local u = list[j]
-      if u[4] then oakPts(pts, u[1], u[2], u[3] / 15) else firPts(pts, u[1], u[2], u[3]) end
-    end
-    if #pts <= MAX_PTS * 2 then stroke(pts); k = k + (pair and 2 or 1)
-    else
-      pts = {}
-      if t[4] then oakPts(pts, t[1], t[2], t[3] / 15) else firPts(pts, t[1], t[2], t[3]) end
-      stroke(pts); k = k + 1
-    end
+  local joined = false
+  for k,t in ipairs(list) do
+    local n = list[k+1]
+    joined = not joined and n and not (t[4] and n[4]) and abs(n[1]-t[1]) <= 24 and abs(n[2]-t[2]) <= 5
+    tree(t[1], t[2], t[3], t[4], joined)
   end
 end
 
@@ -231,8 +264,10 @@ local function mountain(i, x, y, r, wl, wr, lim)
     if lim and xx > lim(yy) then break end
     pts[#pts + 1] = xx; pts[#pts + 1] = yy
   end
-  stroke(pts)
-  pts = {}
+  -- Retrace the right edge to the summit, then hatch the slope in the same stroke.
+  for k = #pts - 3, 9, -2 do
+    pts[#pts+1], pts[#pts+2] = pts[k], pts[k+1]
+  end
   local flip = false
   local rx = x
   for k = 0, r - 5, 3 do
@@ -311,20 +346,32 @@ local TOWNS = S.data({
   mt = { 8, 7, '2)3)3*4*1*1+0+5+5,0,0-5-5.0.0/1/10)0)181)1)4*4*5)58584,4,38382,2,5*5*4)4)13130505/4/411110.0./*/+/+.-.,.,-', '' },
   mc = { 10, 9, '2(2,5,/,/-5-/-//2/2050/0/25253/3/55556/6/85859/9/:5:5828272848475758/8/525242545445455/5/222212242415152/2/0404/5/5.4.40 40202. 7/</<07072<2<37375<5<67678<8<9797:<:<8:8:7:8<8<7<87875:5:4:5<5<4<57572:2:1:2<2<1 (1-1-2(2(4-4-5(5(7-7+7+8(8(:-:+:+9+:-:-8-:(:(7+7+6+7-7-6-7(7(4+4+3+4-4-3', '' },
 })
-local function townPic(name, x, y)
-  local d = TOWNS:get(name,true)
+-- Decode the original woodcut directly into the frame. No second copy of its lines in the map.
+local function townPic(g, d, x, y)
   local function num(b) return b - (b > 92 and 41 or 40) end
   for k = 1, #d[4], 4 do
     local p, q, w, h = d[4]:byte(k, k + 3)
     local l = x + num(p) - d[1]
     local r = min(480, l + num(w)); l = max(0, l)
-    if r > l then spent = spent + 1; V.cut(l, y + num(q) - d[2], r - l, num(h)) end
+    if r > l then rect(l, y + num(q) - d[2], r - l, num(h), 0, g) end
   end
   for w in d[3]:gmatch('%S+') do
     local t = { w:byte(1, -1) }
     for k = 1, #t, 2 do t[k], t[k + 1] = clamp(num(t[k]) - d[1] + x, 0, 479), num(t[k + 1]) - d[2] + y end
-    stroke(t)
+    stroke(t, g)
   end
+end
+-- Grass is a single stroke, two pointed blades and two side stems. Only store its origin.
+local function grass(x, y)
+  if y >= YA + 5 and y <= YB - 2 then
+    rec[#rec+1] = x * 1024 + y
+    spent = spent + 1
+  end
+end
+local function drawGrass(g, pos)
+  local x,y = pos // 1024, pos % 1024
+  local lean = x % 4 - 2 -- keeps the same shape as the map pans by 40 or 80 pixels
+  traceLine(g, {x-5,y-3, x-2,y+2, x-2+lean,y-5, x,y+2, x+2+lean,y-4, x+2,y+2, x+5,y-3})
 end
 -- Relief and nature. `busy` = a road crosses the hex, so its middle stays free
 local function drawNature(i, x, y, busy)
@@ -382,7 +429,8 @@ local function drawNature(i, x, y, busy)
     end
     trees(list)
   elseif relief == 2 then
-    hill(x + 4, y - 12, 22, 13); hill(x - 16, y + 8, 19, 12); hill(x + 18, y + 12, 18, 11)
+    hill(x + 4, y - 12, 22, 13); hill(x - 16, y + 8, 19, 12)
+    hill(x + 18, y + 12, 18, 11)
     if biome == 3 then trees({ { x - 4, y + 27, 12, true }, { x - 28, y - 8, 12, true } })
     elseif biome == 2 then at(x, y, { -18,20, 12,20, 8,23, -14,23, -10,26, 6,26 }) end
   elseif biome == 2 then
@@ -405,8 +453,15 @@ local function drawNature(i, x, y, busy)
     parcel(-34, -12, 26, 17, f, 4); parcel(-4, -20, 30, 18, not f, 3); parcel(-24, 10, 22, 17, not f, 99); parcel(3, 3, 25, 18, f, 5)
     if r(5, 3) == 0 then Art.house(x - 18, y + 20, 10, 6, 5) else trees({ { x - 14, y + 24, 12, true }, { x - 33, y + 8, 11, true } }) end
   elseif biome == 3 then
-    for k = 0, 4 do at(x + ({ -24, 4, 24, -10, 15 })[k + 1] + r(k, 7) - 3, y + ({ -10, -20, -6, 12, 18 })[k + 1] + r(k + 6, 6) - 3, { -5,-3, -2,2, -2,-5, 0,2, 2,-5, 3,2, 6,-3 }) end
-    if r(8, 3) > 0 then trees({ { x - 18, y + 26, 13, true }, { x + 3, y + 2, 14, true } }) end
+    grass(x - 24 + r(0,7) - 3, y - 10 + r(6,6) - 3)
+    grass(x + 24 + r(2,7) - 3, y - 6 + r(8,6) - 3)
+    grass(x + 15 + r(4,7) - 3, y + 18 + r(10,6) - 3)
+    grass(x + 4 + r(1,7) - 3, y - 20 + r(7,6) - 3)
+    grass(x - 10 + r(3,7) - 3, y + 12 + r(9,6) - 3)
+    if r(8, 3) > 0 then
+      tree(x - 18, y + 26, 13, true)
+      tree(x + 3, y + 2, 14, true)
+    end
   elseif biome == 4 then
     for k = 0, 2 do
       local dx, dy = x + ({ -8, 8, -10 })[k + 1], y + ({ -16, 2, 20 })[k + 1]
@@ -452,29 +507,36 @@ local function offset(pts, o)
   end
   return out
 end
--- Points every `gap` pixels along the path with the direction across it
-local function along(pts, gap, fn)
-  local left = gap / 2
-  for k = 1, #pts - 1 do
-    local ax, ay, bx, by = pts[k][1], pts[k][2], pts[k + 1][1], pts[k + 1][2]
-    local len = ((bx - ax) ^ 2 + (by - ay) ^ 2) ^ 0.5
-    local d = left
-    while d < len do
-      local t = d / len
-      fn(ax + (bx - ax) * t, ay + (by - ay) * t, -(by - ay) / len, (bx - ax) / len)
-      d = d + gap
+-- A track and its sleepers share one continuous stroke. Split only between sleepers.
+local function track(pts)
+  local out, left = {round(pts[1]), round(pts[2])}, 3
+  for k = 1, #pts - 3, 2 do
+    local ax, ay, dx, dy = pts[k], pts[k+1], pts[k+2]-pts[k], pts[k+3]-pts[k+1]
+    local len = (dx*dx + dy*dy)^0.5
+    while left < len do
+      local a, b = ax + dx*left/len, ay + dy*left/len
+      local nx, ny = -dy*3/len, dx*3/len
+      local n = #out
+      out[n+1], out[n+2] = round(a), round(b)
+      out[n+3], out[n+4] = round(a+nx), round(b+ny)
+      out[n+5], out[n+6] = round(a-nx), round(b-ny)
+      out[n+7], out[n+8] = round(a), round(b)
+      if #out > (MAX_PTS-4)*2 then stroke(out); out = {round(a),round(b)} end
+      left = left + 6
     end
-    left = d - len
+    left = left - len
   end
+  out[#out+1], out[#out+2] = round(pts[#pts-1]), round(pts[#pts])
+  stroke(out)
 end
 
 local PIC = S.data({
-  map = { 26, 24, 'A+B+B,G,<,<->-9-9.:.7.7/8/6/60404151313242222333232414150506160607/7/808/8/9.9.:/:.:.<-<-=.=.>->-?.?.@,@W@<@<A-A-B.B.C-C -C-D.D.F/F/G.G/G/H0H0I/I0I0J1J1K0K1K1L2L2M3M1M2M2N4N4O5O3O4O4P6P6Q8Q8R7R:R:S9S>S>T;THTCTCU@UBUBVBSCSASBSBRCRCQBQBPCPCOBO BOBNDNDMBMBLDLDKEKBKBJEJEIBIBHEHEGFGBGBFFFFGEGEKDKDNCNCTETESJSJRIRLRLQMQKQKPKQMQMPOPOOPONOOOONQNQMRMPMQMQLRLRKSKSJTJRJSJ SJSITITHUHSHTHTGUGUFTFUFUDVDVCUCUBVBVAUAUHTHTJSJSKRKRMQMQNPNPOOOOPMPMQLQLRJRJSHSHT>T>S:S:R8R8P8Q6Q6P5P5O4O4N3N3M2M2L1L1J 1J0J0H/H/F.F.A1A1B<B<C5C8C8D<D<E?E>E>F<F<G=G;G;H:H;H;G<G<E>E>DADAC?C@C@BABAAAD?D?E<E<@C@CAEAEBFBDBEBECFCFDHDHEIEGEHEHFIF IFIGJGJHJGIGIEHEHDFDFBEBE@@@@?>?>>?>=>==>====<;<;;<;:;::;::::9999899:9:;;;;<=<=>>>>@B@B>C>C=D=B=B<E<E;D;G;G<J<J=G=N=N>Q> Q>G>G?V?V>U>U=V=V<U<U:T:T9U9T9T8S8S7T7T6R6R5S5R5R4Q4Q3R3P3P2Q2O2O1P1N1N0O0M0M/K/K0K.L.I.I-J-E-I-I.K.K/M/M0N0N1O1O2P2P3Q3 Q3Q4R4R6S6S8T8T:U:U?Q?Q>N>N=J=J<G<G:E:F:F9H9H8I8H8H9G9G;E;E<D<D=C=C>B>B@.@.9/9/707051514242232314140606/8/808.9.9-<-<,@, @,@-B-A-A.@.@/A/A0@0@1A1A2?2?3A3A4?4?5>5A5A6>6>7A7A8>8>9=9A9A:=:' },
-  place = { 26, 24, 'A(A+B+B,@,@-B-B.C.?.?/@/@0?0C0A0A1>1>2A2A3=3=4A4A5=5=6<6A6A7<7<8F8F9G9;9<9<:F:F;<;<<><=<==<=<>=>=?<?<@=@=A<A<B>B>C<CFCFD FD<D<EFE+E+F*FFF>F>G+G+H,H,I+I+J,J,K+K+L,L,M+M+N,N,O+O+P,P,Q+Q+R,R,S+S+T(T[T[U(U(T5T5S8S8R5R5Q8Q8P5P5O8O8N5N5M8M8L5L5K8K 8K8T:T:SFSFR:R:QFQFP:P:OFOFN:N:MFM>M>L:L:K>K>J:J:I>I>H:H:M@M@LBLBK@K@JBJBI@I@HBHBG@G@MEMELFLFKEKEJFJFIEIEHFHFGEGETITISJS JSJRIRIQJQJPIPIOJOJNINIMJMJLILIKJKJJIJIIJIJHIHIGJGJFIFIEJEJDIDICJCJBIBIAJAJ@I@I?J?J>I>I=J=J<I<I;J;J:I:W:W;V;V<W<W=T=T>W> W>W?T?V?V@W@WAVAVBWBTBTCWCWDTDTEWEWFVFVGWGWHTHTIWIWJTJVJVKWKWLVLVMWMTMTNWNWOTOTPWPWQVQVRWRWSVSV9W9I9O9O8Q8Q7O7O6Q6Q5O5O4 O4Q4Q3O3O2Q2Q1O1O:J:JT,T,D-D-C9C9D:D9D9C/C/B.B/B/A7A7B8B7B7A6A6@0@1@1?5?4?4>2>3>3=3A/A/C-C-E<E<CDCDBFBFAEAE@F@F?E?E>F>F= F=E=E<F<D<E<EC>C>B=B=8C8C7F7F6C6C5E5E4C4C3E3D3D2C2C1D1D8A8A0B0B/C/ A=A?B? L=M=M>L>L?M? P=Q=Q>P>P?Q? LBMBMCLCLDMDMELE PBQBQCPCPDQDQEPE LHMHMILILJMJ PHQHQIPIPJQJ .J2J2K.K.L2L2M.M LMMMMNLNLOMOMPLP PMQMQNPNPOQOQPPP .P2P +W/W 2W6W =WAW DWHW OWSW VWZW' },
-  hero = { 22, 24, '=(>(>)C)8)8*:*6*6+7+4+4,5,3,3-4-2-2.1.1/0/00/0/101/1/2.2.4-4-6,6,7-7,7,9+9+:,:,;+;+?*?*@+@+D,D,E+E+F,F,H-H-I,I-I-K.K.L-L -L.L.M/M/N0N0O/O0O0P1P1Q2Q1Q1P0P0N/N/M.M.K-K-H,H,D+D+9,9,6-6-4.4.2/2/0000/1/1.2.2-3-3,4,4+6+6*8*8)A)A*E*E+D+G+G,H,F,G,G- G-I-I.J.J/K/K0L0L1K1L1L2M2M3N3N4M4N4N5O5O6N6N7O7O8P8P9O9O:P:P;O;P;P>Q>Q?P?P@Q@QAPAPDODOEPEPFOFOGPGOGOHNHNIOIOJNJNKMKMLNL NLMLMMLMLNKNKOLOKOKPJP 9,B,<,<-;-;,B,B-D-D.E.E/D/G/G0H0H1I1E1I1I3J3E3J3J4K4K5F5K5K6L6L7F7L7L9M9M;K;M;M=H=M=M?J? 9.9/6/B/B05051C1C25253C38384445453@3@4C4@4@5959646D6464838D8D9J9191:J:D:D;7;7<4<D<C<C=4=4>B>:>:?4?5?5@:@:A5A5B9B9C;C6C6D 6DFDFE7E8E8FEFEGFG8G8HEHDHDI8I8J7J@J@K7K7L6LAL=L=M5M5N4N8N8O4O4P9P9Q4Q4R:R:S5S8S8TBTBSDS<S<RFR@R@Q;Q;P?P>P>O:O:N>N>RDRDQ DQGQGPEPEOFOEOEN@NANAOCOBOBPAPAMBM?M@M@NENERDRDSBSBT:T:R9R9P8P8D=D=CFCFBHB<B<AHAGAG@<@<?G?F?F>D>E>E=ED;D;C9C98B8B7C7C848 48469695@5@.>. 2131212313140405250506/6/727/7/9.9.;0;.;.=2= .?2? .A2A KAMAMCJCMCMEIEMEMF .C3C.C.E4E.E.F /G6G/G/I5I0I0K4K1K1L HGLGLIGIKIKKFKJKJL GMIMIN 8V<V<W?W @VCV' },
+  map = { 24, 24, '!U@UDTGRJPMMPJRGTDU@U<U9T6R3P0M.K,G+D+@+<,9.503305.9,<+@+D+G,J.M0P3R6T9U<U@ #S@SCRFPJOLLOJPFRCS@S=S:R7P4O1L0J.F-C-@-=.:06144160:.=-@-C-F.I0L1O4P7R:S=S@ P@PCOENHLJJLHNEOCP@P=P;O8N6L4J2H1E0C0@0=1;28466482;1=0@0C0E1H2J4L6N8O;P=P@ !@(C;L4E=X@ECLLCE@X=E4L;C(@;=44=; #@/@@== #Q@@@C= #@Q@@CC #/@@@=C !C@CBBC@C>C=B=@=>>=@=B=C>C@ #A@@A@A?@@?@?A@' },
+  place = { 24, 24, '!)T)R,R,F)F2=;F8F8R;R;:9:>1@)B1G:E:ERHRH=L=L7O7O2P2P7S7S=V=VRXRXT #/H5H5R/R !1R1M3M3R -D7D #C=C>B@@@>@=>===<>:@:B:C<C= @;@=B= #?HAHAR?R #J@S@SBJBJFSFSHJHJLSLSNJN !M?N?NOMO !Q?R?ROQO -VSV' },
+  hero = { 24, 24, '!T@TDSHQLOOMRJTGVCW@W=W9V6T3R1O/L-H,D,@,<-8/4113.6,9*=)@)C)G*J,M.O1Q5S8T<T@ #R@RDQGPJNMLPIRFTCU@U=U:T7R4P2M0K/G.D.@.</90523407.:,=+@+C+F,I.L0N3P6Q9R<R@ P@PCOFNJLLJOHPERCS@S=S;R8P6O4L2J1F0C0@0=1:26446180;.=-@-C-E.H0J1L4N7O:P=P@ !4O7L=J=F8F7E8B6A6@9<98H8I=FCEGIKMNHR@T9S !28967/@.H/G6M8M929 #:5F5F6:6 #=GBIFF@P !<HAK?L #C>F=E@CA #:<;<;=:=' },
   lady = { 22, 24, '=(>(>)C)8)8*:*6*6+7+4+4,5,3,3-4-2-2.1.1/0/00/0/101/1/2.2.4-4-6,6,7-7,7,9+9+:,:,;+;+?*?*@+@+D,D,E+E+F,F,H-H-I,I-I-K.K.L-L -L.L.M/M/N0N0O/O0O0P1P1Q2Q1Q1P0P0N/N/M.M.K-K-H,H,D+D+9,9,6-6-4.4.2/2/0000/1/1.2.2-3-3,4,4+6+6*8*8)A)A*E*E+D+G+G,H,F,G,G- G-I-I.J.J/K/K0L0L1K1L1L2M2M3N3N4M4N4N5O5O6N6N7O7O8P8P9O9O:P:P;O;P;P>Q>Q?P?P@Q@QAPAPDODOEPEPFOFOGPGOGOHNHNIOIOJNJNKMKMLNL NLMLMMLMLNKNKOLOKOKPJP 9,B,B-D-7-7.6.6/4/G/4/4030312191212313531314040535151323213130404/G/G0H0H1I1@1I1I3J3D3J3J4K4K5E5K5K6L6L7F7L7L9M9G9M9M;G; G;M;M=H=M=M?J?M?M9L9L6K6K4J4J3I3I1H1H0G0G/E/E.D. 93<393947475856566765657675759 >3@3@4=4=5:5:696<6;6;7878878:89899797:6:9:8:8;5;5<8<7<7=5=6=6>7>6>6@5@5A6A6B5B9B9C6C6D9D9E7EFEEEEF8F8GFGEGEH8H8IDI@I@J7J 7J7K@K@LAL6L6M5MBM6M6N4N4O8O8P9P4P4QGQFQFR4R5R5SDSBSBT8T8QCQCPGPFPFO:O:N9NENEQ9Q9P8P8O6O6L7L7J8J8E;E;DFDFC<C<B;BHBHA8A8@ 8@G@G?9?9>B>B=C=9=:=:<D<D;:;;;;:D:D9;9<9<8D8D7=7?7?6C6C5A5A?D?D>F>E>E= 073738/8/9.9393:.:.;3;3</</=3=3>4>0>2>2? .A2A KAMAMCJCMCMEIEMEMF .C3C.C.E4E.E.F /G6G/G/I5I0I0K4K1K1L HGLGLIGIKIKKFKJKJL GMIMIN 8V<V<W?W @VCV' },
-  deals = { 26, 24, ';,H,H-I-:-:.9.J.;.;/9/90:0:19192:2:39394,4W4W5X5+5,5,626,6,8W8W9,9-9-:V:V;-;-<V<U<U=.=.>U>T>T?/?/@T@=@=A0A2A2B2A5A5B7B7A 7A:A:B=B=C:C:@F@FASAIAIBFBFCICIALALBNBNAQAQBQ818170708484787864648:8:7<7<6:6O6A6A7?7?6D6D7F7F6J6J7O7O6<6<8T8T7U7U6W6Q6T6 T6T8,8,4I4I3J3J2I2I1J1J0I0I/J/H/ *6*:+:+;*;*<+<+=,=*=*>,>,?-?*?*@-@-A.A*A*B/B/C1C*C*D2D2E*E*F2F2G*G*H2H2I*IYIYJ*J*K3K3L*LYLSLSM*M*NYNSNSO*O*P,P,Q*QYQXQXR XR+R,R,SWSWQ:Q:P3P3QIQIPYPYOXOXQ,Q,NXNXMYMYNSNSLJLJK9K9LPLPKSKSLXLXKYKYL3L3I5I5H7H7I:I:H=H=G:G:F=F<F<E:E:IFIFHIHIGFGFFIF IFIEFEFILILHNHNIQIQHYHYGQGQFYFYEQEQDYDYCRCTCTBYBYAUAVAV@Y@Y?V?W?W>Y>Y=W=X=X<Y<Y;X;X:Y:Y6 ?BDB@B@C?C?D@D@E?E?FDFDG?G?FCFCEDEDDCDCCDC 4D8D5D5E4E4F8F8E7E KDODLDLEKEKFOFOENE' },
-  journal = { 27, 24, 'X*X+W+W,X,V,V-U-X-W-W.T.T/S/S0R0R1S1R1R2Q2Q3P3P4Q4O4O5P5P6N6N7O7M7M8N8N9L9L:M:M;K;K<L<L=J=J>K>J>J?I?I@J@I@IBHBHCHBIBI?J? J?J=K=K;L;L9M9M7N7N6O6O4P4P3Q3Q2R2R0S0S/T/T.V.V/ W0W1U1U2T2W2T2T3S3T3T2V2V4U4U5V5R5R6U6U7Q7S7S8T8S8S9P9P:O:S:R:R;O;Q;Q< /3:30304+4+5*5*6+6+7)7)8+8+9)9):+:+;);)<+<+=)=)>+>+?)?)@+@+A)A)B+B+C)C)D+D+E)E)F+F+G)G)H+H+I)I)J+J+K)K)L+L+M)M)N0N.N.O)O )O)P6P6Q>Q)Q)R]R]S)SBSBTCTCUCQDQAQAP?P?O=O=N9N9M:M/M9M9N=N=O?O?PAPAQDQDPFPDPDKEKEJFJDJDIFIDID:DIFIFHHHGHGFHFGFGEGHFHFJEJ EJEKDKDPFPFOHOHNLNLMKMVMVNUN]N]OWOWP]POPOQGQ]Q]MZMZL]L]KZKZJ]J]IZIZH]H]GZGZF]F]EZEZD]D]CZCZB]B]AZAZ@]@]?Z?Z>]>]=Z=Z<]<]; ];Z;Z:]:]9Z9Z8]8]7Z7Z6[6[5Z5Z4X4Z4ZNVNVMLMLNHNHOFOFPDPDR>R>Q6Q6P.P.N+N+4/4/39394=4=5?5?6A6A7D7C7C8B8B7D7D6F6F5H5H4L4L3K3 K3N3 2878 99<9 0<:< N=P=O=O>M>M?L?O?N?N@L@LAMAKAKBLBKBKCJCJD 2?7? 9@<@ 0C:C MCUC 2F7F NFSF 9G<G IGLG 0J:J KJUJ' },
+  deals = { 24, 24, '!+6.4747/:,F,I/I4R4V7VOSR-R*O*7 #:/F/F4:4 #*:/BQBV:V=QD/D*= #35454P3P #L5M5MPLP #<?D?DG<G !>ABABE>E #?B@B@D?D' },
+  journal = { 24, 24, '!*3/3/070?4G0Q0Q3V3VSGRBU=U7R*S #,6.6.M7M>Q6O,P #T6R6RMIMBQJOTP #0272>6>N8K0K #A6H2P2PKHKAN 3777<977373<7<<>7<3<3A7A<C7A3A3F7F:G !>KD?F6I1O-W*T4P6S6N<H>K>FA #E?L4T-L6 EFNEEFEINH' },
   flag = { 13, 13, ',)-)-*,*,+5+5,7,,,,-/-/.,.3.3/5/,/,0=0<0<1,1,2<2<3=3,3,4=4=5,5,6.6-6-7,7,8-8-9,9,:-:-;,;,<-<-=,=,>->-?,?,@)@1@-@-55556>6 >6=6=777:7:8:/8/=/=.>.6.6-5->->.=.=0505/3/3././*4*' },
   layers = { 14, 13, '4*7*7+9+2+2,4,0,0-2-.-..0.,.,/*////0,0?0=0=1.10102;29293234344747/:/1/3/3.8.6.6-5-50<0</A/?/?.;.;-=-9-9,;,7, -3.3.4+4+5-5-6/6/71718383999797:5:598988;8;7:7=7=6<6?6?5@5>5>4=4@4>4>3=3 ,9.9-9-:*:,:,;.;.<0<0=3=3>2>9>7>7?4?4>9>9=;=;<=<=;?;?:>:A:?:?9=9' },
   aim = { 13, 13, '5)6)6*4*4+6+6,7,3,3-1-9-9.;././/0/./.0/0.0.1-1-2.2.3,3,4.4*4*5)5.5.6)6,6,7.7.8-8-9.9.:/:/;0;.;/;/<3<3=1=9=7=7>3>5>5?6?6@ 6@5@5A6A5A5B5<;<;;<;:;;;;:<:<9=9=8<8<7>7>6<6A6A5B5<5=5=4>4>3<3<2=2=1<1<0;0;/</:/ 426263733334248485252686767737474868' },
@@ -495,12 +557,14 @@ function M.pic(g, name, x, y)
   -- kept as the packed string: unpacked strokes of all the signs would hold a hundred kilobytes for good
   x, y = x - d[1] - 40, y - d[2] - 40
   for w in d[3]:gmatch('%S+') do
-    local t = { w:byte(1, -1) }
+    -- ! and # precede filled black and paper polygons. Coordinate bytes start at 40.
+    local style = w:byte(1)
+    local t = { w:byte(style < 40 and 2 or 1, -1) }
     for q = 1, #t, 2 do
       local a, b = t[q], t[q + 1]
       t[q], t[q + 1] = a - (a > 92 and 1 or 0) + x, b - (b > 92 and 1 or 0) + y
     end
-    g:polyline(t)
+    if style < 40 then g:polygon(t, style == 33 and BLACK or WHITE) else g:polyline(t) end
   end
 end
 
@@ -514,41 +578,34 @@ local function townName(t, i, core)
   if t.id == 1 then return 'c4' end
   return plant and r > 2 and 'c3' or 'c' .. (r % 2 + 1)
 end
-local function drawTown(i, x, y, t, plain)
-  local core = t.cells[1] == i
-  if plain then
-    if core then ink(x - 4, y - 4, 9, 9) else ink(x - 2, y - 2, 5, 5) end
-    return
-  end
-  townPic(townName(t, i, core), x, y)
+local function markHero(x, y)
+  rec[#rec+1] = {x - 14, clamp(y - 27, YA, YB - 29), 29, 30, 4}
+  spent = spent + 5
+end
+local function drawPin(g, p)
+  local x, y = p[1]+14, p[2]+12
+  g:circle(x,y,12,WHITE)
+  g:circle(x,y,10,BLACK)
+  g:polygon({x-8,y+5, x+8,y+5, x,y+17},BLACK)
+  g:circle(x,y-3,3,WHITE)
+  g:polygon({x-5,y+5, x-4,y+1, x,y, x+4,y+1, x+5,y+5},WHITE)
 end
 
--- The hero: a black pin with a small white figure, so it is clear at a glance who stands here
-local MAN = { {-1,1},{-2,2},{-2,2},{-1,1},{-3,3},{-4,4},{-4,-4,-2,2,4,4},{-4,-4,-2,2,4,4},{-2,2},{-2,2},{-2,-1,1,2},{-2,-1,1,2},{-2,-1,1,2} }
-local function man(x, y, put)
-  local k = 1
-  while k <= #MAN do
-    local row, n = MAN[k], 1
-    while MAN[k + n] and table.concat(MAN[k + n], ',') == table.concat(row, ',') do n = n + 1 end
-    for j = 1, #row, 2 do put(x + row[j], y + k - 1, row[j + 1] - row[j] + 1, n) end
-    k = k + n
-  end
-end
-local function heroPin(x, y, onTown)
-  local py = onTown and (y - 22) or y
-  V.cut(x - 13, py - 21, 27, 30)
-  V.ink(x - 11, py - 19, 23, 23)
-  local rows = {}
-  for k = 0, 8 do local w = max(1, 11 - fl(k * 1.3)); rows[#rows + 1] = { -w, w } end
-  solid(x, py + 4, rows)
-  man(x, py - 15, V.cut)
+local function drawTown(i, x, y, t, cuts, small)
+  local core = t.cells[1] == i
+  local name = small and (core and 'mc' or 'mt') or townName(t, i, core)
+  local d = cuts[name]
+  if not d then d = TOWNS:get(name, true); cuts[name] = d end
+  rec[#rec+1] = {x, y, d, 0, 5}
+  spent = spent + #d[4] // 4 + 1
+  for _ in d[3]:gmatch(' ') do spent = spent + 1 end
 end
 
 -- The part of the world round a hex, a hex 80 pixels wide
 local cells
 local function drawLocal(center, sel, pin, trace)
-  local river, road, rails, line, water = newPen(), newPen(), newPen(), newPen(), newPen()
-  local rawRiver, rawCoast, sea = newPen(), newPen(), {}
+  local river, road, line = newPen(), newPen(), newPen()
+  local rawRiver, rawCoast, sea = newRaw(), newRaw(), {}
   local seen, busy = {}, {}
   local net = Wd.net()
   local function to(pen) return function(a, b, c, d) seg(pen, a, b, c, d) end end
@@ -575,7 +632,7 @@ local function drawLocal(center, sel, pin, trace)
         local na, nb = Wd.nat(i), Wd.nat(j)
         if na ~= nb and na > 0 and nb > 0 then
           local ax, ay, bx, by = x1 + (x2 - x1) / 5, y1 + (y2 - y1) / 5, x2 - (x2 - x1) / 5, y2 - (y2 - y1) / 5
-          seg(line, ax, ay, bx, by); seg(line, ax + 1, ay + 1, bx + 1, by + 1); seg(line, ax, ay + 2, bx, by + 2)
+          border(ax, ay, bx, by, true)
         end
         if (W(i) == nil) ~= (W(j) == nil) then
           rawSeg(rawCoast, x1, y1, x2, y2)
@@ -599,63 +656,55 @@ local function drawLocal(center, sel, pin, trace)
     end
     local town = Wd.owner(i)
     if #rd > 0 and M.on[2] then
-      for _, p in ipairs(hexPaths(rd, x, y, town)) do ply(road, offset(p, 2.5)); ply(road, offset(p, -2.5)) end
+      for _, p in ipairs(hexPaths(rd, x, y, town)) do
+        ply(road, offset(p, 2.5)); ply(road, offset(p, -2.5))
+      end
     end
     if #rl > 0 and M.on[3] then
       for _, p in ipairs(hexPaths(rl, x, y, town)) do
-        local side, q = {}, offset(p, 8)
-        for h = 1, #q, 2 do side[#side + 1] = { q[h], q[h + 1] } end
-        local last = side[1]
-        along(side, 6, function(a, b, nx, ny)
-          seg(rails, last[1], last[2], a, b); seg(rails, a, b, a + nx * 3, b + ny * 3); seg(rails, a, b, a - nx * 3, b - ny * 3)
-          last = { a, b }
-        end)
-        seg(rails, last[1], last[2], side[#side][1], side[#side][2])
+        track(offset(p, 8))
       end
     end
   end
+  drawPen(road)
+  road, seen, rawRiver.id, rawCoast.id = nil, nil, nil, nil
+  if rawRiver.n + rawCoast.n > 24 then S.collect() end
   rounded(rawRiver, function(a, b, c, d) seg(river, a - 1, b - 1, c - 1, d - 1); seg(river, a + 1, b + 1, c + 1, d + 1) end, 3)
   rounded(rawCoast, function(a, b, c, d) seg(line, a, b, c, d); seg(line, a, b + 1, c, d + 1) end, 2.5)
-  -- water lines along the shore, as on old engraved maps
+  drawPen(line); drawPen(river)
+  line, river, rawRiver, rawCoast = nil, nil, nil, nil
+  -- Release the road graph before building the ripples along the coast.
+  if #sea > 0 then S.collect() end
   for q = 5, 15, 5 do
-    local r = newPen()
+    if #sea == 0 then break end
+    local r, water = newRaw(), newPen()
     for _, s in ipairs(sea) do
       local a, b = sea[(s[1] + 2048) * 8192 + s[2] + 2048], sea[(s[3] + 2048) * 8192 + s[4] + 2048]
       local la, lb = max(0.3, (a[1] ^ 2 + a[2] ^ 2) ^ 0.5), max(0.3, (b[1] ^ 2 + b[2] ^ 2) ^ 0.5)
       rawSeg(r, a[3] + a[1] / la * q, a[4] + a[2] / la * q, b[3] + b[1] / lb * q, b[4] + b[2] / lb * q)
     end
     rounded(r, q == 15 and function(a, b, c, d) if fl(a + b) % 3 > 0 then seg(water, a, b, c, d) end end or to(water), 1)
+    drawPen(water)
   end
-  drawPen(line); drawPen(river); drawPen(road); drawPen(rails)
-  -- The grid has many loose endpoints. Build it after releasing the road and coast graphs.
-  line, river, road, rails = nil, nil, nil, nil
-  rawRiver, rawCoast, sea, seen = nil, nil, nil, nil
-  S.collect()
-  local grid = newPen()
-  for _, cell in ipairs(cells) do
-    if W(cell[3]) ~= 0 then
-      local x, y = cell[1], cell[2]
-      for d = 1, 6 do
-        local e = d % 6 + 1
-        local x1, y1, x2, y2 = x + VX[d], y + VY[d], x + VX[e], y + VY[e]
-        local ux, uy = (x2 - x1) / 46, (y2 - y1) / 46
-        seg(grid, x1, y1, x1 + ux * 4, y1 + uy * 4); seg(grid, x2, y2, x2 - ux * 4, y2 - uy * 4)
-      end
-    end
-  end
-  drawPen(grid); drawPen(water)
-  grid, water = nil, nil
+  sea = nil
   S.collect()
 
   -- towns, the chosen hex and the road just travelled
-  local towns = 0
-  for k = 1, #cells do if Wd.owner(cells[k][3]) then towns = towns + 1 end end
-  local plain = towns * 30 > MAP_BUDGET - spent - 120
+  local towns, cuts = 0, {}
+  for _, c in ipairs(cells) do
+    if c[1] >= 26 and c[1] <= 453 and Wd.owner(c[3]) then towns = towns + 1 end
+  end
+
   local hx, hy, hs
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
-    if id and x >= 26 and x <= 453 then drawTown(i, x, y, S.st.towns[id], plain and i ~= pin) end
+    if id and x >= 26 and x <= 453 then
+      local small = spent + towns * 36 > MAP_BUDGET - 115 and i ~= pin and i ~= sel
+      drawTown(i, x, y, S.st.towns[id], cuts, small)
+      towns = towns - 1
+    end
+    -- Only the selected hex has a visible outline.
     if i == sel then
       for q = 0.94, 0.84, -0.05 do
         local pts = {}
@@ -677,28 +726,26 @@ local function drawLocal(center, sel, pin, trace)
       end
     end
   end
+  cuts = nil
+  treePts = {}
   -- The land comes last and stops at the budget: roads, towns and the hero are never lost. The hexes are taken
   -- in a scattered order, so a shortage never leaves the lower half of the map empty
   local n = #cells
-  thin = (MAP_BUDGET - spent) / max(1, n) < 10
   local jump = 1
   for _, q in ipairs({ 17, 19, 23 }) do if n % q ~= 0 then jump = q; break end end
+  -- A dense forest creates many short-lived tables on Lua builds with a slow collector.
+  local mark = S.memKB()
   for m = 1, n do
     if spent >= MAP_BUDGET then break end
+    if m % 4 == 0 and S.memKB() > mark + 96 then S.collect(); mark = S.memKB() end
     local c = cells[(m * jump) % n + 1]
     local x, y, i = c[1], c[2], c[3]
     if x >= 34 and x <= 445 and not Wd.owner(i) and (M.on[4] or W(i) ~= nil) then
-      if MAP_BUDGET - spent < (n - m + 1) * 3 then
-        local ox = busy[i] and 20 or 0
-        if W(i) == 0 then if i % 3 == 0 then at(x, y, { -8,1, -4,-1, 0,1, 4,-1, 8,1 }) end
-        elseif W(i) then at(x, y, { -14,0, 14,0 })
-        elseif T(i) == 3 then at(x - ox, y - ox / 2, { -12,9, -1,-10, 11,9, 4,-2, 1,4, -1,-10 })
-        elseif B(i) == 1 then trees({ { x - ox - 6, y + 8, 13 }, { x - ox + 7, y + 9, 12 } })
-        elseif T(i) == 2 then at(x - ox, y + 4, { -12,3, -6,-3, 1,-4, 7,-1, 12,3 }) end
-      else drawNature(i, x, y, busy[i]) end
+      drawNature(i, x, y, busy[i])
     end
   end
-  if hx and hx > 16 and hx < 463 then heroPin(hx, hy, hs) end
+  treePts = nil
+  if hx and hx > 16 and hx < 463 then markHero(hx, hy - (hs and 16 or 0)) end
   -- names of the towns: a plate under the picture
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
@@ -723,8 +770,8 @@ local function overviewPos(i, sx, sy)
 end
 local function drawOverview(sel, pin, trace)
   local sx, sy = 460 / Wd.w, 452 / Wd.h
-  local coast, river, road, rails, lake = newPen(), newPen(), newPen(), newPen(), newPen()
-  local rc, rr = newPen(), newPen()
+  local road, rails = newPen(), newPen()
+  local rc, rr = newRaw(), newRaw()
   local net = Wd.net()
   local ex, ey = {}, {}
   for d = 1, 6 do ex[d], ey[d] = VX[d] * sx / 80, VY[d] * sy / 69 end
@@ -741,29 +788,50 @@ local function drawOverview(sel, pin, trace)
         local shore = (W(i) == nil) ~= (W(j) == nil)
         if shore or Wd.river(i, j) then
           local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
-          if shore then rawSeg(rc, x1, y1, x2, y2) else rawSeg(rr, x1, y1, x2, y2) end
+          rawSeg(shore and rc or rr, x1, y1, x2, y2)
         end
         local na, nb = Wd.nat(i), Wd.nat(j)
         if na ~= nb and na > 0 and nb > 0 then
           local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
           local ax, ay, bx, by = x1 + (x2 - x1) / 4, y1 + (y2 - y1) / 4, x2 - (x2 - x1) / 4, y2 - (y2 - y1) / 4
-          seg(coast, ax, ay, bx, by); seg(coast, ax + 1, ay, bx + 1, by); seg(coast, ax, ay + 1, bx, by + 1)
+          border(ax, ay, bx, by, false)
         end
         local qx, qy = x + ex[d] + ex[e], y + ey[d] + ey[e]
-        if net.road[key] then seg(road, x, y, qx, qy); seg(road, x, y, x, y + 1); seg(road, x, y + 1, qx, qy + 1) end
-        if net.rail[key] then
+        if M.on[2] and net.road[key] then
+          seg(road, x, y, qx, qy)
+          seg(road, x, y, x, y + 1); seg(road, x, y + 1, qx, qy + 1)
+        end
+        if M.on[3] and net.rail[key] then
           seg(rails, x + 2, y + 3, qx + 2, qy + 3)
           local mx, my = (x + qx) / 2 + 2, (y + qy) / 2 + 3
           seg(rails, mx, my, mx - (qy - y) * 0.2, my + (qx - x) * 0.2)
         end
       end
     end
-    if W(i) == 1 then seg(lake, x - sx / 3, y, x + sx / 3, y) end
+    if W(i) == 1 then stroke({round(x - sx / 3), round(y), round(x + sx / 3), round(y)}) end
   end
-  rounded(rc, function(a, b, c, d) seg(coast, a, b, c, d); seg(coast, a, b + 1, c, d + 1) end, 1, 3)
-  drawPen(coast); drawPen(road)
-  rounded(rr, function(a, b, c, d) seg(river, a, b, c, d) end, 1, 3)
-  drawPen(river); drawPen(lake); drawPen(rails)
+  drawPen(road); drawPen(rails)
+  road, rails, rc.id, rr.id = nil, nil, nil, nil
+  S.collect()
+  -- Smooth at full resolution in bounded batches. The raw neighbours span batch boundaries.
+  local function waterways(raw, double)
+    local pen = newPen()
+    rounded(raw, function(a, b, c, d)
+      seg(pen, a, b, c, d)
+      if double then seg(pen, a, b + 1, c, d + 1) end
+      if #pen.pos >= 240 then
+        drawPen(pen); pen = newPen()
+        S.collect()
+      end
+    end, 1, 3)
+    drawPen(pen)
+  end
+  waterways(rc, true)
+  rc = nil
+  S.collect()
+  waterways(rr, false)
+  rr = nil
+  S.collect()
   for id, t in ipairs(S.st.towns) do
     local x,y = center(t.cells[1])
     local pop = Town.pop(t)
@@ -792,7 +860,7 @@ local function drawOverview(sel, pin, trace)
   for n = 1, all do
     if spent >= MAP_BUDGET then break end
     local i = (n * 37) % all + 1
-    if W(i) == nil and not Wd.owner(i) and not (net and false) then
+    if M.on[4] and W(i) == nil and not Wd.owner(i) then
       local x, y = center(i)
       if T(i) == 3 then stroke({ x - 5, y + 4, x - 1, y - 4, x + 5, y + 4, x + 2, y - 1, x + 1, y + 3, x, y - 2 })
       elseif B(i) == 1 then
@@ -800,14 +868,14 @@ local function drawOverview(sel, pin, trace)
       elseif T(i) == 2 then if i % 2 == 0 then stroke({ x - 5, y + 2, x - 2, y - 2, x + 2, y - 2, x + 5, y + 2 }) end end
     end
   end
-  if pin then local x,y = center(pin); V.cut(x - 10, y - 27, 21, 22); V.ink(x - 9, y - 26, 19, 18); man(x, y - 24, V.cut); solid(x, y - 8, { {-5,5},{-4,4},{-3,3},{-2,2},{-1,1},{0,0} }) end
+  if pin then local x,y = center(pin); markHero(x,y) end
   -- the capital and the cities are named
   for id, t in ipairs(S.st.towns) do
-    if Town.pop(t) >= 1200 or t.cells[1] == sel or t.cells[1] == pin then
+    if M.on[1] and (Town.pop(t) >= 1200 or t.cells[1] == sel or t.cells[1] == pin) then
       local x,y = center(t.cells[1])
       local name = Town.name(t)
       local w = S.U.width(name, 14) + 6
-      local bx, by = clamp(x - w // 2, 2, 478 - w), y + 8
+      local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
       V.cut(bx, by, w, 17); label(bx + 3, by, name, 14)
     end
   end
@@ -816,14 +884,32 @@ end
 -- The picture is worked out when something it shows has changed; M.draw only repeats the strokes
 local keyNow
 M.on = { true, true, true, true } -- names of towns, roads, railways, hills and forest
+-- One optional number per save. Only the four layer bits are used.
+local function view()
+  local bits = 0
+  for k = 1, 4 do if not M.on[k] then bits = bits | (1 << (k-1)) end end
+  return bits
+end
+local function saveView()
+  local bits = view()
+  S.st.mapView = bits ~= 0 and bits or nil
+end
+function M.toggle(k)
+  M.on[k] = not M.on[k]
+  saveView()
+end
+S.on('load', function(st)
+  local bits = (st.mapView or 0) & 15 -- ignore the retired 0.35.0/1 style bit
+  st.mapView = bits ~= 0 and bits or nil
+  for k = 1, 4 do M.on[k] = bits & (1 << (k-1)) == 0 end
+end)
+S.on('begin', saveView)
 function M.ready()
   local st = S.st
   if not (st and st.hero) then return end
   M.center = M.center or st.towns[st.hero.town].cells[1]
   M.pin = M.pin or st.towns[st.hero.town].cells[1]
-  local on = 0
-  for k = 1, 4 do on = on * 2 + (M.on[k] and 1 or 0) end
-  local key = table.concat({ on, M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
+  local key = table.concat({ view(), M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
   if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
   rec, spent, seed = {}, 0, st.seed
@@ -835,21 +921,42 @@ function M.ready()
   rec, cells = {}, nil
   S.collect() -- drop construction tables before expanding strokes for the display
 end
-function M.forget() keyNow, M.rec, M.cells = nil, nil, nil end
-function M.draw(g)
+function M.forget()
+  treePts = nil
+  keyNow, M.rec, M.cells, rec, cells = nil, nil, nil, nil, nil
+end
+local function paint(g)
   M.ready()
   local f = S.U.font
   for k = 1, #M.rec do
     local p = M.rec[k]
-    if type(p) == 'string' then g:polyline((S.Iso.unpack(p))); goto next end
+    if type(p) == 'number' then drawGrass(g, p); goto next end
+    if type(p) == 'string' then
+      traceLine(g, (S.Iso.unpack(p)))
+      goto next
+    end
     local r = p[5]
-    if not r then g:polyline(p)
-    elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], { fill = true, color = 0 })
-    elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], { fill = true })
+    if r == 5 then townPic(g, p[3], p[1], p[2])
+    elseif r == 4 then drawPin(g, p)
+    elseif not r then traceLine(g, p)
+    elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], WHITE)
+    elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], BLACK)
     elseif r == 3 then g:rect(p[1], p[2], p[3], p[4])
     else g:text(p[1], p[2], p[3], { font = f(p[4]) }) end
     ::next::
   end
+end
+-- One retry after dropping the failed picture. Never change the user's layers.
+local retrying = false
+function M.draw(g)
+  local ok, err = pcall(paint, g)
+  if ok then retrying = false; return end
+  local submitted = M.rec ~= nil
+  M.forget()
+  S.collect()
+  local oom = type(err) == 'string' and (err:find('not enough memory', 1, true) or err:find('out of memory', 1, true))
+  if retrying or (err ~= 'limit_exceeded' and not oom) then retrying = false; error(err, 0) end
+  if submitted then retrying = true; S.U.redraw() else paint(g) end
 end
 -- the hex under a point of the screen
 function M.hexAt(x, y)

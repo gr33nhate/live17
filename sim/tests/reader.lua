@@ -81,12 +81,18 @@ assert(S.st.hero and not S.genTap and not S.saveError)
 assert(S.st.sz==3 and #S.st.towns==24)
 -- The dock must have all five pictures even if later vector commands are dropped.
 local function checkDock()
-  local tabs={}
+  local tabs,commands,points={},0,0
   for i,op in ipairs(g:ops()) do
     if i>100 then break end
-    if op[1]=='P' and op[3]>=712 and op[3]<774 then tabs[op[2]//96+1]=true end
+    local k=op[1]=='G' and 4 or op[1]=='P' and 2
+    if k and op[k+1]>=712 and op[k+1]<774 then
+      tabs[op[k]//96+1]=true
+      commands=commands+1
+      points=points+(#op-k+1)//2
+    end
   end
   for i=1,5 do assert(tabs[i],'missing early dock picture '..i) end
+  assert(commands<=50 and points<700,'dock drawing cost')
   -- the bars and the dock labels come before the map, so the reader's limit cuts the land, not the menu
   local bar,label
   for i,op in ipairs(g:ops()) do
@@ -97,14 +103,142 @@ local function checkDock()
   assert(bar and label,'menu drawn after the map')
 end
 S.U.home('map')
-for i=1,6 do
-  S.Map.center=S.st.towns[i].cells[1]
+local M=S.Map
+-- Also inspect the *emitted* lines. Woodcuts and grass are expanded during painting.
+local function checkArt()
+  local towns,tufts,strokes=0,0,0
+  local probe={}
+  function probe:polyline(t)
+    strokes=strokes+1
+    assert(#t>=4 and #t<=120 and #t%2==0)
+    for j=2,#t,2 do assert(t[j]>=82 and t[j]<=575,'painted outside map') end
+    if #t==10 then
+      assert(not (t[3]==t[5] and t[3]==t[7] and t[4]==t[8] and math.abs(t[6]-t[4])==4
+        and math.abs(t[1]-t[3])==3 and math.abs(t[9]-t[3])==3 and t[2]==t[10]),'hex grid returned')
+    end
+  end
+  function probe:rect(x,y,w,h) assert(y>=82 and y+h<=576) end
+  function probe:text() end
+  function probe:circle() end
+  function probe:polygon() end
+  M.draw(probe)
+  for _,r in ipairs(M.rec) do
+    if type(r)=='number' then tufts=tufts+1
+    elseif type(r)=='table' and r[5]==5 and #r[3][3]>500 then towns=towns+1 end
+  end
+  assert(towns>0 and strokes>tufts,'missing engraved settlements')
+  return tufts
+end
+local function checkMap()
   S.U.prepare()
   for j=1,30 do if c.turn()==0 then break end end
   draw(c,g)
   assert(not S.err and g:issued()<=1024,S.err or g:issued())
   checkDock()
+  for _,op in ipairs(g:ops()) do
+    if op[1]=='P' then assert(#op<=121,'more than 60 points per polyline') end
+    if op[1]=='G' then assert(#op<=123,'more than 60 points per polygon') end
+  end
+  for _,r in ipairs(M.rec) do
+    if type(r)=='number' then
+      assert(r%1024>=87 and r%1024<=573,'grass outside viewport')
+    elseif type(r)=='string' then
+      local pts=S.Iso.unpack(r)
+      for j=2,#pts,2 do assert(pts[j]>=82 and pts[j]<=575,'map stroke outside viewport') end
+    else
+      assert(r[2]>=82 and r[2]+r[4]-1<=575,'map rectangle or label outside viewport')
+    end
+  end
 end
+local function checkViews()
+  local total,grass=0,0
+  for i=1,6 do
+    M.center=S.st.towns[i].cells[1]
+    checkMap()
+    grass=grass+checkArt()
+    total=total+g:issued()
+    for _,cell in ipairs(M.cells) do assert(M.hexAt(cell[1],cell[2])==cell[3]) end
+  end
+  assert(grass>0,"missing grass")
+  M.big=true
+  checkMap()
+  M.big=false
+  return total
+end
+for i=1,4 do if not M.on[i] then M.toggle(i) end end
+checkViews()
+-- The town card and action button each use one native rounded outline.
+M.sel=S.st.towns[S.st.hero.town==1 and 2 or 1].cells[1]
+checkMap()
+local frames=0
+for _,op in ipairs(g:ops()) do
+  if op[1]=='R' and op[3]>=582 and op[3]<700 and op[6]==0 then
+    assert((op[2]==8 or op[2]==316) and op[8]>0 and op[9]==2,'card outline')
+    frames=frames+1
+  end
+end
+assert(frames==2,'missing or duplicate card/button frame')
+M.sel=nil
+-- A failed build retries immediately, preserving the layer selection.
+local ready=M.ready
+M.forget()
+local tries=0
+M.ready=function()
+  tries=tries+1
+  if tries==1 then error('not enough memory',0) end
+  ready()
+end
+checkMap()
+M.ready=ready
+assert(tries==2 and not S.st.mapView)
+local polyline,redraw=g.polyline,c.invalidate
+local retry=false
+c.invalidate=function() retry=true end
+g.polyline=function(self,p)
+  if self:issued()>110 then return nil,'limit_exceeded' end
+  polyline(self,p)
+end
+draw(c,g)
+assert(not S.err and retry and not S.st.mapView and not M.rec)
+g.polyline,c.invalidate=polyline,redraw
+checkMap()
+M.ready=function() error('broken map',0) end
+local ok,msg=pcall(M.draw,g)
+assert(not ok and msg=='broken map' and not S.st.mapView)
+M.ready=ready
+-- 0.35.0/1 saved bit 16 for the retired map style. Keep only the layer filters.
+local layers=S.U.screens.layers()
+assert(#layers==6)
+for i=1,4 do layers[2+i][3]() end
+assert(S.st.mapView==15)
+S.st.mapView=31
+assert(S.save())
+for i=1,4 do M.toggle(i) end
+assert(not S.st.mapView and S.load() and S.st.mapView==15)
+for _,big in ipairs{false,true} do
+  M.big=big
+  checkMap()
+  for i=1,4 do assert(not M.on[i]) end
+  for _,r in ipairs(M.rec) do
+    if type(r)=='table' and r[5]==2 then assert(r[2]>=544,'unexpected town name') end
+  end
+end
+M.big=false
+for i=1,4 do M.toggle(i) end
+if os.getenv('SIM_MAP_SWEEP')=='1' then
+  local count=S.W.w*S.W.h
+  local total,peak=0,0
+  for i=1,count do
+    M.center=i
+    M.sel=math.max(0,(i-1)//S.W.w-3)*S.W.w+(i-1)%S.W.w+1
+    checkMap()
+    total=total+g:issued()
+    peak=math.max(peak,g:issued())
+  end
+  print(count,'frames, commands avg/max',total//count,peak)
+  M.sel=nil
+end
+print('map views, limits, recovery and saved filters OK')
 for _,ru in ipairs{true,false,true} do
   S.setLang(ru)
   for _,screen in ipairs{'hero','place','wards','work','home','clinic'} do
