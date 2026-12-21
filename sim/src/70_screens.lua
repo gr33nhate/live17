@@ -302,7 +302,11 @@ scr.map = function()
   local here = Hero.town()
   M.pin = here.cells[1]
   M.center = M.center or M.pin
+  -- The card under the map goes to the reader before the land: when the reader's frame is full, it is the land
+  -- that is cut short, not the card and its button
+  local cardPart
   local function picture(g)
+    cardPart(g)
     M.draw(g)
     U.hit(0, 82, 480, 494, function(x, y)
       local i = M.hexAt(x, y)
@@ -334,7 +338,9 @@ scr.map = function()
     U.round(422,278,51,44)
     for i=1,3 do U.fill(427+i*9, 313-i*8, 6, i*8) end
     U.hit(420,277,56,47,U.link('compare'))
-    -- the card of the chosen hex
+  end
+  -- the card of the chosen hex
+  function cardPart(g)
     local sel = M.sel or M.pin
     local id = W.owner(sel)
     U.paper(0, 577, 480, 128)

@@ -199,7 +199,19 @@ g.polyline=function(self,p)
   polyline(self,p)
 end
 draw(c,g)
-assert(not S.err and retry and not S.st.mapView and not M.rec)
+-- a refused line ends the land for this frame: no error, the picture is kept, one new frame with a lighter map
+assert(not S.err and retry and not S.st.mapView and M.rec and M.limits==1,'map limit handling')
+local first=#M.rec
+-- the reader keeps refusing: each frame makes the map lighter, never an error, and it ends
+for n=1,12 do retry=false; draw(c,g); assert(not S.err,S.err); if not retry then break end end
+assert(not retry and #M.rec<first,'map did not get lighter')
+-- the bars, the dock and the card stay on the screen when the land is cut
+local bar,card=false,false
+for _,op in ipairs(g:ops()) do
+  if op[1]=='T' and op[3]==7 then bar=true end
+  if op[1]=='R' and op[2]==0 and op[3]==577 then card=true end
+end
+assert(bar and card,'menu or card lost when the map was cut')
 g.polyline,c.invalidate=polyline,redraw
 checkMap()
 M.ready=function() error('broken map',0) end

@@ -33,6 +33,8 @@ local function ice() return false end
 local near, ekey = Wd.side, Wd.ekey
 
 local MAP_BUDGET, MAX_PTS = 560, 56
+-- What the reader takes in one frame is learnt from its refusals: each one makes the next picture lighter
+local budget = MAP_BUDGET
 -- a stroke is kept as a string, two bytes a coordinate (offset by 1024): a table of numbers would cost the reader
 -- about eight times the memory, and the map holds some four hundred strokes
 local function traceLine(g, pts)
@@ -700,7 +702,7 @@ local function drawLocal(center, sel, pin, trace)
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
     if id and x >= 26 and x <= 453 then
-      local small = spent + towns * 36 > MAP_BUDGET - 115 and i ~= pin and i ~= sel
+      local small = spent + towns * 36 > budget - 115 and i ~= pin and i ~= sel
       drawTown(i, x, y, S.st.towns[id], cuts, small)
       towns = towns - 1
     end
@@ -736,7 +738,7 @@ local function drawLocal(center, sel, pin, trace)
   -- A dense forest creates many short-lived tables on Lua builds with a slow collector.
   local mark = S.memKB()
   for m = 1, n do
-    if spent >= MAP_BUDGET then break end
+    if spent >= budget then break end
     if m % 4 == 0 and S.memKB() > mark + 96 then S.collect(); mark = S.memKB() end
     local c = cells[(m * jump) % n + 1]
     local x, y, i = c[1], c[2], c[3]
@@ -858,7 +860,7 @@ local function drawOverview(sel, pin, trace)
   end
   local all = Wd.w * Wd.h
   for n = 1, all do
-    if spent >= MAP_BUDGET then break end
+    if spent >= budget then break end
     local i = (n * 37) % all + 1
     if M.on[4] and W(i) == nil and not Wd.owner(i) then
       local x, y = center(i)
@@ -909,7 +911,7 @@ function M.ready()
   if not (st and st.hero) then return end
   M.center = M.center or st.towns[st.hero.town].cells[1]
   M.pin = M.pin or st.towns[st.hero.town].cells[1]
-  local key = table.concat({ view(), M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
+  local key = table.concat({ budget, view(), M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
   if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
   rec, spent, seed = {}, 0, st.seed
@@ -946,16 +948,28 @@ local function paint(g)
     ::next::
   end
 end
--- One retry after dropping the failed picture. Never change the user's layers.
+-- The reader refused a line: its frame is full. What is drawn stays on the screen, the rest of the land is left out,
+-- and the next picture is made lighter. Never rebuild or redraw at once: that work in the middle of a frame is what
+-- the reader's watchdog closes the app for. A lack of memory gets one retry after the picture is dropped.
 local retrying = false
+M.limits = 0
 function M.draw(g)
   local ok, err = pcall(paint, g)
   if ok then retrying = false; return end
+  if err == 'limit_exceeded' then
+    M.limits = M.limits + 1
+    local was = budget
+    budget = max(200, budget * 3 // 4)
+    if S.Log and S.Log.note then S.Log.note('map: the reader refused a line; budget ' .. was .. ' -> ' .. budget) end
+    -- one new frame with the lighter picture, so the buttons over the map come back; none once it is as light as it gets
+    if budget < was then S.U.redraw() end
+    return
+  end
   local submitted = M.rec ~= nil
   M.forget()
   S.collect()
   local oom = type(err) == 'string' and (err:find('not enough memory', 1, true) or err:find('out of memory', 1, true))
-  if retrying or (err ~= 'limit_exceeded' and not oom) then retrying = false; error(err, 0) end
+  if retrying or not oom then retrying = false; error(err, 0) end
   if submitted then retrying = true; S.U.redraw() else paint(g) end
 end
 -- the hex under a point of the screen

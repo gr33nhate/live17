@@ -4,6 +4,13 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.35.3
+
+- The map no longer closes the game. On the reader a few swipes led to `limit_exceeded` and then "App timed out and closed". On the reader's refusal the map dropped itself and was rebuilt in the middle of a frame. A second refusal became an error, and the rebuilding was long work the watchdog closes the app for.
+- Now a refusal just stops the map for that frame. What is drawn stays, only the last bits of land are lost. The next picture is a quarter lighter, and one new frame brings back the buttons over the map. This repeats until the map fits, down to a floor.
+- The card under the map, with Set out or Into town, is now drawn before the land.
+- Checked on a computer; still to be checked on the reader.
+
 ## New in 0.35.2
 
 - Older saves open with the detailed map even when the lightweight map was previously enabled. Other layer preferences are preserved.

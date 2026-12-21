@@ -5,7 +5,7 @@ local d,s,aO=a.L,a.U,a.Hero
 local c1={}a.Living=c1
 local pZ={{{'2p1','2p1'},35,{'2p2','2p2'}},{{'2p3','2p3'},20,{'2p4','2p4'}},{{'2p5','2p5'},30,{'2p6','2p6'}},
 {{'2p7','2p7'},42,{'2p8','2p8'}},{{'2p9','2p9'},24,{'2pA','2pA'}},{{'2pB','2pB'},48,{'2pC','2pC'}},{{'2pD','2pD'},25,{'2pE','2pE'}},
-{{'2pF','2pF'},65,{'2pG','2pG'}}}local function sC(c,j)if j==6 then
+{{'2pF','2pF'},65,{'2pG','2pG'}}}local function sB(c,j)if j==6 then
 for C,f in ipairs(a.st.fam and a.st.fam.kids or{})do
 if not f.away and a.st.day-f.b>=6*336 and a.st.day-f.b<18*336 then return true end
 end
@@ -16,7 +16,7 @@ end
 local function cL(j,k)return a.px(pZ[j][2]*(k==2 and 3 or k))end
 function c1.quote()local c,K=a.st.hero,0
 if c.living and not(c.jail or c.army or a.st.way)then
-for j in ipairs(pZ)do if sC(c,j)then K=K+cL(j,c.living[j]or 0)end end
+for j in ipairs(pZ)do if sB(c,j)then K=K+cL(j,c.living[j]or 0)end end
 end
 return K
 end
@@ -28,7 +28,7 @@ if not c or c.dead or c.jail or c.army or a.st.way or not c.living or c.billed==
 c.billed,c.skipped,c.spent,c.unpaidLiving=v,0,0,nil
 for j in ipairs(pZ)do
 local k=c.living[j]or 0
-if k>0 and sC(c,j)then
+if k>0 and sB(c,j)then
 local K=cL(j,k)if c.cash-K<(c.plan and c.plan.floor or 0)then
 c.skipped=c.skipped+1;c.unpaidLiving=true
 else
@@ -55,7 +55,7 @@ for j,u in ipairs(pZ)do
 local k=c.living and c.living[j]or 0
 local aS=k==0 and d(-11476)or(k==1 and'+'or'++')..' '..a.money(cL(j,k))
 e[#e+1]={'b',a.T(u[1])..' · '..aS,function()c.living=c.living or{};c.living[j]=(k+1)%3
-end,a.T(u[3]),k==0 and not sC(c,j)and(j==6 and d(-11477)or d(-11478))or nil}
+end,a.T(u[3]),k==0 and not sB(c,j)and(j==6 and d(-11477)or d(-11478))or nil}
 end
 e[#e+1]={'b',d(-11479),function()c.living=nil;c.unpaidLiving=nil;a.save()end}e[#e+1]={'b',d(-1021),function()a.save();s.back()end}return e
 end
@@ -97,14 +97,14 @@ g.mem[#g.mem+1]=A
 local x=Q.feel(g)for f,k in pairs(u and u[3]or{})do x[f]=V((x[f]or 0)+k,0,100)end
 return A
 end
-local function ja(c,g)for C,p in ipairs(c.pp)do if g==p then return true end end
+local function jb(c,g)for C,p in ipairs(c.pp)do if g==p then return true end end
 end
-T.register('help_friend','people',{'2pg','2pg'},{mins=30,test=function(c,b,j,g)if not ja(c,g)or g.town~=b.id then return d(-11499)end
+T.register('help_friend','people',{'2pg','2pg'},{mins=30,test=function(c,b,j,g)if not jb(c,g)or g.town~=b.id then return d(-11499)end
 if(g.helpDay or-336)+336>a.st.day then return d(-11500)end
 if c.cash<200 then return d(-11501)end
 end,run=function(c,b,j,g)a.pay('hero',{b.id,'folk'},200,'gift')g.rel,g.last,g.helpDay=math.min(100,g.rel+12),a.st.day,a.st.day
 Q.remember(g,'help')a.Self.deed('generous');a.Self.mark('loyal')
-return _.name(g)..d(-11502)end})T.register('pay_school','people',{'2pl','2pl'},{mins=30,test=function(c,b,j,g)if not ja(c,g)or g.town~=b.id then return d(-11499)end
+return _.name(g)..d(-11502)end})T.register('pay_school','people',{'2pl','2pl'},{mins=30,test=function(c,b,j,g)if not jb(c,g)or g.town~=b.id then return d(-11499)end
 if g.age>17 or g.kin then return d(-11504)end
 if g.edu then return d(-11505)end
 if c.cash<4000 then return d(-11506)end
@@ -120,7 +120,7 @@ end
 return k
 end
 local function bd(...)a.Press.note('life',...)end
-local function D8(c)return a.Self.class(c)<=2 end
+local function D9(c)return a.Self.class(c)<=2 end
 function Q.week()local q,c=a.st,a.st.hero
 for C,g in ipairs(c.pp)do
 local A=Q.last(g)if A and not A.u and q.day-A.d>=28 then
@@ -141,7 +141,7 @@ local b=q.towns[g.town]if x.gr>=35 and x.gr>x.rs and g.age>=18 then
 if not c.job and not c.hasRec and not c.mayor and not c.jail and not c.army and g.work>0 and G.isOpen(b,g.work)then
 A.u='ref';c.hasRec=true
 bd({'2pr','2pr'},0,_.full(g),g.f and'а'or'',aS(A.k),G.at(b,g.work).name)
-elseif D8(c)and A.w>=60 and b.folk>=50 then
+elseif D9(c)and A.w>=60 and b.folk>=50 then
 A.u=true
 local k=L(2000,(b.folk or 0)//50)if k>0 then a.pay({b.id,'folk'},'hero',k,'gift');bd({'2ps','2ps'},0,_.full(g),a.money(k))end
 elseif c.ill and g.town==c.town and g.work>0 and a.Rep.at(b,g.work)=='med'and a.Hero.medicate(c,5)then
@@ -179,8 +179,8 @@ end
 end
 end
 end
-end)local B2=_.chance
-function _.chance(b,j,aW,n2)local g=B2(b,j,aW,n2)local t=g and a.Rep.at(b,g.work)if t then g.rel=V(g.rel+a.Rep.get(t)//10,0,100)end
+end)local B3=_.chance
+function _.chance(b,j,aW,n2)local g=B3(b,j,aW,n2)local t=g and a.Rep.at(b,g.work)if t then g.rel=V(g.rel+a.Rep.get(t)//10,0,100)end
 return g
 end
 function Q.meet(b,be)local R={}for j=1,#b.plots do
@@ -189,18 +189,18 @@ if f and f.cap>0 then R[#R+1]=j end
 end
 if#R==0 then return end
 local g
-for GJ=1,6 do
+for GK=1,6 do
 g=_.chance(b,R[a.rnd(#R)],100,true)if g then break end
 end
 if g and be then g.age=be;if be<18 then g.work=0 end end
 return g
 end
 local As={{'tr',{'1UT','1UT'}},{'rp',{'1my','1my'}},{'gr',{'2pw','2pw'}},{'fe',{'2px','2px'}},{'rs',{'2py','2py'}}}
-local function D2(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
+local function D3(k)return k>=70 and d(-11517)or k>=40 and d(-11518)or k>=15 and d(-11519)or d(-3964)end
 s.personMore[#s.personMore+1]=function(e,g)if g.rs then
 for C,v in ipairs(As)do
 local k=g.rs[v[1]]or 0
-if k>=15 then e[#e+1]={'r',a.T(v[2]),D2(k)}end
+if k>=15 then e[#e+1]={'r',a.T(v[2]),D3(k)}end
 end
 end
 if g.mem and#g.mem>0 then
@@ -228,7 +228,7 @@ if g.uid and(g.uid==c.pupil or g.uid==c.mentor or g.grad and not g.grad.result)t
 for C,A in ipairs(g.mem or{})do if A.w>=80 then return true end end
 for C,D in ipairs(c.prom or{})do if a.Secret.find(D.w)==g then return true end end
 for C,D in ipairs(c.sec or{})do if not D.pub and a.Secret.find(D.w)==g then return true end end
-for C,j8 in pairs(c.job and c.job.team or{})do if j8==g.uid then return true end end
+for C,j9 in pairs(c.job and c.job.team or{})do if j9==g.uid then return true end end
 return c.arc and c.arc.uid and c.arc.uid==g.uid
 end
 end
@@ -251,8 +251,8 @@ if c.food<25 then v=v+3 end
 if cZ=='street'then v=v+4 end
 if c.jail then v=v+6 end
 if v>1 then v=math.max(1,v-a.clamp(U.q(13),-2,2))end
-local Db=(c.stress or 0)>=65
-Q.change(c,v,not ft and-5 or Db and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
+local Dc=(c.stress or 0)>=65
+Q.change(c,v,not ft and-5 or Dc and 3 or-1)if c.burnout>=60 then c.energy=math.max(0,c.energy-8)end
 if c.stress>=80 then aO.fx({mood=-2})end
 end
 a.on('night',Q.night)T.register('quiet','leisure',{'2q8','2q8'},{mins=120,once=true,run=function(c)Q.change(c,-16,-5);aO.fx({mood=5,energy=10})return d(-11529)
@@ -323,7 +323,7 @@ if T.costOf(T.by.buy_food,b,j)<T.costOf(T.by.buy_food,b,c2)then c2=j end
 end
 return c2
 end
-local function sS(c,aF)if c.energy<15 or a.st.min+aF>a.DAY then return false end
+local function sR(c,aF)if c.energy<15 or a.st.min+aF>a.DAY then return false end
 c.energy,a.st.min=c.energy-6,a.st.min+aF
 return true
 end
@@ -333,7 +333,7 @@ if g.done==Y then return end
 local A=bL(g)if A==1 then return end
 local ac
 if A==2 then
-if c.job and c.job.town==b.id and sS(c,60)then
+if c.job and c.job.town==b.id and sR(c,60)then
 local f=w.at(b,c.job.plot)a.Body.gain(a.Body.jobCraft(f),45)if Y%4==0 then c.skill=math.min(100,c.skill+1)end
 ac=true
 else ac=T.run(T.by.read)end
@@ -347,7 +347,7 @@ local x,e5=a.st.fam
 for C,f in ipairs(x and x.kids or{})do
 if not f.away and(not e5 or f.bond<e5.bond)then e5=f end
 end
-if e5 and c.home and c.home.town==c.town and sS(c,75)then
+if e5 and c.home and c.home.town==c.town and sR(c,75)then
 e5.bond=math.min(100,e5.bond+3)E.fx({mood=4});ac=true
 else
 for C,p in ipairs(c.pp)do
@@ -361,8 +361,8 @@ ac=c.course and T.run(T.by['study'..c.course.lv])or T.run(T.by.read)
 elseif A==7 then
 local x=a.st.biz and a.st.biz.f
 for j=1,#b.plots do
-local ua=x and x[b.id*1000+j]if ua and w.isOpen(b,j)and w.ownerOf(b.plots[j])==2 and(ua.inspected or-1)<=Y and sS(c,90)then
-ua.inspected=Y+7;ac=true;break
+local t9=x and x[b.id*1000+j]if t9 and w.isOpen(b,j)and w.ownerOf(b.plots[j])==2 and(t9.inspected or-1)<=Y and sR(c,90)then
+t9.inspected=Y+7;ac=true;break
 end
 end
 end
