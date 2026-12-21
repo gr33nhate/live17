@@ -24,7 +24,8 @@ for _, lang in ipairs{ 'ru', 'en' } do
       hook(function() steps = steps + 1000 end, '', 1000)
       local ok, err = pcall(fn, ...)
       hook()
-      local limit = fake.extended >= 20000 and 8000000 or 1500000   -- the reader let 8 million pass after extend(20000)
+      -- the reader let 8 million pass after extend(20000), but not in on_draw: 0.36.0 closed there with 2.5 million
+      local limit = fake.extended >= 20000 and not name:find('draw', 1, true) and 8000000 or 1500000
       check(steps <= limit, name .. ' worked for ' .. steps .. ' instructions, the reader allows ' .. limit)
       if steps > longest then longest, where = steps, name .. (Sim and Sim.U.stack[#Sim.U.stack] and ' at ' .. Sim.U.stack[#Sim.U.stack][1] or '') end
       check(ok, name .. ': ' .. tostring(err))

@@ -1,3 +1,4 @@
+A patient was brought in. There is one surgeon, and it is you.
 A man with a stick stands under the window. You sewed him up. He brought a fish and the scar, to show.
 Seeing a patient
 A patient has sat in the corridor for two hours and nobody can tell what is wrong.
@@ -509,4 +510,3 @@ Illness drains health and strength. It passes badly by itself: see a doctor or t
 Carry on, days left: 
 Close
 You have a supervisor at work now: {1}.
-No money left. You unloaded wagons for {1} a week. Enough for bread, not for dreams.

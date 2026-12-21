@@ -542,6 +542,13 @@ scr.place = function()
   return { { 'img', 0, picture } }
 end
 
+-- the map as a picture is long work too: a step at a call, with a word on the screen meanwhile; as lines it is drawn
+-- in the frame, as before
+U.heavy.map = function()
+  local step = S.Raster.able() and M.next()
+  if step then return step, L('Рисую карту…', 'Drawing the map…') end
+end
+
 -- the picture of a district is long work: it is done between two frames, with a word on the screen meanwhile
 U.heavy.place = function()
   local t = Hero.town()

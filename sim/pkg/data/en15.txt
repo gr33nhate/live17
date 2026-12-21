@@ -1,3 +1,4 @@
+known in the region
 local favourites
 nobody knows you yet
 You need at least two songs of your own.
@@ -509,4 +510,3 @@ Cut prices and finish it
 Sales are a quarter higher for twelve weeks.
 Agree on who sells what
 It was a long tea.
-Offer {him|her} a job

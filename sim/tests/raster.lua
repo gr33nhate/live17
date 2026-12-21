@@ -72,3 +72,35 @@ assert(string.unpack('<i4', b, 19) == 480 and string.unpack('<i4', b, 23) == H a
 local row2 = 62 + (H - 1 - 2) * 60          -- screen row 2 is stored third from the bottom
 assert(b:byte(row2 + 1) == 0x07 and b:byte(row2 + 14) == 0x80 and b:byte(row2 + 13) == 0xFF, 'bmp row bits')
 print('raster: lines, clipping, fills, bmp OK')
+
+-- The heaviest world (six nations, the largest land): every step of the picture, in every town and the overview,
+-- stays well inside one call of the reader. 0.36.0 made the picture in one on_draw (up to 2.5 million steps) and the
+-- reader closed the app; extend does not help there
+do
+  local fk, cv = dofile('sim/tests/fake.lua')({ scratch = true, seed = 5, timers = true })
+  ctx = fk
+  dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
+  on_load(fk)
+  local S = Sim
+  local function turn() for _ = 1, 400 do if fk.turn() <= 0 then break end end end
+  S.Create.reroll(); S.Create.p.age = 20; S.Create.size = 3
+  S.begin(1905, 1, S.Create.p, nil, '5', 6); turn()
+  S.U.home('map'); S.U.prepare(); turn()
+  local M, most, frame = S.Map, 0, 0
+  local function timed(fn)
+    local n = 0; debug.sethook(function() n = n + 1000 end, '', 1000)
+    local ok, err = pcall(fn); debug.sethook(); assert(ok, err); return n
+  end
+  for t = 0, #S.st.towns do
+    M.big = t == 0; M.sel = nil; M.center = S.st.towns[math.max(t, 1)].cells[1]
+    for _ = 1, 6 do local f = M.next(); if not f then break end; most = math.max(most, timed(f)) end
+    assert(not M.next(), 'the picture is not ready after its steps')
+    frame = math.max(frame, timed(function() on_draw(fk, cv) end))
+    local img = false
+    for _, op in ipairs(cv:ops()) do if op[1] == 'I' then img = true end end
+    assert(img and not S.err, 'no picture in town ' .. t)
+  end
+  assert(most <= 1200000, 'a step of the picture worked ' .. most .. ' steps')
+  assert(frame <= 400000, 'a frame with a ready picture worked ' .. frame .. ' steps')
+  print('raster: the largest world, longest step', most, 'longest frame', frame)
+end

@@ -1,3 +1,4 @@
+Go before you are thrown out
 You left of your own accord.
 The pencil was out of work. So were you.
 A note in the sandwich
@@ -509,4 +510,3 @@ For the third night you hear a stranger's watch ticking. You sold it a week ago.
 Take money to the family
 You left {1} at the door. The ticking grew softer.
 Drink and forget
-You forgot all but that.

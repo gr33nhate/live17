@@ -414,6 +414,7 @@ Build here
 , the capital
 . {1} people.
 Tap a building or a plot.
+Drawing the map…
 Drawing the town…
 Build a house here
 You are not in this town.
@@ -509,4 +510,3 @@ Del
 Cancel
 Done
 Appearance
-Grow old

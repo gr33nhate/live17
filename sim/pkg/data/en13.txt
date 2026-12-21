@@ -1,3 +1,4 @@
+A great work has fallen into decay: {1}, {2}. There is no money to keep it and it is no use any more.
 health care
 safety
 roads
@@ -509,4 +510,3 @@ Your lawyer is preparing.
 Prepare your own speech · 2 h
 The judge wrote "persists" and underlined it.
 The speech was added to the file. It will help on the day of the hearing.
-You need 20 energy.

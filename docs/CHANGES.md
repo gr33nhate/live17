@@ -4,6 +4,13 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.36.1
+
+- Fixed the 0.36.0 crash on the reader: "App timed out and closed, on_draw c2.lua:1300". The map picture was made whole inside one draw, up to 2.5 million Lua steps, and `ctx.budget:extend` does not give more time inside `on_draw`.
+- The picture is now made in four steps, each in its own call between frames: the land as strokes, half the strokes onto the canvas, the other half, the BMP. The heaviest step on the largest world is about a million steps. Meanwhile the screen says "Drawing the map…". A frame with a ready map costs about 50 thousand steps.
+- The `ui` and `crawl` tests no longer give `on_draw` 8 million steps after `extend`; it is held to 1.5 million, as on the reader. `raster.lua` checks every step in every town of the largest world; `reader.lua` waits for the steps and holds every call to 1.5 million.
+- Checked on a computer; still to be checked on the reader.
+
 ## New in 0.36.0
 
 - The map is drawn as one picture. The game draws it point by point in memory, packs a BMP and shows it with one `g:image`; probe 1.3 confirmed this on the reader. The limit of about 1024 commands a frame no longer touches the map, so the land is no longer cut. A map frame is now about 140 commands instead of 500-650.

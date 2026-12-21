@@ -1,3 +1,4 @@
+You need 20 energy.
 Acquittal: 
  · the lawyer
  · your speech
@@ -509,4 +510,3 @@ With a stake
 A fight takes two hours. The loser loses the stake, the winner takes as much from the public.
 a legend
 stars
-known in the region

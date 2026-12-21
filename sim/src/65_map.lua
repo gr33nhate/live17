@@ -898,9 +898,9 @@ end
 -- The strokes of the map onto a canvas: the reader's, or the picture's (66_raster). With `over`, the names and the
 -- hero's mark are kept aside for the reader to draw on top of the picture
 local DETAIL = 2400
-local function replay(g, list, over)
+local function replay(g, list, over, from, upto)
   local f = S.U.font
-  for k = 1, #list do
+  for k = from or 1, upto or #list do
     local p = list[k]
     if type(p) == 'number' then drawGrass(g, p); goto next end
     if type(p) == 'string' then
@@ -946,21 +946,24 @@ S.on('load', function(st)
   for k = 1, 4 do M.on[k] = bits & (1 << (k-1)) == 0 end
 end)
 S.on('begin', saveView)
-function M.ready()
+-- The picture is made in four steps, each in its own call of the reader (U.heavy.map, between two frames): the land
+-- as strokes, the strokes onto the canvas in two halves, the canvas packed and decoded. Together they take up to 2.5 million Lua
+-- steps, which one call of on_draw cannot hold: 0.36.0 closed on the reader ("App timed out", on_draw).
+local function keyOf()
   local st = S.st
-  if not (st and st.hero) then return end
   M.center = M.center or st.towns[st.hero.town].cells[1]
   M.pin = M.pin or st.towns[st.hero.town].cells[1]
-  -- As a picture the map has no frame to fit, so it takes all the land there is (DETAIL); as lines it keeps to budget
   local raster = S.Raster.able() and not M.quick
   -- the chosen hex is drawn on top (selRing), so a tap on the local map never makes the picture again
-  local key = table.concat({ raster and 'r' or budget, view(), M.big and 1 or 0, M.center, M.big and M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
-  if key == keyNow then return end
+  return table.concat({ raster and 'r' or budget, view(), M.big and 1 or 0, M.center, M.big and M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':'), raster
+end
+local stage -- nil, or the half-made picture: { key, canvas, names on top, all strokes on the canvas }
+local function alive() local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b, 20000) end end
+-- step 1: the land as strokes (as a picture it takes all the land there is, DETAIL; as lines it keeps to budget)
+local function strokes(key, raster)
   if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
-  rec, spent, seed = {}, 0, st.seed
-  -- the whole world is long work on a large map: ask the reader for time first, as the making of a world does
-  local b = ctx and ctx.budget
-  if b and b.extend then pcall(b.extend, b, 20000) end
+  rec, spent, seed = {}, 0, S.st.seed
+  alive()
   local lines = budget
   if raster then budget = DETAIL end
   local ok, err = pcall(function()
@@ -968,25 +971,53 @@ function M.ready()
   end)
   budget = lines
   if not ok then error(err, 0) end
-  M.rec, M.cells, keyNow = rec, cells, key
+  M.rec, M.cells = rec, cells
   rec, cells = {}, nil
   S.collect() -- drop construction tables before expanding strokes for the display
-  if raster then
-    -- everything but the names and the hero's mark goes into the picture; those stay on top as the reader's own text
-    local pic, over = S.Raster.new(YB - YA + 1, YA), {}
-    replay(pic, M.rec, over)
-    M.rec = over
-    S.collect()
-    local bmp = S.Raster.bmp(pic)
-    pic = nil
-    S.collect()
-    M.img = S.Raster.decode(bmp)
-    bmp = nil
-    if not M.img then M.forget(); return M.ready() end -- this reader shows no pictures: the map is lines from now on
+  if raster then stage = { key } else keyNow = key end
+end
+-- steps 2 and 3: everything but the names and the hero's mark onto the canvas, half the strokes at a call; the names
+-- and the mark stay on top as the reader's own text
+local function canvas()
+  alive()
+  local n = #M.rec
+  if not stage[2] then
+    stage[2], stage[3] = S.Raster.new(YB - YA + 1, YA), {}
+    replay(stage[2], M.rec, stage[3], 1, n // 2)
+  else
+    replay(stage[2], M.rec, stage[3], n // 2 + 1, n)
+    M.rec, stage[4] = stage[3], true
   end
+  S.collect()
+end
+-- step 4: the canvas packed and decoded
+local function picture()
+  alive()
+  local bmp = S.Raster.bmp(stage[2])
+  local key = stage[1]
+  stage = nil
+  S.collect()
+  M.img = S.Raster.decode(bmp)
+  bmp = nil
+  if M.img then keyNow = key; return end
+  M.forget() -- this reader shows no pictures: the map is lines from now on
+end
+-- the next step to take, or nil when the map is ready to show
+function M.next()
+  local st = S.st
+  if not (st and st.hero) then return end
+  local key, raster = keyOf()
+  if key == keyNow then return end
+  if stage and stage[1] == key then return stage[4] and picture or canvas end
+  stage = nil
+  return function() strokes(key, raster) end
+end
+-- all steps at once: the film of a journey (lines) and the tests
+function M.ready()
+  for _ = 1, 5 do local f = M.next(); if not f then return end; f() end
 end
 function M.forget()
-  treePts = nil
+  treePts, stage = nil, nil
   keyNow, M.rec, M.cells, M.img, rec, cells = nil, nil, nil, nil, nil, nil
 end
 -- Only the chosen hex has a visible outline: three rings over the map

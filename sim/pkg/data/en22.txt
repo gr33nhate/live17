@@ -1,3 +1,4 @@
+Sing the old song
 He joined the chorus. You found him.
 He has a shelter.
 The family still waits.
@@ -509,4 +510,3 @@ Skills grow at work, in hard deeds, from books and from a teacher. Doing the sam
 You have not learnt anything in particular yet.
 What the circles of society think of you. Word of a deed takes time to arrive.
 After three lessons, {1} has become your mentor.
-Needs a local adult acquaintance.

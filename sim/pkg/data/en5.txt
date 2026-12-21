@@ -1,3 +1,4 @@
+Docked 
 Skill +
 An injury: some days in bed.
 The absence is on record.
@@ -509,4 +510,3 @@ Send a polite refusal
 Your name was not in the paper. Your neighbour's was.
 Yesterday's bread
 The baker is closing up and holds out yesterday's loaf. He looks away so that it is not awkward.
-Take it and thank him

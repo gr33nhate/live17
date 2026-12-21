@@ -1,3 +1,4 @@
+Offer {him|her} a job
 "For you? Behind a counter?" You were never greeted again.
 A letter under the door
 The letter is not for you but for the one you live with. {n} writes that {he|she} has waited three years and will wait longer. Good handwriting, no mistakes.
@@ -509,4 +510,3 @@ For a weekly envelope the police chief makes raids rarer, the mayor covers you f
 Side buttons can do what you like: day, week, month, a meal, a tab. Menu, Side buttons.
 The game saves itself after every day. Six slots keep several lives.
 Heroes are made once and kept in New life. One hero can live many different lives.
-Where to begin

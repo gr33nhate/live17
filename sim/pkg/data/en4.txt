@@ -1,3 +1,4 @@
+"Do not drive the crew. A tired man does the job twice: badly and again."
 "The foreman walks about with an abacus again. Something will be cut by Friday."
 "The other shift argued who was less tired. The winner fell asleep standing."
 "In a slump you hold on to a job like a handrail. All are shaken, those on one leg fall."
@@ -509,4 +510,3 @@ A new friend: {1} {2}.
 {1} {2} repaid {3}!
 A bonus of 
 Three months of extra pay: 
-Docked 

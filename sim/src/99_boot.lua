@@ -26,7 +26,8 @@ function U.prepare()
     if not U.busy then return end
     local ok, err = S.Log.call('timer ' .. tostring(word), work)
     U.busy, U.busyGo = nil, nil
-    if not ok then S.err = err; S.note(tostring(err)) end
+    if not ok then S.err = err; S.note(tostring(err))
+    else U.prepare() end -- work in steps (the map as a picture): the next step goes straight after this one
     U.redraw()
   end
   U.busy, U.busyGo = word, go

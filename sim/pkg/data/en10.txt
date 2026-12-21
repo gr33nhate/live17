@@ -1,3 +1,4 @@
+No money left. You unloaded wagons for {1} a week. Enough for bread, not for dreams.
 The business trip is over. Time to go home.
 Business trip: you did not come back in time.
 almost certain
@@ -509,4 +510,3 @@ A tidy cashier
 {n} has not been late once in twenty years. Yesterday {n} bought a yacht.
 Go through the books at night
 You found the yacht on page 211. Half came back; the other half is already sailing. The till +{s}.
-The books were perfect. By morning both the books and the cashier were gone. The till -{s}.

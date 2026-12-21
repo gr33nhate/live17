@@ -1,3 +1,4 @@
+The house is not yours: you can only look.
 You are not in this town: you can only look.
 The house brings in 
  a week.
@@ -509,4 +510,3 @@ Waves from afar and nearly knocks off a hat.
 "They say the plant ("{p}") is hiring. Go in the morning: by night the manager is kind but forgets why."
 "A recommendation weighs more than two diplomas. I put them on the scales."
 "Without a job mornings are the worst: everybody goes somewhere and you are merely dressed."
-"Do not drive the crew. A tired man does the job twice: badly and again."

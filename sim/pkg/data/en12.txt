@@ -1,3 +1,4 @@
+Give them to households
 You took one yourself. Temporarily. She disagrees.
 Do nothing
 The leader of the pack now greets you at the hall as an equal.
@@ -509,4 +510,3 @@ Losses: left under the rubble: {1}.
 Great works: {1}, {2}. The work has begun.
 Completed: {1}, {2}. Your name is on the plaque.
 Great works: {1}, {2}: open. Now there is {3}.
-A great work has fallen into decay: {1}, {2}. There is no money to keep it and it is no use any more.

@@ -1,3 +1,4 @@
+The owner of the turret
 {n} opens a door with your own key: it fits the closet, as it turns out. "Your grandfather's things are in there. Take those at least."
 Take them and say thank you
 In the pocket of his coat was a note: "The receipt is with the watchmaker."
@@ -509,4 +510,3 @@ At the opening nobody asked why you.
 Blame the contractor
 The contractor was taken away. He shouted your name, but the train was louder.
 The contractor had kept a copy of the envelope.
-Confess

@@ -42,7 +42,8 @@ local function timed(fn, ...)
   debug.sethook(function() steps = steps + 1000 end, '', 1000)
   local ok, err = pcall(fn, ...)
   debug.sethook()
-  return ok, err, steps <= (fake.extended >= 20000 and 8000000 or 1500000)
+  -- extend(20000) lets 8 million pass, but not in on_draw: 0.36.0 closed there with 2.5 million
+  return ok, err, steps <= (fake.extended >= 20000 and fn ~= on_draw and 8000000 or 1500000)
 end
 local function where() local top = U.stack[#U.stack]; return top and top[1] or '?' end
 -- Text against the frames and other text on the frame just drawn: a line that runs out of its plate or button,
@@ -80,6 +81,16 @@ local function layout(at)
 end
 local function look(tag, quiet)
   local ok, err, fast = timed(on_draw, fake, canvas)
+  -- long work in steps (the map as a picture): the reader shows a word, runs the steps, then draws again
+  if ok and fast and U.busy and where() == 'map' then
+    for _ = 1, 20 do
+      if not U.busy then break end
+      local list_ok, list_err, list_fast = timed(function() return fake.turn() end)
+      if not list_ok then fail(tag .. ' step ' .. where(), list_err) end
+      if not list_fast then fail(tag .. ' step ' .. where(), 'longer than the reader allows: ' .. steps) end
+    end
+    ok, err, fast = timed(on_draw, fake, canvas)
+  end
   if quiet and (not ok or S.err) then S.err = nil; return false end
   if not ok then fail(tag .. ' draw ' .. where(), err) end
   if not fast then fail(tag .. ' draw ' .. where(), 'longer than the reader allows: ' .. steps) end

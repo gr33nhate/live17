@@ -276,6 +276,18 @@ print('map views, limits, recovery and saved filters OK')
 c.image=IMAGE
 S.Raster.broken=nil
 M.forget(); M.budget(560); M.sel=nil
+-- the picture is made in steps between frames (U.heavy.map); no call of the reader may work for more than 1.5 million
+-- steps, on_draw included, whatever extend asked for: 0.36.0 made it all in one on_draw and the reader closed it
+local most=0
+local function timed(fn,...) local n=0; debug.sethook(function() n=n+1000 end,'',1000); local r=table.pack(pcall(fn,...)); debug.sethook(); if n>most then most=n end; assert(n<=1500000,'one call worked '..n); assert(r[1],r[2]) end
+local function shown()
+  for _=1,12 do
+    timed(draw,c,g)
+    local list=c.turn()
+    if list==0 then return end
+  end
+  error('the map never got ready')
+end
 local function picture()
   local n,img=0,nil
   for _,op in ipairs(g:ops()) do if op[1]=='I' then n=n+1; img=op end end
@@ -285,7 +297,7 @@ for i=1,6 do
   M.sel=nil; M.center=S.st.towns[i].cells[1]
   S.U.prepare(); for j=1,30 do if c.turn()==0 then break end end
   local before=c.decoded or 0
-  draw(c,g)
+  shown()
   local n,img=picture()
   assert(not S.err and n==1 and img[2]==0 and img[3]==82 and img[4]==480 and img[5]==494,S.err or 'no map picture')
   assert(g:issued()<300,'picture frame commands '..g:issued())
@@ -299,8 +311,9 @@ for i=1,6 do
   for _,cell in ipairs(M.cells) do
     if cell[3]~=M.center and cell[1]>100 and cell[1]<380 and cell[2]>160 and cell[2]<500 then M.sel=cell[3]; break end
   end
-  draw(c,g)
-  assert((c.decoded or 0)==before+1,'a tap made the picture again')
+  local made=c.decoded or 0
+  timed(draw,c,g)
+  assert(c.turn()==0 and (c.decoded or 0)==made,'a tap made the picture again')
   local cx,cy
   for _,cell in ipairs(M.cells) do if cell[3]==M.sel then cx,cy=cell[1],cell[2] end end
   local rings=0
@@ -315,17 +328,18 @@ for i=1,6 do
 end
 M.sel=nil
 -- the whole world is a picture too
-M.big=true; draw(c,g); assert(not S.err and picture()==1,'overview picture'); M.big=false
+M.big=true; shown(); assert(not S.err and picture()==1,'overview picture'); M.big=false
 -- the film of a journey moves every half second: lines, no picture
-M.quick=true; M.forget(); draw(c,g); assert(not S.err and picture()==0,'film as a picture'); M.quick=false
+M.quick=true; M.forget(); shown(); assert(not S.err and picture()==0,'film as a picture'); M.quick=false
 -- a reader that gives no picture: the map falls back to lines for good, without an error
 local decode=c.image.decode
 c.image.decode=function() return nil,'no' end
-M.forget(); draw(c,g)
+M.forget(); shown()
 assert(not S.err and picture()==0 and S.Raster.broken and g:issued()>300,'fallback to lines')
 c.image.decode=decode; S.Raster.broken=nil; M.forget()
-draw(c,g); assert(picture()==1)
-print('map as one picture: views, taps, overview, film, fallback OK')
+shown(); assert(picture()==1)
+assert(most>0 and most<=1500000)
+print('map as one picture: views, taps, overview, film, fallback OK; longest call',most)
 for _,ru in ipairs{true,false,true} do
   S.setLang(ru)
   for _,screen in ipairs{'hero','place','wards','work','home','clinic'} do

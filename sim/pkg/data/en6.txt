@@ -1,3 +1,4 @@
+Take it and thank him
 The bread was nearly soft. So was the baker.
 Refuse: I can manage
 Pride warms you but feeds you poorly.
@@ -509,4 +510,3 @@ A black eye
 Press a cold spoon to it
 The spoon grew warm, you stayed cool. Then you sat side by side for a long time.
 Take them to apologise
-{n} apologised so politely that the police chief stood up.
