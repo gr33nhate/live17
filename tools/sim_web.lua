@@ -2,7 +2,7 @@
 -- The page mounts the files at the same paths as in the repository and the saves in /sd; it calls L17handle with one
 -- command (CLICK x y, DRAG x1 y1 x2 y2, KEY up|down, BACK, DRAW, LEAVE, CHEAT cash|energy) and gets the screen as JSON.
 local WEB = rawget(_G, 'L17WEB')
-local fake, canvas = dofile('sim/tests/fake.lua')({ dir = rawget(_G, 'L17SD') or '/sd', timers = false })
+local fake, canvas = dofile('sim/tests/fake.lua')({ dir = rawget(_G, 'L17SD') or '/sd', timers = false, images = false })
 local t0 = os.time()
 fake.clock.millis = function() return math.floor(os.clock() * 1000) + 1000 * ((os.time() - t0) % 100000) end
 -- every save also goes to the browser's storage, with the bytes outside ASCII written as %XX

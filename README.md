@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.35.4.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.36.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -15,6 +15,8 @@ A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, bl
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
 
 ## What is new
+
+In 0.36.0 the map is drawn as one picture: every forest, hill, shore and town woodcut is always there, and the reader's limit of drawing commands no longer touches it. A tap on a hex no longer redraws the map. On the Hero screen the lines under the stats no longer run into the buttons.
 
 In 0.35.4 the towns on the map are always drawn as woodcuts, and a tap does not change them. In the shop the line about a thing no longer touches the buttons.
 
@@ -66,7 +68,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.35.4.xtapp](LifeSim-0.35.4.xtapp).
+1. Download [LifeSim-0.36.0.xtapp](LifeSim-0.36.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

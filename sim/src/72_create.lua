@@ -62,7 +62,11 @@ scr.creator = function()
       local y = 246 + (i - 1) * 66
       U.bold(14, y + 6, S.T(Hero.STATS[i][1]), 20)
       U.bold(186, y + 5, tostring(p.stats[i]), 22)
-      U.text(14, y + 32, S.T(Hero.STATS[i][2]), 16)
+      -- what the stat does, in the room left of the '-' button (x 224): the reader's font is wider than the
+      -- emulator's, so the line is measured by the reader's own font and goes to a second line when it must
+      local why = S.T(Hero.STATS[i][2])
+      if U.width(why, 16) <= 204 then U.text(14, y + 32, why, 16)
+      else for k, row in ipairs(U.wrap(why, 14, 204)) do if k <= 2 then U.text(14, y + 30 + (k - 1) * 16, row, 14) end end end
       btn(224, y, 60, 56, '-', function() p.stats[i] = math.max(1, p.stats[i] - 1) end)
       for k = 1, Hero.TOP do local x = 278 + k * 15; if k <= p.stats[i] then U.fill(x, y + 18, 9, 20) else g:rect(x, y + 18, 9, 20) end end
       btn(410, y, 60, 56, '+', function()

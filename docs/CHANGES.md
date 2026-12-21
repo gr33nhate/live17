@@ -4,6 +4,17 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.36.0
+
+- The map is drawn as one picture. The game draws it point by point in memory, packs a BMP and shows it with one `g:image`; probe 1.3 confirmed this on the reader. The limit of about 1024 commands a frame no longer touches the map, so the land is no longer cut. A map frame is now about 140 commands instead of 500-650.
+- Town names, the hero's mark and the outline of the chosen hex are drawn on top of the picture. A tap on a hex outlines it without redrawing the map.
+- A swipe costs about a second more: about a million Lua steps go into drawing the points. The journey film moves every half second, so it is drawn as lines, as before.
+- If the reader cannot decode the picture, the map is drawn as lines for the rest of the session. So it is in the web version and the emulator.
+- The outline of the chosen hex is now always three rings; a loop over fractions gave two on a computer and three on the reader.
+- On the Hero screen the line under each stat no longer runs into the minus button and the scale. The reader's font is wider than the emulator's, so the line is now measured by the reader's own font and goes to a second, smaller line when it must.
+- New tests: `raster.lua` checks the point drawing against a reference, `create.lua` checks the Hero screen with a font up to 30% wider; `reader.lua` checks the picture map. Both new tests run when the package is built.
+- Checked on a computer; still to be checked on the reader.
+
 ## New in 0.35.4
 
 - Towns on the map no longer change when tapped. When the map ran short, some towns were drawn as plain signs, but the chosen hex always got its woodcut, so a tap seemed to "improve" the sign. On the reader this happened after every refusal, when the map gets lighter. Now towns are drawn before the land and always as woodcuts; a shortage costs trees and hills. Plain signs are left only for when even the towns do not fit, and then they are chosen for the whole view at once.

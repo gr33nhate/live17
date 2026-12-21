@@ -726,14 +726,6 @@ local function drawLocal(center, sel, pin, trace)
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
     if id and x >= 26 and x <= 453 then drawTown(x, y, cuts, townKind(S.st.towns[id], i, lean, pin)) end
-    -- Only the selected hex has a visible outline.
-    if i == sel then
-      for q = 0.94, 0.84, -0.05 do
-        local pts = {}
-        for d = 1, 7 do local e = (d - 1) % 6 + 1; pts[#pts + 1] = clamp(round(x + VX[e] * q), 0, 479); pts[#pts + 1] = round(y + VY[e] * q) end
-        stroke(pts)
-      end
-    end
     if i == pin then hx, hy, hs = x, y, id end
     if trace then
       for d = 1, 3 do
@@ -903,8 +895,36 @@ local function drawOverview(sel, pin, trace)
   end
 end
 
+-- The strokes of the map onto a canvas: the reader's, or the picture's (66_raster). With `over`, the names and the
+-- hero's mark are kept aside for the reader to draw on top of the picture
+local DETAIL = 2400
+local function replay(g, list, over)
+  local f = S.U.font
+  for k = 1, #list do
+    local p = list[k]
+    if type(p) == 'number' then drawGrass(g, p); goto next end
+    if type(p) == 'string' then
+      traceLine(g, (S.Iso.unpack(p)))
+      goto next
+    end
+    do
+      local r = p[5]
+      if over and (r == 4 or r == 2) then over[#over + 1] = p
+      elseif r == 5 then townPic(g, p[3], p[1], p[2])
+      elseif r == 4 then drawPin(g, p)
+      elseif not r then traceLine(g, p)
+      elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], WHITE)
+      elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], BLACK)
+      elseif r == 3 then g:rect(p[1], p[2], p[3], p[4])
+      else g:text(p[1], p[2], p[3], { font = f(p[4]) }) end
+    end
+    ::next::
+  end
+end
 -- The picture is worked out when something it shows has changed; M.draw only repeats the strokes
 local keyNow
+-- M.quick: the map moves every half second (the film of a journey), so it is drawn as lines, not made a picture
+M.quick = false
 M.on = { true, true, true, true } -- names of towns, roads, railways, hills and forest
 -- One optional number per save. Only the four layer bits are used.
 local function view()
@@ -931,42 +951,64 @@ function M.ready()
   if not (st and st.hero) then return end
   M.center = M.center or st.towns[st.hero.town].cells[1]
   M.pin = M.pin or st.towns[st.hero.town].cells[1]
-  local key = table.concat({ budget, view(), M.big and 1 or 0, M.center, M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
+  -- As a picture the map has no frame to fit, so it takes all the land there is (DETAIL); as lines it keeps to budget
+  local raster = S.Raster.able() and not M.quick
+  -- the chosen hex is drawn on top (selRing), so a tap on the local map never makes the picture again
+  local key = table.concat({ raster and 'r' or budget, view(), M.big and 1 or 0, M.center, M.big and M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':')
   if key == keyNow then return end
   if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
   rec, spent, seed = {}, 0, st.seed
   -- the whole world is long work on a large map: ask the reader for time first, as the making of a world does
   local b = ctx and ctx.budget
   if b and b.extend then pcall(b.extend, b, 20000) end
-  if M.big then drawOverview(M.sel, M.pin, M.trace) else drawLocal(M.center, M.sel, M.pin, M.trace) end
+  local lines = budget
+  if raster then budget = DETAIL end
+  local ok, err = pcall(function()
+    if M.big then drawOverview(M.sel, M.pin, M.trace) else drawLocal(M.center, M.sel, M.pin, M.trace) end
+  end)
+  budget = lines
+  if not ok then error(err, 0) end
   M.rec, M.cells, keyNow = rec, cells, key
   rec, cells = {}, nil
   S.collect() -- drop construction tables before expanding strokes for the display
+  if raster then
+    -- everything but the names and the hero's mark goes into the picture; those stay on top as the reader's own text
+    local pic, over = S.Raster.new(YB - YA + 1, YA), {}
+    replay(pic, M.rec, over)
+    M.rec = over
+    S.collect()
+    local bmp = S.Raster.bmp(pic)
+    pic = nil
+    S.collect()
+    M.img = S.Raster.decode(bmp)
+    bmp = nil
+    if not M.img then M.forget(); return M.ready() end -- this reader shows no pictures: the map is lines from now on
+  end
 end
 function M.forget()
   treePts = nil
-  keyNow, M.rec, M.cells, rec, cells = nil, nil, nil, nil, nil
+  keyNow, M.rec, M.cells, M.img, rec, cells = nil, nil, nil, nil, nil, nil
+end
+-- Only the chosen hex has a visible outline: three rings over the map
+local function selRing(g)
+  if M.big or not M.sel then return end
+  for _, c in ipairs(M.cells or {}) do
+    if c[3] == M.sel then
+      local x, y = c[1], c[2]
+      for qq = 94, 84, -5 do -- whole numbers: a fractional step gave two rings here and three on the reader
+        local q, pts = qq / 100, {}
+        for d = 1, 7 do local e = (d - 1) % 6 + 1; pts[#pts + 1] = clamp(round(x + VX[e] * q), 0, 479); pts[#pts + 1] = round(y + VY[e] * q) end
+        stroke(pts, g)
+      end
+      return
+    end
+  end
 end
 local function paint(g)
   M.ready()
-  local f = S.U.font
-  for k = 1, #M.rec do
-    local p = M.rec[k]
-    if type(p) == 'number' then drawGrass(g, p); goto next end
-    if type(p) == 'string' then
-      traceLine(g, (S.Iso.unpack(p)))
-      goto next
-    end
-    local r = p[5]
-    if r == 5 then townPic(g, p[3], p[1], p[2])
-    elseif r == 4 then drawPin(g, p)
-    elseif not r then traceLine(g, p)
-    elseif r == 0 then g:rect(p[1], p[2], p[3], p[4], WHITE)
-    elseif r == 1 then g:rect(p[1], p[2], p[3], p[4], BLACK)
-    elseif r == 3 then g:rect(p[1], p[2], p[3], p[4])
-    else g:text(p[1], p[2], p[3], { font = f(p[4]) }) end
-    ::next::
-  end
+  if M.img then g:image(M.img, 0, YA) end
+  replay(g, M.rec)
+  selRing(g)
 end
 -- The reader refused a line: its frame is full. What is drawn stays on the screen, the rest of the land is left out,
 -- and the next picture is made lighter. Never rebuild or redraw at once: that work in the middle of a frame is what

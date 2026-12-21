@@ -622,7 +622,10 @@ local function picture(g)
   local st, h, w, f = S.st, S.st.hero, S.st.way, film
   local c = f and filmCell(f, min(f.at, f.n)) or cell(w)
   M.big, M.center, M.pin = false, c, c
-  M.draw(g)
+  M.quick = true
+  local ok, err = pcall(M.draw, g)
+  M.quick = false
+  if not ok then error(err, 0) end
   local v = not f and w.m == 'ride' and ride()
   local pic = f and f.m or v and (v.kind == 'car' and 'call' or 'lorry')
   if pic then

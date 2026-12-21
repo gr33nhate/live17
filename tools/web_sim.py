@@ -73,6 +73,15 @@ def render_ops_to_image(ops) -> Image.Image:
             else:
                 x, y, r = op[1:4]
                 dr.ellipse((x-r, y-r, x+r, y+r), **style)
+        elif kind == "I":
+            # a picture (the map as one BMP): op[5] is its file, or the bytes
+            src = op[5] if len(op) > 5 else None
+            if isinstance(src, (bytes, bytearray)):
+                import io
+                src = io.BytesIO(src)
+            if src:
+                pic = Image.open(src).convert("L").point(lambda v: 248 if v > 127 else 18)
+                im.paste(pic, (op[1], op[2]))
         elif kind == "T":
             x, y, sz, bold, txt = op[1], op[2], op[3], op[4], op[5]
             dr.text((x, y), txt, fill=18, font=get_font(sz, bool(bold)))

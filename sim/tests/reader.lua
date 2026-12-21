@@ -102,6 +102,9 @@ local function checkDock()
   end
   assert(bar and label,'menu drawn after the map')
 end
+-- First the map as lines, as a reader without pictures (the web version) draws it; the picture comes after
+local IMAGE=c.image
+c.image=nil
 S.U.home('map')
 local M=S.Map
 -- Also inspect the *emitted* lines. Woodcuts and grass are expanded during painting.
@@ -269,6 +272,60 @@ if os.getenv('SIM_MAP_SWEEP')=='1' then
   M.sel=nil
 end
 print('map views, limits, recovery and saved filters OK')
+-- The map as one picture, as the reader draws it since 0.36: one g:image, the names and the hero's mark on top
+c.image=IMAGE
+S.Raster.broken=nil
+M.forget(); M.budget(560); M.sel=nil
+local function picture()
+  local n,img=0,nil
+  for _,op in ipairs(g:ops()) do if op[1]=='I' then n=n+1; img=op end end
+  return n,img
+end
+for i=1,6 do
+  M.sel=nil; M.center=S.st.towns[i].cells[1]
+  S.U.prepare(); for j=1,30 do if c.turn()==0 then break end end
+  local before=c.decoded or 0
+  draw(c,g)
+  local n,img=picture()
+  assert(not S.err and n==1 and img[2]==0 and img[3]==82 and img[4]==480 and img[5]==494,S.err or 'no map picture')
+  assert(g:issued()<300,'picture frame commands '..g:issued())
+  checkDock()
+  for _,r in ipairs(M.rec) do assert(type(r)=='table' and (r[5]==2 or r[5]==4),'only names and the mark over the picture') end
+  -- ink in the picture: a map, not an empty page (bit 1 is black)
+  local bmp,ink=img[6].bmp,0
+  for k=63,#bmp do local b=bmp:byte(k); while b>0 do ink=ink+(b&1); b=b>>1 end end
+  assert(ink>3000,'picture nearly empty '..ink)
+  -- a tap on a hex outlines it on top: the picture is not made again
+  for _,cell in ipairs(M.cells) do
+    if cell[3]~=M.center and cell[1]>100 and cell[1]<380 and cell[2]>160 and cell[2]<500 then M.sel=cell[3]; break end
+  end
+  draw(c,g)
+  assert((c.decoded or 0)==before+1,'a tap made the picture again')
+  local cx,cy
+  for _,cell in ipairs(M.cells) do if cell[3]==M.sel then cx,cy=cell[1],cell[2] end end
+  local rings=0
+  for _,op in ipairs(g:ops()) do
+    if op[1]=='P' and #op==15 and op[2]==op[14] and op[3]==op[15] then
+      local sx,sy=0,0
+      for k=2,13,2 do sx=sx+op[k]; sy=sy+op[k+1] end
+      if math.abs(sx/6-cx)<=2 and math.abs(sy/6-cy)<=2 then rings=rings+1 end
+    end
+  end
+  assert(rings==3,'no outline of the chosen hex')
+end
+M.sel=nil
+-- the whole world is a picture too
+M.big=true; draw(c,g); assert(not S.err and picture()==1,'overview picture'); M.big=false
+-- the film of a journey moves every half second: lines, no picture
+M.quick=true; M.forget(); draw(c,g); assert(not S.err and picture()==0,'film as a picture'); M.quick=false
+-- a reader that gives no picture: the map falls back to lines for good, without an error
+local decode=c.image.decode
+c.image.decode=function() return nil,'no' end
+M.forget(); draw(c,g)
+assert(not S.err and picture()==0 and S.Raster.broken and g:issued()>300,'fallback to lines')
+c.image.decode=decode; S.Raster.broken=nil; M.forget()
+draw(c,g); assert(picture()==1)
+print('map as one picture: views, taps, overview, film, fallback OK')
 for _,ru in ipairs{true,false,true} do
   S.setLang(ru)
   for _,screen in ipairs{'hero','place','wards','work','home','clinic'} do

@@ -2,7 +2,7 @@
 --   lua5.4 sim/host.lua [folder for saves] [src]     src: run the sources instead of the built package
 local dir, src = arg[1] or '.sim_sd', arg[2] == 'src'
 local read, write, hook, clock = io.read, io.write, debug.sethook, os.clock
-local fake, canvas = dofile('sim/tests/fake.lua')({ dir = dir, timers = false })
+local fake, canvas = dofile('sim/tests/fake.lua')({ dir = dir, timers = false, images = false })
 fake.clock.millis = function() return math.floor(clock() * 100000) end
 local function boot()
   Sim = nil

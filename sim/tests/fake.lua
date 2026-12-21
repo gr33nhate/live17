@@ -17,6 +17,8 @@ return function(opt)
     text = function(_, x, y, s, f) add({ 'T', x, y, f and f.font and f.font.n or 20, 0, tostring(s) }) end,
     text_box = function(_, x, y, w, h, s, f) add({ 'T', x, y, 16, 0, tostring(s) }) end,
     size = function() return 480, 800 end,
+    -- a picture from ctx.image:decode: one command, as on the reader; the op keeps the picture for a look
+    image = function(_, img, x, y) add({ 'I', x, y, img.w, img.h, img }) end,
   }
   local function font(n)
     return { n = n, measure = function(_, s)
@@ -74,6 +76,18 @@ return function(opt)
     invalidate = function() end,
     after = opt.timers and function(_, ms, fn) later[#later + 1] = fn; return true end or nil,
   }
+  -- The reader decodes BMP and PNG into a picture (probe 1.3). Here a 1-bit BMP is checked and kept as it is.
+  -- Hosts that send the commands to a browser (sim/host.lua, tools/sim_web.lua) have no pictures: images = false
+  if opt.images ~= false and os.getenv('SIM_IMAGES') ~= '0' then
+    ctx.image = { decode = function(_, s)
+      if type(s) ~= 'string' or s:sub(1, 2) ~= 'BM' then return nil, 'not a picture' end
+      local w, h, bpp = string.unpack('<i4i4', s, 19), select(2, string.unpack('<i4i4', s, 19)), string.unpack('<I2', s, 29)
+      local off = string.unpack('<I4', s, 11)
+      assert(bpp == 1 and #s == off + h * (((w + 31) // 32) * 4), 'a broken picture')
+      ctx.decoded = (ctx.decoded or 0) + 1
+      return { w = w, h = h, bmp = s }
+    end }
+  end
   ctx.budget.extend = function(_, ms) if ms > ctx.extended then ctx.extended = ms end end
   -- run the timers that are due: one call each, as the reader would between redraws
   function ctx.turn() local list = later; later = {}; for _, fn in ipairs(list) do fn() end; return #list end

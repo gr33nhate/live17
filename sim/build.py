@@ -318,7 +318,7 @@ def main():
     # SIM_PKG builds above may deliberately omit modules for profiling.
     if banks:
         env = dict(os.environ, SIM_PKG=str(PKG))
-        for test in ("release", "pulse", "districts", "consistency", "reader", "banks"):
+        for test in ("release", "pulse", "districts", "consistency", "reader", "banks", "raster", "create"):
             result = subprocess.run(["lua5.4", f"sim/tests/{test}.lua"], env=env, cwd=ROOT,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             if result.returncode:
