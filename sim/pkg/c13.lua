@@ -102,11 +102,11 @@ elseif f then f.bond=a.clamp(f.bond+k,0,100)end
 end
 local function d7(i,I,sE)local b=a.st.hero
 local an={}local dS=sE and 2 or 1
-local aT
+local aU
 if a.Rep.NAME[I]then
-local az=a.Rep.get(I)a.Rep.add(I,3*dS,true)aT={a.Rep.NAME[I],' +'..(a.Rep.get(I)-az)}
+local az=a.Rep.get(I)a.Rep.add(I,3*dS,true)aU={a.Rep.NAME[I],' +'..(a.Rep.get(I)-az)}
 elseif I=='earn'then an.cash=a.px((O.category(i.id)==7 and 650 or 60)*dS);an.from='biz'elseif I=='dirty'then
-an.cash=a.px(200);an.mark='crook'a.Secret.add('deal',i.town)a.Rep.add('crime',3,true)aT=d(-12688)elseif I=='risk'then a.Rep.add('police',-8,true);an.stress=6;aT={a.Rep.NAME.police,' -8'}
+an.cash=a.px(200);an.mark='crook'a.Secret.add('deal',i.town)a.Rep.add('crime',3,true)aU=d(-12688)elseif I=='risk'then a.Rep.add('police',-8,true);an.stress=6;aU={a.Rep.NAME.police,' -8'}
 elseif I=='shame'then an.fame=-6
 elseif I=='debt'then an.cash=-a.px(120);an.stress=3
 elseif I=='meal'then an.stock=2*dS
@@ -118,10 +118,10 @@ elseif I=='rest'then an.stress=-4*dS;an.energy=5
 elseif I=='clean'then an.clean=12*dS
 elseif I=='rec'then an.rec=true
 elseif I=='fame'then an.fame=2*dS
-elseif I=='bond'then t9(i,5*dS);an.mood=4;aT={{'36H','36H'},' +'..5*dS}
+elseif I=='bond'then t9(i,5*dS);an.mood=4;aU={{'36H','36H'},' +'..5*dS}
 else error('incident effect '..I)end
 if sE and I=='repair'and(not b.home or b.home.town~=i.town)then an.cond=nil end
-local a3=a.Self.apply(an,{unit=1,town=a.st.towns[i.town]})if aT then a3[#a3+1]=aT end
+local a3=a.Self.apply(an,{unit=1,town=a.st.towns[i.town]})if aU then a3[#a3+1]=aU end
 if sE then return a3 end
 if#a3==0 then return d(-12690)end
 return a.Self.words(a3)end
@@ -264,10 +264,10 @@ for C,l in ipairs(a.st.heritage or{})do
 e[#e+1]={'t',(l.person and _.name(l.person)or l.who)..(l.heir and' → '..a.T(sj[l.heir])or'')
 ..((l.firms or 0)>0 and d(-12746)..' '..l.firms or'')}end
 e[#e+1]={'g',{d(-3639),s.link('legacy')},{d(-3640),s.link('testament')}}end
-local c9=' shift read walk stroll wash buy_food meal pray sport doctor medicine sleep_home '
+local c8=' shift read walk stroll wash buy_food meal pray sport doctor medicine sleep_home '
 local function iO(R,z)for j,f in ipairs(R or{})do if f==z then return j end end
 end
-function es.recent(z)if not z or not c9:find(' '..z..' ',1,true)then return end
+function es.recent(z)if not z or not c8:find(' '..z..' ',1,true)then return end
 local b=a.st.hero
 local R=b.lastActs or{}b.lastActs=R
 local j=iO(R,z)if j then table.remove(R,j)end
@@ -278,7 +278,7 @@ local e={{'h',d(-11343)}}if b.lastActs then
 e[#e+1]={'s',d(-12747)}for C,z in ipairs(b.lastActs)do e[#e+1]=s.action(z)end
 end
 e[#e+1]={'t',d(-12748)}
-for z in c9:gmatch('%S+')do
+for z in c8:gmatch('%S+')do
 local j=iO(b.favs,z)e[#e+1]={'b',(j and'- 'or'+ ')..a.T(T.by[z].name),function()local R=b.favs or{}if j then table.remove(R,j)elseif#R<2 then R[#R+1]=z end
 b.favs=R
 end,nil,not j and b.favs and#b.favs>=2 and d(-12749)or nil}
@@ -286,7 +286,7 @@ end
 return e
 end
 s.screens.overview=function()local q,b=a.st,a.st.hero
-local e={{'h',d(-11342)}}local function aJ(ah,da,ti)e[#e+1]={'b',ah,s.link(da),ti}end
+local e={{'h',d(-11342)}}local function aJ(ah,c9,ti)e[#e+1]={'b',ah,s.link(c9),ti}end
 if b.ill or b.inj or b.health<40 then aJ(d(-12750),'clinic')end
 if(b.burnout or 0)>=60 then aJ(d(-12751),'week_plan')end
 if b.stock<3 then e[#e+1]=s.action('buy_food',nil,nil,d(-12752))end

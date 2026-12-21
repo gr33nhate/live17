@@ -4,7 +4,7 @@
 
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.36.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.36.2.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -68,7 +68,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.36.1.xtapp](LifeSim-0.36.1.xtapp).
+1. Download [LifeSim-0.36.2.xtapp](LifeSim-0.36.2.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

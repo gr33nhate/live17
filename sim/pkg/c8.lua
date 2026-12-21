@@ -41,7 +41,7 @@ local Bx={0,-100,25,-34,95,-31,40,13,59,81,0,42,-59,81,-40,13,-95,-31,-25,-34,0,
 local g={}for j=1,22 do g[j]=(j%2==1 and h or m)+Bx[j]*l*x//400 end
 t:polyline(g)end
 end
-local function gu(bP,at,aT,a8,cw)return function()s.ask(bP,at,aT,a8,cw,true)end end
+local function gu(bP,at,aU,a8,cw)return function()s.ask(bP,at,aU,a8,cw,true)end end
 local function jx(bP,ay,a8,q)return{'img',62,function(t,h,m,r)s.round(h,m,r,56)if a8 then s.foot(h,m,r,56);s.hit(h,m,r,56,a8);s.chevron(h+r-14,m+28)end
 if q~=nil then fO(t,h+22,m+28,13,q);h,r=h+36,r-36 end
 s.bold(h+10,m+5,cN(bP,18,r-36),18)
@@ -597,12 +597,12 @@ if(D.left or 0)>0 then D.left=D.left-1;a.pay('world','hero',D.inc,'royalty')end
 if b.jail or b.army or q.way then return end
 if v and(v.st or 0)>1 then E.fx({mood=v.st==3 and 3 or 1})end
 if v and v.st then v=nil end
-local c7=am.waiting()==0
+local c6=am.waiting()==0
 if not v then
-if c7 and not H.d and not H.ask and E.age()>=17 and by-b.day0>=60 then H.ask=true;aM(40,{})end
+if c6 and not H.d and not H.ask and E.age()>=17 and by-b.day0>=60 then H.ask=true;aM(40,{})end
 else
 local r=ak:get(v.k)if v.auto and b.energy>=40 then aD(4,1,true)end
-if r.last and E.age()>r.last then v.q,v.ch=N(0,v.q-40),4;aD(13)elseif by-v.since>1680+(v.ch==1 and 336 or 0)then if c7 then aM(41,{m=r.t})end
+if r.last and E.age()>r.last then v.q,v.ch=N(0,v.q-40),4;aD(13)elseif by-v.since>1680+(v.ch==1 and 336 or 0)then if c6 then aM(41,{m=r.t})end
 else aD(5)end
 end
 if D.k and not D.fin then
@@ -1162,7 +1162,7 @@ elseif f==18 then n.rk=n.rk+1
 elseif f==20 then if aF(20,180,true)then a.Echo.push('bg_1',{})end
 elseif f==19 then i=gS:get(15)[i];s.ask(G(i[1]),G(i[2]),G(i[3]),cG(i[4],i[5]))end
 end
-local function aB(aT,f,i,eW,df)return{'b',aT,cG(f,i),eW,df}end
+local function aB(aU,f,i,eW,df)return{'b',aU,cG(f,i),eW,df}end
 local function cC(e,k)for C,h in ipairs(gS:get(k))do e[#e+1]=aB(G(h[1]),h[2],h[3],h[4]and a.span(h[4]))end end
 a.on('night',function(c1)local b,n,v,c=a.st.hero,a.st.sw or{},a.st.day,E.town()if b.dead or b.jail or b.army or am.waiting()>0 then return end
 if n.gh and v>=n.gh then n.gh=nil;return am.push('sw3',{k=8})end
@@ -1195,8 +1195,8 @@ if not iJ and kN()>=55 and ai(100)<=kN()-45 then
 a.Law.crime('banditry',c.id,0,true);kN(-30)nX({'2eh','2eh'})elseif not iJ and n.r>=10 and ai(18)==1 then am.push('sw2',{k=10})end
 if n.rk>=2 and not iJ then d1(({12,30,70})[n.rk-1]*Q,'biz',n.oc)end
 end)local function ip(k,...)return s.tabs({...},b3[k],function(j)cG(1,k*10+j)()end)end
-local function aJ(e,A,ay,aT,f,i)local a8=cG(f,i)e[#e+1]={'img',62,function(t,h,m,r)a.Face.who(t,h+4,m+4,0.46,{f=A.f,n=A.n,s=A.n+3,age=20+A.s//2});s.bold(h+64,m+6,s7(A),20);s.text(h+64,m+34,ay,16)
-s.btn(h+r-132,m+9,132,44,aT,a8)end}end
+local function aJ(e,A,ay,aU,f,i)local a8=cG(f,i)e[#e+1]={'img',62,function(t,h,m,r)a.Face.who(t,h+4,m+4,0.46,{f=A.f,n=A.n,s=A.n+3,age=20+A.s//2});s.bold(h+64,m+6,s7(A),20);s.text(h+64,m+34,ay,16)
+s.btn(h+r-132,m+9,132,44,aU,a8)end}end
 s.screens.street=function()local n,c=q(),E.town()local f,e=0,{{'h',d(-10796)},false,{'bar',d(-10797),n.r},{'bar',d(-10798),kN()},
 {'s',d(-10799)},ip(1,d(-10800),d(-10801),d(-6702))}for C,y in pairs(n.tf)do if y>=100 then f=f+1 end end
 e[2]={'s',G(gS:get(16)[f>=3 and 1 or f>0 and 2 or n.r>=50 and 3 or n.r>=20 and 4 or n.r>0 and 5 or 6])..(n.k>0 and d(-10802)..n.k or'')}

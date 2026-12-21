@@ -199,7 +199,7 @@ local k=i.score>=3 and 1 or i.score>=1 and 2 or 3
 local be=a.T(u[11+k])..sM(i,u,k)hs(b,i,k)a.Press.note('life',{'{1}. {2}','{1}. {2}'},0,u[5],u[11+k])
 return be..'\n'..dI
 end
-local function fy(ih)return{function(i)local u=O.list:get(i.id)local aT=ih==1 and a.T(u[5+i.stage*2])or d(-11321)return aT..' · '..U.word((U.odds(nS(i,ih))))end,function(i)return O.answer(i,ih)end}
+local function fy(ih)return{function(i)local u=O.list:get(i.id)local aU=ih==1 and a.T(u[5+i.stage*2])or d(-11321)return aU..' · '..U.word((U.odds(nS(i,ih))))end,function(i)return O.answer(i,ih)end}
 end
 am.def('chapter',{t=function(i)return a.T(O.list:get(i.id)[5])..' · '..i.stage..'/3'end,who=function(i)return bz(i.uid)end,x=function(i)local at=a.T(O.list:get(i.id)[4+i.stage*2])if i.stage>1 then at=at..' '..(i.score>0 and d(-11322)or i.score<0 and d(-11323)or d(-11324))end
 return at
@@ -219,7 +219,7 @@ do
 local a=Sim
 local s,d,aP,G,T=a.U,a.L,a.Hero,a.Town,a.A
 local ak={}a.Dashboard=ak
-local function da(aT,Fz,cw)return{aT,function()s.go(Fz,cw)end}end
+local function c9(aU,Fz,cw)return{aU,function()s.go(Fz,cw)end}end
 function ak.rows(e,b,c)local q,ab,hE=a.st,b.home,a.st.story
 local bo=ab and ab.town==c.id
 local a2=bo and ab.own and G.condOf(c.plots[ab.plot])local g=a.Plan.get()if hE and not hE.off and not hE.ended and a.Story.def()then
@@ -233,20 +233,20 @@ elseif g.target>0 then
 e[#e+1]={'b',d(-11331),s.link('budget'),a.money(b.cash+b.bank)..' / '..a.money(g.target)}
 else
 e[#e+1]={'b',d(-11332),s.link('legacy'),d(-11333)}end
-local fQ={b.job and d(-919)or d(-5103),function()a.Work.resetTab();s.go('work')end}local na=da(bo and d(-11334)or d(-11335),'home')
-local c6,he=fQ,na
-if b.ill or b.inj or b.health<40 then c6=da(d(-4367),'clinic')elseif a.Law.case(a.W.natOf(c))then c6=da(d(-11336),'law')elseif b.cash<20 and(not b.job or T.can(T.by.shift))then c6=da(d(-11337),'gigs')
-elseif not bo then c6,he=na,fQ
-elseif b.job and not T.can(T.by.shift)then c6={d(-11338),s.action('shift')[3]}elseif b.stock<3 then c6=da(d(-11339),'cat','food')elseif b.clean<20 then c6=da(d(-11340),'cat','rest')end
-if a2 and a2>0 and a2<10 then he=da(d(-11341),'repair',{t=c.id,i=ab.plot})end
-e[#e+1]={'g',c6,he}e[#e+1]={'g',da(d(-11342),'overview'),da(d(-11343),'shortcuts')}for C,z in ipairs(b.favs or{})do e[#e+1]=s.action(z)end
+local fQ={b.job and d(-919)or d(-5103),function()a.Work.resetTab();s.go('work')end}local na=c9(bo and d(-11334)or d(-11335),'home')
+local c5,he=fQ,na
+if b.ill or b.inj or b.health<40 then c5=c9(d(-4367),'clinic')elseif a.Law.case(a.W.natOf(c))then c5=c9(d(-11336),'law')elseif b.cash<20 and(not b.job or T.can(T.by.shift))then c5=c9(d(-11337),'gigs')
+elseif not bo then c5,he=na,fQ
+elseif b.job and not T.can(T.by.shift)then c5={d(-11338),s.action('shift')[3]}elseif b.stock<3 then c5=c9(d(-11339),'cat','food')elseif b.clean<20 then c5=c9(d(-11340),'cat','rest')end
+if a2 and a2>0 and a2<10 then he=c9(d(-11341),'repair',{t=c.id,i=ab.plot})end
+e[#e+1]={'g',c5,he}e[#e+1]={'g',c9(d(-11342),'overview'),c9(d(-11343),'shortcuts')}for C,z in ipairs(b.favs or{})do e[#e+1]=s.action(z)end
 e[#e+1]={'bar',d(-457),b.health}e[#e+1]={'bar',d(-11344),b.energy}e[#e+1]={'bar',d(-11345),b.food}e[#e+1]={'bar',d(-11346),b.mood}e[#e+1]={'bar',d(-6474),b.clean}e[#e+1]={'t',a.F(d(-11347),b.stock//2,b.stock,a.money(b.bank))}
-e[#e+1]={'g',da(d(-5059),'week_plan'),da(d(-6548),'budget')}local FY=bo and not T.can(T.by.sleep_home)and{d(-11348),s.action('sleep_home')[3]}or da(d(-11349),'home')local kT=da(d(-11339),'cat','food')
-if c6[1]==kT[1]then kT=da(d(-457),'body')end
-e[#e+1]={'g',kT,FY}local Dz=c6==na or he==na
-local o0=c6==fQ or he==fQ
-e[#e+1]={'g',Dz and da(d(-3639),'legacy')or da(d(-11334),'home'),
-o0 and da(d(-845),'compare')or da(d(-919),'work')}end
+e[#e+1]={'g',c9(d(-5059),'week_plan'),c9(d(-6548),'budget')}local FY=bo and not T.can(T.by.sleep_home)and{d(-11348),s.action('sleep_home')[3]}or c9(d(-11349),'home')local kT=c9(d(-11339),'cat','food')
+if c5[1]==kT[1]then kT=c9(d(-457),'body')end
+e[#e+1]={'g',kT,FY}local Dz=c5==na or he==na
+local o0=c5==fQ or he==fQ
+e[#e+1]={'g',Dz and c9(d(-3639),'legacy')or c9(d(-11334),'home'),
+o0 and c9(d(-845),'compare')or c9(d(-919),'work')}end
 local zu={{'2nM','2nM'},{'2nN','2nN'},{'00q','00q'},{'2nO','2nO'},{'2nP','2nP'},{'2nQ','2nQ'}}
 local function ya(c)local b=a.st.hero
 local cn=a.Civic.scales(c)local l={id=c.id,jobs=0,pay=0,same=0,kin=0,care=cn.care,safe=cn.safe,hospital=G.has(c,'heal2')}local B=b.job
@@ -405,8 +405,8 @@ local function ju(y)return y-(y//v*k+(y%v)*k//v)end
 a.pay('hero',{aN,'folk'},ju(b.cash),'estate')a.pay('bank',{aN,'folk'},ju(b.bank),'estate')end
 s.screens.testament=function()local b,p=a.st.hero,ag.mate()local R=ag.heirs()local e={{'h',d(-3640)},{'t',d(-11406)}}if R[1]=='far'then e[#e+1]={'s',d(-11407)};return e end
 e[#e+1]={'s',d(-11408)}for C,z in ipairs(R)do
-local aT=z=='sp'and a.People.name(p)or ag.kidName(a.st.fam.kids[z])..' · '..ag.age(a.st.fam.kids[z])local r=oY(b.testament,z,p)
-local k,v=O.share(z)e[#e+1]={'b',aT,function()if b.dead then return end
+local aU=z=='sp'and a.People.name(p)or ag.kidName(a.st.fam.kids[z])..' · '..ag.age(a.st.fam.kids[z])local r=oY(b.testament,z,p)
+local k,v=O.share(z)e[#e+1]={'b',aU,function()if b.dead then return end
 b.testament=b.testament or{}if z=='sp'then b.testament.partner=a.Memory.id(p)end
 b.testament[z]=(r+1)%5
 end,d(-11409)..' '..r..(r==0 and k==1 and v==1 and''or' · '..k..'/'..v)}

@@ -4,6 +4,12 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 0.36.2
+
+- The "5 km" scale label is gone from the map.
+- The `crawl` test with `CRAWL_TIMERS=1` waits for the timers on every screen. That way it reaches the journey film and the days of work, which a plain crawl never does: 6000 taps, 0 failures.
+- `crawl` now opens the town screen by its real name, `place` instead of the non-existent `town`. The earlier "attempt to call a nil value" was the test's own error, not the game's.
+
 ## New in 0.36.1
 
 - Fixed the 0.36.0 crash on the reader: "App timed out and closed, on_draw c2.lua:1300". The map picture was made whole inside one draw, up to 2.5 million Lua steps, and `ctx.budget:extend` does not give more time inside `on_draw`.

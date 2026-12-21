@@ -9,7 +9,7 @@ if aG>0 then F[#F+1]=a.span(aG)end
 if al>0 then F[#F+1]=a.money(al)end
 return#F>0 and table.concat(F,' · ')or nil
 end
-local function eF(i,j,h,aT,eW,et)if type(i)=='string'then i=T.by[i]end
+local function eF(i,j,h,aU,eW,et)if type(i)=='string'then i=T.by[i]end
 local aj=T.can(i,j,h)local function dm()local ac=T.run(i,j,h)
 if ac and a.Pulse then a.Pulse.recent(i.id)end
 if a.st.hero.dead then a.forget();s.home('dead')elseif ac then
@@ -17,7 +17,7 @@ if i.cat=='sleep'or i.id=='ward'or i.id=='stay'then a.save();s.home('hero')elsei
 end
 end
 local dk=i.sure and function()s.ask(a.T(i.name)..'?',eW or k4(i,j,h)or'',d(-787),dm)end or dm
-return{'b',aT or a.T(i.name),dk,eW or k4(i,j,h),aj}end
+return{'b',aU or a.T(i.name),dk,eW or k4(i,j,h),aj}end
 s.action=eF
 function s.moneyRow(i,j)if type(i)=='string'then i=T.by[i]end
 local b=a.st.hero
@@ -149,7 +149,7 @@ return e
 end
 local O,di=a.Map,a.TownArt
 local rK={s={'0D0','0D0'},l={'0D1','0D1'},p={'0D2','0D2'},a={'0D3','0D3'},f={'0D4','0D4'},h={'0D5','0D5'},H={'0D6','0D6'},m={'0D7','0D7'}}local function hR(t,m,b)s.round(8,m,464,b,10,2)end
-local function aM(t,h,m,r,b,aT,a8,g3)s.btn(h,m,r,b,aT,a8,g3)end
+local function aM(t,h,m,r,b,aU,a8,g3)s.btn(h,m,r,b,aU,a8,g3)end
 as.layers=function()local cZ={d(-840),d(-841),d(-842),d(-843)}local e={{'h',d(-844)}}
 e[#e+1]={'b',d(-845),s.link('compare')}for f=1,4 do e[#e+1]={'b',(O.on[f]and'[x]  'or'[  ]  ')..cZ[f],function()O.toggle(f)end}end
 return e
@@ -191,7 +191,7 @@ if z then
 local c=q.towns[z]local bF=w.pop(c)O.pic(t,bF<200 and'hut'or'place',42,640)t:rect(76,592,1,98,{fill=true})s.bold(88,590,w.name(c),22)s.text(88,620,a.F(d(-853),w.class(c),bF),17)if z==bo.id then
 local v=w.wardAt(c,dR)s.text(88,644,d(-854),17)s.text(88,666,a.Civic.ward(c,v),16)aM(t,316,596,146,90,d(-855),function()s.openWard(v)end,true)else
 local aG=J.reach(bo.id)[z]s.text(88,644,aG and a.F(d(-856),a.span(aG))or d(-857),17)
-local aT=a.Civic.ward(c,w.wardAt(c,dR))s.text(88,666,aT..(w.rail(c)and d(-858)or''),16)aM(t,316,596,146,90,d(-859),function()s.go('trip',z)end,true)end
+local aU=a.Civic.ward(c,w.wardAt(c,dR))s.text(88,666,aU..(w.rail(c)and d(-858)or''),16)aM(t,316,596,146,90,d(-859),function()s.go('trip',z)end,true)end
 else
 local o=J.raw(dR)O.pic(t,(o=='s'or o=='l')and'sea'or o=='m'and'peak'or'pine',42,640)
 t:rect(76,592,1,98,{fill=true})s.bold(88,590,a.T(rK[o]),22)s.text(88,620,d(-860),17)s.text(88,644,d(-861),16)end
@@ -234,8 +234,8 @@ local function ib(t)local k,h=qr+1,8
 for v=1,k do
 local dV=(464-(k-1)*6)//k
 if qr==4 then dV=v==1 and 68 or v==k and 78 or 98 end
-local aT=v<=qr and a.Civic.ward(c,v)or d(-917)
-s.btn(h,88,dV,33,aT,v<=qr and function()hJ=v;dR=nil end or s.link('city'),false,v==hJ)h=h+dV+6
+local aU=v<=qr and a.Civic.ward(c,v)or d(-917)
+s.btn(h,88,dV,33,aU,v<=qr and function()hJ=v;dR=nil end or s.link('city'),false,v==hJ)h=h+dV+6
 end
 local o=di.draw(t,c,hJ)s.hit(0,126,480,404,function(h,m)local p=di.touch(h,m)dR=p and(hJ-1)*36+p or nil
 end)local bH={}for p=1,36 do
@@ -416,7 +416,7 @@ local U={year=1900,place=2,code='',origin=1,nations=3,size=3}a.Create=U
 for C,k in ipairs{'creator','letter','face','world','code','origin'}do s.bare[k]=true;s.plain[k]=true end
 local t
 local function dW(n)s.bold(16,12,n,24);t:line(0,50,480,50);t:line(0,51,480,51)end
-local function ce(h,m,r,b,aT,a8,g3)s.btn(h,m,r-2,b-3,aT,a8,g3)end
+local function ce(h,m,r,b,aU,a8,g3)s.btn(h,m,r-2,b-3,aU,a8,g3)end
 local function hR(h,m,r,b,a8)s.round(h,m,r,b);if a8 then s.hit(h,m,r,b,a8)end end
 local function bc(a8)return{{'img',10,function(nQ)t=nQ;a8()end}}end
 local function ir(h,m,r,b,bi,a8)s.round(h,m,r-2,b-3);s.foot(h,m,r-2,b-3);s.chevron(h+r//2,m+b//2-1,bi);s.hit(h,m,r,b,a8)end
@@ -430,13 +430,13 @@ end
 g.look=dr.random(g.sex)U.p=g
 return g
 end
-local function c7(g)local n=g.stats;return E.POINTS-(n[1]+n[2]+n[3]+n[4]+n[5]+n[6])end
+local function c6(g)local n=g.stats;return E.POINTS-(n[1]+n[2]+n[3]+n[4]+n[5]+n[6])end
 local function dq(k)if not a.ru then return k..(k==1 and' year'or' years')end
 local v,sy=k%10,k%100
 return k..((v==1 and sy~=11)and' год'or(v>=2 and v<=4 and(sy<12 or sy>14))and' года'or' лет')
 end
 a.years=dq
-as.creator=function()local g=U.p or U.reroll()return bc(function()local bi=c7(g)dW(d(-769))hR(8,66,464,114)dr.draw(t,18,70,0.95,g.look,g.age)s.bold(130,74,E.name(g),22)s.text(130,104,(g.sex==1 and d(-1004)or d(-1005))..' · '..dq(g.age),18)
+as.creator=function()local g=U.p or U.reroll()return bc(function()local bi=c6(g)dW(d(-769))hR(8,66,464,114)dr.draw(t,18,70,0.95,g.look,g.age)s.bold(130,74,E.name(g),22)s.text(130,104,(g.sex==1 and d(-1004)or d(-1005))..' · '..dq(g.age),18)
 ce(130,132,165,44,d(-1006),function()U.edit=E.name(g);U.lat=not a.ru;U.cap=false;s.go('letter')end)ce(300,132,164,44,d(-978),s.link('face'))s.hit(12,68,112,108,s.link('face'))ce(8,186,148,48,d(-1007),U.reroll)
 ce(160,186,148,48,d(-1008),function()g.sex=3-g.sex;g.look=dr.random(g.sex);if not g.name then y8(g)end end)ce(312,186,78,48,d(-1009),function()g.age=V(g.age-1,17,65)end)ce(394,186,78,48,d(-1010),function()g.age=V(g.age+1,17,65)end)
 for j=1,6 do
@@ -564,7 +564,7 @@ if u.ol==(a.ru and 1 or 0)then e[#e+1]={'t',u.out}end
 e[#e+1]={'gap',10}e[#e+1]={'b',d(-1056),bM}return e
 end
 e[#e+1]={'t',l2(v.x,i)}e[#e+1]={'gap',10}for C,D in ipairs(v.o or{{{'0GW','0GW'}}})do
-local aj=D.can and D.can(i)local aT=l2(D[1],i)e[#e+1]={'b',aT,function()if u.out or p[1]~=u or(D.can and D.can(i))then return end
+local aj=D.can and D.can(i)local aU=l2(D[1],i)e[#e+1]={'b',aU,function()if u.out or p[1]~=u or(D.can and D.can(i))then return end
 local F=D[2]and D[2](i)if a.st.hero.dead then a.forget();s.home('dead');return end
 if F==false then return end
 if a.Self then a.Self.deed(D.mark)end
@@ -1299,7 +1299,7 @@ if c1~='home'or not b or b.dead then return end
 local Z,c=p7()if not Z or c.id~=b.town then return end
 local l=Z.r
 if b7(l,'b')==0 and b.energy>85 then b.energy=85 end
-local db=(b7(l,'l')>0 and 2 or 0)+(ck(Z,'p')and 2 or 0)+(ck(Z,'o')and 1 or 0)+math.min(3,C7(Z)//2)+(b7(l,'g')>0 and 1 or 0)+(b7(l,'a')>0 and 3 or 0)-(b7(l,'p')>0 and 2 or 0)if db~=0 then E.fx({mood=db})end
+local da=(b7(l,'l')>0 and 2 or 0)+(ck(Z,'p')and 2 or 0)+(ck(Z,'o')and 1 or 0)+math.min(3,C7(Z)//2)+(b7(l,'g')>0 and 1 or 0)+(b7(l,'a')>0 and 3 or 0)-(b7(l,'p')>0 and 2 or 0)if da~=0 then E.fx({mood=da})end
 if b7(l,'k')>0 then E.fx({food=5})end
 if b7(l,'a')>0 or ck(Z,'w')then b.clean=100 end
 end)local ae,dZ=aq.path,aq.mark

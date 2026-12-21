@@ -287,8 +287,8 @@ end
 local function t3(GF)local q=a.st
 local b=q.hero
 if not b or b.dead then return end
-local aU=b.prom or{}for j=#aU,1,-1 do
-local D=aU[j]local g=d9(D.w)if not g then table.remove(aU,j)elseif q.day>D.due then Cc(j,D,g)elseif D.k=='visit'and not(q.way or b.jail or b.army)and b.town==g.town then qd(j,g);a.Press.note('life',{'2ut','2ut'},0,_.full(g),g.f and'а'or'')
+local aT=b.prom or{}for j=#aT,1,-1 do
+local D=aT[j]local g=d9(D.w)if not g then table.remove(aT,j)elseif q.day>D.due then Cc(j,D,g)elseif D.k=='visit'and not(q.way or b.jail or b.army)and b.town==g.town then qd(j,g);a.Press.note('life',{'2ut','2ut'},0,_.full(g),g.f and'а'or'')
 elseif not GF and not D.told and D.due-q.day<=7 then
 if not D.uid then b.promiseId=(b.promiseId or 0)+1;D.uid=b.promiseId end
 D.told=am.push('remind',{uid=D.uid})or nil
@@ -422,7 +422,7 @@ local function oF(f)f.bond=math.min(100,f.bond+8)
 f.lv=math.min(60,(f.lv or 5)+3)ag.lift(f,4)end
 local function gx(g)g.sick,g.told=nil,nil
 a.Memory.remember(g,'doctor')g.rel=math.min(100,g.rel+8)end
-local function fy(k,aT)local function aF(i)local b=a.st.hero
+local function fy(k,aU)local function aF(i)local b=a.st.hero
 if k==4 then return end
 if not je(i)then return d(-11883)end
 if b.cash<i.cost then return d(-226)end
@@ -430,7 +430,7 @@ if k==3 and a.Check.sk('med')<15 and not(b.reading and(b.reading[51]or 0)>=3)the
 return d(-11884)
 end
 end
-return{aT,function(i)local g,f=je(i)local b=a.st.hero
+return{aU,function(i)local g,f=je(i)local b=a.st.hero
 if not g or aF(i)then return d(-11885)end
 if k==4 then
 for C,p in ipairs(b.pp)do

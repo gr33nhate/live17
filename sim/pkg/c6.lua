@@ -24,9 +24,9 @@ local function aX(k)return k>=70 and d(-5123)or k>=50 and d(-5124)or k>=30 and d
 or k>=15 and d(-307)or d(-5125)end
 a.moneyOdds=aX
 local function dG(k)return a.rnd(100)<=k end
-local function gu(bP,at,aT,a8)s.ask(bP,at,aT,a8)end
-local function BO(z,h,aT,eW,et)local i=T.by[z]
-return{'b',aT or G(i.name),function()local ac=T.run(i,nil,h)if W().dead then a.forget();s.home('dead')elseif ac and et then et()end
+local function gu(bP,at,aU,a8)s.ask(bP,at,aU,a8)end
+local function BO(z,h,aU,eW,et)local i=T.by[z]
+return{'b',aU or G(i.name),function()local ac=T.run(i,nil,h)if W().dead then a.forget();s.home('dead')elseif ac and et then et()end
 end,eW,T.can(i,nil,h)}end
 local function bz(I,lW)local l=a5(a.st.seed,I,lW)return{f=l%5<2,n=l//5%12+1,s=l//60%16+1,age=30+l//960%41,tm=l//39360%4+1}
 end
@@ -344,13 +344,13 @@ T.by.sell.run(b,c,nil,j)elseif a5(a.st.seed,a.st.day,I,7)%40==0 and c.id==b.town
 end
 end
 end
-local function db(i,k)local p=dl().ipo[i.key];if p then p.m=V(p.m+k,0,100)end end
+local function da(i,k)local p=dl().ipo[i.key];if p then p.m=V(p.m+k,0,100)end end
 am.def('sx_meet',{t={'1JH','1JH'},
 x=function(i)return G(w.at(a.st.towns[i.key//1000],i.key%1000).name)..d(-5330)end,
 o={{function()return co(d(-5331))end,function(i)if W().cash<10*Q then a.note(co(d(-5332)));return false end
-aA('hero',{W().town,'biz'},10*Q,'issue');db(i,12)return d(-5333)end},
-{{'1JM','1JM'},function(i)db(i,dG(50)and 10 or-4);E.fx({mood=-2});return d(-5335)end},
-{{'1JO','1JO'},function(i)db(i,16);E.fx({mood=-5});return d(-5337)end}}})am.def('sx_tip',{t={'1JQ','1JQ'},
+aA('hero',{W().town,'biz'},10*Q,'issue');da(i,12)return d(-5333)end},
+{{'1JM','1JM'},function(i)da(i,dG(50)and 10 or-4);E.fx({mood=-2});return d(-5335)end},
+{{'1JO','1JO'},function(i)da(i,16);E.fx({mood=-5});return d(-5337)end}}})am.def('sx_tip',{t={'1JQ','1JQ'},
 x=function(i)return ag(d(-5339),iL(dl().a[i.i]))end,o={{function()return co(d(-5340))end,function(i)
 local p=dl().a[i.i]if W().cash<30*Q or not fa()or p.dead then a.note(co(d(-5341)));return false end
 p.p=p.p*(dG(45)and 125 or 80)//100
@@ -513,11 +513,11 @@ local e={{'h',d(-5413)..a.lower(G(p.k.name))},{'t',d(-5414)},{'s',lz(p)}}
 s.pad(e,b.cash//100,function()return K end,function(y)K=y end)e[#e+1]={'b',ag(d(-5415),ap(K*100)),function()if i6(p,K*100)then s.back()end end,nil,K<1 and d(-766)or nil}
 return e
 end
-as.ads=function()local c=E.town()local e={{'h',d(-5416)},{'s',w.name(c)..d(-5417)}}local c7=0
+as.ads=function()local c=E.town()local e={{'h',d(-5416)},{'s',w.name(c)..d(-5417)}}local c6=0
 for j=1,#c.plots do
 local g=c.plots[j]if g==0 then
-c7=c7+1
-if c7<=3 then e[#e+1]={'b',d(-5418),function()s.go('spot',j)end,ap(w.land(c))}end
+c6=c6+1
+if c6<=3 then e[#e+1]={'b',d(-5418),function()s.go('spot',j)end,ap(w.land(c))}end
 elseif g>>16&3==0 and g>>6&3~=1 and g>>18&15>0 and fs(c,j,g)then
 e[#e+1]={'b',G(w.at(c,j).name)..(g>>6&3==2 and d(-5419)or''),function()s.go('spot',j)end,ap(w.price(c,j))}end
 end
@@ -538,7 +538,7 @@ e[#e+1]={'t',B.r>=25 and d(-5427)or B.r<=-25 and d(-5428)
 or d(-5429)}e[#e+1]={'s',(B.hush or 0)>Y and d(-5430)or(B.paid or 0)>Y and d(-5431)or B.r>=25 and d(-5432)
 or B.r<=-25 and d(-5433)or d(-5434)}if B.last and Y-B.last[1]<7 then e[#e+1]={'s',d(-5435)..ag(G(i2:get(B.last[3]and'pro'or'con')[B.last[2]]),E.name())}end
 local al=(25+(w.pop(c)>=3000 and 60 or 40))*Q
-local function aD(aT,aG,a8,eW,df)e[#e+1]={'b',aT,function()if B.day==Y then return a.note(d(-5436))end
+local function aD(aU,aG,a8,eW,df)e[#e+1]={'b',aU,function()if B.day==Y then return a.note(d(-5436))end
 if not gl(aG)then return end
 B.day=Y
 dl().j[c.id]=B
@@ -761,11 +761,11 @@ return d(-5995)end
 local F={}return dM(ak:get(i.k).o[k][2],i,o,F)and table.concat(F,' ')
 end
 local function tt(h)return type(h)~='table'or not h.law and tt(h.ok)and tt(h.bad)end
-local function aT(i,k)local D=ak:get(i.k).o[k]if D[2].pay then i.c=D[2].pay*pn(D[2].of,i,ctx(i))//100 end
+local function aU(i,k)local D=ak:get(i.k).o[k]if D[2].pay then i.c=D[2].pay*pn(D[2].of,i,ctx(i))//100 end
 local n=cY(G(D[1]),i)if not tt(D[2])and not n:find(d(-5996),1,true)then n=n..d(-5997)end
 return n
 end
-local lf={}for k=1,4 do lf[k]={function(i)return aT(i,k)end,function(i)return sp(i,k)end}end
+local lf={}for k=1,4 do lf[k]={function(i)return aU(i,k)end,function(i)return sp(i,k)end}end
 am.def('bz',{t=function(i)return G(ak:get(i.k).t)end,x=function(i)return cY(G(ak:get(i.k).x),i)end,who=aw,o=setmetatable({},{__index=function(C,k)
 local u=a.st.scenes and a.st.scenes[1]return u and u.id=='bz'and ak:get(u.a.k).o[k]and lf[k]or nil
 end})})aM=function(f,i,GA)local n=q()if not GA and(gn()<n.nx or am.waiting()>0)then return end
@@ -1268,7 +1268,7 @@ local Bc={fy(1),fy(2),fy(3),fy(4)}local o5={t=function(i)local v=bc();return a.T
 for z in('debate m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11 m12 m13 m14 m15 g1 g2 g3 g4 g5 g6 omen come doom gwo gw1 gw2 gw3 green hunt'):gmatch('%S+')do am.def(z,o5)end
 local gh=0
 local function ys(e,gE)s.pad(e,gE//100,function()return gh//100 end,function(y)gh=y*100 end)end
-local function hi(bP,at,aT,a8)s.ask(bP,at,aT,a8)end
+local function hi(bP,at,aU,a8)s.ask(bP,at,aU,a8)end
 local function pJ(c)return(50+eQ(c)*35)*Q end
 local function GI(c)return a.Law and a.Law.wanted and a.Law.wanted(J.natOf(c))or false end
 local function Cn(c)local b=W()local bK=(b.vet or b.army)and 35 or 45
@@ -1387,12 +1387,12 @@ if f.pub and f.from<=a.year()and f.pop<=w.pop(c)*2 and f.need==nil then
 local eb,al=w.count(c,f.id),w.cost(c,f)e[#e+1]={'b',a.T(f.name),function()s.go('project',{t=c.id,kinds={f.id},who='gov'})end,(eb>0 and d(-6557)..eb..' · 'or'')..a.money(al),c.gov<al and d(-6558)or nil}
 end
 end
-local c7,nf=0,{}for j,g in ipairs(c.plots)do
-if g&63==0 then c7=c7+1
+local c6,nf=0,{}for j,g in ipairs(c.plots)do
+if g&63==0 then c6=c6+1
 elseif w.ownerOf(g)==0 and w.stageOf(g)~=1 and(w.condOf(g)==0 or w.stageOf(g)==2)and not(a.Hall and a.Hall.razing(c,j))then nf[#nf+1]=j end
 end
 e[#e+1]={'h',d(-6559)}
-e[#e+1]={'s',a.F(d(-6560),c7)}
+e[#e+1]={'s',a.F(d(-6560),c6)}
 for C,j in ipairs(nf)do
 local f,g=w.at(c,j)local K=w.price(c,j)e[#e+1]={'b',a.T(f.name)..(w.condOf(g)==0 and d(-6561)or d(-6562)),function()s.ask(d(-6563),a.T(f.name)..' · '..a.money(K)..d(-6564),d(-5308),function()
 if c.gov<K then return d(-6565)end

@@ -1,6 +1,6 @@
 return{function()
 do
-Sim={ver='0.36.1',ru=true}local a=Sim
+Sim={ver='0.36.2',ru=true}local a=Sim
 function a.clamp(y,i,e)if y<i then return i elseif y>e then return e end return y end
 function a.memKB()local ac,y=pcall(function()return ctx.gc:count()end)if ac and type(y)=='number'then return math.floor(y/1024)end
 return collectgarbage and math.floor(collectgarbage('count'))or 0
@@ -455,20 +455,20 @@ o=o+1
 end
 return al,ee
 end
-local function D8(q,bx)local G,hC,ck=q.towns,{},{}local function da(i,e)if i>e then i,e=e,i end
+local function D8(q,bx)local G,hC,ck=q.towns,{},{}local function c9(i,e)if i>e then i,e=e,i end
 local I=i*100+e
 if ck[I]then return end
 ck[I]=true
 hC[#hC+1]={i,e,bx[i][e],0,{}}end
 for i=1,#G do
-local c6,he
+local c5,he
 for e=1,#G do
 if e~=i then
-if not c6 or bx[i][e]<bx[i][c6]then he,c6=c6,e
+if not c5 or bx[i][e]<bx[i][c5]then he,c5=c5,e
 elseif not he or bx[i][e]<bx[i][he]then he=e end
 end
 end
-da(i,c6);da(i,he)end
+c9(i,c5);c9(i,he)end
 local lx={}
 local function k1(i)while lx[i]~=i do i=lx[i]end return i end
 for i=1,#G do lx[i]=i end
@@ -483,7 +483,7 @@ end
 end
 end
 if not pl then break end
-da(pl,sd);lx[k1(pl)]=k1(sd)end
+c9(pl,sd);lx[k1(pl)]=k1(sd)end
 table.sort(hC,function(g,p)if g[3]~=p[3]then return g[3]<p[3]end if g[1]~=p[1]then return g[1]<p[1]end return g[2]<p[2]end)q.roads=hC
 end
 local function DQ(q,l,kQ)local a_,au=q.towns[l[1]].cells[1],q.towns[l[2]].cells[1]
@@ -509,8 +509,8 @@ J.MODES={{id='foot',name={'01m','01m'},per=15,add=0,fare=0,tire=4},
 if bO.from and a.year()<bO.from then return end
 if bO.rail and bs[4]~=1 then return end
 if bO.tag and not(a.Town.has(G[bs[1]],bO.tag)and a.Town.has(G[bs[2]],bO.tag))then return end
-local bS=bs[3]local c7=bO.rail and a.Trade and a.Trade.pass(bs[1],bs[2])
-return bS*bO.per+bO.add,c7 and 0 or bS*bO.fare,bS*bO.tire//10
+local bS=bs[3]local c6=bO.rail and a.Trade and a.Trade.pass(bs[1],bs[2])
+return bS*bO.per+bO.add,c6 and 0 or bS*bO.fare,bS*bO.tire//10
 end
 function J.roadsOf(z)local t=J.graph
 if not t then
@@ -734,10 +734,10 @@ local ar,se
 for C,o in ipairs(c.cells)do
 for C,j in ipairs(J.near(o))do
 if J.free(j)and not J.owner(j)then
-local c7=true
-for C,B in ipairs(J.near(j))do local D=J.owner(B);if D and D~=c.id then c7=false end end
+local c6=true
+for C,B in ipairs(J.near(j))do local D=J.owner(B);if D and D~=c.id then c6=false end end
 local b=a5(a.st.seed,c.id,j)%1000
-if c7 and(not se or b<se)then ar,se=j,b end
+if c6 and(not se or b<se)then ar,se=j,b end
 end
 end
 end
@@ -1644,9 +1644,9 @@ bZ.cash=(bZ.cash or 0)+k
 if k~=0 then a3[#a3+1]=(k>0 and'+'or'-')..a.money(math.abs(k))end
 end
 if h.stress and a.Mind then a.Mind.change(b,h.stress)end
-local db=(h.mood or 0)-(h.stress or 0)
+local da=(h.mood or 0)-(h.stress or 0)
 for C,f in ipairs({'health','energy','food','mood','clean'})do
-local v=f=='mood'and db or h[f]if v and v~=0 then
+local v=f=='mood'and da or h[f]if v and v~=0 then
 local cg=b[f]if v<0 and(f=='health'or f=='food')then v=-L(-v,N(0,cg-(D.floor or 15)))end
 if v~=0 then E.fx({[f]=v},D.why)end
 aa(f,b[f]-cg)end
@@ -1738,7 +1738,7 @@ local fT={tired={'04X','04X'},hurt={'04Y','04Y'},ill={'024','024'},low={'
 skill={'03w','03w'},trade={'04a','04a'},years={'04b','04b'},hard={'04c','04c'},easy={'04d','04d'},body={'04e','04e'},feat={'04f','04f'},them={'04g','04g'},friend={'04h','04h'}}
 bd.PART=fT
 function bd.odds(o)local b=a.st.hero
-local a3={}local function aa(aT,k)if k~=0 then a3[#a3+1]={aT,k}end end
+local a3={}local function aa(aU,k)if k~=0 then a3[#a3+1]={aU,k}end end
 local n=o.s or{}if n[1]then aa(bd.qName(n[1]),bd.q(n[1])*8)end
 if n[2]then aa(bd.qName(n[2]),bd.q(n[2])*4)end
 if o.sk=='job'then aa(fT.trade,(b.skill or 0)//5)elseif o.sk then aa(bd.SK[bd.SKBY[o.sk]][2],bd.sk(o.sk)//4)end

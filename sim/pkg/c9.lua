@@ -573,15 +573,15 @@ l.status=3
 a.Memory.remember(h.to,'help')h.to.rel=math.min(100,h.to.rel+12);a.Self.mark('generous')return d(-11034)end
 l.status=2
 a.pay({c.id,'biz'},'hero',cP(h.id),'sale')
-a.Mind.change(b,5)return a.T(cZ[h.id])..' +'..a.money(cP(h.id))end})local function wA(j,g)local h={id=j,to=g}local aT=g and d(-11035)or d(-823)return{'b',g and _.name(g)or aT,function()s.ask(aT..'?',a.T(cZ[j])..' · '..(g and _.name(g)or a.money(cP(j))),aT,function()
+a.Mind.change(b,5)return a.T(cZ[h.id])..' +'..a.money(cP(h.id))end})local function wA(j,g)local h={id=j,to=g}local aU=g and d(-11035)or d(-823)return{'b',g and _.name(g)or aU,function()s.ask(aU..'?',a.T(cZ[j])..' · '..(g and _.name(g)or a.money(cP(j))),aU,function()
 local C,dI=T.run(T.by.souvenir,nil,h)return dI
 end)end,not g and a.money(cP(j))or nil,T.can(T.by.souvenir,nil,h)}end
 s.screens.keeps=function()local b=a.st.hero
 local e={{'h',d(-11036)},{'s',d(-11037)}}
 if not b.keeps then e[#e+1]={'t',d(-11038)}end
-for j,aT in ipairs(cZ)do
+for j,aU in ipairs(cZ)do
 local l=b.keeps and b.keeps[j]if l then
-e[#e+1]={'b',a.T(aT),function()s.go('keepsake',j)end,a.T(dn[l.status])}
+e[#e+1]={'b',a.T(aU),function()s.go('keepsake',j)end,a.T(dn[l.status])}
 e[#e+1]={'s',a.st.y0+l.day//336 ..' · '..a.Town.name(a.st.towns[l.town])}end
 end
 return e

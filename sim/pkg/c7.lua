@@ -285,8 +285,8 @@ local ah=c1(c,j)E.night('ruin')b.energy=L(b.energy,a.winter()and 55 or 75)E.fx({
 test=function(b,c)local l=a.st.tl and a.st.tl[c.id]if not(l and l.gone and l.who)then return d(-7331)end
 if(l.vis or-99)>a.st.day-7 then return d(-7332)end
 end,run=function(b,c)local l=Z(c)l.vis=a.st.day
-local c9={}for k in l.who:gmatch('%d+')do c9[#c9+1]=tonumber(k)end
-local f=c9[a.st.day//7%#c9+1]E.fx({mood=6})if f==4 or f==2 then b.stock=L(21,b.stock+1)end
+local c8={}for k in l.who:gmatch('%d+')do c8[#c8+1]=tonumber(k)end
+local f=c8[a.st.day//7%#c8+1]E.fx({mood=6})if f==4 or f==2 then b.stock=L(21,b.stock+1)end
 return a.T(cQ:get('folk')[f][2])end})
 local function ox(i,j,et)local aj=T.can(i,nil,j)return{'b',a.T(i.name),function()local ac=T.run(i,nil,j)if a.st.hero.dead then a.forget();s.home('dead')elseif ac and i.id=='ruin_sleep'then a.save();s.home('hero')end
 end,nil,aj}end
@@ -445,9 +445,9 @@ E.fx({health=-L(k,N(0,W().health-6))},'war')end
 local tS=E.unfit
 function E.unfit(bI,c,bn)return jK.unfit(bI)or tS(bI,c,bn)end
 E.CAUSE.war={'1sR','1sR'}local function BU(c,f)local b,A=W(),cJ()local cP=w.wage(c,420)*(f=='blind'and 16 or 8)//5
-local c7=f~='blind'and A.vet
-local aT=(f=='arm'and d(-7580)or f=='leg'and d(-7581)or d(-7582))..(c7 and d(-7583)or a.money(cP))
-local aj=mx(f=='blind'and 300 or 180)or not c7 and b.cash<cP and ag(d(-3979),a.money(cP))return{'b',aT,function()hI(f=='blind'and 300 or 180)if c7 then local i=e0();cP=L(cP,N(0,a.st.towns[i[1]].gov));if i[1]~=c.id then a.pay(i,{c.id,'gov'},cP,'care')end
+local c6=f~='blind'and A.vet
+local aU=(f=='arm'and d(-7580)or f=='leg'and d(-7581)or d(-7582))..(c6 and d(-7583)or a.money(cP))
+local aj=mx(f=='blind'and 300 or 180)or not c6 and b.cash<cP and ag(d(-3979),a.money(cP))return{'b',aU,function()hI(f=='blind'and 300 or 180)if c6 then local i=e0();cP=L(cP,N(0,a.st.towns[i[1]].gov));if i[1]~=c.id then a.pay(i,{c.id,'gov'},cP,'care')end
 else a.pay('hero',{c.id,'gov'},cP,'care')end
 if f=='blind'then
 if dA(a.year()>=1970 and 93 or 75)then
@@ -821,8 +821,8 @@ local aJ={'g'}for f=1,3 do aJ[f+1]={d(-7745)..G(ak:get('songk')[f]),function()pF
 aa(aJ)end
 aa({'b',ag(d(-7746),a.money(60*Q)),function()m8(e,c)end,nil,Ff(e,c)})aa({'s',d(-7747)})
 else
-local tj=ak:get('inst')local function aJ(A,aT,a8)aa({'img',64,function(t,h,m)a.Face.who(t,h,m,0.5,A)s.bold(h+66,m+6,a.People.name(A),20)s.text(h+66,m+32,G(tj[A.i])..' '..A.sk..d(-7748)..(a8 and''or d(-7749)..A.h),16)
-end})aa({'b',aT,a8})end
+local tj=ak:get('inst')local function aJ(A,aU,a8)aa({'img',64,function(t,h,m)a.Face.who(t,h,m,0.5,A)s.bold(h+66,m+6,a.People.name(A),20)s.text(h+66,m+32,G(tj[A.i])..' '..A.sk..d(-7748)..(a8 and''or d(-7749)..A.h),16)
+end})aa({'b',aU,a8})end
 for f,A in ipairs(e.m)do
 aa({'img',64,function(t,h,m)a.Face.who(t,h,m,0.5,A)s.bold(h+66,m+6,a.People.name(A),20)s.text(h+66,m+32,G(tj[A.i])..' '..A.sk..d(-7749)..A.h,16)s.btn(h+336,m+8,112,44,d(-7750),function()
 s.ask(d(-7751),a.People.name(A)..d(-7752),d(-7750),function()br(e,f);oo(e,-6)end)end)end})end
@@ -1003,18 +1003,18 @@ if not q or not q.towns then return end
 local X=q.civ and q.civ.of
 for C,c in ipairs(q.towns)do
 if c.rul then
-local al,db=0,0
+local al,da=0,0
 for z,Y in pairs(c.rul)do
 local u=eC[hl[z]]if u then
 al=al+u[10]local dK=(q.day-Y)//7
-db=db+(dK<12 and u[8]or dK<52 and u[8]//2 or 0)end
+da=da+(dK<12 and u[8]or dK<52 and u[8]//2 or 0)end
 end
 local K=w.pop(c)*(al<0 and-al or al)//100
 if K>0 then
 if al>0 then a.pay({c.id,'gov'},{c.id,'folk'},math.min(K,N(0,c.gov)),'rules')
 else a.pay({c.id,'biz'},{c.id,'gov'},math.min(K,N(0,c.biz)),'rules')end
 end
-if X and X.c==c.id and db~=0 then X.acc=(X.acc or 0)+db end
+if X and X.c==c.id and da~=0 then X.acc=(X.acc or 0)+da end
 end
 end
 end)a.on('year',function()local q=a.st
@@ -1345,8 +1345,8 @@ if a.year()<1938 or bS<40 or w.pop(i)<1500 or w.pop(e)<1500 then return end
 aG,dd,hd=bS//4+45,N(18*Q,bS*8),5
 end
 local k=a5(q.seed,q.day,i.id*32+au,f)%hd
-local c7=f==2 and a.Trade.pass(i.id,au)
-return c7 and 0 or a.Living.fare(a.px(N(3*Q,dd))),aG,f==2 and k+1 or k
+local c6=f==2 and a.Trade.pass(i.id,au)
+return c6 and 0 or a.Living.fare(a.px(N(3*Q,dd))),aG,f==2 and k+1 or k
 end
 a6.ticket=rb
 local function FI(c,M)local dC=M and a.K.by[M]for j=1,#c.plots do
@@ -1901,7 +1901,7 @@ cE(k>100 and{'26E','26E'}or{'26F','26F'},k>100 and kH or jf)
 end
 return ax
 end
-local function db(h,g)local o,v=g and g.rel or 0,Y()local b=h.h or 0
+local function da(h,g)local o,v=g and g.rel or 0,Y()local b=h.h or 0
 return G(ak:get(47).mood[h.p and(h.st=='dead'and 1 or h.st=='shot'and 2 or h.st=='kin'and 3 or h.st and 4 or(h.away or 0)>v and 5 or(h.quiet or 0)>v and 6
 or b>=75 and 7 or b>=45 and 8 or b>=20 and 9 or 10)or h.st=='dead'and 11 or h.st and 12 or o>=80 and 13 or o>=55 and 14 or o>=30 and 15 or 16])
 end
@@ -1914,7 +1914,7 @@ if b.dead then a.forget();s.home('dead')end
 end
 local function yt(f)local dv,c,b,v=f=='e',a.st.ties,W(),Y()local h=c and c[f]local e={{'h',dv and d(-8594)or d(-2494)}}if not h then e[2]={'t',dv and d(-8595)or d(-8596)};return e end
 local g=gm(f)local p,i,o=g or lj(h),lj(h,g),nil
-e[2]={'img',104,function(t,ba,a7)a.Face.who(t,ba,a7,0.85,p)s.bold(ba+104,a7+6,_.name(p),20)s.text(ba+104,a7+34,a.cap(G(bP(h)))..', '..(h.over or a.year())-h.by..d(-8597),17)s.text(ba+104,a7+58,db(h,g),16)
+e[2]={'img',104,function(t,ba,a7)a.Face.who(t,ba,a7,0.85,p)s.bold(ba+104,a7+6,_.name(p),20)s.text(ba+104,a7+34,a.cap(G(bP(h)))..', '..(h.over or a.year())-h.by..d(-8597),17)s.text(ba+104,a7+58,da(h,g),16)
 end}if dv then
 if not h.st then e[3]={'bar',d(-8598),h.h};e[4]={'bar',d(-8599),h.d}end
 e[#e+1]={'t',aO(ak:get(2)[h.why],i)}elseif g then
@@ -1944,7 +1944,7 @@ as.friend=function()return yt('f')end
 s.dealsMore[#s.dealsMore+1]={{'0c+','0c+'},'friend',function()return a.st.ties and a.st.ties.f end}s.dealsMore[#s.dealsMore+1]={{'26I','26I'},'foe',function()return a.st.ties and a.st.ties.e end}s.personMore[#s.personMore+1]=function(e,g)
 local c=a.st.ties
 local h=g.lt and c and c[g.lt]if not h then return end
-e[#e+1]={'s',a.cap(G(bP(h)))..' · '..db(h,g)}e[#e+1]={'b',g.lt=='e'and d(-8617)or d(-8618),function()s.go(g.lt=='e'and'foe'or'friend')end}
+e[#e+1]={'s',a.cap(G(bP(h)))..' · '..da(h,g)}e[#e+1]={'b',g.lt=='e'and d(-8617)or d(-8618),function()s.go(g.lt=='e'and'foe'or'friend')end}
 end
 function nH.words()local q=a.st
 local c=q and q.ties

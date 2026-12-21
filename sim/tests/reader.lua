@@ -253,7 +253,7 @@ for _,big in ipairs{false,true} do
   checkMap()
   for i=1,4 do assert(not M.on[i]) end
   for _,r in ipairs(M.rec) do
-    if type(r)=='table' and r[5]==2 then assert(r[2]>=544,'unexpected town name') end
+    if type(r)=='table' then assert(r[5]~=2,'a name with the names layer off') end
   end
 end
 M.big=false

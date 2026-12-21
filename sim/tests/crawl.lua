@@ -1,7 +1,7 @@
 -- The crawler: every screen and every kind of building, every button on it pressed, and every screen a button opens
 -- crawled the same way. After each tap: no swallowed error (S.err), at most 1024 drawing commands, no call longer
 -- than the reader allows, no text out of its frame or on other text, and not a cent appeared or vanished.
---   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en] [most taps]
+--   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en] [most taps]   (CRAWL_TIMERS=1: run the timers on every screen)
 local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 6000
 local files = {}
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
@@ -81,8 +81,10 @@ local function layout(at)
 end
 local function look(tag, quiet)
   local ok, err, fast = timed(on_draw, fake, canvas)
-  -- long work in steps (the map as a picture): the reader shows a word, runs the steps, then draws again
-  if ok and fast and U.busy and where() == 'map' then
+  -- long work in steps (the map as a picture): the reader shows a word, runs the steps, then draws again.
+  -- CRAWL_TIMERS=1 waits on every screen: the film of a journey and the days of work move on, and screens open
+  -- that a plain crawl never reaches
+  if ok and fast and U.busy and (where() == 'map' or os.getenv('CRAWL_TIMERS') == '1') then
     for _ = 1, 20 do
       if not U.busy then break end
       local list_ok, list_err, list_fast = timed(function() return fake.turn() end)
@@ -180,7 +182,7 @@ for _, ph in ipairs(PHASES) do
     for i = 1, #t.plots do
       local k = S.Town.at(t, i)
       local kid = k and k.id or 'empty'
-      if not kinds[kid] then kinds[kid] = true; add({ { 'town' }, { 'spot', i } }, t.id) end
+      if not kinds[kid] then kinds[kid] = true; add({ { 'place' }, { 'spot', i } }, t.id) end
     end
   end
   local taps0, bad0 = taps, bad

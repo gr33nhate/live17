@@ -772,8 +772,7 @@ local function drawLocal(center, sel, pin, trace)
       label(bx + 7, by + 2, name, 17)
     end
   end
-  V.cut(10, 544, 78, 24); V.box(10, 544, 78, 24)
-  label(22, 546, Wd.KM .. S.L(' км', ' km'), 16)
+  -- no scale: the player asked for none (0.36.2)
 end
 
 -- The whole world on one screen

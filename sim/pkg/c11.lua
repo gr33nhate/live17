@@ -2,7 +2,7 @@ return{function()
 do
 local a=Sim
 local d,s,aP=a.L,a.U,a.Hero
-local c5={}a.Living=c5
+local db={}a.Living=db
 local qb={{{'2p2','2p2'},35,{'2p3','2p3'}},{{'2p4','2p4'},20,{'2p5','2p5'}},{{'2p6','2p6'},30,{'2p7','2p7'}},
 {{'2p8','2p8'},42,{'2p9','2p9'}},{{'2pA','2pA'},24,{'2pB','2pB'}},{{'2pC','2pC'},48,{'2pD','2pD'}},{{'2pE','2pE'},25,{'2pF','2pF'}},
 {{'2pG','2pG'},65,{'2pH','2pH'}}}local function sN(b,j)if j==6 then
@@ -14,16 +14,16 @@ end
 return j~=3 and j~=8 or b.home and b.home.town==b.town
 end
 local function cP(j,k)return a.px(qb[j][2]*(k==2 and 3 or k))end
-function c5.quote()local b,K=a.st.hero,0
+function db.quote()local b,K=a.st.hero,0
 if b.living and not(b.jail or b.army or a.st.way)then
 for j in ipairs(qb)do if sN(b,j)then K=K+cP(j,b.living[j]or 0)end end
 end
 return K
 end
-function c5.fare(k)local b=a.st.hero
+function db.fare(k)local b=a.st.hero
 if a.Press.active('motors',b.town)then k=k*9//10 end
 return k-((b.passEnd or 0)>a.st.day and k*(b.discount or 0)//10 or 0)end
-function c5.week()local b,v=a.st.hero,a.st.day
+function db.week()local b,v=a.st.hero,a.st.day
 if not b or b.dead or b.jail or b.army or a.st.way or not b.living or b.billed==v then return end
 b.billed,b.skipped,b.spent,b.unpaidLiving=v,0,0,nil
 for j in ipairs(qb)do
@@ -48,13 +48,13 @@ end
 end
 end
 end
-a.on('week',c5.week)s.screens.living=function()local b=a.st.hero
-local e={{'h',d(-5097)},{'r',d(-11474),a.money(c5.quote())},{'s',d(-11475)}}
+a.on('week',db.week)s.screens.living=function()local b=a.st.hero
+local e={{'h',d(-5097)},{'r',d(-11474),a.money(db.quote())},{'s',d(-11475)}}
 if b.billed then e[#e+1]={'s',a.F(d(-11476),a.money(b.spent),b.skipped)}end
 for j,u in ipairs(qb)do
 local k=b.living and b.living[j]or 0
-local aT=k==0 and d(-11477)or(k==1 and'+'or'++')..' '..a.money(cP(j,k))
-e[#e+1]={'b',a.T(u[1])..' · '..aT,function()b.living=b.living or{};b.living[j]=(k+1)%3
+local aU=k==0 and d(-11477)or(k==1 and'+'or'++')..' '..a.money(cP(j,k))
+e[#e+1]={'b',a.T(u[1])..' · '..aU,function()b.living=b.living or{};b.living[j]=(k+1)%3
 end,a.T(u[3]),k==0 and not sN(b,j)and(j==6 and d(-11478)or d(-11479))or nil}
 end
 e[#e+1]={'b',d(-11480),function()b.living=nil;b.unpaidLiving=nil;a.save()end}e[#e+1]={'b',d(-1022),function()a.save();s.back()end}return e
@@ -71,7 +71,7 @@ guide={{'2pR','2pR'},65,{tr=8,rp=5}},partners={{'2pS','2pS'},80,{tr=15,rp=10
 doctor={{'14F','14F'},70,{gr=15,rp=5}},saved={{'2pX','2pX'},95,{gr=40,rp=20,tr=10}},betray={{'2oX','2oX'},90,{rs=40,tr=-30}},threat={{'2pY','2pY'},70,{fe=30,rs=15}},study={{'2pZ','2pZ'},90,{gr=35,rp=10,tr=10}},taught={{'2pa','2pa'},80,{gr=20,rp=20}},
 witness={{'2pb','2pb'},90,{rp=-20,fe=10}},wronged={{'2pc','2pc'},70,{rs=25}},stood={{'2pd','2pd'},75,{gr=20,rp=15,tr=10}},rescue={{'2pe','2pe'},70,{gr=20,rp=10}},
 kept={{'2pf','2pf'},60,{tr=15,gr=5}},broke={{'2pg','2pg'},70,{tr=-25,rs=20}},}O.KIND=aH
-local function aT(f)return aH[f]and aH[f][1]or{'?','?'}end
+local function aU(f)return aH[f]and aH[f][1]or{'?','?'}end
 function O.last(g)return g.mem and g.mem[#g.mem]end
 a.on('load',function(q)for C,g in ipairs(q.hero.pp)do
 local az=g.memory
@@ -140,7 +140,7 @@ if not A.u and q.day-A.d>=56 and x then
 local c=q.towns[g.town]if x.gr>=35 and x.gr>x.rs and g.age>=18 then
 if not b.job and not b.hasRec and not b.mayor and not b.jail and not b.army and g.work>0 and G.isOpen(c,g.work)then
 A.u='ref';b.hasRec=true
-be({'2ps','2ps'},0,_.full(g),g.f and'а'or'',aT(A.k),G.at(c,g.work).name)
+be({'2ps','2ps'},0,_.full(g),g.f and'а'or'',aU(A.k),G.at(c,g.work).name)
 elseif Er(b)and A.w>=60 and c.folk>=50 then
 A.u=true
 local k=L(2000,(c.folk or 0)//50)if k>0 then a.pay({c.id,'folk'},'hero',k,'gift');be({'2pt','2pt'},0,_.full(g),a.money(k))end
@@ -204,7 +204,7 @@ if k>=15 then e[#e+1]={'r',a.T(v[2]),El(k)}end
 end
 end
 if g.mem and#g.mem>0 then
-e[#e+1]={'s',d(-11521)}for C,A in ipairs(g.mem)do e[#e+1]={'t',(a.st.y0+A.d//336)..' · '..a.T(aT(A.k))..(A.u and d(-11522)or'')}end
+e[#e+1]={'s',d(-11521)}for C,A in ipairs(g.mem)do e[#e+1]={'t',(a.st.y0+A.d//336)..' · '..a.T(aU(A.k))..(A.u and d(-11522)or'')}end
 end
 local A=O.last(g)if A then
 if A.family then e[#e+1]={'s',d(-11523)}end
@@ -316,12 +316,12 @@ b.plan=b.plan or{mode=1,days={},floor=0,health=40,target=0,family=true}return b.
 end
 local function bO(g)return g.mode==8 and(g.days[a.weekday()]or 1)or g.mode
 end
-function _.market(c)local R=w.find(c,'food')local c6=R[1]local g=a.st.hero.plan
-if not g or bO(g)~=3 then return c6 end
+function _.market(c)local R=w.find(c,'food')local c5=R[1]local g=a.st.hero.plan
+if not g or bO(g)~=3 then return c5 end
 for C,j in ipairs(R)do
-if T.costOf(T.by.buy_food,c,j)<T.costOf(T.by.buy_food,c,c6)then c6=j end
+if T.costOf(T.by.buy_food,c,j)<T.costOf(T.by.buy_food,c,c5)then c5=j end
 end
-return c6
+return c5
 end
 local function s2(b,aG)if b.energy<15 or a.st.min+aG>a.DAY then return false end
 b.energy,a.st.min=b.energy-6,a.st.min+aG
@@ -405,7 +405,7 @@ end
 local function ah(j)return a.T(ye[j][1])end
 local function qs(f,R)local g=_.get()for j,k in ipairs(R)do if k==g[f]then g[f]=R[j%#R+1];break end end
 end
-local function oR(f,aT)local g=_.get()return{'b',aT,function()g[f]=not g[f]end,g[f]and d(-11581)or d(-4270)}
+local function oR(f,aU)local g=_.get()return{'b',aU,function()g[f]=not g[f]end,g[f]and d(-11581)or d(-4270)}
 end
 s.screens.stops=function()local g=_.get()local e={{'h',d(-11582)},{'s',d(-11583)},
 {'b',d(-11584),function()qs('health',{40,50,65,80,0})end,tostring(g.health)},{'b',d(-11585),function()qs('floor',{0,100,500,1000,2500,5000})end,a.money(g.floor)},oR('food',d(-11586)),oR('job',d(-11587)),
