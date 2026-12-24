@@ -1,15 +1,20 @@
-local N=13
+local N=7
 local NAMES={'on_load','on_draw','on_input','on_tick','on_resume','on_leave'}
 local dir
 if rawget(_G,'package')and dofile then
 local d=debug and debug.getinfo and debug.getinfo(1,'S')local s=d and d.source
 dir=type(s)=='string'and s:sub(1,1)=='@'and(s:sub(2):match('^(.*/)')or'')or''
 end
+local function read(i)
+if i==0 then i=N+1 end
+if dir then return pcall(dofile,dir..'c'..i..'.lua')end
+return pcall(require,'c'..i)
+end
 local function run(c)
 for i=1,N do
 local t=dir and dofile(dir..'c'..i..'.lua')or require('c'..i)
 local f=t[1]t[1]=nil
-f()f,t=nil,nil
+f(read)f,t=nil,nil
 if c and c.gc then pcall(c.gc.collect,c.gc)elseif rawget(_G,'collectgarbage')then collectgarbage()end
 end
 end

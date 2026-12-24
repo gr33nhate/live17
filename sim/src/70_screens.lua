@@ -134,7 +134,7 @@ scr.start = function()
   local w = S.saveTitle()
   if w then
     if w == '' then w = nil end
-    b[#b + 1] = { 'b', w and L('Продолжить: ', 'Go on: ') .. w or L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(L('Сохранение не читается.', 'The save cannot be read.')) end end }
+    b[#b + 1] = { 'b', w and L('Продолжить: ', 'Go on: ') .. w or L('Продолжить жизнь', 'Go on with the life'), function() if S.load() then U.home(S.st.hero.dead and 'dead' or 'hero') else S.note(S.noRoom or L('Сохранение не читается.', 'The save cannot be read.')) end end }
   end
   b[#b + 1] = { 'g', { L('Новая жизнь', 'A new life'), U.link('creator') }, { L('Случайная судьба', 'Random fate'), function()
     local C = S.Create

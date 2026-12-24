@@ -158,6 +158,7 @@ function R.bmp(c)
     if MASK ~= -1 then for i = a, a + ROW - 1 do bits[i] = bits[i] & MASK end end
     rows[#rows + 1] = pack(FMT, unpack(bits, a, a + ROW - 1))
   end
+  S.room()
   local data = table.concat(rows)
   rows = nil
   local head = 14 + 40 + 8

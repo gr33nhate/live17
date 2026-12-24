@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import TOKEN, compact_lua  # noqa: E402
 from lua_shrink import shrink_locals  # noqa: E402
 from text_bank import bank_texts, data_files, code_of  # noqa: E402
+from overlay import name_keys, overlay, profile  # noqa: E402
 
 SRC, PKG = ROOT / "sim" / "src", ROOT / "sim" / "pkg"
 # SIM_PKG=<dir> builds into another folder and makes no package; SIM_SKIP=<file name> leaves one module out:
@@ -192,11 +193,16 @@ if rawget(_G,'package')and dofile then
 local d=debug and debug.getinfo and debug.getinfo(1,'S')local s=d and d.source
 dir=type(s)=='string'and s:sub(1,1)=='@'and(s:sub(2):match('^(.*/)')or'')or''
 end
+local function read(i)
+if i==0 then i=N+1 end
+if dir then return pcall(dofile,dir..'c'..i..'.lua')end
+return pcall(require,'c'..i)
+end
 local function run(c)
 for i=1,N do
 local t=dir and dofile(dir..'c'..i..'.lua')or require('c'..i)
 local f=t[1]t[1]=nil
-f()f,t=nil,nil
+f(read)f,t=nil,nil
 if c and c.gc then pcall(c.gc.collect,c.gc)elseif rawget(_G,'collectgarbage')then collectgarbage()end
 end
 end
@@ -231,7 +237,7 @@ def split_parts(modules):
     parts.append("".join(current))
     out = []
     for i, body in enumerate(parts, 1):
-        text = "return{function()\n" + body + "\nend}\n"
+        text = "return{function(...)\n" + body + "\nend}\n"
         res = subprocess.run(["luac5.4", "-p", "-"], input=text, capture_output=True, text=True)
         if res.returncode:
             sys.exit(f"code part {i} does not compile on its own: " + res.stderr)
@@ -239,6 +245,17 @@ def split_parts(modules):
     if len(out) > 30:
         sys.exit("too many code parts for the reader (32 files at most)")
     return out
+
+
+FILES = 32  # code files in a package, index.lua among them
+
+
+def hot_names():
+    """sim/hot.txt (made by sim/tests/hot.lua): which functions stay in memory and which lie together on the card."""
+    if os.environ.get("SIM_HOT") == "none":
+        return {}
+    path = pathlib.Path(os.environ.get("SIM_HOT") or ROOT / "sim" / "hot.txt")
+    return dict(reversed(line.split("\t")) for line in path.read_text(encoding="utf-8").splitlines())
 
 
 def main():
@@ -251,6 +268,7 @@ def main():
     # SIM_RAW=1 keeps the code as written: the lines of the built file are the lines of sim/src (for coverage)
     if not os.environ.get("SIM_RAW"):
         parts = [compact_lua(part) + "\n" for part in parts]
+    keys = name_keys(parts, TOKEN) if not os.environ.get("SIM_RAW") else None
     code = BOUNDARY.join(part.removesuffix("\n") for part in parts) + "\n"
     (PKG / "data").mkdir(parents=True, exist_ok=True)
     banks = {}
@@ -291,20 +309,56 @@ def main():
     for old in (PKG / "data").glob("*.txt"):
         if old.name not in banks:
             old.unlink()
+    names = [p.name for p in sorted(SRC.glob("*.lua")) if p.name != os.environ.get("SIM_SKIP")]
+    # Cold functions leave for files of their own: c1..cN stay in memory, cN+1 tells whether the host reads a file
+    # twice, the rest are read at a call and let go. SIM_COLD=0 keeps the whole code in memory.
+    cold_files = []
+    if not os.environ.get("SIM_RAW") and os.environ.get("SIM_COLD") != "0" and not os.environ.get("SIM_PROFILE") and "--plain" not in sys.argv:
+        stay = hot_names()
+        staying = split_parts(overlay(names, keys, modules, TOKEN, stay, 1, 1)[0])  # how many parts stay, to number the files
+        first = len(staying) + 2
+        modules, cold_files, report = overlay(names, keys, modules, TOKEN, stay, first, FILES - first)
+        for text in cold_files:
+            res = subprocess.run(["luac5.4", "-p", "-"], input=text, capture_output=True, text=True)
+            if res.returncode:
+                sys.exit("a cold file does not compile: " + res.stderr)
+        away = [r for r in report if not r[3]]
+        print(f"cold: {len(away)} functions, {sum(r[2] for r in away)} bytes in {len(cold_files)} files; "
+              f"the largest {max(len(t.encode()) for t in cold_files)}")
+        if os.environ.get("SIM_REPORT"):
+            pathlib.Path(os.environ["SIM_REPORT"]).write_text("".join("\t".join(map(str, r)) + "\n" for r in report))
+    if os.environ.get("SIM_PROFILE"):
+        modules = profile(names, keys, modules, TOKEN)
     pieces = split_parts(modules)
+    if cold_files:
+        if len(pieces) != first - 2:
+            sys.exit("the number of code parts changed while the cold files were made")
     for i, text in enumerate(pieces, 1):
         temp = PKG / f"c{i}.tmp"
         temp.write_text(text, encoding="utf-8")
         temp.replace(PKG / f"c{i}.lua")
+    resident = len(pieces)
+    if cold_files:
+        pieces = pieces + ["Sim.ov={}error('',0)\n"] + cold_files
+        for i, text in enumerate(pieces[resident:], resident + 1):
+            temp = PKG / f"c{i}.tmp"
+            temp.write_text(text, encoding="utf-8")
+            temp.replace(PKG / f"c{i}.lua")
     for stale in PKG.glob("c*.lua"):
         if re.fullmatch(r"c\d+\.lua", stale.name) and int(stale.name[1:-4]) > len(pieces):
             stale.unlink()
     temp = PKG / "index.tmp"
-    temp.write_text(LOADER % len(pieces), encoding="utf-8")
+    temp.write_text(LOADER % resident, encoding="utf-8")
     temp.replace(PKG / "index.lua")
     manifest = {"app_id": "lifesim", "display_name": "Life17 Sim", "version": version, "author": "Life17",
                 "description": "Life simulator: a world made of buildings. RU / EN", "entry": "index.lua", "api": "2.0", "permissions": []}
-    (PKG / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    # The studio gives ctx.package only the files that the manifest lists. The package for the reader keeps the manifest
+    # that is known to install: there the data section is read without a list.
+    def write_manifest(studio):
+        listed = {"data_files": [{"name": p.name, "format": "txt", "max_bytes": (p.stat().st_size + 4095) // 4096 * 4096}
+                                 for p in sorted((PKG / "data").glob("*.txt"))]} if studio else {}
+        (PKG / "manifest.json").write_text(json.dumps({**manifest, **listed}, ensure_ascii=False), encoding="utf-8")
+    write_manifest(studio=True)
     icon = ROOT / "Life17" / "icon.png"
     if icon.exists() and not (PKG / "icon.png").exists():
         (PKG / "icon.png").write_bytes(icon.read_bytes())
@@ -325,7 +379,11 @@ def main():
                 sys.exit(result.stdout)
             print(f"{test} OK")
     py = ROOT / ".venv" / "bin" / "python"
-    res = subprocess.run([str(py), str(ROOT / "tools" / "xtpack.py"), str(PKG), "-o", str(out), "--big"], capture_output=True, text=True)
+    write_manifest(studio=False)
+    try:
+        res = subprocess.run([str(py), str(ROOT / "tools" / "xtpack.py"), str(PKG), "-o", str(out), "--big"], capture_output=True, text=True)
+    finally:
+        write_manifest(studio=True)
     if res.returncode != 0:
         sys.exit("xtpack failed: " + res.stderr)
     print(res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "", f"-> {out.name}, {out.stat().st_size} bytes")

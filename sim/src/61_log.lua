@@ -20,7 +20,7 @@ end
 -- the whole file: the session now, then the one before it
 function Log.text()
   local h = S.st and S.st.hero
-  local head = 'LifeSim ' .. S.ver .. ' bank ' .. tostring(S.bankMode) .. ' mem ' .. S.memKB() .. 'KB peak ' .. Log.peak .. 'KB (' .. Log.at .. ')'
+  local head = 'LifeSim ' .. S.ver .. ' bank ' .. tostring(S.bankMode) .. ' heap ' .. S.POOL .. 'KB mem ' .. S.memKB() .. 'KB peak ' .. Log.peak .. 'KB (' .. Log.at .. ')'
     .. (h and (' year ' .. S.year() .. ' age ' .. S.Hero.age() .. ' towns ' .. #S.st.towns .. ' people ' .. #h.pp) or '')
   return head .. '\n== this session\n' .. table.concat(Log.lines, '\n') .. (prev and ('\n== the session before\n' .. prev) or '') .. '\n'
 end

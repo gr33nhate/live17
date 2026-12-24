@@ -1,0 +1,1564 @@
+ads 2	75_house.lua Town.price
+ads 2	84_money.lua Town.price
+ads 2	84_money.lua ad
+ads 2	84_money.lua scr.ads
+ads 2	86_civic.lua wardInfo
+ads 2	98_life.lua townPart
+aims 2	93_end.lua scr.aims
+ask 2	70_screens.lua scr.ask
+bag 2	81_things.lua carNow
+bag 2	81_things.lua line
+bag 2	81_things.lua load
+bag 2	81_things.lua room
+bag 2	81_things.lua scr.bag
+bag 2	99_archive.lua M.rows
+band 2	58_face.lua Face.hero
+band 2	58_face.lua build
+band 2	89_army.lua band
+band 2	89_army.lua scr.band
+band 2	89_army.lua stage
+bank 2	50_acts.lua .test#5
+bank 2	70_screens.lua U.moneyRow
+bank 2	84_money.lua M.limit
+bank 2	84_money.lua M.service
+bank 2	84_money.lua loanOf
+bank 2	84_money.lua scr.bank
+bank 2	84_money.lua sums
+bid 2	84_money.lua scr.bid
+bio 2	80_save.lua S.readFile
+bio 2	93_end.lua hall
+bio 2	93_end.lua rd
+bio 2	93_end.lua scr.bio
+biography 2	99_biography.lua U.screens.biography
+biography 2	99_biography.lua money
+biography 2	99_secrets.lua Sec.title
+biz 2	85_biz.lua cb
+biz 2	85_biz.lua scr.biz
+biz_big 2	85_biz.lua bigRow
+biz_big 2	85_biz.lua firstWith
+biz_big 2	85_biz.lua scr.biz_big
+biz_gear 2	61_log.lua Log.err
+biz_gear 2	85_biz.lua at
+biz_gear 2	85_biz.lua scr.biz_gear
+biz_gear 2	85_biz.lua townOf
+biz_one 2	85_biz.lua scr.biz_one
+biz_open 2	75_house.lua cells
+biz_open 2	75_house.lua comforts
+biz_open 2	85_biz.lua branchFor
+biz_open 2	85_biz.lua scr.biz_open
+biz_open 2	88_towns.lua stock
+biz_rival 2	85_biz.lua scr.biz_rival
+biz_stake 2	85_biz.lua scr.biz_stake
+body 2	82_body.lua .test
+body 2	82_body.lua risk
+body 2	82_body.lua room
+body 2	82_body.lua scr.body
+body 2	84_money.lua M.billMax
+breakout 2	87_law.lua scr.breakout
+budget 2	99_finance.lua F.forecast
+budget 2	99_finance.lua F.total
+budget 2	99_finance.lua U.screens.budget
+budget 2	99_living.lua V.quote
+care 2	82_body.lua .test#6
+care 2	82_body.lua scr.care
+career 2	99_career.lua U.screens.career
+career 2	99_career.lua field
+cars 2	81_things.lua icon
+cars 2	81_things.lua offers
+cars 2	81_things.lua right
+cars 2	81_things.lua scr.cars
+cars 2	81_things.lua sharp
+cat 2	30_town.lua kindOf
+cat 2	42_self.lua Self.need
+cat 2	50_acts.lua .test#2
+cat 2	50_acts.lua A.shown
+cat 2	70_screens.lua kindsWith
+cat 2	70_screens.lua scr.cat
+cat 3	50_acts.lua .run#2
+cat 3	82_body.lua .test#5
+cat 3	82_body.lua .test#7
+chapters 2	99_chains.lua U.screens.chapters
+city 2	70_screens.lua scr.city
+city 2	86_civic.lua C.mayor
+city 2	86_civic.lua C.ruin
+city 2	86_civic.lua census
+city 2	86_civic.lua scaleRows
+city 2	86_civic.lua scr.city
+city 2	88_towns.lua TL.ledger
+city 2	88_towns.lua U.screens.city
+city 2	88_towns.lua lines
+city 2	90_rules.lua U.screens.city
+city 2	90_rules.lua names
+city 2	97_state.lua U.screens.city
+city_card 2	20_world.lua W.reach
+city_card 2	99_dashboard.lua U.screens.city_card
+city_card 2	99_dashboard.lua metrics
+clan 2	93_end.lua scr.clan
+clinic 2	50_acts.lua .test#3
+clinic 2	50_acts.lua .test#4
+clinic 2	50_acts.lua S.medCost
+clinic 2	82_body.lua .cost
+clinic 2	82_body.lua .test#3
+clinic 2	82_body.lua .test#4
+clinic 2	82_body.lua B.near
+clinic 2	82_body.lua btn
+clinic 2	82_body.lua doctorFrom
+clinic 2	82_body.lua htabs
+clinic 2	82_body.lua scr.clinic
+clinic 2	82_body.lua shut
+clinic 2	84_money.lua M.bill
+clinic 3	42_self.lua Self.words
+code 2	72_create.lua card
+code 2	72_create.lua scr.code
+compare 2	83_work.lua weekPay
+compare 2	99_dashboard.lua D.compare
+compare 2	99_dashboard.lua U.screens.compare
+crafts 2	82_body.lua scr.crafts
+creator 2	58_face.lua V.rollHero
+creator 2	72_create.lua free
+creator 2	72_create.lua rollName
+creator 2	72_create.lua scr.creator
+creator 2	72_create.lua years
+crew 2	98_halls.lua U.screens.crew
+cvsum 2	60_ui.lua U.pad
+cvsum 2	86_civic.lua padRows
+cvsum 2	86_civic.lua scr.cvsum
+dares 2	93_end.lua count
+dares 2	93_end.lua dareOpen
+dares 2	93_end.lua scr.dares
+dares 2	93_end.lua star
+day 3	30_town.lua Town.close
+day 3	40_hero.lua Hero.closed
+day 3	40_hero.lua Hero.medicate
+day 3	40_hero.lua weekStart
+day 3	42_self.lua Self.apply
+day 3	47_rep.lua 
+day 3	47_rep.lua Rep.add
+day 3	55_people.lua P.closed
+day 3	55_people.lua P.full
+day 3	75_house.lua 
+day 3	76_press.lua Press.spawn
+day 3	76_press.lua Press.wave
+day 3	76_press.lua fallIll
+day 3	76_press.lua lifeTags
+day 3	76_press.lua weekEvents
+day 3	77_talk.lua 
+day 3	78_days.lua atHome
+day 3	78_days.lua push
+day 3	78_days.lua walk
+day 3	79_family.lua household
+day 3	79_family.lua week
+day 3	81_things.lua 
+day 3	82_body.lua 
+day 3	82_body.lua count
+day 3	82_body.lua fx
+day 3	82_body.lua num
+day 3	82_body.lua pay
+day 3	82_body.lua run
+day 3	82_body.lua temperWeek
+day 3	83_work.lua #2
+day 3	84_money.lua 
+day 3	85_biz.lua shareWeek
+day 3	86_civic.lua #2
+day 3	86_civic.lua alive
+day 3	86_civic.lua big
+day 3	86_civic.lua doom
+day 3	86_civic.lua npcFlight
+day 3	86_civic.lua push
+day 3	86_civic.lua service
+day 3	86_civic.lua works
+day 3	88_towns.lua crimeWeek
+day 3	89_army.lua 
+day 3	90_rules.lua 
+day 3	92_ties.lua biz
+day 3	92_ties.lua push
+day 3	92_ties.lua weekE
+day 3	92_ties.lua weekF
+day 3	93_end.lua 
+day 3	93_end.lua clanWeek
+day 3	94_dream.lua 
+day 3	95_echo.lua #2
+day 3	95_echo.lua #5
+day 3	95_echo.lua anyone
+day 3	95_echo.lua push
+day 3	96_street.lua #2
+day 3	96_street.lua give
+day 3	97_state.lua 
+day 3	97_state.lua era
+day 3	98_halls.lua 
+day 3	98_life.lua #2
+day 3	99_chains.lua M.tick
+day 3	99_chains.lua trigger
+day 3	99_chains.lua valid
+day 3	99_chains.lua workplace
+day 3	99_living.lua V.week
+day 3	99_memory.lua M.id
+day 3	99_memory.lua M.week
+day 3	99_secrets.lua Sec.week
+day 3	99_twobills.lua S.Household.bills
+day 3	99_zsituations.lua M.offer
+day 3	99_zsituations.lua M.pick
+day 3	99_zsituations.lua home
+deals 3	95_echo.lua eraRow
+deeds 2	99_legacy.lua U.screens.deeds
+dream 2	94_dream.lua U.screens.dream
+dream 2	94_dream.lua day
+duties 2	99_secrets.lua scr.duties
+duties 3	60_ui.lua U.back
+era 2	95_echo.lua T
+era 2	95_echo.lua get
+era 2	95_echo.lua scr.era
+era 2	98_life.lua Life.pct
+era 2	98_life.lua U.screens.era
+era 2	98_life.lua drivers
+estates 2	75_house.lua scr.estates
+events 2	76_press.lua head
+events 2	76_press.lua natPair
+events 2	76_press.lua rule
+events 2	76_press.lua scr.events
+events 3	76_press.lua optCan
+face 2	72_create.lua scr.face
+family 2	79_family.lua homeHere
+family 2	79_family.lua scr.family
+family 2	79_family.lua scr.tree
+fate 2	74_fate.lua Story.traitLines
+fate 2	74_fate.lua scr.fate
+flat 2	70_screens.lua scr.flat
+flee 2	86_civic.lua office
+flee 2	86_civic.lua scr.flee
+foe 2	58_face.lua flip
+foe 2	92_ties.lua odds
+foe 2	92_ties.lua page2
+foe 2	92_ties.lua say
+foe 2	92_ties.lua scr.foe
+friend 2	92_ties.lua T
+friend 2	92_ties.lua argsOf
+friend 2	92_ties.lua bite
+friend 2	92_ties.lua mood
+friend 2	92_ties.lua scr.friend
+friend 2	92_ties.lua sumOf
+friend 2	92_ties.lua title
+front 2	89_army.lua scr.front
+garage 2	81_things.lua scr.garage
+gen 2	20_world.lua W.free
+gen 2	20_world.lua W.near
+gen 2	20_world.lua spread
+gen 2	30_town.lua Town.found
+gen 2	30_town.lua Town.settle
+gen 2	30_town.lua grow
+gen 2	30_town.lua pick
+gen 2	70_screens.lua scr.gen
+gen 3	20_world.lua corner
+gen 3	20_world.lua field
+gen 3	20_world.lua hexAt
+gen 3	20_world.lua layRoad
+gen 3	20_world.lua makeLand
+gen 3	20_world.lua makeNations
+gen 3	20_world.lua makeRails
+gen 3	20_world.lua makeRivers
+gen 3	20_world.lua makeRoads
+gen 3	20_world.lua sites
+gen 3	30_town.lua Town.leave
+gen 3	30_town.lua makeRoom
+gen 3	30_town.lua rebuild
+gen 3	40_hero.lua Hero.new
+gen 3	42_self.lua forget
+gen 3	44_perks.lua #2
+gen 3	55_people.lua P.family
+gen 3	55_people.lua somePlot
+gen 3	60_ui.lua 
+gen 3	61_log.lua 
+gen 3	70_screens.lua 
+gen 3	70_screens.lua resetPlace
+gen 3	75_house.lua #4
+gen 3	76_press.lua #2
+gen 3	76_press.lua #5
+gen 3	83_work.lua 
+gen 3	83_work.lua clearWork
+gen 3	86_civic.lua #4
+gen 3	88_towns.lua 
+gen 3	88_towns.lua Town.leave
+gen 3	88_towns.lua dropCaps
+gen 3	88_towns.lua nations
+gen 3	89_army.lua #2
+gen 3	91_road.lua 
+gen 3	91_road.lua #3
+gen 3	92_ties.lua #3
+gen 3	93_end.lua #2
+gen 3	94_dream.lua #2
+gen 3	95_echo.lua #3
+gen 3	99_biography.lua 
+gen 3	99_biography.lua M.post
+gen 3	99_biography.lua init
+gen 3	99_finance.lua 
+gen 3	99_finance.lua init
+gigs 1	83_work.lua gigPay
+gigs 2	50_acts.lua .test#10
+gigs 2	50_acts.lua A.season
+gigs 2	83_work.lua offers
+gigs 2	83_work.lua scr.gigs
+gigs 2	83_work.lua seen
+gigs 3	83_work.lua game
+gigs 3	83_work.lua gig
+gigs 3	83_work.lua give
+gigs 3	83_work.lua learn
+gigs 3	83_work.lua show
+gigs 3	83_work.lua stars
+great 2	86_civic.lua scr.great
+great 2	86_civic.lua sign
+great 2	86_civic.lua tabs
+great 2	86_civic.lua useTab
+habits 2	77_talk.lua ()
+habits 2	77_talk.lua T
+habits 2	77_talk.lua reqText
+habits 2	78_days.lua Days.spec
+habits 2	78_days.lua cur
+habits 2	78_days.lua pageOf
+habits 2	78_days.lua say
+habits 2	82_body.lua habits
+habits 2	82_body.lua scr.habits
+hall 2	20_world.lua W.nearest
+hall 2	58_face.lua Face.random
+hall 2	86_civic.lua checks
+hall 2	86_civic.lua deposit
+hall 2	86_civic.lua fame
+hall 2	86_civic.lua poll
+hall 2	86_civic.lua scr.hall
+hall 2	86_civic.lua spendNo
+hall 2	86_civic.lua wantedIn
+hall 2	87_law.lua Law.wanted
+hall_raze 2	98_halls.lua U.screens.hall_raze
+hall_raze 2	98_halls.lua gone
+heir 2	79_family.lua scr.heir
+help 2	93_end.lua scr.help
+hero 3	83_work.lua M.resetTab
+hero 3	99_dashboard.lua D.rows
+hero 3	99_memory.lua note
+home 2	50_acts.lua .cost#2
+home 2	50_acts.lua .test#17
+home 2	50_acts.lua .test#20
+home 2	50_acts.lua A.ownHome
+home 2	55_people.lua .test#3
+home 2	55_people.lua here
+home 2	70_screens.lua scr.home
+home 2	99_biography.lua M.rows
+home 3	47_rep.lua Rep.at
+home 3	50_acts.lua A.flatPrice
+home 3	55_people.lua .run#3
+home 3	55_people.lua P.MAX
+home 3	55_people.lua P.add
+home 3	55_people.lua P.chance
+home 3	55_people.lua warm
+home 3	60_ui.lua U.ask
+home 3	92_ties.lua note
+home 3	94_dream.lua push
+home 3	99_biography.lua .run
+home 3	99_memory.lua P.chance
+home 3	99_zzlife.lua X.recent
+house 1	75_house.lua U.heavy.house
+house 1	75_house.lua famSize
+house 1	75_house.lua keyOf
+house 1	75_house.lua plan
+house 1	75_house.lua view
+house 2	62_iso.lua Iso.begin
+house 2	62_iso.lua Iso.tidy
+house 2	62_iso.lua hatch
+house 2	62_iso.lua mark
+house 2	62_iso.lua path
+house 2	62_iso.lua row
+house 2	62_iso.lua tree
+house 2	75_house.lua about
+house 2	75_house.lua ball
+house 2	75_house.lua build
+house 2	75_house.lua drawing
+house 2	75_house.lua frame
+house 2	75_house.lua has
+house 2	75_house.lua lamp
+house 2	75_house.lua layout
+house 2	75_house.lua lines
+house 2	75_house.lua modernTown
+house 2	75_house.lua page
+house 2	75_house.lua person
+house 2	75_house.lua qOf
+house 2	75_house.lua ring
+house 2	75_house.lua roof
+house 2	75_house.lua roomName
+house 2	75_house.lua scr.house
+house 2	75_house.lua shade
+house 2	75_house.lua solid
+house 2	75_house.lua stamp
+house 2	75_house.lua total
+house 2	75_house.lua window
+house 2	75_house.lua yardOf
+house 3	75_house.lua DRAW.A
+house 3	75_house.lua DRAW.B
+house 3	75_house.lua DRAW.C
+house 3	75_house.lua DRAW.D
+house 3	75_house.lua DRAW.E
+house 3	75_house.lua DRAW.F
+house 3	75_house.lua DRAW.G
+house 3	75_house.lua DRAW.H
+house 3	75_house.lua DRAW.I
+house 3	75_house.lua DRAW.J
+house 3	75_house.lua DRAW.K
+house 3	75_house.lua DRAW.L
+house 3	75_house.lua DRAW.M
+house 3	75_house.lua DRAW.N
+house 3	75_house.lua DRAW.O
+house 3	75_house.lua DRAW.P
+house 3	75_house.lua DRAW.Q
+house 3	75_house.lua DRAW.R
+house 3	75_house.lua DRAW.S
+house 3	75_house.lua DRAW.T
+house 3	75_house.lua DRAW.U
+house 3	75_house.lua DRAW.V
+house 3	75_house.lua DRAW.W
+house 3	75_house.lua DRAW.X
+house 3	75_house.lua DRAW.Y
+house 3	75_house.lua DRAW.Z
+house 3	75_house.lua DRAW.a
+house 3	75_house.lua DRAW.b
+house 3	75_house.lua DRAW.c
+house 3	75_house.lua DRAW.d
+house 3	75_house.lua DRAW.e
+house 3	75_house.lua DRAW.f
+house 3	75_house.lua DRAW.k
+house 3	75_house.lua DRAW.l
+house 3	75_house.lua DRAW.o
+house 3	75_house.lua DRAW.p
+house 3	75_house.lua DRAW.r
+house 3	75_house.lua DRAW.s
+house 3	75_house.lua DRAW.w
+house 3	75_house.lua cell
+house 3	75_house.lua picture
+house 3	75_house.lua rows
+house 3	85_biz.lua B.of
+house 3	86_civic.lua C.keep
+house 3	98_halls.lua Hall.panel
+job_leave 2	83_work.lua scr.job_leave
+journal 2	88_towns.lua []
+journal 2	88_towns.lua makePast
+journal 3	76_press.lua chronicle
+journal 3	76_press.lua papers
+journal 3	94_dream.lua note
+journal 3	94_dream.lua person
+keeps 2	99_archive.lua U.screens.keeps
+keepsake 2	99_archive.lua U.screens.keepsake
+kid 2	79_family.lua scr.kid
+law 2	87_law.lua Law.code
+law 2	87_law.lua Law.risk
+law 2	87_law.lua fameAt
+law 2	87_law.lua natHere
+law 2	87_law.lua scr.law
+law 2	87_law.lua state
+law 2	87_law.lua watch
+lawcode 2	87_law.lua scr.lawcode
+lawcode 2	87_law.lua span
+lawcode 2	87_law.lua theft
+layers 2	70_screens.lua scr.layers
+layers 3	10_catalog.lua K.weeks
+layers 3	65_map.lua M.toggle
+layers 3	65_map.lua saveView
+legacy 2	99_legacy.lua U.screens.legacy
+leisure 2	99_mind.lua U.screens.leisure
+letter 2	72_create.lua scr.letter
+list 2	70_screens.lua scr.list
+living 2	99_living.lua U.screens.living
+loan 2	84_money.lua scr.loan
+local_history 2	99_legacy.lua U.screens.local_history
+local_history 2	99_legacy.lua snapshot
+log 2	61_log.lua U.screens.log
+map 3	65_map.lua Art.house
+map 3	65_map.lua M.hexAt
+map 3	65_map.lua drawLocal
+map 3	65_map.lua drawNature
+map 3	65_map.lua drawOverview
+map 3	65_map.lua hexPaths
+map 3	65_map.lua hill
+map 3	65_map.lua mountain
+map 3	66_raster.lua R.new
+map 3	70_screens.lua U.openWard
+map 3	70_screens.lua scr.map
+menu 2	93_end.lua scr.menu
+menu 2	99_zsituations.lua U.screens.menu
+mission 2	83_work.lua scr.mission
+mortality 2	99_legacy.lua U.screens.mortality
+mortality 2	99_legacy.lua cause
+obit 2	93_end.lua scr.obit
+office 2	86_civic.lua scr.office
+office 2	90_rules.lua U.screens.office
+office 2	97_state.lua U.screens.office
+opus 2	94_dream.lua U.screens.opus
+opus 2	94_dream.lua skill
+origin 2	74_fate.lua scr.origin
+overview 2	99_zzlife.lua U.screens.overview
+owner 2	84_money.lua scr.owner
+paper 2	84_money.lua fee
+paper 2	84_money.lua scr.paper
+parenting 2	99_household.lua U.screens.parenting
+pastime 2	99_mind.lua U.screens.pastime
+pastime 2	99_mind.lua can
+pastime 2	99_mind.lua cost
+people 2	77_talk.lua Tk.tier
+people 2	77_talk.lua scr.people
+people 3	75_house.lua Town.fix
+people 3	76_press.lua jobHere
+people 3	76_press.lua rollEvent
+people 3	86_civic.lua note
+people 3	99_biography.lua district
+people 3	99_secrets.lua find
+people 3	99_zzlife.lua advance
+performance 2	99_zzlife.lua U.screens.performance
+perks 2	99_rpg.lua scr.perks
+person 2	77_talk.lua gone
+person 2	77_talk.lua scr.person
+place 2	70_screens.lua scr.place
+place 3	62_iso.lua Iso.car
+place 3	62_iso.lua Iso.cross
+place 3	62_iso.lua Iso.flag
+place 3	62_iso.lua Iso.redcross
+place 3	62_iso.lua Iso.smoke
+place 3	62_iso.lua disc
+place 3	62_iso.lua flat
+place 3	62_iso.lua gable
+place 3	62_iso.lua hip
+place 3	62_iso.lua round3
+place 3	62_iso.lua walls
+place 3	62_iso.lua windows
+place 3	64_townart.lua Art.touch
+place 3	64_townart.lua DRAW.bank
+place 3	64_townart.lua DRAW.bath
+place 3	64_townart.lua DRAW.cafe
+place 3	64_townart.lua DRAW.church
+place 3	64_townart.lua DRAW.cinema
+place 3	64_townart.lua DRAW.clinic
+place 3	64_townart.lua DRAW.club
+place 3	64_townart.lua DRAW.college
+place 3	64_townart.lua DRAW.court
+place 3	64_townart.lua DRAW.depot
+place 3	64_townart.lua DRAW.factory
+place 3	64_townart.lua DRAW.farm
+place 3	64_townart.lua DRAW.fire
+place 3	64_townart.lua DRAW.hospital
+place 3	64_townart.lua DRAW.house
+place 3	64_townart.lua DRAW.hut
+place 3	64_townart.lua DRAW.inn
+place 3	64_townart.lua DRAW.library
+place 3	64_townart.lua DRAW.market
+place 3	64_townart.lua DRAW.paper
+place 3	64_townart.lua DRAW.park
+place 3	64_townart.lua DRAW.pharmacy
+place 3	64_townart.lua DRAW.police
+place 3	64_townart.lua DRAW.post
+place 3	64_townart.lua DRAW.restaurant
+place 3	64_townart.lua DRAW.rows
+place 3	64_townart.lua DRAW.sawmill
+place 3	64_townart.lua DRAW.school
+place 3	64_townart.lua DRAW.shop
+place 3	64_townart.lua DRAW.stadium
+place 3	64_townart.lua DRAW.station
+place 3	64_townart.lua DRAW.store
+place 3	64_townart.lua DRAW.tavern
+place 3	64_townart.lua DRAW.tenement
+place 3	64_townart.lua DRAW.theatre
+place 3	64_townart.lua DRAW.townhall
+place 3	64_townart.lua DRAW.university
+place 3	64_townart.lua KIND.bank
+place 3	64_townart.lua KIND.church
+place 3	64_townart.lua KIND.club
+place 3	64_townart.lua KIND.hall
+place 3	64_townart.lua KIND.park
+place 3	64_townart.lua KIND[10]
+place 3	64_townart.lua KIND[11]
+place 3	64_townart.lua KIND[12]
+place 3	64_townart.lua KIND[13]
+place 3	64_townart.lua KIND[19]
+place 3	64_townart.lua KIND[1]
+place 3	64_townart.lua KIND[20]
+place 3	64_townart.lua KIND[21]
+place 3	64_townart.lua KIND[22]
+place 3	64_townart.lua KIND[2]
+place 3	64_townart.lua KIND[3]
+place 3	64_townart.lua KIND[4]
+place 3	64_townart.lua KIND[5]
+place 3	64_townart.lua KIND[6]
+place 3	64_townart.lua awning
+place 3	64_townart.lua beds
+place 3	64_townart.lua build
+place 3	64_townart.lua closed
+place 3	64_townart.lua columns
+place 3	64_townart.lua cottage
+place 3	64_townart.lua door
+place 3	64_townart.lua drawTile
+place 3	64_townart.lua empty
+place 3	64_townart.lua fence
+place 3	64_townart.lua keep
+place 3	64_townart.lua rails
+place 3	64_townart.lua ruin
+place 3	64_townart.lua slab
+place 3	64_townart.lua temple
+place 3	64_townart.lua wagon
+place 3	64_townart.lua waste
+place 3	64_townart.lua wood
+place 3	64_townart.lua works
+place 3	64_townart.lua workshop
+plea 2	87_law.lua scr.plea
+press 2	76_press.lua a.test
+press 2	76_press.lua article
+press 2	76_press.lua compose
+press 2	76_press.lua currentNo
+press 2	76_press.lua issue
+press 2	76_press.lua paperName
+press 2	76_press.lua pick
+press 2	76_press.lua scr.press
+press 2	76_press.lua sums
+press 2	76_press.lua yearNews
+press 3	76_press.lua LAND
+press 3	76_press.lua mayorOf
+press 3	99_biography.lua M.event
+press_man 2	84_money.lua face
+press_man 2	84_money.lua fame
+press_man 2	84_money.lua fameWord
+press_man 2	84_money.lua reporter
+press_man 2	84_money.lua scr.press_man
+prison 2	87_law.lua scr.prison
+project 2	75_house.lua H.cost
+project 2	75_house.lua H.plan
+project 2	75_house.lua H.walls
+project 2	99_build.lua U.screens.project
+project 2	99_build.lua base
+project 2	99_build.lua cur
+project 2	99_build.lua most
+project 2	99_build.lua needLand
+project 2	99_build.lua rowsFor
+project 2	99_build.lua woodOk
+rep 2	47_rep.lua Rep.word
+rep 2	99_rpg.lua scr.rep
+repair 2	98_halls.lua U.screens.repair
+ring 2	58_face.lua Face.who
+ring 2	89_army.lua cant
+ring 2	89_army.lua hallOf
+ring 2	89_army.lua odds
+ring 2	89_army.lua prize
+ring 2	89_army.lua ringBase
+ring 2	89_army.lua ringCant
+ring 2	89_army.lua scr.ring
+roadrules 2	91_road.lua scr.roadrules
+roster 2	93_end.lua scr.roster
+rpg 2	43_rpg.lua Check.q
+rpg 2	44_perks.lua Perks.has
+rpg 2	99_mind.lua M.rows
+rpg 2	99_rpg.lua scr.rpg
+rules 2	90_rules.lua U.screens.rules
+run 2	83_work.lua M.mode
+run 2	83_work.lua scr.run
+scene 2	73_scene.lua scr.scene
+scene 2	73_scene.lua val
+scene 2	78_days.lua person
+scene 2	82_body.lua routine
+scene 2	82_body.lua scr.scene
+scene 2	82_body.lua usable
+scene 2	95_echo.lua scr.scene
+scene 3	42_self.lua Self.deed
+scene 3	42_self.lua Self.fame
+scene 3	42_self.lua Self.lean
+scene 3	42_self.lua Self.mark
+scene 3	43_rpg.lua Check.cap
+scene 3	43_rpg.lua Check.cnt
+scene 3	43_rpg.lua Check.learn
+scene 3	43_rpg.lua Check.odds
+scene 3	43_rpg.lua Check.qName
+scene 3	43_rpg.lua Check.roll
+scene 3	43_rpg.lua Check.say
+scene 3	43_rpg.lua Check.word
+scene 3	43_rpg.lua keyNum
+scene 3	44_perks.lua Check.roll
+scene 3	44_perks.lua Perks.bonus
+scene 3	47_rep.lua Self.mark
+scene 3	55_people.lua P.cases
+scene 3	73_scene.lua done
+scene 3	76_press.lua opt
+scene 3	76_press.lua optRun
+scene 3	76_press.lua text
+scene 3	76_press.lua title
+scene 3	76_press.lua town
+scene 3	77_talk.lua ()#2
+scene 3	77_talk.lua .t
+scene 3	77_talk.lua .x
+scene 3	77_talk.lua .x#2
+scene 3	77_talk.lua find
+scene 3	77_talk.lua half
+scene 3	77_talk.lua nameOf
+scene 3	77_talk.lua nearer
+scene 3	77_talk.lua palDo
+scene 3	77_talk.lua palText
+scene 3	77_talk.lua reqCan
+scene 3	77_talk.lua reqDo
+scene 3	77_talk.lua sums
+scene 3	78_days.lua fxs
+scene 3	78_days.lua outcome
+scene 3	78_days.lua run
+scene 3	78_days.lua short
+scene 3	78_days.lua tell
+scene 3	82_body.lua B.odds
+scene 3	82_body.lua B.try
+scene 3	86_civic.lua .__index
+scene 3	86_civic.lua ACT.raze
+scene 3	86_civic.lua DEF.t
+scene 3	86_civic.lua DEF.x
+scene 3	86_civic.lua apply
+scene 3	86_civic.lua page
+scene 3	86_civic.lua raze
+scene 3	86_civic.lua say
+scene 3	86_civic.lua townOf
+scene 3	92_ties.lua Ties.act
+scene 3	92_ties.lua acct
+scene 3	92_ties.lua apply
+scene 3	92_ties.lua bind
+scene 3	92_ties.lua def.t
+scene 3	92_ties.lua def.who
+scene 3	92_ties.lua def.x
+scene 3	92_ties.lua give
+scene 3	92_ties.lua job
+scene 3	92_ties.lua mk
+scene 3	92_ties.lua near
+scene 3	92_ties.lua page
+scene 3	92_ties.lua spot
+scene 3	92_ties.lua tell
+scene 3	94_dream.lua DEF.t
+scene 3	94_dream.lua DEF.who
+scene 3	94_dream.lua DEF.x
+scene 3	94_dream.lua fx
+scene 3	94_dream.lua hero
+scene 3	94_dream.lua say
+scene 3	95_echo.lua ().t
+scene 3	95_echo.lua ().x
+scene 3	95_echo.lua .__index
+scene 3	95_echo.lua after
+scene 3	95_echo.lua apply
+scene 3	95_echo.lua case
+scene 3	95_echo.lua cost
+scene 3	95_echo.lua hero
+scene 3	95_echo.lua office
+scene 3	95_echo.lua run
+scene 3	95_echo.lua say
+scene 3	95_echo.lua signed
+scene 3	99_career.lua R.bonus
+scene 3	99_chains.lua .o[][]
+scene 3	99_chains.lua .t
+scene 3	99_chains.lua .who
+scene 3	99_chains.lua .x
+scene 3	99_chains.lua M.answer
+scene 3	99_chains.lua check
+scene 3	99_chains.lua effects
+scene 3	99_chains.lua finish
+scene 3	99_chains.lua person
+scene 3	99_legacy.lua M.deed
+scene 3	99_legacy.lua append
+scene 3	99_memory.lua M.feel
+scene 3	99_memory.lua M.remember
+scene 3	99_rpg.lua ().t
+scene 3	99_rpg.lua ().x
+scene 3	99_rpg.lua .__index
+scene 3	99_rpg.lua ev
+scene 3	99_rpg.lua grant
+scene 3	99_rpg.lua options
+scene 3	99_secrets.lua Sec.add
+scene 3	99_secrets.lua ref
+scene 3	99_zsituations.lua .o[].can
+scene 3	99_zsituations.lua .o[][]
+scene 3	99_zsituations.lua .o[][]#2
+scene 3	99_zsituations.lua .o[][]#3
+scene 3	99_zsituations.lua .t
+scene 3	99_zsituations.lua .x
+scene 3	99_zsituations.lua act
+scene 3	99_zsituations.lua check
+scene 3	99_zsituations.lua child
+scene 3	99_zsituations.lua effect
+scene 3	99_zsituations.lua fee
+scene 3	99_zsituations.lua other
+scene 3	99_zsituations.lua person
+scene 3	99_zsituations.lua relate
+scene 3	99_zsituations.lua unable
+scene 3	99_zzlife.lua X.edge
+scene 3	99_zzlife.lua X.trait
+schedule 2	99_plan.lua U.screens.schedule
+schoolmates 2	99_school.lua M.rows
+schoolmates 2	99_school.lua U.screens.schoolmates
+schoolmates 2	99_school.lua student
+self 2	82_body.lua link
+self 2	82_body.lua scr.self
+self 3	30_town.lua reopen
+self 3	78_days.lua people
+self 3	82_body.lua ripe
+self 3	99_plan.lua P.stop
+self 3	99_rpg.lua RPG.pick
+shelf 2	99_archive.lua U.screens.shelf
+shelf 2	99_archive.lua shelf
+shop 2	81_things.lua payout
+shop 2	81_things.lua price
+shop 2	81_things.lua scr.shop
+shop 2	81_things.lua shelfCard
+shop 2	81_things.lua shut
+shop 2	81_things.lua stock
+shop 2	81_things.lua used
+shop 3	42_self.lua Self.choose
+shop 3	77_talk.lua palPage
+shop 3	77_talk.lua ref
+shop 3	81_things.lua buy
+shop 3	81_things.lua said
+shop 3	81_things.lua sell
+shortcuts 2	99_zzlife.lua U.screens.shortcuts
+skills 2	43_rpg.lua Check.level
+skills 2	99_rpg.lua scr.skills
+slots 2	93_end.lua dateOf
+slots 2	93_end.lua meta
+slots 2	93_end.lua nameP
+slots 2	93_end.lua now
+slots 2	93_end.lua scr.slots
+slots 3	80_save.lua S.keepFile
+slots 3	93_end.lua keepSave
+slots 3	93_end.lua slotDo
+spot 2	30_town.lua Town.staff
+spot 2	70_screens.lua condLine
+spot 2	70_screens.lua deeds
+spot 2	70_screens.lua onCredit
+spot 2	70_screens.lua plotLine
+spot 2	70_screens.lua scr.spot
+spot 2	75_house.lua #3
+spot 2	75_house.lua H.drawn
+spot 2	76_press.lua #7
+spot 2	81_things.lua #3
+spot 2	84_money.lua #3
+spot 2	84_money.lua M.own
+spot 2	84_money.lua owner
+spot 2	84_money.lua person
+spot 2	85_biz.lua #2
+spot 2	86_civic.lua #5
+spot 2	87_law.lua #2
+spot 2	88_towns.lua #5
+spot 2	88_towns.lua TL.left
+spot 2	88_towns.lua deserted
+spot 2	89_army.lua #3
+spot 2	98_halls.lua #3
+spot 2	98_halls.lua Hall.razing
+spot 2	98_halls.lua mayorHere
+spot 2	98_halls.lua payer
+spot 2	98_life.lua Life.why
+spot 2	99_build.lua 
+spot 2	99_build.lua mySite
+spot 3	41_body.lua Body.aids
+spot 3	50_acts.lua .test#18
+spot 3	50_acts.lua .test#22
+spot 3	50_acts.lua .test#7
+spot 3	50_acts.lua medicineTest
+spot 3	55_people.lua .test#2
+spot 3	70_screens.lua ruinTale
+spot 3	77_talk.lua .cost
+spot 3	77_talk.lua giftOf
+spot 3	82_body.lua .test#2
+spot 3	82_body.lua .test#9
+spot 3	88_towns.lua .test
+spot 3	88_towns.lua .test#2
+spot 3	88_towns.lua press
+spot 3	89_army.lua has
+spot 3	98_halls.lua razeCost
+spots 2	70_screens.lua scr.spots
+stance 2	86_civic.lua scr.stance
+start 1	70_screens.lua picture
+start 1	70_screens.lua scr.start
+start 1	80_save.lua S.saveTitle
+start 1	93_end.lua library
+start 1	93_end.lua scr.start
+start 2	80_save.lua S.saved
+start 2	80_save.lua copies
+start 2	80_save.lua number
+stay	10_catalog.lua K.cost
+stay	10_catalog.lua K.retail
+stay	10_catalog.lua kind
+stay	20_world.lua W.around
+stay	20_world.lua W.dist
+stay	20_world.lua W.ekey
+stay	20_world.lua W.idx
+stay	20_world.lua W.land
+stay	20_world.lua W.leg
+stay	20_world.lua W.nat
+stay	20_world.lua W.natName
+stay	20_world.lua W.natOf
+stay	20_world.lua W.net
+stay	20_world.lua W.owner
+stay	20_world.lua W.raw
+stay	20_world.lua W.river
+stay	20_world.lua W.roadsOf
+stay	20_world.lua W.side
+stay	20_world.lua W.xy
+stay	30_town.lua Town.at
+stay	30_town.lua Town.build
+stay	30_town.lua Town.class
+stay	30_town.lua Town.count
+stay	30_town.lua Town.find
+stay	30_town.lua Town.has
+stay	30_town.lua Town.isOpen
+stay	30_town.lua Town.labour
+stay	30_town.lua Town.land
+stay	30_town.lua Town.name
+stay	30_town.lua Town.ownerOf
+stay	30_town.lua Town.pair
+stay	30_town.lua Town.pop
+stay	30_town.lua Town.rail
+stay	30_town.lua Town.rent
+stay	30_town.lua Town.rentAt
+stay	30_town.lua Town.roomAt
+stay	30_town.lua Town.rooms
+stay	30_town.lua Town.scan
+stay	30_town.lua Town.touch
+stay	30_town.lua Town.wage
+stay	30_town.lua Town.wardAt
+stay	30_town.lua Town.wardOf
+stay	30_town.lua Town.week
+stay	30_town.lua addHome
+stay	30_town.lua condOf
+stay	30_town.lua homeKind
+stay	30_town.lua money
+stay	30_town.lua numOf
+stay	30_town.lua plot
+stay	30_town.lua setCond
+stay	30_town.lua stageOf
+stay	30_town.lua wanted
+stay	40_hero.lua Hero.age
+stay	40_hero.lua Hero.fx
+stay	40_hero.lua Hero.name
+stay	40_hero.lua Hero.night
+stay	40_hero.lua Hero.pay
+stay	40_hero.lua Hero.post
+stay	40_hero.lua Hero.q
+stay	40_hero.lua Hero.rumour
+stay	40_hero.lua Hero.tax
+stay	40_hero.lua Hero.tire
+stay	40_hero.lua Hero.top
+stay	40_hero.lua Hero.town
+stay	40_hero.lua Hero.unfit
+stay	40_hero.lua Hero.vacancies
+stay	40_hero.lua Hero.works
+stay	40_hero.lua posts
+stay	40_hero.lua weekEnd
+stay	41_body.lua #2
+stay	41_body.lua Body.able
+stay	41_body.lua Body.closed
+stay	41_body.lua Body.get
+stay	41_body.lua Body.lines
+stay	41_body.lua Body.marked
+stay	41_body.lua Body.works
+stay	41_body.lua part
+stay	41_body.lua rec
+stay	42_self.lua 
+stay	42_self.lua Self.assets
+stay	42_self.lua Self.class
+stay	42_self.lua Self.far
+stay	42_self.lua Self.good
+stay	42_self.lua Self.is
+stay	42_self.lua Self.match
+stay	42_self.lua Self.meetWord
+stay	42_self.lua Self.regard
+stay	42_self.lua Self.regardParts
+stay	42_self.lua Self.tags
+stay	42_self.lua Self.touch
+stay	42_self.lua Self.trail
+stay	42_self.lua Self.weight
+stay	42_self.lua signed
+stay	42_self.lua term
+stay	42_self.lua value
+stay	42_self.lua wealth
+stay	43_rpg.lua 
+stay	43_rpg.lua Check.n
+stay	43_rpg.lua Check.sk
+stay	44_perks.lua 
+stay	44_perks.lua #4
+stay	44_perks.lua Perks.week
+stay	47_rep.lua Rep.get
+stay	50_acts.lua .cost
+stay	50_acts.lua .run
+stay	50_acts.lua .run#34
+stay	50_acts.lua .test
+stay	50_acts.lua A.can
+stay	50_acts.lua A.place
+stay	50_acts.lua A.run
+stay	50_acts.lua A.start
+stay	50_acts.lua act
+stay	50_acts.lua costOf
+stay	50_acts.lua lux
+stay	55_people.lua P.day
+stay	55_people.lua P.name
+stay	55_people.lua P.pairs
+stay	55_people.lua act
+stay	57_routine.lua D.one
+stay	57_routine.lua try
+stay	58_face.lua Face.draw
+stay	58_face.lua Face.parse
+stay	58_face.lua V.cut
+stay	58_face.lua V.pause
+stay	58_face.lua circle
+stay	58_face.lua cut
+stay	58_face.lua dot
+stay	58_face.lua hatch
+stay	58_face.lua ink
+stay	58_face.lua mirror
+stay	58_face.lua put
+stay	58_face.lua roll
+stay	58_face.lua round
+stay	58_face.lua rows
+stay	58_face.lua smooth
+stay	58_face.lua stroke
+stay	58_face.lua strokes
+stay	58_face.lua white
+stay	60_ui.lua U.btn
+stay	60_ui.lua U.draw
+stay	60_ui.lua U.go
+stay	60_ui.lua U.home
+stay	60_ui.lua U.lean
+stay	60_ui.lua U.link
+stay	60_ui.lua U.paper
+stay	60_ui.lua U.redraw
+stay	60_ui.lua U.round
+stay	60_ui.lua U.swipe
+stay	60_ui.lua U.tabs
+stay	60_ui.lua U.tap
+stay	60_ui.lua bold
+stay	60_ui.lua chevron
+stay	60_ui.lua draw
+stay	60_ui.lua fill
+stay	60_ui.lua font
+stay	60_ui.lua foot
+stay	60_ui.lua frame
+stay	60_ui.lua hit
+stay	60_ui.lua mid
+stay	60_ui.lua play
+stay	60_ui.lua split
+stay	60_ui.lua tall
+stay	60_ui.lua text
+stay	60_ui.lua width
+stay	60_ui.lua wrap
+stay	61_log.lua Log.call
+stay	61_log.lua Log.keep
+stay	61_log.lua Log.start
+stay	61_log.lua Log.text
+stay	61_log.lua U.lean
+stay	61_log.lua day
+stay	61_log.lua grab
+stay	61_log.lua line
+stay	61_log.lua top
+stay	62_iso.lua Iso.at
+stay	62_iso.lua Iso.pack
+stay	62_iso.lua Iso.show
+stay	62_iso.lua Iso.unpack
+stay	62_iso.lua P
+stay	62_iso.lua V.pause
+stay	62_iso.lua add
+stay	62_iso.lua cover
+stay	62_iso.lua laid
+stay	62_iso.lua line
+stay	62_iso.lua quad
+stay	62_iso.lua start
+stay	62_iso.lua stop
+stay	64_townart.lua Art.draw
+stay	64_townart.lua Art.forget
+stay	64_townart.lua Art.label
+stay	64_townart.lua Art.ready
+stay	64_townart.lua Art.spot
+stay	64_townart.lua Art.stale
+stay	64_townart.lua file
+stay	64_townart.lua kept
+stay	64_townart.lua outside
+stay	64_townart.lua stamp
+stay	65_map.lua B
+stay	65_map.lua M.draw
+stay	65_map.lua M.forget
+stay	65_map.lua M.next
+stay	65_map.lua M.pic
+stay	65_map.lua M.ready
+stay	65_map.lua T
+stay	65_map.lua V.box
+stay	65_map.lua V.cut
+stay	65_map.lua V.ink
+stay	65_map.lua W
+stay	65_map.lua Z
+stay	65_map.lua alive
+stay	65_map.lua at
+stay	65_map.lua canvas
+stay	65_map.lua clip
+stay	65_map.lua drawGrass
+stay	65_map.lua drawPen
+stay	65_map.lua drawPin
+stay	65_map.lua drawTown
+stay	65_map.lua edge
+stay	65_map.lua firPts
+stay	65_map.lua grass
+stay	65_map.lua ice
+stay	65_map.lua ink
+stay	65_map.lua keyOf
+stay	65_map.lua label
+stay	65_map.lua markHero
+stay	65_map.lua newPen
+stay	65_map.lua newRaw
+stay	65_map.lua oakPts
+stay	65_map.lua offset
+stay	65_map.lua overviewPos
+stay	65_map.lua paint
+stay	65_map.lua picture
+stay	65_map.lua ply
+stay	65_map.lua rawSeg
+stay	65_map.lua rawVertex
+stay	65_map.lua rect
+stay	65_map.lua replay
+stay	65_map.lua roll
+stay	65_map.lua round
+stay	65_map.lua rounded
+stay	65_map.lua seg
+stay	65_map.lua selRing
+stay	65_map.lua storeStroke
+stay	65_map.lua stroke
+stay	65_map.lua strokes
+stay	65_map.lua townCut
+stay	65_map.lua townKind
+stay	65_map.lua townName
+stay	65_map.lua townPic
+stay	65_map.lua traceLine
+stay	65_map.lua tree
+stay	65_map.lua trees
+stay	65_map.lua vertex
+stay	65_map.lua view
+stay	66_raster.lua R.able
+stay	66_raster.lua R.bmp
+stay	66_raster.lua R.decode
+stay	66_raster.lua le16
+stay	66_raster.lua le32
+stay	70_screens.lua U.heavy.map
+stay	70_screens.lua U.heavy.place
+stay	70_screens.lua button
+stay	70_screens.lua card
+stay	70_screens.lua catOf
+stay	70_screens.lua push
+stay	70_screens.lua scr.deals
+stay	70_screens.lua scr.hero
+stay	70_screens.lua syncPlace
+stay	70_screens.lua terms
+stay	72_create.lua btn
+stay	72_create.lua head
+stay	72_create.lua page
+stay	72_create.lua turn
+stay	73_scene.lua Scene.def
+stay	73_scene.lua Scene.push
+stay	73_scene.lua Scene.tick
+stay	73_scene.lua Scene.waiting
+stay	74_fate.lua 
+stay	74_fate.lua Story.chapter
+stay	74_fate.lua Story.check
+stay	74_fate.lua Story.def
+stay	74_fate.lua Story.originTitle
+stay	74_fate.lua Story.tick
+stay	74_fate.lua T
+stay	74_fate.lua hero
+stay	74_fate.lua sums
+stay	75_house.lua #2
+stay	75_house.lua #5
+stay	75_house.lua #6
+stay	75_house.lua H.forget
+stay	75_house.lua K.worth
+stay	75_house.lua Town.cost
+stay	75_house.lua Town.loc
+stay	75_house.lua Town.rent
+stay	75_house.lua []
+stay	75_house.lua after
+stay	75_house.lua byLoc
+stay	75_house.lua fitting
+stay	75_house.lua get
+stay	75_house.lua holdings
+stay	75_house.lua homeRec
+stay	75_house.lua mine
+stay	75_house.lua priceOf
+stay	75_house.lua wallOf
+stay	75_house.lua worth
+stay	76_press.lua #4
+stay	76_press.lua Hero.vacancies
+stay	76_press.lua Press.active
+stay	76_press.lua Press.happen
+stay	76_press.lua Press.line
+stay	76_press.lua Press.note
+stay	76_press.lua S.news
+stay	76_press.lua T
+stay	76_press.lua Town.wage
+stay	76_press.lua []
+stay	76_press.lua applyFx
+stay	76_press.lua dice
+stay	76_press.lua events
+stay	76_press.lua fillX
+stay	76_press.lua flush
+stay	76_press.lua friendHere
+stay	76_press.lua hero
+stay	76_press.lua hits
+stay	76_press.lua monthName
+stay	76_press.lua monthNo
+stay	76_press.lua night
+stay	76_press.lua pct
+stay	76_press.lua scr.journal
+stay	76_press.lua state
+stay	76_press.lua tell
+stay	76_press.lua whereOf
+stay	76_press.lua words
+stay	77_talk.lua #2
+stay	77_talk.lua act
+stay	77_talk.lua mem
+stay	77_talk.lua run
+stay	77_talk.lua test
+stay	77_talk.lua three
+stay	78_days.lua #2
+stay	78_days.lua clocks
+stay	78_days.lua fits
+stay	78_days.lua hero
+stay	78_days.lua pageDef
+stay	79_family.lua F
+stay	79_family.lua cell
+stay	79_family.lua costs
+stay	79_family.lua free
+stay	79_family.lua hero
+stay	79_family.lua kin
+stay	79_family.lua mate
+stay	79_family.lua page
+stay	79_family.lua together
+stay	79_family.lua years
+stay	80_save.lua S.dump
+stay	80_save.lua S.parse
+stay	80_save.lua S.prepareSave
+stay	80_save.lua S.save
+stay	80_save.lua S.writeFile
+stay	80_save.lua checksum
+stay	80_save.lua commit
+stay	80_save.lua get
+stay	80_save.lua keyOrder
+stay	80_save.lua moment
+stay	80_save.lua put
+stay	80_save.lua read
+stay	80_save.lua save
+stay	80_save.lua updateHead
+stay	81_things.lua #2
+stay	81_things.lua Th.fx
+stay	81_things.lua Th.has
+stay	81_things.lua Th.worth
+stay	81_things.lua []
+stay	81_things.lua bagOf
+stay	81_things.lua dec
+stay	81_things.lua facts
+stay	81_things.lua flag
+stay	81_things.lua gear
+stay	81_things.lua has
+stay	81_things.lua homeHere
+stay	81_things.lua ix
+stay	81_things.lua left
+stay	81_things.lua makes
+stay	81_things.lua month
+stay	81_things.lua own
+stay	81_things.lua plate
+stay	81_things.lua slotOf
+stay	81_things.lua small
+stay	81_things.lua worn
+stay	82_body.lua B.clocks
+stay	82_body.lua B.craft
+stay	82_body.lua B.craftBonus
+stay	82_body.lua B.lived
+stay	82_body.lua B.temper
+stay	82_body.lua D.one
+stay	82_body.lua Hero.night
+stay	82_body.lua PAGE.__index
+stay	82_body.lua Scene.push
+stay	82_body.lua act
+stay	82_body.lua ageRisk
+stay	82_body.lua cannot
+stay	82_body.lua craftOf
+stay	82_body.lua fame
+stay	82_body.lua hero
+stay	82_body.lua key
+stay	82_body.lua say
+stay	82_body.lua val
+stay	82_body.lua yearly
+stay	83_work.lua #3
+stay	83_work.lua D.live
+stay	83_work.lua Hero.night
+stay	83_work.lua Hero.unfit
+stay	83_work.lua M.craftId
+stay	83_work.lua M.payPct
+stay	83_work.lua U.go
+stay	83_work.lua advance
+stay	83_work.lua finish
+stay	83_work.lua more[#more+1][]
+stay	83_work.lua opt
+stay	83_work.lua plusPct
+stay	83_work.lua roleAt
+stay	83_work.lua wk
+stay	84_money.lua #2
+stay	84_money.lua M.owed
+stay	84_money.lua M.papers
+stay	84_money.lua add
+stay	84_money.lua hero
+stay	84_money.lua mon
+stay	85_biz.lua 
+stay	85_biz.lua keys
+stay	85_biz.lua mine
+stay	85_biz.lua plan
+stay	85_biz.lua st
+stay	85_biz.lua sync
+stay	85_biz.lua today
+stay	85_biz.lua why
+stay	86_civic.lua 
+stay	86_civic.lua C.ward
+stay	86_civic.lua Town.wage
+stay	86_civic.lua []
+stay	86_civic.lua civ
+stay	86_civic.lua clerk
+stay	86_civic.lua cls
+stay	86_civic.lua econ
+stay	86_civic.lua hero
+stay	86_civic.lua keepUp
+stay	86_civic.lua option
+stay	86_civic.lua rec
+stay	86_civic.lua rev
+stay	86_civic.lua scales
+stay	86_civic.lua wardRank
+stay	87_law.lua 
+stay	87_law.lua A.can
+stay	87_law.lua Law.case
+stay	87_law.lua S.Day.one
+stay	87_law.lua T
+stay	87_law.lua U.home
+stay	87_law.lua choices
+stay	87_law.lua hero
+stay	88_towns.lua #3
+stay	88_towns.lua S.pay
+stay	88_towns.lua TL.capital
+stay	88_towns.lua TL.dry
+stay	88_towns.lua TL.gone
+stay	88_towns.lua TL.lean
+stay	88_towns.lua TL.market
+stay	88_towns.lua TL.people
+stay	88_towns.lua TL.sick
+stay	88_towns.lua TL.tax
+stay	88_towns.lua Town.build
+stay	88_towns.lua Town.pull
+stay	88_towns.lua Town.week
+stay	88_towns.lua act
+stay	88_towns.lua goneWeek
+stay	88_towns.lua idle
+stay	88_towns.lua rec
+stay	88_towns.lua scales
+stay	88_towns.lua season
+stay	88_towns.lua sickWeek
+stay	88_towns.lua watched
+stay	89_army.lua Hero.unfit
+stay	89_army.lua Maim.unfit
+stay	89_army.lua S.Day.live
+stay	89_army.lua U.go
+stay	89_army.lua []
+stay	89_army.lua atWar
+stay	89_army.lua def
+stay	89_army.lua front
+stay	89_army.lua hero
+stay	89_army.lua my
+stay	89_army.lua option
+stay	89_army.lua oval
+stay	89_army.lua war
+stay	90_rules.lua A.can
+stay	90_rules.lua R.pct
+stay	90_rules.lua R.scales
+stay	90_rules.lua S.Towns.trade
+stay	90_rules.lua on
+stay	91_road.lua S.Day.live
+stay	91_road.lua U.home
+stay	91_road.lua on
+stay	92_ties.lua 
+stay	92_ties.lua []
+stay	92_ties.lua []#2
+stay	92_ties.lua ageOf
+stay	92_ties.lua alive
+stay	92_ties.lua day
+stay	92_ties.lua hero
+stay	92_ties.lua rnd
+stay	92_ties.lua tied
+stay	92_ties.lua ties
+stay	93_end.lua #3
+stay	93_end.lua K
+stay	93_end.lua Z
+stay	93_end.lua aimPair
+stay	93_end.lua ask
+stay	93_end.lua fameTop
+stay	93_end.lua fit
+stay	93_end.lua gift
+stay	93_end.lua go
+stay	93_end.lua hero
+stay	93_end.lua plate
+stay	93_end.lua sums
+stay	93_end.lua topic
+stay	94_dream.lua Z
+stay	94_dream.lua cb
+stay	95_echo.lua #6
+stay	95_echo.lua #7
+stay	95_echo.lua Town.wage
+stay	95_echo.lua Z
+stay	95_echo.lua era
+stay	95_echo.lua rnd
+stay	96_street.lua 
+stay	96_street.lua B
+stay	96_street.lua []
+stay	96_street.lua cb
+stay	96_street.lua st
+stay	97_state.lua R.pct
+stay	97_state.lua R.scales
+stay	97_state.lua S.pay
+stay	97_state.lua TL.canLend
+stay	97_state.lua TL.market
+stay	97_state.lua TL.ntax
+stay	97_state.lua TL.stateAcc
+stay	97_state.lua Town.pull
+stay	97_state.lua money
+stay	97_state.lua natOf
+stay	97_state.lua rec
+stay	97_state.lua sum
+stay	97_state.lua townCost
+stay	98_halls.lua #2
+stay	98_life.lua #3
+stay	98_life.lua Life.fuel
+stay	98_life.lua Town.rent
+stay	98_life.lua Town.spot
+stay	98_life.lua Town.wage
+stay	98_life.lua middle
+stay	98_life.lua near
+stay	98_life.lua week
+stay	99_archive.lua #2
+stay	99_archive.lua topic
+stay	99_biography.lua M.adjust
+stay	99_biography.lua M.record
+stay	99_biography.lua row
+stay	99_career.lua R.spec
+stay	99_chains.lua option
+stay	99_dashboard.lua link
+stay	99_finance.lua F.net
+stay	99_finance.lua F.record
+stay	99_finance.lua F.signed
+stay	99_household.lua 
+stay	99_legacy.lua 
+stay	99_legacy.lua M.anniversary
+stay	99_legacy.lua M.loss
+stay	99_legacy.lua count
+stay	99_living.lua eligible
+stay	99_living.lua price
+stay	99_memory.lua M.last
+stay	99_mind.lua M.change
+stay	99_mind.lua M.night
+stay	99_plan.lua P.evening
+stay	99_plan.lua P.get
+stay	99_plan.lua P.market
+stay	99_plan.lua mode
+stay	99_plan.lua name
+stay	99_rpg.lua 
+stay	99_rpg.lua q10
+stay	99_school.lua M.tick
+stay	99_secrets.lua #2
+stay	99_secrets.lua promises
+stay	99_trade.lua 
+stay	99_trade.lua M.pass
+stay	99_twobills.lua 
+stay	99_twobills.lua option
+stay	99_zsituations.lua M.category
+stay	99_zsituations.lua M.resolve
+stay	99_zsituations.lua M.tick
+stay	99_zsituations.lua candidate
+stay	99_zsituations.lua fits
+stay	99_zsituations.lua state
+stay	99_zzlife.lua 
+stay	99_zzlife.lua X.tree
+stay	99_zzlife.lua pos
+stock 2	84_money.lua about
+stock 2	84_money.lua brand
+stock 2	84_money.lua change
+stock 2	84_money.lua chart
+stock 2	84_money.lua nameOf
+stock 2	84_money.lua nwLine
+stock 2	84_money.lua papers
+stock 2	84_money.lua scr.stock
+stops 2	99_plan.lua U.screens.stops
+stops 2	99_plan.lua toggle
+story 2	74_fate.lua Story.aimText
+story 2	74_fate.lua scr.story
+street 2	96_street.lua U.screens.street
+street 2	96_street.lua heat
+street 2	96_street.lua put
+study 2	82_body.lua .test#8
+study 2	82_body.lua offer
+study 2	82_body.lua scr.study
+sum 2	60_ui.lua U.screens.sum
+talk 2	77_talk.lua scr.talk
+tbuy 2	86_civic.lua scr.tbuy
+team 2	99_career.lua R.member
+team 2	99_career.lua U.screens.team
+temper 2	82_body.lua scr.temper
+tender 2	99_build.lua U.screens.tender
+tender 2	99_build.lua town
+testament 2	79_family.lua Fam.heirs
+testament 2	99_household.lua U.screens.testament
+testament 3	86_civic.lua fits
+testament 3	86_civic.lua fitsLand
+testament 3	86_civic.lua start
+th_store 2	81_things.lua scr.th_store
+tickets 2	91_road.lua T
+tickets 2	91_road.lua reach
+tickets 2	91_road.lua scr.tickets
+tickets 2	91_road.lua ticket
+tickets 2	99_living.lua V.fare
+trade_skill 2	99_trade.lua U.screens.trade_skill
+trade_skill 2	99_trade.lua role
+trip 2	20_world.lua W.route
+trip 2	81_things.lua Th.vehicle
+trip 2	91_road.lua R.wheels
+trip 2	91_road.lua scr.trip
+trip 3	91_road.lua lift
+under 2	96_street.lua U.screens.under
+under 2	96_street.lua tabs
+upbring 2	79_family.lua scr.upbring
+wards 2	86_civic.lua scr.wards
+way 2	91_road.lua scr.way
+week_plan 2	83_work.lua scr.week_plan
+week_plan 2	99_plan.lua P.rows
+week_report 2	83_work.lua scr.week_report
+work 2	40_hero.lua Hero.leads
+work 2	40_hero.lua Hero.vacancyKey
+work 2	50_acts.lua .test#15
+work 2	82_body.lua B.craftName
+work 2	83_work.lua M.postName
+work 2	83_work.lua M.title
+work 2	83_work.lua TT
+work 2	83_work.lua apply.test
+work 2	83_work.lua button
+work 2	83_work.lua craft
+work 2	83_work.lua leads
+work 2	83_work.lua scr.work
+work 2	83_work.lua tabs
+work 3	40_hero.lua Hero.marked
+work 3	47_rep.lua Rep.hire
+work 3	50_acts.lua .run#23
+work 3	81_things.lua A.by.apply.run
+work 3	81_things.lua Th.bonus
+work 3	83_work.lua apply.run
+work 3	83_work.lua dead
+work 3	99_biography.lua M.penalty
+work 3	99_memory.lua M.atPlot
+work_done 2	83_work.lua scr.work_done
+work_done 2	83_work.lua seal
+works 2	97_state.lua U.screens.works
+works 2	97_state.lua natCost
+works 2	97_state.lua natNext
+works 2	97_state.lua people
+works 2	97_state.lua railTarget
+works 2	97_state.lua townWhy
+world 2	20_world.lua W.sizeOf
+world 2	60_ui.lua U.scale
+world 2	72_create.lua scale
+world 2	72_create.lua scr.world
+world 2	72_create.lua sketch

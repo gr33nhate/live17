@@ -413,12 +413,14 @@ function Art.stale(t, d) return not (Art.cache and Art.cache.key == stamp(t, d))
 local function file(t, d) return 'art' .. t.id .. '_' .. d .. '.txt' end
 local function keep(t, d, c)
   if not (ctx and ctx.storage) then return end
+  S.room()
   local rows = { c.key, table.concat(c.tall, ',') }
   for k = 1, #c.out do rows[#rows + 1] = table.concat((Iso.unpack(c.out[k])), ',') end
   pcall(function() ctx.storage:write(file(t, d), table.concat(rows, '\n')) end)
 end
 local function kept(t, d, key)
   if not (ctx and ctx.storage) then return end
+  S.room()
   local ok, s = pcall(function() return ctx.storage:read(file(t, d)) end)
   if not ok or type(s) ~= 'string' or s:sub(1, #key + 1) ~= key .. '\n' then return end
   local c, n = { key = key, out = {}, tall = {} }, 0

@@ -156,7 +156,7 @@ function Self.is(tag) return Self.tags()[tag] and true or false end
 function Self.touch() cache.day = -1; wc.day = -1 end
 -- a new or loaded life drops the old hero from the caches at once
 local function forget() cache.day, cache.h, cache.t = -1, nil, nil; wc.day, wc.h = -1, nil end
-S.on('begin', forget); S.on('load', forget)
+S.on('begin', forget); S.on('clear', forget)
 
 -- ------------------------------------------------------------------ how people meet the hero
 

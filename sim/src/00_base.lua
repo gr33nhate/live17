@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.36.2', ru = true }
+Sim = { ver = '0.37.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -14,6 +14,16 @@ function S.memKB()
 end
 function S.collect()
   if not pcall(function() ctx.gc:collect() end) and collectgarbage then collectgarbage() end
+end
+-- Before a file or a long string is read or put together. Lua frees its garbage when a table does not fit, but the
+-- buffer of a C function (a file, table.concat, gsub) just fails: the call must find free memory. 01_cold sets the bar
+local rest = 0 -- what was in use after the last collection: with no new garbage another one gives nothing
+function S.room()
+  if S.FULL and S.memKB() > S.clamp(rest + S.SLACK, S.FULL, S.LAST) then
+    S.collect()
+    S.coldTrim(S.FULL - S.GAP, true) -- with a gap, or the next line of text would ask for a collection again
+    rest = S.memKB()
+  end
 end
 
 -- Texts ------------------------------------------------------------------------------------------------------
@@ -43,6 +53,7 @@ local function closeBlock(b)
   b.rd, b.block, b.buf = nil, nil, nil
 end
 local function bankOpen(name)
+  S.room()
   local idx = ctx.package:read(name .. 'idx.txt')
   if type(idx) ~= 'string' then error('no index: ' .. name, 0) end
   return {name=name, idx=idx, cache={}, n=0}
@@ -58,6 +69,7 @@ local function record(b, n)
     closeBlock(b)
     b.start = bounds(b.idx, block * 512)
     b.file = b.name .. block .. '.txt'
+    S.room()
     local p = ctx.package
     if p.open_text then
       local ok, rd = pcall(p.open_text, p, b.file)
@@ -78,6 +90,7 @@ local function record(b, n)
   if not b.buf then
     -- Leave the record retryable even if the host throws or returns nil.
     b.block = nil
+    S.room()
     local buf = ctx.package:read(b.file)
     if type(buf) ~= 'string' or #buf < stop then error('cannot read ' .. b.file, 0) end
     b.buf, b.block = buf, block
@@ -281,7 +294,12 @@ end
 -- Hooks: a module asks to be called when something happens, so that the core need not know it.
 -- 'night' (a day has turned), 'week' (Monday morning), 'year' (a new year), 'begin' (a life has just begun)
 local hooks = {}
-function S.on(ev, fn) hooks[ev] = hooks[ev] or {}; table.insert(hooks[ev], fn) end
+-- 'clear': what remembers the life in play lets it go, when another is loaded or its room is needed (80_save)
+function S.on(ev, fn)
+  if ev == 'clear' then S.on('load', fn); ev = 'drop' end
+  hooks[ev] = hooks[ev] or {}
+  table.insert(hooks[ev], fn)
+end
 function S.fire(ev, ...) local l = hooks[ev]; if l then for k = 1, #l do l[k](...) end end end
 
 -- What the last thing done came to: the screen shows it once

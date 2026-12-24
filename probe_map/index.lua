@@ -1,60 +1,51 @@
--- Life17 Map Probe: can the map be one picture instead of hundreds of lines?
+-- Life17 Map Probe 1.5: the map drawn once and only shown on a swipe. The official docs (docs/xtapp-docs.en.md,
+-- sections 6, 8, 9, 11) say: a layer is drawn natively outside on_draw with no command limit (layer:draw, at most 4
+-- layers, a side up to 800); g:image draws part of a picture with src (2.13); at most 8 runtime pictures at once.
 -- Each button runs one test. Results stay on the screen and go to mapprobe.txt in the app's files
 -- (XTApps/lifemapprobe/files/ on the card). A test that closes the app is reported on the next start.
---   PNG 1 бит  a 480x494 picture drawn point by point in Lua, packed as a 1-bit PNG, shown with one g:image
---   BMP 1 бит  the same picture as a 1-bit BMP
---   PNG 8 бит  a small 200x200 8-bit grey PNG: is the format read at all
---   Два кадра  the first frame draws the left half, the second draws the right half without clearing
---   Счётчик    1300 one-line polylines in one frame: where the reader first refuses, and what ctx.perf:info says
-local VER = '1.3'
+--   Запись    every byte 0..255 and a 256x256 BMP written to the card and read back: equal or not, how long
+--   Слой      a 480x494 layer drawn in a timer with ~3000 native lines, then shown with one g:image
+--   Мир       an 800x800 layer drawn once; the arrows show other parts of it with g:image src: no drawing at all
+--   Картинки  eight 256x256 tiles from the card (made on the first run), shown 4x2 past the edges; a 9th is refused
+--   Итоги     the results
+local VER = '1.5'
 local ctx
-local W, H, TOP = 480, 494, 96          -- the picture: as large as the game's map
-local S = {}                            -- saved state: plain strings
+local W, TOP, BOT = 480, 96, 590          -- the map's place on the screen, as in the game
+local S = {}                              -- saved state: plain strings
 local hits = {}
-local log = {}                          -- result lines, newest last
-local img, imgName                      -- the decoded picture on show
-local mode = 'main'                     -- main, results
-local two = 0                           -- two frames: 0 off, 1 first frame, 2 second frame
-local stress = false                    -- the counter test runs in this frame
-local lastKey, lastKeyAt = nil, -1000
+local log = {}
+local mode = 'main'                       -- main, results
+local tiles = {}                          -- decoded tiles: tiles[r*4+c+1], at most 8 (docs, section 8)
+local ox, oy = -100, TOP - 60             -- where the tile grid's corner stands
+local showing                             -- 'layer', 'world', 'tiles' or nil
+local frameMs
 
 local function font(n) local f = ctx and ctx.fonts; return f and f[n] end
 local function ms() local ok, v = pcall(function() return ctx.clock:millis() end); return ok and tonumber(v) or 0 end
 local function gcKB() local ok, v = pcall(function() return ctx.gc:count() end); return ok and tonumber(v) and math.floor(tonumber(v) / 1024) or -1 end
 local function extend(n) pcall(function() ctx.budget:extend(n) end) end
 local function redraw() pcall(function() ctx:invalidate() end) end
+local function collect() pcall(function() ctx.gc:collect() end) end
 local function later(t, fn)
   local ok = pcall(function() ctx:after(t, fn) end)
   if not ok then fn() end
 end
-
--- names inside a table or userdata, as far as the host lets us look
-local function keys(o)
-  if o == nil then return 'nil' end
-  if type(o) ~= 'table' and type(o) ~= 'userdata' then return type(o) .. ' ' .. tostring(o) end
-  local t, seen = {}, {}
-  local function add(x)
-    pcall(function()
-      for k, v in pairs(x) do
-        local s = tostring(k)
-        if not seen[s] then
-          seen[s] = true
-          local tv = type(v)
-          t[#t + 1] = s .. (tv == 'function' and '()' or tv == 'table' and '{}' or tv == 'userdata' and '<u>' or ('=' .. tostring(v)))
-        end
-      end
-    end)
-  end
-  add(o)
-  local ok, mt = pcall(getmetatable, o)
-  if ok and type(mt) == 'table' then add(mt); if type(mt.__index) == 'table' then add(mt.__index) end end
-  table.sort(t)
-  return '<' .. type(o) .. '> ' .. table.concat(t, ' ')
+local function perf()
+  local ok, t = pcall(function() return ctx.perf:info() end)
+  if not ok or type(t) ~= 'table' then return '?' end
+  local o = {}
+  for _, k in ipairs({ 'cmd_count', 'draw_us', 'image_count', 'asset_hit', 'asset_miss', 'tick_us' }) do o[#o + 1] = k .. '=' .. tostring(t[k]) end
+  return table.concat(o, ' ')
 end
 
 -- Saved state and the results file -------------------------------------------------------------
 local function sread(name) local ok, v = pcall(function() return ctx.storage:read(name) end); return ok and type(v) == 'string' and v or nil end
-local function swrite(name, s) return pcall(function() ctx.storage:write(name, s) end) end
+local function swrite(name, s)
+  local ok, r, e = pcall(function() return ctx.storage:write(name, s) end)
+  if not ok then return false, tostring(r) end
+  if r == false or e then return false, tostring(e or r) end
+  return true
+end
 local function save()
   local t = {}
   for k, v in pairs(S) do t[#t + 1] = k .. '=' .. tostring(v):gsub('\n', ' ') end
@@ -65,216 +56,207 @@ local function note(s)
   log[#log + 1] = s
   swrite('mapprobe.txt', 'Life17 Map Probe ' .. VER .. '\n' .. table.concat(log, '\n') .. '\n')
 end
--- a test that may close the app: marked before, cleared after
 local function begin(name) S.running = name; save() end
 local function done() S.running = nil; save() end
 
--- The picture: 1 bit a point, 60 bytes a row, 1 is paper ------------------------------------------
-local ROW = W // 8
-local bits
-local function clearBits() bits = {}; for i = 1, ROW * H do bits[i] = 255 end end
-local function dot(x, y)
-  if x < 0 or y < 0 or x >= W or y >= H then return end
-  local i = y * ROW + (x >> 3) + 1
-  bits[i] = bits[i] & ~(0x80 >> (x & 7))
-end
-local function line(x0, y0, x1, y1)
-  x0, y0, x1, y1 = math.floor(x0 + 0.5), math.floor(y0 + 0.5), math.floor(x1 + 0.5), math.floor(y1 + 0.5)
-  local dx, dy = math.abs(x1 - x0), -math.abs(y1 - y0)
-  local sx, sy = x0 < x1 and 1 or -1, y0 < y1 and 1 or -1
-  local err = dx + dy
-  while true do
-    dot(x0, y0)
-    if x0 == x1 and y0 == y1 then break end
-    local e2 = 2 * err
-    if e2 >= dy then err = err + dy; x0 = x0 + sx end
-    if e2 <= dx then err = err + dx; y0 = y0 + sy end
-  end
-end
-local function poly(p) for k = 1, #p - 3, 2 do line(p[k], p[k + 1], p[k + 2], p[k + 3]) end end
-local function disc(cx, cy, r) for y = -r, r do local w = math.floor((r * r - y * y) ^ 0.5); for x = -w, w do dot(cx + x, cy + y) end end end
--- A busy piece of land, far past what the reader draws as lines in one frame: hexes, a road, forests, hills, towns
-local lines = 0
-local function scene()
-  clearBits()
-  lines = 0
-  local function L(...) lines = lines + 1; line(...) end
-  local VX, VY = { 40, 40, 0, -40, -40, 0 }, { -23, 23, 46, 23, -23, -46 }
-  local seed = 7
-  local function rnd(n) seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 16) % n end
-  for row = 0, 8 do
-    for col = 0, 6 do
-      local x, y = 40 + col * 80 + (row % 2) * 40, 30 + row * 69
-      for d = 1, 6 do local e = d % 6 + 1; L(x + VX[d] * 0.97, y + VY[d] * 0.97, x + VX[e] * 0.97, y + VY[e] * 0.97) end
-      local kind = rnd(4)
-      if kind == 0 then -- a forest: engraved firs, light left side, hatched right side
-        for t = 1, 7 do
-          local tx, ty, h = x - 26 + rnd(52), y - 18 + rnd(36), 12 + rnd(8)
-          local w = h * 0.42
-          L(tx, ty - h, tx - w, ty); L(tx, ty - h, tx + w, ty); L(tx - w, ty, tx + w, ty)
-          for k = 2, h - 2, 2 do L(tx + 1, ty - h + k, tx + w * k / h, ty - h + k) end
-          L(tx, ty, tx, ty + 3)
-        end
-      elseif kind == 1 then -- hills with hatched slopes
-        for t = 0, 2 do
-          local hx, hy, r = x - 22 + t * 20, y + 8 - t * 6, 14
-          for a = 0, 11 do L(hx + r * math.cos(math.pi * a / 12), hy - r * math.sin(math.pi * a / 12) * 0.8, hx + r * math.cos(math.pi * (a + 1) / 12), hy - r * math.sin(math.pi * (a + 1) / 12) * 0.8) end
-          for k = 2, r, 3 do L(hx + k, hy - (r * r - k * k) ^ 0.5 * 0.8, hx + k - 4, hy) end
-        end
-      elseif kind == 2 then -- a field in furrows
-        for k = -20, 20, 4 do L(x - 26, y + k * 0.6, x + 26, y + k * 0.6 - 6) end
-      else -- a town: houses with roofs, a church, black windows
-        for t = 0, 4 do
-          local hx, hy = x - 28 + t * 12, y + 10 - (t % 2) * 8
-          L(hx, hy, hx, hy - 10); L(hx + 10, hy, hx + 10, hy - 10); L(hx, hy, hx + 10, hy)
-          L(hx - 2, hy - 10, hx + 5, hy - 17); L(hx + 5, hy - 17, hx + 12, hy - 10)
-          disc(hx + 5, hy - 5, 1)
-        end
-        L(x + 22, y + 10, x + 22, y - 26); L(x + 18, y - 20, x + 26, y - 20); disc(x + 22, y - 30, 3)
-      end
-    end
-  end
-  -- a road with two edges across the whole picture
-  local p = {}
-  for k = 0, 24 do p[#p + 1] = k * 20; p[#p + 1] = 250 + math.floor(math.sin(k / 3) * 60) end
-  for k = 1, #p - 3, 2 do L(p[k], p[k + 1] - 3, p[k + 2], p[k + 3] - 3); L(p[k], p[k + 1] + 3, p[k + 2], p[k + 3] + 3) end
-  -- a frame
-  L(0, 0, W - 1, 0); L(W - 1, 0, W - 1, H - 1); L(W - 1, H - 1, 0, H - 1); L(0, H - 1, 0, 0)
-end
-
--- Packing ----------------------------------------------------------------------------------------
-local function be32(v) return string.char((v >> 24) & 255, (v >> 16) & 255, (v >> 8) & 255, v & 255) end
+-- A picture made row by row: 1 bit a point, 0 is ink (the palette: black, then white) ------------
+-- a grid every 32 points, a diagonal, and the tile's number as n+1 black squares at its top left
 local function le32(v) return string.char(v & 255, (v >> 8) & 255, (v >> 16) & 255, (v >> 24) & 255) end
 local function le16(v) return string.char(v & 255, (v >> 8) & 255) end
-local CRC
-local function crc32(s)
-  if not CRC then
-    CRC = {}
-    for i = 0, 255 do
-      local c = i
-      for _ = 1, 8 do if c & 1 == 1 then c = 0xEDB88320 ~ ((c >> 1) & 0x7fffffff) else c = (c >> 1) & 0x7fffffff end end
-      CRC[i] = c
+local function picture(w, h, n)
+  local bytes = w // 8
+  local plain = {}
+  for i = 1, bytes do plain[i] = (i - 1) % 4 == 0 and 0x7F or 0xFF end   -- a grid column every 32 points
+  local rows = {}
+  for y = h - 1, 0, -1 do                                                 -- BMP rows go bottom up
+    local r
+    if y % 32 == 0 or y == h - 1 then r = string.rep('\0', bytes)
+    else
+      local b = { table.unpack(plain) }
+      b[bytes] = b[bytes] & 0xFE                                          -- the right edge
+      local d = y % w; local i = (d >> 3) + 1
+      b[i] = b[i] & ~(0x80 >> (d & 7))                                    -- the diagonal
+      if y >= 6 and y < 22 then                                           -- the number: 16x16 squares
+        for k = 0, n do local x0 = 6 + k * 22; if x0 + 16 < w then for x = x0, x0 + 15 do local j = (x >> 3) + 1; b[j] = b[j] & ~(0x80 >> (x & 7)) end end end
+      end
+      for i2 = 1, bytes do b[i2] = string.char(b[i2]) end
+      r = table.concat(b)
     end
-  end
-  local c = 0xffffffff
-  for i = 1, #s do c = CRC[(c ~ s:byte(i)) & 255] ~ ((c >> 8) & 0x00ffffff) end
-  return c ~ 0xffffffff
-end
-local function adler(s)
-  local a, b = 1, 0
-  for i = 1, #s do a = (a + s:byte(i)) % 65521; b = (b + a) % 65521 end
-  return (b << 16) | a
-end
-local function chunk(kind, data) return be32(#data) .. kind .. data .. be32(crc32(kind .. data)) end
--- zlib with stored blocks: the reader can only unpack, so nothing is squeezed
-local function zstore(raw)
-  local out, n, pos = { '\120\1' }, #raw, 1
-  repeat
-    local len = math.min(65535, n - pos + 1)
-    out[#out + 1] = string.char(pos + len > n and 1 or 0) .. le16(len) .. le16(len ~ 0xffff) .. raw:sub(pos, pos + len - 1)
-    pos = pos + len
-  until pos > n
-  out[#out + 1] = be32(adler(raw))
-  return table.concat(out)
-end
-local function png(w, h, depth, rows)
-  return '\137PNG\r\n\26\n' .. chunk('IHDR', be32(w) .. be32(h) .. string.char(depth, 0, 0, 0, 0))
-    .. chunk('IDAT', zstore(rows)) .. chunk('IEND', '')
-end
-local function png1()
-  local rows = {}
-  for y = 0, H - 1 do
-    local r = { '\0' }
-    for i = 1, ROW do r[i + 1] = string.char(bits[y * ROW + i]) end
-    rows[#rows + 1] = table.concat(r)
-  end
-  return png(W, H, 1, table.concat(rows))
-end
-local function bmp1()
-  local rows = {}
-  for y = H - 1, 0, -1 do
-    local r = {}
-    for i = 1, ROW do r[i] = string.char(bits[y * ROW + i]) end
-    rows[#rows + 1] = table.concat(r)   -- 60 bytes: already a multiple of four
+    rows[#rows + 1] = r
   end
   local data = table.concat(rows)
   local head = 14 + 40 + 8
   return 'BM' .. le32(head + #data) .. le32(0) .. le32(head)
-    .. le32(40) .. le32(W) .. le32(H) .. le16(1) .. le16(1) .. le32(0) .. le32(#data) .. le32(2835) .. le32(2835) .. le32(2) .. le32(2)
+    .. le32(40) .. le32(w) .. le32(h) .. le16(1) .. le16(1) .. le32(0) .. le32(#data) .. le32(2835) .. le32(2835) .. le32(2) .. le32(2)
     .. '\0\0\0\0' .. '\255\255\255\0' .. data
 end
-local function png8()
-  local rows = {}
-  for y = 0, 199 do
-    local r = { '\0' }
-    for x = 0, 199 do
-      local v = ((x // 25 + y // 25) % 2 == 0) and 0 or 255
-      if (x - 100) ^ 2 + (y - 100) ^ 2 < 60 * 60 then v = 255 - v end
-      r[#r + 1] = string.char(v)
-    end
-    rows[#rows + 1] = table.concat(r)
-  end
-  return png(200, 200, 8, table.concat(rows))
+local function decode(s)
+  local ok, r, e = pcall(function() return ctx.image:decode(s) end)
+  if ok and r then return r end
+  return nil, ok and tostring(e or r) or ('ERR ' .. tostring(r))
 end
 
--- Decoding: the arguments of ctx.image:decode are not known, so every likely form is tried -------
-local function decode(bytes, kind)
-  local tries = {
-    { 'decode(s)', function() return ctx.image:decode(bytes) end },
-    { 'decode(s,kind)', function() return ctx.image:decode(bytes, kind) end },
-    { 'decode{data}', function() return ctx.image:decode({ data = bytes, format = kind }) end },
-    { 'image.decode(s)', function() return ctx.image.decode(bytes) end },
-  }
-  local said = {}
-  for _, t in ipairs(tries) do
-    local ok, r, e = pcall(t[2])
-    if ok and r then return r, t[1] end
-    said[#said + 1] = t[1] .. ' -> ' .. (ok and (tostring(r) .. (e and (' ' .. tostring(e)) or '')) or ('ERR ' .. tostring(r)))
-  end
-  return nil, table.concat(said, '; ')
-end
-
-local function pictureTest(name, make, kind)
-  img, imgName = nil, nil
-  begin(name)
+-- Tests ------------------------------------------------------------------------------------------
+local function writeTest()
+  begin('write')
   extend(20000)
-  local t0, kb0 = ms(), gcKB()
-  scene()
+  local all = {}
+  for i = 0, 255 do all[#all + 1] = string.char(i) end
+  local bin = table.concat(all):rep(4)
+  local t0 = ms()
+  local ok, e = swrite('bytes.bin', bin)
   local t1 = ms()
-  local bytes = make()
+  local back = sread('bytes.bin')
   local t2 = ms()
-  local size = #bytes
-  bits = nil
-  swrite(name:gsub(' ', '_') .. (kind == 'bmp' and '.bmp' or '.png'), bytes)
-  local kb1 = gcKB()
-  local r, how = decode(bytes, kind)
-  local t3 = ms()
-  bytes = nil
-  pcall(function() ctx.gc:collect() end)
-  note(string.format('%s: drawn in Lua %d ms (%d lines), packed %d ms, file %d bytes', name, t1 - t0, lines, t2 - t1, size))
-  note(string.format('%s: memory %d -> %d -> %d KB, decode %d ms', name, kb0, kb1, gcKB(), t3 - t2))
-  if r then
-    img, imgName = r, name
-    note(name .. ': decoded by ' .. how .. ' ' .. keys(r))
-  else
-    note(name .. ': NOT decoded: ' .. how)
+  note(string.format('write: every byte 0..255 x4: write %s %s, %d ms; read %s bytes, %d ms, equal %s',
+    tostring(ok), e or '', t1 - t0, back and #back or 'nil', t2 - t1, tostring(back == bin)))
+  if back and back ~= bin then
+    local first
+    for i = 1, math.min(#back, #bin) do if back:byte(i) ~= bin:byte(i) then first = i; break end end
+    note('write: first different byte at ' .. tostring(first) .. ' (byte ' .. tostring(first and bin:byte(first)) .. ')')
+  end
+  local p = picture(256, 256, 0)
+  t0 = ms(); ok, e = swrite('tile_test.bmp', p); t1 = ms()
+  back = sread('tile_test.bmp'); t2 = ms()
+  local img, why = back and decode(back)
+  note(string.format('write: tile %d bytes: write %s %s %d ms, read %d ms, equal %s, decoded from the read copy %s',
+    #p, tostring(ok), e or '', t1 - t0, t2 - t1, tostring(back == p), img and 'yes' or ('no ' .. tostring(why))))
+  -- the same under other names: a folder, a name without a dot
+  for _, name in ipairs({ 'map/t.bmp', 'tile0', 't.txt' }) do
+    local w1, e1 = swrite(name, p)
+    local b1 = sread(name)
+    note('write: name ' .. name .. ': write ' .. tostring(w1) .. ' ' .. (e1 or '') .. ', read back equal ' .. tostring(b1 == p))
   end
   done()
 end
 
--- the counter: 1300 short polylines in one frame; the first refusal and what perf:info says
-local stressInfo
-local function stressDraw(g)
-  local first, firstErr, before
-  pcall(function() before = keys(ctx.perf:info()) end)
-  for i = 1, 1300 do
-    local x, y = (i - 1) % 60 * 8, TOP + 40 + (i - 1) // 60 * 10
-    local ok, r, e = pcall(g.polyline, g, { x, y, x + 6, y + 6 })
-    if not first and (not ok or r == nil or r == false or e) then first, firstErr = i, ok and tostring(e or r) or ('ERR ' .. tostring(r)) end
+-- A busy piece of land drawn with the reader's own lines: hexes, forests, hills, fields, towns, a road
+local function land(g, w, h)
+  local n, seed = 0, 7
+  local function L(x0, y0, x1, y1) n = n + 1; g:line(x0 // 1, y0 // 1, x1 // 1, y1 // 1) end
+  local function rnd(k) seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed >> 16) % k end
+  local VX, VY = { 39, 39, 0, -39, -39, 0 }, { -22, 22, 45, 22, -22, -45 }
+  for row = 0, h // 69 do
+    for col = 0, w // 80 do
+      local x, y = 40 + col * 80 + (row % 2) * 40, 30 + row * 69
+      for d = 1, 6 do local e = d % 6 + 1; L(x + VX[d], y + VY[d], x + VX[e], y + VY[e]) end
+      local kind = rnd(4)
+      if kind == 0 then
+        for _ = 1, 7 do
+          local tx, ty, hh = x - 26 + rnd(52), y - 18 + rnd(36), 12 + rnd(8)
+          local ww = hh * 42 // 100
+          L(tx, ty - hh, tx - ww, ty); L(tx, ty - hh, tx + ww, ty); L(tx - ww, ty, tx + ww, ty)
+          for k = 2, hh - 2, 2 do L(tx + 1, ty - hh + k, tx + ww * k // hh, ty - hh + k) end
+        end
+      elseif kind == 1 then
+        for t = 0, 2 do
+          local hx, hy = x - 22 + t * 20, y + 8 - t * 6
+          L(hx - 14, hy, hx - 7, hy - 9); L(hx - 7, hy - 9, hx, hy - 11); L(hx, hy - 11, hx + 7, hy - 9); L(hx + 7, hy - 9, hx + 14, hy)
+          for k = 2, 14, 3 do L(hx + k, hy - 11 + k * 3 // 4, hx + k - 4, hy) end
+        end
+      elseif kind == 2 then
+        for k = -20, 20, 4 do L(x - 26, y + k * 6 // 10, x + 26, y + k * 6 // 10 - 6) end
+      else
+        for t = 0, 4 do
+          local hx, hy = x - 28 + t * 12, y + 10 - (t % 2) * 8
+          L(hx, hy, hx, hy - 10); L(hx + 10, hy, hx + 10, hy - 10); L(hx, hy, hx + 10, hy)
+          L(hx - 2, hy - 10, hx + 5, hy - 17); L(hx + 5, hy - 17, hx + 12, hy - 10)
+        end
+        L(x + 22, y + 10, x + 22, y - 26); L(x + 18, y - 20, x + 26, y - 20)
+      end
+    end
   end
-  local after
-  pcall(function() after = keys(ctx.perf:info()) end)
-  stressInfo = { first = first, err = firstErr, before = before, after = after }
+  for k = 0, w // 20 do
+    local x0, x1 = k * 20, k * 20 + 20
+    local y0, y1 = h // 2 + (math.sin(k / 3) * 60) // 1, h // 2 + (math.sin((k + 1) / 3) * 60) // 1
+    L(x0, y0 - 3, x1, y1 - 3); L(x0, y0 + 3, x1, y1 + 3)
+  end
+  L(0, 0, w - 1, 0); L(w - 1, 0, w - 1, h - 1); L(w - 1, h - 1, 0, h - 1); L(0, h - 1, 0, 0)
+  return n
+end
+
+local layer, world                       -- the two layers on show
+local vx, vy = 0, 0                      -- the part of the world on the screen
+local function makeLayer(w, h)
+  local ok, l, e = pcall(function() return ctx.layers:create(w, h) end)
+  if not ok then return nil, 'ERR ' .. tostring(l) end
+  return l, e
+end
+local function layerTest()
+  begin('layer')
+  extend()
+  tiles, showing = {}, nil
+  if layer then pcall(function() layer:release() end); layer = nil end
+  collect()
+  local kb0, t0 = gcKB(), ms()
+  local l, e = makeLayer(480, 494)
+  if not l then note('layer: 480x494 NOT made: ' .. tostring(e)); done(); return end
+  local t1, lines = ms(), 0
+  local ok, r, e2 = pcall(function() return l:draw(function(g) g:clear(0); lines = land(g, 480, 494) end) end)
+  local t2 = ms()
+  note(string.format('layer: made %d ms; %d native lines drawn into it in %d ms: %s; memory %d -> %d KB',
+    t1 - t0, lines, t2 - t1, ok and (r == nil and e2 == nil and 'ok' or (tostring(r) .. ' ' .. tostring(e2))) or ('ERR ' .. tostring(r)), kb0, gcKB()))
+  -- set_bits (2.21): 24 rows of a hatch written straight into the layer, top left
+  if l.set_bits then
+    local row = string.rep('\170', 60)
+    local rows = string.rep(row, 24)
+    local okb, rb, eb = pcall(function() return l:set_bits(rows, 4) end)
+    note('layer: set_bits 24 rows -> ' .. (okb and (tostring(rb) .. ' ' .. tostring(eb or '')) or ('ERR ' .. tostring(rb))))
+  else note('layer: no set_bits on this host') end
+  -- how many layers at once (the docs say 4)
+  local extra, why = {}, nil
+  for k = 1, 5 do local x, ee = makeLayer(64, 64); if not x then why = ee; break end; extra[k] = x end
+  note('layer: besides this one, ' .. #extra .. ' more 64x64 layers made' .. (why and (', then: ' .. tostring(why)) or ''))
+  for _, x in ipairs(extra) do pcall(function() x:release() end) end
+  layer = l
+  showing = 'layer'
+  done()
+end
+local function worldTest()
+  begin('world')
+  extend()
+  showing = nil
+  if world then pcall(function() world:release() end); world = nil end
+  collect()
+  local kb0, t0 = gcKB(), ms()
+  local l, e = makeLayer(800, 800)
+  if not l then note('world: 800x800 NOT made: ' .. tostring(e)); done(); return end
+  local lines = 0
+  local ok, r = pcall(function() return l:draw(function(g) g:clear(0); lines = land(g, 800, 800) end) end)
+  note(string.format('world: 800x800 layer, %d native lines in %d ms %s; memory %d -> %d KB', lines, ms() - t0, ok and 'ok' or ('ERR ' .. tostring(r)), kb0, gcKB()))
+  world, vx, vy = l, 0, 0
+  showing = 'world'
+  done()
+end
+local function picsTest()
+  begin('pictures')
+  extend()
+  showing = nil
+  for _, t in pairs(tiles) do pcall(function() t:release() end) end
+  tiles = {}
+  collect()
+  local kb0, fromCard, made, readMs, decMs = gcKB(), 0, 0, 0, 0
+  for i = 1, 8 do
+    local name = 'tile' .. i .. '.bmp'
+    local s = sread(name)
+    if s and #s > 62 then fromCard = fromCard + 1
+    else
+      local t0 = ms(); s = picture(256, 256, i - 1); made = made + (ms() - t0)
+      swrite(name, s)
+      local t1 = ms(); s = sread(name); readMs = readMs + (ms() - t1)
+    end
+    local t2 = ms()
+    local img, why = s and decode(s)
+    decMs = decMs + (ms() - t2)
+    if not img then note('pictures: tile ' .. i .. ' NOT decoded: ' .. tostring(why)); break end
+    tiles[i] = img
+  end
+  local ninth, why9 = decode(picture(256, 256, 8))
+  note(string.format('pictures: %d tiles, %d from the card of the last run; made %d ms, read %d ms, decoded %d ms; memory %d -> %d KB; a 9th: %s',
+    #tiles, fromCard, made, readMs, decMs, kb0, gcKB(), ninth and 'decoded too' or ('refused ' .. tostring(why9))))
+  if ninth then pcall(function() ninth:release() end) end
+  showing = 'tiles'
+  done()
 end
 
 -- Drawing ----------------------------------------------------------------------------------------
@@ -289,25 +271,61 @@ local function wrap(s, n)
   return out
 end
 local function btn(g, x, y, w, h, label, fn)
-  g:rect(x, y, w, h, { radius = 8, line_width = 2 })
+  g:rect(x, y, w, h, { fill = true, color = 1, radius = 8 })
+  g:rect(x + 2, y + 2, w - 4, h - 4, { fill = true, color = 0, radius = 7 })
   local f = font('small')
   local tw = f and f.measure and f:measure(label) or #label * 8
   say(g, x + (w - tw) // 2, y + h // 2 - 12, label)
   hits[#hits + 1] = { x, y, w, h, fn }
 end
+local function run(name, fn) return function() later(30, function() fn(); redraw() end) end end
+local function pan(dx, dy) return function()
+  if showing == 'world' then vx = math.max(0, math.min(800 - 480, vx + dx)); vy = math.max(0, math.min(800 - 494, vy + dy))
+  else ox, oy = ox + dx, oy + dy end
+  later(1500, function() note('pan ' .. tostring(showing) .. ' ' .. (showing == 'world' and (vx .. ',' .. vy) or (ox .. ',' .. oy)) .. ': on_draw ' .. tostring(frameMs) .. ' ms, last frame ' .. perf()) end)
+end end
 local function buttons(g)
-  g:line(0, 632, W, 632)
-  btn(g, 8, 640, 150, 70, 'PNG 1 бит', function() later(30, function() pictureTest('PNG 1 bit', png1, 'png'); redraw() end) end)
-  btn(g, 165, 640, 150, 70, 'BMP 1 бит', function() later(30, function() pictureTest('BMP 1 bit', bmp1, 'bmp'); redraw() end) end)
-  btn(g, 322, 640, 150, 70, 'PNG 8 бит', function() later(30, function() pictureTest('PNG 8 bit', png8, 'png'); redraw() end) end)
-  btn(g, 8, 718, 150, 70, 'Два кадра', function() img = nil; two = 1 end)
-  btn(g, 165, 718, 150, 70, 'Счётчик', function() img = nil; stress = true; begin('counter') end)
-  btn(g, 322, 718, 150, 70, 'Итоги', function() mode = 'results' end)
+  g:rect(0, BOT, W, 800 - BOT, { fill = true, color = 0 })
+  g:line(0, BOT + 2, W, BOT + 2)
+  if showing and showing ~= 'layer' then
+    btn(g, 8, 598, 110, 56, '<', pan(-64, 0))
+    btn(g, 124, 598, 110, 56, '>', pan(64, 0))
+    btn(g, 240, 598, 110, 56, 'вверх', pan(0, -64))
+    btn(g, 356, 598, 116, 56, 'вниз', pan(0, 64))
+  end
+  btn(g, 8, 660, 150, 62, 'Запись', run('write', writeTest))
+  btn(g, 165, 660, 150, 62, 'Слой', run('layer', layerTest))
+  btn(g, 322, 660, 150, 62, 'Мир', run('world', worldTest))
+  btn(g, 8, 728, 150, 62, 'Картинки', run('pictures', picsTest))
+  btn(g, 165, 728, 150, 62, 'Стереть', function() for i = 1, 8 do swrite('tile' .. i .. '.bmp', '') end; note('the tiles on the card are erased: the next run makes them again') end)
+  btn(g, 322, 728, 150, 62, 'Итоги', function() mode = 'results' end)
 end
-local function halfLines(g, left)
-  local x0 = left and 0 or 240
-  for k = 0, 59 do g:line(x0 + k * 4, TOP + 20, x0 + 239 - k * 4, TOP + 480) end
-  say(g, x0 + 60, TOP + 230, left and 'кадр 1: слева' or 'кадр 2: справа', 'medium')
+-- the map: a layer, a part of the world layer, or tiles past the screen's edges on purpose
+local function map(g)
+  local t0 = ms()
+  local issued, refused = 0, nil
+  local function put(img, x, y, o)
+    local ok, r, e = pcall(g.image, g, img, x, y, o)
+    issued = issued + 1
+    if not ok or e then refused = refused or (ok and tostring(e) or ('ERR ' .. tostring(r))) end
+  end
+  local what
+  if showing == 'tiles' then
+    for r = 0, 1 do for c = 0, 3 do local img = tiles[r * 4 + c + 1]; if img then put(img, ox + c * 256, oy + r * 256) end end end
+    what = string.format('картинки, угол %d,%d', ox, oy)
+  elseif showing == 'layer' and layer then
+    put(layer, 0, TOP)
+    what = 'слой 480x494'
+  elseif showing == 'world' and world then
+    put(world, 0, TOP, { src = { x = vx, y = vy, w = 480, h = 494 } })
+    what = string.format('мир 800x800, видна часть с %d,%d', vx, vy)
+  end
+  frameMs = ms() - t0
+  if refused then note('g:image refused: ' .. refused) end
+  -- the bars over the map: whatever stands past TOP and BOT is covered by them
+  g:rect(0, 0, W, TOP, { fill = true, color = 0 })
+  g:line(0, TOP - 2, W, TOP - 2)
+  say(g, 8, TOP - 26, (what or '') .. ', g:image ' .. issued)
 end
 
 function on_load(c)
@@ -319,24 +337,18 @@ function on_load(c)
   if S.running then note('CLOSED by the reader during: ' .. S.running); S.running = nil end
   S.ver = VER
   save()
-  note('start ' .. VER .. ', memory ' .. gcKB() .. ' KB, ctx.image ' .. keys(ctx.image))
+  local kept = 0
+  for i = 1, 8 do local s = sread('tile' .. i .. '.bmp'); if s and #s > 62 then kept = kept + 1 end end
+  note('start ' .. VER .. ', memory ' .. gcKB() .. ' KB, tiles on the card from the last run: ' .. kept)
 end
 
 function on_draw(c, g)
   ctx = c or ctx
   hits = {}
-  if two == 2 then
-    -- the second frame: no clear; what the first frame drew should still be there
-    halfLines(g, false)
-    two = 0
-    note('two frames: the second frame drawn without clear; look whether the left half stayed')
-    buttons(g)
-    return
-  end
   g:clear(0)
   local ok, err = pcall(function()
-    say(g, 12, 8, 'Проба карты ' .. VER, 'medium')
     if mode == 'results' then
+      say(g, 12, 8, 'Проба карты ' .. VER, 'medium')
       local y = 50
       local all = {}
       for i = math.max(1, #log - 60), #log do for _, l in ipairs(wrap(log[i], 46)) do all[#all + 1] = l end end
@@ -344,35 +356,13 @@ function on_draw(c, g)
       btn(g, 8, 718, 464, 70, 'Назад', function() mode = 'main' end)
       return
     end
-    g:line(0, TOP - 4, W, TOP - 4)
-    if stress then
-      stressDraw(g)
-      stress = false
-      later(800, function()
-        local s = stressInfo or {}
-        note('counter: first refusal at command ' .. tostring(s.first) .. ' ' .. tostring(s.err or ''))
-        note('counter: perf before ' .. tostring(s.before))
-        note('counter: perf after ' .. tostring(s.after))
-        done()
-        redraw()
-      end)
-      return
-    end
-    if two == 1 then
-      halfLines(g, true)
-      two = 2
-      later(1500, redraw)
-      return
-    end
-    local last = log[#log] or ''
-    for i, l in ipairs(wrap(last, 46)) do if i <= 2 then say(g, 8, 44 + (i - 1) * 22, l) end end
-    if img then
-      local r1 = { pcall(g.image, g, img, 0, TOP) }
-      if not r1[1] or r1[2] == nil or r1[2] == false then note('g:image(img,0,' .. TOP .. ') -> ' .. tostring(r1[2]) .. ' ' .. tostring(r1[3])) end
-      say(g, 8, 604, (imgName or '') .. ': одна команда g:image')
+    if showing then map(g)
     else
       say(g, 8, 300, 'Нажмите тест. Итоги - в mapprobe.txt')
     end
+    say(g, 12, 8, 'Проба карты ' .. VER, 'medium')
+    local last = log[#log] or ''
+    if not showing then for i, l in ipairs(wrap(last, 46)) do if i <= 4 then say(g, 8, 44 + (i - 1) * 22, l) end end end
     buttons(g)
   end)
   if not ok then note('draw ERR ' .. tostring(err)); g:text(12, 604, 'ERR ' .. tostring(err)) end

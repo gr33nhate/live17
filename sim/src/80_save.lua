@@ -33,6 +33,7 @@ local function put(v, out, chunks)
   else error('cannot be saved: ' .. tv) end
 end
 function S.dump(v)
+  S.room()
   local out, chunks = {}, {}
   put(v, out, chunks)
   local tail = table.concat(out)
@@ -84,9 +85,9 @@ local function get(s, i)
     return assert(math.tointeger(s:sub(a, b))), b + 1
   end
 end
-function S.parse(s)
-  local t, i = get(s, 1)
-  assert(i == #s + 1, 'trailing save data')
+function S.parse(s, from, to)
+  local t, i = get(s, from or 1)
+  assert(i == (to or #s) + 1, 'trailing save data')
   return t
 end
 
@@ -94,7 +95,12 @@ end
 local FILE, FILE2, HEAD = 'sim.txt', 'simb.txt', 'simhead.txt'
 local seq, active, header
 local function read(name)
-  local ok, s = pcall(ctx.storage.read, ctx.storage, name)
+  S.room() -- a copy that did not fit would look like a copy that is not there
+  local ok, s, err = pcall(ctx.storage.read, ctx.storage, name)
+  if not ok and S.short(s) or ok and s == nil and err == 'out_of_memory' then
+    S.relief()
+    ok, s = pcall(ctx.storage.read, ctx.storage, name)
+  end
   if ok and type(s) == 'string' then return s end
 end
 function S.writeFile(name, data)
@@ -104,14 +110,16 @@ function S.writeFile(name, data)
   return ok and result ~= false and not (result == nil and err) and read(name) == data
 end
 -- A short checksum for accidental corruption, using the same low bits on both Lua builds.
-local function checksum(s, n)
-  local v, i = n, 1
-  while i + 15 <= #s do
+-- from, to: the part of the text, so that a long save is not copied for it
+local function checksum(s, n, from, to)
+  local v, i = n, from or 1
+  to = to or #s
+  while i + 15 <= to do
     local a, b, c, d = string.unpack('<i4i4i4i4', s, i)
     v = ((((v * 33 + a) * 33 + b) * 33 + c) * 33 + d) & 0xffffffff
     i = i + 16
   end
-  for j = i, #s do v = (v * 33 + s:byte(j)) & 0xffffffff end
+  for j = i, to do v = (v * 33 + s:byte(j)) & 0xffffffff end
   return (v ~ (v >> 16)) & 0x7fffffff
 end
 local function number(s)
@@ -131,9 +139,9 @@ local function decode(s)
   local n = number(s)
   if not n then return end
   local endAt, sum = s:match('()\n!(%d+)\n#%d+$')
-  local body = s:sub(3, (endAt or s:find('\n#%d+$') or #s + 1) - 1)
-  if sum and checksum(body, n) ~= tonumber(sum) then return end
-  local st = S.parse(body)
+  local last = (endAt or s:find('\n#%d+$') or #s + 1) - 1
+  if sum and checksum(s, n, 3, last) ~= tonumber(sum) then return end
+  local st = S.parse(s, 3, last)
   local h = type(st) == 'table' and st.hero
   if type(h) ~= 'table' or st.v ~= 3 or type(st.towns) ~= 'table' or not st.towns[h.town]
     or type(st.roads) ~= 'table' or type(st.day) ~= 'number' or type(st.y0) ~= 'number'
@@ -150,7 +158,26 @@ local function decode(s)
   end
   for _, entry in ipairs(st.diary or {}) do if type(entry) ~= 'table' then return end end
   S.fire('decode', st) -- migrate the candidate while it can still be rejected safely
-  return st, body
+  return st, last
+end
+-- A save is a whole world beside the one in play. Short of memory is not the same as a broken file
+-- leave: the life in play may go to make room, if the card has it as it is now
+local kept
+local function moment() return S.st and S.st.day * 1440 + S.st.min end
+local function tryDecode(s, leave)
+  local ok, st, body = pcall(decode, s)
+  if not ok and S.short(st) then
+    S.relief()
+    ok, st, body = pcall(decode, s)
+  end
+  if not ok and S.short(st) and leave and S.st and not S.saveError and kept == moment() then
+    S.st, S.W.own, S.W.graph, S.W.riv, S.W.nets, S.Town.cache, S.U.hits = nil, nil, nil, nil, nil, {}, {}
+    S.fire('drop') -- what else holds the old world
+    S.relief()
+    ok, st, body = pcall(decode, s)
+    if not ok then S.U.home('start') end
+  end
+  return ok, st, body
 end
 function S.saved()
   if not (ctx and ctx.storage) then return end
@@ -190,8 +217,14 @@ function S.prepareSave()
   if active or not (ctx and ctx.storage) then return end
   local a, f, b, g = copies()
   if number(a) then
-    local ok, st = pcall(decode, a)
-    if not ok and tostring(st):find('memory', 1, true) then error(st, 0) end
+    b = nil
+    local ok, st = tryDecode(a)
+    if not ok and S.short(st) then
+      -- no room for a second world: the checksum tells whether the file is whole
+      local endAt, sum = a:match('()\n!(%d+)\n#%d+$')
+      ok = sum and checksum(a, number(a), 3, endAt - 1) == tonumber(sum)
+      if not ok then error(st, 0) end
+    end
     active = ok and st and f or g
   elseif b then active = g end
 end
@@ -205,7 +238,6 @@ local function commit(body)
   return true
 end
 local function save()
-  S.fire('beforeSave')
   S.st.build = S.ver
   local body = S.dump(S.st)
   S.collect()
@@ -219,9 +251,12 @@ local function failed(err)
 end
 function S.save()
   if not (S.st and S.st.hero) or S.st.hero.dead or not (ctx and ctx.storage) then return false end
-  local ok, result = pcall(save)
+  local ok, result = pcall(S.fire, 'beforeSave')
+  if ok then ok, result = pcall(save) end
+  -- the text of a long life is put together, written and read back: that takes room
+  if not ok and S.short(result) or ok and not result and S.POOL < 2500 then S.relief(); ok, result = pcall(save) end
   if not ok or not result then return failed(result) end
-  S.saveError = nil
+  S.saveError, kept = nil, moment()
   updateHead()
   S.fire('saved')
   if S.Log then S.Log.keep() end
@@ -262,9 +297,9 @@ local function install(st)
 end
 function S.restore(s)
   if not (ctx and ctx.storage) then return false end
-  local ok, st, body = pcall(decode, s)
+  local ok, st, last = tryDecode(s, true)
   if not ok or not st then return false end
-  if not commit(body) then return failed() end
+  if not commit(s:sub(3, last)) then return failed() end
   install(st)
   updateHead()
   return true
@@ -272,9 +307,16 @@ end
 function S.load()
   if not (ctx and ctx.storage) then return false end
   local a, f, b, g = copies()
+  b = b and true -- read again if it is needed: two texts and a world are too much at once
   for i = 1, 2 do
+    if a == true then a = read(f) end
     if a then
-      local ok, st = pcall(decode, a)
+      local ok, st = tryDecode(a, true)
+      if not ok and S.short(st) then -- the older copy would not fit either, and it is not the one to go back to
+        S.noRoom = S.L('Не хватило памяти, чтобы открыть сохранение. Закройте игру и откройте снова.', 'Not enough memory to open the save. Close the game and open it again.')
+        if S.Log then S.Log.err('load', st) end
+        return false
+      end
       if ok and st then
         active = f
         install(st)

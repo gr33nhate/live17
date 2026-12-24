@@ -391,7 +391,7 @@ end
 -- how far every town is from here by road, or by rail only, and the last road of the way there; the roads of a
 -- world never change, so it is counted once for a town
 local RC = {}
-S.on('begin', function() RC = {} end); S.on('load', function() RC = {} end) -- it remembers the world
+S.on('begin', function() RC = {} end); S.on('clear', function() RC = {} end) -- it remembers the world
 local function reach(rail)
   local st = S.st
   local from = st.hero.town

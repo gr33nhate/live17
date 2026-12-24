@@ -210,6 +210,7 @@ end
 -- Keep the encoded buffer alive on both sides, just as the save loader does.
 local function budget(label,state,limit)
   local raw=S.dump(state)
+  S.parse(raw) -- the code of the parser may lie on the card: read it before the count, it is not a part of the tables
   collectgarbage('collect')
   local before=collectgarbage('count')
   local loaded=S.parse(raw)

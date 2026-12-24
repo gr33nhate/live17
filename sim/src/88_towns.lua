@@ -305,7 +305,7 @@ end
 local caps, capsOf = {}, nil
 -- a new life or a loaded one lets the old world go at once (the cache would hold it till the first call)
 local function dropCaps() caps, capsOf = {}, nil end
-S.on('begin', dropCaps); S.on('load', dropCaps)
+S.on('begin', dropCaps); S.on('clear', dropCaps)
 function TL.capital(t)
   if capsOf ~= S.st then caps, capsOf = {}, S.st end
   local nat = t.nat or 1
@@ -361,7 +361,7 @@ end
 -- kept only for the town the hero is in and the one where the hero is the mayor, and not saved: a ledger for every
 -- town would cost the reader some fifty kilobytes
 local LG, LGst = {}, nil
-S.on('begin', function() LG, LGst = {}, nil end); S.on('load', function() LG, LGst = {}, nil end)
+S.on('begin', function() LG, LGst = {}, nil end); S.on('clear', function() LG, LGst = {}, nil end)
 local function watched(id)
   local st = S.st
   if LGst ~= st then LG, LGst = {}, st end

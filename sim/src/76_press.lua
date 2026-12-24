@@ -135,7 +135,7 @@ end)
 -- the waiting lines belong to one life: a new or loaded one must not keep the old world through them
 -- (an heir goes on in the same world: his first lines are written before 'begin' and stay)
 S.on('begin', function() if pendSt ~= S.st then pend, pendSt, nextTag = {}, nil, nil end end)
-S.on('load', function() pend, pendSt, nextTag = {}, nil, nil end)
+S.on('clear', function() pend, pendSt, nextTag = {}, nil, nil end)
 S.on('beforeSave', flush)
 local oldNews = S.news
 function S.news(pair, town, ...)
@@ -1232,7 +1232,7 @@ U.dealsMore[#U.dealsMore + 1] = { {'События','Events'}, 'events', functio
 -- The newspaper -----------------------------------------------------------------------------------------------
 local ptab = 1
 local cover = {}
-S.on('begin', function() cover = {} end); S.on('load', function() cover = {} end) -- it remembers the world
+S.on('begin', function() cover = {} end); S.on('clear', function() cover = {} end) -- it remembers the world
 scr.press = function()
   local st, pr, h, t = S.st, state(), hero(), Hero.town()
   local n = currentNo(t)

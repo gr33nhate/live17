@@ -15,6 +15,23 @@ local function later(fn)
   return ok and r ~= false and not e
 end
 -- A screen with a long picture: the work is done after the frame that says so, or at once where there are no timers
+-- Everything that can be read or drawn again goes: the last resort when the memory is short
+function S.relief()
+  if S.Map then S.Map.forget() end
+  if S.TownArt then S.TownArt.forget() end
+  if S.House then S.House.forget() end
+  S.coldTrim(0)
+  S.collect()
+end
+-- Work that changes nothing in the life (a picture, a page) is simply done again
+function S.short(err) return err and tostring(err):find('not enough memory', 1, true) end
+function S.again(where, fn)
+  local ok, err = S.Log.call(where, fn)
+  if ok or not S.short(err) then return ok, err end
+  S.relief()
+  return S.Log.call(where, fn)
+end
+local anew
 function U.prepare()
   local top = U.stack[#U.stack]
   local need = top and U.heavy[top[1]]
@@ -26,6 +43,9 @@ function U.prepare()
     if not U.busy then return end
     local ok, err = S.Log.call('timer ' .. tostring(word), work)
     U.busy, U.busyGo = nil, nil
+    -- the steps of a picture hang together: when the memory is short it is begun anew, once
+    if not ok and S.short(err) and not anew then anew = true; S.relief(); U.prepare(); U.redraw(); return end
+    if ok then anew = nil end
     if not ok then S.err = err; S.note(tostring(err))
     else U.prepare() end -- work in steps (the map as a picture): the next step goes straight after this one
     U.redraw()
@@ -104,6 +124,7 @@ end
 
 function on_load(c)
   ctx = c or ctx
+  S.measure()     -- while the memory is empty
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
   S.ru = not (ok and type(s) == 'string' and s:match('^en'))
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
@@ -112,9 +133,9 @@ end
 function on_draw(a, b)
   local g = b or a
   alive()
-  local ok, err = true
-  if not U.busy then ok, err = S.Log.call('prepare', U.prepare) end
-  if ok then ok, err = S.Log.call('draw', U.draw, g) end
+  local function prepare() if not U.busy then U.prepare() end end
+  local ok, err = S.again('prepare', prepare)
+  if ok then ok, err = S.again('draw', function() prepare(); U.draw(g) end) end
   if not ok then g:clear(0); pcall(function() g:text(8, 8, 'ERR', { font = U.font(20) }); g:text_box(8, 40, 464, 700, tostring(err), { font = U.font(16) }) end); S.err = err end
 end
 local downX, downY

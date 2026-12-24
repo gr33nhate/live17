@@ -104,7 +104,7 @@ S.on('week', function()
   if (h.health or 100) < 25 and S.st.day - (h.crisisDay or -999) > 336 then h.crisisDay = S.st.day; Check.cnt('crisis') end
   was = cl
 end)
-S.on('begin', function() was = nil end); S.on('load', function() was = nil end)
+S.on('begin', function() was = nil end); S.on('clear', function() was = nil end)
 -- work: a month of many shifts is diligence, a month of few shifts on a post is idleness
 S.on('week', function()
   local st = S.st

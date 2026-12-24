@@ -7,3 +7,6 @@ __pycache__/
 /shots/
 /*.png
 /build/
+
+# official XTApp docs: behind the developer sign-in, keep local
+docs/xtapp-docs.en.md

@@ -7,7 +7,10 @@ local fl, min, max = math.floor, math.min, math.max
 local function round(v) return fl(v + 0.5) end
 local Iso = { out = {}, lod = 0 }
 S.Iso = Iso
+-- 480 points across. The two masks are the largest thing the drawing holds, so a word takes all the bits it can
+local wide, bytes = pcall(string.packsize, 'j')
 local WORDS, BITS = 16, 30
+if wide and bytes == 8 then WORDS, BITS = 8, 60 end
 local black = {} -- what the pen has drawn already
 local mask, X0, Y0, X1, Y1 = {}, 0, 0, 479, 799
 local hx, hy, ox, oy = 40, 25, 240, 190
@@ -98,14 +101,21 @@ Iso.mark = mark
 
 -- A pen line; only what is still open gets onto the paper
 local cur
+-- the stroke before is finished: from here on it is kept as a string
+local function laid()
+  local out = Iso.out
+  local n = #out
+  if n > 0 and type(out[n]) == 'table' then out[n] = Iso.pack(out[n]) end
+  out[n + 1] = cur
+end
 local function add(x, y)
   local n = #cur
-  if n >= 112 then local from = cur; cur = { from[n - 1], from[n] }; n = 2; Iso.out[#Iso.out + 1] = cur end
+  if n >= 112 then local from = cur; cur = { from[n - 1], from[n] }; n = 2; laid() end
   cur[n + 1] = x; cur[n + 2] = y
 end
 local strokes = 0
 -- every new stroke counts; a long picture takes a break now and then, so the reader does not think the app hung
-local function start(x, y) cur = { x, y }; Iso.out[#Iso.out + 1] = cur; strokes = strokes + 1; if strokes >= 150 then strokes = 0; V.pause(1) end end
+local function start(x, y) cur = { x, y }; laid(); strokes = strokes + 1; if strokes >= 150 then strokes = 0; V.pause(1) end end
 local function stop(x, y) local n = #cur; if cur[n - 1] ~= x or cur[n] ~= y then add(x, y) end end
 local function path(p)
   if worked > 2500 then worked = 0; V.pause(8) end
@@ -439,21 +449,31 @@ function Iso.tidy(reach)
   reach = reach or 18
   local CELL = 13
   -- Compact in place. A consumed stroke is also the visited flag for its endpoints.
+  -- head and tail hold the ends of a stroke, 15 bits a coordinate.
   local src, n = Iso.out, 0
-  for _, p in ipairs(src) do
+  local head, tail = {}, {}
+  for _, s in ipairs(src) do
+    local p = type(s) == 'string' and Iso.unpack(s) or s
     local len = 0
     for k = 1, #p - 3, 2 do -- only the tiniest marks are dropped, so counting may stop early
       local a, b = p[k + 2] - p[k], p[k + 3] - p[k + 1]
       if a < 0 then a = -a end; if b < 0 then b = -b end
       len = len + (a > b and a or b); if len >= 3 then break end
     end
-    if len >= 3 then n = n + 1; src[n] = p end
+    if len >= 3 then
+      n = n + 1
+      src[n] = type(s) == 'string' and s or Iso.pack(s)
+      head[n], tail[n] = p[1] + 1024 << 15 | p[2] + 1024, p[#p - 1] + 1024 << 15 | p[#p] + 1024
+    end
   end
   for i = #src, n+1, -1 do src[i] = nil end
   Iso.out, mask, A, B, cur = {}, {}, {}, {}, nil
   local grid = {}
   local function put(x, y, v) local key = (y // CELL) * 64 + x // CELL; local c = grid[key]; if not c then c = {}; grid[key] = c end; c[#c + 1] = v end
-  for k = 1, n do local p = src[k]; put(p[1], p[2], k); put(p[#p - 1], p[#p], -k) end
+  for k = 1, n do
+    local a, b = head[k], tail[k]
+    put((a >> 15) - 1024, (a & 32767) - 1024, k); put((b >> 15) - 1024, (b & 32767) - 1024, -k)
+  end
   local function way(xa, ya, xb, yb, d)
     if d <= 2 then return true end
     local miss = 0
@@ -479,9 +499,8 @@ function Iso.tidy(reach)
               local k = v < 0 and -v or v
               if not src[k] then c[j] = c[#c]; c[#c] = nil
               else
-                local p = src[k]
-                local px, py = p[1], p[2]
-                if v < 0 then px, py = p[#p - 1], p[#p] end
+                local e = v < 0 and tail[k] or head[k]
+                local px, py = (e >> 15) - 1024, (e & 32767) - 1024
                 local d = max(math.abs(px - x), math.abs(py - y))
                 if d < bd and way(x, y, px, py, d) then best, bd = v, d end
               end
@@ -506,7 +525,7 @@ function Iso.tidy(reach)
       local v = s
       while v do
         local k = v < 0 and -v or v
-        local p = src[k]
+        local p = Iso.unpack(src[k])
         src[k] = false
         if v > 0 then
           if #cur + #p <= 112 then -- straight on: the points are simply taken over

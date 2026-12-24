@@ -76,8 +76,8 @@ U.wrap = wrap
 -- MEMORY. The picture of the map and the drawn districts are kept for a quick return, but they are the first to go
 -- when the pool gets tight: the reader gives Lua one pool for everything and closes the app when it runs out.
 -- the buttons of the last frame hold their towns and people: a new or loaded life lets them go before it is drawn
-S.on('begin', function() U.hits = {} end); S.on('load', function() U.hits = {} end)
-U.TIGHT = 3000 -- KB counted by Lua; the reader's pool ends near 3900
+S.on('begin', function() U.hits = {} end); S.on('clear', function() U.hits = {} end)
+U.TIGHT = S.FULL -- S.pool sets it when the heap has been measured
 function U.lean(name)
   -- the two big pictures are never kept together: the plan of a district waits on the card and comes back cheaply
   if name == 'map' and S.TownArt then S.TownArt.forget() elseif name == 'place' and S.Map then S.Map.forget() end
@@ -85,6 +85,7 @@ function U.lean(name)
   if name ~= 'house' and name ~= 'repair' and S.House then S.House.forget() end
   if S.memKB() < U.TIGHT then return end
   S.collect()
+  if S.coldTrim then S.coldTrim(U.TIGHT - 150) end
   if S.memKB() < U.TIGHT - 150 then return end
   if name ~= 'map' and S.Map then S.Map.forget() end
   if name ~= 'place' and S.TownArt then S.TownArt.forget() end
