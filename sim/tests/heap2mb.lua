@@ -1,10 +1,13 @@
 -- The game in a heap of HEAP KB (2048: what an app is promised and what the Studio gives). It opens, makes two worlds,
 -- lives YEARS years in each and opens every screen and every building of the town. caplua counts what the blocks
 -- would take on the reader.
+--   LOADSAVE=file: goes on with a life written by bots.lua SAVEOUT=prefix instead of making worlds
 --   SIM_PKG=sim/pkg caplua sim/tests/heap2mb.lua          caplua is made from sim/tests/caplua.c
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = 9 })
 fake.files['simlang.txt'] = 'ru'
 local CAP, YEARS = tonumber(os.getenv('HEAP') or 2048), tonumber(os.getenv('YEARS') or 2)
+local OLD = os.getenv('LOADSAVE')
+if OLD then local f = assert(io.open(OLD)) fake.files['sim.txt'] = f:read('a') .. '\n#9' f:close() end
 local errs, n, peak, pw = {}, 0, 0, ''
 local where = 'open'
 local function bad(e) n = n + 1; local k = where .. ': ' .. tostring(e):sub(1, 90); errs[k] = (errs[k] or 0) + 1 end
@@ -25,8 +28,9 @@ local function try(w, f, ...) where = w; local ok, e = pcall(f, ...); if not ok 
   local k = S.memKB() if k > peak then peak, pw = k, w end end
 local function turn() for _ = 1, 400 do local k = 0; try(where, function() k = fake.turn() end) if k == 0 then break end end end
 local function show(w, f, ...) try(w, f, ...) try(w, on_draw, fake, canvas) turn() canvas:clear() S.U.busy = nil end
-for life = 1, 2 do
-  S.Create.reroll() try('begin', S.begin, 1905 + 60 * (life - 1), 3, S.Create.p, nil, tostring(15838 + life), 3) turn()
+for life = 1, OLD and 1 or 2 do
+  if OLD then show('open the life', function() S.U.home('start') end) try('open the life', function() assert(S.load(), 'not loaded') end) turn()
+  else S.Create.reroll() try('begin', S.begin, 1905 + 60 * (life - 1), 3, S.Create.p, nil, tostring(15838 + life), 3) turn() end
   if S.st and S.st.hero then
   for step = 1, YEARS * 48 do
     local h = S.st.hero h.dead = nil h.health = 100 h.food = 100 h.jail = nil h.army = nil

@@ -31,14 +31,14 @@ local BY = {}
 for k, e in ipairs(LIST) do BY[e[1]] = k end
 -- the words: name, what it is, the good, the bad, how the paper reports it coming in
 local DECK = S.data({
-  drink = { {'Запрет выпивки в общественных местах','No drinking in public places'}, {'Пить можно дома и в трактире, но не на улице, не в парке и не на вокзале.','Drink at home or in the tavern, not in the street, the park or the station.'},
-    {'Меньше пьяных драк и травм, на улицах спокойнее.','Fewer drunken fights and injuries; the streets are calmer.'}, {'Трактиры теряют выручку, а люди ворчат: «уже и пива на лавочке не выпить».','The taverns lose takings and people grumble: "can\'t even have a beer on a bench now".'},
+  drink = { {'Запрет выпивки в общественных местах','No drinking in public places'}, {'Пить можно дома и в [1950:трактир|бар]е, но не на улице, не в парке и не на вокзале.','Drink at home or in the [1950:tavern|bar], not in the street, the park or the station.'},
+    {'Меньше пьяных драк и травм, на улицах спокойнее.','Fewer drunken fights and injuries; the streets are calmer.'}, {'[1950:Трактир|Бар]ы теряют выручку, а люди ворчат: «уже и пива на лавочке не выпить».','The [1950:tavern|bar]s lose takings and people grumble: "can\'t even have a beer on a bench now".'},
     {'{1}: на улицах запретили распивать. Городовые отбирают бутылки, бутылки обижаются.','{1}: drinking in the street is banned. The constables take the bottles away, and the bottles take offence.'} },
   smoke = { {'Запрет курения в общественных местах','No smoking in public places'}, {'Не курить в трамвае, в конторах, в больнице и в зале кинотеатра.','No smoking on the tram, in offices, in the hospital or in the cinema.'},
     {'Город здоровее: меньше кашля, легче больницам, чище воздух.','A healthier town: less coughing, emptier hospitals, cleaner air.'}, {'Курильщиков в городе много, и все они недовольны. Табачные лавки теряют выручку.','There are many smokers in town and all of them are cross. The tobacconists lose takings.'},
     {'{1}: курить в общественных местах запрещено. У дверей конторы теперь стоит толпа с папиросами.','{1}: smoking in public places is banned. There is now a crowd with cigarettes outside every office door.'} },
-  dry = { {'Сухой закон','Prohibition'}, {'Спиртное не продают совсем: ни в лавке, ни в трактире.','No alcohol sold at all: not in the shop, not in the tavern.'},
-    {'Меньше пьянства и болезней от него.','Less drunkenness and less illness from it.'}, {'Трактиры пустеют, выпивку везут подпольно, бутлегеры богатеют, на улицах опаснее. Очень непопулярно.','The taverns empty, drink is smuggled, bootleggers grow rich, the streets get more dangerous. Very unpopular.'},
+  dry = { {'Сухой закон','Prohibition'}, {'Спиртное не продают совсем: ни в лавке, ни в [1950:трактир|бар]е.','No alcohol sold at all: not in the shop, not in the [1950:tavern|bar].'},
+    {'Меньше пьянства и болезней от него.','Less drunkenness and less illness from it.'}, {'[1950:Трактир|Бар]ы пустеют, выпивку везут подпольно, бутлегеры богатеют, на улицах опаснее. Очень непопулярно.','The [1950:tavern|bar]s empty, drink is smuggled, bootleggers grow rich, the streets get more dangerous. Very unpopular.'},
     {'{1}: сухой закон. В аптеках небывалый спрос на «микстуру от кашля».','{1}: prohibition. The chemists report an unheard-of demand for "cough mixture".'} },
   curfew = { {'Комендантский час','A curfew'}, {'После полуночи на улицах нельзя быть без дела.','After midnight nobody may be in the streets without a reason.'},
     {'Ночью почти не грабят, хулиганов нет.','Hardly any robberies at night, no hooligans.'}, {'Ночная торговля и развлечения встали. Людям это не нравится.','Night trade and amusements have stopped. People do not like it.'},
@@ -64,8 +64,8 @@ local DECK = S.data({
   dogs = { {'Отлов бродячих собак','Catching stray dogs'}, {'Городская служба ловит бездомных собак.','The town service catches stray dogs.'},
     {'Чище на улицах, меньше укусов и болезней.','Cleaner streets, fewer bites and less illness.'}, {'Стоит денег, и многим жалко собак.','It costs money, and many pity the dogs.'},
     {'{1}: начали ловить бродячих собак. Собаки ответили переходом на ночной образ жизни.','{1}: stray dogs are being caught. The dogs answered by turning nocturnal.'} },
-  quiet = { {'Тишина после одиннадцати','Quiet after eleven'}, {'После 23 часов в трактирах и клубах не играет музыка.','No music in taverns and clubs after eleven at night.'},
-    {'Жильцы высыпаются и довольны.','The residents sleep and are content.'}, {'Трактиры и клубы теряют вечернюю выручку.','The taverns and clubs lose their evening takings.'},
+  quiet = { {'Тишина после одиннадцати','Quiet after eleven'}, {'После 23 часов в [1950:трактир|бар]ах и клубах не играет музыка.','No music in [1950:tavern|bar]s and clubs after eleven at night.'},
+    {'Жильцы высыпаются и довольны.','The residents sleep and are content.'}, {'[1950:Трактир|Бар]ы и клубы теряют вечернюю выручку.','The [1950:tavern|bar]s and clubs lose their evening takings.'},
     {'{1}: после одиннадцати в городе тишина. Гармонист перешёл на шёпот.','{1}: quiet in town after eleven. The accordion player has gone over to whispering.'} },
 })
 

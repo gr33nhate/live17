@@ -67,6 +67,11 @@ local function fillX(text, x)
     return (table.concat(o, ' '):gsub('%s+$', ''))
   end))
 end
+-- A piece of news in the diary is kept as one text: as tables the 180 lines of a long life weighed 100 KB, more
+-- than all the towns. The mark in front tells it from a line written out
+local NEWS = '\1'
+local function isNews(v) return type(v) == 'table' or type(v) == 'string' and v:sub(1, 1) == NEWS end
+Press.isNews = isNews
 local pend, pendSt, nextTag = {}, nil, nil
 -- The lines that wait are put into the diary in both languages: the second language is resolved on demand
 local function flush()
@@ -84,7 +89,8 @@ local function flush()
   local was = S.ru
   for i, p in ipairs(list) do
     -- the line in this language is written out; the other one keeps the news itself, to be read when shown
-    local ru, en = was and cur[i] or p[1], was and p[1] or cur[i]
+    local news = NEWS .. S.dump(p[1])
+    local ru, en = was and cur[i] or news, was and news or cur[i]
     local tag, dull = p[2], nil
     if not tag then
       tag = p[1][2] ~= 0 and 'town' or 'life'
@@ -110,26 +116,26 @@ end
 function Press.line(e, ru)
   local k = ru and 3 or 4
   local v = e[k]
-  if type(v) == 'table' then
+  if isNews(v) then
     local ok, s = false, nil
     local here = (S.ru and true or false) == (ru and true or false)
     -- the other language only when texts are read by line: a whole second bank does not fit in the reader's memory
     if here or S.bankMode == 'line' then
       local was = S.ru
       S.ru = ru
-      ok, s = pcall(function() return fillX(S.newsText(v), v.x) end)
+      ok, s = pcall(function() if type(v) == 'string' then v = S.parse(v, 2) end return fillX(S.newsText(v), v.x) end)
       S.ru = was
     end
     v = ok and s or e[7 - k]
   end
-  return type(v) == 'string' and v or ''
+  return type(v) == 'string' and not isNews(v) and v or ''
 end
 -- after an update the texts are numbered anew: a line kept as news falls back to the one written out
 S.on('load', function(st)
   if st.build == S.ver then return end
   for _, e in ipairs(st.diary or {}) do
-    if type(e[3]) == 'table' then e[3] = type(e[4]) == 'string' and e[4] or '' end
-    if type(e[4]) == 'table' then e[4] = e[3] end
+    if isNews(e[3]) then e[3] = not isNews(e[4]) and e[4] or '' end
+    if isNews(e[4]) then e[4] = e[3] end
   end
 end)
 -- the waiting lines belong to one life: a new or loaded one must not keep the old world through them
@@ -249,11 +255,11 @@ local KINDS = S.data({
        {{'Рассказать о нарушениях','Expose abuses'},sk='law',g='workers',s=7,need=12,fx={energy=-12}},{{'Отказаться','Decline'}}}},
   research={weeks=7,t={'Научная выставка','Science exhibition'},
     x={'В городе {c} врачи показывают способ обеззараживания воды. Нужны помощники.','In {c}, doctors demonstrate water treatment. Volunteers are needed.'},
-    e={'Занятия в больнице дают опыт. Город финансирует лабораторию семь недель.','Hospital practice gives experience. The town funds a lab for seven weeks.'},
+    e={'Занятия у врачей дают опыт. Город финансирует лабораторию семь недель.','Practice with the doctors gives experience. The town funds a lab for seven weeks.'},
     o={{{'Работать в лаборатории','Work in the lab'},sk='med',g='med',s=4,need=15,fx={energy=-15}},
        {{'Привести школьников','Bring a class'},sk='teach',g='intel',s=5,need=10,fx={energy=-10}},{{'Прочесть афишу','Read the poster'}}}},
   influx={weeks=6,t={'Новые соседи','New neighbours'},
-    x={'На вокзале в городе {c} ночуют семьи, приехавшие за работой.','Families looking for work sleep at the station in {c}.'},
+    x={'На площади в городе {c} ночуют семьи, приехавшие за работой.','Families looking for work sleep in the square of {c}.'},
     e={'Шесть недель вакансий меньше, доход от сдачи жилья выше.','Fewer vacancies and higher rental yields for six weeks.'},
     o={{{'Помочь с устройством','Help a family settle'},sp='welcome',need=18,fx={energy=-18}},
        {{'Нанять грузчиков','Hire porters'},fx={cash=-3,to='folk',energy=15}},{{'Пройти мимо','Walk past'}}}},
@@ -264,14 +270,14 @@ local KINDS = S.data({
        {{'Защитить договоры','Defend contracts'},sk='law',g='gov',s=4,need=15,fx={energy=-15}},{{'Переждать дома','Stay home'}}}},
 
   epidemic = { weeks = 5, t = {'Эпидемия', 'Epidemic'},
-    x = {'В городе {c} болеют целыми домами. Больница переполнена, на дверях лавок висят замки. Говорят, это на месяц.', 'Whole houses are ill in {c}. The hospital is full and shops are locked. They say it will last a month.'},
+    x = {'В городе {c} болеют целыми домами. Врачи не успевают, на дверях лавок висят замки. Говорят, это на месяц.', 'Whole houses are ill in {c}. The doctors cannot keep up and shops are locked. They say it will last a month.'},
     e = {'Риск заболеть намного выше. Помогают сытость, чистота и осторожность.', 'Much higher risk of illness. Food, cleanliness and care help.'},
     o = { { {'Беречься: запастись лекарством ($6)', 'Take care: buy medicine ($6)'}, fx = { cash = -6, to = 'biz', why = 'medicine' }, guard = true },
-      { {'Помогать в больнице (25 сил)', 'Help at the hospital (25 energy)'}, need = 30, fx = { energy = -25, craft = 1, town = 8, fame = 10 }, ill = 30, out = {'Вас благодарили всем отделением.', 'The whole ward thanked you.'}, bad = {'Вас благодарили всем отделением. Через день вы слегли сами.', 'The whole ward thanked you. A day later you were in bed yourself.'} },
+      { {'Ухаживать за больными (25 сил)', 'Nurse the sick (25 energy)'}, need = 30, fx = { energy = -25, craft = 1, town = 8, fame = 10 }, ill = 30, out = {'Вас благодарили всей улицей.', 'The whole street thanked you.'}, bad = {'Вас благодарили всей улицей. Через день вы слегли сами.', 'The whole street thanked you. A day later you were in bed yourself.'} },
       { {'Жить как жили', 'Carry on as usual'} } } },
   harvest = { weeks = 8, land = true, t = {'Неурожай', 'Crop failure'},
     x = {'В стране неурожай. Хлеб дорожает с каждым базарным днём, в деревнях режут скот.', 'The harvest has failed. Bread gets dearer every market day and villages slaughter their cattle.'},
-    e = {'Еда в лавках в полтора раза дороже, обед в трактире дороже на четверть.', 'Shop food costs half as much again, a meal out costs a quarter more.'},
+    e = {'Еда в лавках в полтора раза дороже, обед в [1950:трактир|бар]е дороже на четверть.', 'Shop food costs half as much again, a meal out costs a quarter more.'},
     o = { { {'Запастись: 3 пайка за $6', 'Stock up: 3 rations for $6'}, fx = { cash = -6, to = 'biz', why = 'buy_food', rations = 3 } },
       { {'Перетерпеть', 'Bear with it'} } } },
   strike = { weeks = 2, t = {'Забастовка', 'Strike'},
@@ -306,7 +312,7 @@ local KINDS = S.data({
     o = { { {'Понятно', 'I see'} } } },
   war = { weeks = 44, land = true, t = {'Война', 'War'},
     x = {'Утром из репродукторов на площади города {c} вместо музыки заговорил ровный голос. Границу перешли на рассвете. Очереди за солью выстроились раньше, чем он договорил.', 'In the morning the loudspeakers in the square of {c} spoke in an even voice instead of playing music. The border was crossed at dawn. Queues for salt formed before he finished.'},
-    e = {'Еда дороже, работы меньше. Мужчин и женщин призывают. Кто победит, станет ясно через много месяцев.', 'Food is dearer and work scarcer. People are called up. Who wins will be clear in many months.'},
+    e = {'Еда дороже, работы меньше. Мужчин от 18 до 40 лет призывают. Кто победит, станет ясно через много месяцев.', 'Food is dearer and work scarcer. Men from 18 to 40 are called up. Who wins will be clear in many months.'},
     o = { { {'Ждать повестки', 'Wait for the papers'}, sp = 'wait' },
       { {'Уйти добровольцем', 'Volunteer'}, sp = 'vol' },
       { {'Собирать посылки на фронт ($5)', 'Send parcels to the front ($5)'}, fx = { cash = -5, to = 'world', why = 'gift', town = 6, fame = 6 } } } },
@@ -357,11 +363,16 @@ function Press.spawn(kind, id)
   if h and not h.dead and hits(ev,h.town) then
     S.Bio.event(kind)
     -- Keep routine repeats in the paper. Market effects and urgent events are unchanged.
-    local common=kind=='fair' or kind=='building' or kind=='harvest'
-    if common then
+    -- The paper always writes about it; a page with a choice comes once in a year and a half. A war always comes.
+    if h.jail or h.army then return ev end
+    if kind~='war' then
       pr.shown=pr.shown or {}
-      if Scene.waiting()>0 or h.jail or h.army or (pr.shown[kind] or 0)>S.st.day then return ev end
-      pr.shown[kind]=S.st.day+(S.st.detail==1 and 672 or S.st.detail==3 and 56 or 196)
+      if Scene.waiting()>0 or (pr.shown[kind] or 0)>S.st.day or not S.fresh('ev'..kind,3) then
+        S.news({'{1}: {2}.','{1}: {2}.'},h.town,k.t,whereOf(ev))
+        return ev
+      end
+      S.fresh('ev'..kind,0,true)
+      pr.shown[kind]=S.st.day+(S.st.detail==1 and 1008 or S.st.detail==3 and 168 or 504)
     end
     Scene.push('wev'..#k.o,{k=kind,town=k.land and h.town or id})
   end
@@ -418,7 +429,8 @@ local function optRun(o, h, t, ev)
     end
     return L('Хозяин не уступил.', 'The boss did not give in.')
   elseif sp == 'wait' or sp == 'vol' then
-    if Hero.age() > 50 then return sp == 'vol' and L('Вам сказали: «Спасибо, отец. Без вас».', 'They said: "Thank you, but no."') or nil end
+    if Hero.age() > 50 then return sp == 'vol' and (h.sex == 2 and L('Вам сказали: «Спасибо, мать. Без вас».', 'They said: "Thank you, but no."') or L('Вам сказали: «Спасибо, отец. Без вас».', 'They said: "Thank you, but no."')) or nil end
+    if sp == 'wait' and (h.sex == 2 or Hero.age() < 18 or Hero.age() > 40) then return L('Почтальон прошёл мимо вашей двери. Повестки носят другим.', 'The postman walked past your door. The papers are for others.') end
     if Scene.defs.draft then Scene.push('draft', {}); return end
     if sp == 'vol' then return L('На призывном пункте очередь до вечера. Вас записали и отпустили: «Вызовем».', 'The queue at the recruiting office lasted till evening. They took your name and sent you home: "We shall call you."') end
   end
@@ -435,7 +447,7 @@ do
       can = function(a) return optCan(opt(a, n), hero(), town(a)) end }
   end
   local function title(a) local k, t = KINDS:get(a.k), S.st.towns[a.town]; return T(k.t) .. ' · ' .. (k.land and T(natPair(S.W.natOf(t or Hero.town()))) or t and Town.name(t) or '?') end
-  local function text(a) local k, t = KINDS:get(a.k), S.st.towns[a.town]; return (T(k.x):gsub('{c}', t and Town.name(t) or '?')) .. '\n\n' .. T(k.e) end
+  local function text(a) local k, t = KINDS:get(a.k), S.st.towns[a.town]; return (T(a.k == 'war' and (a.y or S.year()) < 1928 and S.WORDS:get('war_old')[1] or S.vary('wev_' .. a.k, k.x, a)):gsub('{c}', t and Town.name(t) or '?')) .. '\n\n' .. T(k.e) end
   for n = 1, 3 do
     local o = {}
     for q = 1, n do o[q] = O[q] end
@@ -629,7 +641,7 @@ local FACT = S.data({
   {'Деревьев на Земле больше, чем звёзд в нашей Галактике.','There are more trees on Earth than stars in our Galaxy.'},
   {'Самая короткая война в истории длилась меньше часа: Занзибар, 1896 год.','The shortest war in history lasted under an hour: Zanzibar, 1896.'},
   {'Оксфордский университет старше империи ацтеков.','Oxford University is older than the Aztec Empire.'},
-  {'Клеопатра жила ближе к полёту на Луну, чем к постройке пирамиды Хеопса.','Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid.'},
+  {'Клеопатра жила ближе к нашим дням, чем к постройке пирамиды Хеопса.','Cleopatra lived closer to our own day than to the building of the Great Pyramid.'},
   {'Спички появились позже зажигалок: 1826 год против 1823-го.','The friction match came after the lighter: 1826 against 1823.'},
   {'Консервную банку изобрели на полвека раньше, чем открывалку.','The tin can is about half a century older than the tin opener.'},
   {'Первый светофор поставили в Лондоне в 1868 году. Он был газовым и взорвался.','The first traffic light stood in London in 1868. It ran on gas and exploded.'},
@@ -641,14 +653,14 @@ local FACT = S.data({
   {'Бабочки пробуют еду лапками.','Butterflies taste with their feet.'},
   {'Человек чуть выше утром, чем вечером.','A person is a little taller in the morning than in the evening.'},
   {'Шахматных партий возможно больше, чем атомов в видимой Вселенной.','There are more possible games of chess than atoms in the visible Universe.'},
-  {'В Австралии армия однажды вела военную операцию против страусов эму. Эму устояли.','Australia once ran a military operation against emus. The emus held out.'},
+  {'Пустынная улитка может проспать несколько лет подряд.','A desert snail can sleep for several years on end.'},
   {'Пизанская башня начала крениться ещё во время постройки.','The Tower of Pisa began to lean while it was being built.'},
   {'Кошки проводят во сне две трети жизни.','Cats sleep for two thirds of their lives.'},
   {'У улитки тысячи зубов, все на языке.','A snail has thousands of teeth, all on its tongue.'},
   {'Золото есть в морской воде, но добывать его дороже, чем оно стоит.','There is gold in sea water, but getting it costs more than it is worth.'},
   {'Бумагу можно складывать пополам, но рекорд всего двенадцать раз.','Paper can be folded in half, but the record is only twelve times.'},
   {'Киты поют, и песни со временем меняются, как мода.','Whales sing, and their songs change with time like fashion.'},
-  {'Тихоходка переживает и кипяток, и открытый космос.','A tardigrade can survive boiling water and open space.'},
+  {'Тихоходка переживает и кипяток, и лютый мороз.','A tardigrade can survive both boiling water and bitter frost.'},
   {'В Антарктиде есть водопад красного цвета: в воде много железа.','Antarctica has a red waterfall: the water is full of iron.'},
   {'Ленивец может задержать дыхание дольше дельфина.','A sloth can hold its breath longer than a dolphin.'},
   {'По-английски «зарплата» и «соль» слова-родственники: от римлян.','The word "salary" is related to salt.'},
@@ -676,11 +688,11 @@ local function paperName(t) return T(words('papers')[S.hash(S.st.seed, t.id, 13)
 
 -- {title, text, from year, to year}. {a} {b} towns, {l} {k} countries, {m} mayor of {a}, {n} a number from 2 to 9
 local TPL = S.data({
-  { {'{l} и {k} спорят о границе','{l} and {k} argue over the border'}, {'Комиссия {n} дней меряет ручей шагами. У каждой стороны свой ручей и свои шаги.','A commission has been pacing out a stream for {n} days. Each side has its own stream and its own paces.'} },
+  { {'{l} и {k} спорят о границе','{l} and {k} argue over the border'}, {'Комиссия {n дня|дней} меряет ручей шагами. У каждой стороны свой ручей и свои шаги.','A commission has been pacing out a stream for {n} days. Each side has its own stream and its own paces.'} },
   { {'Подписан договор о торговле','Trade treaty signed'}, {'{l} и {k} снизили пошлины на зерно и гвозди. Министры пожали руки и перепутали портфели.','{l} and {k} cut duties on grain and nails. The ministers shook hands and swapped briefcases by mistake.'} },
-  { {'Мост у города {a} открыт','Bridge at {a} opened'}, {'Строили {n} лет, ленту резали дважды: в первый раз ножницы оказались тупыми.','It took {n} years to build. The ribbon was cut twice: the first scissors were blunt.'} },
-  { {'Наводнение на юге','Floods in the south'}, {'{k}: вода ушла, но {n} деревень остались без мельниц. Собирают одежду и посуду.','{k}: the water is gone, but {n} villages have lost their mills. Clothes and dishes are being collected.'} },
-  { {'Экспедиция вернулась','Expedition returns'}, {'Учёные из города {a} искали древний храм, а нашли {n} колодцев и одного отшельника.','Scholars from {a} sought an ancient temple and found {n} wells and a hermit.'} },
+  { {'Мост у города {a} открыт','Bridge at {a} opened'}, {'Строили {n года|лет}, ленту резали дважды: в первый раз ножницы оказались тупыми.','It took {n} years to build. The ribbon was cut twice: the first scissors were blunt.'} },
+  { {'Наводнение на юге','Floods in the south'}, {'{k}: вода ушла, но {n деревни|деревень} остались без мельниц. Собирают одежду и посуду.','{k}: the water is gone, but {n} villages have lost their mills. Clothes and dishes are being collected.'} },
+  { {'Экспедиция вернулась','Expedition returns'}, {'Учёные из города {a} искали древний храм, а нашли {n колодца|колодцев} и одного отшельника.','Scholars from {a} sought an ancient temple and found {n} wells and a hermit.'} },
   { {'Перелёт через горы','Flight over the mountains'}, {'Лётчица поднялась в городе {a} и села в городе {b}. Говорит, сверху всё помещается в ладонь.','A pilot took off at {a} and landed at {b}. She says that from above it all fits in a palm.'}, 1910, 1960 },
   { {'Радио дошло до окраин','Radio reaches the outskirts'}, {'{l}: теперь погоду узнают сразу, а не через неделю. Старики не верят ни тому ни другому.','{l}: the weather is now known at once and not a week later. The old trust neither.'}, 1922, 1950 },
   { {'Телевизор в каждом клубе','A television in every club'}, {'{l}: на первый показ в городе {a} пришли со своими стульями, подушками и бабушками.','{l}: for the first show in {a} people brought chairs, pillows and grandmothers.'}, 1950, 1970 },
@@ -688,44 +700,44 @@ local TPL = S.data({
   { {'Машины считают быстрее людей','Machines count faster than people'}, {'В конторе города {a} поставили компьютер. Бухгалтер обогнал его, но только до обеда.','An office in {a} installed a computer. The accountant beat it, but only until lunch.'}, 1965, 1999 },
   { {'Мир в одной сети','The world in one network'}, {'{l} подключает школы к интернету. Первым письмом ученики попросили отменить уроки.','{l} connects schools to the internet. The first message from pupils asked to cancel lessons.'}, 1995, 2100 },
   { {'Урожай без рекордов','A harvest without records'}, {'{k} собирает хлеб. Говорят «нормально», а от крестьян это высшая похвала.','{k} brings in the grain. They call it "all right", which is high praise from a farmer.'} },
-  { {'Найдено старое судно','Old ship found'}, {'У берега подняли лодку, которой {n} веков. На дне лежал замок без ключа.','A boat {n} centuries old was raised near the shore. A lock without a key lay in it.'} },
+  { {'Найдено старое судно','Old ship found'}, {'У берега подняли лодку, которой {n века|веков}. На дне лежал замок без ключа.','A boat {n} centuries old was raised near the shore. A lock without a key lay in it.'} },
   { {'Беженцы идут через {a}','Refugees pass through {a}'}, {'{k}: на севере неспокойно. Жители открыли школу под ночлег и варят суп по очереди.','{k}: trouble in the north. Locals opened the school as a shelter and take turns cooking soup.'} },
   { {'Лекарство проверено','A medicine is proven'}, {'Врачи города {a} лечат кашель вдвое быстрее. Аптекари просят не скупать всё сразу.','Doctors in {a} cure coughs twice as fast. Chemists ask people not to buy it all at once.'} },
-  { {'Пожар на складах','Warehouse fire'}, {'Город {b}: сгорело {n} амбаров с шерстью. Людей вывели, сторож вынес кота и кассу.','{b}: {n} wool barns burned down. Everyone got out, the watchman carried the cat and the cash box.'} },
-  { {'Затмение','Eclipse'}, {'{l}: на {n} минуты стало темно. Петухи города {a} пропели дважды и обиделись.','{l}: dark for {n} minutes. The roosters of {a} crowed twice and took offence.'} },
-  { {'Новая железная дорога','New railway'}, {'Инженеры тянут линию в сторону города {b}. Обещают за {n} лет, рабочие смеются.','Engineers are laying a line towards {b}. They promise {n} years, the workers laugh.'}, 1900, 1975 },
+  { {'Пожар на складах','Warehouse fire'}, {'Город {b}: сгорело {n амбара|амбаров} с шерстью. Людей вывели, сторож вынес кота и кассу.','{b}: {n} wool barns burned down. Everyone got out, the watchman carried the cat and the cash box.'} },
+  { {'Затмение','Eclipse'}, {'{l}: на {n минуты|минут} стало темно. Петухи города {a} пропели дважды и обиделись.','{l}: dark for {n} minutes. The roosters of {a} crowed twice and took offence.'} },
+  { {'Новая железная дорога','New railway'}, {'Инженеры тянут линию в сторону города {b}. Обещают за {n года|лет}, рабочие смеются.','Engineers are laying a line towards {b}. They promise {n} years, the workers laugh.'}, 1900, 1975 },
   { {'Министр ушёл в отставку','Minister resigns'}, {'{l}: причиной назвали здоровье. Здоровый румянец министра видела вся площадь.','{l}: health was given as the reason. The whole square saw how rosy the minister looked.'} },
-  { {'Парламент спорил до утра','Parliament argued till dawn'}, {'Обсуждали налог на окна. Приняли {n} поправок, а сам закон потеряли.','They debated a window tax, passed {n} amendments and lost the bill itself.'} },
+  { {'Парламент спорил до утра','Parliament argued till dawn'}, {'Обсуждали налог на окна. Приняли {n поправки|поправок}, а сам закон потеряли.','They debated a window tax, passed {n} amendments and lost the bill itself.'} },
   { {'Мэр города {a} обещает фонтан','Mayor of {a} promises a fountain'}, {'{m} обещает его {n}-й год подряд. Трубы уже привезли, воды пока нет.','{m} has promised it for {n} years. The pipes have arrived, the water has not.'} },
   { {'Проверка в ратуше','Town hall audited'}, {'Город {a}: в казне не хватает денег и {n} стульев. {m} говорит, что стулья найдутся.','{a}: money and {n} chairs are missing from the treasury. {m} says the chairs will turn up.'} },
   { {'Школы получат деньги','Money for schools'}, {'{l}: на учебники выделили втрое больше. Учителя просят ещё и мел.','{l}: three times more for textbooks. Teachers ask for firewood as well.'} },
   { {'Спор о хлебных ценах','Row over bread prices'}, {'Одни хотят твёрдую цену, другие свободную. Пекари города {a} хотят выспаться.','Some want a fixed price, some a free one. The bakers of {a} want some sleep.'} },
   { {'Выборы без неожиданностей','Elections without surprises'}, {'Город {b}: победил тот, кто чинил дорогу. Соперник обещал чинить её дольше.','{b}: the one who mended the road won. The rival had promised to mend it for longer.'} },
-  { {'Женщины в совете','Women on the council'}, {'Город {a}: впервые {n} советниц. На первом же заседании нашли пропавший бюджет бани.','{a}: {n} women councillors for the first time. They found the missing bathhouse budget at once.'}, 1900, 1965 },
+  { {'Женщины в совете','Women on the council'}, {'Город {a}: впервые {n советницы|советниц}. На первом же заседании нашли пропавший бюджет бани.','{a}: {n} women councillors for the first time. They found the missing bathhouse budget at once.'}, 1900, 1965 },
   { {'Новая форма полиции','New police uniform'}, {'{l}: пуговиц вдвое больше. Жулики города {b} довольны: стало слышно издалека.','{l}: twice as many buttons. Crooks in {b} are pleased: they hear them coming.'} },
   { {'Сокращают чиновников','Officials to be cut'}, {'Для этого создан комитет из {n} отделов. Отделы уже просят помощников.','A committee of {n} departments was set up for it. The departments already want assistants.'} },
   { {'Закон о тишине','The quiet law'}, {'Город {a}: после десяти вечера нельзя петь. Хор репетирует шёпотом.','{a}: no singing after ten at night. The choir rehearses in a whisper.'} },
-  { {'Соседи обменялись послами','Ambassadors exchanged'}, {'{l} и {k} снова разговаривают. Послы уже сыграли {n} партий в шашки, счёт ничейный.','{l} and {k} are talking again. The ambassadors have played {n} games of draughts, all square.'} },
+  { {'Соседи обменялись послами','Ambassadors exchanged'}, {'{l} и {k} снова разговаривают. Послы уже сыграли {n партии|партий} в шашки, счёт ничейный.','{l} and {k} are talking again. The ambassadors have played {n} games of draughts, all square.'} },
   { {'Бунт из-за бани','Bathhouse riot'}, {'Город {b}: цену подняли вдвое. Народ пришёл мыться в ратушу, цену вернули.','{b}: the price doubled. People came to wash in the town hall and the price came back down.'} },
-  { {'Памятник без имени','Nameless monument'}, {'Город {a} поставил бронзового всадника. Чей он, решит комиссия через {n} месяцев.','{a} put up a bronze horseman. A commission will decide who he is in {n} months.'} },
+  { {'Памятник без имени','Nameless monument'}, {'Город {a} поставил бронзового всадника. Чей он, решит комиссия через {n месяца|месяцев}.','{a} put up a bronze horseman. A commission will decide who he is in {n} months.'} },
   { {'Козёл избран старостой','Goat elected elder'}, {'Деревня под городом {a}: козёл набрал больше голосов, чем оба соперника. Жалоб пока нет.','A village near {a}: the goat beat both rivals. No complaints so far.'} },
-  { {'Часы на башне идут назад','Tower clock runs backwards'}, {'Город {a} помолодел на {n} часов. Мастер требует плату за каждый.','{a} is {n} hours younger. The clockmaker wants to be paid for each of them.'} },
+  { {'Часы на башне идут назад','Tower clock runs backwards'}, {'Город {a} помолодел на {n часа|часов}. Мастер требует плату за каждый.','{a} is {n} hours younger. The clockmaker wants to be paid for each of them.'} },
   { {'Рыба с кольцом','Fish with a ring'}, {'Рыбак нашёл в щуке обручальное кольцо. Жена узнала своё, рыбаку предстоит разговор.','An angler found a wedding ring in a pike. His wife knew it as her own. A talk awaits him.'} },
-  { {'Призрак оказался сторожем','Ghost was the watchman'}, {'Город {b}: белая фигура пугала прохожих {n} недель. Сторож мёрз и ходил в простыне.','{b}: a white figure scared people for {n} weeks. The watchman was cold and wore a sheet.'} },
+  { {'Призрак оказался сторожем','Ghost was the watchman'}, {'Город {b}: белая фигура пугала прохожих {n недели|недель}. Сторож мёрз и ходил в простыне.','{b}: a white figure scared people for {n} weeks. The watchman was cold and wore a sheet.'} },
   { {'Тыква больше телеги','Pumpkin bigger than a cart'}, {'Везли на ярмарку в город {a}, не довезли: в ней поселились ежи.','It was bound for the fair in {a} but never arrived: hedgehogs moved in.'} },
   { {'Дом передвинули ночью','House moved overnight'}, {'Город {b}: хозяин уснул на одной улице, проснулся на другой. Соседи молчат и улыбаются.','{b}: the owner fell asleep in one street and woke in another. Neighbours smile and say nothing.'} },
-  { {'Попугай дал показания','Parrot testifies'}, {'Суд города {a} выслушал птицу. Она назвала вора, судью и {n} неприличных слов.','The court of {a} heard the bird. It named the thief, the judge and {n} rude words.'} },
-  { {'Самая длинная свадьба','The longest wedding'}, {'Гуляли {n} дней. Жених из города {b} помнит только первый.','It lasted {n} days. The groom from {b} remembers only the first.'} },
-  { {'Огни над полем','Lights over the field'}, {'Пастух видел {n} огней, которые стояли на месте. Трава там примята, овцы задумчивы.','A shepherd saw {n} lights standing still. The grass is flat there and the sheep are thoughtful.'} },
+  { {'Попугай дал показания','Parrot testifies'}, {'Суд города {a} выслушал птицу. Она назвала вора, судью и {n неприличных слова|неприличных слов}.','The court of {a} heard the bird. It named the thief, the judge and {n} rude words.'} },
+  { {'Самая длинная свадьба','The longest wedding'}, {'Гуляли {n дня|дней}. Жених из города {b} помнит только первый.','It lasted {n} days. The groom from {b} remembers only the first.'} },
+  { {'Огни над полем','Lights over the field'}, {'Пастух видел {n огня|огней}, которые стояли на месте. Трава там примята, овцы задумчивы.','A shepherd saw {n} lights standing still. The grass is flat there and the sheep are thoughtful.'} },
   { {'Письмо шло сорок лет','Letter took forty years'}, {'Город {a}: почтальон вручил признание в любви. Адресат просит передать ответ: «Да».','{a}: the postman delivered a love letter. The addressee asks to send the answer: "Yes".'} },
   { {'Украли крыльцо','Porch stolen'}, {'Город {b}: хозяин вышел утром за газетой и упал. Ищут крыльцо о трёх ступенях.','{b}: the owner stepped out for the paper and fell. Wanted: a porch with three steps.'} },
-  { {'Кот получает жалованье','Cat on the payroll'}, {'Мельница города {a} записала кота в штат. За месяц {n} дюжин мышей и ни одного опоздания.','A mill in {a} hired a cat. {n} dozen mice in a month and never late.'} },
+  { {'Кот получает жалованье','Cat on the payroll'}, {'Мельница города {a} записала кота в штат. За месяц {n дюжины|дюжин} мышей и ни одного опоздания.','A mill in {a} hired a cat. {n} dozen mice in a month and never late.'} },
   { {'Спор о самом старом жителе','Who is the oldest?'}, {'Двое стариков города {b} прибавляют себе по году в неделю. Сейчас обоим за сто двадцать.','Two old men of {b} add a year each week. Both are now over a hundred and twenty.'} },
-  { {'Дождь из лягушек','A rain of frogs'}, {'Шёл {n} минут. Профессор объяснил всё ветром, аптекарь собрал лягушек в банку.','It lasted {n} minutes. The professor blamed the wind, the chemist filled a jar.'} },
-  { {'Съел сапог на спор','Ate a boot on a bet'}, {'Житель города {a} справился за {n} часов. Второй сапог отдаёт даром.','A man from {a} did it in {n} hours. He gives the other boot away.'} },
-  { {'Говорящий колодец','The talking well'}, {'Колодец отвечал на вопросы {n} дней, пока из него не вынули мальчика с ведром.','The well answered questions for {n} days, until a boy with a bucket was taken out of it.'} },
+  { {'Дождь из лягушек','A rain of frogs'}, {'Шёл {n минуты|минут}. Профессор объяснил всё ветром, аптекарь собрал лягушек в банку.','It lasted {n} minutes. The professor blamed the wind, the chemist filled a jar.'} },
+  { {'Съел сапог на спор','Ate a boot on a bet'}, {'Житель города {a} справился за {n часа|часов}. Второй сапог отдаёт даром.','A man from {a} did it in {n} hours. He gives the other boot away.'} },
+  { {'Говорящий колодец','The talking well'}, {'Колодец отвечал на вопросы {n дня|дней}, пока из него не вынули мальчика с ведром.','The well answered questions for {n} days, until a boy with a bucket was taken out of it.'} },
   { {'Вор вернул кошелёк','Thief returns purse'}, {'В записке сказано: «Стыдно стало, там одни долги». Хозяин тронут.','The note said: "I felt ashamed, there are only debts in it." The owner is touched.'} },
-  { {'Холодильник на балконе','Fridge on the balcony'}, {'Город {b}: голуби научились его открывать. Пропало {n} котлет.','{b}: the pigeons learned to open it. {n} cutlets are missing.'}, 1955, 2100 },
+  { {'Холодильник на балконе','Fridge on the balcony'}, {'Город {b}: голуби научились его открывать. Пропало {n котлеты|котлет}.','{b}: the pigeons learned to open it. {n} cutlets are missing.'}, 1955, 2100 },
   { {'Гороскоп: месяц перемен','Horoscope: a month of change'}, {'Звёзды советуют не спорить с начальством, не брать в долг и доесть суп.','The stars say: do not argue with the boss, do not borrow, finish your soup.'} },
   { {'Гороскоп: ждите гостей','Horoscope: expect guests'}, {'Возможна дорога, возможны деньги. Если не придёт ни то ни другое, ложитесь раньше.','A journey is possible, so is money. If neither comes, go to bed early.'} },
 })
@@ -738,7 +750,7 @@ local ADS = S.data({
   { {'Нужны руки разгрузить фургон с мукой. Плата сразу.','Hands wanted to unload flour. Paid at once.'}, {'Помочь: 2 ч, 14 сил, $5','Help: 2 h, 14 energy, $5'}, 120, 14, { cash = 5, from = 'biz' } },
   { {'Пропала рыжая собака. Отзывается на колбасу. Нашедшему награда.','Lost: a ginger dog. Answers to sausage. Reward.'}, {'Искать: 3 ч, 10 сил','Search: 3 h, 10 energy'}, 180, 10, { cash = 4, stress = -4 }, {'Собака сама вас нашла. Хозяйка плакала и совала деньги.','The dog found you. The owner wept and pressed money on you.'}, {'Собаку не нашли, зато обошли весь город.','No dog, but you walked the whole town.'} },
   { {'Учитель на пенсии ищет, кому рассказать про механику. Даром, с чаем.','A retired teacher seeks someone to tell about mechanics. Free, with tea.'}, {'Послушать: 2 ч, 6 сил','Listen: 2 h, 6 energy'}, 120, 6, { craft = { 6, 4 }, satiety = 4 } },
-  { {'Отдам тёплую еду за мелкий ремонт. Старушка, первый этаж.','Hot food for firewood. Old lady, ground floor.'}, {'Нарубить: 2 ч, 12 сил','Chop: 2 h, 12 energy'}, 120, 12, { satiety = 25, trust = 2 } },
+  { {'Отдам тёплую еду за наколотые дрова. Старушка, первый этаж.','Hot food for firewood. Old lady, ground floor.'}, {'Нарубить: 2 ч, 12 сил','Chop: 2 h, 12 energy'}, 120, 12, { satiety = 25, trust = 2 } },
   { {'Любительский театр ищет дерево. Роль без слов.','Amateur theatre needs a tree. No lines.'}, {'Сыграть дерево: 3 ч, 8 сил','Play the tree: 3 h, 8 energy'}, 180, 8, { stress = -14, trust = 3 } },
   { {'Редакции нужен человек переписать список жильцов. Почерк важен.','The editors need a list of tenants copied. Handwriting matters.'}, {'Переписать: 3 ч, 8 сил, $4','Copy: 3 h, 8 energy, $4'}, 180, 8, { cash = 4, from = 'biz', craft = { 15, 3 } } },
   { {'Продаю чудо-воду от всех болезней. Почти не мутная.','Miracle water against all ills. Hardly cloudy.'}, {'Купить за $2','Buy for $2'}, 30, 0, { cash = -2, health = 4 }, {'Вкус как у чая с гвоздём, но стало легче.','Tastes like tea with a nail, but you feel better.'}, {'Обычная вода. Продавца уже нет.','Plain water. The seller is gone.'} },
@@ -885,7 +897,9 @@ local function article(e)
     local na, nb = ta and S.W.natOf(ta) or ownNat(), tb and S.W.natOf(tb)
     local rep = { a = nm(e[4]), b = nm(e[5]), m = ta and mayorOf(ta) or '?', n = tostring(e[6]), l = T(natPair(na)),
       k = T(nb and nb ~= na and (S.st.nn or 1) > 1 and natPair(nb) or LAND(e[4] + e[6], na)) }
-    return (T(it[1]):gsub('{(%a)}', rep)), (T(it[2]):gsub('{(%a)}', rep))
+    -- {n дня|дней}: the number with the word in the right case, 2..4 or more
+    local text = T(it[2]):gsub('{n ([^|}]*)|([^}]*)}', function(few, many) return e[6] .. ' ' .. (e[6] < 5 and few or many) end)
+    return (T(it[1]):gsub('{(%a)}', rep)), (text:gsub('{(%a)}', rep))
   elseif kind == 'E' or kind == 'F' then
     local k = KINDS:get(e[3])
     if not k then return '?', '' end
@@ -973,7 +987,7 @@ local DAILY = S.data({
   { 'rich', {'Объявился дальний родственник. Очень дальний и очень в долгах.','A distant relative appeared. Very distant and deep in debt.'}, { cash = -6, stress = 3 } },
   { 'rich', {'Портной узнал в лицо и открыл дверь первым. Приятная мелочь.','The tailor knew your face and opened the door. A pleasant trifle.'}, { stress = -5 } },
   { 'winter old', {'Мороз нарисовал на стекле целый лес. Жалко было топить.','Frost drew a whole forest on the glass. A pity to light the stove.'}, { stress = -5 } },
-  { 'winter town', {'Поскользнулись на углу. Прохожие оценили на восемь из десяти.','Slipped by the well. Passers-by gave it eight out of ten.'}, { health = -3 } },
+  { 'winter town', {'Поскользнулись на углу. Прохожие оценили на восемь из десяти.','Slipped at the corner. Passers-by gave it eight out of ten.'}, { health = -3 } },
   { 'spring town', {'Лёд пошёл, весь город стоял на берегу и молчал.','The ice broke and the whole town stood silent on the bank.'}, { stress = -8 } },
   { 'summer', {'Купались до темноты. Одежду унесла коза, потом вернула.','Swam till dark. A goat took the clothes and later returned them.'}, { stress = -10, energy = -4 } },
   { 'autumn', {'Набрали грибов. Все съедобные, проверено.','Gathered mushrooms. All edible, as tested.'}, { satiety = 12 } },
@@ -981,7 +995,7 @@ local DAILY = S.data({
   { 'road', {'Стёрли ногу до крови. Дальше шли по-утиному.','A foot rubbed raw. The rest was walked like a duck.'}, { health = -2, energy = -6 } },
   { 'road', {'У дороги стоял дуб с вырезанными именами. Добавили своё.','An oak by the road was carved with names. Yours is there now.'}, { stress = -6 } },
   { 'prison', {'Сосед по камере вылепил из хлеба шахматы. Проиграли ферзя мышам.','A cellmate made chessmen of bread. The queen was lost to the mice.'}, { stress = -6 } },
-  { 'prison', {'На прогулке в небе пролетел самолёт. Его обсуждали до отбоя.','A plane crossed the sky at exercise time. It was discussed until lights out.'}, { stress = -4 } },
+  { 'prison', {'На прогулке над стеной показался воздушный змей. Его обсуждали до отбоя.','A kite rose above the wall at exercise time. It was discussed until lights out.'}, { stress = -4 } },
   { 'prison', {'В каше нашлась пуговица. Владельца искали всем блоком.','A button turned up in the porridge. The whole block looked for its owner.'}, { satiety = -5, stress = -2 } },
   { 'prison', {'Отключили воду. Мылись дождём, по очереди, у окна.','The water was cut off. Everyone washed with rain, in turn, at the window.'}, { health = -2 } },
   { 'prison', {'Сосед храпел так, что ему подарили угол подальше.','A cellmate snored so loudly he was given a far corner as a present.'}, { energy = -8 } },

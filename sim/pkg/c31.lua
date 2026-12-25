@@ -1,422 +1,220 @@
 local zOo={}
 do
-local E,G,L,N,Q,V,a,aA,aF,ag,ai,am,aq,b5,bR,cG,d,d3,dH,dm,eS,gU,iJ,kV,mE,n1,oy,p,pM,q,s,tf=Sim.coldEnv[7982]()
-zOo[1]=function(f,i)
-local n,c,b,v=q(),a.st.hero,E.town(),a.st.day
-if f==1 then b5[i//10]=i%10
-elseif f==2 then n.pk=i
-elseif f==3 then
-if not aF(8+i*2,60,1)then return end
-return dm(gU:get(8+i),{k=p(3)*9+p(6)*5+n.r//5,c=eS(b)})elseif f==4 then
-if not aF(16,90,1)then return end
-local r=ai(5)
-am.push('sw3',{k=r,w=r,m=(6+ai(8)+eS(b)*5+(r==2 and 14 or 0))*Q})s.go('scene')elseif f==5 then
-local e,g=gU:get(4)[n.pk],gU:get(5)[i]if#n.g<n.pk then return d(-10774)..n.pk..'.'end
-if n.bd and v-n.bd<30 then return d(-10775).. 30-v+n.bd..'.'end
-if not aF(35,240,1)then return end
-local y,h=45+p(3)*9+p(6)*5+ai(41)-21-n.pk*5,G(e[1])..'. 'local we=V((y-20)//15,0,5)n.bd=v
-if y>=30 and we==0 then
-kV(6)h=mE('raid_try',10)and d(-10776)or d(-10777)
-else
-local aa=ai(100)<=V(58+pM()-e[3]+oy()//2-g[5]-kV()//4-(y<30 and 34 or 0)+p(6)*3,6,94)kV(25+n.pk*10)if aa then
-local k=d3(e[2]*g[6]//10*(35+we*25)//100*(80+ai(40))//100*Q//10,n.pk~=2 and'biz'or nil)local cJ=k*2//(2+#n.g)if k>cJ then aA('hero',{b.id,'folk'},k-cJ,'crime')end
-n.r=L(100,n.r+6+n.pk*4)for C,A in ipairs(n.g)do A.l,A.s=L(100,A.l+10),L(60,A.s+2)end
-h=h..ag(d(-10778),aq(k),aq(cJ))else
-iJ(10+ai(15))h=h..d(-10779)
-if ai(2)==1 then h=h..tf(table.remove(n.g,ai(#n.g)))..d(-10780)end
+local V,a,aZ,bD,b_,d,fs,o_,s,zz=Sim.coldEnv[7989]()
+zOo[1]=function(i)return a.F(d(-12721),a.T(b_[i.i]))end
+zOo[2]=function()aZ.fx({energy=-20});return d(-12723)end
+zOo[3]=function()if a.st.hero.energy<20 then return d(-12724)end end
+zOo[4]=function(i)local f=a.Secret.find({uid=i.uid})if f then f.rel=math.max(0,f.rel-4)end
+return d(-12726)end
+zOo[5]=function(i)
+local f=i.uid and a.Secret.find({uid=i.uid})if not f or f.town~=a.st.hero.town or f.rel<40 then return d(-12727)end
 end
-if mE('armed',aa and 0 or 30)then h=h..d(-10781)end
+zOo[6]=function(i)local n=o_(a.st.hero,i.i)if n then n.status=4;a.Mind.change(a.st.hero,6)end
+return d(-12729)end
+zOo[7]=function(b,c,j,k)if not k or not fs(k)or not a.Things.has(k)or b.books and b.books[k]then return d(-12731)end
 end
-n.pk=nil
-n1({'{1}','{1}'},h)
-return h
-elseif f==6 then
-local iB,gR=dH(b)if#n.g<1 and i~=3 then return d(-10782)end
-if not aF(28,180,1)then return end
-return dm(gU:get(6)[i],{bs=iB,f=pM()+oy()//2+(n.tf[b.id]or 0)//4-gR*(i==3 and 1 or 2)//2})
-elseif f==8 then
-local o=i.s*2*Q
-if#n.g>=5 then return d(-10783)end
-if n.r<5 then return d(-10784)end
-if c.cash<o then return d(-10785)..aq(o)..'.'end
-bR(o);n.g[#n.g+1]=i
-return tf(i)..d(-7758)elseif f==9 then table.remove(n.g,i)elseif f==10 then
-i=i*Q
-if c.cash<i then return d(-10786)end
-if not aF(0,30)then return end
-aA('hero',{b.id,'biz'},i,'bet')local l=ai(100)if l<=6 then return ag(d(-10787),aq(d3(i,'biz')))end
-if l>42 then n.nb=n.nb-i;return ag(d(-10788),aq(i))end
-l=d3(i*24//10,'biz')n.nb=n.nb+l-i
-return ag(d(-10789),aq(l),aq(l-i))elseif f==11 then
-if n.ev==v then return d(-10790)end
-if not aF(9,180)then return end
-n.ev=v
-return ag(d(-10791),aq(d3(7*Q,'biz')))elseif f==12 then n.ban=v+28
-elseif f==15 then
-if not aF(20,240)then return end
-n.lm,n.ms=v,{t=b.id,p=v*31+b.id,r=(55+n.rk*15)*Q,k=1}
-elseif f==16 then
-local A=n.ms
-if not A then return end
-if i==4 or i==6 then A.k=i==4 and 2 or 1;return end
-n.ms=nil
-if i==1 then n.en=N(0,n.en-1);return d(-10792)end
-return dm(gU:get(7)[i],{ms=A})elseif f==17 then
-n.rk,n.oc,n.en=1,b.id,0
-for C,g in ipairs(c.pp)do if g.town==b.id and g.rel then g.rel=N(0,g.rel-8)end end
-elseif f==18 then n.rk=n.rk+1
-elseif f==20 then if aF(20,180,true)then a.Echo.push('bg_1',{})end
-elseif f==19 then i=gU:get(15)[i];s.ask(G(i[1]),G(i[2]),G(i[3]),cG(i[4],i[5]))end
+zOo[8]=function(b,c,j,k)
+a.Things.take(k);b.books=b.books or{};b.books[k]=true
+return a.Things.name(k)..d(-12732)end
+zOo[9]=function(b,c,j,k)if not k or not fs(k)or not(b.books and b.books[k])then return d(-12734)end
 end
-zOo[2]=function(e,A,az,aU,f,i)local a3=cG(f,i)e[#e+1]={'img',62,function(t,h,m,r)a.Face.who(t,h+4,m+4,0.46,{f=A.f,n=A.n,s=A.n+3,age=20+A.s//2});s.bold(h+64,m+6,tf(A),20);s.text(h+64,m+34,az,16)
-s.btn(h+r-132,m+9,132,44,aU,a3)end}end
+zOo[10]=function(b,c,j,k)local fq=fs(k)local ki=V.learn(fq,3,'book')b.reading=b.reading or{};b.reading[k]=(b.reading[k]or 0)+1
+a.Mind.change(b,-4)return a.T(V.SK[V.SKBY[fq]][2])..' +'..ki..d(-12735)end
+zOo[11]=function(b,k)return(b.reading and b.reading[k]or 0)>=3 end
+zOo[12]=function(b,c,j,h)if not h or not zz(b,h.id)or not bD(b,h.p)then return d(-12737)end
+if(h.p.discuss or 0)>a.st.day then return d(-12738)end
 end
-do
-local Ac,G,J,L,V,Z,a,a1,a6,af,cR,g1,jt,lp,mp,oW,rS,r_,tS,w,z9=Sim.coldEnv[7983]()
-zOo[3]=function(b,nc)local o,u=w.scan(b),b.emp or 0
-if o.jobs==0 then return 0 end
-return(u*620+o.prod*u//o.jobs*400+o.trade*u//o.jobs*200)*nc//100
-end
-zOo[4]=function(k,l)local o=l.c
-l.c=nil
-local u=mp[rS[o[1]]]
-local bO=a1.capital({nat=k})local oj=a.st.hero and jt(a.Hero.town())if o[1]=='rail'then
-local b=a.st.towns[o[4]]local ae=b and bO and J.route(b.id,bO.id,'foot')if ae then for C,g7 in ipairs(ae.legs)do g7[4]=1 end end
-J.graph,J.nets=nil,nil
-if a.st.tl then for C,h in pairs(a.st.tl)do h.mm=nil end end
-if b and oj==k then a.news(cR:get('n_rail')[3],a.st.hero.town,w.pair(b))end
-return
-end
-l.d[o[1]]=a.year()if o[1]=='univ'and bO then w.build(bO,af.by.university,true,1)end
-if oj==k then a.news(cR:get('n_'..o[1])[3],a.st.hero.town)end
-w.touch(bO or a.st.towns[1])
-end
-zOo[5]=function(b,u)local al,dN=oW(b,u)b.bw={u[1],dN,al//dN+1}w.touch(b)end
-zOo[6]=function(b)local z=b.bw[1]b.bw=nil
-b.big=b.big or{}b.big[z]=a.year()local u=lp[r_[z]]if u[9]then w.build(b,af.by[u[9]],true,1)end
-local X=a.st.civ and a.st.civ.of
-if X and X.c==b.id then X.appr=V(X.appr+6,0,100)end
-if a.Press and a.Press.note then a.Press.note('town',cR:get('t_'..z)[3],b.id,w.pair(b))else a.news(cR:get('t_'..z)[3],b.id,w.pair(b))end
-w.touch(b)end
-zOo[7]=function(bk,na,fb,b,p,bM)p=p or 10
-if na>=fb then
-a.pay(bk,{b.id,'folk'},fb,'upkeep')if p<10 and bM%4==0 then p=p+1 end
-elseif bM%6==0 and p>0 then p=p-1 end
-return p
-end
-zOo[8]=function()local q=a.st
-if not q or not q.towns then return end
-local c=q.hero
-local oj=c and jt(a.Hero.town())local X=q.civ and q.civ.of
-for C,b in ipairs(q.towns)do
-if b.cap then
-local k=jt(b)local l=Z(k)a1.stateAcc(b)l.li,l.lo,l.i,l.o=l.i,l.o,0,0
-local cg,uF=l.r,g1()-(l.e or 0)local u,al,dN,ad=tS(k,l)if uF>0 then l.r,l.e=L(30,l.r+uF),g1()elseif b.state<0 or l.lo>l.li and b.state<l.li*100 then l.r=L(30,l.r+1)elseif l.r>2 and b.state>l.li*200 and not(u and b.state>=al)then l.r=l.r-1 end
-if l.r~=cg and oj==k then
-a.news(cR:get(l.r>cg and(uF>0 and'times'or'up')or'down'),c.town,J.NATIONS[(k+q.seed)%#J.NATIONS+1],l.r)end
-if not l.c and u and b.state>=al then
-l.c={u[1],dN,al//dN+1,ad and ad.id or b.id}if oj==k then
-local ah=a.lower(G(cR:get('n_'..u[1])[1]))..(ad and' — '..w.name(ad)or'')
-a.news(cR:get('start'),c.town,J.NATIONS[(k+q.seed)%#J.NATIONS+1],ah)end
-end
-end
-if not b.bw and not(X and X.c==b.id)and a6(q.seed,b.id,a.year(),9702)%3==0 then
-for C,u in ipairs(lp)do
-if not Ac(b,u)then
-local al=oW(b,u)if b.gov>=al*3//2 then z9(b,u)end
-break
-end
-end
-end
-end
-end
-end
-do
-local G,N,V,a,aH,af,bU,bk,d,gZ,kh,mZ,na,oF,s,ue,w=Sim.coldEnv[7984]()
-zOo[9]=function(b)local q=a.st
-q.crews=q.crews or{}local R=q.crews[b.id]if not R then
-R={}for p=1,4 do
-local l=a.hash(q.seed,b.id,p,401)local f=p<=2 and 1 or p-1
-local v=2+l%9
-local mQ=l//7%10
-R[p]={n=l//11%12+1,s=l//13%12+1,k=f,h=mQ,d=v,l=v*(aH:get(f)[6]+(9-mQ)*3)//100,x=v*aH:get(f)[7]*(10-mQ)//1000}
-end
-q.crews[b.id]=R
-end
-return R
-end
-zOo[10]=function(o)return a.People.name(o)..' · '..G(aH:get(o.k)[1])end
-zOo[11]=function(o)local fw=(o.l+2*o.x)*10//N(1,o.d)return a.F(d(-10941),o.d,o.l,o.x)
-..(o.d<3 and d(-10942)or fw<=2 and d(-10943)or fw<=6 and d(-10944)or d(-10945))end
-zOo[12]=function(o,aI,W)return aI*aH:get(o.k)[3]//100*(100-(W and o.cut or 0))//100 end
-zOo[13]=function(o,cH,q3)o.d=o.d+1
-if cH then o.l=o.l+1 end
-if q3 then o.x=o.x+1 end
-o.cut=nil
-end
-zOo[14]=function(o)return a.rnd(100)<=aH:get(o.k)[6]+(9-o.h)*3 end
-zOo[15]=function(o)return a.rnd(1000)<=aH:get(o.k)[7]*(10-o.h)end
-zOo[16]=function(b,aw)return aw=='hero'and a.st.hero.cash or b.gov end
-zOo[17]=function(b,aw)return aw=='hero'and'hero'or{b.id,'gov'}end
-zOo[18]=function(b,f,g,j)if w.ownerOf(g)==2 then return not(a.Biz and a.Biz.of(b,j))end
-return mZ(b)and w.ownerOf(g)==1
-end
-zOo[19]=function(f,o)return N(1,af.weeks(f)//3)*aH:get(o.k)[5]//100+1 end
-zOo[20]=function(b,j,f,k)local g=b.plots[j]local aw=w.condOf(g)==0 and w.ownerOf(g)~=2 and mZ(b)and'gov'or kh(b,f,g)if not aw then return end
-local o=gZ(b)[k]or gZ(b)[3]local al=bU.price(o,oF(b,f),aw=='hero')if na(b,aw)<al then a.note(aw=='hero'and d(-10948)or d(-10949));return end
-if w.condOf(g)>0 and w.stageOf(g)~=2 then w.close(b,j,'razed')end
-a.pay(bk(b,aw),{b.id,'folk'},al,'build')if b.rp then b.rp[j]=nil end
-local c=a.st.hero
-if c.home and c.home.town==b.id and c.home.plot==j then c.home=nil end
-local cH=bU.late(o)b.rz=b.rz or{}
-b.rz[j]={ue(f,o)+(cH and 1+a.rnd(2)or 0),k,cH,w.ownerOf(g)==2 or nil}local X=mZ(b)local sF=f.cat=='care'or f.id=='church'or f.id=='park'if X and w.ownerOf(g)~=2 then
-X.appr=V(X.appr-(sF and 6 or 1),0,100)a.news({'2h6','2h6'},b.id,w.pair(b),f.name)
-end
-a.note(a.F(d(-10951),a.People.name(o),ue(f,o)))while s.stack[#s.stack]and(s.stack[#s.stack][1]=='house'or s.stack[#s.stack][1]=='repair')do s.back()end
-end
-zOo[21]=function(e,b,aI,dU,EV,aw)
-for k,o in ipairs(gZ(b))do
-e[#e+1]={'b',(dU==k and'[x]  'or'[  ]  ')..bU.crewName(o),function()EV(k)end,a.money(bU.price(o,aI,aw=='hero'))}e[#e+1]={'s',G(aH:get(o.k)[2])..' '..bU.fame(o)..(aw=='hero'and o.cut and a.F(d(-10964),o.cut)or'')}
-end
-local o=gZ(b)[dU]if o then e[#e+1]={'b',a.F(d(-10965),a.People.name(o)),function()s.go('crew',{t=b.id,n=dU})end}end
-end
-end
-do
-local a,it=Sim.coldEnv[7985]()
-zOo[22]=function()local q=a.st
-if not q or not q.hero then return end
-local x7,b8=q.lpx or 10000,q.lwx or 10000
-local g,r=q.px or 10000,q.wx or 10000
-q.lpx,q.lwx=g,r
-local sP,sR=(g-x7)*1000//x7,(r-b8)*1000//b8
-if sP>=30 or sP<=-10 then
-a.news({'2hz','2hz'},0,it.pct(sP),it.pct(sR))
-end
-end
-end
-do
-local T,U,_,a,aP,bz,cQ,c_,d,eZ,nQ,s,xS=Sim.coldEnv[7986]()
-zOo[23]=function(z,g)local c=a.st.hero
-c.keeps=c.keeps or{}if c.keeps[z]then return end
-c.keeps[z]={day=a.st.day,town=c.town,status=1,gen=0,who=g and{n=g.n,s=g.s,f=g.f,name=g.name}or nil}
-a.news({'2iL','2iL'},0,c_[z])end
-zOo[24]=function(ax,c)c.books=ax.books
-for j,l in pairs(ax.keeps or{})do
-if l.status==1 then
-c.keeps=c.keeps or{}c.keeps[j]={day=l.day,town=l.town,status=1,gen=l.gen+1,who=l.who}
-end
-end
-end
-zOo[25]=function(c,z)local l=c.keeps and c.keeps[z]return l and l.status==1 and l
-end
-zOo[26]=function(c,g)for C,p in ipairs(c.pp)do if g==p and g.town==c.town then return true end end
-end
-zOo[27]=function(c,b,j,h)if not h or not nQ(c,h.id)then return d(-11031)end
-if h.to then
-if not bz(c,h.to)then return d(-11032)end
-elseif b.biz<cQ(h.id)then return d(-11033)end
-end
-zOo[28]=function(c,b,j,h)local l=nQ(c,h.id)if h.to then
-l.status=3
-a.Memory.remember(h.to,'help')h.to.rel=math.min(100,h.to.rel+12);a.Self.mark('generous')return d(-11034)end
-l.status=2
-a.pay({b.id,'biz'},'hero',cQ(h.id),'sale')
-a.Mind.change(c,5)return a.T(c_[h.id])..' +'..a.money(cQ(h.id))end
-zOo[29]=function(j,g)local h={id=j,to=g}local aU=g and d(-11035)or d(-823)return{'b',g and _.name(g)or aU,function()s.ask(aU..'?',a.T(c_[j])..' · '..(g and _.name(g)or a.money(cQ(j))),aU,function()
-local C,dL=T.run(T.by.souvenir,nil,h)return dL
-end)end,not g and a.money(cQ(j))or nil,T.can(T.by.souvenir,nil,h)}end
-zOo[30]=function(i)return a.F(d(-11042),a.T(c_[i.i]))end
-zOo[31]=function()aP.fx({energy=-20});return d(-11044)end
-zOo[32]=function()if a.st.hero.energy<20 then return d(-11045)end end
-zOo[33]=function(i)local g=a.Secret.find({uid=i.uid})if g then g.rel=math.max(0,g.rel-4)end
-return d(-11047)end
-zOo[34]=function(i)
-local g=i.uid and a.Secret.find({uid=i.uid})if not g or g.town~=a.st.hero.town or g.rel<40 then return d(-11048)end
-end
-zOo[35]=function(i)local l=nQ(a.st.hero,i.i)if l then l.status=4;a.Mind.change(a.st.hero,6)end
-return d(-11050)end
-zOo[36]=function(c,b,j,k)if not k or not eZ(k)or not a.Things.has(k)or c.books and c.books[k]then return d(-11052)end
-end
-zOo[37]=function(c,b,j,k)
-a.Things.take(k);c.books=c.books or{};c.books[k]=true
-return a.Things.name(k)..d(-11053)end
-zOo[38]=function(c,b,j,k)if not k or not eZ(k)or not(c.books and c.books[k])then return d(-11055)end
-end
-zOo[39]=function(c,b,j,k)local eX=eZ(k)local jp=U.learn(eX,3,'book')c.reading=c.reading or{};c.reading[k]=(c.reading[k]or 0)+1
-a.Mind.change(c,-4)return a.T(U.SK[U.SKBY[eX]][2])..' +'..jp..d(-11056)end
-zOo[40]=function(c,k)return(c.reading and c.reading[k]or 0)>=3 end
-zOo[41]=function(c,b,j,h)if not h or not xS(c,h.id)or not bz(c,h.p)then return d(-11058)end
-if(h.p.discuss or 0)>a.st.day then return d(-11059)end
-end
-zOo[42]=function(c,b,j,h)local g,eX=h.p,eZ(h.id)local l,k,a4=U.roll({s={4,5},sk=eX,p=g,dom='social'},'book'..h.id)g.discuss=a.st.day+7
-if l>=0 then
-g.rel=math.min(100,g.rel+6);a.Memory.remember(g,'studyGroup');U.learn(eX,3,'teacher')else a.Mind.change(c,2)end
-return U.say(l,k,a4)end
-zOo[43]=function(e,g)local c=a.st.hero
-if not c.reading or g.town~=c.town then return end
+zOo[13]=function(b,c,j,h)local f,fq=h.p,fs(h.id)local n,k,a4=V.roll({s={4,5},sk=fq,p=f,dom='social'},'book'..h.id)f.discuss=a.st.day+7
+if n>=0 then
+f.rel=math.min(100,f.rel+6);a.Memory.remember(f,'studyGroup');V.learn(fq,3,'teacher')else a.Mind.change(b,2)end
+return V.say(n,k,a4)end
+zOo[14]=function(e,f)local b=a.st.hero
+if not b.reading or f.town~=b.town then return end
 for k=48,55 do
-if xS(c,k)then e[#e+1]=s.action('booktalk',nil,{id=k,p=g},a.Things.name(k),d(-11064))end
+if zz(b,k)then e[#e+1]=s.action('booktalk',nil,{id=k,p=f},a.Things.name(k),d(-12743))end
 end
 end
 end
 do
-zOo[44]=function(c)local k,jg=0,false
-for C,g in ipairs(c.pp)do
-if g.town==c.town then k=k+1;jg=jg or g.kin or g.mate end
+local a,gh,w3=Sim.coldEnv[7990]()
+zOo[15]=function(f)if type(f)~='table'then return{f or'',f or''}end
+local bV,F=a.ru,{}
+F[1]=a.T(f);F[2]=F[1]if a.bankMode=='line'then
+a.ru=not bV
+local U,l=pcall(a.T,f)a.ru=bV
+if U and l then F[2]=l end
 end
-return 1+math.min(2,k)+(jg and 2 or 0)+(c.job and c.job.town==c.town and 1 or 0)+((c.fame and c.fame[c.town]or 0)>=20 and 1 or 0)+(c.cash+c.bank>=1000 and 1 or 0)
+return bV and F or{F[2],F[1]}end
+zOo[16]=function(Q,aa)local b=a.st.hero
+local L=b.miles or{}b.miles=L
+local k=0
+for B,t in ipairs(L)do if t[2]==Q then k=k+1 end end
+if k<(Q=='kid'and 3 or 2)then L[#L+1]={a.st.day,Q,gh(aa)}end
 end
+zOo[17]=function(as)local b=a.st.hero
+local bI,F={},{}for j,t in ipairs(b.miles or{})do bI[j]={j,w3:get(t[2])[1]}end
+table.sort(bI,function(i,e)if i[2]~=e[2]then return i[2]>e[2]end return i[1]<e[1]end)
+for j=#bI,as+1,-1 do bI[j]=nil end
+table.sort(bI,function(i,e)return i[1]<e[1]end)for j,p in ipairs(bI)do
+local t=b.miles[p[1]]local h=gh(w3:get(t[2])[2])F[j]={a.st.y0+t[1]//336,a.F(h[1],t[3][1]),a.F(h[2],t[3][2])}end
+return F
+end
+zOo[18]=function(b)local k,j8=0,false
+for B,f in ipairs(b.pp)do
+if f.town==b.town then k=k+1;j8=j8 or f.kin or f.mate end
+end
+return 1+math.min(2,k)+(j8 and 2 or 0)+(b.job and b.job.town==b.town and 1 or 0)+((b.fame and b.fame[b.town]or 0)>=20 and 1 or 0)+(b.cash+b.bank>=1000 and 1 or 0)end
 end
 do
-local E,L,V,a,aP,af,bU,d,s,tR,tU,up,w,zZz=Sim.coldEnv[7989]()
-zOo[45]=function(b,f,K)local q,c=a.st,a.st.hero
-local aw,o=zZz.S0.who,zZz.S0.c>0 and bU.crews(b)[zZz.S0.c]
-local dZ=aw=='hero'and tU(b)and w.land(b)or 0
-local ax=zZz.S0.at and b.plots[zZz.S0.at]~=0 and w.at(b,zZz.S0.at)local CD=ax and bU.razeCost(b,ax)or 0
-K=K+CD
-if bU.purse(b,aw)<K+dZ then a.note(aw=='hero'and d(-995)or d(-6565));return false end
-if ax and w.condOf(b.plots[zZz.S0.at])>0 then w.close(b,zZz.S0.at,'razed')end
-if ax and b.rp then b.rp[zZz.S0.at]=nil end
-local j=w.build(b,af.by[f.id],false,aw=='hero'and 2 or nil,zZz.S0.at)if not j then a.note(d(-11082));return false end
-if dZ>0 then a.pay('hero',{b.id,'gov'},dZ,'land')end
-a.pay(bU.acc(b,aw),aw=='hero'and{b.id,'biz'}or{b.id,'folk'},K,'build')local dN=o and af.weeks(f)*bU.KIND:get(o.k)[5]//100 or 255
-local cH=o and bU.late(o)if cH then dN=dN+2+a.rnd(3)end
-b.plots[j]=b.plots[j]&~(255<<8)|V(dN,1,255)<<8
-aP.setWall(b,j,zZz.S0.w)if f.cap>0 or f.id=='offices'then q.plans=q.plans or{};q.plans[b.id*1000+j]={k=af.by[f.id],r=up(f)}end
-if o then bU.done(o,cH)else q.self={t=b.id,i=j,left=af.weeks(f)*10}end
-if aw=='hero'then a.Legacy.site(b,j,f)end
-if zZz.S0.biz and a.Biz.start then a.Biz.start(b,j)end
-local X=aw=='gov'and bU.mayorHere(b)if X then X.appr=L(100,X.appr+3)end
-w.touch(b)a.note(o and a.F(d(-11083),a.People.name(o),af.weeks(f)*bU.KIND:get(o.k)[5]//100)
-or a.F(d(-11084),q.self.left))s.back();s.back()return true
+local E,M,W,a,aZ,ag,b5,d,s,vO,vb,ve,y,zZz=Sim.coldEnv[7992]()
+zOo[19]=function(c,g,N)local q,b=a.st,a.st.hero
+local aB,o=zZz.T0.who,zZz.T0.c>0 and b5.crews(c)[zZz.T0.c]
+local dx=aB=='hero'and ve(c)and y.land(c)or 0
+local ay=zZz.T0.at and c.plots[zZz.T0.at]~=0 and y.at(c,zZz.T0.at)local EE=ay and b5.razeCost(c,ay)or 0
+N=N+EE
+if b5.purse(c,aB)<N+dx then a.note(aB=='hero'and d(-1008)or d(-7288));return false end
+if ay and y.condOf(c.plots[zZz.T0.at])>0 then y.close(c,zZz.T0.at,'razed')end
+if ay and c.rp then c.rp[zZz.T0.at]=nil end
+local j=y.build(c,ag.by[g.id],false,aB=='hero'and 2 or nil,zZz.T0.at)if not j then a.note(d(-12769));return false end
+if dx>0 then a.pay('hero',{c.id,'gov'},dx,'land')end
+a.pay(b5.acc(c,aB),aB=='hero'and{c.id,'biz'}or{c.id,'folk'},N,'build')local eb=o and ag.weeks(g)*b5.KIND:get(o.k)[5]//100 or 255
+local cI=o and b5.late(o)if cI then eb=eb+2+a.rnd(3)end
+c.plots[j]=c.plots[j]&~(255<<8)|W(eb,1,255)<<8
+aZ.setWall(c,j,zZz.T0.w)if g.cap>0 or g.id=='offices'then q.plans=q.plans or{};q.plans[c.id*1000+j]={k=ag.by[g.id],r=vO(g)}end
+if o then b5.done(o,cI)else q.self={t=c.id,i=j,left=ag.weeks(g)*10}end
+if aB=='hero'then a.Legacy.site(c,j,g)end
+if zZz.T0.biz and a.Biz.start then a.Biz.start(c,j)end
+local Y=aB=='gov'and b5.mayorHere(c)if Y then Y.appr=M(100,Y.appr+3)end
+y.touch(c)a.note(o and a.F(d(-12770),a.People.name(o),ag.weeks(g)*b5.KIND:get(o.k)[5]//100)
+or a.F(d(-12771),q.self.left))s.back();s.back()return true
 end
-zOo[46]=function(b,j)return tR(b,j)~=nil end
-zOo[47]=function(b,j)local q,c=a.st,a.st.hero
-local n=tR(b,j)if not n then return end
-n.left=n.left-1
-n.day=q.day
+zOo[20]=function(c,j)return vb(c,j)~=nil end
+zOo[21]=function(c,j)local q,b=a.st,a.st.hero
+local l=vb(c,j)if not l then return end
+l.left=l.left-1
+l.day=q.day
 q.min=q.min+210
-E.fx({energy=-E.tire(22,true),food=-12})if n.left%3==0 then E.fx({health=-1},'tired')end
-if n.left<=0 then
+E.fx({energy=-E.tire(22,true),food=-12})if l.left%3==0 then E.fx({health=-1},'tired')end
+if l.left<=0 then
 q.self=nil
-b.plots[j]=b.plots[j]&~(255<<8)|1<<8
-a.note(d(-11108))else a.note(a.F(d(-11109),n.left))end
+c.plots[j]=c.plots[j]&~(255<<8)|1<<8
+a.note(d(-12795))else a.note(a.F(d(-12796),l.left))end
 end
 end
 do
-local U,_,a,a7,d,eU,n7=Sim.coldEnv[7990]()
-zOo[48]=function(c)
-local t9=(c.burnout or 0)>=60 and-10 or 0
+local V,a,aM,ab,d,fk,lL=Sim.coldEnv[7993]()
+zOo[22]=function(b)
+local vw=(b.burnout or 0)>=60 and-10 or 0
 for j=1,3 do
-local g=a7.member(c,j)if g then
-local x=g.rs
-t9=t9+a.clamp((g.rel+(x and x.tr-x.rs or 0)-20)//12,-6,6)*(j==1 and 2 or 1)end
+local f=aM.member(b,j)if f then
+local x=f.rs
+vw=vw+a.clamp((f.rel+(x and x.tr-x.rs or 0)-20)//12,-6,6)*(j==1 and 2 or 1)end
 end
-return t9+a.School.support(c)end
-zOo[49]=function(c,b,Y)Y=Y or a.st.day
-local B=c.job
-local x=eU(B)if not x or B.town~=b.id or B.trained==Y then return end
-B.trained=Y
-if not c.firstShift then c.firstShift=Y;a.Archive.keep(1)end
-c.trades=c.trades or{}local l=c.trades[x]or{days=0}c.trades[x]=l;l.days=l.days+1
-local u=n7:get(x)[l.pick]
-if u and l.days%6==0 then U.learn(u[2],2,'teacher')end
-if c.town~=b.id then return end
-B.team=B.team or{}if B.intro and B.intro>a.st.day then return end
-local ff={}for j=1,3 do local g=a7.member(c,j);if g then ff[g]=true end end
+return vw+a.School.support(b)end
+zOo[23]=function(b,c,Z)Z=Z or a.st.day
+local C=b.job
+local x=fk(C)if not x or C.town~=c.id or C.trained==Z then return end
+C.trained=Z
+if not b.firstShift then b.firstShift=Z;a.Archive.keep(1)end
+b.trades=b.trades or{}local n=b.trades[x]or{days=0}b.trades[x]=n;n.days=n.days+1
+local t=lL:get(x)[n.pick]
+if t and n.days%6==0 then V.learn(t[2],2,'teacher')end
+if b.town~=c.id then return end
+C.team=C.team or{}if C.intro and C.intro>a.st.day then return end
+local dc={}for j=1,3 do local f=aM.member(b,j);if f then dc[f]=true end end
 for j=1,3 do
-if not a7.member(c,j)then
-local bz
-for C,g in ipairs(c.pp)do
-if g.work==B.plot and g.town==b.id and g.age>=16 and not ff[g]and not g.kin and not g.mate then bz=g;break end
+if not aM.member(b,j)then
+local bD
+for B,f in ipairs(b.pp)do
+if f.work==C.plot and f.town==c.id and f.age>=16 and not dc[f]and not f.kin and not f.mate then bD=f;break end
 end
-if not bz and#c.pp<_.MAX()then bz=_.chance(b,B.plot,100)end
-if bz and bz.work==B.plot then
-B.team[j]=a.Memory.id(bz)
-if j==3 then local xb=a.Memory.feel(bz);xb.rs=math.min(100,xb.rs+15)end
+if not bD and#b.pp<ab.MAX()then bD=ab.chance(c,C.plot,100)end
+if bD and bD.work==C.plot then
+C.team[j]=a.Memory.id(bD)
+if j==3 then local yQ=a.Memory.feel(bD);yQ.rs=math.min(100,yQ.rs+15)end
 end
-B.intro=a.st.day+2
+C.intro=a.st.day+2
 return
 end
 end
-B.intro=a.st.day+28
+C.intro=a.st.day+28
 end
-zOo[50]=function(c,b,j,k)local B=c.job
-local x=eU(B)if not x or b.id~=B.town or not n7:get(x)[k]then return d(-11142)end
-local l=c.trades and c.trades[x]if not l or l.days<12 then return d(-11143)end
-if l.pick==k then return d(-11144)end
-if l.next and l.next>a.st.day then return a.F(d(-11145),l.next-a.st.day)end
+zOo[24]=function(b,c,j,k)local C=b.job
+local x=fk(C)if not x or c.id~=C.town or not lL:get(x)[k]then return d(-12829)end
+local n=b.trades and b.trades[x]if not n or n.days<12 then return d(-12830)end
+if n.pick==k then return d(-12831)end
+if n.next and n.next>a.st.day then return a.F(d(-12832),n.next-a.st.day)end
 end
-zOo[51]=function(c,b,j,k)local x=eU(c.job)local l=c.trades[x]l.pick,l.next=k,a.st.day+84
-return a.T(n7:get(x)[k][1])..d(-11147)
+zOo[25]=function(b,c,j,k)local x=fk(b.job)local n=b.trades[x]n.pick,n.next=k,a.st.day+84
+return a.T(lL:get(x)[k][1])..d(-12834)
 end
-zOo[52]=function(c,b,j,k)if not k or not a7.member(c,math.min(3,k))or c.job.town~=b.id then return d(-11155)end
-if(c.teamNext or 0)>a.st.day then return d(-11156)end
+zOo[26]=function(b,c,j,k)if not k or not aM.member(b,math.min(3,k))or b.job.town~=c.id then return d(-12842)end
+if(b.teamNext or 0)>a.st.day then return d(-12843)end
 end
-zOo[53]=function(c,b,j,k)local g=a7.member(c,math.min(3,k))c.teamNext=a.st.day+7
+zOo[27]=function(b,c,j,k)local f=aM.member(b,math.min(3,k))b.teamNext=a.st.day+7
 local A=a.Memory
 if k==4 then
-A.remember(g,'betray');g.rel=math.max(0,g.rel-20)a.Secret.add('betray',b.id,g);a.Self.mark('faithless')a.Mind.change(c,-8);c.hasRec=true
-return d(-11157)
+A.remember(f,'betray');f.rel=math.max(0,f.rel-20)a.Secret.add('betray',c.id,f);a.Self.mark('faithless')a.Mind.change(b,-8);b.hasRec=true
+return d(-12844)
 end
 if k==2 then
-A.remember(g,'stood');g.rel=math.min(100,g.rel+10);a.Self.mark('loyal');a.Mind.change(c,4)return d(-11158)end
-local l,aY,a4=U.roll({s={5,10},sk=k==1 and'teach'or'talk',p=g,dom='work',d=A.feel(g).rs//3},'team'..k)
-if l>=0 then
-g.rel=math.min(100,g.rel+8);local pZ=A.feel(g);pZ.tr=math.min(100,pZ.tr+8)if k==1 then local u=a7.spec(c);U.learn(u and u[2]or'lead',4,'teacher')else pZ.rs=math.max(0,pZ.rs-25)end
-else a.Mind.change(c,4)end
-return(l<0 and d(-11159)or k==1 and d(-11160)or d(-11161))..'\n'..U.say(l,aY,a4)
+A.remember(f,'stood');f.rel=math.min(100,f.rel+10);a.Self.mark('loyal');a.Mind.change(b,4)return d(-12845)end
+local n,a8,a4=V.roll({s={5,10},sk=k==1 and'teach'or'talk',p=f,dom='work',d=A.feel(f).rs//3},'team'..k)
+if n>=0 then
+f.rel=math.min(100,f.rel+8);local ro=A.feel(f);ro.tr=math.min(100,ro.tr+8)if k==1 then local t=aM.spec(b);V.learn(t and t[2]or'lead',4,'teacher')else ro.rs=math.max(0,ro.rs-25)end
+else a.Mind.change(b,4)end
+return(n<0 and d(-12846)or k==1 and d(-12847)or d(-12848))..'\n'..V.say(n,a8,a4)
 end
 end
 do
-local a,ag,d,o1,uB=Sim.coldEnv[7994]()
-zOo[54]=function(f)return f.style and a.T(uB[f.style][1])or d(-11402)end
-zOo[55]=function(f)local u=uB[f.style]if not u or f.away or ag.age(f)>=18 or(f.review or 0)>a.st.day then return end
-f.review=a.st.day+336
-f.bond=a.clamp(f.bond+u[3],0,100)
-f.lv=math.min(60,(f.lv or 5)+u[4])if ag.age(f)>=4 then ag.lift(f,u[2])end
-a.Mind.change(a.st.hero,f.style==2 and 6 or f.style==5 and-6 or 0)end
-zOo[56]=function(r,j,p)if not r then return 0 end
+local a,ah,d,ql,v0=Sim.coldEnv[7997]()
+zOo[28]=function(g)return g.style and a.T(v0[g.style][1])or d(-13088)end
+zOo[29]=function(g)local t=v0[g.style]if not t or g.away or ah.age(g)>=18 or(g.review or 0)>a.st.day then return end
+g.review=a.st.day+336
+g.bond=a.clamp(g.bond+t[3],0,100)
+g.lv=math.min(60,(g.lv or 5)+t[4])if ah.age(g)>=4 then ah.lift(g,t[2])end
+a.Mind.change(a.st.hero,g.style==2 and 6 or g.style==5 and-6 or 0)end
+zOo[30]=function(r,j,p)if not r then return 0 end
 if j=='sp'and(not p or not p.uid or p.uid~=r.partner)then return 0 end
 return r[j]or 0
 end
-zOo[57]=function(j)local r,p=a.st.hero.testament,ag.mate()local fe=0
-if r then for C,z in ipairs(ag.heirs())do fe=fe+o1(r,z,p)end end
-if fe==0 then return 1,1 end
-return o1(r,j,p),fe
+zOo[31]=function(j)local r,p=a.st.hero.testament,ah.mate()local fL=0
+if r then for B,z in ipairs(ah.heirs())do fL=fL+ql(r,z,p)end end
+if fL==0 then return 1,1 end
+return ql(r,j,p),fL
 end
-zOo[58]=function(c,aN,k,v)if k==v then return end
-local function jw(y)return y-(y//v*k+(y%v)*k//v)end
-a.pay('hero',{aN,'folk'},jw(c.cash),'estate')a.pay('bank',{aN,'folk'},jw(c.bank),'estate')end
+zOo[32]=function(b,aH,k,v)if k==v then return end
+local function kp(w)return w-(w//v*k+(w%v)*k//v)end
+a.pay('hero',{aH,'folk'},kp(b.cash),'estate')a.pay('bank',{aH,'folk'},kp(b.bank),'estate')end
 end
 do
-local G,a,aP,d,mx,nd,q6=Sim.coldEnv[7995]()
-zOo[59]=function(b)return{day=a.st.day,who=aP.name(),town=b.id}end
-zOo[60]=function(b,z,hR,al)local l=nd(b)l.id,l.cost,l.base,l.after,l.pop=z,al,q6(hR),q6(a.Civic.scales(b)),G.pop(b)mx(b,'chron',l,8)mx(a.st,'sites',{town=b.id,who=l.who,day=l.day,id=z},32)
+local G,a,aZ,d,nE,on,sw=Sim.coldEnv[7998]()
+zOo[33]=function(c)return{day=a.st.day,who=aZ.name(),town=c.id}end
+zOo[34]=function(c,z,iD,an)local n=on(c)n.id,n.cost,n.base,n.after,n.pop=z,an,sw(iD),sw(a.Civic.scales(c)),G.pop(c)nE(c,'chron',n,8)nE(a.st,'sites',{town=c.id,who=n.who,day=n.day,id=z},32)
 end
-zOo[61]=function(b,j,f)local c=a.st.hero;c.built=(c.built or 0)+1
-local l=nd(b)l.kind,l.plot=f.id,j
-mx(a.st,'sites',l,32)end
-zOo[62]=function(l)mx(a.st,'reports',l,12)end
-zOo[63]=function(l)local aN=G.name(a.st.towns[l.town])if l.id then
-return aN..' · '..a.Civic.projectName(l.id),a.F(d(-11438),
-l.who,l.elapsed,l.pop,l.people,table.concat(l.after,' / '),table.concat(l.follow,' / ')),l.town
+zOo[35]=function(c,j,g)local b=a.st.hero;b.built=(b.built or 0)+1
+local n=on(c)n.kind,n.plot=g.id,j
+nE(a.st,'sites',n,32)end
+zOo[36]=function(n)nE(a.st,'reports',n,12)end
+zOo[37]=function(n)local aH=G.name(a.st.towns[n.town])if n.id then
+return aH..' · '..a.Civic.projectName(n.id),a.F(d(-13124),
+n.who,n.elapsed,n.pop,n.people,table.concat(n.after,' / '),table.concat(n.follow,' / ')),n.town
 end
-return aN..d(-11439),a.F(d(-11440),a.money(l.cash),l.w-l.e,l.w,l.who),l.town
+return aH..d(-13125),a.F(d(-13126),a.money(n.cash),n.w-n.e,n.w,n.who),n.town
 end
-zOo[64]=function(l)return a.st.y0+l.day//336 end
-zOo[65]=function(ax,c,dq)local v=ax.dead
-mx(a.st,'heritage',{who=aP.name(ax),person=not ax.name and ax.n and{n=ax.n,s=ax.s,f=ax.sex==2}or nil,day=v.day,age=v.age,town=v.town,cause=v.cause,cash=ax.cash+ax.bank,shifts=ax.shifts,rank=a.Self.class(ax),debt=ax.debt},16)
-c.debt=ax.debt
+zOo[38]=function(n)return a.st.y0+n.day//336 end
+zOo[39]=function(ay,b,du)local v=ay.dead
+nE(a.st,'heritage',{who=aZ.name(ay),person=not ay.name and ay.n and{n=ay.n,s=ay.s,f=ay.sex==2}or nil,day=v.day,age=v.age,town=v.town,cause=v.cause,cash=ay.cash+ay.bank,shifts=ay.shifts,rank=a.Self.class(ay),debt=ay.debt},16)
+b.debt=ay.debt
 local k=0
-for C,g in ipairs(ax.pp)do
-local A=a.Memory.last(g)if A and not g.kin and not g.mate and g.age+dq<80 and k<3 and#c.pp<a.People.MAX()then
-local jq=false
-for C,p in ipairs(c.pp)do if p==g then jq=true end end
-if not jq then
-g.age,g.rel,g.last=g.age+dq,A.k=='refuse'and 8 or 40,a.st.day
+for B,f in ipairs(ay.pp)do
+local A=a.Memory.last(f)if A and not f.kin and not f.mate and f.age+du<80 and k<3 and#b.pp<a.People.MAX()then
+local ju=false
+for B,p in ipairs(b.pp)do if p==f then ju=true end end
+if not ju then
+f.age,f.rel,f.last=f.age+du,A.k=='refuse'and 8 or 40,a.st.day
 A.family=true
-c.pp[#c.pp+1]=g
+b.pp[#b.pp+1]=f
 k=k+1
 end
 end
@@ -424,387 +222,563 @@ end
 end
 end
 do
-local AV,Ex,G,L,N,O,_,a,aH,aU,be,d,jq,rH,s=Sim.coldEnv[7997]()
-zOo[66]=function(f)return aH[f]and aH[f][1]or{'?','?'}end
-zOo[67]=function(q)for C,g in ipairs(q.hero.pp)do
-local ax=g.memory
-if ax then
-local A=O.last(g)if not g.mem and ax.kind and ax.day then
-local u=aH[ax.kind]A={k=ax.kind,d=ax.day,w=u and u[2]or 50}g.mem={A}end
-if A and A.k==ax.kind and A.d==ax.day then
-if ax.used then A.u=A.k=='refuse'and'peace'or'ref'end
-A.cold,A.family=ax.cold,ax.family
+local CH,G,Gz,I,M,P,a,aK,aX,ab,bs,d,ju,s,s7=Sim.coldEnv[8000]()
+zOo[40]=function(g)return aK[g]and aK[g][1]or{'?','?'}end
+zOo[41]=function(q)for B,f in ipairs(q.hero.pp)do
+local ay=f.memory
+if ay then
+local A=I.last(f)if not f.mem and ay.kind and ay.day then
+local t=aK[ay.kind]A={k=ay.kind,d=ay.day,w=t and t[2]or 50}f.mem={A}end
+if A and A.k==ay.kind and A.d==ay.day then
+if ay.used then A.u=A.k=='refuse'and'peace'or'ref'end
+A.cold,A.family=ay.cold,ay.family
 end
-g.memory=nil
+f.memory=nil
 end
 end
 end
-zOo[68]=function(c,g)for C,p in ipairs(c.pp)do if g==p then return true end end
+zOo[42]=function(b,f)for B,p in ipairs(b.pp)do if f==p then return true end end
 end
-zOo[69]=function(c,b,j,g)if not jq(c,g)or g.town~=b.id then return d(-11500)end
-if(g.helpDay or-336)+336>a.st.day then return d(-11501)end
-if c.cash<200 then return d(-11502)end
+zOo[43]=function(b,c,j,f)if not ju(b,f)or f.town~=c.id then return d(-13186)end
+if(f.helpDay or-336)+336>a.st.day then return d(-13187)end
+if b.cash<200 then return d(-13188)end
 end
-zOo[70]=function(c,b,j,g)a.pay('hero',{b.id,'folk'},200,'gift')g.rel,g.last,g.helpDay=math.min(100,g.rel+12),a.st.day,a.st.day
-O.remember(g,'help')a.Self.deed('generous');a.Self.mark('loyal')
-return _.name(g)..d(-11503)end
-zOo[71]=function(c,b,j,g)if not jq(c,g)or g.town~=b.id then return d(-11500)end
-if g.age>17 or g.kin then return d(-11505)end
-if g.edu then return d(-11506)end
-if c.cash<4000 then return d(-11507)end
+zOo[44]=function(b,c,j,f)a.pay('hero',{c.id,'folk'},200,'gift')f.rel,f.last,f.helpDay=math.min(100,f.rel+12),a.st.day,a.st.day
+I.remember(f,'help')a.Self.deed('generous');a.Self.mark('loyal')
+return ab.name(f)..d(-13189)end
+zOo[45]=function(b,c,j,f)if not ju(b,f)or f.town~=c.id then return d(-13186)end
+if f.age>17 or f.kin then return d(-13191)end
+if f.edu then return d(-13192)end
+if b.cash<4000 then return d(-13193)end
 end
-zOo[72]=function(c,b,j,g)
-a.pay('hero',{b.id,'gov'},4000,'gift')g.edu,g.rel,g.last=1,L(100,g.rel+20),a.st.day
-O.remember(g,'study')a.Self.deed('generous');a.Rep.add('intel',5,true);a.Rep.add('church',3)return _.name(g)..d(-11508)
+zOo[46]=function(b,c,j,f)
+a.pay('hero',{c.id,'gov'},4000,'gift')f.edu,f.rel,f.last=1,M(100,f.rel+20),a.st.day
+I.remember(f,'study')a.Self.deed('generous');a.Rep.add('intel',5,true);a.Rep.add('church',3)return ab.name(f)..d(-13194)
 end
-zOo[73]=function(c)return a.Self.class(c)<=2 end
-zOo[74]=function()local q,c=a.st,a.st.hero
-if not c or c.dead then return end
-for C,g in ipairs(c.pp)do
-local P=g.mem
-if P then
-for j=#P,1,-1 do
-local A=P[j]
+zOo[47]=function(b)return a.Self.class(b)<=2 end
+zOo[48]=function()local q,b=a.st,a.st.hero
+if not b or b.dead then return end
+for B,f in ipairs(b.pp)do
+local L=f.mem
+if L then
+for j=#L,1,-1 do
+local A=L[j]
 if A.w<90 then A.w=A.w-5 end
-if A.w<60 and q.day-A.d>3*336 or A.w<=0 then table.remove(P,j)end
+if A.w<60 and q.day-A.d>3*336 or A.w<=0 then table.remove(L,j)end
 end
 end
-local x=g.rs
-if x then x.fe=N(0,x.fe-3);x.rs=N(0,x.rs-2)end
-local b=q.towns[g.town]if g.edu==1 and g.age>=21 and b then
-for C,z in ipairs(rH)do
-local bn
-for j=1,#b.plots do local f=G.isOpen(b,j)and G.at(b,j);if f and f.id==z then bn=j;break end end
-if bn then
-g.edu,g.work=2,bn
-be({'2pw','2pw'},0,_.full(g),G.at(b,bn).name,G.pair(b))break
+local x=f.rs
+if x then x.fe=P(0,x.fe-3);x.rs=P(0,x.rs-2)end
+local c=q.towns[f.town]if f.edu==1 and f.age>=21 and c then
+for B,z in ipairs(s7)do
+local bw
+for j=1,#c.plots do local g=G.isOpen(c,j)and G.at(c,j);if g and g.id==z then bw=j;break end end
+if bw then
+f.edu,f.work=2,bw
+bs({'3EG','3EG'},0,ab.full(f),G.at(c,bw).name,G.pair(c))break
 end
 end
 end
 end
 end
-zOo[75]=function(b,bg)local R={}for j=1,#b.plots do
-local f=G.isOpen(b,j)and G.at(b,j)
-if f and f.cap>0 then R[#R+1]=j end
+zOo[49]=function(c,a5)local O={}for j=1,#c.plots do
+local g=G.isOpen(c,j)and G.at(c,j)
+if g and g.cap>0 then O[#O+1]=j end
 end
-if#R==0 then return end
-local g
-for He=1,6 do
-g=_.chance(b,R[a.rnd(#R)],100,true)if g then break end
+if#O==0 then return end
+local f
+for Jh=1,6 do
+f=ab.chance(c,O[a.rnd(#O)],100,true)if f then break end
 end
-if g and bg then g.age=bg;if bg<18 then g.work=0 end end
-return g
+if f and a5 then f.age=a5;if a5<18 then f.work=0 end end
+return f
 end
-zOo[76]=function(k)return k>=70 and d(-11518)or k>=40 and d(-11519)or k>=15 and d(-11520)or d(-3965)end
-zOo[77]=function(e,g)if g.rs then
-for C,v in ipairs(AV)do
-local k=g.rs[v[1]]or 0
-if k>=15 then e[#e+1]={'r',a.T(v[2]),Ex(k)}end
+zOo[50]=function(k)return k>=70 and d(-13204)or k>=40 and d(-13205)or k>=15 and d(-13206)or d(-4283)end
+zOo[51]=function(e,f)if f.rs then
+for B,v in ipairs(CH)do
+local k=f.rs[v[1]]or 0
+if k>=15 then e[#e+1]={'r',a.T(v[2]),Gz(k)}end
 end
 end
-if g.mem and#g.mem>0 then
-e[#e+1]={'s',d(-11521)}for C,A in ipairs(g.mem)do e[#e+1]={'t',(a.st.y0+A.d//336)..' · '..a.T(aU(A.k))..(A.u and d(-11522)or'')}end
+if f.mem and#f.mem>0 then
+e[#e+1]={'s',d(-13207)}for B,A in ipairs(f.mem)do e[#e+1]={'t',(a.st.y0+A.d//336)..' · '..a.T(aX(A.k))..(A.u and d(-13208)or'')}end
 end
-local A=O.last(g)if A then
-if A.family then e[#e+1]={'s',d(-11523)}end
+local A=I.last(f)if A then
+if A.family then e[#e+1]={'s',d(-13209)}end
 if A.k=='refuse'then
-e[#e+1]={'s',A.u=='peace'and d(-11524)or d(-11525)}
-elseif A.u=='ref'then e[#e+1]={'s',d(-11526)}end
+e[#e+1]={'s',A.u=='peace'and d(-13210)or d(-13211)}
+elseif A.u=='ref'then e[#e+1]={'s',d(-13212)}end
 end
-if g.town==a.st.hero.town then
-e[#e+1]=s.action('help_friend',nil,g,nil,d(-11527))if g.age<=17 and not g.kin and not g.edu then e[#e+1]=s.action('pay_school',nil,g,nil,d(-11528))end
+if f.town==a.st.hero.town then
+e[#e+1]=s.action('help_friend',nil,f,nil,d(-13213))if f.age<=17 and not f.kin and not f.edu then e[#e+1]=s.action('pay_school',nil,f,nil,d(-13214))end
 end
 end
-zOo[78]=function(g)local c=a.st.hero
-if g.uid and c.inc then
-for C,i in ipairs(c.inc.wait)do if i.uid==g.uid then return true end end
+zOo[52]=function(f)local b=a.st.hero
+if f.uid and b.inc then
+for B,i in ipairs(b.inc.wait)do if i.uid==f.uid then return true end end
 end
-if g.uid and(g.uid==c.pupil or g.uid==c.mentor or g.grad and not g.grad.result)then return true end
-for C,A in ipairs(g.mem or{})do if A.w>=80 then return true end end
-for C,D in ipairs(c.prom or{})do if a.Secret.find(D.w)==g then return true end end
-for C,D in ipairs(c.sec or{})do if not D.pub and a.Secret.find(D.w)==g then return true end end
-for C,kq in pairs(c.job and c.job.team or{})do if kq==g.uid then return true end end
-return c.arc and c.arc.uid and c.arc.uid==g.uid
+if f.uid and(f.uid==b.pupil or f.uid==b.mentor or f.grad and not f.grad.result)then return true end
+for B,A in ipairs(f.mem or{})do if A.w>=80 then return true end end
+for B,D in ipairs(b.prom or{})do if a.Secret.find(D.w)==f then return true end end
+for B,D in ipairs(b.sec or{})do if not D.pub and a.Secret.find(D.w)==f then return true end end
+for B,ln in pairs(b.job and b.job.team or{})do if ln==f.uid then return true end end
+return b.arc and b.arc.uid and b.arc.uid==f.uid
 end
 end
 do
-local O,R,U,a,aP,al,d=Sim.coldEnv[7998]()
-zOo[79]=function(c)O.change(c,-16,-5);aP.fx({mood=5,energy=10})return d(-11530)
+local I,O,V,a,aZ,an,d=Sim.coldEnv[8001]()
+zOo[53]=function(b)I.change(b,-16,-5);aZ.fx({mood=5,energy=10})return d(-13216)
 end
-zOo[80]=function(c,b,j,k)local u=R[k]if al(u)>0 then a.pay('hero',{b.id,'biz'},al(u),'hobby')end
-c.hobbies=c.hobbies or{}local bV=(c.hobbies[k]or 0)+1
-c.hobbies[k]=bV
+zOo[54]=function(b,c,j,k)local t=O[k]if an(t)>0 then a.pay('hero',{c.id,'biz'},an(t),'hobby')end
+b.hobbies=b.hobbies or{}local b6=(b.hobbies[k]or 0)+1
+b.hobbies[k]=b6
 if k==11 then
-c.visited=c.visited or{};c.visited[b.id]=true
-a.Archive.keep(6)local g=a.Memory.meet(b,20+a.rnd(35))if g then g.rel=math.max(20,g.rel)end
+b.visited=b.visited or{};b.visited[c.id]=true
+a.Archive.keep(6)local f=a.Memory.meet(c,20+a.rnd(35))if f then f.rel=math.max(20,f.rel)end
 end
-O.change(c,-u[4],-1)aP.fx({mood=4})
-local kR=U.learn(u[2],2)local dL=a.T(u[1])..' · '..a.T(U.SK[U.SKBY[u[2]]][2])..' +'..kR
-if bV%5==0 then
-local l,aY,a4=U.roll({s={u[5],6},sk=u[2],d=5},'hobby'..k)if l>=0 then
+I.change(b,-t[4],-1)aZ.fx({mood=4})
+local iO=V.learn(t[2],2)local dM=a.T(t[1])..' · '..a.T(V.SK[V.SKBY[t[2]]][2])..' +'..iO
+if b6%5==0 then
+local n,a8,a4=V.roll({s={t[5],6},sk=t[2],d=5},'hobby'..k)if n>=0 then
 if k==1 or k==2 or k==9 then
-c.stock=c.stock+3;dL=dL..d(-11548)
-elseif k==4 then aP.fx({health=3});dL=dL..d(-11549)elseif k==3 or k==8 then
-local g=a.Memory.meet(b,18+a.rnd(40))if g then g.rel=25;dL=dL..' · '..a.People.name(g)end
+b.stock=b.stock+3;dM=dM..d(-13234)
+elseif k==4 then aZ.fx({health=3});dM=dM..d(-13235)elseif k==3 or k==8 then
+local f=a.Memory.meet(c,18+a.rnd(40))if f then f.rel=25;dM=dM..' · '..a.People.name(f)end
 else
-a.Self.fame(b.id,2);a.Rep.add(k==7 and'press'or'intel',2,true)
-dL=dL..d(-11550)end
+a.Self.fame(c.id,2);a.Rep.add(k==7 and'press'or'intel',2,true)
+dM=dM..d(-13236)end
 end
-dL=dL..'\n'..U.say(l,aY,a4)end
-return dL
+dM=dM..'\n'..V.say(n,a8,a4)end
+return dM
 end
 end
 do
-local _,a,d,s,zw=Sim.coldEnv[7999]()
-zOo[81]=function(c,aG)if c.energy<15 or a.st.min+aG>a.DAY then return false end
-c.energy,a.st.min=c.energy-6,a.st.min+aG
+local Bh,a,ab,d,s=Sim.coldEnv[8002]()
+zOo[55]=function(b,aG)if b.energy<15 or a.st.min+aG>a.DAY then return false end
+b.energy,a.st.min=b.energy-6,a.st.min+aG
 return true
 end
-zOo[82]=function(k)local g=_.get()g.target,g.met=k,nil
+zOo[56]=function(k)local f=ab.get()f.target,f.met=k,nil
 end
-zOo[83]=function()s.sum(d(-11390),d(-11580),100000000,d(-11456),zw)
+zOo[57]=function()s.sum(d(-13076),d(-13266),100000000,d(-13142),Bh)
 end
-zOo[84]=function(f,R)local g=_.get()for j,k in ipairs(R)do if k==g[f]then g[f]=R[j%#R+1];break end end
-end
-end
-do
-local a=Sim.coldEnv[8000]()
-zOo[85]=function()local B=a.st.hero.job
-local f=B and a.Town.at(a.st.towns[B.town],B.plot)return f and f.id
+zOo[58]=function(g,O)local f=ab.get()for j,k in ipairs(O)do if k==f[g]then f[g]=O[j%#O+1];break end end
 end
 end
 do
-local D9,G,U,_,a,d,eU,hj,s,th,uA=Sim.coldEnv[8001]()
-zOo[86]=function(c,g)if g and g.town==c.town then for C,p in ipairs(c.pp)do if g==p then return true end end end
+local a=Sim.coldEnv[8003]()
+zOo[59]=function()local C=a.st.hero.job
+local g=C and a.Town.at(a.st.towns[C.town],C.plot)return g and g.id
 end
-zOo[87]=function(g)local b=a.st.towns[g.town]if not g.work or g.work<=0 or not G.isOpen(b,g.work)then return end
-local f=G.at(b,g.work).id
-for C,u in ipairs(U.SK)do
-if(' '..u[3]..' '):find(' '..f..' ',1,true)then return u[1]end
+end
+do
+local G,Gb,V,a,ab,d,fk,hY,s,uI,v_=Sim.coldEnv[8004]()
+zOo[60]=function(b,f)if f and f.town==b.town then for B,p in ipairs(b.pp)do if f==p then return true end end end
+end
+zOo[61]=function(f)local c=a.st.towns[f.town]if not f.work or f.work<=0 or not G.isOpen(c,f.work)then return end
+local g=G.at(c,f.work).id
+for B,t in ipairs(V.SK)do
+if(' '..t[3]..' '):find(' '..g..' ',1,true)then return t[1]end
 end
 return'lead'end
-zOo[88]=function(c,g)local eX=eU(g)if not eX or g.course then return end
-g.lessons=(g.lessons or 0)+1
-if g.lessons==3 then
-c.mentor=a.Memory.id(g);a.Memory.remember(g,'guide')
-a.news({'2t-','2t-'},0,_.full(g))end
-if g.uid and c.mentor==g.uid then U.learn(eX,2,'teacher')end
+zOo[62]=function(b,f)local fq=fk(f)if not fq or f.course then return end
+f.lessons=(f.lessons or 0)+1
+if f.lessons==3 then
+b.mentor=a.Memory.id(f);a.Memory.remember(f,'guide')
+a.news({'3IL','3IL'},0,ab.full(f))end
+if f.uid and b.mentor==f.uid then V.learn(fq,2,'teacher')end
 end
-zOo[89]=function(c)local u=a.Career.spec(c)if u then return u[2]end
-local ar
-for C,n in ipairs(U.SK)do if not ar or U.sk(n[1])>U.sk(ar)then ar=n[1]end end
-if c.job and U.sk(ar)<20 then return eU({town=c.job.town,work=c.job.plot})or ar end
-return ar
+zOo[63]=function(b)local t=a.Career.spec(b)if t then return t[2]end
+local al
+for B,l in ipairs(V.SK)do if not al or V.sk(l[1])>V.sk(al)then al=l[1]end end
+if b.job and V.sk(al)<20 then return fk({town=b.job.town,work=b.job.plot})or al end
+return al
 end
-zOo[90]=function(c,g)if not D9(c,g)or g.age<16 or g.mate or g.kin then return d(-11776)end
-if g.uid and c.mentor==g.uid then return d(-11777)end
-if g.grad then return d(-11778)end
-local p=uA(c)if p and p~=g then return d(-11779)end
-if g.rel<20 then return d(-11780)end
-if not g.course and U.sk(hj(c))<20 and c.skill<35 then return d(-11781)end
-if(c.teachNext or 0)>a.st.day then return d(-11782)end
+zOo[64]=function(b,f)if not Gb(b,f)or f.age<16 or f.mate or f.kin then return d(-13462)end
+if f.uid and b.mentor==f.uid then return d(-13463)end
+if f.grad then return d(-13464)end
+local p=v_(b)if p and p~=f then return d(-13465)end
+if f.rel<20 then return d(-13466)end
+if not f.course and V.sk(hY(b))<20 and b.skill<35 then return d(-13467)end
+if(b.teachNext or 0)>a.st.day then return d(-13468)end
 end
-zOo[91]=function(c,b,j,g)c.pupil=a.Memory.id(g);c.teachNext=a.st.day+7
-local i=g.course or{n=0,sk=hj(c)}g.course=i;i.n=i.n+1
-U.learn('teach',2)g.rel=math.min(100,g.rel+3)if i.n==5 then
-g.grad={sk=i.sk,level=math.max(10,math.max(U.sk(i.sk),c.skill)//2),due=a.st.day+84}
-g.course=nil;c.pupil=nil;U.cnt('taught');a.Memory.remember(g,'taught')return d(-11784)end
-return a.T(U.SK[U.SKBY[i.sk]][2])..' · '..i.n..'/5'
+zOo[65]=function(b,c,j,f)b.pupil=a.Memory.id(f);b.teachNext=a.st.day+7
+local i=f.course or{n=0,sk=hY(b)}f.course=i;i.n=i.n+1
+V.learn('teach',2)f.rel=math.min(100,f.rel+3)if i.n==5 then
+f.grad={sk=i.sk,level=math.max(10,math.max(V.sk(i.sk),b.skill)//2),due=a.st.day+84}
+f.course=nil;b.pupil=nil;V.cnt('taught');a.Memory.remember(f,'taught')return d(-13470)end
+return a.T(V.SK[V.SKBY[i.sk]][2])..' · '..i.n..'/5'
 end
-zOo[92]=function(i)local g=a.Secret.find({uid=i.uid})if g and g.grad and not g.grad.result then return g end
+zOo[66]=function(i)local f=a.Secret.find({uid=i.uid})if f and f.grad and not f.grad.result then return f end
 end
-zOo[93]=function(i,k)local g=th(i)if not g then return d(-11785)end
-local t=g.grad
-local l,aY,a4
-if k==1 then l,aY,a4=U.roll({s={11,5},sk='talk',p=g,dom='work',d=(g.rs and g.rs.rs or 0)//2},'pupil'..i.uid)end
-if k==1 and l>=0 then
-t.result=1
-a.Memory.remember(g,'partners');a.Rep.add('biz',5,true)return d(-11786)..'\n'..U.say(l,aY,a4)
+zOo[67]=function(i,k)local f=uI(i)if not f then return d(-13471)end
+local u=f.grad
+local n,a8,a4
+if k==1 then n,a8,a4=V.roll({s={11,5},sk='talk',p=f,dom='work',d=(f.rs and f.rs.rs or 0)//2},'pupil'..i.uid)end
+if k==1 and n>=0 then
+u.result=1
+a.Memory.remember(f,'partners');a.Rep.add('biz',5,true)return d(-13472)..'\n'..V.say(n,a8,a4)
 elseif k==2 then
-t.result=2
-U.learn(t.sk,6,'teacher');a.Self.mark('modest');g.rel=math.min(100,g.rel+8)return d(-11787)end
-t.result=3;a.Memory.remember(g,'wronged')g.rel=math.max(0,g.rel-15)
-return d(-11788)..(k==1 and'\n'..U.say(l,aY,a4)or'')end
-zOo[94]=function(i)local g=th(i)if not g then return d(-11790)end
-local t=g.grad
-return a.T(U.SK[U.SKBY[t.sk]][2])..' · '..t.level..'. '..(t.level>U.sk(t.sk)and
-d(-11791)or
-d(-11792))end
-zOo[95]=function(c)local k=0
-for C,g in ipairs(c.pp)do
-if g.town==c.town and g.grad then
-if g.grad.result==1 then k=k+5 elseif g.grad.result==3 and(g.rs and g.rs.rs or 0)>0 then k=k-5 end
+u.result=2
+V.learn(u.sk,6,'teacher');a.Self.mark('modest');f.rel=math.min(100,f.rel+8)return d(-13473)end
+u.result=3;a.Memory.remember(f,'wronged')f.rel=math.max(0,f.rel-15)
+return d(-13474)..(k==1 and'\n'..V.say(n,a8,a4)or'')end
+zOo[68]=function(i)local f=uI(i)if not f then return d(-13476)end
+local u=f.grad
+return a.T(V.SK[V.SKBY[u.sk]][2])..' · '..u.level..'. '..(u.level>V.sk(u.sk)and
+d(-13477)or
+d(-13478))end
+zOo[69]=function(b)local k=0
+for B,f in ipairs(b.pp)do
+if f.town==b.town and f.grad then
+if f.grad.result==1 then k=k+5 elseif f.grad.result==3 and(f.rs and f.rs.rs or 0)>0 then k=k-5 end
 end
 end
 return a.clamp(k,-10,10)end
-zOo[96]=function(e,g)local c=a.st.hero
-if g.uid and c.mentor==g.uid then e[#e+1]={'s',d(-11804)}
-elseif g.grad then e[#e+1]={'r',a.T(U.SK[U.SKBY[g.grad.sk]][2]),tostring(g.grad.level)}elseif not(g.kin or g.mate)and g.age>=16 then
-e[#e+1]=s.action('trainPupil',nil,g,nil,g.course and g.course.n..'/5'or nil)end
+zOo[70]=function(e,f)local b=a.st.hero
+if f.uid and b.mentor==f.uid then e[#e+1]={'s',d(-13490)}
+elseif f.grad then e[#e+1]={'r',a.T(V.SK[V.SKBY[f.grad.sk]][2]),tostring(f.grad.level)}elseif not(f.kin or f.mate)and f.age>=16 then
+e[#e+1]=s.action('trainPupil',nil,f,nil,f.course and f.course.n..'/5'or nil)end
 end
 end
 do
-local L,N,Q,_,a,aH,aR,bd,d,eb,iQ,jR,l1,lK,n_,s,sL,tC,w,wi=Sim.coldEnv[8002]()
-zOo[97]=function(n,aL)n.pub=true
-local u=aH[n.k]or aH.theft
-aR.fame(n.t,-6)a.Rep.add(u[3],-8,true)a.Press.note('life',{'2uY','2uY'},0,w.pair(a.st.towns[n.t]),u[1],aL or'')
+local M,P,R,a,aK,aV,ab,bp,d,ee,jz,kI,mG,m_,pa,s,t9,uY,xT,y=Sim.coldEnv[8005]()
+zOo[71]=function(l,aP)l.pub=true
+local t=aK[l.k]or aK.theft
+aV.fame(l.t,-6)a.Rep.add(t[3],-8,true)a.Press.note('life',{'3Iu','3Iu'},0,y.pair(a.st.towns[l.t]),t[1],aP or'')
 end
-zOo[98]=function(n)return N(10,L(60,a.st.hero.cash//Q//5))end
-zOo[99]=function(i)local n=a.st.hero.sec and a.st.hero.sec[i.i];return n and eb(n.w)end
-zOo[100]=function(i)local n=a.st.hero.sec and a.st.hero.sec[i.i]
-local g=n and eb(n.w)if not g then return d(-11812)end
-return a.F(d(-11813),
-_.name(g),a.T((aH[n.k]or aH.theft)[1]),a.money(sL(n)*Q))end
-zOo[101]=function(i)local n=a.st.hero.sec[i.i]local k=L(a.st.hero.cash,sL(n)*Q)if k>0 then a.pay('hero',{n.t,'folk'},k,'gift')end
-n.paid=(n.paid or 0)+1
-return d(-11814)
+zOo[72]=function(l)return P(10,M(60,a.st.hero.cash//R//5))end
+zOo[73]=function(i)local l=a.st.hero.sec and a.st.hero.sec[i.i];return l and ee(l.w)end
+zOo[74]=function(i)local l=a.st.hero.sec and a.st.hero.sec[i.i]
+local f=l and ee(l.w)if not f then return d(-13498)end
+return a.F(d(-13499),
+ab.name(f),a.T((aK[l.k]or aK.theft)[1]),a.money(t9(l)*R))end
+zOo[75]=function(i)local l=a.st.hero.sec[i.i]local k=M(a.st.hero.cash,t9(l)*R)if k>0 then a.pay('hero',{l.t,'folk'},k,'gift')end
+l.paid=(l.paid or 0)+1
+return d(-13500)
 end
-zOo[102]=function(i)local n=a.st.hero.sec[i.i]if a.st.hero.cash<sL(n)*Q then return d(-11546)end
+zOo[76]=function(i)local l=a.st.hero.sec[i.i]if a.st.hero.cash<t9(l)*R then return d(-13232)end
 end
-zOo[103]=function(i)local n=a.st.hero.sec[i.i]local g=eb(n.w)local cD,k,a4=bd.roll({s={5,8},sk='talk',dom='social',p=g,d=10},'sec'..i.i)
-if cD>=0 and g then a.Memory.feel(g).tr=L(100,a.Memory.feel(g).tr+20);n.w=nil;return d(-11816)..'\n'..bd.say(cD,k,a4)end
-tC(n,d(-11817))
-return d(-11818)..'\n'..bd.say(cD,k,a4)end
-zOo[104]=function(i)local n=a.st.hero.sec[i.i]local g=eb(n.w)local cD,k,a4=bd.roll({s={1,11},sk='fight',dom='phys',d=15},'secT'..i.i)
-aR.mark('cruel')if cD>=0 and g then a.Memory.remember(g,'threat');n.w=nil;return d(-11820)..'\n'..bd.say(cD,k,a4)end
-tC(n,d(-11821))
-local u=aH[n.k]if u and u[2]and a.Law then a.Law.open(n.t,u[2],20*Q,0)end
-return d(-11821)..'\n'..bd.say(cD,k,a4)end
-zOo[105]=function(i)local n=a.st.hero.sec[i.i]
-aR.mark('honest',2)n.pub,n.w=true,nil
-aR.fame(n.t,-3)a.Rep.add('police',4,true);a.Rep.add('church',3,true)return d(-11823)
+zOo[77]=function(i)local l=a.st.hero.sec[i.i]local f=ee(l.w)local cR,k,a4=bp.roll({s={5,8},sk='talk',dom='social',p=f,d=10},'sec'..i.i)
+if cR>=0 and f then a.Memory.feel(f).tr=M(100,a.Memory.feel(f).tr+20);l.w=nil;return d(-13502)..'\n'..bp.say(cR,k,a4)end
+uY(l,d(-13503))
+return d(-13504)..'\n'..bp.say(cR,k,a4)end
+zOo[78]=function(i)local l=a.st.hero.sec[i.i]local f=ee(l.w)local cR,k,a4=bp.roll({s={1,11},sk='fight',dom='phys',d=15},'secT'..i.i)
+aV.mark('cruel')if cR>=0 and f then a.Memory.remember(f,'threat');l.w=nil;return d(-13506)..'\n'..bp.say(cR,k,a4)end
+uY(l,d(-13507))
+local t=aK[l.k]if t and t[2]and a.Law then a.Law.open(l.t,t[2],20*R,0)end
+return d(-13507)..'\n'..bp.say(cR,k,a4)end
+zOo[79]=function(i)local l=a.st.hero.sec[i.i]
+aV.mark('honest',2)l.pub,l.w=true,nil
+aV.fame(l.t,-3)a.Rep.add('police',4,true);a.Rep.add('church',3,true)return d(-13509)
 end
-zOo[106]=function(g,f,b2,K)local c=a.st.hero
-c.prom=c.prom or{}if#c.prom>=6 then return end
-c.promiseId=(c.promiseId or 0)+1
-table.insert(c.prom,{uid=c.promiseId,k=f,w=l1(g),due=a.st.day+b2,sum=K})end
-zOo[107]=function(j,g)
-local c=a.st.hero
-table.remove(c.prom,j)bd.cnt('kept')aR.mark('loyal')if g then a.Memory.remember(g,'kept');g.rel=L(100,g.rel+10)end
+zOo[80]=function(f,g,ch,N)local b=a.st.hero
+b.prom=b.prom or{}if#b.prom>=6 then return end
+b.promiseId=(b.promiseId or 0)+1
+table.insert(b.prom,{uid=b.promiseId,k=g,w=m_(f),due=a.st.day+ch,sum=N})end
+zOo[81]=function(j,f)
+local b=a.st.hero
+table.remove(b.prom,j)bp.cnt('kept')aV.mark('loyal')if f then a.Memory.remember(f,'kept');f.rel=M(100,f.rel+10)end
 end
-zOo[108]=function(j,D,g)local c=a.st.hero
-table.remove(c.prom,j)aR.mark('faithless')if g then a.Memory.remember(g,'broke');g.rel=N(0,g.rel-15)end
-if D.k=='money'and g and a.Law then a.Law.open(g.town,'debt',D.sum*Q,0)end
-a.Press.note('life',{'2um','2um'},0,g and _.full(g)or'?')end
-zOo[109]=function(i)local R=a.st.hero.prom or{}if not i.uid then return R[i.i]end
-for C,D in ipairs(R)do if D.uid==i.uid then return D end end
+zOo[82]=function(j,D,f)local b=a.st.hero
+table.remove(b.prom,j)aV.mark('faithless')if f then a.Memory.remember(f,'broke');f.rel=P(0,f.rel-15)end
+if D.k=='money'and f and a.Law then a.Law.open(f.town,'debt',D.sum*R,0)end
+a.Press.note('life',{'3J6','3J6'},0,f and ab.full(f)or'?')end
+zOo[83]=function(i)local O=a.st.hero.prom or{}if not i.uid then return O[i.i]end
+for B,D in ipairs(O)do if D.uid==i.uid then return D end end
 end
-zOo[110]=function(i)local D=iQ(i);return D and eb(D.w)end
-zOo[111]=function(i)local D=iQ(i)local g=D and eb(D.w)if not g then return d(-11826)end
-local b=a.st.towns[g.town]return D.k=='money'and a.F(d(-11827),_.name(g),a.money(D.sum*Q))or a.F(d(-11828),_.name(g),w.name(b))
+zOo[84]=function(i)local D=jz(i);return D and ee(D.w)end
+zOo[85]=function(i)local D=jz(i)local f=D and ee(D.w)if not f then return d(-13512)end
+local c=a.st.towns[f.town]return D.k=='money'and a.F(d(-13513),ab.name(f),a.money(D.sum*R))or a.F(d(-13514),ab.name(f),y.name(c))
 end
-zOo[112]=function(c,b,j,g)local D
-for C,p in ipairs(c.prom or{})do if p.k=='money'and eb(p.w)==g then D=p;break end end
+zOo[86]=function(b,c,j,f)local D
+for B,p in ipairs(b.prom or{})do if p.k=='money'and ee(p.w)==f then D=p;break end end
 if not D then return d(-748)end
-if c.cash<D.sum*Q then return a.F(d(-3979),a.money(D.sum*Q))end
+if b.cash<D.sum*R then return a.F(d(-4297),a.money(D.sum*R))end
 end
-zOo[113]=function(c,b,j,g)for k,p in ipairs(c.prom or{})do
-if p.k=='money'and eb(p.w)==g then
-a.pay('hero',{g.town,'folk'},p.sum*Q,'loan')lK(k,g)return _.name(g)..d(-11830)
-end
-end
-end
-zOo[114]=function(e,g)for C,p in ipairs(a.st.hero.prom or{})do
-if p.k=='money'and eb(p.w)==g then e[#e+1]=s.action('repay_promise',nil,g,nil,a.money(p.sum*Q));break end
+zOo[87]=function(b,c,j,f)for k,p in ipairs(b.prom or{})do
+if p.k=='money'and ee(p.w)==f then
+a.pay('hero',{f.town,'folk'},p.sum*R,'loan')mG(k,f)return ab.name(f)..d(-13516)
 end
 end
-zOo[115]=function(ax,c,dq)wi(ax,c,dq)c.rep={}for t,y in pairs(ax.rep or{})do if y//2~=0 then c.rep[t]=y//2 end end
 end
-zOo[116]=function()local e=n_()local c=a.st and a.st.hero
-if c and c.dead then
-table.insert(e,3,{'b',d(-11758),s.link('biography')})
-local aa,b=pcall(jR.title,c)if aa then table.insert(e,3,{'s','«'..b..'»'})end
+zOo[88]=function(e,f)for B,p in ipairs(a.st.hero.prom or{})do
+if p.k=='money'and ee(p.w)==f then e[#e+1]=s.action('repay_promise',nil,f,nil,a.money(p.sum*R));break end
+end
+end
+zOo[89]=function(ay,b,du)xT(ay,b,du)b.rep={}for u,w in pairs(ay.rep or{})do if w//2~=0 then b.rep[u]=w//2 end end
+end
+zOo[90]=function()local e=pa()local b=a.st and a.st.hero
+if b and b.dead then
+table.insert(e,3,{'b',d(-13444),s.link('biography')})
+local U,c=pcall(kI.title,b)if U then table.insert(e,3,{'s','«'..c..'»'})end
 end
 return e
 end
 end
 do
-local G,a,aP,d,hi,k7,lJ=Sim.coldEnv[8003]()
-zOo[117]=function(b,I)b.service=b.service or{}b.service[I]=a.st.day//7+1
-G.touch(b)end
-zOo[118]=function(c,b)if c.army or c.jail or c.ill or a.st.way then return d(-11871)end
-if(c.taskUntil or 0)>a.st.day then return a.F(d(-11872),c.taskUntil-a.st.day)end
-if k7(c)==4 then
-local y=c.home
-if not y or not y.own or y.town~=b.id or not G.isOpen(b,y.plot)or G.condOf(b.plots[y.plot])>=10 then
-return d(-11873)end
+local G,a,aZ,d,hX,lc,mF=Sim.coldEnv[8006]()
+zOo[91]=function(c,K)c.service=c.service or{}c.service[K]=a.st.day//7+1
+G.touch(c)end
+zOo[92]=function(b,c)if b.army or b.jail or b.ill or a.st.way then return d(-13557)end
+if(b.taskUntil or 0)>a.st.day then return a.F(d(-13558),b.taskUntil-a.st.day)end
+if lc(b)==4 then
+local w=b.home
+if not w or not w.own or w.town~=c.id or not G.isOpen(c,w.plot)or G.condOf(c.plots[w.plot])>=10 then
+return d(-13559)end
 end
 end
-zOo[119]=function(c,b)local l,f=k7(c)
-c.taskUntil=a.st.day+7
-a.Body.gain(a.Body.jobCraft(f),100)if l==1 then
-hi(b,'care')for C,g in ipairs(c.pp)do
-if g.sick and g.town==b.id then
-g.sick,g.told,g.rel=nil,nil,math.min(100,g.rel+12)a.Memory.remember(g,'doctor')a.Self.deed('kind')return a.People.name(g)..d(-11874)
+zOo[93]=function(b,c)local n,g=lc(b)
+b.taskUntil=a.st.day+7
+a.Body.gain(a.Body.jobCraft(g),100)if n==1 then
+hX(c,'care')for B,f in ipairs(b.pp)do
+if f.sick and f.town==c.id then
+f.sick,f.told,f.rel=nil,nil,math.min(100,f.rel+12)a.Memory.remember(f,'doctor')a.Self.deed('kind')return a.People.name(f)..d(-13560)
 end
 end
-elseif l==2 then
-hi(b,'safe');a.Self.fame(b.id,2);a.Self.deed('honest')elseif l==3 then
-for C,p in ipairs(a.st.fam and a.st.fam.kids or{})do
+elseif n==2 then
+hX(c,'safe');a.Self.fame(c.id,2);a.Self.deed('honest')elseif n==3 then
+for B,p in ipairs(a.st.fam and a.st.fam.kids or{})do
 if not p.away and a.st.day-p.b<18*336 then
 p.lv=math.min(100,(p.lv or 5)+2);p.bond=math.min(100,p.bond+4);break
 end
 end
-c.pupils=c.pupils or a.st.day+336
-elseif l==4 then
-local j=c.home.plot
-b.plots[j]=G.setCond(b.plots[j],G.condOf(b.plots[j])+1)G.touch(b);a.TownArt.forget()return d(-11875)..' '..G.condOf(b.plots[j])..'/10'elseif l==5 then
-local r,u=G.labour(b)a.Legacy.dispatch({day=a.st.day,town=b.id,who=aP.name(),cash=b.gov,w=r,e=u})a.Press.note('life',{'2va','2va'},b.id,G.pair(b),a.money(b.gov),r-u,r,aP.name())
-a.Self.fame(b.id,4)elseif l==6 then c.railTown,c.railUntil=b.id,a.st.day+7
-elseif l==7 then c.auditUntil=a.st.day+7
-else a.Self.fame(b.id,1)end
-return a.T(lJ[l][1])..d(-11877)end
+b.pupils=b.pupils or a.st.day+336
+elseif n==4 then
+local j=b.home.plot
+c.plots[j]=G.setCond(c.plots[j],G.condOf(c.plots[j])+1)G.touch(c);a.TownArt.forget()return d(-13561)..' '..G.condOf(c.plots[j])..'/10'elseif n==5 then
+local r,t=G.labour(c)a.Legacy.dispatch({day=a.st.day,town=c.id,who=aZ.name(),cash=c.gov,w=r,e=t})a.Press.note('life',{'3Jw','3Jw'},c.id,G.pair(c),a.money(c.gov),r-t,r,aZ.name())
+a.Self.fame(c.id,4)elseif n==6 then b.railTown,b.railUntil=c.id,a.st.day+7
+elseif n==7 then b.auditUntil=a.st.day+7
+else a.Self.fame(c.id,1)end
+return a.T(mF[n][1])..d(-13563)end
 end
 do
-local a,ag,d,jg=Sim.coldEnv[8004]()
-zOo[120]=function(i)local g=a.Secret.find({uid=i.uid})local f=a.st.fam and a.st.fam.kids[i.child]if g and g.kin and g.sick and f and not f.away and ag.age(f)<18 then return g,f end
+local a,ah,d,j8=Sim.coldEnv[8007]()
+zOo[94]=function(i)local f=a.Secret.find({uid=i.uid})local g=a.st.fam and a.st.fam.kids[i.child]if f and f.kin and f.sick and g and not g.away and ah.age(g)<18 then return f,g end
 end
-zOo[121]=function(f)f.bond=math.min(100,f.bond+8)
-f.lv=math.min(60,(f.lv or 5)+3)ag.lift(f,4)end
-zOo[122]=function(g)g.sick,g.told=nil,nil
-a.Memory.remember(g,'doctor')g.rel=math.min(100,g.rel+8)end
-zOo[123]=function(i)local g,f=jg(i)if not g then return d(-11893)end
-return a.F(d(-11894),a.money(i.cost),ag.kidName(f))
+zOo[95]=function(g)g.bond=math.min(100,g.bond+8)
+g.lv=math.min(60,(g.lv or 5)+3)ah.lift(g,4)end
+zOo[96]=function(f)f.sick,f.told=nil,nil
+a.Memory.remember(f,'doctor')f.rel=math.min(100,f.rel+8)end
+zOo[97]=function(i)local f,g=j8(i)if not f then return d(-13579)end
+return a.F(d(-13580),a.money(i.cost),ah.kidName(g))
 end
 end
 do
-local a,d,es,fL,yJ=Sim.coldEnv[8007]()
-zOo[124]=function(i,k)local g=a.Secret.find(i)if g then g.rel=a.clamp(g.rel+k,0,100)end
+local I,V,a,cH,d,vH=Sim.coldEnv[8010]()
+zOo[98]=function(i)local u=I.category(i.id)if u==3 or u==4 then return vH(i,2)or a.Self.words(a.Self.apply({mood=2}))
+elseif u==5 then
+a.Rep.add('crime',-3,true);a.Self.mark('honest')return cH(i,'police')elseif u==6 then return cH(i,'press')elseif u==7 then V.learn('money',1);return cH(i,'rest')elseif u==8 then a.Self.mark('modest');return a.Self.words(a.Self.apply({stock=1}))
+elseif u==2 then a.Mind.change(a.st.hero,-2);return d(-15781)end
+return a.Self.words(a.Self.apply({mood=2,trust=1}))end
 end
-zOo[125]=function()if es.trait(3)<2 and es.trait(1)<3 then return d(-12708)end
+do
+local Av,a,c6,d,eT=Sim.coldEnv[8011]()
+zOo[99]=function(i,k)local f=a.Secret.find(i)if f then f.rel=a.clamp(f.rel+k,0,100)end
 end
-zOo[126]=function(i)a.Self.mark('honest');fL(i,4)return d(-12712)end
-zOo[127]=function(i)a.Self.mark('crook');fL(i,-8);a.Mind.change(a.st.hero,5)
-return d(-12714)end
-zOo[128]=function(i)a.Self.mark('kind');fL(i,9);a.Check.learn('probe',2)return d(-12716)
+zOo[100]=function()if eT.trait(3)<2 and eT.trait(1)<3 then return d(-15787)end
 end
-zOo[129]=function(e,g)if g.sibling then e[#e+1]={'s',g.f and d(-12724)or d(-12725)}end
-if not g.aim or g.mate then return end
-e[#e+1]={'s',(g.aim==1 and d(-12726)or g.aim==2 and d(-12727)or d(-12728))..d(-12729)..' '..g.means..d(-12730)..' '..(g.work>0 and g.grade or 0)..'/3'
-..(g.wed and d(-12731)..' '..(g.children or 0)or'')}end
-zOo[130]=function(i)local c=a.st.hero
-a.pay('hero',{c.town,'folk'},math.max(1,c.cash//10),'gift')fL(i,20);a.Self.mark('generous')return d(-12735)end
-zOo[131]=function()if a.st.hero.cash<1 then return d(-12736)end end
-zOo[132]=function(i)fL(i,-25);a.Self.mark('greedy');a.Mind.change(a.st.hero,8)return d(-12738)end
-zOo[133]=function(i)fL(i,10);a.Self.mark('honest')
-return d(-12740)end
-zOo[134]=function(i)if not i.trust then return yJ()end end
-zOo[135]=function(ax,c,f,bx,oL)local q=a.st
-local l=q.heritage[#q.heritage]l.heir=f and(f.f and 1 or 2)or bx and 3 or 4
-local p1=0
-for I,x in pairs(q.biz and q.biz.f or{})do
-local b=q.towns[I//1000]if b and a.Biz.of(b,I%1000)then x.family=true;p1=p1+1 end
+zOo[101]=function(i)a.Self.mark('honest');c6(i,4)return d(-15791)end
+zOo[102]=function(i)a.Self.mark('crook');c6(i,-8);a.Mind.change(a.st.hero,5)
+return d(-15793)end
+zOo[103]=function(i)a.Self.mark('kind');c6(i,9);a.Check.learn('probe',2)return d(-15795)
 end
-l.firms=p1
-if not f then return end
-local fM=ax.dead.cause
-c.pred=(fM=='heart'or fM=='sugar')and fM or ax.pred
-if ax.skill>=50 then c.skill=math.min(65,c.skill+5);c.talent=true end
-for C,g in ipairs(oL)do
-if g.contest or p1>0 and g.rel<55 then
-a.Scene.push('division',{uid=a.Memory.id(g),trust=g.rel>=65})break
+zOo[104]=function(e,f)if f.sibling then e[#e+1]={'s',f.f and d(-15803)or d(-15804)}end
+if not f.aim or f.mate then return end
+e[#e+1]={'s',(f.aim==1 and d(-15805)or f.aim==2 and d(-15806)or d(-15807))..d(-15808)..' '..f.means..d(-15809)..' '..(f.work>0 and f.grade or 0)..'/3'
+..(f.wed and d(-15810)..' '..(f.children or 0)or'')}end
+zOo[105]=function(i)local b=a.st.hero
+a.pay('hero',{b.town,'folk'},math.max(1,b.cash//10),'gift')c6(i,20);a.Self.mark('generous')return d(-15814)end
+zOo[106]=function()if a.st.hero.cash<1 then return d(-15815)end end
+zOo[107]=function(i)c6(i,-25);a.Self.mark('greedy');a.Mind.change(a.st.hero,8)return d(-15817)end
+zOo[108]=function(i)c6(i,10);a.Self.mark('honest')
+return d(-15819)end
+zOo[109]=function(i)if not i.trust then return Av()end end
+zOo[110]=function(ay,b,g,bB,p4)local q=a.st
+local n=q.heritage[#q.heritage]n.heir=g and(g.f and 1 or 2)or bB and 3 or 4
+local rr=0
+for K,x in pairs(q.biz and q.biz.f or{})do
+local c=q.towns[K//1000]if c and a.Biz.of(c,K%1000)then x.family=true;rr=rr+1 end
+end
+n.firms=rr
+if not g then return end
+local gd=ay.dead.cause
+b.pred=(gd=='heart'or gd=='sugar')and gd or ay.pred
+if ay.skill>=50 then b.skill=math.min(65,b.skill+5);b.talent=true end
+for B,f in ipairs(p4)do
+if f.contest or rr>0 and f.rel<55 then
+a.Scene.push('division',{uid=a.Memory.id(f),trust=f.rel>=65})break
 end
 end
+end
+end
+do
+local CG,CS,Cp,Cz,DM,E,EQ,G,Hb,Hi,I,P,R,S,W,a,aJ,aK,aT,aV,ab,aj,ak,bD,d,dt,kS,s,w1,w8,xu,y,yu=Sim.coldEnv[8012]()
+zOo[111]=function(i)return i.uid and a.Secret.find(i)or nil end
+zOo[112]=function(g,h)if g=='work'then return a.Civic.projectName(h)end local j=a.K.by[h];return j and a.T(a.K.list[j].name)or''end
+zOo[113]=function(u)local D=a.st.tmo and a.st.tmo[u];return D and ab.name(D)or''end
+zOo[114]=function(w,i,N)local function b8(i)return G(ab.pairs(i)):match('^%S+')or''end
+local l=G(w)if l:find('{',1,true)then
+local f=bD(i)or i
+l=l:gsub('{([ijunywcdos])}',function(g)
+if g=='i'then return b8(f)elseif g=='j'then return(ab.cases(b8(f),f.f))elseif g=='u'then return select(2,ab.cases(b8(f),f.f))elseif g=='n'then return ab.name(f)elseif g=='y'then return tostring(i.y or'')elseif g=='w'then return G(CG:get(i.w))elseif g=='c'then return y.name(a.st.towns[i.c or S().town])
+elseif g=='d'then return yu(i.dk,i.x)elseif g=='o'then return Cp(i.g)end
+return N or''end)l=l:gsub('{([^{}|]*)|([^{}|]*)}',f.f and'%2'or'%1')end
+return(l:gsub('<([^<>|]*)|([^<>|]*)>',S().sex==2 and'%2'or'%1'))end
+zOo[115]=function(D,i)local b,c,f=S(),E.town(),bD(i)
+local x,af=D,{D}while x.try or x.luck do
+local U
+if x.try then U=a.Body.try(x.try[1],x.try[2])else U=a.rnd(100)<=x.luck+E.q(6)*4 end
+x=U and x.ok or x.no
+af[#af+1]=x
+end
+local a4,gn,N={},{},nil
+for B,p in ipairs(af)do
+if p.pn then a.pay('hero',{c.id,'folk'},p.pn*R,'gift');a4[#a4+1]='-'..a.money(p.pn*R)end
+if p.g then
+local k=(p.g[1]+a.rnd(p.g[2]))*R
+a.pay(c.folk>=k and{c.id,'folk'}or'world','hero',k,'gift')N=a.money(k);a4[#a4+1]='+'..N
+end
+aV.apply(p,{parts=a4})if f then
+if p.rel then f.rel=W(f.rel+p.rel,0,100);f.last=a.st.day end
+if p.fl then local t=I.feel(f);for g,k in pairs(p.fl)do t[g]=W((t[g]or 0)+k,0,100)end end
+if p.mem then I.remember(f,p.mem)end
+if p.move then f.town=c.id;f.home,f.work=aT.plot(c,f.s,true),aT.plot(c,f.n,false)end
+if p.work and f.work==0 then f.work=aT.plot(a.st.towns[f.town],f.n*7+a.st.day,false)end
+end
+if p.rec then b.hasRec=true end
+if p.soft and i.e then for B,t in ipairs(a.st.tm or{})do if t.d==i.e and t.t==c.id then t.s=true end end;aV.touch()end
+if p.x then gn[#gn+1]=aJ(p.x,i,N)end
+if p.pal then
+local k=I.meet(c)if k then k.rel=P(k.rel,p.pal);gn[#gn+1]=ab.name(k)..d(-12033)end
+end
+end
+if a4[1]then gn[#gn+1]=aV.words(a4)end
+return table.concat(gn,'\n')end
+zOo[116]=function(c,n,ae)local L={}for j=1,#c.plots do local g=y.isOpen(c,j)and y.at(c,j);if g and(ae and g.cap>0 or not ae and g.jobs>0)then L[#L+1]=j end end
+return L[1]and L[n%#L+1]or 0
+end
+zOo[117]=function(B,g)local p=g=='o'and a.st.scenes
+local t=p and p[1]if not t or t.id~='visit'then return end
+local F={}for j,D in ipairs(ak:get(t.a.i).o)do
+local vv=D.pn
+F[j]={function(i)return aJ(ak:get(i.i).o[j][1],i):gsub('%$(%d+)',function(k)return a.money(tonumber(k)*R)end)..''end,
+function(i)return dt(ak:get(i.i).o[j],i)end,can=vv and function()if S().cash<vv*R then return a.F(d(-256),a.money(vv*R))end end or nil}end
+return F
+end
+zOo[118]=function(g,aH,h,Z)local q,b=a.st,S()
+local jK=q.tm or{}q.tm=jK
+q.tmn=q.tmn or 1
+Z=Z or q.day
+for B,t in ipairs(jK)do if t.k==g and t.t==aH and t.g==q.tmn and t.x==h and(g=='biz'or Z-t.d<3*336)then return end end
+if#jK>=40 then
+local k=1
+for j,t in ipairs(jK)do if(t.u or 0)>(jK[k].u or 0)then k=j end end
+table.remove(jK,k)
+end
+jK[#jK+1]={k=g,t=aH,d=Z,x=h,g=q.tmn}q.tmo=q.tmo or{}q.tmo[q.tmn]={f=b.sex==2,n=b.n or 1,s=b.s or 1,name=b.name and{b.name,b.name}or nil}aV.touch()end
+zOo[119]=function(b,g,k)EQ(b,g,k)
+if k>0 and w1[g]and b==a.st.hero and not b.jail and not b.army and not a.st.way then aT.note(w1[g],b.town)end
+end
+zOo[120]=function(c,z,...)Hi(c,z,...);aT.note('work',c.id,z)end
+zOo[121]=function(aH)local k=0
+for B,t in ipairs(a.st.tm or{})do
+if t.t==aH then
+local r=aK:get(t.k)[1]*2
+if t.s and r<0 then r=r//2 end
+k=k+(t.g==a.st.tmn and r or r//2)end
+end
+return k>=8 and 1 or k<=-6 and-1 or 0
+end
+zOo[122]=function(aH)local F=Hb(aH)local q=a.st
+if aH and q.tm and q.tm[1]then
+local H=aT.z
+if not H or H[1]~=q.tm or H[2]~=#q.tm or H[3]~=aH.id or H[4]~=q.day then H={q.tm,#q.tm,aH.id,q.day,aT.sum(aH.id)};aT.z=H end
+if H[5]~=0 then F[#F+1]={H[5],d(-16464)}end
+end
+return F
+end
+zOo[123]=function(b)local function z_(f,O)
+local al
+for B,A in ipairs(f.mem or{})do if O:find(' '..A.k..' ',1,true)and(not al or A.w>al.w)then al=A end end
+return al
+end
+local function Ht(f,b)local n=I.feel(f)if f.town~=b.town then return f.rel>=20 and{'away'}or{}end
+local u,e=n.gr>=20 and z_(f,CS),n.rs>=20 and z_(f,Cz)
+if e and n.rs>n.gr then return{'rs','rs','rs'},e end
+local L={}local function ad(g,k)for B=1,k do L[#L+1]=g end end
+if u then ad('gr',4)end
+if n.fe>=20 then ad('fe',4)end
+if f.rel<15 then return L,u end
+if n.rp>=40 then ad('rp',2)end
+if n.tr>=45 then ad('tr',2)end
+if f.work==0 and f.age<60 then ad('nojob',3)end
+if f.age>=60 then ad('old',3)end
+if f.age<=25 and E.age()>=f.age+10 then ad('young',3)end
+if b.job and b.job.town==f.town and b.job.plot==f.work then ad('same',2)end
+if f.rel>=55 then ad('near',2)end
+ad('any',2)return L,u
+end
+local function bm(FA,g,bt,aO)
+local L,j={},aO
+for u in FA:gmatch('%a+')do j=j+1;if u==g and not bt[j]then L[#L+1]=j end end
+return L
+end
+local function Ch(b)local q=a.st
+local bt,ax=b.vs or{},{}for B,f in ipairs(b.pp)do
+if not(f.kin or f.mate or f.sibling or f.lt)and f.age>=16 and q.day>=(f.vd or 0)and(q.day-(f.met or 0)>=56)then
+local L,A=Ht(f,b)for B,g in ipairs(L)do ax[#ax+1]={f,g,A}end
+end
+end
+for B=1,6 do
+local o=ax[1]and ax[a.rnd(#ax)]if not o then return false end
+local f,L=o[1],bm(DM,o[2],bt,0)if L[1]then
+local j,A=L[a.rnd(#L)],(o[2]=='gr'or o[2]=='rs')and o[3]or nil
+if not aj.push('visit',{i=j,uid=I.id(f),f=f.f and true or false,n=f.n or 1,s=f.s or 1,c=f.town,w=A and A.k,y=A and q.y0+A.d//336})then return false end
+b.vs=bt;bt[j]=1
+f.vd=q.day+336
+return true
+end
+end
+return false
+end
+local CA=' cruel coward mean crime 'local function aH(b)local q=a.st
+local bt,ax=b.ws or{},{}local function ad(g,t,k)if bm(xu,g,bt,w8)[1]then for B=1,k do ax[#ax+1]={g,t}end end end
+local r=b.tw[b.town]if b.tback==b.town then ad('ret',nil,6)end
+if r and r[1]>=480 then ad('long',nil,1)end
+for B,t in ipairs(q.tm or{})do
+if t.t==b.town and q.day-t.d>=672 and(t.u or 0)<2 then
+if t.g~=q.tmn then ad(CA:find(' '..t.k..' ',1,true)and'hb'or'hg',t,2)
+elseif not(t.k=='mayor'and b.mayor)and not(t.s and aK:get(t.k)[1]<0)then ad(t.k,t,2)end
+end
+end
+local o=ax[1]and ax[a.rnd(#ax)]if not o then return false end
+local L,t=bm(xu,o[1],bt,w8),o[2]local j=L[a.rnd(#L)]if not aj.push('visit',{i=j,y=t and q.y0+t.d//336,e=t and t.d,g=t and t.g,f=t and q.tmo[t.g]and q.tmo[t.g].f or nil,x=t and t.x,dk=t and t.k})then return false end
+b.ws=bt;bt[j]=1
+if t then t.u=(t.u or 0)+1 end
+if o[1]=='ret'then b.tback=nil end
+return true
+end
+local i,e=Ch,aH
+if b.vt then i,e=aH,Ch end
+return i(b)or e(b)end
+zOo[124]=function()local q=a.st;if q.tm then q.tmn=(q.tmn or 1)+1 end end
+zOo[125]=function()local q,c=a.st,E.town()local e={{'h',d(-16465)},{'s',a.F(d(-16466),y.name(c))}}
+for j=#(q.tm or{}),1,-1 do
+local t=q.tm[j]if t.t==c.id then
+local Gu,D=t.g==q.tmn,q.tmo[t.g]local l=a.F(G(aK:get(t.k)[Gu and 2 or 3]):gsub('{([^{}|]*)|([^{}|]*)}',D and D.f and'%2'or'%1')..'',t.x and yu(t.k,t.x)or'')e[#e+1]={'t',(q.y0+t.d//336)..' · '..(t.g==q.tmn and d(-16467)or Cp(t.g)..': ')..l..(t.s and d(-16468)or'')}
+end
+end
+local k=aT.sum(c.id)e[#e+1]={'s',k>0 and d(-16469)or k<0 and d(-16470)or d(-16471)}
+return e
+end
+zOo[126]=function()local e=kS()for B,t in ipairs(a.st.tm or{})do
+if t.t==S().town then
+for j,n in ipairs(e)do if n[1]=='b'then table.insert(e,j,{'b',d(-16465),s.link('tmem')});return e end end
+end
+end
+return e
 end
 end
 Sim.ov=zOo error('',0)

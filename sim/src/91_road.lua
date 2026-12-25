@@ -45,7 +45,7 @@ local function wanted(nat) local Lw = S.Law; return Lw and Lw.wanted and Lw.want
 -- an option: { label, effects, text } or { label, effects, text, { quality, percent }, effects if it fails, text if it fails }
 -- 1..10 on foot, 11..18 on wheels
 local EV = S.data({
-    { {'Телега догнала вас. Возница двигается: «Садись, всё равно молчать скучно».','A cart has caught up with you. The carter moves over: "Get in, it is dull to be silent alone."'}, { {'Сесть','Get in'}, { t = -20, e = 8, m = 5 }, {'Он молчал всю дорогу. Но не один.','He was silent all the way. But not alone.'} }, { {'Пройтись самому','Walk on'}, { m = 2 }, {'Телега скрылась за поворотом. Через час вы её обогнали.','The cart went round the bend. An hour later you overtook it.'} } },
+    { {'[1940:Телега догнала вас. Возница|Грузовик догнал вас. Водитель] двигается: «Садись, всё равно молчать скучно».','A [1940:cart|lorry] has caught up with you. The [1940:carter|driver] moves over: "Get in, it is dull to be silent alone."'}, { {'Сесть','Get in'}, { t = -20, e = 8, m = 5 }, {'Он молчал всю дорогу. Но не один.','He was silent all the way. But not alone.'} }, { {'Пройтись самому','Walk on'}, { m = 2 }, {'[1940:Телега скрылась|Грузовик скрылся] за поворотом. Через час вы [1940:её|его] обогнали.','The [1940:cart|lorry] went round the bend. An hour later you overtook it.'} } },
     { {'Мостик через ручей провалился. Осталась одна доска и чья-то надпись «держит».','The footbridge has fallen in. One plank is left and a note: "it holds".'}, { {'По доске','Across the plank'}, {}, {'Держит. Автор надписи знал, что писал.','It holds. Whoever wrote it knew.'}, { 3, 62 }, { h = -4, st = 5, t = 20 }, {'Держала. До вас. Вы сушитесь и думаете об авторе.','It did hold. Until you. You are drying and thinking of the author.'} }, { {'Искать брод','Look for a ford'}, { t = 40, e = -5 }, {'Брод нашла корова. Вы шли за ней.','A cow found the ford. You followed her.'} } },
     { {'Навстречу двое. Идут слишком дружно и смотрят на вашу сумку.','Two men come towards you. They walk too much in step and look at your bag.'}, { {'Идти прямо и смотреть в глаза','Walk straight and look them in the eye'}, { m = 6 }, {'Они вспомнили, что им в другую сторону.','They remembered they were going the other way.'}, { 5, 50 }, { rob = 30, st = 12 }, {'Глаза им понравились. Кошелёк больше.','They liked your eyes. They liked the purse better.'} }, { {'Бежать через поле','Run across the field'}, { e = -10, t = 15 }, {'Догонять по пахоте они не стали: сапоги новые.','They did not follow over ploughed land: their boots were new.'}, { 2, 68 }, { rob = 30, h = -5, e = -10 }, {'Догнали у второй борозды. Вернули шапку.','They caught you at the second furrow. They gave the hat back.'} } },
     { {'У дороги яблоня. Ничья, если не считать таблички «моя».','An apple tree by the road. Nobody\'s, apart from a sign "mine".'}, { {'Набрать в карманы','Fill your pockets'}, { s = 12, r = 1 }, {'Кислые. Зато много.','Sour. But plenty.'}, { 3, 70 }, { s = 6, h = -3, m = -3 }, {'Табличка не врала. У хозяина и собака есть.','The sign did not lie. The owner has a dog, too.'} }, { {'Пройти мимо','Pass by'}, { m = 3 }, {'Из-за дерева вас похвалили.','Somebody behind the tree praised you.'} } },
@@ -94,7 +94,7 @@ end
 
 -- ---------------------------------------------------------------- one's own way
 local function leg(w) return S.st.roads[w.r] end
-local function cell(w) return leg(w)[5][w.i] end
+local function cell(w) return w.at or leg(w)[5][w.i] end -- w.at: a walk over the wild land (91_wild)
 local function last(w) return w.d == 1 and #leg(w)[5] or 1 end
 local function inTown(w) return W.owner(cell(w)) == S.st.hero.town end
 local function left(w) return math.abs(last(w) - w.i) + w.rest end
@@ -391,7 +391,7 @@ end
 -- how far every town is from here by road, or by rail only, and the last road of the way there; the roads of a
 -- world never change, so it is counted once for a town
 local RC = {}
-S.on('begin', function() RC = {} end); S.on('clear', function() RC = {} end) -- it remembers the world
+S.on('begin', function() RC = {} end); S.on('clear', function() RC, film = {}, nil end) -- they remember the world
 local function reach(rail)
   local st = S.st
   local from = st.hero.town
@@ -586,9 +586,55 @@ function R.tick()
   f.at = f.at + f.step
   if f.at >= f.n then land() end
 end
+-- The map of a film stands still: the reader renews the whole screen at every page, and what does not change does not
+-- flicker. A short way is shown on the detailed map, a longer one on the map of the world; the map is made once.
+local function still(f)
+  if f.shot then return f.shot end
+  local list, xy = {}, {}
+  local x0, y0, x1, y1 = 999, 999, 0, 0
+  for k = 1, f.n do
+    list[k] = filmCell(f, k)
+    local a, b = W.xy(list[k])
+    x0, y0, x1, y1 = min(x0, a), min(y0, b), max(x1, a), max(y1, b)
+  end
+  local mid, big = W.idx((x0 + x1) // 2, (y0 + y1) // 2), false
+  for _, c in ipairs(list) do
+    local x, y = M.spot(c, false, mid)
+    if x < 40 or x > 440 or y < 112 or y > 526 then big = true; break end
+  end
+  for k, c in ipairs(list) do xy[k * 2 - 1], xy[k * 2] = M.spot(c, big, mid) end
+  f.xy, f.shot = xy, { big = big, center = mid, sel = S.st.towns[f.to].cells[1], from = list[1] }
+  return f.shot
+end
+-- the map's own calls, made with the film's view
+local function filmed(f, fn, ...)
+  M.shot = still(f)
+  local ok, err = pcall(fn, ...)
+  M.shot = nil
+  if not ok then error(err, 0) end
+end
+-- the picture of the map is long work: step by step, between two frames
+U.heavy.way = function()
+  local f = on() and film
+  if not f then
+    -- one's own way: on layers the map goes along with the hero; elsewhere it is lines (M.quick), made as it is drawn
+    local w = S.st and S.st.way
+    if not w or not M.layered() then return end
+    M.big, M.center, M.pin = false, cell(w), cell(w)
+    local step, how = M.next()
+    if step then return step, L('Рисую карту…', 'Drawing the map…'), how end
+    return
+  end
+  if not M.able() then return end
+  local step, how
+  filmed(f, function() step, how = M.next() end)
+  if step then return function() filmed(f, step) end, L('Рисую карту…', 'Drawing the map…'), how end
+end
 -- the pages of the film turn by themselves where the reader has a clock for it
 local function turn(f)
   if f.wait or f.hand then return end
+  -- no black flash in the middle of the journey: the screen is cleaned after it
+  if ctx and ctx.defer_full_refresh then pcall(function() ctx:defer_full_refresh(2500) end) end
   local ok, r, e = pcall(function() return ctx:after(450, function()
     f.wait = nil
     local top = U.stack[#U.stack]
@@ -618,45 +664,62 @@ end
 local SEE = { {'За окном идут столбы, и все в обратную сторону.','Poles walk past the window, all of them the other way.'}, {'Сосед раскладывает еду так, будто ехать неделю.','Your neighbour lays out food as if for a week.'}, {'На переезде кто-то машет всем сразу.','At a crossing somebody waves to everyone at once.'}, {'Дорога повернула, и солнце пересело на другую сторону.','The road turned and the sun changed seats.'},
   {'Внизу поля, похожие на одеяло, которое шили разные люди.','Below lie fields like a quilt sewn by different people.'}, {'Облако впереди обошли. Оно обиделось.','You went round a cloud. It took offence.'}, {'Стюардесса раздаёт леденцы и спокойствие.','The stewardess hands out sweets and calm.'},
   {'Берег отходит медленно, будто ему тоже жаль.','The shore moves off slowly, as if it were sorry, too.'}, {'Чайки проверяют билеты у всех, кто ест.','The gulls check the tickets of everyone who eats.'}, {'На палубе спорят, где север. Капитан не вмешивается.','On deck they argue where north is. The captain keeps out of it.'} }
+-- the hero's way of going in a plate over the map, its foot at the point
+local function plate(g, pic, x, y, top)
+  x = clamp(x, 34, 446)
+  U.paper(x - 30, y - top, 60, top + 16); g:rect(x - 30, y - top, 60, top + 16); g:rect(x - 29, y - top + 1, 58, top + 14)
+  M.pic(g, pic, x, y - 2)
+end
+-- a page of the film: only the plate, the way behind it and the words change
+local function filmPage(g, f)
+  local st = S.st
+  local at = min(f.at, f.n)
+  local c = filmCell(f, at)
+  filmed(f, M.draw, g)
+  local xy, big = f.xy, f.shot.big
+  local x, y = xy[at * 2 - 1], xy[at * 2]
+  for k = 1, at do
+    local r = big and 2 or 4
+    U.paper(xy[k * 2 - 1] - r - 1, xy[k * 2] - r - 1, r * 2 + 3, r * 2 + 3)
+    U.fill(xy[k * 2 - 1] - r, xy[k * 2] - r, r * 2 + 1, r * 2 + 1)
+  end
+  if big then plate(g, f.m, x, y < 140 and y + 28 or y - 22, 22) else plate(g, f.m, x, y, W.owner(c) and 46 or 22) end
+  U.paper(0, 556, 480, 149); U.fill(0, 556, 480, 3)
+  local part = (at - 1) * 100 // (f.n - 1)
+  local hr = (f.t0 + (f.t1 - f.t0) * part // 100) // 60 % 16 + 6
+  local s = L('примерно ', 'about ') .. string.format('%02d:00', hr)
+  U.bold(16, 563, Town.name(st.towns[f.from]) .. ' - ' .. Town.name(st.towns[f.to]), 18)
+  U.text(464 - U.width(s, 16), 565, s, 16)
+  g:rect(16, 590, 448, 14)
+  if part > 0 then U.fill(19, 593, 442 * part // 100, 8) end
+  local k = f.m == 'plane' and 5 or f.m == 'sea' and 8 or 1
+  s = T(SEE[k + part * (k == 1 and 4 or 3) // 101])
+  local nat = W.nat(c)
+  if nat > 0 and nat ~= f.nat then s = S.F(L('Граница: {1}. Бумаги посмотрели и вернули.', 'The border: {1}. The papers were looked at and given back.'), W.natName(nat)) end
+  local out = {}
+  lines(out, s, 2)
+  for n = 1, #out do U.text(16, 609 + (n - 1) * 20, out[n], 16) end
+  turn(f)
+  if f.hand then U.btn(8, 654, 228, 44, L('Дальше', 'Further'), R.tick) end
+  U.btn(f.hand and 244 or 8, 654, f.hand and 228 or 464, 44, L('Сразу прибыть', 'Arrive at once'), land)
+end
 local function picture(g)
-  local st, h, w, f = S.st, S.st.hero, S.st.way, film
-  local c = f and filmCell(f, min(f.at, f.n)) or cell(w)
+  if film then return filmPage(g, film) end
+  local st, h, w = S.st, S.st.hero, S.st.way
+  local c = cell(w)
   M.big, M.center, M.pin = false, c, c
-  M.quick = true
+  M.quick = not M.layered()
   local ok, err = pcall(M.draw, g)
   M.quick = false
   if not ok then error(err, 0) end
-  local v = not f and w.m == 'ride' and ride()
-  local pic = f and f.m or v and (v.kind == 'car' and 'call' or 'lorry')
+  local v = w.m == 'ride' and ride()
+  local pic = v and (v.kind == 'car' and 'call' or 'lorry')
   if pic then
-    for _, q in ipairs(M.cells or {}) do
-      if q[3] == c then
-        local x, y, top = clamp(q[1], 34, 446), q[2], W.owner(c) and 46 or 22
-        U.paper(x - 30, y - top, 60, top + 16); g:rect(x - 30, y - top, 60, top + 16); g:rect(x - 29, y - top + 1, 58, top + 14)
-        M.pic(g, pic, x, y - 2)
-      end
-    end
+    local x, y = M.spot(c, false, c)
+    plate(g, pic, x, y, W.owner(c) and 46 or 22)
   end
-  if w and not f and wx(w) > 1 then paint(g, wx(w)) end
+  if wx(w) > 1 then paint(g, wx(w)) end
   U.paper(0, 428, 480, 277); U.fill(0, 428, 480, 3)
-  if f then
-    local part = (min(f.at, f.n) - 1) * 100 // (f.n - 1)
-    local hr = (f.t0 + (f.t1 - f.t0) * part // 100) // 60 % 16 + 6
-    U.bold(16, 436, Town.name(st.towns[f.from]) .. ' - ' .. Town.name(st.towns[f.to]), 20)
-    U.text(16, 462, L('в пути, примерно ', 'on the way, about ') .. string.format('%02d:00', hr), 16)
-    g:rect(16, 486, 448, 16)
-    if part > 0 then U.fill(19, 489, 442 * part // 100, 10) end
-    local k = f.m == 'plane' and 5 or f.m == 'sea' and 8 or 1
-    local s = T(SEE[k + part * (k == 1 and 4 or 3) // 101])
-    local nat = W.nat(c)
-    if nat > 0 and nat ~= f.nat then s = S.F(L('Граница: {1}. Бумаги посмотрели и вернули.', 'The border: {1}. The papers were looked at and given back.'), W.natName(nat)) end
-    local out = {}
-    lines(out, s, 3)
-    for n = 1, #out do U.text(16, 512 + (n - 1) * 22, out[n], 16) end
-    if f.hand then U.btn(8, 600, 464, 44, L('Дальше', 'Further'), R.tick) else turn(f) end
-    U.btn(8, 652, 464, 44, L('Сразу прибыть', 'Arrive at once'), land)
-    return
-  end
   local car = v and v.kind == 'car'
   local n = left(w)
   U.bold(16, 434, (v and vname(v) .. ': ' or L('Пешком: ', 'On foot: ')) .. Town.name(st.towns[w.to]), 17)
@@ -714,9 +777,15 @@ local function picture(g)
     local x = 8 + (q - 1) * (cw + 4)
     local mins, e, risk = plan(w, k)
     U.round(x, 552, cw, 54); U.foot(x, 552, cw, 54)
-    U.mid(x, cw, 554, k == 2 and L('Быстро', 'Fast') or k == 3 and L('Тихо', 'Slow') or v and L('Обычно', 'Steady') or L('Шагом', 'Walk'), 17, true)
-    U.mid(x, cw, 573, S.span(mins) .. L(', сил ', ', energy ') .. e, 15)
-    U.mid(x, cw, 589, risk == 0 and L('без риска', 'no risk') or risk <= 4 and L('риск невелик', 'a small risk') or risk <= 10 and L('рискованно', 'risky') or L('опасно', 'dangerous'), 15)
+    local name, word = k == 2 and L('Быстро', 'Fast') or k == 3 and L('Тихо', 'Slow') or v and L('Обычно', 'Steady') or L('Шагом', 'Walk'), risk == 0 and L('без риска', 'no risk') or risk <= 4 and L('риск невелик', 'a small risk') or risk <= 10 and L('рискованно', 'risky') or L('опасно', 'dangerous')
+    if U.big() then -- the reader's own large letters: two lines have room, not three
+      U.mid(x, cw, 553, U.pick(cw - 8, 17, name .. ' · ' .. S.span(mins), S.span(mins)), 17, true)
+      U.mid(x, cw, 577, U.pick(cw - 8, 15, word .. L(', сил ', ', energy ') .. e, word), 15)
+    else
+      U.mid(x, cw, 554, name, 17, true)
+      U.mid(x, cw, 573, S.span(mins) .. L(', сил ', ', energy ') .. e, 15)
+      U.mid(x, cw, 589, word, 15)
+    end
     U.hit(x, 552, cw, 54, function() R.go(k) end)
   end
   local B = { { L('Привал', 'Rest'), R.rest }, { L('Ночлег', 'Night'), R.night } }
@@ -841,7 +910,8 @@ end
 local live = S.Day.live
 function S.Day.live(n,resume)
   if film then if film.st == S.st then return land() end film = nil end
-  if on() then return R.night() end
+  if on() then return (S.st.way.at and S.Wild or R).night() end -- the two buttons of time lead to the night of the road or of the camp
   return live(n,resume)
 end
+R.apply, R.tally, R.arrive, R.lookAt, R.RATE, R.SKY, R.SLOW = apply, tally, arrive, lookAt, RATE, WX, SLOW -- for 91_wild
 S.on('begin', function() film = nil; if S.st then S.st.way = nil end end)

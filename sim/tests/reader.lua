@@ -103,8 +103,8 @@ local function checkDock()
   assert(bar and label,'menu drawn after the map')
 end
 -- First the map as lines, as a reader without pictures (the web version) draws it; the picture comes after
-local IMAGE=c.image
-c.image=nil
+local IMAGE,LAYERS=c.image,c.layers
+c.image,c.layers=nil,nil
 S.U.home('map')
 local M=S.Map
 -- Also inspect the *emitted* lines. Woodcuts and grass are expanded during painting.
@@ -272,7 +272,7 @@ if os.getenv('SIM_MAP_SWEEP')=='1' then
   M.sel=nil
 end
 print('map views, limits, recovery and saved filters OK')
--- The map as one picture, as the reader draws it since 0.36: one g:image, the names and the hero's mark on top
+-- The map as one picture, the way of 0.36, kept for a reader that gives no layers (the layers: sim/tests/pan.lua): one g:image, the names and the hero's mark on top
 c.image=IMAGE
 S.Raster.broken=nil
 M.forget(); M.budget(560); M.sel=nil
@@ -281,7 +281,7 @@ M.forget(); M.budget(560); M.sel=nil
 local most=0
 local function timed(fn,...) local n=0; debug.sethook(function() n=n+1000 end,'',1000); local r=table.pack(pcall(fn,...)); debug.sethook(); if n>most then most=n end; assert(n<=1500000,'one call worked '..n); assert(r[1],r[2]) end
 local function shown()
-  for _=1,12 do
+  for _=1,40 do
     timed(draw,c,g)
     local list=c.turn()
     if list==0 then return end
@@ -327,6 +327,40 @@ for i=1,6 do
   assert(rings==3,'no outline of the chosen hex')
 end
 M.sel=nil
+-- A swipe: the very next frame shows the map in its new place, with no word and no wait; the new picture comes by
+-- itself, and the taps are answered meanwhile. Many swipes in a row never run out of the reader's eight pictures
+do
+  local story,scene=S.Story.tick,S.Scene.tick
+  S.Story.tick,S.Scene.tick=function() end,function() end -- no page of the story over the map here
+  M.center=S.W.idx(S.W.w//2,S.W.h//2); shown()
+  local function drag(x0,y0,x1,y1)
+    host.on_input(c,{type='pointer',phase='down',x=x0,y=y0}); timed(host.on_input,c,{type='pointer',phase='up',x=x1,y=y1})
+  end
+  local moves={{300,300,140,300},{140,300,300,300},{240,250,240,420},{240,420,240,250},{300,300,220,370}}
+  for n=1,30 do
+    local v,was=moves[n%#moves+1],M.center
+    drag(table.unpack(v))
+    assert(M.center~=was,'the swipe did not move the map')
+    timed(draw,c,g)
+    assert(not S.err and not S.U.busy,S.err or 'a swipe shows the word again')
+    local k,img=picture()
+    assert(k==1 and (M.view[2]==M.center or img[4]<480 or img[5]<494),'the map did not move at once')
+    checkDock()
+    -- a hex under the finger is the hex of the new place
+    local hit=M.hexAt(M.spot(M.center,false,M.center))
+    assert(hit==M.center,'a tap on the moved map finds a wrong hex')
+    if n%3>0 then timed(c.turn) end -- the next swipe comes in the middle of the work
+    if n%3==0 then shown(); k,img=picture(); assert(k==1 and img[4]==480 and img[5]==494 and M.next()==nil,'the new picture did not come') end
+  end
+  shown()
+  assert(c.alive<=2 and not S.Raster.broken,'pictures are not given back: '..c.alive)
+  -- to the town and back: the picture was kept
+  local made=c.decoded; S.U.home('place'); shown(); made=c.decoded; S.U.home('map'); timed(draw,c,g)
+  assert(not S.U.busy and c.decoded==made and picture()==1,'the way back to the map waits')
+  -- a reader older than API 2.13 cannot show a part: the old place stays until the new picture is ready
+  c.api.minor=12; drag(300,300,140,300); timed(draw,c,g); assert(not S.err and not S.U.busy and picture()==1); shown(); c.api.minor=42
+  S.Story.tick,S.Scene.tick=story,scene
+end
 -- the whole world is a picture too
 M.big=true; shown(); assert(not S.err and picture()==1,'overview picture'); M.big=false
 -- the film of a journey moves every half second: lines, no picture
@@ -340,6 +374,16 @@ c.image.decode=decode; S.Raster.broken=nil; M.forget()
 shown(); assert(picture()==1)
 assert(most>0 and most<=1500000)
 print('map as one picture: views, taps, overview, film, fallback OK; longest call',most)
+c.layers=LAYERS
+-- Back: only the answer to "up" counts; a screen above another goes back, the outermost one lets the reader close the game
+local function back() host.on_input(c,{type='key',key='back',phase='down'}); return host.on_input(c,{type='key',key='back',phase='up'}) end
+local tick,scene=S.Story.tick,S.Scene.tick; S.Story.tick,S.Scene.tick=function() end,function() end -- no event in between
+S.U.home('hero'); S.U.go('menu'); assert(back()==true and #S.U.stack==1 and S.U.stack[1][1]=='hero','Back does not go back one screen')
+assert(back()==false and S.U.stack[1][1]=='hero','the outermost screen keeps Back to itself: the game cannot be left')
+S.U.home('map'); S.Map.big=true; assert(back()==true and not S.Map.big and back()==false,'Back on the map of the world')
+S.Story.tick,S.Scene.tick=tick,scene; S.Map.big=false
+M.forget(); S.U.home('map'); timed(draw,c,g); for _=1,60 do if c.turn()==0 then break end end; timed(draw,c,g)
+assert(not S.err and picture()>=1 and g:issued()<300,S.err or 'no map on layers')
 for _,ru in ipairs{true,false,true} do
   S.setLang(ru)
   for _,screen in ipairs{'hero','place','wards','work','home','clinic'} do

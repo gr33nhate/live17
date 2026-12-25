@@ -6,6 +6,7 @@ local function keyOrder(a,b) return tostring(a) < tostring(b) end
 -- Bound the scratch array even for long diaries. The output is byte-for-byte the same.
 local function put(v, out, chunks)
   if #out >= 192 then
+    S.room()
     chunks[#chunks+1] = table.concat(out)
     for i=#out,1,-1 do out[i]=nil end
   end
@@ -36,9 +37,12 @@ function S.dump(v)
   S.room()
   local out, chunks = {}, {}
   put(v, out, chunks)
+  S.room()
   local tail = table.concat(out)
   if #chunks == 0 then return tail end
   chunks[#chunks+1] = tail
+  out = nil
+  S.room()
   return table.concat(chunks)
 end
 
@@ -251,6 +255,7 @@ local function failed(err)
 end
 function S.save()
   if not (S.st and S.st.hero) or S.st.hero.dead or not (ctx and ctx.storage) then return false end
+  local t0 = S.Log and S.Log.clock()
   local ok, result = pcall(S.fire, 'beforeSave')
   if ok then ok, result = pcall(save) end
   -- the text of a long life is put together, written and read back: that takes room
@@ -259,7 +264,7 @@ function S.save()
   S.saveError, kept = nil, moment()
   updateHead()
   S.fire('saved')
-  if S.Log then S.Log.keep() end
+  if S.Log then S.Log.took('save', t0); S.Log.keep() end
   return true
 end
 -- Hall and library also alternate. Leave the newest readable entry alone on failure.
@@ -306,6 +311,7 @@ function S.restore(s)
 end
 function S.load()
   if not (ctx and ctx.storage) then return false end
+  local t0 = S.Log and S.Log.clock()
   local a, f, b, g = copies()
   b = b and true -- read again if it is needed: two texts and a world are too much at once
   for i = 1, 2 do
@@ -321,6 +327,7 @@ function S.load()
         active = f
         install(st)
         updateHead()
+        if S.Log then S.Log.took('load', t0) end
         if i == 2 then
           S.recovered = S.L('Загружена резервная копия.', 'Loaded the backup save.')
           S.note(S.recovered)

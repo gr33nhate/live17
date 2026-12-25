@@ -55,7 +55,7 @@ end
 local function face(b, q, l1, l2, l3)
   b[#b + 1] = { 'img', 104, function(g, x, y)
     S.Face.who(g, x, y, 0.85, q)
-    U.bold(x + 104, y + 6, F(L('{1} лет', '{1} years old'), q.age), 19); U.text(x + 104, y + 34, l1, 17)
+    U.bold(x + 104, y + 6, F(L('{1} лет', '{1} years old'), q.age), 19); U.text(x + 104, y + 34, U.pick(354, 17, l1, (l1:gsub('^[^:]*: ', ''))), 17)
     if l2 then U.text(x + 104, y + 58, l2, 16) end
     if l3 then U.text(x + 104, y + 80, l3, 16) end
   end }

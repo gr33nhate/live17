@@ -2,10 +2,12 @@
 -- itself works out what hides what: things are drawn from the front to the back, and every finished wall or roof
 -- closes its pixels
 local S = Sim
-local V = { pause = function() end }
+-- a long picture on a host without layers is made in steps: it stops here now and then and goes on at the next call
+local V = {}
 local fl, min, max = math.floor, math.min, math.max
 local function round(v) return fl(v + 0.5) end
-local Iso = { out = {}, lod = 0 }
+local Iso = { out = {}, lod = 0 } -- co: the coroutine such a picture is made in
+function V.pause() if Iso.co and coroutine.running() == Iso.co then coroutine.yield() end end
 S.Iso = Iso
 -- 480 points across. The two masks are the largest thing the drawing holds, so a word takes all the bits it can
 local wide, bytes = pcall(string.packsize, 'j')
@@ -17,7 +19,13 @@ local hx, hy, ox, oy = 40, 25, 240, 190
 local bu, bv = 0, 0 -- the plot being drawn
 local FULL = (1 << BITS) - 1
 
+-- With a layer nothing has to be worked out: what is drawn from the front to the back is only written down (ops, and
+-- fills for the figures that close what lies behind) and then laid on the layer the other way round, from the back to
+-- the front, with the closing figures filled white (Iso.play)
+local ops, fills
+
 function Iso.begin(x0, y0, x1, y1, w, h, cx, cy)
+  ops = nil
   X0, Y0, X1, Y1 = x0, y0, x1, y1
   hx, hy, ox, oy = w, h, cx, cy
   local n = (y1 - y0 + 1) * WORDS
@@ -26,9 +34,55 @@ function Iso.begin(x0, y0, x1, y1, w, h, cx, cy)
   for k = 0, n do mask[k], black[k] = 0, 0 end
   Iso.out = {}
 end
+function Iso.canvas(w, h, cx, cy) hx, hy, ox, oy = w, h, cx, cy end
 function Iso.at(u, v) bu, bv = u, v end
 local function P(u, v, z) u, v = u + bu, v + bv; return ox + (u - v) * hx, oy + (u + v) * hy - (z or 0) end
 Iso.P = P
+
+function Iso.record(on) ops, fills = on and {} or nil, {} end
+-- low: the last row of the picture; there is no clipping on a layer, so what goes lower is cut here
+local function above(p, n, low, closed)
+  local q = {}
+  local ax, ay = p[1], p[2]
+  if closed then ax, ay = p[n - 1], p[n] end
+  local lines = closed and { q } or {}
+  if not closed and ay <= low then q[1], q[2] = ax, ay; lines[1] = q end
+  for k = closed and 1 or 3, n - 1, 2 do
+    local bx, by = p[k], p[k + 1]
+    if (ay <= low) ~= (by <= low) then
+      local x = round(ax + (bx - ax) * (low - ay) / (by - ay))
+      if not closed and ay > low then q = {}; lines[#lines + 1] = q end
+      q[#q + 1] = x; q[#q + 1] = low
+    end
+    if by <= low then q[#q + 1] = bx; q[#q + 1] = by end
+    ax, ay = bx, by
+  end
+  return lines
+end
+local PAPER = { fill = true, color = 0 }
+function Iso.play(g, low)
+  local list, fill = ops, fills
+  for k = #list, 1, -1 do
+    local p = list[k]
+    list[k] = nil
+    local n, q = #p, {}
+    local xa, xb, ya, yb = 1e9, -1e9, 1e9, -1e9
+    for j = 1, n, 2 do
+      local x, y = (p[j] + 0.5) // 1 | 0, (p[j + 1] + 0.5) // 1 | 0
+      if x < xa then xa = x end; if x > xb then xb = x end; if y < ya then ya = y end; if y > yb then yb = y end
+      q[j], q[j + 1] = x, y
+    end
+    if xb >= 0 and xa < 480 and yb >= 0 and ya <= low then
+      for _, part in ipairs(yb > low and above(q, n, low, fill[k]) or { q }) do
+        local m = #part
+        if fill[k] then if m >= 6 then g:polygon(part, PAPER) end
+        elseif m <= 256 then if m >= 4 then g:polyline(part) end
+        else for a = 1, m - 3, 254 do g:polyline(table.move(part, a, min(a + 255, m), 1, {})) end end
+      end
+    end
+    fill[k] = nil
+  end
+end
 
 local worked = 0 -- how much has been done since the last break
 -- Close a figure {x1, y1, x2, y2, ...}. Every side is walked once and widens the rows it crosses
@@ -48,6 +102,7 @@ local function row(p, n, yy) -- the figure at one height
   return a, b
 end
 local function mark(p)
+  if ops then ops[#ops + 1] = p; fills[#ops] = true; return end
   local n = #p
   local lo, hi = 1e9, -1e9
   for k = 2, n, 2 do local y = p[k]; if y < lo then lo = y end; if y > hi then hi = y end end
@@ -118,6 +173,7 @@ local strokes = 0
 local function start(x, y) cur = { x, y }; laid(); strokes = strokes + 1; if strokes >= 150 then strokes = 0; V.pause(1) end end
 local function stop(x, y) local n = #cur; if cur[n - 1] ~= x or cur[n] ~= y then add(x, y) end end
 local function path(p)
+  if ops then ops[#ops + 1] = p; return end
   if worked > 2500 then worked = 0; V.pause(8) end
   local mask, black, X0, Y0, X1, Y1 = mask, black, X0, Y0, X1, Y1
   local on = false

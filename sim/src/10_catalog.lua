@@ -36,10 +36,10 @@ kind('plant', {'Комбинат','Works'}, 'prod', { jobs = 200, tiers = '1234'
 kind('market', {'Рынок','Market'}, 'trade', { open = true, jobs = 5, pop = 90, per = 2500, max = 3, tags = 'food odd' })
 kind('shop', {'Лавка','Shop'}, 'trade', { jobs = 3, pop = 250, per = 500, max = 8, tags = 'food goods', tiers = '12' })
 kind('store', {'Универмаг','Department store'}, 'trade', { jobs = 20, pop = 1500, per = 2500, max = 2, from = 1925, tags = 'food goods', tiers = '123' })
-kind('tavern', {'Трактир','Tavern'}, 'trade', { jobs = 4, pop = 150, per = 900, max = 6, tags = 'meal drink bed', tiers = '12' })
+kind('tavern', {'[1950:Трактир|Бар]','[1950:Tavern|Bar]'}, 'trade', { jobs = 4, pop = 150, per = 900, max = 6, tags = 'meal drink bed', tiers = '12' })
 kind('cafe', {'Кафе','Cafe'}, 'trade', { jobs = 4, pop = 800, per = 1500, max = 4, from = 1920, tags = 'coffee', tiers = '12' })
 kind('restaurant', {'Ресторан','Restaurant'}, 'trade', { jobs = 10, pop = 900, per = 1500, max = 3, tags = 'dine', tiers = '123' })
-kind('inn', {'Постоялый двор','Inn'}, 'trade', { jobs = 4, pop = 300, per = 2500, max = 3, tags = 'bed', tiers = '12' })
+kind('inn', {'[1950:Постоялый двор|Гостиница]','[1950:Inn|Hotel]'}, 'trade', { jobs = 4, pop = 300, per = 2500, max = 3, tags = 'bed', tiers = '12' })
 kind('bank', {'Банк','Bank'}, 'trade', { jobs = 8, pop = 600, per = 4000, max = 2, tags = 'bank', tiers = '234' })
 kind('bath', {'Баня','Bathhouse'}, 'trade', { jobs = 3, pop = 300, per = 1500, max = 3, tags = 'wash' })
 -- leisure

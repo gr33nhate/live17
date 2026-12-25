@@ -1,0 +1,512 @@
+The rope fell short.
+Shout for help
+The boatmen came running. They did the rest.
+In the alley
+Three lads have a passer-by against the wall and are turning out his pockets.
+Step in
+Two ran, the third apologised.
+They beat you both. Together, at least.
+Shame them
+The lads gave it all back and left, muttering.
+They did not understand words.
+Call the police
+By the time you ran back they were gone. A report was written.
+You walked faster.
+A purse
+A fat purse lies on the pavement. Inside: money and a calling card.
+Return it to the address
+The owner shook your hand a long time and wrote down your name.
+Nobody saw. It seems.
+A woman was watching from the window opposite. She will remember you.
+The machine
+The machine has jammed and the belt is about to snap. A new hand is standing next to it.
+Stop it by hand
+In time. The foreman put you down for a bonus.
+The belt lashed your arm. A week in bandages.
+Pull the new hand away and call the foreman
+The machine stopped by itself. The new hand is safe and follows you about.
+While you ran the belt snapped. No harm done.
+Somebody else’s mistake
+The management are looking for whoever spoilt an order. A colleague whispers that it was you.
+Clear yourself
+You showed the papers. No more questions.
+They did not believe you. A reprimand.
+Take the blame
+Docked from your pay. The colleague looks away and thanks you.
+Pin it on the colleague
+The colleague was sacked. He will remember you.
+Everyone saw who was lying.
+The strike
+The hands have decided not to work until pay goes up. They wait for your word.
+Lead it
+The owner gave way. A rise for everyone.
+The owner held firm and the ringleaders were noted.
+Back it quietly
+You stayed out with everyone.
+Go to work
+You were paid double. Your mates remembered it.
+The envelope
+A visitor puts an envelope on your desk: sign a paper without checking it.
+Quietly. The money in your pocket, the paper signed.
+It got out. Whispers in the corridors.
+The visitor took the envelope to the next desk.
+Report it
+The briber was arrested. You were thanked.
+The management hushed it up and looks askance at you.
+Night work
+A man in a cap offers night work unloading a [1935:cart|lorry]. No questions about the crates. Good pay.
+Heavy crates, easy money. Nobody saw.
+The police came. You ran, but you were recognised.
+The man in the cap shrugged.
+A sure thing
+A charming gentleman offers a share in a mine. Double in a year, he promises. The papers are handsome.
+Check the papers
+The mine does not exist. You walked the gentleman to the police.
+The papers looked honest. The gentleman vanished with the money.
+Put money in without looking
+Unbelievably the mine was real. The money came.
+The gentleman vanished with the money.
+Decline
+The gentleman bowed politely and left.
+A knock at night
+A neighbour: her husband is ill, he cannot breathe. There is no doctor in the house.
+Help yourself
+You propped him up and opened the window. By morning it eased.
+You did what you could. Your skill was not enough.
+Run for a doctor
+The doctor came in time. The neighbours will remember.
+The doctor was out. You had to wait till morning.
+The knocking stopped.
+A thief at the market
+A boy has cut a woman’s purse and is diving into the crowd.
+Chase him
+Caught at the fence. The purse went back to its owner.
+The boy got away through the gardens.
+Note his looks
+He was found by evening from your description.
+Half the boys of the town fitted the description.
+Let him run
+The woman screams. You look the other way.
+A pupil
+A neighbour’s youngster asks you to teach him your trade. He says he will work hard.
+Take him on
+A month of evenings. The lad picks it up fast.
+The lessons went hard, but he took some of it in.
+Say no
+The youngster went to another master.
+At the station a man in a greatcoat calls out to you. You served together. He has no money to get home.
+Buy his ticket · $8
+You embraced. He wrote down your address.
+Pretend not to know him
+He knew you. He will remember.
+An interview
+A reporter from the town paper asks you to talk about yourself. His notebook is already open.
+Talk
+It came out well. The corner shop pinned up the cutting.
+They twisted your words. The town is laughing.
+The reporter wrote about your neighbour.
+A check
+A policeman stops you in the street: "Papers. You are on our books, aren’t you?"
+Explain calmly
+The policeman saluted and moved on.
+A night in the cells "until it is cleared up".
+Slip him a coin
+The policeman saw nothing.
+A loan
+A neighbour sees you are hard up: "I will lend you fifteen dollars. Pay it back in two months and that is that."
+Take it and give your word
+The neighbour pencilled the date on his door.
+Thank him and refuse
+"As you like. The offer stands."
+An old friend is moving to another town and asks you to his wedding in three months. "Will you come? I won't start without you."
+Promise to come
+He hugged you and wrote the address on a ticket.
+Say honestly you cannot
+"A pity. Send a card at least."
+{1} will remember you.
+Keep your other promises first.
+You need to work as a fireman.
+Too many promises.
+No agreement. You gave no promise.
+Character
+Qualities
+Biography
+Mentors
+What life has grown
+Character
+a trait
+a leaning
+Your character has not formed yet: deeds will decide.
+Features
+Skills
+Standing in society
+Features come from the life you live. Bad ones go when you change.
+None yet.
+bad
+Can be earned
+Skills grow at work, in hard deeds, from books and from a teacher. Doing the same easy thing will not make you a master.
+You have not learnt anything in particular yet.
+What the circles of society think of you. Word of a deed takes time to arrive.
+After three lessons, {1} has become your mentor.
+Needs a local adult acquaintance.
+This is your mentor.
+Training complete.
+Finish the current course first.
+Needs a relationship of 20.
+Needs a skill of 20 or trade of 35.
+One session a week.
+Train an apprentice
+Apprenticeship complete. Expect news in three months.
+Contact was lost.
+Now partners. Your pupil helps with local work.
+Now you learn from one another.
+You are competitors. Local promotions are harder.
+The apprentice returns
+You lost contact.
+Your pupil has surpassed you and is taking orders.
+Your pupil has an independent commission.
+Propose a partnership
+Share expertise
+Undercut the bid
+Partner
+Fellow professional
+Competitor
+End apprenticeship
+End early?
+End
+Graduate
+Take three lessons from a professional to gain a mentor. Train a contact in five weekly sessions from their page.
+Your mentor
+a crooked deal
+a purse kept
+a bribe
+a colleague blamed
+the night unloading
+Word is going round {1}: {2}. {3}
+Blackmail
+The one who knew your secret will say nothing more.
+{1} takes you aside: "I remember what happened: {2}. Silence costs {3}."
+The money is taken. How long will the silence last?
+Talk them into silence
+You came to terms. It stays between you.
+The witness told.
+You failed. By morning the whole town knew.
+Threaten
+The witness went pale and fell silent. For good?
+The witness went to the police.
+Confess
+You told it all yourself. They judged you, but less than you feared. It is easier now.
+You did not keep your word: {1}.
+You promised
+There is nobody left to keep the promise to.
+Soon you must repay {1}: {2}. Repay on the person’s page.
+Soon you are expected: {1}, in {2}. Be there before the day.
+Repay the debt
+: "You keep your word. I will remember it."
+You came as promised: {1} is glad.
+Duties
+Repay 
+Visit: 
+You are owed 
+You have promised nobody anything.
+in {1} d.
+Decisions pending
+In {1} days · {2}
+Secrets only you, and perhaps someone else, know: {1}.
+The one who saved lives
+Master of the underworld
+The one who raised a town
+A magnate of his time
+The people’s doctor
+A teacher of generations
+The workers’ champion
+Founder of a line
+The one who lost everything
+An honest man
+A kind soul
+A sharp operator
+An ordinary man of his century
+Visit the sick
+Treat one sick contact in town. Care +1 until next Monday.
+Investigate thefts
+Safety +1 until next Monday. Fame +2.
+Public lesson
+Child skill +2, bond +4. The class will write back in a year.
+Repair your house
+Restore one point of condition without hiring a crew.
+Review town accounts
+Publish treasury and employment figures. Fame +4.
+Get a rail pass
+Free rail tickets to and from work for seven days. Overnight stays cost extra.
+Review loan file
+Credit limit +20% for a week before rounding and the maximum cap.
+Help an apprentice
+Trade practice and +1 fame.
+Trade task
+You are busy or sick.
+Available in {1} days.
+You need a damaged, occupied home here.
+ has recovered.
+Home condition
+{1}. Treasury {2}. Unemployed {3} of {4}. By {5}.
+ · done
+Your former students remembered the lesson and sent a reference.
+Trade
+2 h · energy -12
+Credit limit
+Pass valid, days
+Circumstances changed.
+Requires Medicine 15 or three readings of Home doctor.
+The deadline passed.
+An old friend took your parent to the doctor. Classes must wait.
+Both bills wait. The illness remains.
+The doctor helped. Another child got the place.
+Tuition paid. Your parent still needs care.
+The treatment worked.
+A doctor is still needed.
+Two bills
+The family managed without you.
+A doctor’s visit costs {1}. Tuition costs the same. {2} needs an answer today. You can afford one bill.
+Pay the doctor
+Pay tuition
+Pay tuition and treat at home
+Ask friends for help
+Rain drips onto your bed.
+Retile the roof
+The ceiling stayed dry through several downpours.
+Sand in the yard pump.
+Replace the filter
+Neighbours thank you for clean water.
+The cellar potatoes are sprouting.
+Bake potato cakes to sell
+The [1950:inn|bar] bought the last batch.
+A choir rehearses next door.
+Agree on quiet hours
+The choir left you two tickets.
+Dark spots under the wallpaper.
+Trace the damp
+The wall dried and the smell vanished.
+Rats got into the granary.
+Hang the sacks high
+The saved grain was milled into flour.
+A rotten stair gives way.
+Organise a repair crew
+The crew fixed your door too.
+Broken furniture fills the attic.
+Build a swing from the scraps
+The whole street comes to use your swing.
+Two heating bills for one month.
+Compare the receipts
+The council adopted your bookkeeping method.
+A neighbour cannot read her son's letters.
+Teach her in the kitchen
+She read the next letter aloud to you.
+The stove smokes in an east wind.
+Fit a chimney cap
+Milk soured before breakfast.
+Make curds
+Muddy footprints cover the hall.
+Lay a grate outside
+A draught blows across your pillow.
+Pack the frame with moss
+An old samovar takes up a shelf.
+Find a collector
+Sparrows nest above your door.
+Lure them to a feeder
+A neighbour moved the fence.
+Check the boundary map
+The sewing machine snaps its thread.
+Adjust the tension
+A squall tore off the shutters.
+Fit new hinges
+Guests arrive unannounced.
+Serve a feast of leftovers
+Nobody wants to sweep the yard.
+Draw up a rota
+Moths in the kitchen.
+Sort the grain
+Laundry prices just rose.
+Price out washing at home
+One night is left before the first frost.
+Cover the yard vegetable beds
+Loose floorboards shift underfoot.
+Wedge them tight
+Two tenants fight over a clothesline.
+Allocate washing days
+The clock strikes midnight twice.
+Reset the chime
+A heap of apples after the fair.
+Dry slices for winter
+Coins rattle below the floor.
+Fish them out with a hook
+The yard gate is buried in snow.
+Lead a shovelling party
+A cart wheel is stuck in a rut.
+Back the horse out
+Fog hides the road home.
+Follow the bells
+The cabman charges for a detour.
+Negotiate the usual fare
+Keys lie beside the well.
+Trace the mark on the ring
+A pedestrian collapses in the square.
+Assist until help arrives
+Bruised pears are going free.
+Select fruit for jam
+A little girl is lost at the fair.
+Describe her from the stage
+A puddle blocks the shop door.
+Lay a plank crossing
+An extra weight on the butcher's scales.
+Recalculate the change
+The bathhouse queue turns ugly.
+Suggest numbered tickets
+The organ grinder's handle sticks.
+Inspect the gears
+The baker needs a taster.
+Compare sourdough starters
+Blackberries ripen in the hollow.
+Clear a path through thorns
+Rowboats for hire in the park.
+Row a lap upstream
+Unpriced books on a stall.
+Spot a first edition
+Two teams booked the same pitch.
+Organise a tournament
+A strongman invites challengers.
+Try arm wrestling
+Luggage covers the last train seat.
+Ask for a seat
+Litter along the riverbank.
+Hand out cleanup bags
+The club needs a reader tonight.
+Recite a fable
+A photographer broke a tripod.
+Make a folding support
+The market awning blew loose.
+Tighten the guy ropes
+A dealer swaps crockery for scraps.
+Put together a good bundle
+Library cards are mixed up.
+Sort the catalogue by subject
+A parcel has the wrong address.
+File a return
+Your boots rubbed your heels raw.
+Visit the dressing station
+A torn poster lacks its title.
+Guess the play from its cast
+A stray fears the crowd.
+Coax it through with a game
+The miller offers a sack of bran.
+Bake travelling biscuits
+Porters mixed up laundry bundles.
+Sort the tags for a fee
+Three critical patients arrive together.
+Triage the patients
+A survivor wrote to the paper.
+Two charts bear one surname.
+Check examination dates
+A patient fears anaesthesia.
+Explain the operation
+The night ward lacks linen.
+Release emergency stock
+Two thermometers disagree.
+Test the instruments
+Trainees mix up ward notes.
+Lead a practice round
+A relative demands a patient's file.
+Defend confidentiality
+Staff have missed three days off.
+Replan cover
+A witness recalls a vanished sign.
+Check old photos
+The photo confirmed the defendant's alibi.
+The interpreter never signed.
+Request a fresh hearing
+A boy fears identifying a robber.
+Interview him with his mother
+An unusual knot links two thefts.
+Compare the exhibits
+A mob demands instant punishment.
+Explain due process
+A factory owner hid the timesheets.
+Demand the records
+The evidence log is missing.
+Reconstruct it from receipts
+Neighbours dispute a shared shed.
+Negotiate a settlement
+Night students doze after work.
+Use factory examples in class
+The entire class passed for the first time.
+A student hides a notebook.
+Speak privately after class
+Parents oppose a new textbook.
+Give an open lesson
+Two essays match word for word.
+Hold an oral test
+Tutors want an empty room.
+Plan evening rentals
+The back row has no desks.
+Salvage tables from storage
+Older pupils mock newcomers.
+Pair up the pupils
+The staff meeting enters hour four.
+Call a vote
+A machine jolts when stopping.
+Insist on a brake inspection
+You earned a bonus for preventing a crash.
+The floor sags under a workbench.
+Reinforce the joists
+The workshop lacks blanks.
+Swap materials with another shop
+A newcomer got a double quota.
+Reassign the work
+Metal scraps go to waste.
+Turn scraps into fasteners
+Defects appear only late in the day.
+Compare shift logs
+A foreman retires without drawings.
+Document the techniques
+Dust hangs in the workshop.
+Check the extractor
+An unsigned payroll reaches the paper.
+Verify it with the treasurer
+Your article prompted an audit.
+A headline blames an innocent man.
+Rewrite the front page
+A censor cut half an interview.
+Appeal the ban
+The last letter vanishes in print.
+Adjust the type frame
+A poet withholds permission.
+Negotiate edits
+An advertiser missed the deadline.
+Lay out a supplement
+Fire victims avoid reporters.
+Listen without taking notes
+An obituary names a living person.
+Contact the family
+A broken axle blocks the route.
+Route traffic around it
+Merchants adopted your detour.
+Two shipments got mixed up.
+Sort them by waybill
+Passengers demand refunds for a delay.
+Arrange a connection
+A cable snapped by the depot.
+Inspect the hoist
+A load differs from the manifest.
+Inspect the seals
+A relief crew is stranded in snow.
+Lead them to shelter
+A gate turn is too tight.
+Mark a safe approach
+The night route is unlit.
+Set out signal lamps
+A widow faces foreclosure.
+Reschedule the debt
+The family paid off the debt and kept the house.
+An extra zero in the accounts.
+Trace the original entries
+A depositor wants everything in cash.
+Negotiate instalments

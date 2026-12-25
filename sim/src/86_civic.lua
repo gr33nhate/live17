@@ -43,7 +43,7 @@ local SC = S.data({
     { {'Показать все счета', 'Show him all the bills'}, { w = 'susp', appr = 8 }, {'Статья вышла скучной и честной. Вам поверили.', 'The article was dull and honest. People believed you.'}, { appr = -10, susp = 12 }, {'Он нашёл в них лишнее.', 'He found something extra in them.'} },
     { {'Выгнать', 'Throw him out'}, { appr = -6, mood = -2 }, {'Назавтра фонтан был на первой полосе.', 'The next day the fountain was on the front page.'} },
     { {'Предложить ему должность', 'Offer him a post'}, { susp = 8, treas = -15 }, {'Он согласился. И стал писать заметно хуже.', 'He accepted. And began to write noticeably worse.'} } } },
-  m6 = { t = {'Дом на снос', 'A house to be pulled down'}, x = {'Под новую улицу надо снести дом, где живёт старуха с геранью. Проект подписан, трактор уже греется.', 'A house where an old woman lives with her geraniums must go for a new street. The plan is signed, the tractor is warming up.'}, o = {
+  m6 = { t = {'Дом на снос', 'A house to be pulled down'}, x = {'Под новую улицу надо снести дом, где живёт старуха с геранью. Проект подписан, рабочие уже точат ломы.', 'A house where an old woman lives with her geraniums must go for a new street. The plan is signed, the men are sharpening their crowbars.'}, o = {
     { {'Провести улицу в обход', 'Bend the street around it'}, { treas = -35, appr = 8 }, {'Улица вышла кривая и самая красивая в городе.', 'The street came out crooked and the prettiest in town.'} },
     { {'Переселить её лучше, чем было', 'Move her somewhere better'}, { treas = -20, appr = 4 }, {'Герань ехала на переднем сиденье.', 'The geraniums rode in the front seat.'} },
     { {'Сносить', 'Pull it down'}, { appr = -10, treas = 20 }, {'Улица прямая. По ней почему-то ходят быстро.', 'The street is straight. For some reason people walk it fast.'} } } },
@@ -52,10 +52,10 @@ local SC = S.data({
     { {'Показать больницу и ямы', 'Show him the hospital and the potholes'}, { treas = 50, appr = 6 }, {'Он честно упал в яму. Это помогло.', 'He honestly fell into a pothole. It helped.'} },
     { {'Парад и речи', 'A parade and speeches'}, { treas = -20, appr = 2 }, {'Он спал с открытыми глазами. Видно, что опыт.', 'He slept with his eyes open. A man of experience.'} } } },
   -- petitions to a mayor: the money is his to take, the town's eyes are on him
-  m8 = { t = {'Ночная торговля', 'Trade at night'}, x = {'Хозяин трактира просит разрешить торговлю до утра. Под меню лежит {$25}. Соседи трактира спят плохо и пишут хорошо.', 'The tavern keeper asks to trade till morning. Under the menu lies {$25}. His neighbours sleep badly and write well.'},
-    o = { { {'Взять и разрешить', 'Take it and allow'}, { kick = 25, susp = 18, appr = -2 }, {'Трактир гудит до рассвета. Соседи купили беруши и бумагу.', 'The tavern roars till dawn. The neighbours bought earplugs and paper.'} },
+  m8 = { t = {'Ночная торговля', 'Trade at night'}, x = {'Хозяин [1950:трактир|бар]а просит разрешить торговлю до утра. Под меню лежит {$25}. Соседи [1950:трактир|бар]а спят плохо и пишут хорошо.', 'The [1950:tavern|bar] keeper asks to trade till morning. Under the menu lies {$25}. His neighbours sleep badly and write well.'},
+    o = { { {'Взять и разрешить', 'Take it and allow'}, { kick = 25, susp = 18, appr = -2 }, {'[1950:Трактир|Бар] гудит до рассвета. Соседи купили беруши и бумагу.', 'The [1950:tavern|bar] roars till dawn. The neighbours bought earplugs and paper.'} },
     { {'Разрешить за сбор в казну', 'Allow it for a fee to the treasury'}, { treas = 10, appr = 1 }, {'Сбор заплатили, громкость убавили. Почти.', 'The fee was paid and the noise turned down. Nearly.'} },
-    { {'Отказать', 'Refuse'}, { appr = 1 }, {'Трактир закрывается в полночь. Хозяин тоже.', 'The tavern shuts at midnight. So does its keeper.'} } } },
+    { {'Отказать', 'Refuse'}, { appr = 1 }, {'[1950:Трактир|Бар] закрывается в полночь. Хозяин тоже.', 'The [1950:tavern|bar] shuts at midnight. So does its keeper.'} } } },
   m9 = { t = {'Место у входа', 'A place by the gate'}, x = {'Купец хочет лучшее место на рынке, у самых ворот, и намекает на {$30}.', 'A merchant wants the best place at the market, right by the gate, and hints at {$30}.'},
     o = { { {'Отдать ему место', 'Give him the place'}, { kick = 30, susp = 20, appr = -3 }, {'Остальные торговцы стали здороваться с вами сквозь зубы.', 'The other traders greet you through their teeth now.'} },
     { {'Разыграть на торгах', 'Auction it'}, { treas = 25, appr = 3 }, {'Место ушло дороже, чем он предлагал. Купец купил его сам.', 'It went for more than he offered. He bought it himself.'} },
@@ -76,7 +76,7 @@ local SC = S.data({
     o = { { {'Взять портфель', 'Keep the case'}, { kick = 45, susp = 22, treas = -30 }, {'Завод дымит, казна худеет.', 'The works smokes, the treasury thins.'} },
     { {'Рассрочка по закону', 'Instalments by the law'}, { treas = -10, appr = 2 }, {'Платят понемногу, но платят.', 'They pay little by little, but they pay.'} },
     { {'Потребовать всё сразу', 'Demand it all now'}, { treas = 20, appr = -3 }, {'Заплатили. Уволили сорок человек.', 'They paid. Forty men were laid off.'} } } },
-  m14 = { t = {'Сын банкира', 'The banker\'s son'}, x = {'Сына банкира взяли пьяным за рулём. Банкир звонит лично и называет сумму: {$50}.', 'The banker\'s son was caught drunk at the wheel. The banker telephones himself and names a sum: {$50}.'},
+  m14 = { t = {'Сын банкира', 'The banker\'s son'}, x = {'Сын банкира спьяну въехал в витрину аптеки. Банкир звонит лично и называет сумму: {$50}.', 'The banker\'s son drove drunk into the chemist\'s window. The banker telephones himself and names a sum: {$50}.'},
     o = { { {'Замять', 'Hush it up'}, { kick = 50, susp = 25, appr = -4 }, {'Сын на свободе. Через месяц его взяли снова.', 'The son is free. A month later he was caught again.'} },
     { {'Пусть судят', 'Let the court decide'}, { appr = 6 }, {'Банкир перестал с вами здороваться. Город стал.', 'The banker stopped greeting you. The town started.'} },
     { {'Штраф в казну', 'A fine to the treasury'}, { treas = 15, appr = 2 }, {'Банкир заплатил и долго смотрел на вас.', 'The banker paid and looked at you for a long time.'} } } },
@@ -621,6 +621,7 @@ local function vote(c, cp)
   h.mayor = t.id
   c.of = { c = t.id, left = 48, appr = clamp(share + 5, 45, 80), susp = 0, took = 0, terms = 0, next = S.st.day + 10, tax = 10, b = {}, away = 0, acc = 0, debt = 0 }
   note({ 'ПОБЕДА ({1}%)! Вы стали мэром: {2}.', 'ELECTED MAYOR ({1}%): {2}.' }, 0, share, Town.pair(t))
+  S.Bio.mile('mayor', Town.pair(t))
 end
 
 -- ---------------------------------------------------------------- the town hall
@@ -1039,7 +1040,8 @@ local function service(c, h)
   if S.st.day >= (c.gnext or 0) and h.town == t.id then
     local d = of and of.susp or c.dirt
     local k = d >= 22 and S.rnd(2) == 1 and 'g5' or c.st == 1 and S.rnd(4) == 1 and 'g6' or 'g' .. S.rnd(4)
-    if k ~= c.glast and Scene.push(k, { c = t.id }) then c.glast, c.gnext = k, S.st.day + 18 + S.rnd(16) end
+    if k ~= c.glast and S.fresh(k, 3) and Scene.push(k, { c = t.id }) then S.fresh(k, 0, true); c.glast = k end
+    c.gnext = S.st.day + 18 + S.rnd(16)
   end
 end
 
@@ -1075,8 +1077,12 @@ local function mayorWeek(c, of, h)
     return
   end
   if st.day >= of.next and h.town == of.c then
-    local k = 'm' .. S.rnd(15)
-    if k ~= of.last and Scene.push(k, { c = of.c }) then of.last, of.next = k, st.day + 12 + S.rnd(12) end
+    -- every page of the office once, then all of them again
+    local used = c.ms or 0
+    if used == 32767 then used = 0 end
+    local i = S.rnd(15)
+    while used >> (i - 1) & 1 == 1 do i = i % 15 + 1 end
+    if Scene.push('m' .. i, { c = of.c }) then c.ms, of.next = used | 1 << (i - 1), st.day + (st.detail == 3 and 14 or 28) + S.rnd(21) end
   end
   if t.gov < rev(t) // 4 then
     a = a - 6
@@ -1420,7 +1426,8 @@ local function alive(c, h)
     end
   elseif what == 3 and good and t.id == h.town and Town.pop(t) >= 600 and Scene.waiting() == 0 then
     local parks = Town.find(t, 'walk')
-    if #parks > 1 then Scene.push('green', { c = t.id, i = parks[#parks], k = S.rnd(cls(t) >= 3 and 2 or 1) }) end
+    local k = S.rnd(cls(t) >= 3 and 2 or 1)
+    if #parks > 1 and S.fresh('gr' .. k, 8) and Scene.push('green', { c = t.id, i = parks[#parks], k = k }) then S.fresh('gr' .. k, 0, true) end
   end
 end
 

@@ -22,7 +22,12 @@ local function fee(id)
   return 0
 end
 -- Returns true or the specific family member / neighbour involved. No dice or assignments on draw.
+local HORSES={[31]=1,[33]=1,[101]=1,[188]=1,[249]=1,[252]=1,[261]=1,[317]=1}
+local NEEDJOB={[147]=1,[164]=1,[173]=1}
+local FAR={[184]=1,[190]=1}                -- relatives who write from another town
+local YOUNG={[141]=11,[157]=9}
 local function fits(id,h,a)
+  if HORSES[id] and S.year()>=1955 or NEEDJOB[id] and not h.job then return end
   if (id==30 or id==106) and not S.winter() then return end
   if (id==24 or id==43 or id==329) and (S.month()<7 or S.month()>10) then return end
   if id==44 and S.winter() then return end
@@ -39,13 +44,13 @@ local function fits(id,h,a)
   end
   if id<=160 then
     for i,k in ipairs(S.st.fam and S.st.fam.kids or {}) do
-      if not k.away and S.Family.age(k)>=7 and S.Family.age(k)<18 and (not a or child(a)==k) then return i end
+      if not k.away and S.Family.age(k)>=7 and S.Family.age(k)<=(YOUNG[id] or 17) and (not a or child(a)==k) then return i end
     end
     return
   end
   if id<=220 then
     for _,p in ipairs(h.pp) do
-      if p.town==h.town and (not a or a.uid and a.uid==p.uid) then
+      if (p.town==h.town)~=(FAR[id]~=nil) and (not a or a.uid and a.uid==p.uid) then
         if id<=175 and p.mate or id>=176 and id<=190 and p.kin or
           id>=191 and not p.kin and not p.mate and p.rel>=20 and p.age>=18 then return p end
       end
@@ -67,6 +72,8 @@ local function state(h)
 end
 local spacing={56,42,35,56,112,84,84,35}
 local function candidate(g,h,v,day)
+  -- one met before returns after twenty years, and two such a year at most: the deck must not go round in a circle
+  local again=day-(v.rep or 0)>=168
   local start=(ends[g-1] or 0)+1
   local count=ends[g]-start+1
   local offset=S.hash(S.st.seed,day,g,33)%count
@@ -75,10 +82,10 @@ local function candidate(g,h,v,day)
     local id=start+(offset+17*n)%count
     if n==0 and g==6 and h.mayor==h.town and offset%2==0 then
       local office=291+offset%5
-      if not v.seen[office] or day-v.seen[office]>=672 then return office end
+      if not v.seen[office] or again and day-v.seen[office]>=6720 then return office end
     end
     local last=v.seen[id]
-    if (not last or day-last>=672) and fits(id,h) and (#v.wait<8 or not M.deck:get(id)[5]) then return id end
+    if (not last or again and day-last>=6720) and fits(id,h) and (#v.wait<8 or not M.deck:get(id)[5]) then return id end
   end
 end
 -- Choose the most overdue eligible group. Work and family catch up after a change of circumstances.
@@ -109,6 +116,7 @@ function M.offer(id)
   if type(target)=='table' then a.uid=S.Memory.id(target)
   elseif id>=141 and id<=160 then a.kid,a.born=target,st.fam.kids[target].b end
   if not S.Scene.push('incident',a) then return end
+  if v.seen[id] then v.rep=st.day end
   v.seen[id],v.last[M.category(id)]=st.day,st.day
   return true
 end
@@ -134,6 +142,7 @@ local function relate(a,n)
   local p,k=person(a),child(a)
   if p then p.rel=S.clamp(p.rel+n,0,100)
   elseif k then k.bond=S.clamp(k.bond+n,0,100) end
+  return (p or k) and L('Близость +','Closeness +')..n or nil
 end
 local function effect(a,key,delayed)
   local h=S.st.hero
@@ -190,7 +199,8 @@ local function act(a)
     end
   else
     result=effect(a,e[2])
-    if e[2]~='bond' then relate(a,2) end
+    local near=e[2]~='bond' and relate(a,2)
+    if near then result=result..' · '..near end
     local p=person(a)
     local last=p and S.Memory.last(p)
     if p and a.uid and (not last or last.k~='assisted') then S.Memory.remember(p,'assisted') end
@@ -200,27 +210,22 @@ local function act(a)
       result=result..'\n'..S.F(L('Продолжение через {1} нед.','Follow-up in {1} weeks.'),e[5])
     end
   end
-  return S.T(e[4])..' · '..result..'\n'..C.say(r,odds,parts)
+  return S.T(M.out:get(a.id)[r<0 and 2 or 1])..'\n'..result..'\n'..C.say(r,odds,parts)
 end
--- A lower-stakes alternative. No random roll, no deferred reward.
-local alt={{'Спросить совета у соседей','Ask neighbours for tips'},{'Позвать старшего по смене','Call the supervisor'},
-  {'Просто выслушать','Just listen'},{'Предложить моральную поддержку','Offer moral support'},
-  {'Сообщить в полицию','Report to police'},{'Написать в газету','Write to the paper'},
-  {'Запросить независимую смету','Request an independent estimate'},{'Обратиться за помощью','Seek relief'}}
-local function other(a)
+-- The second way out: no dice, no cost, a small gain. Its words stand next to the outcomes (99_zoutcomes).
+local function gain(a)
   local g=M.category(a.id)
-  if g==3 or g==4 then
-    relate(a,2)
-    return S.Self.words(S.Self.apply({mood=2}))
+  if g==3 or g==4 then return relate(a,2) or S.Self.words(S.Self.apply({mood=2}))
   elseif g==5 then
     S.Rep.add('crime',-3,true); S.Self.mark('honest')
     return effect(a,'police')
   elseif g==6 then return effect(a,'press')
   elseif g==7 then C.learn('money',1); return effect(a,'rest')
-  elseif g==8 then S.Self.mark('modest'); return effect(a,'meal')
+  elseif g==8 then S.Self.mark('modest'); return S.Self.words(S.Self.apply({stock=1}))
   elseif g==2 then S.Mind.change(S.st.hero,-2); return L('Стресс -2','Stress -2') end
   return S.Self.words(S.Self.apply({mood=2,trust=1}))
 end
+local function other(a) return S.T(M.out:get(a.id)[4])..'\n'..gain(a) end
 S.Scene.def('incident',{
   t=function(a) return S.T(labels[M.category(a.id)]) end,
   who=person,
@@ -233,7 +238,7 @@ S.Scene.def('incident',{
     local price=fee(a.id)
     return S.T(M.deck:get(a.id)[4])..L(' · 6 сил',' · 6 energy')..(price>0 and ' · '..S.money(price) or '')
   end,act,can=unable},
-  {function(a) return S.T(alt[M.category(a.id)]) end,other,can=function(a)
+  {function(a) return S.T(M.out:get(a.id)[3]) end,other,can=function(a)
     if a.town~=S.st.hero.town or not fits(a.id,S.st.hero,a) then return L('Срок прошёл.','Too late.') end
   end},
   {{'Не вмешиваться','Stay out of it'},function() end}}})
@@ -267,7 +272,7 @@ function M.tick()
   if M.offer(id) then
     v.day=st.day
     v.next=st.day+({36,19,8})[st.detail or 2]+S.hash(st.seed,st.day,id)%5
-  else v.next=st.day+5 end
+  else v.next=st.day+14 end
 end
 S.on('night',M.tick)
 local menu=U.screens.menu

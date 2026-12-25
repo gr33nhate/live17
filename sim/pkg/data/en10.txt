@@ -1,512 +1,512 @@
-No money left. You unloaded wagons for {1} a week. Enough for bread, not for dreams.
-The business trip is over. Time to go home.
-Business trip: you did not come back in time.
-almost certain
-likely
-next to no chance
-you are loved here
-people speak well of you
-hardly anybody knows you
-people speak ill of you
-you are feared here
-{1} years old
-on time
-overdue
-second notice
-wage garnishment
-court order
-Dawn
-Progress
-Titan
-Lind Brothers
-North
-Phoenix
-Orion
-Hope
-Granite
-Mercury
-Atlas
-Sunrise
-crown
-lira
-thaler
-franc
-dinar
-peso
-ducat
-mark
-won an order from the navy
-hired a night shift
-made a novelty, sold out before noon
-paid off its debts
-a fire in the warehouse
-the director left no address
-a whole batch was sent back
-the workers stopped the machines
-greedy: loves figures
-stubborn: it was his grandfather's
-kind: listens to people
-timid: afraid of the dark
-"Another buyer? Sit down. We shall count aloud."
-"If it is about selling, goodbye. If it is about tea, good day."
-"Come in. Mind the cat."
-"Who sent you? Nobody? That is even worse."
-"You speak well. I can hear the price going up."
-"My grandfather died here, my father was born here and I am having dinner. No."
-"Forgive me. I am used to these walls more than to people."
-"I must ask my mother." Mother said no.
-"{1}: the one who returned the umbrella"
-"The town rests on people like {1}"
-"{1} feeds the pigeons and, it seems, all of us"
-"{1} on bread, conscience and the weather"
-"Where is the money from, {1}?"
-"{1} and the shadow on the fence"
-"Seven questions {1} will not answer"
-"{1} did not greet the monument yesterday"
-Hospitals
-Schools
-Police and fire
-Water and streets
-Doctors
-Nurses, orderlies
-Medicines, bandages
-Repairs, heating, food
-Teachers
-Caretakers
-Books, heating, repairs
-Policemen
-Firemen
-Cars, uniforms, radios
-Fitters, engineers
-Sweepers, dustmen
-Pipes, pumps, lorries
-The town decides what to spend it on. The roads will show.
-Medicines, doctors, beds. The hospital is mended with your money.
-They bought bandages and a thermometer. Your name is on the thermometer.
-Schools
-Books, stoves, teachers. The school is mended with your money.
-They bought a globe. They are looking for where you come from.
-Parks
-Trees, sweepers, clean water. A town building is mended with your money.
-They planted a lime tree. The first dog has approved it.
-The poor
-A soup kitchen and coal for winter. Not all say thanks, but all remember.
-your name on a plaque
-an honorary citizen
-a street named after you
-A night train, a false passport
-The passport belongs to a man with a moustache. You will have to grow one.
-The guard looked at the passport, at you, and asked where the moustache was. The money is taken.
-A smugglers' boat
-Reliable, but they take a sixth of all you carry.
-The boat ran aground under a searchlight. The money is taken.
-An official visit
-Free and with a band. If nobody suspects you yet.
-The band played while the suitcase was opened. The money is taken.
-Loan
-Student loan
-Business loan
-Mortgage
-Hospital bill
-The debt to the bank is paid off.
-The bank sold your building for the debt: {1}.
-Loan payment overdue: {1}.
-The bank will take a quarter of your wages.
-Court debt judgment issued
-Bankruptcy. Interest frozen, instalments halved. No new loans for a year.
-.
-The bank
-On deposit
- · 2% a year
-Weekly payments
-40% of wages
-Bankruptcy. Days until credit resumes
-Banks are only in towns.
-Pay 
- a year · 
-/wk · 
-Pay towards it
-Left 
- · in hand 
-Pay
-You have no loans.
-The bank offers up to {1} at 10.4% a year.
-Without a job, business or house only a student loan is possible.
-You already have such a loan. Pay it off first.
-Take a loan
-A loan
-How much? The years and the payment are on the next page.
-Next:
-Student loan $120 · 7.5% · $8 a week
-Take the student loan?
-$120 · 7.5% · $8 a week
-Take
-Credit suspended after bankruptcy.
-Student loan requires guarantor (trust 60+) or income
-State loan
-Whole market fund
-Digital coin
-currency
-4% a year, a steady price
-a little of every plant
-rests on a word of honour
-No broker can be reached from here.
-Not enough for a single one, or no more are sold to you.
-Bought: {1} for {2}.
-Cannot sell now.
-Sold for {1}, profit {2}.
-Sold for {1}, loss {2}.
-Shares in the paper are one thing, the plant is another. Go and see for yourself.
-You saw fresh gates and a sign, behind them waste ground and a watchman. The machines are painted on the fence.
-You saw three shifts, a queue of lorries, laughter in the canteen. The shares are cheaper than the plant.
-You saw half the shops locked and a director with a new motor car. The shares are too dear.
-You saw an ordinary plant and ordinary smoke. The price is fair.
-"{1}": there was no plant. Only a gate and a sign.
-The exchange has crashed. Brokers are counting what a pencil costs.
-Dividends and interest: {1}.
-: devalued by decree, on a Friday evening.
-: there was no plant. Only a gate and a sign.
-The exchange
-shares, loans, currencies
-Your papers are worth 
-Market
-Mine
-My issue
-worth 
- · sold {1}%
-Holders
-glad
-wait
-angry
-The exchange lists firms from {1}. Yours makes {2}.
-No more than 80% can be sold.
-Sell shares: {1}%?
-You get {1}. This part of the profit will go to people every week.
-Issue
-{1}: shares sold {2}%.
-Buy back
-Buy the shares back?
-Buy
-When you own a plant or a shop you may sell a part of it to people. Money at once, but the profit is shared, and giving away more than half is dangerous: they may dismiss you.
-you hold 
-void
-No papers yet. The calmest is the state loan.
-in a month 
-You hold {1} worth {2}, paid {3}
-You hold none
-Broker's fee 
-The exchange is in big towns. No trading from here.
-See the plant · 2 h
-The plant is in 
-Tell the paper
-The paper printed the photo of the fence. You get $60 and fame +10.
-You exposed a plant that never was: "{1}".
-Buy shares
-Keep money for food and rent: selling may take time.
-Buy for
-Sell half
-Sell all
-{1}: the shareholders removed you and paid you your part.
-The shareholders meet
-. Forty people with five shares and ten questions each. The first: why are there no sandwiches.
-Serve sandwiches · $10
-You need $10.
-The other questions were dropped unanimously.
-Show an honest report
-The figures were read aloud. One old lady found an error of one cent.
-Promise mountains of gold
-They applauded standing. Now you must find the mountains.
-A whisper at the desk
-The broker leans over: "{1}. Do not ask how I know. Tomorrow everybody will."
-Buy for $30
-You need $30.
-You bought. So did the broker: from you.
-Thank him and leave
-By evening he was whispering it to the whole hall.
-The door is closed. Try again in days: 
-You do not have that much.
-The hand was out before you finished. "Agreed. Today. Now." It seems it could have been cheaper.
-A long silence, a sigh. "All right. I will sell for {1}."
-Loud laughter. "For that I will sell you the door handle. One."
-"Too little. Are you bargaining or saying hello?"
-The hand reached for the pen and stopped. "Almost. A little more."
- The talk is over for ten days.
- You may name another sum, times: 
-You have already tried today. Tomorrow.
-There is nothing more to give. Name a sum.
-"You know, it is hard for me here alone." Now a smaller sum will do.
-You are already feared here. Name a sum.
-The paper was folded for a long time, with shaking hands. "Very well. Name your price."
-"You? The whole street knows you, you take cats down from roofs. Go home."
-A gun was taken from the wall and you were asked to say it louder.
-"Out." The door closed, and behind it a telephone clicked.
-The court: {1}. A fine of {2}.
-Threats and extortion
- There will be a trial.
-The owner has put up no notice. Ask him yourself: the Owner button on the page of the building.
-Combined payments exceed 40% of earnings.
-There is no bank in the town.
-You have a mortgage already: pay it off first.
-Pay off the old business loan first.
-The bank lends no more than {1}.
-With a record the bank lends nothing.
-A mortgage is for those with a job.
-The bank lent {1}: {2}, {3} a week.
-On a mortgage…
-On credit…
-from {1} down
-Sum
-First payment
-Years
-{1} yrs
-Your own now
-The bank lends
-Rate
- a year
-Payment
-You will pay in all
-The bank says no. 
-The bank says yes.
-Miss a Monday and the payment is overdue. Three weeks, and the bank takes your cash against the debt. Four, the court: the bank sells the pledge, then another building of yours. You may pay off early any day under "The bank", with no fee.
-Sign the contract
-Signed. {1} a week; the debt is under "The bank".
-You need {1} of your own.
-You do not know the real price: too few books read.
-You would say a deal could be struck at {1} to {2}.
-The owner
-There is nobody to talk to here any more.
-owner: 
-Agreed: will sell to you for 
-Advertised for sale: 
-Frightened, waits for your price
-Ready to hear a price
-No notice was put up, but you may ask
-Persuading: 
-. A threat: 
-Buy at this price
-It cannot be bought now.
-Name your price
-Talk the price down · 1 h
-Just talk
-You talked of the weather and of prices. Of prices, longer.
-Threaten: sell it to me
-Buying
-Buying: 
-How much will you pay for this place? Too small a sum offends, and after three refusals the talk is over.
-Offer {1} for this place
-Notices
- · the plan shows the same
-A plot to build on
-, closed
-Nobody sells today. Talk to the owners on the town plan.
-The paper: {1}. Fame {2}.
-The journalist
-This town has no newspaper.
-journalist of the town paper
-writes what is seen
-writes what is ordered
-"Ah, the hero of my column! The tea is hot, so is the news."
-"You? Here by yourself? Wait, let me take my notebook."
-"Sit down on that pile of papers. No, on yesterday's."
-Silent: writes nothing about you.
-Bought: writes good things.
-Writes of you warmly.
-Digs for dirt on you.
-Is watching you.
-The paper: 
-Enough talk for today.
-Have tea · 1 h
-You talked of commas and parted almost friends.
-Give an interview
-Tomorrow in print: 
-One interview a month.
-Bribe
-The envelope was photographed and returned. 
-The envelope went into the drawer with manuscripts. The drawer closed by itself.
-Frighten
-For half a year the column will be about the weather.
-The threat was printed. With your name misspelt, on purpose. 
-Journalist
-The owner: 
-sells
-Loans and deposits
-The exchange: shares, loans, currencies
-The journalist of the town paper
-Across the street
-The scaffolding opposite your business is down. The sign is twice the size of yours; the owner is called {n}. The window shows the same as yours, plus a cat.
-Go in and say hello
-{n} gave you tea and asked about prices. You answered about the weather. You parted almost friends.
-Copy down all the prices
-You have the prices in your pocket. The cat saw it and said nothing.
-{n} caught you with the pencil and dictated the prices, all of them wrong.
-Order a bigger sign
-Yours is bigger now. The sun no longer looks into the windows opposite. -{s}.
-Prices go down
-{n} has put up a poster: "Cheaper than across the street". Across the street is you. By noon your place is empty.
-Go lower still
-A price war has begun, eight weeks of it. You sell almost for nothing, and so does {n}.
-Keep the price and scrub the floor
-Your place is clean and nothing squeaks. Half of those who left came back and apologised.
-You washed the floors, and under them there were holes. Buyers are not blind.
-Hang beside it: "Ours is fresh, though"
-The town laughs for a week. {n} took the poster down at night, in person.
-The town concluded that stale goods do happen, and began sniffing at yours.
-Your foreman is being tempted
-Your best worker is crumpling his cap. {n} has offered him double pay and a chair with a back.
-Match it and buy the chair
-An oak chair. He never sits on it but shows it to everybody. You spent {s}.
-Recall how you started together
-He stayed, and the next day brought his brother.
-He shed a tear and left. The secret of your paint left with him.
-Let him go, with a rumour in his pocket
-He told them you were going over to cardboard. {n} urgently bought cardboard. A wagon of it.
-He forgot the rumour on the way but remembered the recipe.
-Tea for two
-{n} invites you to the back room and closes the shutters. "We are choking each other. Let us keep one price, a higher one. Nobody will know but the cat."
-Shake on it
-Both prices rose on the same day. The law calls it collusion; you call it tea.
-"A pity," said {n}, and drank your tea as well.
-Agree and cheat
-{n} raised the price and you did not. For a week there was a queue at your door.
-You both cheated, on the same day, with the same posters.
-A big order
-The town wants a supply for the whole year. Two have applied: you and {n}. The envelopes are opened tomorrow; the secretary is in the buffet today.
-Name an honest price
-You won! Sales are higher for half a year.
-{n} bid one cent less. Exactly one cent.
-Treat the secretary
-The order is yours. The secretary has eaten twice in a day for the first time. You spent {s}.
-The secretary ate and wrote down who had paid. There will be a trial.
-Leave the order to the other
-{n} sent a note saying "Thank you" and a bagel.
-An inspection, by letter
-Two inspectors came with an unsigned letter. You know the hand: it writes the price tags across the street.
-Show everything as it is
-They found one nail against regulations. But now you have a paper with a seal, and it is in the window.
-They found plenty. The fine is {s}.
-Write a letter just like it
-The inspectors crossed the street and stayed till evening. They came out fed and stern.
-You forgot to disguise your hand. Now both inspectors laugh at both letters.
-Go over and ask outright
-"It was me," said {n}. "I am ashamed. A bad year." There were no more letters.
-"Prove it," said {n}, and straightened a price tag.
-An offer
-{n} lays a cheque on your table: {m}. "For everything, sign and all. You are tired, one can see it."
-Sell and leave in style
-You got {s}. The sign came down in an hour; the wall beneath was another colour.
-Tear up the cheque
-{n} gathered the scraps: cheque paper is dear these days. Your people saw it all and told the town.
-Keep the cheque as a bookmark
-It turned out to be a good book. About trade.
-Fire across the street
-At night your rival's store caught fire. {n} is carrying buckets alone. Your pump stands by your wall, dry and new.
-Run with the pump
-You saved the store. {n} was silent for a long time and then gave you the cat.
-Guard your own wall
-Your wall is safe. Half the goods opposite burned, and buyers came to you, looking away.
-Sell water
-The till +{s}. The town will remember it longer than the fire.
-Keys on the table
-{n} came without a hat and put down the keys. "The bank takes it on Friday. Better you than the bank."
-Take {n} on as a manager
-Now {n} runs your business and knows all its weak spots, having found them in the first place.
-Buy the fittings for a song
-Your place is as good as new for {s}. A name is scratched on one shelf; you did not rub it out.
-Lend until spring
-You lent {s}. The street decided you were either a saint or bad at sums.
-The debt in spring
-The time is up. {n} stands in your doorway.
-Open the door
-{n} counted out {s}, interest included, and a pie on top. The till is fuller.
-"No money, but I have a new sign! Seen it?" You have. It was bought with yours.
-Advertise all over town
-Your name is on every post. The posts are pleased.
-A price war, 8 weeks
-You dropped your prices. There will be hardly any profit, but {n} bleeds every day too.
-Poach the foreman
-The foreman crossed the street with his hammer. {n} watched from the window.
-The foreman took the advance and bought a bicycle. He rides past you to work, over there.
-Start a rumour
-By evening the town knew there were mice in the flour opposite. By morning the mice had {n}'s surname.
-The rumour went round the town and came back with your name on it. The mice are yours now.
-Offer one price for both
-{n} closed the shutters and shook your hand. For a year you charge more. If it comes out, there will be a trial.
-"I will think about it," said {n}, and thought aloud, in front of the customers.
-"To you? I would rather burn it," said {n} and took out the matches. The matches were damp.
-{n} signed and took the cat. The street is yours, for three years or so, until somebody new arrives.
-{n} looks at the figure for a long time. "A little more and I shall start packing."
-"Is that for the window? The window is sold separately."
-{n} laughs so hard that the cat comes to see.
-Factory Emergency · Machine Injury!
-At "{b}", a machinist's sleeve caught in a lathe! The shop floor has stopped and awaits your decision:
-Pay clinic, family aid & safety guards (-{c})
-Paid medical care & safety guards
-Blame the worker (-{c}, inspection & court risk!)
-Workers angry over injury handling!
-A complaint to the inspectors after the injury!
-Emergency · Workshop Fire!
-Wiring caught fire near the raw material bay at "{b}"!
-Pay fire & electrical crew (-{c}, save stock)
-Fire contained, stock saved (-{s})
-Fight fire ourselves ($0 · lose stock & -3 cond)
-Raw stock burned, machines damaged (-3)!
-Labor Dispute · Strike Threat
-Workers at "{b}" demand a {c} bonus this week or threaten a walkout:
-Pay crew bonus (-{c}, output +20%)
-Bonus paid — crew boosted output!
-Refuse demands (1-week strike shutdown!)
-The shop will stand idle for a week!
-A guest with a tail
-A mouse sits in the middle of the room washing its paws. The public pretends it was your idea.
-Give it a name and a place
-Her name is Clara. People come to see her.
-Send for a cat · $3
-The cat sat down by the mouse. Now there are two of them.
-On credit
-An old teacher has paid "tomorrow" for three months. He writes it all down and has never been wrong.
-Tear up the bill
-Next morning his whole old class came to you. The class of thirty years ago.
-Ask him to pay
-He paid in coins, in a neat pile, exactly.
-An inspection
-The inspector ran a finger along the shelf, looked at the finger, then at you. The finger is clean. The inspector is upset.
-Treat the inspector on the house
-The word "exemplary" appeared in the report.
-Wait till the end
-One wrong comma was found on the sign. It was corrected before witnesses.
-A celebrity
-A famous singer came in, sat in the corner and asked to let nobody in. Forty people stand at the door.
-Close the doors
-She signed the wall. The wall is no longer washed.
-Let them in for a dollar each
-She left through the kitchen and sang a song about it.
-The pipe
-A pipe burst. Water to the ankles, the guests lifted their feet and carry on.
-Call a plumber · $12
-The plumber fixed it and stayed till closing.
-Fix it yourself
-The leak was found. Then a second one.
-A rival
-Exactly the same house opened across the street. Even the curtains match. The owner waves to you.
-Wave back and be better
-In a month he came to you as a guest and liked it.
-Cut the price
-So did he. The town had a splendid month.
-A wedding
-They ask you to host a wedding for a hundred. Tomorrow. The bride has chosen where to cry.
-Take it on
-Everybody cried, the cook too. The onions were praised.
-Decline with good wishes
-They hung your card where all could see it.
-A queue round the corner
-Somebody said the vault was empty. By opening time the whole town is at the door, with chairs. They want {m}, today.
-Pay everyone to the last cent
-Put sacks of gold in the window
-There was gold on top and sand below. The cat fell asleep on a sack, and that convinced everybody. The queue broke up.
-A sack burst. The sand was from the beach.
-Close "to count the mice"
-For three days the bank counted mice. The money survived, and so did the memory of the mice.
-A tidy cashier
-{n} has not been late once in twenty years. Yesterday {n} bought a yacht.
-Go through the books at night
-You found the yacht on page 211. Half came back; the other half is already sailing. The till +{s}.
+Stay vague (+2 stress)
+"On the whole, as everywhere," you said. The inspector took it down word for word.
+Praise the boss (+$5, -3 trust)
+The boss blushed with pleasure and found you a bonus. The others found you a nickname.
+A staff party
+An anniversary tonight. Everyone chips in $3 and tomorrow starts early.
+Stay to the end (-$3, -10 en, -12 stress)
+There was singing until two and goodbyes until three. In the morning everybody greeted each other in whispers.
+Drop in for an hour (-$3, -5 stress)
+You came in time for the pie and left before the speeches. It was the best hour of the evening.
+Go home to sleep (+6 en)
+You slept well. All next day at work they recalled things you had not seen.
+New equipment
+New equipment has arrived and nobody knows how to use it. The manual is thick.
+Figure it out (-12 en, +3 skill)
+By night you understood the manual and found a mistake in it. Now they ask you instead of the book.
+Learn together (-5 en, +1 skill)
+One read aloud, one pressed the levers, one jumped back. By evening you had all changed places.
+Keep to the old way
+The novelty stands under its cover. The cover is a good place for a cup of tea.
+In charge
+The boss is ill and left you the keys, the stamp and a note: "Just don't touch anything."
+Put things in order
+The boss came back and could find nothing for a week. Then he saw that everything was in its place.
+You touched something.
+Touch nothing
+The stamp lay there for a week. The world did not end.
+Send everyone home early
+They will remember you at every anniversary.
+The new one
+A newcomer has been put next to you. They write down every word you say, including "oops".
+Teach properly
+While explaining you found your own mistake, ten years old.
+Send for a square drill
+Back by evening. With a square drill.
+Let them just watch
+A month later they worked with your gestures.
+A mistake in the drawing
+According to the drawing the pipe goes through the chief accountant. Three people have signed it.
+Say it aloud
+Silence. Then the accountant shook your hand.
+Correct it quietly
+The pipe went round. Nobody ever knew the risk.
+Sign as the fourth
+The pipe was laid. The accountant was moved.
+The firm's anniversary
+Tables are laid and the wall newspaper is up. It has your portrait. The nose is clearly not yours.
+Even the accounts office laughed.
+The toast was longer than the patience.
+Dance
+You did not know you could. Now everybody knows.
+Eat and watch
+The salad was the best speaker of the night.
+The pupil got ahead
+The one you once showed where to hang a cap is explaining the new rules to you today. Slowly and loudly, just as you did.
+Listen and take notes
+The rules made sense. The manner was yours too, down to the last sigh.
+Correct two points
+They blushed and rewrote the sheet. It now hangs with two signatures.
+Go and hang up your cap
+The hook was taken. They cleared it for you.
+A man with a stopwatch
+Head office has sent a man to measure how many minutes you waste. He has followed you for three hours and is more tired than you are.
+Work as usual
+The report said: "No wasted movements, many wasted words."
+Show what you can do
+The stopwatch stopped. The quota went up for all, the bonus went to you. You had lunch by yourself.
+You hurried and did it all twice. He wrote that down too.
+Sit him down to tea
+Tea took forty minutes. Under "losses" he honestly put two names.
+Small print
+The paper is the same and so are the letters, but your arm has grown too short to hold it far enough away. Your neighbour silently offers a pair of glasses.
+Take the glasses
+The world turned out to be full of detail. The floors, it seems, are badly washed.
+Say it is dark in here
+They brought you a lamp. Then another. Then the glasses.
+A chair
+In the morning there is a chair at your place. Everyone else works standing. Nobody says a word, but they all glance.
+The chair did not creak. By noon there was a queue: to ask advice and to sit a little.
+Give it to the one with the bad leg
+The next day there were two chairs.
+Put a crate on it
+The crate sat till evening. You did not.
+Your hook
+A newcomer has hung a coat on your hook. The old hands fell silent and put down their spoons.
+Hang yours on top
+By the end of the shift the coats were friends. So were their owners.
+Take another hook
+For half a year they went on calling it "the new one".
+Tell the story of the hook
+The story took up the whole lunch. The newcomer hammered in a nail of their own beside it.
+Just in case
+The boss laid a blank notebook before you: "Write down everything you know. Just in case." In case of what, he did not say.
+Write it honestly
+It fitted into half the notebook. The exceptions filled the other half.
+Write all but the main thing
+On the last page you wrote: "For the rest, ask me."
+Return it blank
+"That much?" he asked with respect.
+An engraved watch
+For loyal service you were given a watch. The lid is engraved: "To dear Gennady". The whole hall is clapping.
+Say thank you and wear it
+It keeps perfect time. Now and then you turn round at "Gennady".
+Find Gennady
+Gennady was in the storeroom. He had yours and had been too shy to ask for three years.
+The watchmaker read the lid and shook your hand: "Chin up, Gennady."
+To be thrown out
+The old tables and tools have been carried into the yard. On top lies the thing you began with. Your mark still shows on the handle.
+Take it home
+At home it was of no use for anything. It hangs on the wall and looks on with approval.
+Give it to a beginner
+A second mark appeared beside yours.
+Help with the loading
+The cart left. You stood there a little longer, for form's sake.
+One post for two
+A post has opened up above. They want you or the friend you have shared lunch with for ten years. He knows already, and today he brought you two pies.
+Say you want it
+You got the raise. That day you ate your pie alone.
+They took a third one, a nephew. You two are back to sharing lunch, closer than ever.
+Name him
+Now you have a friend upstairs. He still comes down for lunch.
+Suggest tossing a coin
+The coin rolled under a cupboard. The post went to the one who crawled in after it.
+The last shift
+The oldest hand retires today. He handed you a cactus: "Water it once a month. Talk to it every day."
+Take the cactus
+The cactus listens well. A year later it flowered, at quite the wrong time.
+See the old man home
+At the gate he asked when work starts tomorrow. Then he laughed.
+The name plate
+A plate with your name has been put on the door. The name is misspelt, but the letters are gold.
+Leave it as it is
+Letters now come to that name as well. They are more polite.
+Correct it with a nail
+You can see it from afar: gold, with some character in the middle.
+Ask for no plate at all
+People find the door anyway, by the marks on the floor.
+One of three
+The order from above is to let one go. The first is late but keeps the shift laughing. The second is exact and nobody likes him. The third took out a loan yesterday.
+Fight for all three
+Upstairs they gave up. All three said good morning to you twice.
+They heard you out and chose one themselves, at random. It was the exact one.
+Choose yourself
+You said it yourself, looking him in the eye. He thanked you for that. Not at once.
+Cut everyone's hours evenly
+Everyone was equally unhappy. That is what fairness is.
+The suggestion box
+You put up a suggestion box. In a month it got one note: "The boss is kind, but sings."
+Stop singing
+A week later came a second note: "Bring it back."
+Sing better
+There are no more notes. They shut the windows now.
+Trace the handwriting
+The handwriting was yours. You remembered that evening.
+The office
+You have been given an office. It has no window, but there is a painting of one. The weather in it is fine.
+Move in
+They knock three times now. You have grown fond of that weather.
+Stay with the others
+The office went to the mops. They have lovely weather.
+A speech to everyone
+Once a year the management makes a speech. This year the management is you. There are two hundred people in the hall and one chair, and it squeaks.
+Tell it as it is
+They did not clap at once. Then they clapped for a long time.
+At the word "difficulties" the chair squeaked. After that they listened to the chair.
+Promise a bonus
+It was judged the best speech in forty years. It had five words.
+Read last year's
+One man noticed. He had written it.
+A radio on the wall
+They have hung a radio at work. Half want music, half want silence, and the watchman asks for the weather.
+Music
+Everyone worked in time. A waltz, it turned out, is slower than the quota.
+The weather
+Rain was forecast. The watchman nodded: he had thought so.
+Now you could hear who was doing what. Some began to do it.
+The counting machine
+They brought a machine the size of a room. It counts for everybody. The man in a white coat tiptoes round it.
+Ask to be the helper
+You fed it cards. At about three it made a mistake, and you were the first human to notice.
+Check it with a pencil
+It matched to the penny. The coat breathed out. So, it seems, did the machine.
+Warm yourself beside it
+It is the warmest place in the building. In winter there was a queue.
+The password
+All the computers have passwords now: a capital, a digit and a symbol. Change it monthly, tell nobody, write nothing down. You are facing a black screen.
+Try to remember
+On the ninth try. It was the birthday of a dog that has no birthday.
+Stick a note under the keyboard
+There were three there already. One of them worked for you too.
+Go to the young ones
+They did it in a minute without looking. In return they asked to be taught to sharpen a pencil.
+The group chat
+Work has started a group chat. A hundred and forty messages overnight. A hundred and thirty-nine of them say "+1".
+Read them all
+One was important. It did not concern you.
+Post "+1"
+You agreed. To what will be known on Monday.
+Mute it for ever
+The important thing was told to you aloud. As before.
+Electric light
+Electric light has been put in. A notice says: "Do not blow out." The old watchman blew at it anyway.
+Turn the switch yourself
+It was as bright as day. Everyone saw the ceiling and was upset.
+Wait to see if it explodes
+It did not. Now one can work till night, and the owner has noticed that.
+Team spirit day
+So that you trust each other, everyone was driven out to a wood. You must fall backwards with your eyes shut, and Accounts will catch you.
+Fall
+They caught you. Accounts never drops anything, it only writes things off.
+They were distracted by a squirrel. But they apologised as a team.
+Catch
+The whole supply department fell on you, one by one and with pleasure.
+Go looking for mushrooms
+You came back with a basket. Everyone united around it.
+The window war
+Some are stifled, some feel a draught. The window has been opened and shut for six days. Today both sides have come to you and are looking.
+Open it
+Half put their coats on. The other half said it was chilly.
+Shut it
+An hour later they asked to open it. The same ones who had wanted it shut.
+Move everybody round
+The cold ones sat by the stove, the stifled by the window. In six days nobody had thought of it.
+A cat on the payroll
+An extra worker was found on the payroll. It is the cat: he catches mice, is paid in fish and signs with his paw. The auditor wants an explanation.
+Stand up for the cat
+The auditor looked at the mice. The cat was given a holiday.
+Suggest a promotion
+He is now in charge of the storeroom. He does not greet everyone.
+Strike him off
+The cat left with dignity. The mice arrived without any.
+They forgot
+Today is your birthday. Nobody remembered. At lunch everybody went off somewhere on tiptoe.
+Follow them
+A pie, candles and a banner. It said "Happy jubilee", which is two years off.
+Congratulate yourself
+You ate a bun with feeling. Then everyone came in with a pie and caught you with the bun.
+A shared ticket
+The whole shift chipped in for a lottery ticket. You are to keep it: "You will not lose it." The draw is tonight.
+Keep it next to your heart
+You won a little. Shared out, it came to a button and some joy each.
+You did not win. For a week you discussed what you would have bought.
+Give it to the cashier for a receipt
+The ticket lost. You still have the receipt.
+Two bosses
+In the morning one told you to move everything to the left. At noon the other told you to move it to the right. Now they are walking down the corridor towards each other.
+Put it in the middle
+Each decided you were halfway through his order. Both praised you.
+Introduce them
+It turned out they had worked here for nine years and never spoken.
+Go to lunch
+When you came back it had all been moved. By the two of them.
+The missing lunch
+For three days somebody has been eating other people's lunches. Today it was yours, with a note: "Needs salt."
+Bring one with pepper tomorrow
+At two the chief engineer came out of the office and drank a bucket of water.
+Bring two lunches
+The second vanished. In its place lay some money and "Thank you, just right."
+Put some salt with it
+A new note: "Now that is better." They stopped stealing yours: it had become awkward.
+A grateful goose
+A recovered patient has brought a goose to the waiting room: "For you, doctor." The goose is alive and objects.
+Accept it with a bow
+The goose bruised two of the sick and one of the well. By evening he was forgiven.
+Prescribe the goose to a widow in Third Street
+One feather at bedtime. The widow is getting better, and so is the goose.
+A prescription
+A patient has brought back a prescription: no pharmacy could read it. You look at it. The hand is yours, the word is not.
+Admit it and write it again
+In capitals. The patient promised to hang it on the wall.
+Read it with confidence
+"Walks," you read. It helped.
+A confession
+An old man came in and confessed to every unsolved case of the last twenty years. He asks for a cell with a view of the river.
+Give him tea and see him home
+There is nobody at his home. You now drop in on Wednesdays, and he confesses to something new.
+Take it all down
+Nineteen he had made up. The twentieth he had not, and you closed it.
+An essay
+The essay was called "What I do not want to become". Four of them are about you.
+Give honest marks
+Two top marks: convincing, with examples.
+Read them aloud without names
+Everybody laughed, you the loudest. Four of them studied their desks.
+Set a new one: "Why"
+"Because your coat is sad." You changed the coat.
+A standstill
+Suddenly everything stopped. You can hear a fly, and the boss running this way down the iron stairs.
+Climb in and look
+A mitten was sitting in the gears. You took it out and started everything up again.
+You found the mitten. It found you too.
+Call the mechanic
+The mechanic listened to the silence, knocked once and sent a bill for knowing where.
+Listen to the fly
+The best ten minutes of the year. The fly thinks so too.
+A misprint
+The paper came out with: "The mayor solemnly opened his mouth." It should have been "the bridge". The issue is already in the streets.
+Print a correction
+The correction was read by everyone who had missed the misprint. There were many.
+Go to the mayor yourself
+The mayor hung the cutting in his office. He said it was the most accurate thing ever written about him.
+Buy up the copies on the corner
+The next day they were waiting for the paper from four in the morning, just in case.
+One too many
+The papers say twenty people are travelling. You counted twenty-one, counted again and got twenty-two.
+Count until morning
+Twins. Two pairs. They had been changing seats on purpose.
+Ask the extra ones to raise a hand
+Three did, and paid. You would never have noticed the third.
+Set off
+Nineteen arrived. The papers balanced from the other end.
+A bag of coins
+An old lady has brought a bag of small change, saved for forty years. She wants it counted in front of her, aloud and without hurry. The queue behind her reaches the door.
+Count aloud
+By the third hundred the whole queue was counting in chorus. It was right. She wept, and so did the queue.
+Weigh it on the scales
+The scales were out by one button. She took it back: it was her favourite.
+A certificate of a certificate
+A man wants a certificate stating that he needs a certificate. He has been to six windows. Yours is the seventh and last.
+Write one by hand
+You stamped it with the bottom of a glass. It was accepted everywhere.
+Walk him back through all the windows
+At the first window sat the one who had started it all. He was having tea. He finished it quickly.
+Shut the window for lunch
+He had his lunch opposite, looking at you. The stewed fruit would not go down.
+The customer who does not buy
+He comes every day, touches everything, praises everything and leaves. Today he has brought his wife and is showing her the goods as if they were his.
+Play along
+"The usual, sir?" you asked. He grew half a head taller and bought a button.
+Offer him a job
+By evening he had sold what nobody had taken since spring. His wife was the first to buy.
+Ask him not to touch
+He left. The goods now look like goods.
+Compliments to the cook
+Somebody in the dining room sends compliments to whoever cooked. Today it was you, the cat and the draught.
+Go out and take a bow
+They asked for seconds and for the recipe. You made up the recipe as you went along.
+Carry out the cat
+The cat took it calmly. His tip was bigger than yours.
+A sign
+The old men say there will be a storm tomorrow. The paper says fair. There are two days of outdoor work left, and everything lies under the open sky.
+Trust the old men and work through the night
+The storm came at breakfast. Everything was under a roof, except the paper.
+Trust the paper
+It was fair. The old men said they had meant a different storm.
+It was clear till noon. Then it was clear who had been right.
+Cover half of it
+The other half got wet. Both the old men and the paper are pleased.
+That very child
+A giant walked into the waiting room and had to stoop at the door. "You treated me as a child. They said I would not live." He is smiling and holding his hat.
+Listen to his heart
+It beats like a hammer. You listened longer than you needed to.
+Ask what he does now
+He carries grand pianos. He offered to bring you one.
+The second generation
+At the front desk sits a child with the face of a pupil you had long ago. And draws the same ship in the margin.
+Take out the old exercise book
+The ships matched to the last gun. The father came to look and sat down at the desk.
+Ask for a sea to be added
+By the end of the lesson the ship had sailed as far as the cover.
+An old acquaintance
+They have brought in a thief you used to catch when you were young. You have both gone grey. "Chief," he says, "I did run, but the knee."
+Sit and remember
+He remembered the chase over the roofs. According to him, you ran beautifully.
+Book him by the rules
+He prompted you with the clauses. He knows them better.
+Find him a watchman's job
+The best watchman in town: he knows where they will climb in.
+The last run
+The old engine is being scrapped. You know where she coughs and on which hill she sighs. There is one run left, to the scrapyard.
+Drive her yourself
+On the hill she did not sigh. For the first time. You were late: you took the long way round.
+Unscrew the plate as a keepsake
+The number has worn off, but the fingers remember.
+A lollipop
+A solid gentleman is hesitating at the counter. "When I was little you gave me a lollipop on credit. I have been meaning to come in for twenty-seven years."
+Take it with interest
+He counted it out and sighed with relief. He had, it turned out, been sleeping badly.
+Give him another on credit
+He left with it in his cheek. He will be back in twenty-seven years or so.
+Their table
+Every year on this day a couple came and sat by the window. Today he came alone and ordered for two.
+Lay the table for two
+He told the second plate the news. He left a tip from both of them.
+Sit down with him when the room is empty
+By closing time you knew how they had met. She spilt soup on him. Right here.
+The part came back
+Something made here thirty years ago has come in for repair. Inside is the stamp, and next to it are scratched your name and "sorry about the seam".
+Redo the seam
+The seam had held for thirty years. The new one is prettier, but you would not vouch for it.
+Add: "it holds"
+You closed it and gave it back. Somebody will read it in another thirty years.
+The cutting
+A woman has brought a yellowed cutting: an old piece of yours, five lines long. "My brother found me because of it. I have carried it in my purse."
+Write how it ended
+It came to six lines. Now she carries both.
+Read it again and give it back
+There is a mistake in the third line. You said nothing: the brother was found, after all.
+The last payment
+A man you once trusted on his word and gave a loan has brought the last payment. He is wearing a new suit and asks if he may stamp it himself.
+Hand him the stamp
+He banged it so hard that the inkwells jumped. Then he put another one on his cuff.
+Offer a new loan
+He turned pale, then laughed, then took it. For a cow.
+Your signature
+In the archive they found the paper that had a boulevard planted twenty years ago. The signature is yours. All you remember is that you had toothache that day.
+Go and look
+The limes are taller than the roofs. A couple was kissing on a bench. The tooth stopped hurting long ago.
+Sign for another boulevard
+You had the paper for it, and the town had the spades.
+Old landmarks
+The young ones ask how you know where to dig, where to set the net and when to get up. You wanted to explain and could not: you just know.
+Take them along at four in the morning
+Two fell asleep on their feet. The third looked where you were looking, and saw.
+Say it is your knee
+Now they all have a bad knee. The yield, however, has gone up.
+The oldest here
+You did the sum, and only the building is older than you here. The building, however, has been painted lately.
+Get painted too
+The barber did his best. At the gate they asked for your pass.
+Walk round the building
+They had not painted the back. You nodded to each other in understanding.
+A letter by name
+The firm next door wants you: a third more pay and a third longer to walk. Your boss knows already and is circling you with a pie.
+Show the letter to your boss
+You got a raise. You ate the pie as well.
+He read it and said: "A good firm." He took the pie away.
+Tear it up and say nothing
+He pieced the scraps together. Now he nods to you first.
+A fellow traveller with chess
+The old man opposite sets up his chessmen. A salt cellar stands for a rook and a thimble for the queen.
+Play
+You took the thimble. The old man raised his hat.
+Checkmated by a salt cellar.
+Ask about his life
+He has travelled this road forty times and never once looked out of the window.
+Sleep
+You dreamt you were a knight.
+Merry company
+Three men in caps offer a game, "just for fun, a dollar a go". They have their own pack, and it is warm.
+Play · $6
+They did not expect it. You got off early.
+Five aces. You saw all five.
+Call the conductor
+The conductor sat down as the fourth.
+In the window there are a field, a cow and no tricks.
+Somebody's child
+A boy of about five sat down and said his mother "will be right back". That was two stops ago.
+Look for the mother
+You found her in the dining car. She was looking for him there.
+Feed him a pie and wait · $1
+The mother came. The boy introduced you as an old friend.
+Hand him to the guard
+The guard sighed and took out a second mug.
+Not moving
+Snow on the line ahead, or a fallen tree, or a sleeping signalman. Opinions differ. Two hours already.
+Go and clear the way
+It was the sleeping signalman. You cleared him too.
+Make tea for everybody
+By the time you left, the carriage was one family. A rather loud one.
+Quarrel with the train master
+He agreed with everything. The train stayed where it was.
+The wrong suitcase
+You open the suitcase and the things are not yours: sheet music, a tailcoat and a live tortoise.
+Take it back to the station
+The violinist wept and hugged the tortoise. You got tickets and your own case.
+Sell the tailcoat
+You let the tortoise go. It left without looking back, by evening.
+A song to the bend
+Your companion sings. Loudly, and always the same song. The town is still far.
+Sing along
+By the end of the road there were two voices and one sore throat.
+Suggest another song
+He knew that one too. The tune was the same.
+At night you caught yourself on the second verse.
+A five-minute stop
+Boiled potatoes with dill are sold on the platform. You can smell them from the last carriage. The whistle has gone once.
+Run for the potatoes · $1
+You made it. The whole carriage envies you.
+You caught the train at a run, potatoes in your cap.
+Buy from the window · $2
+You got a pickled cucumber and some advice.
+Just smell it
+That is a little like eating.
+Talk in the dark
+The light went out. A voice from above suddenly asked: "Would you change your life if they let you?"
+"I would"
+"So would I," came the answer. It helped you both.
+"No"
+You were surprised how fast you said it.
+Pretend to be asleep
+In the morning everybody pretended they had slept.
+A business trip
+You are called to the office. "Pack your things. The town is {c}. We pay the ticket and the hotel, plus a daily allowance, and your room at home will wait."
+Go {w} · {n} days, {m} each
+Ask for a bigger allowance
+You bargained and went.
+The director's nephew went. They lost both him and the suitcase.
+Home again
+The town of {c} is behind the carriage window. {m}
+Say nothing about it
+They only asked about the weather. It was good.
+Tell it in two words
+"Fine," you said. They understood.
+Tell it over supper
+Everyone listened. Even the kettle.
+Tell it for a week
+By Friday the story had grown a bear.
+A hard task
+Do it yourself
+You rolled up your sleeves. The task waits: Work, A hard task.
+Leave it to another

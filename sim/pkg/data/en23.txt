@@ -1,512 +1,512 @@
-Needs a local adult acquaintance.
-This is your mentor.
-Training complete.
-Finish the current course first.
-Needs a relationship of 20.
-Needs a skill of 20 or trade of 35.
-One session a week.
-Train an apprentice
-Apprenticeship complete. Expect news in three months.
-Contact was lost.
-Now partners. Your pupil helps with local work.
-Now you learn from one another.
-You are competitors. Local promotions are harder.
-The apprentice returns
-You lost contact.
-Your pupil has surpassed you and is taking orders.
-Your pupil has an independent commission.
-Propose a partnership
-Share expertise
-Undercut the bid
-Partner
-Fellow professional
-Competitor
-End apprenticeship
-End early?
-End
-Graduate
-Take three lessons from a professional to gain a mentor. Train a contact in five weekly sessions from their page.
-Your mentor
-a crooked deal
-a purse kept
-a bribe
-a colleague blamed
-the night unloading
-Word is going round {1}: {2}. {3}
-Blackmail
-The one who knew your secret will say nothing more.
-{1} takes you aside: "I remember what happened: {2}. Silence costs {3}."
-The money is taken. How long will the silence last?
-Talk them into silence
-You came to terms. It stays between you.
-The witness told.
-You failed. By morning the whole town knew.
-Threaten
-The witness went pale and fell silent. For good?
-The witness went to the police.
-Confess
-You told it all yourself. They judged you, but less than you feared. It is easier now.
-You did not keep your word: {1}.
-You promised
-There is nobody left to keep the promise to.
-Soon you must repay {1}: {2}. Repay on the person’s page.
-Soon you are expected: {1}, in {2}. Be there before the day.
-Repay the debt
-: "You keep your word. I will remember it."
-You came as promised: {1} is glad.
-Duties
-Repay 
-Visit: 
-You are owed 
-You have promised nobody anything.
-in {1} d.
-Decisions pending
-In {1} days · {2}
-Secrets only you, and perhaps someone else, know: {1}.
-The one who saved lives
-Master of the underworld
-The one who raised a town
-A magnate of his time
-The people’s doctor
-A teacher of generations
-The workers’ champion
-Founder of a line
-The one who lost everything
-An honest man
-A kind soul
-A sharp operator
-An ordinary man of his century
-Visit the sick
-Treat one sick contact in town. Care +1 until next Monday.
-Investigate thefts
-Safety +1 until next Monday. Fame +2.
-Public lesson
-Child skill +2, bond +4. The class will write back in a year.
-Repair your house
-Restore one point of condition without hiring a crew.
-Review town accounts
-Publish treasury and employment figures. Fame +4.
-Get a rail pass
-Free rail tickets to and from work for seven days. Overnight stays cost extra.
-Review loan file
-Credit limit +20% for a week before rounding and the maximum cap.
-Help an apprentice
-Trade practice and +1 fame.
-Trade task
-You are busy or sick.
-Available in {1} days.
-You need a damaged, occupied home here.
- has recovered.
-Home condition
-{1}. Treasury {2}. Unemployed {3} of {4}. By {5}.
- · done
-Your former students remembered the lesson and sent a reference.
-Trade
-2 h · energy -12
-Credit limit
-Pass valid, days
-Circumstances changed.
-Requires Medicine 15 or three readings of Home doctor.
-The deadline passed.
-An old friend took your parent to the doctor. Classes must wait.
-Both bills wait. The illness remains.
-The doctor helped. Another child got the place.
-Tuition paid. Your parent still needs care.
-The treatment worked.
-A doctor is still needed.
-Two bills
-The family managed without you.
-A doctor’s visit costs {1}. Tuition costs the same. {2} needs an answer today. You can afford one bill.
-Pay the doctor
-Pay tuition
-Pay tuition and treat at home
-Ask friends for help
-Rain drips onto your bed.
-Retile the roof
-The ceiling stayed dry through several downpours.
-Sand in the yard pump.
-Replace the filter
-Neighbours thank you for clean water.
-The cellar potatoes are sprouting.
-Bake potato cakes to sell
-The inn bought the last batch.
-A choir rehearses next door.
-Agree on quiet hours
-The choir left you two tickets.
-Dark spots under the wallpaper.
-Trace the damp
-The wall dried and the smell vanished.
-Rats got into the granary.
-Hang the sacks high
-The saved grain was milled into flour.
-A rotten stair gives way.
-Organise a repair crew
-The crew fixed your door too.
-Broken furniture fills the attic.
-Build a swing from the scraps
-The whole street comes to use your swing.
-Two heating bills for one month.
-Compare the receipts
-The council adopted your bookkeeping method.
-A neighbour cannot read her son's letters.
-Teach her in the kitchen
-She read the next letter aloud to you.
-The stove smokes in an east wind.
-Fit a chimney cap
-Milk soured before breakfast.
-Make curds
-Muddy footprints cover the hall.
-Lay a grate outside
-A draught blows across your pillow.
-Pack the frame with moss
-An old samovar takes up a shelf.
-Find a collector
-Sparrows nest above your door.
-Lure them to a feeder
-A neighbour moved the fence.
-Check the boundary map
-The sewing machine snaps its thread.
-Adjust the tension
-A squall tore off the shutters.
-Fit new hinges
-Guests arrive unannounced.
-Serve a feast of leftovers
-Nobody wants to sweep the yard.
-Draw up a rota
-Moths in the kitchen.
-Sort the grain
-Laundry prices just rose.
-Price out washing at home
-First frost tonight.
-Cover the yard vegetable beds
-Loose floorboards shift underfoot.
-Wedge them tight
-Two tenants fight over a clothesline.
-Allocate washing days
-The clock strikes midnight twice.
-Reset the chime
-A heap of apples after the fair.
-Dry slices for winter
-Coins rattle below the floor.
-Fish them out with a hook
-The yard gate is buried in snow.
-Lead a shovelling party
-A cart wheel is stuck in a rut.
-Back the horse out
-Fog hides the road home.
-Follow the bells
-The cabman charges for a detour.
-Negotiate the usual fare
-Keys lie beside the well.
-Trace the mark on the ring
-A pedestrian collapses in the square.
-Assist until help arrives
-Bruised pears are going free.
-Select fruit for jam
-A little girl is lost at the fair.
-Describe her from the stage
-A puddle blocks the shop door.
-Lay a plank crossing
-An extra weight on the butcher's scales.
-Recalculate the change
-The bathhouse queue turns ugly.
-Suggest numbered tickets
-The organ grinder's handle sticks.
-Inspect the gears
-The baker needs a taster.
-Compare sourdough starters
-Blackberries ripen in the hollow.
-Clear a path through thorns
-Rowboats for hire in the park.
-Row a lap upstream
-Unpriced books on a stall.
-Spot a first edition
-Two teams booked the same pitch.
-Organise a tournament
-A strongman invites challengers.
-Try arm wrestling
-Luggage covers the last train seat.
-Ask for a seat
-Litter along the riverbank.
-Hand out cleanup bags
-The club needs a reader tonight.
-Recite a fable
-A photographer broke a tripod.
-Make a folding support
-The market awning blew loose.
-Tighten the guy ropes
-A dealer swaps crockery for scraps.
-Put together a good bundle
-Library cards are mixed up.
-Sort the catalogue by subject
-A parcel has the wrong address.
-File a return
-Your boots rubbed your heels raw.
-Visit the dressing station
-A torn poster lacks its title.
-Guess the play from its cast
-A stray fears the crowd.
-Coax it through with a game
-The miller offers a sack of bran.
-Bake travelling biscuits
-Porters mixed up laundry bundles.
-Sort the tags for a fee
-Three critical patients arrive together.
-Triage the patients
-A survivor wrote to the paper.
-Two charts bear one surname.
-Check examination dates
-A patient fears anaesthesia.
-Explain the operation
-The night ward lacks linen.
-Release emergency stock
-Two thermometers disagree.
-Test the instruments
-Trainees mix up ward notes.
-Lead a practice round
-A relative demands a patient's file.
-Defend confidentiality
-Staff have missed three days off.
-Replan cover
-A witness recalls a vanished sign.
-Check old photos
-The photo confirmed the defendant's alibi.
-The interpreter never signed.
-Request a fresh hearing
-A boy fears identifying a robber.
-Interview him with his mother
-An unusual knot links two thefts.
-Compare the exhibits
-A mob demands instant punishment.
-Explain due process
-A factory owner hid the timesheets.
-Demand the records
-The evidence log is missing.
-Reconstruct it from receipts
-Neighbours dispute a shared shed.
-Negotiate a settlement
-Night students doze after work.
-Use factory examples in class
-The entire class passed for the first time.
-A student hides a notebook.
-Speak privately after class
-Parents oppose a new textbook.
-Give an open lesson
-Two essays match word for word.
-Hold an oral test
-Tutors want an empty room.
-Plan evening rentals
-The back row has no desks.
-Salvage tables from storage
-Older pupils mock newcomers.
-Pair up the pupils
-The staff meeting enters hour four.
-Call a vote
-A machine jolts when stopping.
-Insist on a brake inspection
-You earned a bonus for preventing a crash.
-The floor sags under a workbench.
-Reinforce the joists
-The workshop lacks blanks.
-Swap materials with another shop
-A newcomer got a double quota.
-Reassign the work
-Metal scraps go to waste.
-Turn scraps into fasteners
-Defects appear only late in the day.
-Compare shift logs
-A foreman retires without drawings.
-Document the techniques
-Dust hangs in the workshop.
-Check the extractor
-An unsigned payroll reaches the paper.
-Verify it with the treasurer
-Your article prompted an audit.
-A headline blames an innocent man.
-Rewrite the front page
-A censor cut half an interview.
-Appeal the ban
-The last letter vanishes in print.
-Adjust the type frame
-A poet withholds permission.
-Negotiate edits
-An advertiser missed the deadline.
-Lay out a supplement
-Fire victims avoid reporters.
-Listen without taking notes
-An obituary names a living person.
-Contact the family
-A broken axle blocks the route.
-Route traffic around it
-Merchants adopted your detour.
-Two shipments got mixed up.
-Sort them by waybill
-Passengers demand refunds for a delay.
-Arrange a connection
-A cable snapped by the depot.
-Inspect the hoist
-A load differs from the manifest.
-Inspect the seals
-A relief crew is stranded in snow.
-Lead them to shelter
-A gate turn is too tight.
-Mark a safe approach
-The night route is unlit.
-Set out signal lamps
-A widow faces foreclosure.
-Reschedule the debt
-The family paid off the debt and kept the house.
-An extra zero in the accounts.
-Trace the original entries
-A depositor wants everything in cash.
-Negotiate instalments
-A power of attorney postdates a death.
-Halt the transaction
-Two firms pay for one storeroom.
-Consolidate leases
-The till closes before shift end.
-Arrange on-site payments
-A clerk struggles with interest.
-Teach with an abacus
-One company lists three addresses.
-Check the register
-A village vanished from the aid list.
-Reinstate its application
-The village received its first flour shipment.
-New house numbers delay letters.
-Cross-reference addresses
-A new fee confuses the public.
-Explain with a worked example
-An old man files his tenth complaint.
-Investigate earlier refusals
-A pass carries two different seals.
-Verify the stamps
-Two departments pass a complaint back and forth.
-Assign a case officer
-The budget uses last year's prices.
-Update procurement costs
-A queue formed at dawn.
-Arrange a second counter
-Shoppers pass the window by.
-Group goods by purpose
-You earned commission on higher sales.
-A discount wipes out the margin.
-Calculate a minimum order
-A shopper blames the apprentice.
-Count the change in public
-A costly watch lacks a serial number.
-Verify its origin
-A bread queue blocks another stall.
-Redirect shoppers
-Cloth sits unsold.
-Hold a sample show
-A regular stopped coming.
-Find out what went wrong
-A delivery lacks papers.
-Demand an invoice
-A banquet moved up an hour.
-Resequence the courses
-The organiser booked a second banquet.
-One cook faces a full dining room.
-Delegate simple dishes
-Milk arrives instead of cream.
-Adapt the sauce recipe
-Two families booked one table.
-Offer adjoining tables
-Feed is spoiling in damp sacks.
-Dry it on a platform
-A shed winch seized.
-Replace its bushing
-Fresh produce loses value by dusk.
-Find a preserving cooperative
-Seasonal hands have no lunch.
-Set up a field kitchen
-Your child wants to count change.
-Play shop
-Your child caught a mistake at the market.
-Your child dreads the blackboard.
-Rehearse at home
-Your child volunteered first today.
-School needs a model bridge.
-Build a span together
-Your bridge held the most weights.
-Your child lost a borrowed book.
-Face the owner together
-The book turned up under a school bench.
-Music lessons end in tears.
-Try a familiar tune
-Colds spread at school.
-Arrange a check-up
-Class overlaps your shift.
-Arrange another time
-Your child plays a tree.
-Write the tree a monologue
-Coins vanished from a piggy bank.
-Trace purchases together
-School breakfasts cost more.
-Pool orders with parents
-Your child dreams of camping.
-Pitch a backyard tent
-A quarrel split up a playgroup.
-Plan a reconciliation
-Toy train wheels fell off.
-Explain how an axle works
-School records show the wrong birth year.
-Correct the entry
-Children have nowhere to play ball.
-Secure a yard space
-Your child refuses porridge.
-Make breakfast together
-The primer bores your child.
-Make a street-sign alphabet
-Your child saves for skates.
-Start a savings book
-The bicycle is too big.
-Teach balance
-Your child wants a different club.
-Find a trial lesson
-Your partner misses home.
-Plan a surprise reunion
-Relatives offered help at home.
-Your budgets clash.
-Try a shared envelope
-You agreed on your first joint purchase.
-Your anniversary approaches.
-Write a duet
-The duet became your family song.
-Your schedules barely overlap.
-Arrange a shared day off
-Friends invite you out, your partner wants quiet.
-Agree on a short visit
-Your partner misses a childhood dish.
-Recreate it from memories
-You both need work space.
-Partition the room
-A note from your first date is missing.
-Search old coat pockets
-Your partner wants to dance.
-Learn the steps together
-A bad swap tempts your partner.
-Find a counteroffer
-Relatives dispute married names.
-Explain the couple's rights
-You gathered a winter's worth of mushrooms.
-Sort the haul
-Work makes your partner jealous.
-Agree on work boundaries
-One of you does all the chores.
-Divide responsibilities
-Your partner wants a loom.
-Make a trial frame
-Family portraits have no names.
-Ask relatives to identify faces
-A cousin found the other half of the album.
-A relative complains of fatigue.
-Visit the doctor together
-A follow-up put the family at ease.
-Family land papers are missing.
-Request an archive copy
-The excess land fee was refunded.
-An old feud resurfaces at supper.
-Break the tension with a story
-Relatives received a sack of flour.
+Ask the doctor if all are needed
+Two are. The others had prescribed one another.
+The address book
+You are copying addresses into a new book. The old one was thicker. You got as far as the letter M and put down the pen.
+Copy everyone, as it was
+The new book came out as thick as the old. As it should be.
+Write to those who will answer
+They all answered. One sent six pages and a dried daisy.
+Dancing in the park
+A band is playing in the park. They are playing what you once danced to when you stepped on the foot of someone very important. The foot, it must be said, forgave you.
+They made a circle round you. The drummer sped up.
+Your knee had its say. You heard the rest standing on one leg, with dignity.
+Conduct from the bench
+The band obeyed. Except the trumpet.
+The recipe
+A neighbour asks for your soup recipe. You write "a little salt", "until it is good" and "then wait", and see that you have no other recipe.
+Ask her to cook it with you
+She measured everything with a spoon and wrote it down. The soup came out yours. She threw the notes away afterwards.
+Hand it over as it is
+The whole street now cooks from that recipe, and everyone's is different.
+The young doctor
+The doctor is younger than your coat. He speaks loudly and slowly, as if you were standing on the other bank of a river.
+Answer in the same way
+You talked across the river. At the third question he laughed and sat down beside you.
+Listen and nod
+All that he said was right, though.
+Snow
+The first snow has fallen. You have seen it so many times that you need not have got up. You got up.
+Walk on it before anyone else
+The footprints go from your door to the corner and back. Nothing else has been written on the street yet.
+Make something of it while no one looks
+By noon your snowman had a scarf, by evening a family.
+The light left on
+The neighbours say they set their clocks by your window: the light goes out at ten. Yesterday you read late, and three people came to ask if all was well.
+Give them all tea
+They left at one in the morning. The whole street overslept the next day.
+Put the light out at ten sharp
+The post office, the bakery and you. Time rests on your shoulders.
+A menu without prices
+You were given a menu with no prices. The next table orders without looking. One of them is holding a pencil that shakes.
+Ask aloud what the soup costs
+The room went quiet, and then the same was asked at six more tables.
+Order bread like a connoisseur
+The bread came on silver, under a lid. It was superb.
+The violinist at your table
+The violinist has stopped at your table and will not leave. He is on his fourth piece and is looking into your plate.
+Give him the cutlet
+He ate standing, beating time with his bow. Then he played a fifth, the best one.
+Ask for something quiet
+He sat down beside you and was silent for two minutes in A minor.
+The live fish
+The cook brought the fish out on a dish for your approval. The fish opened its mouth and seems to have something to say as well.
+Release it into the fountain
+It lives there still. The waiters call it by your name.
+Approve
+It was good. You asked for a napkin over its eyes.
+Eight forks
+There are eight forks to the left of the plate. The neighbour on your right has taken the third and watches which one you will take. He does not seem to know either.
+Take the smallest and eat everything with it
+At the next tables they exchanged looks and changed forks. The waiter made a note.
+The soup took you forty minutes. But there was no hurry.
+Eat with your hands
+The lady opposite sighed with relief and took off her gloves.
+Someone else's birthday
+The whole room is singing and carrying a cake to your table. It is not your birthday today. The cake bears another name and a great many candles.
+Blow out the candles
+The one whose birthday it was sat at the next table. He said it was better this way: he could no longer manage them.
+Find the real one
+He was hiding in the cloakroom. You ate the cake there, among the coats.
+The cooks' quarrel
+Two cooks came out of the kitchen and ask you to judge whose sauce has more soul. The sauces are identical. So are the cooks.
+Choose the left one
+The left one wept with joy, the right one from the onions.
+The left one was yesterday's. It had a day more of soul.
+Mix the two
+The brothers had not spoken since spring. The sauce is now served under both names.
+A forgotten briefcase
+There is somebody's briefcase under your table. It is warm and, if you listen, it purrs.
+A judge in his gown came running, made you promise to say nothing and gave you {s} for your trouble.
+Open it a little and share your food
+A paw came out of the briefcase, took the fish and went back to its papers.
+The best table
+You were moved to the best table. A minute later it was clear why: a minister now sits at the worst one, and the ceiling is dripping on him.
+Change back with him
+The minister said that nothing like it had ever happened to him. Then he made a note about the roof.
+Send him the little umbrella from your dessert
+He stuck it in his hair and finished his soup.
+The judge's cottage
+The judge's cottage has stood empty since autumn. The gate is tied with a bow. A note on the door says: "The key is not under the mat."
+Look under the mat
+The key was under the mat. The judge is no liar by trade.
+Under the mat there was a second note: "We did tell you."
+Through the attic
+The attic was full of dried apples. You followed the smell and were not mistaken.
+The roof held, the drainpipe did not. The judge himself heard it fall, three streets away.
+Retie the bow and leave
+The bow came out better than before.
+The clock shop
+A clock shop at night. Forty pairs of hands tick behind the glass, all showing different times. The watchman sleeps under the slowest.
+Open the back door
+The lock gave on the stroke of twelve.
+All the clocks struck at once. For the first time in forty years.
+Go in when they begin to strike
+Midnight lasts eleven minutes here. It was enough.
+A cuckoo came out, saw you and stayed to watch. You could not do it in front of her.
+Set your watch and leave
+By the handsomest one. You now run forty minutes late.
+Somebody's kitchen
+You are standing in somebody's kitchen in your socks. The table is laid for one and the soup is still warm. So the house is not empty.
+Go on, on tiptoe
+One floorboard in forty creaked. They know it here and pay no attention.
+The sock caught on a nail, the nail on a bucket.
+Eat the soup
+The soup was excellent. Nobody came, and you even washed the plate.
+The soup was too salty. You began to cough.
+Leave and shut the door
+So that it would not get cold.
+The parrot
+In the corridor there is a cage under a shawl. From under the shawl somebody asked: "You again, Theodore?"
+"Me. Go to sleep"
+"Wipe your feet," said the parrot, and fell silent.
+"Not Theodore!" the parrot screamed all over the house.
+Give it a rusk
+Only the rusk could be heard.
+It did not like the rusk. It said so loudly.
+Leave in Theodore's place
+"And do not come back," said the voice behind you.
+The safe
+Behind the general's portrait is a safe. On a slip of paper stuck to the general is written: "Mother's year of birth."
+Turn it and listen for the clicks
+Mother was born in a good year. Inside there was {s}.
+There were more clicks than needed. The last one came from behind you.
+Take the general
+The frame was worth more than the general: {s}.
+The general was recognised at the pawnshop. He turned out to be alive and came in person.
+Letters in the box
+There is no money in the box. There are letters tied with a ribbon, and a cheap ring beneath them. The silver spoons lie next to it, in plain sight.
+Take the spoons, leave the letters
+The spoons made {s}. Later the newspaper carried thanks for the letters.
+The spoons clinked on the stairs. Letters would not have.
+Put it all back
+You tied the ribbon the same way, bow to the left. You left by the door.
+The house with a piano
+On the first floor somebody is practising the same scale. As long as he makes mistakes, nobody in the house hears a thing.
+Go in on a wrong note
+There were enough wrong notes for three of you.
+Tonight, of all nights, he played it right.
+The pipe sang a G. He was pleased and played it too.
+The pipe ended before the wall did.
+Hear it out and leave
+On the fortieth try he got it. You almost applauded.
+The pharmacy
+A pharmacy on the corner. A green globe glows in the window, and everything under it looks drowned: the powders, the scales and a door with a single bolt.
+Lift the bolt
+The bolt sighed and opened. It smelt of mint.
+There was a bell on the door. For those taken ill at night.
+Ring and ask for drops
+The chemist went down to the cellar for the drops. You were left alone with the till.
+They sold you the drops. Bitter ones.
+Go home, green
+You still glowed a little at home.
+The guarded mansion
+A watchman walks round the mansion. Exactly four minutes a lap. You timed him by a watch bought from the man himself.
+Climb over while he is round the corner
+You did it in three. For a minute you just sat on the wall.
+He was in a hurry today: they were keeping supper for him.
+Walk behind him in step
+For two laps you guarded the mansion together. On the third you turned in at the door.
+He turned round and was delighted: his relief! You had to walk till dawn.
+Wish him good night
+He said you were the first in nine years.
+The night warehouse
+The warehouse gate has a padlock the size of your fist and a notice: "Fierce dog. Fierce watchman too."
+Deal with the padlock
+The padlock was for show. So was the dog.
+The dog and the watchman took turns. Tonight both came out.
+Ride in inside a crate
+You were carried in, put down and counted. The number was right.
+The crate went onto a train. You walked back and had time to think.
+Correct the comma and leave
+The notice was improved.
+The nursery
+The door led to the nursery. Two in nightshirts are looking at you. "Are you Father Christmas?" asks the little one. The elder says nothing and holds a whistle.
+"I am. Go to sleep"
+They lay down. You had to promise a horse.
+The elder tested you with a question about reindeer. You got the reindeer wrong.
+Tell a story
+The story was about an honest thief. They fell asleep at "honest".
+At the most frightening part the elder blew the whistle.
+Leave by the window and leave a sweet
+In the morning they were telling everyone that he had come.
+The other burglar
+In the dark room you bumped into a man in a mask. He took fright as well. "This is my house," he whispers. "I mean, I was here first."
+Split it: he takes downstairs, you take up
+You worked quietly and politely. On the stairs you gave way to each other.
+He dropped the sideboard. All of it.
+Let him have it
+A week later half a silver fork was pushed under your door.
+Mirrors
+The corridor is all mirrors. Burglars are coming at you from every side, each with your face. One of the doors is real.
+Feel your way
+The real one was warm.
+You apologised to a mirror. Loudly.
+Follow the most confident one
+He knew the way.
+He led you to the owner.
+Leave while there are many of you
+You all left at once.
+The collection
+Coins under glass, old books on a shelf, a stuffed owl in the corner. The owl is looking at the books.
+The coins
+Half were chocolate. The other half made {s}.
+The glass was on a spring, with a bell.
+The book the owl is looking at
+A first edition. The owl knew its books. You got {s}.
+A cookery book, with notes. You later made one of the dishes.
+The owl
+The fence paid {s} and for half a day would not turn his back on it.
+Granny's savings
+In a stocking under the mattress there is money tied with thread. On the thread is a tag: "For my grandson's schooling."
+There was {s}. The tag stuck to your finger and would not come off till morning.
+You straightened the mattress. The thread is tied with your knot, a stronger one.
+Add something of yours · $5
+She counts it every Sunday. That Sunday she counted it four times.
+An empty house
+The cupboards stand open, the nails have no pictures. Creditors cleaned the owners out long ago. A note on the table: "Sorry, there is nothing left. Tea in the tin."
+Have some tea
+The tea was good. You washed the cup.
+Look under the floorboards
+The creditors had not looked under the third. There was {s}.
+Under the boards was a second note: "We did say."
+Ice
+An ice swan is melting in the middle of the room. Nobody dares to tell the head waiter that it already looks like a duck.
+Tell him
+The head waiter looked and rewrote the menu: "Duck."
+Move it nearer the window
+At night the cleaner carried it to the river. There it swam.
+The poet
+A poet came up to your table. For a supper he will recite an ode. Without a supper he will recite two.
+Feed him
+He ate in silence. It was his finest work.
+Hear both
+The room applauded you, for patience.
+Somebody else's bill
+They brought you the wrong bill. It has only water and bread, and in pencil at the bottom: "Sorry, that is all." At a far table two people are counting change.
+Pay it and send them supper · $9
+They looked round for a long time for someone to thank. You studied the chandelier.
+Give it back to the waiter
+His mistake was in your favour. Yours was not.
+The waltz
+The orchestra struck up a waltz and the light fell on you. Somebody in the room has decided that you can.
+Dance with the chair
+The chair led. The critics praised the chair.
+Drop your napkin and dive after it
+Under the table you met two others. Pleasant people.
+A rise in pay: 
+Your pay is cut by 
+ is now among your contacts.
+There will be a trial.
+You were dismissed for refusing to sign a paper.
+A pension a week: 
+A new age: {1}.
+{1}: back came the year {2}.
+{1} {2} called you in, examined and cured you. Free of charge.
+money in a wonder, 
+a letter to yourself on its way
+The rules of this time
+Put into a wonder: 
+. No news yet.
+They say everything will soon change. They always say so.
+The times
+The other life
+At the station a man sat down opposite. Your coat, your walk, your way of folding a ticket in four. You began to talk. When young he stood at the same door as you, only he went in at the next one. He lives in {c}.
+Ask him about everything
+Tell your own life as if it had all been on purpose
+Visit him in {c}
+He has a house, a quiet yard and three chairs on the porch. One is always empty. "I keep wondering who should be sitting on it," he says. "You wonder too, don't you?"
+He has a house, a quiet yard and three chairs on the porch. One is always empty. "You told it so well at the station," he says. "For three days I was sorry I took the wrong door. Then I saw that you were too."
+Sit down on the empty chair
+your other life
+Ask what he regrets
+Catch the evening train
+Live three months of your own life
+Ignatius sent a one-page letter. "I sat down and counted which of us has lived better. It came out even, not counting the chair. I have sent you the chair by freight."
+Ignatius sent a one-page letter. "You asked what I regret. I wrote the list for a week; it came to four points, and three are about the weather. The fourth I did yesterday. Thank you." He has sent you the chair by freight.
+Ignatius sent a one-page letter. "You left so quickly that I understood: you have an empty chair at home too. Mine is one too many. I have sent it to you by freight."
+Put the chair by the window
+Send him yours in return
+The shut room
+{p} has shut the door. Not slammed it: shut it, politely, like a lodger. Until now that door was only for playing hide-and-seek.
+Leave tea by the door
+Wait two months
+The door opened by itself. {p} is holding a notebook. There is a plan in it: where to go, what it costs and whom to tell in what order. You are number four on the list.
+The cups by the door came back empty. Today {p} came out with the cup, and with a notebook. There is a plan in it: where to go, what it costs and whom to tell first. You are number one, written in not long ago.
+Give $10 for the first point
+Ask how to help
+Explain why it is foolish
+Live half a year more under one roof
+The plan lies on your desk. Every point is crossed out except the last, added in another ink: "Come home." No date, and it does not say how many times.
+The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.
+Tell how you left home
+Add a point in your own hand
+They have hired Leo at your work. He does in a morning what takes you a day, and whistles while he does it. The boss has started coming to watch. Not you.
+Show him where he goes wrong
+Learn from him
+Hide the whistle
+It turned out he has no whistle. He does it himself.
+Work ten weeks
+Leo has made a mistake. A bad one, in front of everybody, and for the first time he is not whistling. The boss asks who was standing next to him yesterday. You were.
+Take half the blame
+worked beside you
+Say how it was
+Look at the ceiling
+Work eight weeks more
+Leo stayed behind after the shift. "You once asked me with your eyes how I manage it all. I do not. I whistle so that nobody hears how afraid I am." He paused. "Of you most of all."
+Leo has been moved elsewhere. A slip of paper lies in his place: "Thank you for saying nothing. I saw the ceiling too. There is a crack like a river." You looked up. It really is like one.
+Start whistling
+Admit that you were afraid too
+A neighbour died, and you helped to carry out his things. Forty years in rented corners fitted into one [1935:cart|van]. On top lay a key that fitted nothing. The landlady gave it to you: "Take it. He had no place of his own either."
+Hang the key on a nail
+Carry it in your pocket
+Live in a home of your own
+The key did not fit your door either. You ordered a lock to fit it. The locksmith said nobody does it that way round, took the money and did it. Now your door opens with the key of a man who had no door.
+Open and shut it three times
+Order a second key for guests
+Until spring
+In an old coat you found a note in your own hand: "Return $12 to Faina before spring." There have been many springs since. The address is in your hand too: {c}.
+Go there
+First remember what the money was for
+For a ticket. You were in a hurry then, and you were right to be.
+Faina does not remember the debt; she remembers you: you were running for a train and left your umbrella. It stands in the corner. "I kept waiting for rain, to have a reason to write. We have plenty of rain here; it is just that the reason always seemed too small."
+Return the $12
+kept your umbrella
+Stay for tea and not mention the debt
+Live two months
+A parcel came from Faina: the umbrella, mended, and your note. Across it is written: "Received. Now nothing ties us, so come for no reason at all."
+A parcel came from Faina: the umbrella, mended, and a note: "You never did return the twelve dollars. I did not remind you on purpose. As long as you owe me, you will come."
+Open the umbrella indoors
+Write to her without waiting for rain
+What it began with
+A letter came from {c}. The hand is strange to you, but the story in it is yours, the very first. They ask you to come.
+An envelope came that smells of bread. Yevsey's granddaughter writes: on Friday the bakery in {c} will heat its oven for the last time, and an old promissory note still hangs framed on the wall. "Grandfather said to give it to you alone."
+An invitation with a seal came from your village. There was no seal there before. They are getting a train; the first one goes to {c}, and there is nobody to cut the ribbon: "You left before everyone. Who else?"
+The town that was raised from rubble has sent you a water bill. On the back: "This is a joke, we did not know how to begin. Come to {c}: the architect is gathering those who remember how the houses stood."
+The workshop where nobody looked away is keeping an anniversary. The letter from {c} has a list of guests, and against your name a note: "Will come. Slowly, but will come."
+Rosa has sent a ticket to her last exhibition, in {c}. On the ticket is your portrait, the very first. Below, in pencil: "I shall not open without you."
+The factory you once left is putting out its chimney. In {c} they are gathering those who breathed it, and ask you to say a few words. "Short ones," it adds in brackets. "We understand."
+A parcel without a letter came from {c}: a pocket watch that has stopped. Inside the lid, scratched in Akim's hand: "The last one. No hurry."
+A letter came from a notary in {c}: "Lazar asked us to give you a notebook when he was gone. He told us not to hurry, and we have not hurried."
+Gregory sent three lines: in {c} they are letting out a lad whom nobody will meet. "You know what the first month is like. Tell him something. Me he has already heard."
+A notary has forwarded a key. Old Mr N., who wrote to your aunt all his life, has left a house too, in {c}. The paper has one line: "Your turn to decide which winter will finish it."
+In {c} they have opened a shelter for those who crossed the border. They need somebody who remembers what it is not to know the words. There are three mistakes in the letter, and you can tell that the writer was not using a native tongue either.
+The orphanage where you and your sister were led down different corridors is being pulled down. The archivist in {c} writes that another postcard was found in the wall. The same windmill, only the wind is from the other side.
+Andrew's son has built a bridge. It opens in {c}. There are two lines in the invitation: "A train will be the first to cross. Those who remember Father will be the first to walk."
+The boatswain sent a telegram, as always without stops: "Come {c} launching new one guess the name stop." The stop he did write after all, as a word.
+The hospital that opened in your father's house asks you to come. The new head doctor writes from {c}: the old furniture is being repaired there, and something was found behind the chair by the window.
+Your first painting was stolen. Then it was brought back, to {c}, with a note: "Looked at it for a year. Thank you." The detective does not know how to file this and asks you to come.
+The officer you reported to on Fridays has died. There is a line for you in his will: that very book, and a request to take it to the museum in {c}. "Let them see what handwriting that was."
+The neighbour's boy from the edge of your field has grown up and writes from {c}: he now teaches others to plough and tells everybody about you. His pupils do not believe that you exist.
+Pack and go
+Ask whether you may stay away
+The answer was quick: "You may. We are waiting for you."
+They knew you at once, though you did not find yourself in the old photograph.
+The last bread was taken out in front of you. The granddaughter gave you the frame, and then took one more loaf out of the oven: everyone had forgotten it except Yevsey. Scratched into the bottom crust in his hand: "We are even."
+Young people from the village came to the train with scissors on a cushion. Half of them are leaving, half came just to see you. The scissors turned out to be blunt, and you all tore the ribbon together.
+On the table is a model of your street before the disaster. One house is missing, and everybody looks at you. You put a matchbox where the only lamp burned that night. "Now it is complete," said the architect.
+Everyone came to the table in their own way: some with a stick, some on wheels, some holding on to the wall. They sat down at the same moment. Vera said it had taken her thirty years to arrange.
+There is one wall in the hall, and on it your face, year after year. People walk along it slowly and smile by the last picture. Rosa stands behind and counts those who go back for another look. She lost count in the second hundred.
+The smoke ended at noon. Everyone fell silent and listened to the others breathing. Then you said your few words. It came out long, and all in one breath.
+You were met by a woman whom Akim had also taught with his hands. You mended the watch together, all day and without a word. When it started, you both laid your palms on it to hear.
+The notebook holds everyone who owed Lazar. Against your father's name is a long column, and below it: "Settled. A pity, now there is nothing left to talk about." The other debts he had crossed out himself, every one.
+The lad came out, looked round and saw nobody. You waited until he saw you. In his pocket were $11 and a paper. You asked if he was hungry, and gave him no advice at all until evening.
+The house is tiny but stands straight. On the table is the other half of the correspondence: your aunt's letters, every one, year by year. You lit the stove and read them aloud, so that the house could hear too.
+A girl with a bundle said something to you in a language you had not heard for years. You answered. The keeper of the shelter wrote her name without a mistake: you spelled it out.
+On the back, in a child's hand, are your name, your sister's and a third one. The archivist took off his glasses: "That is me. I was in the next corridor. That is why I came to work here."
+You walked across the bridge and listened. It hummed evenly, as it should. In the middle Andrew's son stopped and pointed without a word at one rivet. Stamped on it: "Build."
+The side of the new "Seagull" still smells of paint. The bottle broke at the third try. The boatswain said it meant a long life, and turned away. The deck moved under your feet. At last.
+There are notches on the wooden frame behind the chair: your height at seven, at nine, at twelve. And higher up, cut with another knife and by a shaking hand, one more, with a note: "At the factory gate. By eye."
+The thief came to the station himself, old, in a clean shirt. He asked whether it was finished. You looked at the painting for the first time in many years and asked for a brush. One stroke was enough.
+The book lies under glass. The guide speaks of stern times, while on the open page there is a tea stain and a note by the officer: "Lost to me again today. On purpose, I think."
+Twenty pupils watched you take a handful of earth. You smelled it, thought and said: "Too early." Everybody wrote it down. The next day it snowed.
+Tell how it really was
+Be silent together
+Take something to remember it by
+Somebody else's tools
+A girl of about fifteen came to you with tools wrapped in a towel. The tools are not hers, nor is the towel. "They told me you get angry when a thing is badly made. That is what I need."
+Take her on
+Give her one task and see
+She nodded and left. The towel stayed on your chair.
+Three months with a pupil
+Zoya has spoiled a thing that must not be spoiled, and brought it to you herself, without waiting to be asked. Red eyes, chin forward.
+Zoya did the task badly. Then once more, badly but in another way. Today she brought the seventh, put it on the table and turned to the window so as not to see your face.
+Show her the first one you spoiled
+Tell her to do it again by morning
+Do it together, in silence
+Teach for half a year more
+The customer asked whose work it was. You were going to say "mine", looked more closely and saw that it was not. It was better.
+Zoya finished before morning, as you told her, and went to sleep. The customer asked whose work it was. You were going to say "mine", looked more closely and saw that it was not. It was better. And sterner.
+Say: "Hers"
+your pupil
+Say: "Ours"
+Father's chair
+You have carried your father's chair from place to place and never sat on it. Today you did: there was nowhere else. The back clicked, and a ticket to {c} fell out of it. Unused.
+Go to the address on the back
+Look at the year on it
+The year you were born. The date is a week earlier.
+An old watchmaker lives at the address. "He was going to study with me. He was going to for twelve years. Then he wrote that you had been born and he had changed his mind. He wrote it without a grudge, even cheerfully."
+Ask for the letter
+Ask for one lesson, on his behalf
+Live three months more
+You put the chair at the table. Guests sit on it, and nobody knows why you look at it when they have gone.
+You read the letter a line a day. The last one is this: "A creature has moved in here that screams at exactly six in the morning. So I have a clock now."
+You put a clock together. Badly, at the third try, but it goes. The chair no longer clicks. Perhaps that is what it was waiting for.
+Sit down on the chair
+Give the chair to somebody who needs it more
+The shop across the street
+A shop has opened opposite your business. The sign is the one that hung here before you came, only repainted. There is a young woman behind the counter. She nods to you every morning, and that is worse than if she did not.
+Go in and buy something · $5
+Undercut her
+Nod back
+Three months across the street
+You have been nodding to each other for three months. Today she crossed the street. "Father asks whether the porch is holding. He built it himself when the house was ours." The porch is holding. Better than the rest.
+She wrapped your purchase and said: "Father said you would come. He said it for twenty years." Father sits at the window under a rug and looks at your door without any anger, as at the weather.
+A month after your prices she came herself, with a notebook. "Father wrote everything down. Here is the last time: the same prices and the same month. You gave up by October then too. I shall wait."
+Offer to do one job together
+the shop opposite
+Talk to the father
+Go back to your side
+Live half a year more
+There are two signs and one queue: people cross the street as it suits them. The old man at the window counts the customers and announces the score in the evening. Today it is a draw.
+You talked to the old man all winter, mostly about the porch. In spring he said: "Twenty years ago I would have done the same. That is why I was angry." He now counts customers for both sides. Today it is a draw.
+At night a shelf fell in their shop, and you heard it across the street. In the morning you stood there with a hammer before you had decided to go. The old man counted the nails aloud.
+Cross the street
+Hang one lamp for both
+The second shift
+The doctor listened to you for a long time, then asked for silence and listened more. "Nothing terrible. It simply works two shifts. When did you last do nothing?" You tried to remember, and he wrote that down on the card.
+Promise to rest
+Ask what happens if you do not
+"Then you will rest for all of it at once," said the doctor.
+Live more quietly for a month
+You are sitting on a bench by doctor's orders. Beside you sits a man with the same prescription. After an hour it turned out that he cannot do it either.
+Learn together: tomorrow at the same time
+from the same bench
+Feed the pigeons strictly by the clock
+Mend the bench
+Go on like this for two months
+The doctor listened again and called in a colleague: "Here, listen. This one has learned how." The colleague listened with envy.
+The doctor listened again and sighed: "Going like a hammer. What have you been doing?" You told him about the bench. He thought and asked whether you would look at his chair.
+Thank him and walk home
+Sit there a little longer
+The green town
+In the atlas you looked at as a child {c} was coloured green, and you decided that the whole town was green. You never checked. Your legs still go, and so does the train. Some day one of the two will stop.
+Pack a suitcase
+Pack a suitcase and take the atlas
+{c} turned out to be of the ordinary colour. You sat down in the square, disappointed, and only then read the notice on the bench. It was painted this morning. Now you are green too.
+Laugh until the painter comes
+paints benches
+Walk round the whole town in that coat
+Go back home: {h}
+At home they asked you what {c} is like. You thought about it and answered truthfully: green.
+Shut the atlas
+Give the atlas to somebody younger
+The notebook
+You bought a notebook to write down how it all was. On the first page you wrote "It was like this" and sat over it until evening.
+Begin at the beginning
+Begin with what you remember best
+Begin with what you never told
+Write for two months
+The beginning came out long. By page forty you are still nine years old, and you have a toothache.
+What you remember best turned out not to be the main thing. Three pages about soup. About the soup, and about who cooked it.
+You wrote down what you had never told. It came to four lines. You had thought it would take the whole notebook.
+Go on writing it as it was
+Improve a few things
+Tear out one page
+Finish it: three months more
+A neighbour asked to read the notebook. He brought it back in a week and stood in the doorway for a long time: "I am in it too. I did not know you had seen that."
+In the improved life you are taller and always know what to answer. It reads well. The last page you did write as it was. It is shorter, and people go back to it.
+You burned the page you had torn out, and then wrote it again from memory. It came out shorter and, it seems, kinder. Now it is back in its place.
+Put it in the drawer where it will be found
+Take it to the library
+The apple tree
+An old man at the market is selling an apple sapling. "Fruit in seven years or so." He looked at you and halved the price. You took offence and paid in full.
+Plant it under the window
+Plant it by the school
+Wait half a year
+In winter hares gnawed the sapling. The neighbours say it will not live. They said the same about you last year; you heard them.
+In winter hares gnawed the sapling, and in spring a ball hit it. The caretaker says it will not live. The schoolchildren have put up a fence of four skis around it.
+Wrap the trunk in sacking
+Have a word with the tree
+Wait one more year
+There is one apple on the tree. Five years early, crooked, and sour enough to make you weep. You ate half and did not pull a face: the tree was watching.
+Give the other half to the children
+Keep the seeds
+The inventory
+You decided to draw up an inventory: what you have and who needs it. The first column came to two pages. In the second there is one word so far: "ask".
+Ask
+Decide without them
+Finish the inventory in a month
+You asked. Nobody needs the dinner service. Everybody needs the pot with the broken handle, and they are already arguing about it in low voices.
+You decided it all without them and let it slip at supper. It turned out that nobody needs the dinner service. And nobody had dared to ask about the pot with the broken handle, though everyone had thought of it.
+Cook soup in it for each of them in turn
+Give things away now, while you can see the faces
+Sell the dinner service
+The inventory is finished. One line is left in it, written in somebody else's hand: "The pot. Stays on the stove. Not to be given to anyone." You did not correct it.
+Put the soup on
+Sign the inventory
+A summer of stones
+{p} has come for the whole summer with a suitcase that holds nothing but stones. "It is a collection. What do you collect?"
+Show your own things
+Go and look for stones together
+Ask where the shirts are
+Live a month of the summer

@@ -2,6 +2,7 @@
 -- simlog.txt and shown in the menu (a photo of the screen will do when the file is hard to reach).
 --   a line: day of the life, screen, memory in KB, what happened; an error comes with the place in the code
 --   the file is written at once on an error, at every save, on leaving, near the end of memory and every 12 screens;
+--   above the lines, the slowest pieces of work: how many times, the usual and the longest time, drawing commands, memory;
 --   the previous session stays in the file: a session that ended without "leave" ended by a crash or by the reader
 local S = Sim
 local U, L = S.U, S.L
@@ -17,12 +18,63 @@ local function line(text)
   l[#l + 1] = 'd' .. day() .. ' ' .. top() .. ' ' .. S.memKB() .. 'KB ' .. text
   if #l > KEEP then table.remove(l, 1) end
 end
+-- Measurements: what the reader's own clock and counters say. took('draw map', t0) after a piece of work begun at t0
+local work, prevWork, ROWS = {}, nil, 14
+local drawn                        -- the row of the last frame: its commands are counted after on_draw returns
+function Log.clock()
+  local ok, t = pcall(function() return ctx.clock:millis() end)
+  return ok and math.tointeger(t) or nil
+end
+function Log.took(name, t0)
+  local t = t0 and Log.clock()
+  if not t then return end
+  local ms, kb, w = (t - t0) & 0x7FFFFFFF, S.memKB(), work[name]
+  if not w then w = { name = name, n = 0, sum = 0, max = 0, cmd = 0, kb = 0 }; work[name] = w end
+  w.n, w.sum = w.n + 1, w.sum + ms
+  if ms > w.max then
+    w.max = ms
+    local s = {}
+    for _, k in ipairs{ 'code', 'text', 'font', 'gc' } do if (S.spent[k] or 0) > 9 then s[#s + 1] = k .. ' ' .. S.spent[k] end end
+    w.part = #s > 0 and ' (' .. table.concat(s, ' ') .. ')' or ''
+  end
+  S.spent = {}
+  if kb > w.kb then w.kb = kb end
+  return w
+end
+-- the commands of the frame before: asked for at the start of the next callback
+function Log.counted()
+  if not drawn then return end
+  local ok, p = pcall(function() return ctx.perf:info() end)
+  if ok and type(p) == 'table' and (p.cmd_count or 0) > drawn.cmd then drawn.cmd = p.cmd_count end
+  drawn = nil
+end
+function Log.frame(name, t0) drawn = Log.took('draw ' .. name, t0) end
+local function slowest()
+  local l, out = {}, {}
+  for _, w in pairs(work) do l[#l + 1] = w end
+  table.sort(l, function(a, b) if a.max ~= b.max then return a.max > b.max end return a.name < b.name end)
+  for i = 1, math.min(#l, ROWS) do
+    local w = l[i]
+    out[i] = w.name .. ': x' .. w.n .. ' avg ' .. w.sum // w.n .. ' max ' .. w.max .. 'ms' .. (w.part or '') .. ' ' .. (w.cmd > 0 and w.cmd .. 'cmd ' or '') .. w.kb .. 'KB'
+  end
+  return table.concat(out, '\n')
+end
+local function api() local ok, v = pcall(function() return ctx.api.major .. '.' .. ctx.api.minor end); return ok and v or '?' end
+-- the reader's own letters: the font the player chose or, without one, the system's (their widths differ)
+local function fontLine()
+  local ok, s = pcall(function()
+    local f = U.font(16)
+    return 'font ' .. tostring(f.name) .. ' ' .. tostring(f.px) .. '/' .. tostring(f.line_height) .. ' ' .. U.width('Проба', 16) .. ' ' .. U.width('Проба', 20) .. ' ' .. U.width('Проба', 24)
+  end)
+  return ok and s or 'font ?'
+end
 -- the whole file: the session now, then the one before it
 function Log.text()
   local h = S.st and S.st.hero
-  local head = 'LifeSim ' .. S.ver .. ' bank ' .. tostring(S.bankMode) .. ' heap ' .. S.POOL .. 'KB mem ' .. S.memKB() .. 'KB peak ' .. Log.peak .. 'KB (' .. Log.at .. ')'
+  local head = 'LifeSim ' .. S.ver .. ' bank ' .. tostring(S.bankMode) .. ' heap ' .. S.POOL .. 'KB mem ' .. S.memKB() .. 'KB peak ' .. Log.peak .. 'KB (' .. Log.at .. ') api ' .. api() .. ' code reads ' .. S.coldReads
     .. (h and (' year ' .. S.year() .. ' age ' .. S.Hero.age() .. ' towns ' .. #S.st.towns .. ' people ' .. #h.pp) or '')
-  return head .. '\n== this session\n' .. table.concat(Log.lines, '\n') .. (prev and ('\n== the session before\n' .. prev) or '') .. '\n'
+  head = head .. ' first ' .. S.coldFirst() .. '; ' .. fontLine()
+  return head .. '\n== slowest\n' .. slowest() .. '\n== this session\n' .. table.concat(Log.lines, '\n') .. (prev and ('\n== the session before\n' .. prev .. (prevWork and '\n== slowest before\n' .. prevWork or '')) or '') .. '\n'
 end
 function Log.keep()
   if not (started and ctx and ctx.storage) then return end
@@ -44,8 +96,10 @@ local trace
 local function grab(e) trace = debug and debug.traceback and debug.traceback(tostring(e), 2) or nil; return e end
 function Log.call(where, fn, ...)
   trace = nil
+  local t0, at = Log.clock(), where == 'input' and 'tap ' .. top() or where
   local ok, e
   if xpcall then ok, e = xpcall(fn, grab, ...) else ok, e = pcall(fn, ...) end
+  if where ~= 'draw' and where ~= 'prepare' then Log.took(at, t0) end -- those two are timed together, as a frame
   if not ok then Log.err(where, e, trace) end
   return ok, e
 end
@@ -66,11 +120,15 @@ function Log.start()
   local ok, s = pcall(function() return ctx.storage:read(FILE) end)
   if ok and type(s) == 'string' then
     local now = s:match('== this session\n(.-)\n== the session before') or s:match('== this session\n(.*)$') or ''
+    prevWork = s:match('\n== slowest\n(.-)\n== this session')
     local list = {}
     for l in now:gmatch('[^\n]+') do list[#list + 1] = l end
     while #list > OLD do table.remove(list, 1) end
     local last = list[#list] or ''
     local head = s:match('^[^\n]*') or ''
+    -- the code files it began with, for the same build only
+    Log.ahead = {}
+    if head:find('LifeSim ' .. S.ver .. ' ', 1, true) then for n in (head:match(' first ([%d ]*);') or ''):gmatch('%d+') do Log.ahead[#Log.ahead + 1] = math.tointeger(tonumber(n)) end end
     prev = head .. '\n' .. table.concat(list, '\n') .. (last:find('LEAVE', 1, true) and '' or '\nENDED WITHOUT LEAVE: a crash, the memory or the reader closed the game')
   end
   started = true

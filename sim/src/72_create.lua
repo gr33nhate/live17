@@ -207,8 +207,8 @@ scr.world = function()
     local era; for _, e in ipairs(ERA) do if C.year < e[1] then era = S.T(e[2]); break end end
     for k, line in ipairs(U.wrap(era, 18, 264)) do if k <= 3 then U.text(204, 74 + (k - 1) * 24, line, 18) end end
     local z = S.W.sizeOf(C.size)
-    U.text(204, 150, S.F(L('{1} городов и сёл, {2} × {3} км', '{1} towns and villages, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM), 16)
-    U.text(204, 172, ({ L('Создаётся за полминуты', 'Takes half a minute to create'), L('Создаётся меньше минуты', 'Takes under a minute to create'), L('Создаётся около минуты', 'Takes about a minute to create') })[C.size], 16)
+    U.text(204, 150, U.pick(268, 16, S.F(L('Городов и сёл: {1}, {2} × {3} км', 'Towns and villages: {1}, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM), S.F(L('Мест: {1}, {2} × {3} км', 'Towns: {1}, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM)), 16)
+    U.text(204, 172, ({ L('Создаётся за полминуты', 'Ready in half a minute'), L('Создаётся меньше минуты', 'Ready in under a minute'), L('Создаётся около минуты', 'Ready in about a minute') })[C.size], 16)
     U.text(14, 206, L('Год начала', 'First year'), 19); U.bold(168, 205, tostring(C.year), 20)
     scale(92, 236, 296, C.year - LO + 1, HI - LO + 1, tostring(LO), tostring(HI), function(k) C.year = LO + k - 1 end)
     btn(8, 226, 60, 50, '-1', function() C.year = math.max(LO, C.year - 1) end)

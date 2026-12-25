@@ -205,7 +205,7 @@ do
   end
   local OPT = {}
   for k = 1, 5 do OPT[k] = { function(a) return S.Story.sums(T(option(a, k)[1])) end, function(a) return run(option(a, k)[2], a) end } end
-  for _, n in ipairs({ 2, 3, 5 }) do Scene.def('sw' .. n, { t = function(a) return T(SC:get(a.k).t) end, x = function(a) return T(SC:get(a.k).x) end, o = table.move(OPT, 1, n, 1, {}) }) end
+  for _, n in ipairs({ 2, 3, 5 }) do Scene.def('sw' .. n, { t = function(a) return T(SC:get(a.k).t) end, x = function(a) return T(S.vary('sw_' .. a.k, SC:get(a.k).x, a)) end, o = table.move(OPT, 1, n, 1, {}) }) end
 end
 
 -- ---------------------------------------------------------------- the street's people, the boss, the money of the districts

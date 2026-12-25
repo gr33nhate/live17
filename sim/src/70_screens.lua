@@ -124,11 +124,18 @@ local function picture(g, ox, oy, s)
   end
   fir(118, 266, 78); fir(170, 298, 52); fir(362, 264, 70); fir(318, 302, 44)
 end
+-- The name: seventeen fates with a story each, and the plain life, the eighteenth beginning
+local function tagline()
+  local n = S.Story and S.Story.lived() or 0
+  if n >= 17 then return L('Осталась одна обычная жизнь', 'One ordinary life is left') end
+  if n > 0 then return S.F(L('Судеб прожито: {1} из 17', 'Fates lived: {1} of 17'), n) end
+  return L('Семнадцать судеб и одна обычная жизнь', 'Seventeen fates and one ordinary life')
+end
 scr.start = function()
   local b = { { 'img', 424, function(g, x, y, w)
     picture(g, 240 - 240 * 98 // 100, y - 36, 98)
-    U.mid(0, 480, y + 358, 'LIFE 17', 44, true)
-    U.mid(0, 480, y + 401, L('Семнадцать путей. Одна жизнь.', 'Seventeen roads. One life.'), 20)
+    U.mid(0, 480, y + 348, 'LIFE17', 44, true)
+    U.mid(0, 480, y + 393, U.pick(464, 20, tagline()), 20)
     U.text(12, y - 2, S.ver, 14)
   end } }
   local w = S.saveTitle()
@@ -210,7 +217,7 @@ scr.home = function()
   b[#b + 1] = { 's', L('Ночь заканчивает день. Перед сном вы ужинаете из запаса, если он есть.', 'The night ends the day. You sup from your store before bed, if there is any.') }
   if home and home.town == t.id then b[#b + 1] = button('sleep_home') end
   if Town.has(t, 'bed') then b[#b + 1] = button('sleep_inn', nil, nil, nil, S.T(Town.at(t, Town.find(t, 'bed')[1]).name))
-  else b[#b + 1] = { 's', L('Комнат на ночь здесь не сдают: ни постоялого двора, ни трактира.', 'Nobody lets a room for the night here: no inn, no tavern.') } end
+  else b[#b + 1] = { 's', L('Комнат на ночь здесь не сдают: ни [1950:постоялого двора|гостиницы], ни [1950:трактир|бар]а.', 'Nobody lets a room for the night here: no inn, no [1950:tavern|bar].') } end
   for _, p in ipairs(h.pp) do if not A.can(A.by.stay, nil, p) then b[#b + 1] = button('stay', nil, p, S.F(L('Переночевать: {1}', 'Stay the night with {1}'), P.name(p))) end end
   b[#b + 1] = button('sleep_out')
   b[#b + 1] = { 'gap', 8 }
@@ -274,6 +281,10 @@ scr.layers = function()
   local b = { { 'h', L('Что показывать на карте', 'What the map shows') } }
   b[#b+1] = {'b', L('Сравнить города','Compare towns'), U.link('compare')}
   for k = 1, 4 do b[#b + 1] = { 'b', (M.on[k] and '[x]  ' or '[  ]  ') .. names[k], function() M.toggle(k) end } end
+  if ctx and ctx.layers then
+    b[#b + 1] = { 'b', (M.plain and '[x]  ' or '[  ]  ') .. L('Рисовать по-старому', 'Draw the old way'), function() M.toggle(5) end }
+    b[#b + 1] = { 's', L('Медленнее. Включите, если карта пустая.', 'Slower. Turn it on if the map is blank.') }
+  end
   return b
 end
 -- World hexes, plan tabs and buildings share the order of t.cells.
@@ -374,9 +385,17 @@ scr.map = function()
       local c = W.raw(sel)
       M.pic(g, (c == 's' or c == 'l') and 'sea' or c == 'm' and 'peak' or 'pine', 42, 640)
       g:rect(76, 592, 1, 98, { fill = true })
-      U.bold(88, 590, S.T(LAND[c]), 22)
+      local V = S.Wild
+      local spot = V.found(sel)
+      U.bold(88, 590, U.clip(spot and V.spotName(spot) or S.T(LAND[c]), 22, c ~= 's' and c ~= 'l' and 220 or 370), 22)
+      if c ~= 's' and c ~= 'l' then
+        U.text(88, 620, U.pick(222, 16, L('Здесь никто не живёт.', 'Nobody lives here.'), L('Никто не живёт', 'Nobody here')), 16)
+        U.text(88, 644, S.F(L('По прямой {1} км', '{1} km as the crow flies'), V.far(sel) * W.KM), 16)
+        push(g, 316, 596, 146, 90, L('В поход', 'Set off'), function() V.start(sel) end, true)
+        return
+      end
       U.text(88, 620, L('Здесь никто не живёт.', 'Nobody lives here.'), 17)
-      U.text(88, 644, L('Нажмите на город, чтобы узнать дорогу.', 'Tap a town to learn the way.'), 16)
+      U.text(88, 644, U.pick(384, 16, L('Нажмите на город, чтобы узнать дорогу.', 'Tap a town to learn the way.'), L('Нажмите на город.', 'Tap a town.')), 16)
     end
   end
   return { { 'img', 0, picture } }
@@ -486,11 +505,20 @@ scr.place = function()
   local function picture(g)
     -- the districts and the list
     local n,x=nd+1,8
+    local names,whole,wide={},0,false
+    for d=1,n do
+      names[d]=d<=nd and S.Civic.ward(t,d) or L('Списком','As a list')
+      local w=U.width(names[d],16)
+      whole=whole+w
+      if w>(nd==4 and (d==1 and 68 or d==n and 78 or 98) or (464-(n-1)*6)//n)-6 then wide=true end
+    end
     for d=1,n do
       local bw=(464-(n-1)*6)//n
       -- Leave room for long district names on the five-button strip.
       if nd==4 then bw=d==1 and 68 or d==n and 78 or 98 end
-      local label=d<=nd and S.Civic.ward(t,d) or L('Списком','As a list')
+      local label=names[d]
+      -- large letters: every button gets its share of the row
+      if wide then bw=U.width(label,16)+(464-(n-1)*6-whole)//n end
       U.btn(x,88,bw,33,label,d<=nd and function() ward=d; sel=nil end or U.link('city'),false,d==ward)
       x=x+bw+6
     end
@@ -544,16 +572,44 @@ end
 
 -- the map as a picture is long work too: a step at a call, with a word on the screen meanwhile; as lines it is drawn
 -- in the frame, as before
+-- the word is shown only where nothing can be: with layers the work of a swipe is done before its frame ('now'), and
+-- the land round the view behind it ('spare'); a picture is moved at once and made anew behind it
+local function behind()
+  -- the district the hero is in, for the way into the town
+  if M.shot or M.quick or not Art.quick() then return end
+  local t = Hero.town()
+  local d = t and (placeId == t.id and t.cells[ward] and ward or 1)
+  if t and Art.stale(t, d) then return function() Art.step(t, d) end, L('Рисую город…', 'Drawing the town…'), 'spare' end
+end
+-- What the player goes to next is made ready while the page is read, where the memory allows it: behind the menu the
+-- fonts and the code the life begins with, behind the hero's page the map and the district
+U.heavy.start = function()
+  if S.POOL < S.RICH then return end
+  if U.fontAhead() then return function() U.fontAhead(true) end, 'fonts', 'spare' end
+  local list = S.Log.ahead
+  if list and S.coldAhead(list) then return function() S.coldAhead(list, true) end, 'code', 'spare' end
+end
+U.heavy.hero = function()
+  if S.POOL < S.RICH or U.fontAhead() or not S.st.hero or S.st.hero.dead or not M.layered() then return end
+  local step = M.next(true)
+  if step then return step, L('Рисую карту…', 'Drawing the map…'), 'spare' end
+  return behind()
+end
 U.heavy.map = function()
-  local step = S.Raster.able() and M.next()
-  if step then return step, L('Рисую карту…', 'Drawing the map…') end
+  if not M.able() then return end
+  local step, how = M.next()
+  if step then return step, L('Рисую карту…', 'Drawing the map…'), how or M.held() end
+  return behind()
 end
 
 -- the picture of a district is long work: it is done between two frames, with a word on the screen meanwhile
 U.heavy.place = function()
   local t = Hero.town()
   syncPlace(t)
-  if Art.stale(t, ward) then return function() Art.ready(t, ward) end, L('Рисую город…', 'Drawing the town…') end
+  if Art.stale(t, ward) then
+    -- on a layer all the parts at once, before the frame; layers that refuse leave the rest to the word and the timer
+    return function() while not Art.step(t, ward) and Art.quick() do end end, L('Рисую город…', 'Drawing the town…'), Art.quick() and 'now' or nil
+  end
 end
 
 -- Inside a building: everything that can be done at this very place

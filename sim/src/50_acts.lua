@@ -116,8 +116,8 @@ act('snack', 'food', {'Перекусить из запаса','Eat from your la
   run = function(h) h.stock = h.stock - 1; Hero.fx({ food = 35 }); return L('Перекусили.', 'You have eaten.') end })
 
 -- Leisure -------------------------------------------------------------------------------------------------------
-act('drink', 'rest', {'Посидеть в трактире','Sit in the tavern'}, { tag = 'drink', mins = 90, cost = 15, from = 600, fx = { mood = 12, energy = -5 },
-  done = {'Вечер в трактире.','An evening in the tavern.'}, meet = true })
+act('drink', 'rest', {'Посидеть в [1950:трактир|бар]е','Sit in the [1950:tavern|bar]'}, { tag = 'drink', mins = 90, cost = 15, from = 600, fx = { mood = 12, energy = -5 },
+  done = {'Вечер в [1950:трактир|бар]е.','An evening in the [1950:tavern|bar].'}, meet = true })
 act('movie', 'rest', {'Сходить в кино','Go to the pictures'}, { tag = 'movie', mins = 120, cost = 10, from = 600, fx = { mood = 14 },
   done = {'Хорошая картина.','A good picture.'} })
 act('show', 'rest', {'Пойти на спектакль','See a play'}, { tag = 'show', mins = 180, cost = 40, from = 720, fx = { mood = 22 },
@@ -268,7 +268,7 @@ act('odd', 'work', {'Сезонная работа','Seasonal work'}, { tag = 'o
   end })
 -- Luxury: what money is for when there is too much of it. Shown only to those who could pay (rich) and in its years
 local function glory(n) S.Self.fame(S.st.hero.town, n) end
-local function after() if S.Echo and S.rnd(100) <= 22 then S.Echo.push(({ 'lx_soup', 'lx_glove', 'lx_twin', 'lx_tip' })[S.rnd(4)], {}) end end
+local function after() if S.Echo and S.rnd(100) <= 22 then S.Echo.luxury() end end
 local function lux(id, name, t) t.rich, t.cat = true, 'rest'; return act(id, 'rest', name, t) end
 lux('opera', {'Ложа в опере','A box at the opera'}, { tag = 'show', y0 = 1860, mins = 200, cost = 1800, from = 720, fx = { mood = 20 }, meet = true,
   run = function() glory(3); after(); return S.T(({ {'Герой умирал сорок минут. В третьем ряду успели вздремнуть и проснуться.','The hero took forty minutes to die. The third row managed to nap and wake up.'}, {'Тенор взял ноту и не отдавал. Публика хлопала, чтобы он отпустил.','The tenor took a note and would not give it back. The audience clapped to make him let go.'} })[S.rnd(2)]) end })
@@ -412,6 +412,7 @@ act('buy_home', 'home', {'Купить дом','Buy a house'}, { mins = 120, wee
     Town.touch(t)
     A.sellFlat(h)
     h.home = { town = t.id, plot = x, own = true }
+    if S.Bio then S.Bio.mile('home', Town.pair(t)) end
     return S.F(L('Теперь это ваш дом: {1}. Платить за жильё больше не нужно.', 'This house is yours now: {1}. No more rent to pay.'), S.T(k.name))
   end })
 act('sell_home', 'home', {'Продать дом','Sell the house'}, { home = true, sure = true, mins = 120, week = true, to = 660,
@@ -489,6 +490,7 @@ act('move_in', 'home', {'Въехать в свой дом','Move into your own 
     if not (k and k.cap > 0 and Town.ownerOf(p) == 2) then x = A.ownHome(t) end
     A.sellFlat(h)
     h.home = { town = t.id, plot = x, own = true }
+    if S.Bio then S.Bio.mile('home', Town.pair(t)) end
     return L('Вы дома. Свой дом!', 'You are home. A house of your own!')
   end })
 

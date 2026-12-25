@@ -33,10 +33,10 @@ Works
 Market
 Shop
 Department store
-Tavern
+[1950:Tavern|Bar]
 Cafe
 Restaurant
-Inn
+[1950:Inn|Hotel]
 Bank
 Bathhouse
 Church
@@ -163,7 +163,7 @@ No money for the rent. One more week of debt and you will be put out.
 No money for firewood. The house is cold.
 No money for soap and lamp oil.
 You are starving. Your health is failing.
-Almost no food. Buy food or eat at a tavern.
+Almost no food. Buy food or eat at a [1950:tavern|bar].
 A winter night in the street. You will not last long like this.
 A night in the open.
 You are well again.
@@ -482,8 +482,8 @@ Eat from your larder
 The larder is empty.
 You are not hungry.
 You have eaten.
-Sit in the tavern
-An evening in the tavern.
+Sit in the [1950:tavern|bar]
+An evening in the [1950:tavern|bar].
 Go to the pictures
 A good picture.
 See a play

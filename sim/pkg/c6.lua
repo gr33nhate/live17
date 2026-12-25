@@ -2,550 +2,594 @@ return{function(...)
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,G,w,s,af,E=a.L,a.T,a.Town,a.U,a.K,a.Hero
-local V,N=a.clamp,math.max
-local bU={}a.Hall=bU
-local aH=a.data(1681,3,3,nil)bU.KIND=aH
-local BA=a.data(1684,3,3,nil)local gZ=zCc(7945);
-bU.crews=gZ
-bU.crewName=zCc(7946);
-bU.fame=zCc(7947);
-bU.price=zCc(7948);
-bU.done=zCc(7949);
-bU.late=zCc(7950);
-bU.skimp=zCc(7951);
-local mZ=zCc(5427);
-local kh=zCc(5428);
-bU.payer=kh
-bU.mayorHere=mZ
-local na=zCc(7952);
-bU.purse=na
-local bk=zCc(7953);
-bU.acc=bk
-local oF=zCc(5448);
-bU.razeCost=oF
-bU.canRaze=zCc(7954);
-a.on('week',zCc(2584))local ue=zCc(7955);
-local qO=zCc(7956);
-bU.razing=zCc(5429);
+local d,G,y,s,ag,E=a.L,a.T,a.Town,a.U,a.K,a.Hero
+local W,P=a.clamp,math.max
+local b5={}a.Hall=b5
+local aK=a.data(1889,3,3,nil)b5.KIND=aK
+local Dr=a.data(1892,3,3,nil)local hD=zCc(7748);
+b5.crews=hD
+b5.crewName=zCc(7749);
+b5.fame=zCc(7750);
+b5.price=zCc(7751);
+b5.done=zCc(7752);
+b5.late=zCc(7753);
+b5.skimp=zCc(7754);
+local n8=zCc(5206);
+local k7=zCc(5207);
+b5.payer=k7
+b5.mayorHere=n8
+local k9=zCc(7755);
+b5.purse=k9
+local bx=zCc(7756);
+b5.acc=bx
+local pZ=zCc(5391);
+b5.razeCost=pZ
+b5.canRaze=zCc(7757);
+a.on('week',zCc(2586))local vD=zCc(7758);
+local sf=zCc(7759);
+b5.razing=zCc(5208);
 a.on('week',function()local q=a.st
 if not q or not q.towns then return end
-for C,b in ipairs(q.towns)do
-if b.rz then
-for j,l in pairs(b.rz)do
-l[1]=l[1]-1
-if l[1]<=0 then
-b.rz[j]=nil
-local f=w.at(b,j)b.plots[j]=l[4]and 2<<16 or 0
-w.touch(b)bU.done(gZ(b)[l[2]]or gZ(b)[3],l[3])if f then a.news({'2h8','2h8'},b.id,f.name)end
+for B,c in ipairs(q.towns)do
+if c.rz then
+for j,n in pairs(c.rz)do
+n[1]=n[1]-1
+if n[1]<=0 then
+c.rz[j]=nil
+local g=y.at(c,j)c.plots[j]=n[4]and 2<<16 or 0
+y.touch(c)b5.done(hD(c)[n[2]]or hD(c)[3],n[3])if g then a.news({'35N','35N'},c.id,g.name)end
 end
 end
-if not next(b.rz)then b.rz=nil end
+if not next(c.rz)then c.rz=nil end
 end
 end
-end)bU.panel=zCc(4399);
-bU.crewRows=zCc(7957);
-s.screens.crew=zCc(3623)
-local bD={} zZz.bD0=bD;
-local function gf()return{{'h',d(-10978)}}end
-s.screens.repair=zCc(4878)
-local nj={} zZz.nj1=nj;s.screens.hall_raze=zCc(4113)
-s.spotMore[#s.spotMore+1]=zCc(5430)
+end)b5.panel=zCc(4188);
+b5.crewRows=zCc(7760);
+s.screens.crew=zCc(3614)
+local bI={} zZz.bI0=bI;
+local function gM()return{{'h',d(-12657)}}end
+s.screens.repair=zCc(4658)
+local ot={} zZz.ot1=ot;s.screens.hall_raze=zCc(3918)
+s.spotMore[#s.spotMore+1]=zCc(5209)
 
-Sim.coldEnv[2608]=function()return a,aH,bU,bk,gZ,na,w end
-Sim.coldEnv[3632]=function()return BA,E,G,V,a,aH,bU,d,gZ,w end
-Sim.coldEnv[4144]=function()return G,a,bU,d,gZ,gf,oF,qO,s,ue,w,zZz end
-Sim.coldEnv[4400]=function()return G,a,bU,d,kh,s,w end
-Sim.coldEnv[4912]=function()return G,N,V,a,aH,bU,d,gZ,gf,kh,na,w,zZz end
-Sim.coldEnv[5424]=function()return N,a,bU,d,kh,mZ,oF,s,w end
-Sim.coldEnv[7984]=function()return G,N,V,a,aH,af,bU,bk,d,gZ,kh,mZ,na,oF,s,ue,w end
+Sim.coldEnv[2611]=function()return a,aK,b5,bx,hD,k9,y end
+Sim.coldEnv[3635]=function()return Dr,E,G,W,a,aK,b5,d,hD,y end
+Sim.coldEnv[3891]=function()return G,a,b5,d,gM,hD,pZ,s,sf,vD,y,zZz end
+Sim.coldEnv[4147]=function()return G,a,b5,d,k7,s,y end
+Sim.coldEnv[4659]=function()return G,P,W,a,aK,b5,d,gM,hD,k7,k9,y,zZz end
+Sim.coldEnv[5171]=function()return a,b5,d,k7,n8,pZ,s,y end
+Sim.coldEnv[5427]=function()return P,y end
+Sim.coldEnv[7731]=function()return G,P,W,a,aK,ag,b5,bx,d,hD,k7,k9,n8,pZ,s,vD,y end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,ag,af,J,w,E,s=a.L,a.F,a.K,a.W,a.Town,a.Hero,a.U
-local V,L,N,a6=a.clamp,math.min,math.max,a.hash
-local it={}a.Life=it
-local sQ=zCc(3638);
-it.drivers=sQ
-local function gt()local q=a.st
+local d,ah,ag,J,y,E,s=a.L,a.F,a.K,a.W,a.Town,a.Hero,a.U
+local W,M,P,bh=a.clamp,math.min,math.max,a.hash
+local jd={}a.Life=jd
+local uf=zCc(3629);
+jd.drivers=uf
+local function g2()local q=a.st
 if not q or not q.hero then return end
 q.px,q.wx=q.px or 10000,q.wx or 10000
-local i=sQ()local v=q.px*i//48000
-if v==0 and i>0 and a6(q.seed,q.day,9801)%48000<q.px*i%48000 then v=1 end
-q.px=V(q.px+v,5000,90000)local fx=q.px-q.wx
-q.wx=q.wx+(fx>0 and(fx+11)//12 or fx<0 and fx//24 or 0)end
-a.on('week',gt)a.on('year',zCc(7958))it.pct=zCc(3639);
-local ny=w.wage
-function w.wage(b,aI)return a.wx(ny(b,aI))end
-local BV=4
-local function cP(b,j)
+local i=uf()local v=q.px*i//48000
+if v==0 and i>0 and bh(q.seed,q.day,9801)%48000<q.px*i%48000 then v=1 end
+q.px=W(q.px+v,5000,90000)local dU=q.px-q.wx
+q.wx=q.wx+(dU>0 and(dU+11)//12 or dU<0 and dU//24 or 0)end
+a.on('week',g2)a.on('year',zCc(7761))jd.pct=zCc(3630);
+local oJ=y.wage
+function y.wage(c,aL)return a.wx(oJ(c,aL))end
+local DP=4
+local function cc(c,j)
 local v,o=(j-1)//36,(j-1)%36
 local h,m=o%6,o//6
-local y=0
-for b7=-1,1 do
-for b3=-1,1 do
-local ep,cK=h+b3,m+b7
-if(b3~=0 or b7~=0)and ep>=0 and ep<6 and cK>=0 and cK<6 then
-local f,g=w.at(b,v*36+cK*6+ep+1)if f then
-if w.condOf(g)==0 or w.stageOf(g)==2 then y=y-3
-elseif w.stageOf(g)==0 then
-if f.id=='park'then y=y+8
-elseif f.cat=='prod'then y=y-(f.jobs>=40 and 8 or 4)elseif f.cat=='fun'or af.retail(f)then y=y+2 end
+local w=0
+for b1=-1,1 do
+for bW=-1,1 do
+local eP,c_=h+bW,m+b1
+if(bW~=0 or b1~=0)and eP>=0 and eP<6 and c_>=0 and c_<6 then
+local g,f=y.at(c,v*36+c_*6+eP+1)if g then
+if y.condOf(f)==0 or y.stageOf(f)==2 then w=w-3
+elseif y.stageOf(f)==0 then
+if g.id=='park'then w=w+8
+elseif g.cat=='prod'then w=w-(g.jobs>=40 and 8 or 4)elseif g.cat=='fun'or ag.retail(g)then w=w+2 end
 end
 end
 end
 end
 end
-return V(y,-24,20)end
-local function yk(j)local v,o=(j-1)//36,(j-1)%36
-if v>0 then return-BV*v end
-local l=math.abs(2*(o//6)-5)+math.abs(2*(o%6)-5)
-return l<=2 and 15 or l<=4 and 8 or l<=6 and 3 or 0
+return W(w,-24,20)end
+local function z2(j)local v,o=(j-1)//36,(j-1)%36
+if v>0 then return-DP*v end
+local n=math.abs(2*(o//6)-5)+math.abs(2*(o%6)-5)
+return n<=2 and 15 or n<=4 and 8 or n<=6 and 3 or 0
 end
-local uH=zCc(3123);
-it.townPart=uH
-function w.spot(b,j)if not(a.st and j and b.plots[j])then return 100 end
-local bM=a.st.day//7
-local zs=w.scan(b)
-local o=zs.spot
-if not o or o.w~=bM then o={w=bM,town=uH(b)};zs.spot=o end
-local y=o[j]if not y then
-local v=w.wardOf(j)if not o[-v]then o[-v]=(a.Civic.wardInfo(b,v).prestige-5)*2 end
-y=V(100+yk(j)+cP(b,j)+o.town+o[-v],40,165)o[j]=y
+local v8=zCc(3132);
+jd.townPart=v8
+function y.spot(c,j)if not(a.st and j and c.plots[j])then return 100 end
+local bP=a.st.day//7
+local Bc=y.scan(c)
+local o=Bc.spot
+if not o or o.w~=bP then o={w=bP,town=v8(c)};Bc.spot=o end
+local w=o[j]if not w then
+local v=y.wardOf(j)if not o[-v]then o[-v]=(a.Civic.wardInfo(c,v).prestige-5)*2 end
+w=W(100+z2(j)+cc(c,j)+o.town+o[-v],40,165)o[j]=w
 end
-return y
+return w
 end
-it.why=zCc(5431);
-local uj=w.rent
-function w.rent(b,f,j)
-local y=uj(b,f,j)if not j then return y end
-local fG=w.spot(b,j)return y*fG//100
+jd.why=zCc(5210);
+local vI=y.rent
+function y.rent(c,g,j)
+local w=vI(c,g,j)if not j then return w end
+local fY=y.spot(c,j)return w*fY//100
 end
-a.on('week',zCc(2585))function it.fuel(c)local ac=c.home
-if not ac or not ac.own or c.dead or c.jail or c.army or not a.winter()then return 0 end
-local b=a.st.towns[ac.town]local f=b and w.at(b,ac.plot)return f and a.px(100+L(f.cap,30)*8)or 0
+a.on('week',zCc(2587))function jd.fuel(b)local ae=b.home
+if not ae or not ae.own or b.dead or b.jail or b.army or not a.winter()then return 0 end
+local c=a.st.towns[ae.town]local g=c and y.at(c,ae.plot)return g and a.px(100+M(g.cap,30)*8)or 0
 end
 a.on('week',function()
-local c=a.st and a.st.hero
-local K=c and it.fuel(c)or 0
-if K==0 then return end
-local b=a.st.towns[c.home.town]local dM=L(K,c.cash)if dM>0 then a.pay('hero',{b.id,'biz'},dM,'fuel')end
-if dM<K then c.mood=N(0,c.mood-6);a.news({'2i6','2i6'},0)end
-end)local w6=s.screens.era
-if w6 then
-s.screens.era=zCc(3640)
+local b=a.st and a.st.hero
+local N=b and jd.fuel(b)or 0
+if N==0 then return end
+local c=a.st.towns[b.home.town]local ea=M(N,b.cash)if ea>0 then a.pay('hero',{c.id,'biz'},ea,'fuel')end
+if ea<N then b.mood=P(0,b.mood-6);a.news({'36L','36L'},0)end
+end)local yK=s.screens.era
+if yK then
+s.screens.era=zCc(3631)
 end
 
-Sim.coldEnv[2609]=function()return J,V,a,a6,w end
-Sim.coldEnv[3121]=function()return a end
-Sim.coldEnv[3633]=function()return a,ag,d,it,sQ,w6 end
-Sim.coldEnv[5425]=function()return a,cP,d,uH,w,yk end
-Sim.coldEnv[7985]=function()return a,it end
+Sim.coldEnv[2612]=function()return J,W,a,bh,y end
+Sim.coldEnv[3124]=function()return a end
+Sim.coldEnv[3636]=function()return a,ah,d,jd,uf,yK end
+Sim.coldEnv[5172]=function()return a,cc,d,v8,y,z2 end
+Sim.coldEnv[7732]=function()return a,jd end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,s,T,aP,_,U=a.L,a.U,a.A,a.Hero,a.People,a.Check
-local O={}a.Archive=O
-local c_={{'2iB','2iB'},{'2iC','2iC'},{'2iD','2iD'},{'2iE','2iE'},{'2iF','2iF'},{'2iG','2iG'}}
-local lf={75,350,270,180,20,10}local dn={{'2iH','2iH'},{'2iI','2iI'},{'2iJ','2iJ'},{'2iK','2iK'}}O.keep=zCc(7959);
-O.inherit=zCc(7960);
-local nQ=zCc(7961);
-local bz=zCc(7962);
-local function cQ(j)return a.px(lf[j])end
-T.register('souvenir','archive',{'2iM','2iM'},{mins=20,
-test=zCc(7963),run=zCc(7964)})local wK=zCc(7965);
-s.screens.keeps=zCc(4401)
-s.screens.keepsake=zCc(4402)
-a.Scene.def('bundle',{t={'2iX','2iX'},x=zCc(7966),
-o={{{'2iZ','2iZ'},zCc(7967),can=zCc(7968)},
-{{'2ic','2ic'},zCc(7969),can=zCc(7970)},{{'2if','2if'},zCc(7971)}}})local Gy={'speech','talk','money','med','law','cook','eng','surv'}local function eZ(j)return Gy[j-47]end
-local F_=zCc(5381);
-T.register('shelve','archive',{'2ih','2ih'},{home=true,mins=10,test=zCc(7972),run=zCc(7973)})T.register('studybook','archive',{'2ik','2ik'},{home=true,mins=90,tire=6,once=true,test=zCc(7974),run=zCc(7975)})local xS=zCc(7976);
-T.register('booktalk','archive',{'2in','2in'},{mins=45,tire=3,once=true,test=zCc(7977),run=zCc(7978)})s.screens.shelf=zCc(5382)
-s.personMore[#s.personMore+1]=zCc(7979)
-O.rows=zCc(3130);
-a.on('week',function()local q,c=a.st,a.st.hero
-if c.dead or c.jail or c.army or q.way then return end
-if q.mil and q.mil.vet and(q.mil.vet.m or 0)>0 then O.keep(4)end
-if q.day%28~=0 or not c.keeps or c.home or a.Scene.waiting()>0 or not a.Town.rail(aP.town())then return end
+local d,s,X,aZ,ab,V=a.L,a.U,a.A,a.Hero,a.People,a.Check
+local I={}a.Archive=I
+local b_={{'36Q','36Q'},{'36R','36R'},{'36S','36S'},{'36T','36T'},{'36U','36U'},{'36V','36V'}}
+local l8={75,350,270,180,20,10}local dE={{'36W','36W'},{'36X','36X'},{'36Y','36Y'},{'36Z','36Z'}}I.keep=zCc(7762);
+I.inherit=zCc(7763);
+local o_=zCc(7764);
+local bD=zCc(7765);
+local function c2(j)return a.px(l8[j])end
+X.register('souvenir','archive',{'36b','36b'},{mins=20,
+test=zCc(7766),run=zCc(7767)})local yk=zCc(7768);
+s.screens.keeps=zCc(4354)
+s.screens.keepsake=zCc(4355)
+a.Scene.def('bundle',{t={'36m','36m'},x=zCc(7937),
+o={{{'36o','36o'},zCc(7938),can=zCc(7939)},
+{{'36r','36r'},zCc(7940),can=zCc(7941)},{{'36u','36u'},zCc(7942)}}})local IC={'speech','talk','money','med','law','cook','eng','surv'}local function fs(j)return IC[j-47]end
+local H1=zCc(5160);
+X.register('shelve','archive',{'36w','36w'},{home=true,mins=10,test=zCc(7943),run=zCc(7944)})X.register('studybook','archive',{'36z','36z'},{home=true,mins=90,tire=6,once=true,test=zCc(7945),run=zCc(7946)})local zz=zCc(7947);
+X.register('booktalk','archive',{'370','370'},{mins=45,tire=3,once=true,test=zCc(7948),run=zCc(7949)})s.screens.shelf=zCc(5161)
+s.personMore[#s.personMore+1]=zCc(7950)
+I.rows=zCc(3139);
+a.on('week',function()local q,b=a.st,a.st.hero
+if b.dead or b.jail or b.army or q.way then return end
+if q.mil and q.mil.vet and(q.mil.vet.m or 0)>0 then I.keep(4)end
+if q.day%28~=0 or not b.keeps or b.home or a.Scene.waiting()>0 or not a.Town.rail(aZ.town())then return end
 if a.hash(q.seed,q.day,94)%12~=0 then return end
-for j=1,#c_ do
-if nQ(c,j)then
-local i={i=j}for C,g in ipairs(c.pp)do if g.rel>=40 and g.town==c.town then i.uid=a.Memory.id(g);break end end
+for j=1,#b_ do
+if o_(b,j)then
+local i={i=j}for B,f in ipairs(b.pp)do if f.rel>=40 and f.town==b.town then i.uid=a.Memory.id(f);break end end
 a.Scene.push('bundle',i);break
 end
 end
 end)
-Sim.coldEnv[3122]=function()return d,s end
-Sim.coldEnv[4402]=function()return _,a,c_,d,dn,nQ,s,wK end
-Sim.coldEnv[5426]=function()return F_,U,a,aP,d,eZ,s end
-Sim.coldEnv[7986]=function()return T,U,_,a,aP,bz,cQ,c_,d,eZ,nQ,s,xS end
+Sim.coldEnv[3125]=function()return d,s end
+Sim.coldEnv[4405]=function()return a,ab,b_,d,dE,o_,s,yk end
+Sim.coldEnv[5173]=function()return H1,V,a,aZ,d,fs,s end
+Sim.coldEnv[7733]=function()return X,a,ab,bD,b_,c2,d,o_,s end
+Sim.coldEnv[7989]=function()return V,a,aZ,bD,b_,d,fs,o_,s,zz end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,s,aP,G,T=a.L,a.U,a.Hero,a.Town,a.A
-local O={}a.Bio=O
-function O.record(c,ly,K)local r=a.st.wk
-local l=r and(r.pending or(r.rem or 0)>0 and r.report)if l and c==a.st.hero then
-local I=ly and'outflow'or'inflow'if not r.pending then I='pause'..I end
-l[I]=(l[I]or 0)+K
+local d,s,aZ,G,X=a.L,a.U,a.Hero,a.Town,a.A
+local I={}a.Bio=I
+function I.record(b,mu,N)local r=a.st.wk
+local n=r and(r.pending or(r.rem or 0)>0 and r.report)if n and b==a.st.hero then
+local K=mu and'outflow'or'inflow'if not r.pending then K='pause'..K end
+n[K]=(n[K]or 0)+N
 end
-local f=ly and'spentLife'or'earnedLife'local y=c[f]or{0,0}local dT=y[2]+K%100000000
-y[1],y[2]=y[1]+K//100000000+dT//100000000,dT%100000000
-c[f]=y
+local g=mu and'spentLife'or'earnedLife'local w=b[g]or{0,0}local cY=w[2]+N%100000000
+w[1],w[2]=w[1]+N//100000000+cY//100000000,cY%100000000
+b[g]=w
 end
-local aq=zCc(3341);
-O.post=zCc(3893);
-local mR=zCc(3894);
-O.init=mR
-a.on('load',mR)a.on('begin',function()mR(a.st);O.post(a.st.hero)end)O.event=zCc(4657);
-local function aJ(e,du,dz,y)e[#e+1]={'r',d(du,dz),tostring(y)}end
-s.screens.biography=zCc(3342)
-local wW=zCc(4637);
-O.speed=zCc(7980);
-function O.adjust()local c,q=a.st.hero,a.st
-if not c or c.dead or c.jail or c.army or q.way then return end
-if not c.home or c.home.town~=c.town or c.homeDay==q.day then return end
-c.homeDay=q.day
-if c.settled~=c.town then
-c.settled,c.adjust=c.town,56
-a.news({'2i-','2i-'},0,G.pair(aP.town()))
+local au=zCc(3340);
+I.post=zCc(3883);
+local nZ=zCc(3884);
+I.init=nZ
+a.on('load',nZ)a.on('begin',function()nZ(a.st);I.post(a.st.hero)end)I.event=zCc(4640);
+local w3=a.data(1895,0,7,"|story:01|home:02|wed:03|kid:04|grand:05|mayor:06|opus:07")local gh=zCc(7951);
+I.mile=zCc(7952);
+I.miles=zCc(7953);
+local function aN(e,d_,dT,w)e[#e+1]={'r',d(d_,dT),tostring(w)}end
+s.screens.biography=zCc(3341)
+local yx=zCc(4620);
+I.speed=zCc(7954);
+function I.adjust()
+local b,q=a.st.hero,a.st
+if not b or b.dead or b.jail or b.army or q.way then return end
+if not b.home or b.home.town~=b.town or b.homeDay==q.day then return end
+b.homeDay=q.day
+if b.settled~=b.town then
+b.settled,b.adjust=b.town,56
+a.news({'37L','37L'},0,G.pair(aZ.town()))
 end
-if(c.adjust or 0)>0 then
-c.adjust=math.max(0,c.adjust-O.speed(c))if c.adjust==0 then
-a.Mind.change(c,-10);a.Self.fame(c.town,2)a.news({'2j0','2j0'},0,G.pair(aP.town()))elseif q.day%7==0 then a.Mind.change(c,5)end
+if(b.adjust or 0)>0 then
+b.adjust=math.max(0,b.adjust-I.speed(b))if b.adjust==0 then
+a.Mind.change(b,-10);a.Self.fame(b.town,2)a.news({'37M','37M'},0,G.pair(aZ.town()))elseif q.day%7==0 then a.Mind.change(b,5)end
 end
 if q.day%28~=0 then return end
-local p=wW(c)if p.clean<=3 then aP.fx({clean=-6})elseif p.clean>=8 then aP.fx({clean=5})end
-if p.safe<=3 then a.Mind.change(c,4)end
-if p.prestige>=7 and#c.pp<a.People.MAX()then a.People.chance(aP.town(),c.home.plot,35)end
+local p=yx(b)if p.clean<=3 then aZ.fx({clean=-6})elseif p.clean>=8 then aZ.fx({clean=5})end
+if p.safe<=3 then a.Mind.change(b,4)end
+if p.prestige>=7 and#b.pp<a.People.MAX()then a.People.chance(aZ.town(),b.home.plot,35)end
 end
-a.on('night',O.adjust)O.penalty=zCc(5909);
-T.register('neighbours','relocate',{'2j1','2j1'},{home=true,once=true,mins=60,tire=6,run=zCc(4132)})O.rows=zCc(4122);
+a.on('night',I.adjust)I.penalty=zCc(5674);
+X.register('neighbours','relocate',{'37N','37N'},{home=true,once=true,mins=60,tire=6,run=zCc(4113)})I.rows=zCc(4103);
 
-Sim.coldEnv[3379]=function()return G,a,aJ,aP,aq,d,s end
-Sim.coldEnv[3891]=function()return G,a end
-Sim.coldEnv[4147]=function()return O,a,d,s,wW end
-Sim.coldEnv[4659]=function()return G,a,aP end
+Sim.coldEnv[3382]=function()return G,a,aN,aZ,au,d,s end
+Sim.coldEnv[3894]=function()return G,a end
+Sim.coldEnv[4150]=function()return I,a,d,s,yx end
+Sim.coldEnv[4662]=function()return G,a,aZ end
+Sim.coldEnv[7990]=function()return a,gh,w3 end
 end
 do
 local a=Sim
-local s,J,E,w,d=a.U,a.W,a.Hero,a.Town,a.L
-local vu='simlang.txt'function a.setLang(du)a.ru=du
-if ctx and ctx.storage then pcall(function()ctx.storage:write(vu,du and'ru'or'en')end)end
+local s,J,E,y,d=a.U,a.W,a.Hero,a.Town,a.L
+local w_='simlang.txt'function a.setLang(d_)a.ru=d_
+if a.Map then a.Map.forget()end
+if ctx and ctx.storage then pcall(function()ctx.storage:write(w_,d_ and'ru'or'en')end)end
 s.page=1
 end
-local function fh(Ew)local e=ctx and ctx.budget;if e and e.extend then pcall(e.extend,e,Ew or 4000)end end
-local function tA(a3)if not(ctx and ctx.after)then return false end
-local aa,l,u=pcall(function()return ctx:after(30,a3)end)return aa and l~=false and not u
+local function fu()local e=ctx and ctx.budget;if e and e.extend then pcall(e.extend,e)end end
+local function n5(a_,pJ)if not(ctx and ctx.after)then return false end
+local U,n,t=pcall(function()return ctx:after(pJ or 30,a_)end)return U and n~=false and not t
 end
 function a.relief()if a.Map then a.Map.forget()end
 if a.TownArt then a.TownArt.forget()end
 if a.House then a.House.forget()end
 a.coldTrim(0)a.collect()end
-function a.short(bH)return bH and tostring(bH):find('not enough memory',1,true)end
-function a.again(cM,a3)local aa,bH=a.Log.call(cM,a3)if aa or not a.short(bH)then return aa,bH end
-a.relief()return a.Log.call(cM,a3)
+function a.short(bf)return bf and tostring(bf):find('not enough memory',1,true)end
+function a.again(cb,a_)local U,bf=a.Log.call(cb,a_)if U or not a.short(bf)then return U,bf end
+a.relief()return a.Log.call(cb,a_)
 end
-local r8
-function s.prepare()local av=s.stack[#s.stack]local bL=av and s.heavy[av[1]]if not bL or s.busy then return end
-local fV,fH=bL()if not fV then return end
-local function dk()fh(30000)if not s.busy then return end
-local aa,bH=a.Log.call('timer '..tostring(fH),fV)
+local tz
+local function pN()local as=s.stack[#s.stack]local bU=as and s.heavy[as[1]]if bU then return bU()end
+end
+local aw=false
+local nP=false
+local function vC()if aw then return end
+local function cX()aw=false
+if s.busy then return end
+local dR,eD,i_=pN()
+if not dR then return end
+if not i_ or i_=='now'then s.prepare();s.redraw();return end
+fu()a.room()local U,bf=a.Log.call('timer '..tostring(eD),dR)if U and i_=='spare'then
+if pN()then vC()end
+return
+end
+if not U then
+if a.short(bf)then a.relief();s.prepare()else a.err=bf;a.note(tostring(bf))end
+s.redraw()elseif pN()then vC()else s.redraw()end
+end
+aw=true
+if not n5(cX,60)then cX()end
+end
+function s.prepare()if s.busy then return end
+local dR,eD,i_=pN()if i_=='now'and not nP then
+local U,bf=a.again('make '..tostring(s.stack[#s.stack][1]),dR)
+if not U then a.err=bf;a.note(tostring(bf));return end
+dR,eD,i_=pN()end
+if not dR then return end
+if i_ and i_~='now'then return vC()end
+local function cX()fu()if not s.busy then return end
+local U,bf=a.Log.call('timer '..tostring(eD),dR)
 s.busy,s.busyGo=nil,nil
-if not aa and a.short(bH)and not r8 then r8=true;a.relief();s.prepare();s.redraw();return end
-if aa then r8=nil end
-if not aa then a.err=bH;a.note(tostring(bH))else s.prepare()end
-s.redraw()end
-s.busy,s.busyGo=fH,dk
-if not tA(dk)then dk()end
+if not U and a.short(bf)and not tz then tz=true;a.relief();s.prepare();s.redraw();return end
+if U then tz=nil end
+if not U then a.err=bf;a.note(tostring(bf))else
+s.prepare()if s.busy==eD then return end
 end
-function a.begin(cY,yL,aw,qy,cy,ox)local cf=(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis()//1)or 1)%1000000+cY
-if cy and cy~=''then cf=tonumber(cy)+cY*1000000 end
+s.redraw()end
+s.busy,s.busyGo=eD,cX
+if not n5(cX)then cX()end
+end
+function a.begin(c9,r8,aB,Ak,cN,pL)local cm=(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis()//1)or 1)%1000000+c9
+if cN and cN~=''then cm=tonumber(cN)+c9*1000000 end
 J.size(a.Create and a.Create.size)
-a.prepareSave()local b_=J.make(cf,cY,ox)s.home('gen',20)local function hu()local q=a.st
+a.prepareSave()local bM=J.make(cm,c9,pL)s.home('gen',20)local function gL()local q=a.st
 q.level=a.Create.level or 2
-local fD={}for z,b in ipairs(q.towns)do fD[#fD+1]={z,w.pop(b)}end
-table.sort(fD,function(i,e)return i[2]<e[2]end)
-local z=yL==3 and 1 or yL==2 and fD[#fD*3//4][1]or fD[#fD//4][1]if qy and a.Story then a.Story.begin(qy,aw);a.Create.p=nil
+local f8={}for z,c in ipairs(q.towns)do f8[#f8+1]={z,y.pop(c)}end
+table.sort(f8,function(i,e)return i[2]<e[2]end)
+local z=r8==3 and 1 or r8==2 and f8[#f8*3//4][1]or f8[#f8//4][1]if Ak and a.Story then a.Story.begin(Ak,aB);a.Create.p=nil
 else
-E.new(z,aw)a.news({'2j5','2j5'},z,w.pair(q.towns[z]))
+E.new(z,aB)local a5=E.age()if a5==17 then a.news({'37R','37R'},z,y.pair(q.towns[z]))
+else a.news({'37S','37S'},z,y.pair(q.towns[z]))end
 end
 a.TownArt.forget();a.Map.forget();a.Map.center,a.Map.sel,a.Map.trace,a.Map.pin=nil,nil,nil,nil
-a.fire('begin')a.save()s.home('hero')if a.Story then a.Story.tick()end
+a.fire('begin')a.save()s.home('hero')
+if a.Story then a.Story.tick()end
 end
-local nz,xf=false,a.memKB()local dk
-local function oU()if not nz or a.genTap~=oU then return end
-nz=false
-local aa,bH=a.Log.call('generation',dk)if not aa then
-nz,b_,a.genTap,a.st=false,nil,nil,nil
-a.err=bH
-s.home('start')a.note(tostring(bH))s.redraw()end
+local oK,yW=false,a.memKB()local cX
+local function qd()if not oK or a.genTap~=qd then return end
+oK=false
+local U,bf=a.Log.call('generation',cX)if not U then
+oK,bM,a.genTap,a.st=false,nil,nil,nil
+a.err=bf
+s.home('start')a.note(tostring(bf))s.redraw()end
 end
-dk=function()while b_ do
-fh(20000)local bi=b_()if bi==0 then
-b_,a.genTap=nil,nil
-a.collect()hu()break
+cX=function()while bM do
+fu()local bm=bM()if bm==0 then
+bM,a.genTap=nil,nil
+a.collect()gL()break
 end
-if a.memKB()>xf+96 then
-a.collect()xf=a.memKB()end
-s.stack[1][2]=bi
-nz=tA(oU)if nz then break end
+if a.memKB()>yW+96 then
+a.collect()yW=a.memKB()end
+s.stack[1][2]=bm
+oK=n5(qd)if oK then break end
 end
 s.redraw()end
-a.genTap,nz=oU,true
-if not tA(oU)then oU()end
+a.genTap,oK=qd,true
+if not n5(qd)then qd()end
 end
 function on_load(o)ctx=o or ctx
-a.measure()local aa,n=pcall(function()return ctx.storage:read(vu)end)a.ru=not(aa and type(n)=='string'and n:match('^en'))a.Log.start()s.home('start')end
-function on_draw(i,e)local t=e or i
-fh()local function yV()if not s.busy then s.prepare()end end
-local aa,bH=a.again('prepare',yV)if aa then aa,bH=a.again('draw',function()yV();s.draw(t)end)end
-if not aa then t:clear(0);pcall(function()t:text(8,8,'ERR',{font=s.font(20)});t:text_box(8,40,464,700,tostring(bH),{font=s.font(16)})end);a.err=bH end
+local ep=a.Log.clock()a.measure()local U,l=pcall(function()return ctx.storage:read(w_)end)a.ru=not(U and type(l)=='string'and l:match('^en'))
+a.Log.start()s.home('start')a.Log.took('open',ep)end
+function on_draw(i,e)local u=e or i
+local ep,_=a.Log.clock(),s.stack[#s.stack]a.Log.counted()fu()local function AF()if not s.busy then s.prepare()end end
+nP=true
+local U,bf=a.again('prepare',AF)
+if U then U,bf=a.again('draw',function()AF();s.draw(u)end)end
+nP=false
+if not U then u:clear(0);pcall(function()u:text(8,8,'ERR',{font=s.font(20)});u:text_box(8,40,464,700,tostring(bf),{font=s.font(16)})end);a.err=bf end
+a.Log.frame(_ and _[1]or'-',ep)
 end
-local sN,sO
-function on_input(o,u)if not u then u=o else ctx=o or ctx end
-fh()local bN=true
-local aa,bH=a.Log.call('input',function()if u.type=='key'then
-if u.phase and u.phase~='down'then return end
-bN=s.key(u.key)elseif u.type=='pointer'and u.phase=='down'then sN,sO=u.x or 0,u.y or 0;return
-elseif u.type=='pointer'and u.phase=='up'or u.type=='touch'then
-local h,m=u.x or 0,u.y or 0
-local aC,y=h-(sN or u.down_x or h),m-(sO or u.down_y or m)sN,sO=nil,nil
-if a.genTap then a.genTap()elseif s.busy then s.busyGo()elseif not s.swipe(aC,y)then s.tap(h,m)end
-else return end
+local rg,rh
+function on_input(o,t)if not t then t=o else ctx=o or ctx end
+a.Log.counted()fu()local bQ=true
+local U,bf=a.Log.call('input',function()if t.type=='key'then
+if t.phase and t.phase~=(t.key=='back'and'up'or'down')then return end
+bQ=s.key(t.key)
+if bQ==false and t.key=='back'then return end
+elseif t.type=='pointer'and t.phase=='down'then rg,rh=t.x or 0,t.y or 0;return
+elseif t.type=='pointer'and t.phase=='up'or t.type=='touch'then
+local h,m=t.x or 0,t.y or 0
+local az,w=h-(rg or t.down_x or h),m-(rh or t.down_y or m)
+rg,rh=nil,nil
+if a.genTap then a.genTap()elseif s.busy then s.busyGo()elseif not s.swipe(az,w)then s.tap(h,m)end
+else
+if t.phase=='cancel'then rg,rh=nil,nil end
+return
+end
 if a.Story and a.st and a.st.hero then a.Story.tick();if a.Scene then a.Scene.tick()end end
-s.prepare()s.redraw()end)if not aa then a.err=bH;a.note(tostring(bH));s.redraw()end
-return bN
+s.prepare()s.redraw()end)if not U then a.err=bf;a.note(tostring(bf));s.redraw()end
+return bQ
 end
 function on_tick()end
 function on_resume()s.redraw()end
-function on_leave()
-local aa=not(a.st and a.st.hero)or a.st.hero.dead or a.save()a.Log.leave()return aa
+function on_leave()a.Log.counted()local U=not(a.st and a.st.hero)or a.st.hero.dead or a.save()a.Log.leave()
+return U
 end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,G,w,s,af,E=a.L,a.T,a.Town,a.U,a.K,a.Hero
-local V,N,L=a.clamp,math.max,math.min
-local bU,aP=a.Hall,a.House
-local S={} zZz.S0=S;local aN=zCc(5659);
-local BS={{'2j6','2j6'},{'2j7','2j7'},{'2j8','2j8'},{'2j9','2j9'}}
-local vM={2,4,2,5}local rs=zCc(4869);
-local bW=zCc(4870);
-local f2=zCc(4871);
-local up=zCc(4872);
-local aI=zCc(4873);
-local tU=zCc(4874);
-local eL=zCc(7981);
-s.screens.project=zCc(4875)
-s.screens.tender=zCc(5660)
-local tR=zCc(5432);
-bU.selfSite=zCc(7982);
-local fV=zCc(7983);
-s.spotMore[#s.spotMore+1]=zCc(5433)
+local d,G,y,s,ag,E=a.L,a.T,a.Town,a.U,a.K,a.Hero
+local W,P,M=a.clamp,math.max,math.min
+local b5,aZ=a.Hall,a.House
+local T={} zZz.T0=T;local aH=zCc(5426);
+local DL={{'37T','37T'},{'37U','37U'},{'37V','37V'},{'37W','37W'}}
+local xk={2,4,2,5}local sR=zCc(4649);
+local b7=zCc(4650);
+local f6=zCc(4651);
+local vO=zCc(4652);
+local aL=zCc(4653);
+local ve=zCc(4654);
+local fd=zCc(7955);
+s.screens.project=zCc(4655)
+s.screens.tender=zCc(5427)
+local vb=zCc(5211);
+b5.selfSite=zCc(7956);
+local dR=zCc(7957);
+s.spotMore[#s.spotMore+1]=zCc(5212)
 
-Sim.coldEnv[4917]=function()return BS,G,V,a,aI,aN,aP,af,bW,d,f2,rs,s,tU,up,vM,w,zZz end
-Sim.coldEnv[5429]=function()return a,d,fV,tR,w end
-Sim.coldEnv[5685]=function()return G,a,aI,aN,af,bU,bW,d,eL,tU,w,zZz end
-Sim.coldEnv[7989]=function()return E,L,V,a,aP,af,bU,d,s,tR,tU,up,w,zZz end
+Sim.coldEnv[4664]=function()return DL,G,W,a,aH,aL,aZ,ag,b7,d,f6,s,sR,vO,ve,xk,y,zZz end
+Sim.coldEnv[5176]=function()return a,d,dR,vb,y end
+Sim.coldEnv[5432]=function()return G,a,aH,aL,ag,b5,b7,d,fd,ve,y,zZz end
+Sim.coldEnv[7992]=function()return E,M,W,a,aZ,ag,b5,d,s,vO,vb,ve,y,zZz end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,G,T,U,_=a.U,a.L,a.Town,a.A,a.Check,a.People
-local a7={}a.Career=a7
-local sn={clinic=1,hospital=1,pharmacy=1,police=2,court=2,school=3,college=3,university=3,library=3,plant=4,workshop=4,factory=4,mine=4,sawmill=4,fire=4,paper=5,station=6,depot=6,port=6,bank=7,offices=7,
-townhall=8,post=8,market=9,shop=9,store=9,tavern=10,restaurant=10,cafe=10,inn=10,farm=11,fishery=11}local n7=a.data(1687,12,12,nil)
-local eU=zCc(3371);
-a7.field=eU
-function a7.spec(c,B)local x=c.trades and eU(B or c.job)local l=x and c.trades[x]return l and n7:get(x)[l.pick]
-end
-a7.bonus=zCc(5153);
-a7.member=zCc(5656);
-a7.support=zCc(7984);
-a7.shift=zCc(7985);
-local bL=zCc(7986);
-T.register('specialize','career',{'2kA','2kA'},{mins=120,tire=8,test=bL,run=zCc(7987)})local FC={{'2kC','2kC'},{'2kD','2kD'},{'2kE','2kE'}}local kF={{'2kF','2kF'},{'2kG','2kG'},{'2kH','2kH'},{'2kI','2kI'}}
-T.register('teamwork','career',{'1Ez','1Ez'},{mins=60,tire=8,test=zCc(7988),run=zCc(7989)})s.screens.career=zCc(3372)
-s.screens.team=zCc(5657)
+local s,d,G,X,V,ab=a.U,a.L,a.Town,a.A,a.Check,a.People
+local aM={}a.Career=aM
+local tM={clinic=1,hospital=1,pharmacy=1,police=2,court=2,school=3,college=3,university=3,library=3,plant=4,workshop=4,factory=4,mine=4,sawmill=4,fire=4,paper=5,station=6,depot=6,port=6,bank=7,offices=7,
+townhall=8,post=8,market=9,shop=9,store=9,tavern=10,restaurant=10,cafe=10,inn=10,farm=11,fishery=11}local lL=a.data(1902,12,12,nil)
+local fk=zCc(3370);
+aM.field=fk
+aM.spec=zCc(5665);
+aM.bonus=zCc(4940);
+aM.member=zCc(5423);
+aM.support=zCc(7958);
+aM.shift=zCc(7959);
+local bU=zCc(7960);
+X.register('specialize','career',{'38X','38X'},{mins=120,tire=8,test=bU,run=zCc(7961)})local HF={{'38Z','38Z'},{'38a','38a'},{'38b','38b'}}local lA={{'38c','38c'},{'38d','38d'},{'38e','38e'},{'38f','38f'}}
+X.register('teamwork','career',{'1QD','1QD'},{mins=60,tire=8,test=zCc(7962),run=zCc(7963)})s.screens.career=zCc(3371)
+s.screens.team=zCc(5424)
 
-Sim.coldEnv[3382]=function()return G,U,a,d,eU,n7,s,sn end
-Sim.coldEnv[5174]=function()return a7 end
-Sim.coldEnv[5686]=function()return FC,_,a,a7,d,kF,s end
-Sim.coldEnv[7990]=function()return U,_,a,a7,d,eU,n7 end
+Sim.coldEnv[3385]=function()return G,V,a,d,fk,lL,s,tM end
+Sim.coldEnv[4921]=function()return aM end
+Sim.coldEnv[5433]=function()return HF,a,aM,ab,d,lA,s end
+Sim.coldEnv[5689]=function()return fk,lL end
+Sim.coldEnv[7993]=function()return V,a,aM,ab,d,fk,lL end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,G,U,am=a.U,a.L,a.Town,a.Check,a.Scene
-local O={}a.Chains=O
-O.list=a.data(1699,15,15,nil)local bz=zCc(5154);
-local ru=zCc(2586);
-local GG=zCc(2587);
-local Ar=zCc(2588);
-local hu=zCc(5155);
-O.tick=zCc(2589);
-a.on('week',O.tick)local nX=zCc(5156);
-local sS=zCc(5157);
-O.answer=zCc(5158);
-local function fC(ii)return{function(i)local u=O.list:get(i.id)local aU=ii==1 and a.T(u[5+i.stage*2])or d(-11321)return aU..' · '..U.word((U.odds(nX(i,ii))))end,function(i)return O.answer(i,ii)end}
-end
-am.def('chapter',{t=zCc(5159),who=function(i)return bz(i.uid)end,x=zCc(5160),o={fC(1),fC(2),{{'2mz','2mz'},function(i)return O.answer(i,3)end}}})s.screens.chapters=zCc(3385)
-s.dealsMore[#s.dealsMore+1]={{'2iy','2iy'},'chapters'}
-Sim.coldEnv[2615]=function()return Ar,G,GG,O,U,a,am,bz,hu,ru end
-Sim.coldEnv[3383]=function()return G,O,a,d end
-Sim.coldEnv[5175]=function()return Ar,G,O,U,a,bz,d,hu,nX,sS end
+local s,d,G,V,aj=a.U,a.L,a.Town,a.Check,a.Scene
+local I={}a.Chains=I
+I.list=a.data(1914,15,15,nil)local bD=zCc(4941);
+local sU=zCc(2588);
+local IJ=zCc(2589);
+local Cd=zCc(2590);
+local gL=zCc(4942);
+I.tick=zCc(2591);
+a.on('week',I.tick)local o6=zCc(4943);
+local uh=zCc(4944);
+I.answer=zCc(5121);
+local function f7(i4)return{function(i)local t=I.list:get(i.id)
+local aX=i4==1 and a.T(t[5+i.stage*2])or d(-13008)return aX..' · '..V.word((V.odds(o6(i,i4))))end,function(i)return I.answer(i,i4)end}end
+aj.def('chapter',{t=zCc(5122),
+who=function(i)return bD(i.uid)end,x=zCc(5123),o={f7(1),f7(2),{{'3BK','3BK'},function(i)return I.answer(i,3)end}}})s.screens.chapters=zCc(3384)
+s.dealsMore[#s.dealsMore+1]={{'37I','37I'},'chapters'}
+Sim.coldEnv[2618]=function()return Cd,G,I,IJ,V,a,aj,bD,gL,sU end
+Sim.coldEnv[3386]=function()return G,I,a,d end
+Sim.coldEnv[4922]=function()return G,I,V,a,bD end
+Sim.coldEnv[5178]=function()return Cd,I,V,a,d,gL,o6,uh end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,aP,G,T=a.U,a.L,a.Hero,a.Town,a.A
+local s,d,aZ,G,X=a.U,a.L,a.Hero,a.Town,a.A
 local ak={}a.Dashboard=ak
-local function c9(aU,FK,cw)return{aU,function()s.go(FK,cw)end}end
-ak.rows=zCc(2817);
-local zG={{'2nM','2nM'},{'2nN','2nN'},{'00q','00q'},{'2nO','2nO'},{'2nP','2nP'},{'2nQ','2nQ'}}
-local yj=zCc(3595);
-ak.compare=zCc(3615);
-s.screens.compare=zCc(3616)
-s.screens.city_card=zCc(3596)
-s.dealsMore[#s.dealsMore+1]={{'0DD','0DD'},'compare'}
-Sim.coldEnv[2872]=function()return G,T,a,c9,d,s end
-Sim.coldEnv[3640]=function()return G,a,aP,ak,d,s,yj,zG end
+local function dr(aX,HN,cK)return{aX,function()s.go(HN,cK)end}end
+ak.rows=zCc(2602);
+local Bu={{'3Bi','3Bi'},{'3Bj','3Bj'},{'00q','00q'},{'3Bk','3Bk'},{'3Bl','3Bl'},{'3Bm','3Bm'}}
+local z1=zCc(3586);
+ak.compare=zCc(3606);
+s.screens.compare=zCc(3607)
+s.screens.city_card=zCc(3587)
+s.dealsMore[#s.dealsMore+1]={{'0DK','0DK'},'compare'}
+Sim.coldEnv[2619]=function()return G,X,a,d,dr,s end
+Sim.coldEnv[3643]=function()return Bu,G,a,aZ,ak,d,s,z1 end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,T,aP,G,aq=a.U,a.L,a.A,a.Hero,a.Town,a.money
-local ag={}a.Funds=ag
-local c_={{'2nb','2nb'},{'2nc','2nc'},{'2nd','2nd'},{'077','077'},{'2ne','2ne'},{'2nf','2nf'},{'2ng','2ng'},
-{'2nh','2nh'},{'2ni','2ni'},{'2nj','2nj'},{'2nk','2nk'},{'1DN','1DN'},{'2nl','2nl'},{'2nm','2nm'},{'2nn','2nn'},{'2no','2no'}
-}local lE={living=15,hobby=16,biz=13,wages=13,loan=14,interest=14,debt=14,buy_food=4,meal=4,dine=4,snack=4,coffee=4,rent=5,keep=5,fuel=5,house=5,repair=5,doctor=6,ward=6,medicine=6,exam=6,cast=6,cure=6,calldoc=6,medical=6,go=7,trip=7,fare=7,ride=7,tax=8,state=8,estate=8,study=9,enrol=9,project=10,build=10,land=10}
-function ag.record(q,fS,n4,K,aL)local ly,sC=fS=='hero'or fS=='bank',n4=='hero'or n4=='bank'local c=q.hero
-if not c or ly==sC or not c.accounts then return end
-if a.Bio and aL~='estate'then a.Bio.record(c,ly,K)end
+local s,d,X,aZ,G,au=a.U,a.L,a.A,a.Hero,a.Town,a.money
+local ah={}a.Funds=ah
+local b_={{'3Bx','3Bx'},{'3By','3By'},{'3Bz','3Bz'},{'077','077'},{'3B+','3B+'},{'3B-','3B-'},{'3C0','3C0'},
+{'3C1','3C1'},{'3C2','3C2'},{'3C3','3C3'},{'3C4','3C4'},{'1Od','1Od'},{'3C5','3C5'},{'3C6','3C6'},{'3C7','3C7'},{'3C8','3C8'}
+}local mB={living=15,hobby=16,biz=13,wages=13,loan=14,interest=14,debt=14,buy_food=4,meal=4,dine=4,snack=4,coffee=4,rent=5,keep=5,fuel=5,house=5,repair=5,doctor=6,ward=6,medicine=6,exam=6,cast=6,cure=6,calldoc=6,medical=6,go=7,trip=7,fare=7,ride=7,tax=8,state=8,estate=8,study=9,enrol=9,project=10,build=10,land=10}
+function ah.record(q,gk,pg,N,aP)local mu,t0=gk=='hero'or gk=='bank',pg=='hero'or pg=='bank'local b=q.hero
+if not b or mu==t0 or not b.accounts then return end
+if a.Bio and aP~='estate'then a.Bio.record(b,mu,N)end
 local j=q.day%28+1
-local aJ=c.accounts[j]
-if not aJ or aJ[1]~=q.day then aJ={q.day};c.accounts[j]=aJ end
-local f=ly and(lE[aL]or 11)or aL=='gig'and 12 or(aL=='wages'or aL=='bonus'or aL=='salary')and 1
-or(aL=='profit'or aL=='biz'or aL=='dividend')and 2 or 3
-aJ[f+1]=(aJ[f+1]or 0)+(ly and-K or K)
+local aN=b.accounts[j]
+if not aN or aN[1]~=q.day then aN={q.day};b.accounts[j]=aN end
+local g=mu and(mB[aP]or 11)or aP=='gig'and 12 or(aP=='wages'or aP=='bonus'or aP=='salary')and 1
+or(aP=='profit'or aP=='biz'or aP=='dividend')and 2 or 3
+aN[g+1]=(aN[g+1]or 0)+(mu and-N or N)
 end
-local mR=zCc(3895);
-a.on('begin',function()mR(a.st)end)a.on('load',mR)ag.total=zCc(3365);
-function ag.signed(k)return(k>0 and'+'or'')..aq(k)end
-function ag.net(b,fl)local Ea,Ge=aP.tax(b,fl)return fl-Ea-Ge
+local nZ=zCc(3885);
+a.on('begin',function()nZ(a.st)end)a.on('load',nZ)ah.total=zCc(3364);
+function ah.signed(k)return(k>0 and'+'or'')..au(k)end
+function ah.net(c,fS)local Gc,Ih=aZ.tax(c,fS)return fS-Gc-Ih
 end
-ag.forecast=zCc(3366);
-s.screens.budget=zCc(3367)
-s.dealsMore[#s.dealsMore+1]={{'2np','2np'},'budget'}
-Sim.coldEnv[3385]=function()return G,T,a,aP,ag,aq,c_,d,s end
+ah.forecast=zCc(3365);
+s.screens.budget=zCc(3366)
+s.dealsMore[#s.dealsMore+1]={{'3C9','3C9'},'budget'}
+Sim.coldEnv[3388]=function()return G,X,a,aZ,ah,au,b_,d,s end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,ag=a.U,a.L,a.Family
-local O={}a.Household=O
-local uB={{{'2o0','2o0'},2,-3,2,{'2o1','2o1'}},{{'2o2','2o2'},5,6,0,{'2o3','2o3'}},
-{{'2o4','2o4'},3,2,1,{'2o5','2o5'}},{{'2o6','2o6'},4,-5,3,{'2o7','2o7'}},{{'2o8','2o8'},1,-6,0,{'2o9','2o9'}}}
-O.style=zCc(7990);
-O.grow=zCc(7991);
+local s,d,ah=a.U,a.L,a.Family
+local I={}a.Household=I
+local v0={{{'3CM','3CM'},2,-3,2,{'3CN','3CN'}},{{'3CO','3CO'},5,6,0,{'3CP','3CP'}},
+{{'3CQ','3CQ'},3,2,1,{'3CR','3CR'}},{{'3CS','3CS'},4,-5,3,{'3CT','3CT'}},{{'3CU','3CU'},1,-6,0,{'3CV','3CV'}}}
+I.style=zCc(7964);
+I.grow=zCc(7965);
 a.on('week',function()local q=a.st
-if q.fam and not q.hero.dead then for C,f in ipairs(q.fam.kids)do O.grow(f)end end
-end)s.screens.parenting=zCc(4628)
-local o1=zCc(7992);
-O.share=zCc(7993);
-O.split=zCc(7994);
-s.screens.testament=zCc(5662)
-s.dealsMore[#s.dealsMore+1]={{'0uu','0uu'},'testament'}
-Sim.coldEnv[4666]=function()return O,a,ag,d,s,uB end
-Sim.coldEnv[5690]=function()return O,a,ag,d,o1,s end
-Sim.coldEnv[7994]=function()return a,ag,d,o1,uB end
+if q.fam and not q.hero.dead then for B,g in ipairs(q.fam.kids)do I.grow(g)end end
+end)s.screens.parenting=zCc(4611)
+local ql=zCc(7966);
+I.share=zCc(7967);
+I.split=zCc(7968);
+s.screens.testament=zCc(5429)
+s.dealsMore[#s.dealsMore+1]={{'0zo','0zo'},'testament'}
+Sim.coldEnv[4669]=function()return I,a,ah,d,s,v0 end
+Sim.coldEnv[5437]=function()return I,a,ah,d,ql,s end
+Sim.coldEnv[7997]=function()return a,ah,d,ql,v0 end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local s,d,aP,G=a.U,a.L,a.Hero,a.Town
-local O={}a.Legacy=O
-local mx=zCc(5161);
-local kZ={honest={'2oK','2oK'},crook={'2oL','2oL'},kind={'2oM','2oM'},cruel={'2oN','2oN'},
-brave={'2oO','2oO'},coward={'2oP','2oP'},generous={'2oQ','2oQ'},greedy={'2oR','2oR'},diligent={'2oS','2oS'},lazy={'2oT','2oT'},careful={'2oU','2oU'},reckless={'2oV','2oV'},
-loyal={'2oW','2oW'},faithless={'2oX','2oX'},modest={'2oY','2oY'},vain={'2oZ','2oZ'}}O.deed=zCc(5162);
-s.screens.deeds=zCc(3631)
-local fM=zCc(4615);
-function O.loss(c,f,k)c.damage=c.damage or{}c.damage[f]=(c.damage[f]or 0)+k
+local s,d,aZ,G=a.U,a.L,a.Hero,a.Town
+local I={}a.Legacy=I
+local nE=zCc(5124);
+local kk={honest={'3Cg','3Cg'},crook={'3Ch','3Ch'},kind={'3Ci','3Ci'},cruel={'3Cj','3Cj'},
+brave={'3Ck','3Ck'},coward={'3Cl','3Cl'},generous={'3Cm','3Cm'},greedy={'3Cn','3Cn'},diligent={'3Co','3Co'},lazy={'3Cp','3Cp'},careful={'3Cq','3Cq'},reckless={'3Cr','3Cr'},
+loyal={'3Cs','3Cs'},faithless={'3Ct','3Ct'},modest={'3Cu','3Cu'},vain={'3Cv','3Cv'}}I.deed=zCc(5125);
+s.screens.deeds=zCc(3622)
+local gd=zCc(4398);
+function I.loss(b,g,k)b.damage=b.damage or{}b.damage[g]=(b.damage[g]or 0)+k
 end
-local function bV(c,f)c.exposure=c.exposure or{}c.exposure[f]=(c.exposure[f]or 0)+1
+local function b6(b,g)b.exposure=b.exposure or{}b.exposure[g]=(b.exposure[g]or 0)+1
 end
-a.on('night',function(cM)
-local c=a.st.hero
-if cM=='street'then bV(c,'street')end
-if c.food==0 then bV(c,'hungry')end
-if c.ill then bV(c,'ill')end
-if c.mood<15 then bV(c,'low')end
-end)local tE={{'0GL','0GL'},{'0GM','0GM'},{'0GN','0GN'}}s.bare.mortality=true
-s.screens.mortality=zCc(4616)
-local q6=zCc(4609);
-local nd=zCc(7995);
-O.project=zCc(7996);
-O.site=zCc(7997);
-O.dispatch=zCc(7998);
-O.article=zCc(7999);
-function O.anniversary()local q=a.st
-for C,b in ipairs(q.towns)do
-if b.chron then
-for C,l in ipairs(b.chron)do
-if not l.follow and q.day-l.day>=336 then
-l.follow,l.people,l.elapsed=q6(a.Civic.scales(b)),G.pop(b),q.day-l.day
-O.dispatch({day=q.day,town=b.id,id=l.id,who=l.who,elapsed=l.elapsed,pop=l.pop,people=l.people,after=l.after,follow=l.follow})
-a.Press.note('life',{'2on','2on'},
-0,G.pair(b),a.Civic.projectName(l.id),l.who,l.elapsed,l.pop,l.people,table.concat(l.follow,' / '))end
-end
-end
+a.on('night',function(cb)
+local b=a.st.hero
+if cb=='street'then b6(b,'street')end
+if b.food==0 then b6(b,'hungry')end
+if b.ill then b6(b,'ill')end
+if b.mood<15 then b6(b,'low')end
+end)local uZ={{'0GZ','0GZ'},{'0Ga','0Ga'},{'0Gb','0Gb'}}s.bare.mortality=true
+s.screens.mortality=zCc(4399)
+local sw=zCc(4392);
+local on=zCc(7969);
+I.project=zCc(7970);
+I.site=zCc(7971);
+I.dispatch=zCc(7972);
+I.article=zCc(7973);
+function I.anniversary()local q=a.st
+for B,c in ipairs(q.towns)do
+if c.chron then
+for B,n in ipairs(c.chron)do
+if not n.follow and q.day-n.day>=336 then
+n.follow,n.people,n.elapsed=sw(a.Civic.scales(c)),G.pop(c),q.day-n.day
+I.dispatch({day=q.day,town=c.id,id=n.id,who=n.who,elapsed=n.elapsed,pop=n.pop,people=n.people,after=n.after,follow=n.follow})
+a.Press.note('life',{'3D7','3D7'},
+0,G.pair(c),a.Civic.projectName(n.id),n.who,n.elapsed,n.pop,n.people,table.concat(n.follow,' / '))end
 end
 end
-a.on('week',O.anniversary)local cY=zCc(8000);
-s.screens.local_history=zCc(4610)
-O.bequeath=zCc(8001);
-local y7={{'2ow','2ow'},{'2ox','2ox'},{'2oy','2oy'},{'2oz','2oz'},{'2o+','2o+'}}s.screens.legacy=zCc(4416)
-s.dealsMore[#s.dealsMore+1]={{'2Cf','2Cf'},'legacy'}
+end
+end
+a.on('week',I.anniversary)local c9=zCc(7974);
+s.screens.local_history=zCc(4393)
+I.bequeath=zCc(7975);
+local AS={{'3DG','3DG'},{'3DH','3DH'},{'3DI','3DI'},{'3DJ','3DJ'},{'3DK','3DK'}}s.screens.legacy=zCc(4370)
+s.dealsMore[#s.dealsMore+1]={{'2Sn','2Sn'},'legacy'}
 
-Sim.coldEnv[3643]=function()return G,a,d,kZ end
-Sim.coldEnv[4411]=function()return G,a,aP,cY,d,fM,s,y7 end
-Sim.coldEnv[4667]=function()return G,a,aP,cY,d,fM,q6,s,tE end
-Sim.coldEnv[5179]=function()return a,mx end
-Sim.coldEnv[7995]=function()return G,a,aP,d,mx,nd,q6 end
+Sim.coldEnv[3646]=function()return G,a,d,kk end
+Sim.coldEnv[4414]=function()return AS,G,a,aZ,c9,d,gd,s,sw,uZ end
+Sim.coldEnv[5182]=function()return a,nE end
+Sim.coldEnv[7998]=function()return G,a,aZ,d,nE,on,sw end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,s,aP=a.L,a.U,a.Hero
-local db={}a.Living=db
-local qg={{{'2p2','2p2'},35,{'2p3','2p3'}},{{'2p4','2p4'},20,{'2p5','2p5'}},{{'2p6','2p6'},30,{'2p7','2p7'}},
-{{'2p8','2p8'},42,{'2p9','2p9'}},{{'2pA','2pA'},24,{'2pB','2pB'}},{{'2pC','2pC'},48,{'2pD','2pD'}},{{'2pE','2pE'},25,{'2pF','2pF'}},
-{{'2pG','2pG'},65,{'2pH','2pH'}}}local function sT(c,j)if j==6 then
-for C,f in ipairs(a.st.fam and a.st.fam.kids or{})do
-if not f.away and a.st.day-f.b>=6*336 and a.st.day-f.b<18*336 then return true end
-end
-return false
-end
-return j~=3 and j~=8 or c.home and c.home.town==c.town
-end
-local function cQ(j,k)return a.px(qg[j][2]*(k==2 and 3 or k))end
-db.quote=zCc(3368);
-db.fare=zCc(5671);
-db.week=zCc(2590);
-a.on('week',db.week)s.screens.living=zCc(4420)
-s.dealsMore[#s.dealsMore+1]={{'1Ff','1Ff'},'living'}
+local d,s,aZ=a.L,a.U,a.Hero
+local aT={}a.Living=aT
+local rH={{{'3DO','3DO'},35,{'3DP','3DP'}},{{'3DQ','3DQ'},20,{'3DR','3DR'}},{{'3DS','3DS'},30,{'3DT','3DT'}},
+{{'3DU','3DU'},42,{'3DV','3DV'}},{{'3DW','3DW'},24,{'3DX','3DX'}},{{'3DY','3DY'},48,{'3DZ','3DZ'}},{{'3Da','3Da'},25,{'3Db','3Db'}},
+{{'3Dc','3Dc'},65,{'3Dd','3Dd'}}}local ui=zCc(3119);
+local function c2(j,k)return a.px(rH[j][2]*(k==2 and 3 or k))end
+aT.quote=zCc(3367);
+aT.fare=zCc(5441);
+aT.week=zCc(2592);
+a.on('week',aT.week)s.screens.living=zCc(4390)
+s.dealsMore[#s.dealsMore+1]={{'1Q+','1Q+'},'living'}
 
-Sim.coldEnv[2620]=function()return a,aP,cQ,qg,sT end
-Sim.coldEnv[3388]=function()return a,cQ,qg,sT end
-Sim.coldEnv[4412]=function()return a,cQ,d,db,qg,s,sT end
-Sim.coldEnv[5692]=function()return a end
+Sim.coldEnv[2623]=function()return a,aZ,c2,rH,ui end
+Sim.coldEnv[3135]=function()return a end
+Sim.coldEnv[3391]=function()return a,c2,rH,ui end
+Sim.coldEnv[4415]=function()return a,aT,c2,d,rH,s,ui end
+Sim.coldEnv[5439]=function()return a end
 end
 
 end}

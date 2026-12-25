@@ -191,6 +191,18 @@ def collect_data_files(app_dir):
     return files
 
 
+def list_data_files(files):
+    """The manifest's data_files for what is really packed: the docs (section 17 and appendix A) let ctx.package read
+    only listed files and refuse a package whose list and files disagree."""
+    out = []
+    for name, blob in files:
+        fmt = name.rsplit('.', 1)[-1]
+        if not re.fullmatch(r'[A-Za-z0-9._-]{1,64}', name) or fmt not in ('txt', 'tsv', 'json'):
+            raise SystemExit(f'data/{name}: a name of 1..64 characters [A-Za-z0-9._-] ending in .txt, .tsv or .json')
+        out.append({'name': name, 'format': fmt, 'max_bytes': (len(blob) + 4095) // 4096 * 4096})
+    return out
+
+
 def build_container(manifest_obj, pubkey, code_files, data_files, icons=None, big=False):
     obj = collections.OrderedDict(manifest_obj)
     dek, E, wrapped = xtapp.licorice_wrap_dek(pubkey)
@@ -329,7 +341,10 @@ def pack(app_dir, out=None, image=None, big=False):
     lock = man.get('lockscreen')
     if isinstance(lock, dict) and lock.get('entry', 'lockscreen.lua') not in [c[0] for c in code_files]:
         raise SystemExit(f'lockscreen entry {lock.get("entry")!r} not found in {app_dir}')
-    data_files = collect_data_files(app_dir) + collect_widget_layouts(app_dir, man)
+    data_files = collect_data_files(app_dir)
+    if 'data_files' in man:  # asked for by the app: the list is made anew from what is packed, banks.tsv included
+        man['data_files'] = list_data_files(data_files)
+    data_files += collect_widget_layouts(app_dir, man)
     out = out or os.path.join(app_dir, man['app_id'] + '.xtapp')
     icons = collect_icons(app_dir)
     pkg, _ = build_container(man, device_pubkey(image), code_files, data_files, icons, big)

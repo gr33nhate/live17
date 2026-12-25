@@ -347,7 +347,7 @@ function Hero.night(where)
     Hero.fx({ health = -5, mood = -5 }, 'hunger')
     S.news({ 'Вы голодаете. Здоровье уходит.', 'You are starving. Your health is failing.' }, h.town)
   elseif h.food < 30 then
-    S.news({ 'Еды почти нет. Купите еды или поешьте в трактире.', 'Almost no food. Buy food or eat at a tavern.' }, h.town)
+    S.news({ 'Еды почти нет. Купите еды или поешьте в [1950:трактир|бар]е.', 'Almost no food. Buy food or eat at a [1950:tavern|bar].' }, h.town)
   end
   if where == 'street' then
     Hero.fx({ health = S.winter() and -6 or -2, mood = -6 }, 'cold')

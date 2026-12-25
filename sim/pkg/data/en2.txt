@@ -1,3 +1,16 @@
+No free points: lower something first.
+Nobody is born above 7: life gives the rest.
+Free points: 
+from 1 to 7, 24 points for the six
+Next: the world
+Free points are left. Press again if you mean it.
+Character name
+Space
+Clear
+Del
+Cancel
+Done
+Appearance
 Grow old
 Horses, steam and kerosene. A letter takes a week.
 Motor cars, radio, the first aeroplanes.
@@ -5,10 +18,11 @@ Highways, fridges, a television next door.
 A television for all, a computer at the institute.
 50 km
 The world
-{1} towns and villages, {2} × {3} km
-Takes half a minute to create
-Takes under a minute to create
-Takes about a minute to create
+Towns and villages: {1}, {2} × {3} km
+Towns: {1}, {2} × {3} km
+Ready in half a minute
+Ready in under a minute
+Ready in about a minute
 First year
 Countries
 every country has its own masters and its own law
@@ -31,6 +45,155 @@ Write the code down or give it to a friend: the map will be the same. An empty l
 Clear
 Nothing has happened
 Go on
+Stop here today
+days left: 
+You were given the farthest plot, and the sun is already behind the chimney. There is time for one round, not two.
+Your partner did not come. His half is yours now, together with his cap.
+A downpour is promised by evening. Everything must be done before the first drop, with no step taken twice.
+An inspector has come and sat on a hillock with field glasses. He is watching how you walk.
+The boss has bet a neighbour that you will finish by noon. He has only just told you.
+Yesterday it was done anyhow. Today it must be redone before anybody sees.
+The cart creaks and its wheel hangs on by a promise. It will not survive a detour.
+There is a drawing, but a glass has left its ring exactly where the main measure was.
+A part has broken that nobody has made for twenty years. The man who made it stands beside you, doubting.
+It is an order for the clock tower. Miss by a hair and the whole town will be late.
+The boss brought a broken piece in a handkerchief and whispered: "Could you make another?"
+This is the last good cutter. The others were lent, and nobody remembers to whom.
+Two others have already spoiled a part each and now stand behind you. Breathing.
+The pencil is broken and the paper has run out, but the requests have not. You will have to keep it all in your head.
+A whole wedding has arrived, and each wants something other than his neighbour.
+The one on the other shift fell ill and left a note of who needs what. The handwriting was ill too.
+A deaf old man, three children and a lady who keeps changing her mind. All at once.
+Mix up the order and two men in the queue will fight. They are limbering up already.
+The owner has brought his friends and boasts that nothing here is ever mixed up.
+The holiday is tomorrow, and the whole town remembered it today at five.
+The small change has run out and so has the patience. Only you are left.
+A customer pays with a sack of coppers and asks you not to hurry in front of him.
+Yesterday a dollar was missing, and the owner has sat down beside you. With a notebook.
+The queue is arguing over who stood behind whom. Only speed can make peace.
+A commission of six has arrived. Two are not on speaking terms, one is hard of hearing, and there is one seat by the window.
+The exam must be seated so that there is nobody to copy from. The pupils have made plans too.
+A group photograph. Everybody knows whom they will not stand next to.
+A parents' meeting, six chairs and four old grudges.
+According to an old note the place is "opposite the oak". The oak has been cut down.
+Something is missing that was certainly there yesterday. Everyone has looked, and now it is your turn.
+There is a cross on the map, but the map was folded so often that the cross fell into the crease.
+There is time for three tries. The one before you searched for two weeks and advises starting from the corner.
+A man was brought at night [1940:on a cart|in a lorry]. The driver crumples his cap and looks only at you.
+It is a rare case, and the book gives it half a page. The other half has been torn out.
+The light flickers and the hands must be steady. The nurse is already holding a lamp.
+The patient makes jokes so that you will not worry. So it shows.
+Everything hurts the patient, but in turn. Today it is the turn of the back.
+Three people were treated for different things, and they are all ill in the same way.
+The patient says he is well. His wife brought him, and she disagrees.
+The child is silent and points at the belly of his toy bear. The bear is silent too.
+The prescription was written by a doctor on a train. The train must have been shaking.
+One grain more is needed, not two. The scales are old and do not like to be argued with.
+A mother waits at the window with the bottle ready. There is powder in the cupboard for one try.
+Two jars without labels. One is a cure, the other is for cleaning the sink.
+There is water in the cellar and none in the flats. The tenants think it should be the other way round.
+The last man connected everything with everything and left town. He left no address.
+The pressure is falling and the needle trembles. So does the boss, but he is not an instrument.
+Something knocks somewhere. The house is old, the pipes are many and the knock is one.
+There is an extra nought in the report. Everybody saw it, and each thought it was meant to be there.
+The auditor has taken off his coat. The difference between the columns is small and very stubborn.
+The last bookkeeper wrote his sevens like ones. Or the other way round, there is nobody to ask.
+Three people kept one book, and each rounded in his own way.
+Four people came of their own will and told everything. The trouble is that each told something else.
+They were all in one room, and nobody saw who opened the window.
+One lies out of fear, one out of habit, and two tell the truth and are offended.
+The witnesses sit in a row and correct each other. It is time to sort it out.
+The soloist has lost his voice and the public is seated. Your name is in the programme, written in by hand.
+The tune was hummed from memory, once and quickly. They are too shy to repeat it.
+An old customer asks for the song played at his wedding. He does not remember the title.
+The conductor is in the hall. He has taken the last row and thinks nobody can see him.
+You quarrelled with a door for the second time today. The door was right.
+Somebody dropped a lid and you thought of three replies, all of them rude. It was you who dropped it.
+At night you lay composing a letter to somebody who had done you no harm. It came to four pages.
+Friends have begun to speak to you softly and briefly, the way one speaks to a dog one has not yet understood.
+You counted the steps, then the street lamps, then your own breaths. Nothing added up.
+Somebody asked you the time and you nearly cried. It was a quarter to.
+Your stomach struck up a march. A passer-by took off his hat.
+You dreamed of soup. In detail, with parsley.
+You stood smelling the bakery from across the street until somebody asked you to move on.
+You fell asleep standing up. Nobody noticed, because there was another one just like you beside you.
+You salted your tea and drank it. An hour later you understood the difference.
+The stairs are longer today than yesterday. You sat halfway up, as if at a station.
+Somebody was talking and you nodded. Now it seems you have promised something.
+Your coat has become too big. The coat has not changed.
+A neighbour looked at you and silently brought a jar of jam. She only looks that way at the sick.
+Somebody pale in the mirror was waiting for you to move away.
+The customer stands in the doorway and will not leave. The boss promises {1} to whoever stays for the evening.
+It was promised for tomorrow, and tomorrow turned out to be today. The evening pays {1}.
+On the first day the new hand put the apron on back to front and is proud of it. Somebody has to keep an eye out.
+You were presented with the boss's nephew. "He is gifted," said the boss and quickly left.
+The finished work is being wrapped, and you can see what is wrong inside. Nobody else can. The fine for it is {3}.
+Somebody on the night shift hurried and went off to sleep. The inspection comes in the morning, and with it a {3} fine.
+The same thing is carried across the yard and back again. You walked behind it once and understood everything.
+You moved two boxes and things went faster. Now either write it down or put the boxes back.
+On pay day the cashier hung a note on his window, "Back soon", and left through the yard.
+Instead of money they handed out a stamped sheet: "We undertake to pay". The calmest are already putting on their caps.
+The owner says the money is on its way. Nobody remembers how many days it has been.
+The one beside you turned pale and sat down on the floor. "Just a minute," they say. The minute is lasting till the end of the shift.
+A workmate came in with a fever, because there are four to feed at home. Everything slips from their hands.
+The place next to yours is empty, a jacket hangs on the hook. Nobody has cancelled the quota for two.
+A man with a briefcase asked where the fire exit was. The boss pointed at you.
+The inspector writes in his notebook and asks nothing. Then he does ask, and he asks you.
+Somebody is getting married, somebody is retiring, and all on one evening. Each gives $3 and a song.
+The accounts office brought a pie, and the rest followed by itself. Everyone chips in $3, and tomorrow starts early.
+In the crate there is a new machine and a letter from its makers: "Congratulations". The letter says nothing else.
+Everything must now be done the new way. How exactly will be explained later, but it starts this morning.
+There is a ticket on the boss's desk. It is in your name, to {c}. "Surprise," says the boss.
+The one who always went to {c} has married and no longer wants to. That leaves you.
+A telegram of three words came from {c}: "Come. You'll see." The boss is looking at you.
+The map was spread on the desk. {c} turned out to be under the inkwell, which is why it had been forgotten. Somebody must go.
+"It is a trifle," says the boss. "The town of {c}. True, the last one has not come back yet."
+Accounts have found money for a trip. The town is {c}. You must go quickly, before they find another use for it.
+They remember you in {c}. They do not write who or what for, but they ask for you by name.
+The boss has left for three days and said: "You are in charge." He said it before everybody, and everybody remembered.
+There is a note on the boss's desk: "Decide for yourselves." It does not say to whom, but the desk has been moved next to yours.
+The newcomer asks about everything, even things you have always done without thinking. You are thinking now.
+You have been given a pupil. The pupil came before you did and is sitting there waiting for life to begin.
+According to the plan the door opens into a wall. The plan is handsome and framed, and the director's brother drew it.
+The paper mixes up metres and centimetres. The result is a very large cupboard or a very small warehouse.
+The firm is so old that nobody remembers how old. The cake has a question mark on it.
+The director said: "No ceremony." His speech is on six sheets.
+The whole shift decorated the hall, and a garland fell on the accountant. He said that it was meant to be so.
+The river in {c} went out for a walk and did not come back. A porch floated down the main street with a cat on it.
+The bell of {c} rang in the night. By morning the water is knee-deep, and neck-deep in the cellars.
+The dam near {c} held for forty years and grew tired. People carry chairs, children and flour up to the attics.
+It rained for nine days. On the tenth the fences of {c} floated away, and their owners after them.
+Hail beat down the crops in twenty minutes. The old people walk about the field in silence.
+The summer was dry and the ears are empty. The queue at the bakery begins at six, and the rolls are smaller than a fist.
+Locusts ate everything and flew on, well fed. The newspaper advises eating less and more cheerfully.
+The bell of {c} has been ringing for two days. The school is closed, and at first the children were glad.
+In {c} people greet each other from afar. White curtains hang in the windows, and the doctor sleeps between calls.
+It began in one street. Now everybody in {c} is coughing, even those who did not believe in it.
+It is quiet in {c} this morning: no chimney smokes. People stand at the gates with their hands in their pockets.
+Rates were cut and {c} did not go to work. Your place in the line is still free, they are keeping it.
+The first peg was driven outside {c}. By evening there were huts around it, a canteen and one photographer.
+Loads of stone have been passing through {c} for three days. They take anyone with two hands and at least one glove.
+Overnight the square of {c} has grown tents. It smells of gingerbread, horses and other people's money.
+A big wheel has come to {c}. From the top you can see the next village and your own washing on the line.
+It is fair time in {c}. A strongman bends horseshoes, and next to him a smith straightens them and sells them.
+The exchange fell on Tuesday. On Wednesday those who had never heard of an exchange were dismissed.
+Shops write "Sale" on their windows, then "Everything must go", then simply "To let".
+Notices saying "Wanted" hang on the fences, one over another. Carpenters have begun to choose whom to build for.
+People are buying hats. The newspaper considers it the best of signs.
+There is a pie in the parcel, wrapped in four newspapers. {n} wrote on a slip: "Eat it at once and read the papers later."
+The box is tied with a cord you remember from childhood. Inside are dried apples, socks and your old scarf: {n} found it behind the wardrobe.
+{n} sent a jar of mushrooms and some socks. The jar has a year on it, the socks have a patch shaped like a heart, by accident.
+The parcel arrived battered: honey, socks and a letter stained with honey. The main thing, writes {n}, is that nothing leaked.
+{n} writes about the weather for two whole pages. The third explains that the weather now comes indoors too.
+"Do not worry," begins the letter from {n}. Then come the roof, the ladder, and how the roof was almost within reach.
+{n} sent a drawing of the roof with dots on it. There are eleven dots. Below it says: "Dry everywhere else."
+At dawn [1930:a rider came into {c}, his horse in a lather|a motorcyclist tore into {c}, white with dust]. The border was crossed in the night. Queues for salt formed before the [1950:clerk|announcer] had read to the end.
+Three men blocked the way. The eldest politely raised his hat and showed there was nothing kind under it.
+"Got a light?" You said no. "And if we look for it together?" There are three of them.
+The lamp went out just above you. Somebody sighed, somebody coughed, and a third voice said: "Wallet."
+The lock is whole and the wardrobe is empty. There is a note on the table: "Sorry, we were in a hurry."
+They left through the window and a footprint stayed on the sill. A large one, worn on the inside. The flower pot had been moved aside with care.
+The aunt's house belongs to somebody else now. The story ends here.
 New case. The twelve weeks start over.
 An ordinary life
 Home town, a little money, no secrets
@@ -84,16 +247,18 @@ Hiring is harder until you have 26 weeks of work.
 Foreigner
 Trust grows more slowly for the first 26 weeks of work.
 An old promissory note
-In your father's drawer you found a note: a man called Savva from {c} borrowed money twenty years ago and never returned it. The paper is yellow, but the signature is clear.
+In your father's drawer you found a note: a man called Yevsey from {c} borrowed money twenty years ago and never returned it. The paper is yellow, but the signature is clear.
 Visit him one day
 Travel to {c}
-Savva is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.
+Yevsey is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.
 Take $30, all he has
 Forgive the debt
 baker
 Ask to be taught a trade
 Live your own life for two more months
-A letter from {c}. Savva writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+A letter from {c}. Yevsey writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+A letter from {c}. Yevsey writes in large letters: the bakery stood shut all winter, but by spring the oven is warm again. He bears no grudge. In the envelope is the interest on the debt, to the last cent.
+A letter from {c}. Yevsey writes in large letters: he has a new pupil, but the dough does not sing for him as it did for you. Your family name is on the sign now. There is money in the envelope.
 Keep the letter
 The road out
 Your grandmother says people leave this place only once. There is no doctor and no shop here, and {c} is a day away. You need at least $25 for the road and the first week.
@@ -106,6 +271,7 @@ Reach {c}
 {c}. Noise, shop signs, nobody says hello. No one knows whose child you are. You can become anyone, but first you need a corner under a roof.
 Rent a place and work four weeks
 A letter from the village. Grandmother asks you not for money but for a visit. Below, in another hand: "The young ones ask how you did it."
+A letter came from the village with a small bottle of water from the well, sealed with wax. Grandmother asks you not for money but for a visit. Below, in another hand: "The young ones ask how you did it."
 Invite the young ones
 followed you
 Send $15 home
@@ -135,6 +301,45 @@ A boy of about sixteen stopped you in the street. He has the same trouble and lo
 Tell him honestly and help
 your pupil
 Give him the address
+The face
+You look in the mirror only on business. A woman with a camera stopped you in the street: "Rosa, portraits. I have had enough of the beautiful ones, they are all alike. Will you sit for me?"
+Sit for the camera
+Ask to be taught to take pictures
+Work six weeks at any job
+You have photographed the whole of your street. In the prints people look straight at you: with you nobody is afraid of looking bad. Rosa goes through them and says nothing. From her that is praise.
+The portrait hangs in a shop window. People look at the scar first, then come back to look at the eyes. Rosa counts those who come back: "Forty-one. The mayor had two."
+Hold an exhibition ($15)
+Ask for a recommendation
+Make a real friend of somebody
+Rosa brought an envelope. In it are all the pictures of you, from the first to yesterday's. "Look," she says, "the scar is the same. The face is a different one every time."
+Hang yesterday's on the wall
+photographer
+Keep the very first
+Clean air
+The doctor listened to you, then to the factory chimney outside. "One of you two must leave. The chimney will not." There is one word on the prescription: {c}.
+Put the prescription in your pocket
+Ask how long you have
+"Longer than the chimney has," said the doctor, and prescribed walks as well.
+{c}. The air smells of hay and nothing else. Your neighbour Martha counts your breaths aloud and brews something bitter. "By autumn you will breathe like a cow," she promises. It is praise.
+Drink the bitter stuff every day
+Walk up the hill every morning
+Live here for twelve weeks
+You climbed the hill and only at the top noticed that you had not stopped once. Below, Martha points at you with a spoon for the neighbours: "My work."
+Go down and hug Martha
+cured you with herbs
+Shout something long from the hill
+Silence
+Master Akim talks to you with his hands. Today he brought a clock that three others had given up: "It knocks, and they cannot tell where. Their ears are in the way."
+Take it apart, listening with your fingers
+Ask to be shown once more
+Bring your craft to 40
+The clock runs. People talk about you; you read it on their lips. Two came: an owner offers a good post, and the mother of a deaf girl asks you to teach her daughter anything at all.
+Teach the girl
+Take the owner's recommendation
+Work ten weeks at any job
+Akim gave you his tools and a note: "Silence is not mended. One works in it." He sits beside you and waits for you to finish reading.
+Hug the old man
+Answer with your hands: "Then to work"
 Father's debt
 Your father left you a name, a hat with a hole and a $180 debt. Lazar the creditor is not cruel, he simply counts. "Five dollars a week," he said, "and we might even become friends."
 Bring the debt down to $90 (the Fate page)
@@ -151,6 +356,7 @@ A comrade's letter
 There is a letter in the lining of your kitbag. Andrew gave it to you on the last night: "If anything happens, take it yourself. Do not trust the post." The envelope says {c}, with no street or house.
 Deliver it
 Read it first
+"Son, bridges are harder to build than to blow up. So build them." You read no further and sealed the envelope again.
 The postman knew the address. A woman with flour on her hands opened the door and understood everything from your coat. A boy with Andrew's eyes hides behind her. There had been no letters for two years.
 Give the letter and tell the truth
 bakes bread
@@ -166,6 +372,7 @@ Rent a place and work 4 weeks
 The boatswain brought news that smells of tar: your "Seagull" is in {c}. They did not scrap her! She is laid up, and they want people who know the engine.
 Go and see
 Let it lie
+You stayed ashore. The "Seagull" comes to you in dreams sometimes, mostly before rain.
 The "Seagull" is rusty, strange and dear. The owner offers: send her to sea again or moor her at the quay for good and open a canteen. "You decide. You can hear her."
 To sea: take a share and let go
 To the quay: the Seagull canteen
@@ -178,6 +385,8 @@ Come
 Stay away
 Live two more months
 The notary took off his hat and wiped his glasses. The will was rewritten a day before the end. The house goes to the town as a hospital, and for you there is an envelope: "I saw you at the mill gate. You held your back straight. Forgive me. I did not know how else."
+The notary took off his hat and wiped his glasses. The will was rewritten on the evening you came. The house goes to the town as a hospital, and for you there is an envelope: "You sat by the window and said nothing. It was the best talk we ever had. Forgive me. I did not know how else."
+The notary took off his hat and wiped his glasses. Your letter was found under your father's pillow, worn through with reading. The house goes to the town as a hospital, and for you there is an envelope: "I answer as best I can. Forgive me."
 Take the $150 and remember
 Give the money to the hospital
 The painting
@@ -189,6 +398,9 @@ Teach children to draw
 Buy the picture back · $30
 Live half a year without giving up the brush
 The second picture came by itself, towards dawn. You stepped back to the door, looked and realised that you no longer ask whether it is good. A museum in the capital sent a man with a tape measure.
+After the portrait came commissions, and the second picture came by itself towards dawn, between two merchants and a dog. You stepped back to the door and realised that you no longer ask whether it is good. A museum in the capital sent a man with a tape measure.
+Your pupil asked why you teach and do not paint. That night you sat down to paint. By morning the second picture stood there. A museum in the capital sent a man with a tape measure, and your pupil opened the door to him.
+The first picture hung over your bed and said nothing for half a year. Then a second one appeared beside it and they began to talk. A museum in the capital sent a man with a tape measure.
 Sell it to the museum
 Hang it in the local hospital
 Fridays abroad
@@ -202,9 +414,11 @@ Sign the repentance
 Keep silent
 Live here for half a year more
 On Friday you came out of habit. The book is shut and there is tea on top of it. "Sit down," says the officer. "No more signing. But do come. It is dull here without you."
+The article was put into three languages, and the officer read it in his own. On Friday the book is shut and there is tea on top of it. "Sit down," he says. "No more signing. But do come. It is dull here without you."
+The repentance was printed: the words were not yours, the name was. The papers from home took half a year, and here they are. The officer put them on the closed book and set tea beside them: "You may go. Or you may finish your tea."
 Stay: this is home now
 plays chess
-Ask for a visa home
+Take the papers: I leave when I like
 The land
 The bank sent a paper with a seal: $140, or the field goes to auction. The cow looks as if she has read it. Grandfather used to say: "You do not sell land. You stand on it."
 Bring the debt down to $70 (the Fate page)
@@ -213,6 +427,8 @@ Sell a strip for $60
 Bargain together with the neighbours
 Refuse
 You burned the sealed paper in the stove. In spring the same even row came up as in Grandfather's time. A neighbour's boy stands at the edge: "Will you teach me?"
+You burned the sealed paper in the stove. A road hums along the strip you sold, and beside it an even row has come up, one shorter than in Grandfather's time. A neighbour's boy stands at the edge: "Will you teach me?"
+The whole street burned their sealed papers together. The road went round the fields. In spring the same even row came up as in Grandfather's time. A neighbour's boy stands at the edge: "Will you teach me?"
 Teach him
 Start a cooperative
 The name on the door
@@ -228,6 +444,41 @@ The plate on the door has faded. The engraver asks which name to cut into the ne
 Both names
 Only mine
 Keep the old one
+The third shelf
+There are three shelves in the attic. On the first are the things of the one who began it all, on the second the things of the one you remember well. The third is empty, and somebody has dusted it.
+Put your own cup on it
+Shut the attic
+Work 12 weeks under your own name
+At the town hall an elderly clerk looked up from his paper: "You again?" Then he apologised: he had written out papers for your family three times and each time took them for one and the same person.
+Ask what that person was like
+"No, this time it is me"
+Live a year of your own life
+The third shelf has filled up: a ticket, a button, a recipe, a key to nobody knows what. Downstairs one of the young ones asked whether there could be a fourth.
+Put up a fourth
+"Tidy the third one first"
+The second cup
+In the morning you put two cups on the table. You did not clear away the second. Neighbours come, sit on the other side and talk about the weather.
+Tell them how you met
+Be silent together
+Live through two months
+In the pocket of an old coat you found a list in a hand that is not yours. Six of the nine lines are crossed out. The seventh says: "Mend the gate at last."
+Mend the gate
+Put the list back
+Go on living for half a year
+The second cup still stands on the shelf. Today a guest came, and you had poured tea into it before you thought. Nothing happened. It was good tea.
+The gate creaks no more, and you can hear who is coming. Today a guest came, and you had poured tea into the second cup before you thought. Nothing happened. It was good tea.
+Pour some for yourself
+Not the one they expected
+The notary checked the name twice. You are so distant a relative that you found no familiar feature in the portrait in the hall. The key fitted at the third try.
+Greet the portrait
+Move it to the passage
+Work 10 weeks
+A neighbour brought a dish that she "always brought here". She talks about somebody you never knew, and straightens the napkin as if she were at home.
+Ask her about everything
+Return the dish full
+In the street somebody called you by the name of the one in the portrait, and you turned round. At home you looked at it for a long time. The nose is yours after all.
+Hang your own beside it
+Dust the frame
 A second time
 The gate closed behind you. You have $11 and a paper. The guard said: "The first month decides everything." Gregory, your cellmate, is already waiting across the road.
 Nod to him and look for work
@@ -259,254 +510,3 @@ from home
 Show her the way
 Walk past
 Work 26 weeks
-The clerk read your name aloud without a mistake and handed you a passport. Outside a neighbour asked the time and did not notice your accent. You answered, and only then realised you had not had to think.
-Stay
-The sister
-They led you down different corridors when you were seven. All that is left of her is half a postcard with a windmill. The orphanage archive is in {c}.
-Reach the archive: {c}
-The archivist shakes his head: he is not allowed to. There is cold tea on his desk and a pile of files up to the ceiling.
-Give him $10
-Sort his files for a day
-Tell him about the postcard
-He was silent for a long time. Then he opened the cabinet.
-You have the address: {c}
-A woman with your eyebrows opened the door. You silently showed the postcard. She went inside, rattled drawers for a long time and brought out the other half of the windmill.
-Stay near her
-your sister
-Your sister has a room for you: housing in this town is free now.
-Write to each other
-{1}: the story is over.
-The story is over.
-Waits for your decision
- shifts
- d
-The body forbids
-Here you are met {1}
-What it is made of: 
-You are like everybody here.
-own home|buildings|plots|businesses|vehicles|securities
-All you own: {1}
-With cash and savings; debts not taken off.
-honest|not to be trusted|kind|cruel|brave|a coward|generous|mean
-What people say of you
-The beginning: {1}. {2}.
-Nothing to pay with.
-The family debt is paid off.
-How does this life begin? Tap a line.
-Start this life
-The story
-chapter 
- of 
-Clean {1}/10 · care {2}/10 · safety {3}/10
-Left
-Short
-Live without a story
-Put the story aside
-Story and goal
-Now: 
-Return to the story
-Open the chapter
-Show on the map
-Put it aside
-Family debt
-Pay {1} off the debt
-No money.
-A thing
-Bedroom
-one is enough: without a bedroom you rise less rested
-Kitchen
-one is enough: food +5 a day
-Living room
-one is enough: mood +2 a day
-skill +1 a week for each, up to two
-evening earnings from your craft
-Nursery
-closeness with the children +1 a week
-Gym
-health +1 a week, mood +1 a day
-Office
-your businesses in this town bring in a twentieth more
-Room to let
-a lodger pays every week, quiet and calm
-Bunk beds
-four bunks: one and a half times the income, faster wear
-Shop
-let as a shop, ground floor only; a big town pays more
-Production
-let for production, ground floor only; noise: mood -2
-mood +3 every evening, always clean; ground floor only
-Garage
-vehicles do not rust, repairs are half price; ground floor only
-A new boiler
-better health in winter: +1 a week
-Boiler
-Fine windows
-quiet and warm: mood +1 a day
-Windows
-Facing of the front
-tenants pay 20% more, the house is worth more
-Front
-A water filter
-health +1 a week
-Filter
-plain
-good
-fine
-Hall
-Rows of benches under a chandelier.
-Altar
-The altar table, a cross and candles under a tall window.
-Bell tower
-A bell and a rope all the way down.
-Classroom
-A blackboard, desks and pupils.
-Ward
-Beds for the sick and a cross on the wall.
-Surgery
-A table under a bright lamp, and the surgeon.
-Cell
-A plank bed behind bars.
-Counter
-A barred window: the cashier, the clerk, the man on duty.
-Store
-Crates up to the ceiling.
-Vault
-A fireproof safe with a wheel lock.
-Stage
-The curtain and whoever is on stage now.
-Laboratory
-Flasks, jars and a long table.
-Boiler room
-A boiler, a gauge and a pipe.
-Barn
-Bales of hay and the animals.
-Smelting shop
-A furnace, a ladle and heat to the ceiling: the dearest plant of all.
-Assembly shop
-Benches, machines and a belt of parts.
-Maternity ward
-Cradles in a row and the midwife.
-X-ray room
-A heavy apparatus behind a lead screen.
-Flower beds
-Beds of flowers: tulips in spring, roses in summer.
-Fountain
-A basin, jets of water and coins on the bottom.
-Statue
-A bronze townsman on a granite plinth.
-Hedge
-Clipped bushes as tall as a man.
-Avenue
-Limes, a lamp and a bench.
-Stalls
-An awning, a counter and a market woman with scales.
-Stand
-Benches in tiers and the fans.
-Pitch
-Grass, white lines and a goal.
-Wood
-Brick
-Stone
-Concrete
-Repair first: the house is below 4.
-You are short of 
-Not in a flat: it takes a house of your own.
-Not invented yet. Wait until 
-.
-Only on the ground floor.
-This is the last room you live in yourself.
-A new room upstairs, rooms now: 
-The extension is ready, rooms now: 
-A new stove
-Radiators
-No fine rooms in a wooden house.
-: done.
-Enough at the bench for today.
-Not enough energy.
-No orders today: the neighbours have empty pockets.
-An evening at the bench: +
-, skill +1
-Nobody can live in the house now.
-Every room is let, there is nowhere to sleep. Keep at least one.
-Repair first: at least 3/10.
-Let. Now you need a bed yourself: see Home and bed.
-Looking for a family of tenants.
-Looking for lodgers for the rooms.
-The lodger
-Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?
-Yes
-Passers-by now stop under your windows. Some with a slipper in hand.
-Yes, for $6
-He paid at once and played something ironic.
-No
-The piano was taken away. In the evenings he drums his fingers on the table.
-{1}: the tenants have left your house. It needs repair.
-{1}: tenants have moved into your house.
-{1}: the lodgers are wearing your house out. Condition {2} of 10.
-The lodgers of your house have paid {1}.
-Empty room
-Bare walls and a bucket of paint. Decide what it will be.
-Still being built
-Boarded up: needs repair
-You live here; the lodgers pay 
-You live here
-No tenants: needs repair
-Income 
- a week
-No tenants yet: looking
-Empty
-You own nothing. Houses and land are bought and built under "Home and bed".
-{1}
-The plot is in another town.
-The building is in another town.
-On the map
-Business
-A ruin.
-Condition {1}/10.
-What I own
-The house: rooms and tenants
-Look inside
-The house is gone.
- · condition 
-/10 · squares 
-/10 · rooms 
- of 25
- of 12
-A new floor
-An extension at the side
-A room on floor 
-Walls and floor; the ground floor costs more for the foundation. You decide later what it will be.
-Build it · 
- · floor 
-What will it be?
-in
-Affairs
-A room on floor 
-The house grows by a room, up to 12. You decide later what it will be.
-Build the room · 
-I live here
-To a family
-/wk
-Room by room
-no rooms
-First set rooms aside to let: tap a room in the picture.
-The town fills a big house: {1} of {2} now.
-A cook
-A maid
-in service · 
-hire · 
-Hired. Wages are paid every week.
-Paid off.
-The house is being pulled down: about {1} weeks left.
-Repair
-Nothing to mend.
-Pull down
-This building cannot be pulled down now.
-Sell · 
-Sell the house?
-. Available from 
-
-Already there.
-Install · 
-Change purpose
-An evening · 3 h

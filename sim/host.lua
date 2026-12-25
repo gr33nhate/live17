@@ -53,7 +53,7 @@ while true do
     -- the finger goes down where the drag began and comes up where it ended
     if tonumber(c) then on_input(fake, { type = 'pointer', phase = 'down', x = tonumber(c), y = tonumber(d) }) end
     on_input(fake, { type = 'pointer', phase = 'up', x = tonumber(a), y = tonumber(b) })
-  elseif cmd == 'KEY' then on_input(fake, { type = 'key', key = a, phase = 'down' })
+  elseif cmd == 'KEY' then on_input(fake, { type = 'key', key = a, phase = 'down' }); on_input(fake, { type = 'key', key = a, phase = 'up' })
   elseif cmd == 'RELOAD' then if on_leave() then boot() end
   elseif cmd == 'EVAL' then local f, e = load(line:sub(6)); if f then local ok, er = pcall(f); if not ok then Sim.err = er end else Sim.err = e end
   elseif Sim.st and Sim.st.hero and not Sim.st.hero.dead then

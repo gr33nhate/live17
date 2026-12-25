@@ -103,6 +103,53 @@ local JAIL = S.data({
   { t = {'Птица в коридоре', 'A bird in the corridor'}, x = {'В корпус залетела галка и не может найти выход. Вся тюрьма болеет за неё молча.', 'A jackdaw flew into the block and cannot find the way out. The whole prison is silently on her side.'},
     o = { { {'Выпустить через окно прачечной', 'Let her out by the laundry window'}, { { mood = 14, resp = 6 }, {'Улетела. В тот вечер никто не ругался.', 'She flew. Nobody swore that evening.'} } },
       { {'Запомнить, где окно', 'Remember where the window is'}, { { dig = 10, mood = 4 }, {'Птица показала дорогу. Осталось стать тоньше.', 'The bird showed the way. All that remains is to be thinner.'} } } } },
+  { t = {'Чужая посылка', 'Someone else\'s parcel'}, x = {'Вам отдали посылку на чужую фамилию. Внутри носки, сало и пирог с надписью «Коленьке». Коленьку перевели в марте.', 'They gave you a parcel in another name. Inside are socks, bacon and a pie that says "For Nicky". Nicky was moved in March.'},
+    o = { { {'Послать следом за ним', 'Send it on after him'}, { { resp = 12, guard = 4, mood = 6 }, {'Пирог вы оставили: не доехал бы. Носки дошли.', 'You kept the pie: it would not have lasted. The socks got there.'} } },
+      { {'Разделить на камеру', 'Share it with the cell'}, { { food = 24, resp = 8 }, {'Ели молча. Потом хором сказали: «Спасибо, мама».', 'You ate in silence. Then said all together: "Thank you, Mother."'} } } } },
+  { t = {'Окно', 'The window'}, x = {'Камеру красят, и на два дня вас перевели в другую. Там окно. Не щель, а окно: видно трубу, угол базара и женщину, которая вешает бельё.', 'Your cell is being painted, and for two days you are in another. It has a window. Not a slit, a window: one can see a chimney, a corner of the market and a woman hanging out washing.'},
+    o = { { {'Смотреть оба дня', 'Look for two days'}, { { mood = 24 }, {'К вечеру вы знали, что у неё трое детей и нет прищепок.', 'By evening you knew she had three children and no clothes pegs.'} } },
+      { {'Выстрогать прищепку и бросить', 'Whittle a peg and throw it'}, { { mood = 14, resp = 5, skill = 1 }, {'Долетела. На следующий день она повесила рубашку отдельно, рукавом к вам.', 'It got there. The next day she hung one shirt apart, a sleeve towards you.'} }, { { mood = 6, guard = -4 }, {'Прищепка попала в караульного. Он искал снайпера до ужина.', 'The peg hit the sentry. He looked for the sniper until supper.'} }, test = { 45, 2, 7 } } } },
+  { t = {'Перепись', 'The census'}, x = {'Пришёл человек с анкетой: переписывают всех. В графе «место жительства» он поднял глаза и стал ждать, что вы скажете.', 'A man came with a form: everyone is being counted. At "place of residence" he looked up and waited for what you would say.'},
+    o = { { {'«Временно здесь»', '"Here for the time being"'}, { { mood = 14, guard = 3 }, {'Так и записал. Временно. Вы перечитали слово дважды.', 'He wrote it just so. For the time being. You read the words twice.'} } },
+      { {'Назвать домашний адрес', 'Give your home address'}, { { mood = 18, resp = 3 }, {'Вы назвали улицу, дом и какая ступенька скрипит. Ступеньку он тоже внёс.', 'You named the street, the house and which step creaks. He put the step in too.'} } } } },
+  { t = {'Прогулка под дождём', 'Exercise in the rain'}, x = {'На прогулке хлынул дождь. Охрана ушла под навес и машет: внутрь. Никто не двинулся. Сорок человек стоят с поднятыми лицами.', 'Rain came down during exercise. The guards went under the roof and wave: inside. Nobody moved. Forty men stand with their faces up.'},
+    o = { { {'Стоять со всеми', 'Stand with the rest'}, { { mood = 20, health = -3, resp = 6 }, {'Простудились одиннадцать человек. Не пожалел никто.', 'Eleven caught cold. Nobody was sorry.'} } },
+      { {'Увести старика, он кашляет', 'Take the old man in, he is coughing'}, { { resp = 10, guard = 8, mood = 6 }, {'Он шёл и держал ладонь наружу, до самой двери.', 'He walked with his palm held out, right up to the door.'} } } } },
+  -- for those who have been inside for a year and longer (0.46)
+  { t = {'Новенький', 'The new man'}, x = {'Привели мальчишку. Он сел на край койки в пальто и спрашивает, скоро ли обед. Ему дали четыре года. Все смотрят на вас: вы здесь дольше.', 'They brought in a boy. He sat on the edge of the bunk in his coat and asked if lunch was soon. He got four years. Everyone looks at you: you have been here longer.'},
+    o = { { {'Объяснить, как тут живут', 'Explain how one lives here'}, { { resp = 8, mood = 10 }, {'К вечеру он снял пальто.', 'By evening he had taken off the coat.'} } },
+      { {'Отдать ему свой обед', 'Give him your lunch'}, { { food = -10, resp = 10, mood = 6 }, {'Он съел и заплакал. Суп тут ни при чём.', 'He ate and wept. It was not about the soup.'} } },
+      { {'Отвернуться', 'Turn away'}, { { mood = -4, resp = -3 }, {'Он сидел в пальто три дня.', 'He sat in his coat for three days.'} } } } },
+  { t = {'Дерево за стеной', 'The tree behind the wall'}, x = {'Когда вас привели, за стеной торчал прутик. Сегодня над стеной показалась макушка. В ней кто-то строит гнездо.', 'When you were brought here there was a twig behind the wall. Today its crown showed above the wall. Somebody is building a nest in it.'},
+    o = { { {'Смотреть каждый день', 'Watch it every day'}, { { mood = 16 }, {'Птенцов было четверо. Весь двор спорил, кто полетит первым.', 'There were four chicks. The whole yard argued over which would fly first.'} } },
+      { {'Не смотреть: так легче', 'Do not look: it is easier'}, { { mood = -2, resp = 4 }, {'Вам всё равно рассказывали. Каждый вечер.', 'They told you about it anyway. Every evening.'} } } } },
+  { t = {'Охранник на пенсию', 'The guard retires'}, x = {'Старый охранник сегодня дежурит в последний раз. «Я тут отсидел дольше вас», — говорит он и угощает папиросой через решётку.', 'The old guard is on duty for the last time. "I have done more time here than you," he says and offers a cigarette through the bars.'},
+    o = { { {'Поздравить с освобождением', 'Congratulate him on his release'}, { { guard = 10, mood = 8 }, {'Он засмеялся и забыл запереть. Потом вернулся и извинился.', 'He laughed and forgot to lock up. Then he came back and apologised.'} } },
+      { {'Попросить передать письмо', 'Ask him to carry a letter'}, { { mood = 14, guard = -3 }, {'Письмо дошло без цензуры, впервые. Там ни одной вымаранной строки.', 'The letter arrived uncensored, for the first time. Not a line was blacked out.'} } } } },
+  { t = {'Зарубки', 'The notches'}, x = {'Белили стены и закрасили ваши зарубки. Сколько дней прошло, теперь знает только канцелярия.', 'They whitewashed the walls and painted over your notches. Only the office now knows how many days have passed.'},
+    o = { { {'Начать считать заново', 'Start counting again'}, { { mood = 8 }, {'Первая зарубка вышла самой красивой.', 'The first notch was the handsomest.'} } },
+      { {'Больше не считать', 'Stop counting'}, { { mood = 5, resp = 5 }, {'Дни стали просто днями. Некоторые даже хорошими.', 'The days became simply days. Some of them even good.'} } },
+      { {'Написать в канцелярию', 'Write to the office'}, { { lore = 2, guard = 4 }, {'Ответили через месяц: «Много».', 'The answer came in a month: "Many."'} } } } },
+  { t = {'Мир снаружи', 'The world outside'}, x = {'В обрывке газеты реклама вещи, которой вы никогда не видели. Все спорят, для чего она. На картинке дама счастлива.', 'A scrap of newspaper has an advertisement for a thing you have never seen. Everyone argues about what it is for. The lady in the picture is happy.'},
+    o = { { {'«Это для супа»', '"It is for soup"'}, { { resp = 6, mood = 8 }, {'Проголосовали: для супа. Новенький знал правду и промолчал.', 'It was put to the vote: for soup. The new man knew the truth and kept quiet.'} } },
+      { {'Спросить новенького', 'Ask the new man'}, { { lore = 1, mood = -3 }, {'Он объяснил. Вы поняли каждое слово отдельно.', 'He explained. You understood each word separately.'} } } } },
+  { t = {'Огород', 'The kitchen garden'}, x = {'Во дворе разрешили вскопать грядку: метр на два. Семена одни, и какие, никто не знает.', 'They have allowed a bed to be dug in the yard: one metre by two. There is one packet of seeds, and nobody knows of what.'},
+    o = { { {'Копать', 'Dig'}, { { health = 6, mood = 12, food = 6 }, {'Выросла редиска. Делили по-честному, с понятыми.', 'It was radishes. They were shared out fairly, before witnesses.'} } },
+      { {'Сторожить по ночам', 'Guard it at night'}, { { resp = 8, guard = 3 }, {'Воровать пришли двое. Редиску не тронули: поливали.', 'Two came at night. They did not touch the radishes: they were watering them.'} } } } },
+  { t = {'Чужое письмо', 'Somebody else\'s letter'}, x = {'Сосед не умеет читать. Ему пришло письмо, и он просит вас. В письме написано, что ждать его больше не будут.', 'Your neighbour cannot read. A letter came for him and he asks you. The letter says that nobody will be waiting for him any more.'},
+    o = { { {'Прочесть как есть', 'Read it as it is'}, { { mood = -6, resp = 9 }, {'Он кивнул. Ночью сказал в темноту: «Спасибо, что не соврали».', 'He nodded. At night he said into the dark: "Thank you for not lying."'} } },
+      { {'Прочесть другое', 'Read something else'}, { { mood = 4 }, {'Вы сочинили корову и сестру. Он просил перечитать корову.', 'You made up a cow and a sister. He asked for the cow again.'} } },
+      { {'Научить его читать', 'Teach him to read'}, { { mood = 8, resp = 6, lore = 1 }, {'К весне он прочёл сам. И сел писать ответ, печатными буквами.', 'By spring he read it himself. Then he sat down to write an answer, in capitals.'} } } } },
+  { t = {'Последняя страница', 'The last page'}, x = {'Во всех романах тюремной библиотеки вырвана последняя страница. Третий вечер камера спорит, кто убил садовника, и вы один дочитали до места, где это почти ясно.', 'The last page has been torn out of every novel in the prison library. For three evenings the cell has argued over who killed the gardener, and you alone have read as far as the place where it is almost clear.'},
+    o = { { {'Сочинить конец', 'Make up an ending'}, { { resp = 10, mood = 10 }, {'Убил дворецкий, но из жалости. Камера плакала. Теперь вам носят все книги подряд.', 'It was the butler, but out of pity. The cell wept. Now they bring you every book there is.'} } },
+      { {'Сказать честно: «Не знаю»', 'Say honestly: "I do not know"'}, { { mood = 5, lore = 1 }, {'Спор пошёл на второй месяц и перешёл в право. Садовника почти оправдали.', 'The argument went into its second month and turned to law. The gardener was nearly acquitted.'} } } } },
+  { t = {'Комиссия', 'The commission'}, x = {'Приехала комиссия и спрашивает, есть ли жалобы. За спиной комиссии стоит начальник и улыбается вам одному.', 'A commission has come to ask if there are any complaints. Behind it stands the governor, smiling at you alone.'},
+    o = { { {'«Есть: суп»', '"Yes: the soup"'}, { { resp = 14, guard = -8, food = 8 }, {'Суп улучшили. Начальник улыбается теперь реже.', 'The soup got better. The governor smiles less now.'} } },
+      { {'«Жалоб нет»', '"No complaints"'}, { { guard = 9, resp = -5 }, {'Комиссия записала и уехала обедать. Не сюда.', 'The commission wrote it down and went to lunch. Not here.'} } },
+      { {'Пожаловаться на погоду', 'Complain about the weather'}, { { mood = 10, resp = 5 }, {'Записали и это. Весной ответили: принимаются меры.', 'They wrote that down too. In spring the answer came: measures are being taken.'} } } } },
+  { t = {'Годовщина', 'The anniversary'}, x = {'Сегодня ровно столько-то лет, как вас привели. Кто-то из камеры помнит дату лучше вас и подарил пуговицу.', 'It is some round number of years today since you were brought in. Somebody in the cell remembers the date better than you do and gave you a button.'},
+    o = { { {'Пришить её', 'Sew it on'}, { { mood = 12 }, {'Пальто теперь застёгивается. Осталось дождаться погоды.', 'The coat buttons up now. All that is left is to wait for the weather.'} } },
+      { {'Поставить на неё в карты', 'Stake it at cards'}, { { resp = 10, mood = 5 }, {'Вы выиграли вторую.', 'You won another.'} }, { { resp = 3, mood = -3 }, {'Пуговица ушла по этапу раньше вас.', 'The button was moved to another prison before you were.'} }, test = { 45, 4, 8, 6, 4 } } } },
   first = { t = {'Камера', 'The cell'}, x = {'Дверь закрылась так, будто навсегда. Шесть коек, пять пар глаз. Старший, с наколотым якорем, кивает на место у двери: «Новенький спит на сквозняке. Или есть что сказать?»', 'The door shut as if for good. Six bunks, five pairs of eyes. The eldest, with an anchor tattoo, nods at the place by the door: "The new one sleeps in the draught. Or have you something to say?"'},
     o = { { {'Лечь у двери', 'Take the place by the door'}, { { guard = 4, health = -3, resp = 2 }, {'Неделю вы изучали сквозняк. Он приходил ровно в три.', 'For a week you studied the draught. It came at three sharp.'} } },
       { {'Рассказать историю', 'Tell a story'}, { { resp = 10, mood = 6 }, {'Слушали до утра. Место дали у окна: за продолжение.', 'They listened till dawn. You got the place by the window, for the sequel.'} } },
@@ -149,7 +196,7 @@ local CASES = S.data({
     { {'Подруга Агаты','Agatha\'s friend'}, { {'Агата варит варенье сорок лет.','Agatha has made jam for forty years.'}, {'Платков она не носит, у неё от шерсти чих.','She never wears scarves, wool makes her sneeze.'}, {'Соперниц она жалеет.','She feels sorry for her rivals.'}, {'Приз ей не нужен, нужна слава.','She does not need the prize, only the glory.'} }, 2, 2, {'Платков у неё пять, все синие, как у всех.','She has five scarves, all blue, like everybody\'s.'} } },
   { {'Тихон Грач','Tikhon Grach'}, false, 27, 1, {'Украл любимого гуся мэра. Гусь пропал во вторник.','Stole the mayor\'s favourite goose. It vanished on Tuesday.'},
     { { {'Перо','A feather'}, {'Серое, гусиное, из кармана Грача.','Grey, a goose feather, from Grach\'s pocket.'} }, { {'Ветеринар','The vet'}, {'Гусь мэра белый, без единого пятна.','The mayor\'s goose is white, without a spot.'} },
-      { {'Мост','The bridge'}, {'Закрыт на ремонт с понедельника.','Closed for repairs since Monday.'} }, { {'Чек из трактира','A tavern bill'}, {'Грач, вторник: щи и пирог, 14:10.','Grach, Tuesday: soup and pie, 14:10.'} } },
+      { {'Мост','The bridge'}, {'Закрыт на ремонт с понедельника.','Closed for repairs since Monday.'} }, { {'Чек из [1950:трактир|бар]а','A [1950:tavern|bar] bill'}, {'Грач, вторник: щи и пирог, 14:10.','Grach, Tuesday: soup and pie, 14:10.'} } },
     { {'Сторож мэра','The mayor\'s watchman'}, { {'Гусь гулял у пруда до обеда.','The goose walked by the pond until lunch.'}, {'Во вторник Грач нёс белого гуся через мост.','On Tuesday Grach carried a white goose over the bridge.'}, {'Гусь кричал «га», я узнал голос.','The goose cried "honk", I knew the voice.'}, {'Потом я пошёл к мэру.','Then I went to the mayor.'} }, 2, 3, {'Во вторник Грач крутился у пруда с мешком.','On Tuesday Grach was hanging about the pond with a sack.'} },
     { {'Трактирщик','The innkeeper'}, { {'Грач у меня постоянный.','Grach is my regular.'}, {'Во вторник сидел с утра до ночи и ничего не заказывал.','On Tuesday he sat from morning to night and ordered nothing.'}, {'Гуся я при нём не видел.','I saw no goose with him.'}, {'Мешок? Он всегда с мешком.','A sack? He always has a sack.'} }, 2, 4, {'Во вторник пришёл к обеду, съел щи и ушёл в три.','On Tuesday he came at lunch, had soup and left at three.'} } },
   { {'Нина Ласточкина','Nina Lastochkina'}, true, 38, 3, {'Подожгла шляпную лавку соперника. Сгорели сорок шляп.','Set fire to a rival\'s hat shop. Forty hats burned.'},
@@ -613,7 +660,7 @@ local function pass(n)
   local h = hero()
   local function chunk()
     local b = ctx and ctx.budget
-    if b and b.extend then pcall(b.extend, b, 30000) end
+    if b and b.extend then pcall(b.extend, b) end
     for _ = 1, min(n, 14) do
       if not h.jail or h.dead or Scene.waiting() > 0 then n = 0 break end
       jailDay()
@@ -687,10 +734,11 @@ S.on('night', function()
   elseif day >= j.next and (j.kind or j.left > 2) and Scene.waiting() == 0 then
     -- every story is told once before any of them is told again
     local told, rest = j.told or 0, {}
-    if told == (1 << JAIL.n) - 1 then told = 0 end
-    for i = 1, JAIL.n do if told >> (i - 1) & 1 == 0 then rest[#rest + 1] = i end end
-    local i = rest[S.rnd(#rest)]
-    if Scene.push('jail', { k = i }) then j.told, j.next = told | 1 << (i - 1), day + 7 + S.rnd(6) + min(j.total, 9000) // 60 end
+    for i = 1, JAIL.n do if told >> (i - 1) & 1 == 0 and (i <= JAIL.n - 10 or j.served > 300) and S.fresh('jl' .. i, 8) then rest[#rest + 1] = i end end
+    -- the longer the hero has been inside, the less there is to tell: from a page a fortnight to one in a season
+    j.next = day + 7 + S.rnd(6) + min(j.total, 9000) // 60 + min(80, j.served // 12)
+    local i = rest[1] and rest[S.rnd(#rest)]
+    if i and Scene.push('jail', { k = i }) then S.fresh('jl' .. i, 0, true) end
   end
 end)
 

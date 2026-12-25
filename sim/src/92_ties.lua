@@ -32,8 +32,8 @@ local function day() return S.st.day end
 -- what follows.
 local D = S.data({
   { law = { {'постовой','constable'}, {'следователь','detective'}, {'начальник полиции','chief of police'}, {'судья','judge'} },
-    trade = { {'приказчик','shop assistant'}, {'хозяин лавки','shopkeeper'}, {'хозяин трёх магазинов','owner of three stores'}, {'владелец фабрик','owner of factories'} },
-    power = { {'писарь в управе','town hall clerk'}, {'начальник отдела в управе','head of a town hall department'}, {'заместитель мэра','deputy mayor'}, {'депутат в столице','deputy in the capital'} },
+    trade = { {'[1935:приказчик|продавец]','shop assistant'}, {'хозяин лавки','shopkeeper'}, {'хозяин трёх магазинов','owner of three stores'}, {'владелец фабрик','owner of factories'} },
+    power = { {'[1950:писарь|секретарь] в управе','town hall clerk'}, {'начальник отдела в управе','head of a town hall department'}, {'заместитель мэра','deputy mayor'}, {'депутат в столице','deputy in the capital'} },
     street = { {'карманник','pickpocket'}, {'вышибала','bouncer'}, {'вожак банды','gang leader'}, {'ночной хозяин города','night master of the town'} },
     doc = { {'санитар','orderly'}, {'фельдшер','medical assistant'}, {'врач','doctor'}, {'главный врач','head doctor'} },
     bar = { {'переписчик бумаг','copying clerk'}, {'помощник адвоката','lawyer\'s assistant'}, {'адвокат','lawyer'}, {'знаменитый адвокат','famous lawyer'} },
@@ -61,7 +61,7 @@ local D = S.data({
   { t = {'Последняя ставка','The last stake'}, x = {'Ночь, прокуренная комната. {n} {проиграл|проиграла} вам всё и ставит на стол кольцо матери. У вас на руках верная карта.','Night, a smoky room. {n} has lost everything to you and puts a mother\'s ring on the table. You hold the winning card.'},
     o = { { {'Открыть карту','Show the card'}, b = { 6, 25 }, get = 'folk', x = {'Кольцо ушло за {s}.','The ring went for {s}.'}, make = { 65, 'cards', 'street', 'law' } },
       { {'Сбросить карту и отдать кольцо','Fold and give the ring back'}, mood = 8, x = {'{n} {надел|надела} кольцо и больше не {играл|играла}. С вами, по крайней мере.','{n} put the ring on and never played again. Not with you, at least.'}, pal = 1 } } },
-  { t = {'Вы всё видели','You saw it all'}, x = {'Грузовик задавил человека, за рулём был племянник богача. Вы единственный свидетель. У дверей суда вас ждут двое: сын богача с конвертом и {n}, {брат|сестра} погибшего.','A lorry killed a man, and a rich man\'s nephew was driving. You are the only witness. Two people wait at the court door: the rich man\'s son with an envelope and {n}, the dead man\'s {brother|sister}.'},
+  { t = {'Вы всё видели','You saw it all'}, x = {'[1912:Экипаж задавил человека, на козлах|Грузовик задавил человека, за рулём] был племянник богача. Вы единственный свидетель. У дверей суда вас ждут двое: сын богача с конвертом и {n}, {брат|сестра} погибшего.','A [1912:carriage|lorry] killed a man, and a rich man\'s nephew was driving. You are the only witness. Two people wait at the court door: the rich man\'s son with an envelope and {n}, the dead man\'s {brother|sister}.'},
     o = { { {'Сказать правду','Tell the truth'}, fame = 5, act = 'nephew', x = {'Племянника посадили. Его зовут {n}, и он запомнил вас.','The nephew was jailed. His name is {n}, and he remembered you.'}, make = { 65, 'truth', 'street' } },
       { {'Взять конверт и ничего не вспомнить','Take the envelope and remember nothing'}, b = { 15, 40 }, get = 'biz', st = 12, x = {'В конверте {s}.','The envelope held {s}.'}, make = { 75, 'lie', 'law' } },
       { {'Не прийти в суд','Stay away from court'}, mood = -10, x = {'Дело закрыли. {n} {стоял|стояла} у вашего дома до вечера.','The case was dropped. {n} stood outside your house until evening.'}, make = { 45, 'lie', 'law' } } } },

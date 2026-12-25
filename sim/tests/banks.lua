@@ -26,6 +26,8 @@ end
 dofile(pkg..'/index.lua')
 on_load(fake)
 local S=Sim
+-- with no life begun the year is 1900: of the words of an age ('[1935:old|new]') the first one is shown
+local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local ok,err=pcall(S.L,-1)
 assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
 for _,lang in ipairs{'ru','en','ru'} do
@@ -35,7 +37,7 @@ for _,lang in ipairs{'ru','en','ru'} do
     local data=read(p,lang..block..'.txt')
     if not data then break end
     for raw in data:gmatch('([^\n]*)\n') do
-      if i>0 then assert(S.L(-i)==raw:gsub('\1','\n'),lang..' record '..i) end
+      if i>0 then assert(S.L(-i)==shown(raw),lang..' record '..i) end
       i=i+1
     end
     block=block+1

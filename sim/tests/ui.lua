@@ -1,5 +1,6 @@
 -- The package itself, driven by random taps on both languages: nothing may fail, nothing may leave the screen, and
 -- no call may work longer than the reader allows.   lua5.4 sim/tests/ui.lua [taps] [seed]
+-- ONLY=ru_line (ru_whole, en_line, en_whole): one of the four walks, so that they can go at the same time
 local TYPED = {} -- every name the walk typed (see the Russian check)
 local TAPS, SEED = tonumber(arg and arg[1]) or 3000, tonumber(arg and arg[2]) or 1
 local hook = debug.sethook
@@ -8,7 +9,7 @@ _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbag
 local fails = 0
 local function check(ok, text) if not ok then fails = fails + 1; if fails < 3000 then print('FAIL ' .. text) end end end
 for _, lang in ipairs{ 'ru', 'en' } do
-  for _, bank in ipairs{ 'line', 'whole' } do
+  for _, bank in ipairs{ 'line', 'whole' } do if (os.getenv('ONLY') or lang .. '_' .. bank) == lang .. '_' .. bank then
     local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = SEED * 7 + #lang })
     if bank == 'whole' then fake.package.open_text = nil end
     fake.files['simlang.txt'] = lang
@@ -21,11 +22,15 @@ for _, lang in ipairs{ 'ru', 'en' } do
     local function timed(name, fn, ...)
       steps = 0
       fake.extended = 0
-      hook(function() steps = steps + 1000 end, '', 1000)
+      local function count() steps = steps + 1000 end
+      local make = coroutine.create
+      coroutine.create = function(f) local co = make(f); hook(co, count, '', 1000); return co end -- a hook is for one coroutine
+      hook(count, '', 1000)
       local ok, err = pcall(fn, ...)
       hook()
-      -- the reader let 8 million pass after extend(20000), but not in on_draw: 0.36.0 closed there with 2.5 million
-      local limit = fake.extended >= 20000 and not name:find('draw', 1, true) and 8000000 or 1500000
+      coroutine.create = make
+      -- 11 seconds from extend(): the reader let 8 million pass, half of it is kept free. Not in on_draw: 0.36.0 closed there with 2.5 million
+      local limit = fake.extended > 0 and not name:find('draw', 1, true) and 4000000 or 1500000
       check(steps <= limit, name .. ' worked for ' .. steps .. ' instructions, the reader allows ' .. limit)
       if steps > longest then longest, where = steps, name .. (Sim and Sim.U.stack[#Sim.U.stack] and ' at ' .. Sim.U.stack[#Sim.U.stack][1] or '') end
       check(ok, name .. ': ' .. tostring(err))
@@ -93,13 +98,13 @@ for _, lang in ipairs{ 'ru', 'en' } do
       while true do local n = 0; timed('timer', function() n = fake.turn() end); if n == 0 then break end; look() end
       local hits = S.U.hits
       local top = S.U.stack[#S.U.stack][1]
-      if top == 'creator' and S.st and S.st.hero and not S.st.hero.dead and tap > 30 then timed('key', on_input, fake, { type = 'key', key = 'back', phase = 'down' }) -- one life is enough for most of the walk
+      if top == 'creator' and S.st and S.st.hero and not S.st.hero.dead and tap > 30 then timed('key', on_input, fake, { type = 'key', key = 'back', phase = 'up' }) -- one life is enough for most of the walk
       elseif rnd(12) == 1 then
         -- a swipe: the finger goes down in one place and comes up in another
         local x, y = 60 + rnd(360), 150 + rnd(350)
         on_input(fake, { type = 'pointer', phase = 'down', x = x, y = y })
         timed('swipe on ' .. top, on_input, fake, { type = 'pointer', phase = 'up', x = x + rnd(400) - 200, y = y + rnd(400) - 200 })
-      elseif #hits == 0 or rnd(40) == 1 then timed('key', on_input, fake, { type = 'key', key = ({ 'down', 'up', 'back' })[rnd(3)], phase = 'down' })
+      elseif #hits == 0 or rnd(40) == 1 then local k = ({ 'down', 'up', 'back' })[rnd(3)]; timed('key', on_input, fake, { type = 'key', key = k, phase = 'down' }); timed('key', on_input, fake, { type = 'key', key = k, phase = 'up' })
       else
         -- mostly go forward: "back" is one button of many, the night is rare
         local h = hits[rnd(#hits)]
@@ -141,7 +146,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
     -- Use the limit for this VM's pointer width (see heap.lua).
     local MEM_MAX = limit('ui')
     if MEM_MAX then check(memTop <= MEM_MAX, string.format('%s: memory %d KB over the budget of %d KB (%s)', lang, memTop, MEM_MAX, memWhere)) end
-  end
+  end end
 end
 print(fails == 0 and 'ui OK' or 'ui FAILED: ' .. fails)
 os.exit(fails == 0 and 0 or 1)

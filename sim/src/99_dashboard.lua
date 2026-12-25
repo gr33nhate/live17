@@ -79,7 +79,7 @@ local function metrics(t)
   return r
 end
 function D.compare(sort)
-  if ctx.budget and ctx.budget.extend then pcall(ctx.budget.extend,ctx.budget,20000) end
+  if ctx.budget and ctx.budget.extend then pcall(ctx.budget.extend,ctx.budget) end
   local rows = {}
   for _,t in ipairs(S.st.towns) do rows[#rows+1]=metrics(t) end
   table.sort(rows,function(a,b)

@@ -21,7 +21,7 @@ local D = S.data({
     {'Говорят, это последнее наступление. В прошлый раз тоже говорили.','They say this is the last offensive. They said so last time too.'}, {'Весна, и над ничьей землёй поёт жаворонок. Обе стороны слушают.','It is spring and a lark sings over no man\'s land. Both sides listen.'}, {'Кто-то посадил на бруствере лук. Он взошёл раньше приказа.','Somebody planted onions on the parapet. They came up before the order did.'} },
   med = { {'медаль «За храбрость»','a medal for bravery'}, {'медаль за спасение товарища','a medal for saving a comrade'}, {'орден, тяжёлый и на булавке','an order, heavy and on a pin'} },
   ends = { {'Дальше вы помните только небо и чьи-то руки под мышками.','After that you remember only the sky and somebody\'s hands under your arms.'}, {'Стемнело. Обе стороны вернулись туда, откуда начали, и обе назвали это успехом.','It grew dark. Both sides went back to where they had begun, and both called it a success.'}, {'Траншея взята. В ней нашлись чай, ещё тёплый, и письмо на чужом языке.','The trench is taken. There was tea in it, still warm, and a letter in a foreign language.'}, {'Траншея взята. В ней нашлись чай, ещё тёплый, и письмо на чужом языке.','The trench is taken. There was tea in it, still warm, and a letter in a foreign language.'},
-    {'Фронт прорван. Штаб уезжал на телегах, карту забыли на столе.','The front is broken. The staff left on carts, and the map was forgotten on the table.'}, {'Всё осталось почти там же. Кроме людей.','Everything stayed almost where it was. Except the people.'}, {'Линия сдвинулась вперёд. На карте это толщина карандаша.','The line moved forward. On the map it is the width of a pencil.'}, {'Прорыв! Враг отходит, бросая кухни. Кухни горячие.','A breakthrough! The enemy retreats leaving its kitchens. They are still hot.'} },
+    {'Фронт прорван. Штаб уезжал на [1940:телегах|грузовиках], карту забыли на столе.','The front is broken. The staff left [1940:on carts|in lorries], and the map was forgotten on the table.'}, {'Всё осталось почти там же. Кроме людей.','Everything stayed almost where it was. Except the people.'}, {'Линия сдвинулась вперёд. На карте это толщина карандаша.','The line moved forward. On the map it is the width of a pencil.'}, {'Прорыв! Враг отходит, бросая кухни. Кухни горячие.','A breakthrough! The enemy retreats leaving its kitchens. They are still hot.'} },
   maim = { arm = { {'Нет руки','A lost arm'}, {'Сила и ловкость меньше на 2. Тяжёлая работа и руль закрыты, пока нет протеза.','Strength and agility are lower by 2. Heavy work and the wheel are closed until there is an artificial arm.'}, { 1, 2, 3, 2 } },
     leg = { {'Нет ноги','A lost leg'}, {'Ловкость и выносливость меньше. Шаг вдвое тяжелее, с протезом легче.','Agility and stamina are lower. Every step is twice as hard, easier with an artificial leg.'}, { 3, 2, 2, 1 } },
     eye = { {'Нет глаза','A lost eye'}, {'Удача меньше на 2. Водителем и в строй не возьмут.','Luck is lower by 2. No driving for a living and no ranks.'}, { 6, 2 } },
@@ -290,8 +290,8 @@ local function enlist(toWar)
   if h.mayor then return L('Мэра не призывают.', 'A mayor is not called up.') end
   if h.jail then return L('Из-за решётки не призывают.', 'Nobody is called up from behind bars.') end
   local age = Hero.age()
-  if age < 18 then if w then w.called = nil end; return L('Вам нет восемнадцати. «Подрастите», сказал писарь и вернул бумагу.', 'You are not eighteen yet. "Grow up first," said the clerk and gave the paper back.') end
-  if age > 50 then return L('Вам сказали: «Спасибо, отец. Без вас».', 'They said: "Thank you, but no."') end
+  if age < 18 then if w then w.called = nil end; return L('Вам нет восемнадцати. «Подрастите», сказал [1950:писарь|дежурный] и вернул бумагу.', 'You are not eighteen yet. "Grow up first," said the clerk and gave the paper back.') end
+  if age > 50 then return h.sex == 2 and L('Вам сказали: «Спасибо, мать. Без вас».', 'They said: "Thank you, but no."') or L('Вам сказали: «Спасибо, отец. Без вас».', 'They said: "Thank you, but no."') end
   if BP.able(h, 'army') then
     return L('Комиссия посмотрела и вздохнула: ', 'The medical board looked and sighed: ') .. L('в строй не берут', 'not taken into the ranks') .. L('. Вас отпустили домой.', '. You were sent home.')
   end
@@ -607,7 +607,7 @@ scr.ring = function()
       S.Face.who(g, x, y, 0.72, who)
       U.bold(x + 88, y + 2, T(kd[1]) .. (m.rch[k] and L(' · вы чемпион', ' · champion') or L(' · ступень ', ' · rung ') .. n .. L(' из 9', ' of 9')), 20)
       for i, line in ipairs(U.wrap(T(kd[2]), 16, 356)) do if i < 3 then U.text(x + 88, y + 8 + i * 20, line, 16) end end
-      U.text(x + 88, y + 70, T(foe[1]) .. L(', мощь ', ', power ') .. 2 + n .. L(' · приз ', ' · prize ') .. S.money(pay), 16)
+      U.text(x + 88, y + 70, U.pick(370, 16, T(foe[1]) .. L(', мощь ', ', power ') .. 2 + n .. L(' · приз ', ' · prize ') .. S.money(pay), T(foe[1]) .. ', ' .. 2 + n .. ' · ' .. S.money(pay)), 16)
     end }
     local no = ringCant(t, k)
     if no then b[#b + 1] = { 's', no }
@@ -888,7 +888,7 @@ scr.band = function()
         add({ 'img', 64, function(g, x, y)
           S.Face.who(g, x, y, 0.5, m)
           U.bold(x + 66, y + 6, S.People.name(m), 20)
-          U.text(x + 66, y + 32, T(inst[m.i]) .. L(', играет на ', ', plays at ') .. m.sk .. L(' из 100', ' of 100'), 16)
+          U.text(x + 66, y + 32, U.pick(262, 16, T(inst[m.i]) .. L(', играет на ', ', plays at ') .. m.sk .. L(' из 100', ' of 100'), T(inst[m.i]) .. ', ' .. m.sk .. '/100'), 16)
           U.btn(x + 336, y + 8, 112, 44, L('Позвать', 'Invite'), function()
             if m.sk > 35 + b.f and m.sk > b.sk + 25 then return S.note(L('«С вами? Когда-нибудь. Когда о вас услышат».', '"With you? Some day. When people have heard of you."')) end
             b.m[#b.m + 1] = m; b.tie = max(5, b.tie - 12)

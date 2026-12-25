@@ -278,9 +278,9 @@ local AFF = S.data({
   pal_bet = 'te_risk:250 wealthy:150 te_thrift:40', pal_word = 'boss:200 famous:200 mayor:300', pal_home = 'owner:200',
   -- at work (83_work wk3 e1..e9): urgent order, a trainee, someone else's defect, an idea, late wages, a hurt mate,
   -- an inspection, a party, a new machine; and the posts above (j1..j4): in charge, a newcomer, a drawing, a jubilee
-  wk_1 = 'strong:150 worker:150', wk_2 = 'kind:200 sharp:150', wk_3 = 'honest:200 crook:150', wk_4 = 'sharp:300 educated:150 slow:40',
-  wk_5 = 'worker:250 poor:150 boss:30', wk_6 = 'worker:200 kind:150', wk_7 = 'boss:200 crook:200 honest:150', wk_8 = 'charming:200 te_merry:200 te_lone:50', wk_9 = 'sharp:200 young:150 old:60',
-  wj_1 = 'boss:200 honest:150', wj_2 = 'kind:150', wj_3 = 'educated:200 sharp:150', wj_4 = 'famous:200 charming:150',
+  wk_e1 = 'strong:150 worker:150', wk_e2 = 'kind:200 sharp:150', wk_e3 = 'honest:200 crook:150', wk_e4 = 'sharp:300 educated:150 slow:40',
+  wk_e5 = 'worker:250 poor:150 boss:30', wk_e6 = 'worker:200 kind:150', wk_e7 = 'boss:200 crook:200 honest:150', wk_e8 = 'charming:200 te_merry:200 te_lone:50', wk_e9 = 'sharp:200 young:150 old:60',
+  wk_j1 = 'boss:200 honest:150', wk_j2 = 'kind:150', wk_j3 = 'educated:200 sharp:150', wk_j4 = 'famous:200 charming:150',
   -- a first clash (92_ties 3..8): put in charge over a rival at work, a till robbed before your eyes, the last bet
   -- of a night of cards, the rich man's nephew at the wheel, a shop across the road, a letter for your partner
   clash_3 = 'boss:150 sharp:150 educated:150', clash_4 = 'honest:250 brave:150 coward:60', clash_5 = 'te_risk:300 crook:200 wealthy:150 te_thrift:30',

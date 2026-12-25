@@ -1,3 +1,322 @@
+In the heat energy +4 a week
+Scent or cologne
+Charm +12%, 10 weeks. Not everybody sneezes
+Shaving set
+Job interviews +2. Cuts at times
+You cut yourself hurrying to look better.
+Guitar
+Mood +3 a week, good for a musician. The neighbours disagree
+The neighbours knocked in time. Then out of time.
+Gramophone
+At home: mood +4, records $0.5
+Radio set
+At home: mood +3. The news: stress +1
+Television
+At home: mood +5, energy -3
+Sewing machine
+At home: $2.5 a week, energy -4
+Chess set
+Stress -2 a week. Losing hurts
+Mated in seven moves by the neighbour's child.
+Camera
+Photos: mood +2, $1 a week, film
+The camera was stolen. The thief was in the picture, but he had the picture.
+Paraffin stove
+At home: $1 a week off food. It may flare
+The stove flared up. The eyebrow will grow back.
+Potted fig
+At home: mood +1. Dries up without you
+The fig shed its leaves. A draught, they say. Or you.
+Cat in a basket
+Stress -3, mood +3. Eats $0.7 a week
+At three in the morning the cat remembered something important.
+The cat left on business and did not say when he would be back.
+Wrist watch
+Interviews +3, stress -1. Thieves like them
+In the crowd somebody asked the time. The watch was gone.
+Fishing rod
+By water: food +12 a week, stress -2
+You caught a boot. A left one. So was the last.
+Mood +5 for three weeks, too little sleep
+Book of jokes
+Jokes work more often: +20%. Stale in 12 weeks
+Accounting self-taught
+Accounting +1 a week, 12 weeks. Energy -3
+Home doctor
+Medicine +1, 12 weeks. You find everything in yourself
+Code of laws
+Law +1 a week, 14 weeks. Sends you to sleep
+Cookery book
+Cooking +1, food +4 a week. Experiments happen
+The soup from the new recipe had to be buried.
+Electrician's manual
+Electrics +1 a week, 12 weeks. Gives shocks
+You checked the chapter on voltage in person.
+Guidebook
+Tells about two towns nearby
+Dr Flock's mixture
+Health +8 or -6. The doctor has not tried it
+The mixture turned out to be paint. Good, lasting paint.
+Vitamins
+Health +1 a week, 6 weeks
+Cod-liver oil
+Health +1, mood -2, 5 weeks
+Calming drops
+Stress -25, energy -12
+Pep powder
+Energy +35, then health -5, stress +10
+Bandages and iodine
+Health +5. Stings: mood -1
+Work gloves
+Manual work: stress -2 a week, 12 weeks
+Pocket torch
+Fewer robberies at night
+Vacuum flask
+In frost energy +5 a week. It breaks
+The flask tinkled inside. Those were its last words.
+A present. Withers in a week
+Toy
+Children at home: closeness +6. Others may like it too
+A present for friends. Fragile
+The cup broke for good luck. Whose, is not clear.
+Silver brooch
+A dear present. Charm +8%. Thieves notice
+The brooch came undone. Or was undone.
+Lottery ticket
+One in seven wins. Usually a neighbour
+Stamped gingerbread
+Local pride. Dearer elsewhere
+Clay whistle
+Local pride. The neighbours hate it
+Wheel of cheese
+Local pride. Food +45, and the smell
+Lace collar
+Local pride. Charm +8%
+Local pride. Masters like it
+Mountain balm
+Local pride. Health +4, stress -8, tipsy
+Knitted shawl
+Local pride. Warm in winter, charm +4%
+Clasp knife
+Local pride. Commands respect
+Cloudberry jam
+Local pride. Mood +8, food +12
+Crystal ball
+Local pride. The future is hazy
+Your face appeared in the ball. A tired one.
+"Swift" bicycle
+light, needs no hay
+Farm cart
+carries a lot, moves slowly
+Sprung chaise
+quick, made for travel
+Covered wagon
+almost a house on wheels
+Forward T
+simple and tough
+Fallow
+a family car
+Volant Luxe
+fast and expensive
+Percheron lorry
+a lorry for business
+Grasshopper motorcycle
+cheap and breezy
+Dawn
+a reliable town car
+Boar off-roader
+not afraid of bad roads
+Pony
+tiny, but your own
+Meridian
+made for long roads
+Atlas truck
+carries a whole workshop
+Punt
+for lakes and quiet shores
+Sailing boat
+goes under sail
+Seagull launch
+the fastest on water
+Carriage and coachman
+in view of the whole town
+the pharmacist's widow
+a retired captain
+a garage at the edge of town
+a physics teacher
+the heirs
+a hill farmer
+a former cabman
+a dealer
+A bang, and the car began to limp. A flat tyre.
+A wheel quietly left the game. It says "everlasting" on it.
+The engine coughed and fell silent as if it remembered an insult.
+Something sighed under the bonnet, and one could hear the grasshoppers.
+No luck. But the paper is good.
+One digit short. As for everybody.
+The ticket next to yours won.
+Pockets
+Shoulder bag
+City pack
+Hiking pack
+Expedition pack
+Books
+Chemist
+Road
+Presents
+Used
+Warm clothes have kept a cold away.
+Too heavy (send to storage)
+Not enough bag volume
+Unavailable
+Not sold here
+Not enough money
+Your bag is already as good.
+You already have a tent.
+Bought and put in storage (Housing).
+: bought and put on at once, the bag stays free.
+Not bought here.
+Shop out of cash
+You already have one.
+Does not fit in your bag.
+At home it fell into parts, some of them spare. The seller is gone.
+Lucky: it will serve a while.
+You are full.
+ The number matched!
+ The children are delighted.
+{1}: work about {2} a week, a room {3}
+none
+The guidebook. {1}/wk.
+ Noted: 
+There is no room in the bag for it.
+{1}: read and given to the neighbours.
+{1}: withered.
+{1}: used up.
+{1}: has served its time.
+But they have remembered you: call again.
+You are short of {1}.
+Four vehicles are a fleet, not a household. Sell one.
+Purchase: {1}.
+It turned out the condition is not {1} but {2}/10.
+Nobody in town has the money to buy it.
+You need {1}.
+Mended. The bill is longer than the list of faults.
+You have lain under the car today already.
+You need 22 energy.
+It got worse. Now only the garage can help.
+Mechanics +{1}. Condition: {2}/10.
+By the roadside
+You did not manage it yourself. The mechanic is left.
+Change the wheel yourself
+Look for the fault yourself
+The spare parts in your bag have saved the day. 
+Mechanics +{1}. It took minutes: {2}.
+A mechanic is needed, and he takes money.
+Call a mechanic · 50 min, {1}
+The mechanic came, hummed and struck once. He took the money for knowing where.
+The mechanic asks for {1}. You do not have that much.
+Wait for a kind soul · 2.5 h
+Over two hours later a man with spanners drove by. He took no money, only your word that you will help the next one.
+ kg · 
+ L
+ · cheap
+ · dear
+ left
+ wk 
+ worn
+ owned
+Use
+Store it
+Sell 
+Buy 
+new 
+used, no promises
+Shops
+From the neighbours
+Bag 
+ kg, 
+ L · till 
+Nothing here this month. New goods come on the first, and another town has other shelves.
+Weight of 
+ kg
+Volume of 
+ l
+Empty. Useful things are sold in shops.
+Take off
+Put on
+Worn: 
+weeks: 
+Storage
+Transport
+Take: 
+Leave at home: 
+Vehicle market
+offers change every two weeks
+Nobody is selling anything now. Come back in a couple of weeks.
+new, 10/10
+checked: 
+the owner says 
+cargo +
+an hour: 
+ km on a road
+ km
+Check 
+The mechanic shook his head: really {1}/10.
+The mechanic nodded: the owner is honest.
+Buy
+Buy: 
+Price {1}, condition {2}/10{3}. You have {4}.
+ by the owner's word
+Mechanics
+ · in use
+condition 
+ · cargo +
+Garage 
+Yourself · 2 h
+From parts
+Use it
+Sell: 
+You will get {1}.
+None of your vehicles is here. They wait where you left them.
+Things
+: what is sold
+Give: 
+{1}: the present is taken. Closeness {2}.
+A stitch in the side
+You woke at night: low on the right it feels like a nail. By morning the nail is bigger.
+To hospital at once · $30
+Appendicitis. The surgeon showed it in a jar and offered it to you.
+The operation was an hour too late.
+With no hospital near, a medic cut on a kitchen table. You were lucky.
+A hot-water bottle and patience
+It let go. Doctors later called it a miracle and asked you not to repeat it.
+A hot-water bottle is no cure for appendicitis. Everybody who tried it knows, except those who tried.
+A weight on the chest
+On the stairs there is suddenly no air. Your left arm is not yours, the rail is sinking.
+Sit down and call for help · $20
+They brought you round. The heart now needs care and treatment.
+Help was running up the stairs. One floor short.
+Walk on to your room
+You got there and lay down. In the morning everything was grey, but it was there.
+They found the key in the lock, already turned.
+A strange smell
+The kitchen smells of gas, or of the neighbour's soup. It is dark, the matches are at hand.
+Strike a match
+It was not quite soup. No eyebrows for now.
+It was not the soup.
+Open the window and leave
+It was soup. The neighbour took offence, but better so.
+A cry from the river
+A boy has fallen through the jetty. People stand about and advise. The water is cold.
+Jump in
+For a week the boy's mother brought you pies.
+You pushed the boy onto the jetty but did not get out. Later his son was given your name.
+Throw a rope
+The rope reached him at the third throw. It was enough.
+Call for grown-ups
+You are the grown-up. A fisherman pulled him out.
+White and firm
+A neighbour brought a basket of mushrooms. One is suspiciously pretty. "I have eaten these all my life," says the neighbour, aged twenty.
 Fry them all
 With potatoes it was splendid. Nearly all of it.
 The neighbour was saved: the pretty one was not his.
@@ -84,9 +403,7 @@ It used to be better
 You said "snow used to be whiter" and realised that you were saying it to the snow.
 Somebody's iron
 While visiting you mended the host's iron, the clock and the son, who had a stuck button. Dinner began at midnight.
-Sunday
 You came to work on Sunday. It was closed. You swept the outside.
-The second cup
 You bought a new cup and noticed that you do not need a second one. You and the wardrobe are on first-name terms.
 Somebody's watch
 You shook hands with an acquaintance and went home. At home his watch was ticking on the table. You do not remember doing it.
@@ -193,320 +510,3 @@ Grandmaster
 Leatherworker
 Weaver & Tailor
 Metalworker
-Carpenter
-Potter & Glazier
-Mechanic
-Watchmaker
-Farmer
-Merchant
-Public Worker
-Accounting & Finance
-Medicine
-Teaching & Science
-Law & Justice
-Journalism
-Politics & Governance
-Electrician & Telecom
-Plumber
-Driver
-Cook & Baker
-Builder
-Programmer
-Photo & Film
-Soldiering
-Music and stage
-Sea and earth
-Thrift
-food lasts longer, but nobody calls you generous: persuading -3
-Fearlessness
-fights +8, threats +5, flight -5: you always start running too late
-A kind heart
-persuading +8, threats -8, you are attacked more often
-A hard heart
-threats +8, persuading -6, stronger nerves
-Prison temper
-fights +6, threats +6, caught less often, persuading -5
-Dust of the road
-flight +6, persuading +3, but staying put is dreary
-Distrust
-attacked and robbed less often, persuading -5
-A merry temper
-persuading +6, the mood rises by itself, threats -5: nobody believes you
-Grumpiness
-threats +5, persuading -4, grumbling heals the nerves
-the neighbours bring things to mend: a little money every week, and a little less rest
-Workaholism
-a bonus for zeal on top of the pay; energy and mood drain away
-Used to being alone
-stealth +6, stronger nerves, persuading -4
-Light fingers
-stealth +6, caught less often, but things jump into your pocket by themselves
-Hypochondria
-you take care of your health, not of your nerves
-Used to fame
-persuading +7, stealth -6: you are recognised everywhere
-A taste for risk
-fights +3, flight +3, a quiet life is annoying
-No hospital here
-Hospital open, but no beds today
-Injury: {1}. {2}
-An accident on the way.
-A check-up
-The doctor frowned and wrote something down. An illness you did not know of was found.
-The doctor listened, tapped and said "Fit". Nothing new was found.
-Plaster and bandages
-You have no injury.
-The injury is being treated.
-Plaster and bandages. It will heal faster and cleanly.
-Send for a town doctor
-There is a doctor here.
-The nearest doctor is too far: he would not come by evening.
-The doctor says hospital: this is not treated at home.
-the illness is gone
-he prescribed a cure
-he set a cast
-The doctor came from {1} by noon: {2}. He left on the last bus.
-The free queue
-The free queue is once a week.
-You were seen for free. Recovery will be slower.
-Treatment
-There is nothing to treat.
-The treatment still holds.
-The operation took three hours. The surgeon did all he could.
-: cured.
-: it has gone quiet. Repeat the treatment in half a year.
-: it did not help. You may try again.
-Lie down
-Two hours passed like two minutes.
-A day of rest in bed
-The day has begun: a day of rest starts in the morning.
-That helped.
-Invite yourself to dinner
-The door opened on the chain: nobody asks you in looking like that.
-You know nobody here well enough to drop in.
-You were fed this week already. They gave you a rusk and looked at the clock.
-They fed you. And told you of all their ailments.
-Life left its mark: {1}.
-From now on this settles itself, in one line of the journal. To cancel: Affairs, Habits.
-Always decide this way, do not ask
-As usual. {1}: {2}.
-A familiar matter
-the usual way
-Habits
-These settle themselves, in one line of the journal. Tap a line to be asked again.
-Nothing yet. Answer a familiar page the same way three times and it will stop taking the screen.
-Habits are off: ask about everything
-Habits are on
-The machine was not stopped in time. The shift was sent home.
-It happened at work. The shop collected {1} for you.
-The machine was stopped a second too late.
-Crafts
-A craft grows at its own work and adds to the pay: a title at 20, 45, 70 and 90.
-You have learnt no craft yet. A craft comes with the shifts.
-Class {1} of {2}.
-Graduated: {1}. Wits {2}.
-Enrol
-This is not taught here.
-Employer required
-Your employer has no money for it now.
-You are enrolled. Classes are on Tuesday, Wednesday and Thursday evenings.
-University seminar
-The seminar is for those with a degree.
-Three hours of science. The head hums, in a good way.
-Study alone
-Enrol first: Affairs, Study.
-You have left the town of your studies.
- ({1} of 4) · wits {2}
-Lessons
-Classes run Tue, Wed and Thu evenings if you are in town with 14 energy. Missed: {1}.
-Study alone · +1 lesson
-You left the study town: classes are missed. Missed: {1}.
-Transfer here
-Way back: 
-Drop out
-Drop out?
-Finished lessons and the fee are lost.
-Drop out
-Your employer paid: work {1} more weeks or return part of the fee.
-You have a degree. Doctors, lawyers, scientists and bankers are open to you.
-Lessons: {1}, evenings on Tue, Wed and Thu. Fits with a job. The diploma adds +1 wits.
-Enroll and pay
-Let the employer pay · 8 weeks bond
-A university
-A college
-A school
- is not available here.
-Nearest towns that teach it:
-fee 
- {1} was taken from the account.
- On the hospital bill: {1}, paid off a little every week.
-Ailments
-Doctors
-Put right
-Severe illness
-Mild illness
- · recovering, {1} d
-You are not ill
-Admissions open (doctor on duty)
-Hospital bill: {1}. 
-Short of cash: the rest comes from the account, then goes on the hospital bill.
-See a doctor
-Send for the doctor of {1}
-Other hospitals nearby
-Go to a doctor
-walking is risky
-No other open hospitals are known.
-Age {1} · the most health {2}
-Risk to die within a year: 
-It is made of: 
-: a doctor or medicine
- · heals in weeks: {1}
- · treated
-quiet, days left: {1}
-Treat
-. Cures it: 
-; quiet for half a year: 
-. Deaths on the table: 
-it happens
- Short of cash: the account pays the rest, then the hospital bill.
-Treat it
-You feel nothing. Good, but some illnesses are silent at first: have a check-up once a year.
-The body
-Closed: 
-Last check-up, days ago: {1}
-Spirits
-What helps now:
-Go to bed right now
-Talk to people
-Character
-what life has made of you
-Traits come by themselves, out of what you have lived. One person has room for five.
-So far you are a blank sheet. Years of poverty, roads, prison, kindness and other people's purses will leave their mark.
-About me
-Character: traits {1} of 5
-How to put yourself right
-How you feel
-Ice, a porch, three steps.
-The wound is infected. You need a doctor.
-The wound was neglected. The surgeon chose life.
-{1}: it healed badly. {2} -1.
-{1}: healed.
-In your sleep, in your own bed. A cup of tea was left unfinished.
-The heart stopped in the middle of an ordinary day.
-The illness outlived you, but not by much.
-This is now dangerous.
-You should see a doctor.
-Tuition bond broken: paid back {1}.
-Farm day-laborer
-Fisherman
-Lumberjack
-Lorry driver
-Cab driver
-Survey labourer
-Miner
-Geologist
-a tractor stopped in mid-field
-Workshop apprentice
-Cobbler
-Potter
-Workshop artisan
-Cabinetmaker
-Tailor
-Car mechanic
-Electrician's helper
-Electrician
-Welder
-Shift foreman
-Workshop manager
-Production manager
-Building labourer
-Plumber's mate
-Plant technician
-Crane operator
-Chief engineer
-Power engineer
-Company director
-Shop helper
-Courier
-Baker
-Barber
-Senior shop clerk
-Confectioner
-Security guard
-Buyer for the plant
-Senior accountant
-Waiter
-Cook
-Head cook
-Hotel porter
-Bank teller
-Junior bookkeeper
-Auditor
-Stockbroker
-Chief economist
-Orchestra musician
-Cinema pianist
-Projectionist
-Actor
-Conductor
-Librarian
-Sports coach
-Municipal janitor
-School teacher
-Typist
-Translator
-University professor
-Archaeologist
-Architect
-a patient in a village, the roads are washed out
-Orderly
-Attending doctor
-Clinic paramedic
-Nurse
-Chief physician
-Pharmacist
-Town hall clerk
-Deputy mayor aide
-Department head
-Postman
-Telephone operator
-something is missing and all point at each other
-Constable
-Detective
-City prosecutor
-Firefighter
-two brothers divide one cow
-Legal counsel
-Barrister
-Judge
-they saw something the telephone does not believe
-Newspaper reporter
-Typesetter
-Photographer
-Designer
-Advertising agent
-Train attendant
-Fireman on a locomotive
-Engine driver
-Bus driver
-Sailor
-Navigator
-flour
-bricks
-crockery
-apples
-a grand piano
-glass
-mail
-furniture
-A melody
-You play in an hour and the notes have just come. Wet.
-That melody is whistled under your window. Almost right.
-The seating
-Six guests stand in the doorway, each with a condition on where to sit.
-Two from that seating got married. You are invited to the wedding, to seat the guests.
-The search
-The plot is large and the day is short. Search with wit.
-Your find stands under glass. Your name is smaller than the inventory number.
-a search
-An operation

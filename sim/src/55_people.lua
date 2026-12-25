@@ -91,9 +91,12 @@ function P.family(h, t)
   local home = somePlot(t, r, true)
   local fam = r // 7 % #FAMILY + 1
   h.fam = fam
-  h.pp[1] = { f = true, n = r // 3 % 12 + 1, s = fam, age = 38 + r % 9, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 1, home = home, work = somePlot(t, r // 11, false) }
-  h.pp[2] = { f = false, n = r // 5 % 12 + 1, s = fam, age = 41 + r // 13 % 9, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 2, home = home, work = somePlot(t, r // 17, false) }
-  if home > 0 then h.home = { town = t.id, plot = home, kin = true } end
+  -- both are as many years older as parents are; those of a hero in years may be gone already
+  local own = math.max(17, h.age0 or 17)
+  local a, b, last = own + 21 + r % 9, own + 24 + r // 13 % 9, 72 + r // 29 % 14
+  if a <= last then h.pp[#h.pp + 1] = { f = true, n = r // 3 % 12 + 1, s = fam, age = a, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 1, home = home, work = a < 62 and somePlot(t, r // 11, false) or 0 } end
+  if b <= last then h.pp[#h.pp + 1] = { f = false, n = r // 5 % 12 + 1, s = fam, age = b, town = t.id, rel = 80, met = S.st.day, lent = 0, kin = 2, home = home, work = b < 62 and somePlot(t, r // 17, false) or 0 } end
+  if home > 0 then h.home = h.pp[1] and { town = t.id, plot = home, kin = true } or { town = t.id, plot = home, rent = true, owe = 0 } end
 end
 -- the last of the parents is gone: their home passes to the hero if it is a small one, otherwise he pays rent now
 local function orphan(h)
@@ -191,7 +194,7 @@ act('talk', {'Зайти поговорить','Call in for a talk'}, { mins = 4
     if p.last == S.st.day then return L('Сегодня вы уже виделись.', 'You have met already today.') end
   end,
   run = function(h, t, i, p) warm(p, 4); return S.F(L('Поговорили: {1}.', 'A talk with {1}.'), P.name(p)) end })
-act('treat', {'Позвать в трактир','Ask to the tavern'}, { tag = 'drink', mins = 120, cost = 30, from = 600, fx = { mood = 14, energy = -5 },
+act('treat', {'Позвать в [1950:трактир|бар]','Ask to the [1950:tavern|bar]'}, { tag = 'drink', mins = 120, cost = 30, from = 600, fx = { mood = 14, energy = -5 },
   test = function(h, t, i, p)
     local no = here(h, t, i, p)
     if no then return no end

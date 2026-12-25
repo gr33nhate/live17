@@ -1,0 +1,512 @@
+3.5 h
+Days of work left: {1}.
+Surgery
+Psychiatry
+Public health
+Diagnosis
+Medical management
+Detective work
+Patrol
+Forensics
+Tutoring
+Lecturing
+Construction
+Foreman
+Investigations
+Editing
+Haulage
+Dispatch
+Lending
+Auditing
+Local law
+Diplomacy
+Purchasing
+Sales
+Service
+Fieldwork
+Machinery
+Leadership
+People skills
+Return to your workplace.
+Work 12 shifts in the field.
+Already chosen.
+Change in {1} days.
+Specialize
+ · 5% premium
+Supervisor
+Colleague
+Rival
+Seek advice
+Cover for a colleague
+Make peace
+Shift the blame
+Colleague unavailable.
+Once a week.
+You got a reference. Your rival remembers the lie.
+Your colleague owes you. Stress +4.
+The talk went badly.
+You learnt a lesson.
+Tensions eased.
+Shifts in field
+Choose after 12 shifts. Gain 5% pay, an advantage in skill checks and practice every 6 shifts. Switch every 84 days.
+Relationships and burnout affect promotion. One action per week.
+Mentors and pupils
+not met yet
+Relationship
+Machines are leaving the shop. It closes in a month.
+Check the estimate
+An order comes in but the equipment is worn.
+Repair the line
+The board will decide the fate of the shop.
+Show the trial batch
+The order is signed. The shift stays.
+There is work for one season.
+A rival got the order.
+Two chairs
+Over dinner a child asks why you are always at work.
+Listen to the end
+Your chair is empty. The family is silent.
+Hold a family evening
+Someone brings a drawing of a house without doors.
+Discuss the drawing
+A door appears. You eat together again.
+They set a place for you on Sundays.
+The drawing is gone. The children no longer wait.
+The bank queue
+Savers demand cash. The cashier has locked the door.
+Reconcile balances
+Cash is short. Someone forged a receipt.
+Find the forgery
+The bank rules on claims tomorrow.
+Defend the savers
+Withdrawals resume. Your audit earns a fee.
+Withdrawals are staggered.
+The crowd blames you for the panic.
+The second seal
+Kin found a second will with the same date.
+Study the seal
+The notary remembers just one letter.
+Compare signatures
+The hearing requires the original.
+Prove forgery
+The court restored the family share.
+The relatives settled.
+Fees consumed the estate.
+A stranger’s hand
+A missing invoice bears your signature. You never signed it.
+Find the copy
+The clerk changed his story.
+Check the dates
+The inspector reads the charges aloud.
+Reconstruct the route
+The record clears you.
+The case lacks evidence.
+Suspicion lingers at work.
+Two ledgers
+The town paid twice for one bridge.
+Trace the bills
+A clerk asks you to forget the second payment.
+Take a statement
+The editor needs a story by dawn.
+Publish the papers
+Funds are back in the treasury. The paper names you.
+The editor removed the names.
+The issue was seized. City hall shuns you.
+No return address
+A scrap of a family letter arrived stained with coal.
+Read the postmark
+The station recalls a traveller of that name.
+Follow the tracks
+His case is at a hostel.
+Trace the addresses
+The family is reunited.
+A note arrived. He is staying away.
+The trail ends at the crossing.
+The buyer
+A rival is buying up your bills.
+Plan repayments
+A supplier threatens to defect.
+Revise the contract
+The final offer is on the table.
+Defend control
+Sales resume. You earn an advance.
+You keep the firm without new orders.
+The rival took your customers.
+The fever
+Two whole households are ill.
+Map the cases
+All drank from the same well.
+Trace the source
+The town must decide if the water is safe.
+Test the water
+The well closed in time. Doctors thank you.
+Water must be boiled all season.
+The rounds cost you your health.
+A soldier’s tag
+A missing comrade’s tag arrives.
+Check the number
+He was seen on the road after discharge.
+Follow the trail
+On a farm a man has lost his memory.
+Sing the old song
+He joined the chorus. You found him.
+He has a shelter.
+The family still waits.
+The first piece
+A newcomer wants an apprenticeship.
+Set a trial task
+The apprentice spoiled expensive material.
+Explain the mistake
+The master brings the final test.
+Lead the exam
+Your pupil got a job and remembers you.
+The apprenticeship continues.
+The novice quit.
+The empty platform
+Neighbours need a voice at the meeting.
+Write a programme
+A rival promises twice as much.
+Hold a debate
+One final speech before the vote.
+Address the hall
+Your plan passed. City hall knows you.
+One motion passed.
+The hall voted against you.
+An old stain
+An old file bears your surname.
+Collect clippings
+A witness statement is missing.
+Find a duplicate
+The family has a right of reply.
+Print a rebuttal
+The family name is restored.
+A correction ran in small print.
+The old story spreads again.
+One schoolbook
+The children argue over who should study.
+Hear both sides
+The older child hid the schoolbook.
+Swap their roles
+The school awaits a decision.
+Make two timetables
+Both study and help one another.
+They will take turns.
+The quarrel divided the children.
+Old scores
+Someone you wronged demands answers.
+Admit your part
+Witnesses hear about the old quarrel.
+Offer peace
+One meeting remains.
+Ask forgiveness
+A handshake. The grudge is gone.
+You agree to stay apart.
+You have an open enemy.
+{1}: the matter settled itself without you.
+This story has ended.
+You leave this story behind.
+Meet again in {1} days.
+Seek support
+Earlier success helps.
+Earlier mistakes hurt.
+It could go either way.
+Walk away
+Meet in {1} in {2} days. The story expires 84 days after that.
+No active story yet.
+Left behind.
+Rebuild town
+Shifts {1}/18 or home {2}/4
+Savings
+Family and property
+Plans and legacy
+Home
+Find a bed
+Court case
+Odd jobs
+Start shift
+Buy food
+Wash
+Repair home
+Overview
+Shortcuts
+Energy
+Fullness
+Mood
+Food for {1} days · {2} meals · bank {3}
+Bed
+Take-home
+Rent
+Relatives
+My trade
+Safety
+Openings
+Jobs · best weekly net · rent · care
+Suitable jobs
+In current trade
+Net pay up to
+Rooms from
+Care
+ · hospital
+On map
+Plan trip
+Earnings
+Business
+Other income
+Housing
+Healthcare
+Travel
+Taxes
+Education
+Projects
+Other costs
+Business costs
+Debts and interest
+Lifestyle
+Hobbies
+Personal budget
+Cash
+Bank
+Debt
+Over {1} days  {2}
+28-day outlook
+Loan payments
+Four normal weeks at current prices after loan payments. Excludes one-off costs.
+The last 28 days of income and expenses. Bank transfers between your accounts are excluded.
+Still needed
+At this rate, about {1} days to go.
+Savings target
+Property
+Strict
+Skill and stamina, weaker bond
+Caring
+Charm and bond, more stress
+Freedom
+Dexterity and skill
+Demanding
+Wits and skill, weaker bond
+Hands off
+Strength +, stress and bond -
+Default
+Results after a year in one style. Changing it restarts the year.
+Weeks left
+Default parenting
+Divide cash and savings after tax. Your playable heir keeps the home, belongings and firms. With no shares assigned they keep all the money too.
+Distant family will inherit for now.
+Tap a name to assign 0 to 4 shares.
+Shares
+Equal shares
+Revoke will
+Honesty
+Dishonesty
+Kindness
+Cruelty
+Courage
+Cowardice
+Generosity
+Greed
+Diligence
+Laziness
+Caution
+Recklessness
+Loyalty
+Betrayal
+Modesty
+Vanity
+Opposing deeds offset each other. A lead of two points affects encounters and events.
+Age
+Shifts
+Cause of death —
+Stage
+Since records began. Total losses can exceed 100 as health recovers.
+Sick days
+Nights outside
+Hungry days
+Low mood days
+Our reader {1} helped fund the work. In {2} days the population went from {3} to {4}. Cleanliness, care and safety at opening — {5}. Today — {6}.
+ · Town accounts
+Treasury {1}. Unemployed {2} of {3}. By {4}.
+{1}. Days since “{2}” ({3}) — {4}. Population then {5}, now {6}. Cleanliness, care and safety now {7}.
+Cleanliness · care · safety (out of 10)
+Today
+Residents
+Contribution
+Before
+After
+ days later
+No recorded family projects yet.
+Destitute
+Poor
+Comfortable
+Well-off
+Rich
+Lineage
+Save up
+Family debt
+Food
+Pantry and mood
+Clothing
+Better dress
+Home comforts
+Cleanliness and rest
+Prevention
+Better health
+Entertainment
+Stress relief
+Lessons
+Child skills every month
+Travel
+Save 10 or 20% on tickets
+Household help
+Energy and burnout relief
+Extra per week
+Tap a row to change level. Monday bills are paid in order, leaving the reserve intact.
+Paid {1}. Skipped {2}.
+off
+No child aged 6-17 at home
+Needs a local home
+Turn all off
+Helped with a personal matter
+Discussed a book
+Mentored you
+Partnership
+Help in hard times
+Financial help
+Loan repaid
+Help refused
+Saved a life
+A threat
+Paid for schooling
+Taught a trade
+Saw your crime
+A wrong
+Stood up for them
+Tried to save them
+Kept his word
+Broke a promise
+Offer financial help
+Meet in person first.
+Already helped this year.
+You need $2.
+ will remember your help.
+Pay for schooling
+Schooling is paid for children.
+Schooling is already paid for.
+You need $40.
+ will go to school. This will not be forgotten.
+{1} remembers your family’s help in {2}. A job reference arrived from {3}.
+{1} has not forgotten what you did ({3}). Offers you work: {4}.
+{1} sent money: "You helped me once." {2}.
+{1} works at the hospital and treats you without waiting.
+{1} is talking about you in {2}. The past is not forgotten.
+{1}, whose schooling you paid for, now works at: {2}, {3}.
+Gratitude
+Fear
+Resentment
+very strong
+strong
+some
+The story of you two
+ · came back
+Knew your family.
+Grudge settled.
+Reach 50 closeness to reconcile.
+Sent a job reference.
+$2 · 30 min
+$40 · 30 min
+Quiet evening
+You rested. Stress -16, burnout -5.
+Hunting
+Chess
+Sports
+Painting
+Photography
+Collecting
+Gardening
+Writing
+Travel
+Choose a hobby.
+Explore another town. Once per town.
+Requires water nearby.
+No forest nearby.
+Available from 1888.
+Needs a local home.
+Not enough cash.
+Spend an hour
+ · +3 meals
+ · health +3
+ · fame +2
+Rest and hobbies
+At 50+ stress, checks get harder. Shifts at 65+ stress cause burnout. At 60+ burnout you lose energy and work suffers. Rest or slow down.
+Materials
+Every fifth session offers a reward. Add your favourite to your routine.
+Selected for routine
+Set as favourite
+Routine
+Work, food, washing and sleep.
+Career
+Practise your trade or read. Look for a suitable job.
+Cheap groceries. On Saturdays deposit half the cash above your reserve if the bank is open.
+Spend the evening with children, a partner or relatives.
+Walk and rest. Care follows your settings.
+Study on your course or visit the library.
+Business
+Inspect your business for a 7-day 8% efficiency boost.
+Custom
+Choose an activity for each day.
+Your favourite hobby, or a quiet evening if unavailable.
+Bankruptcy. Check the new payment schedule.
+Overworked. Plan some rest.
+Skipped expenses. Check your budget.
+Health below limit.
+Cash below reserve.
+Two portions or less left.
+Savings target reached.
+ is ill.
+A suitable job is available.
+New chapter available.
+Cash and bank balance, in whole dollars.
+yes
+Pause time
+Severe illness, eviction, dismissal and decisions always pause the plan. Tap a row to change a limit.
+Health below
+Cash below
+One day of food
+Suitable job
+Mild illness → doctor
+Skip minor errands
+Doctor uses spare cash above your reserve. Skip minor errands without follow-ups or rewards.
+Family illness
+Savings reach
+Clear target
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Pick a hobby
+Plan
+Pause rules
+Fire
+A house is burning on the next street. No firemen yet. A child is screaming at a window on the first floor.
+Break down the door
+You carried the child out. Your hair will grow back.
+The door held. The neighbours had to drag you out.
+Climb in at the window
+Up the drainpipe, in at the window and back. The child is safe.
+The pipe came away. You fell into the front garden.
+Get people going with buckets
+A chain from the well to the porch. The fire was beaten down and the child led out.
+While they argued who was in charge, the firemen came.
+Use the fire gear
+You know what to do. The child is saved, and the house too.
+Even with the gear you were too late.
+Walk away
+The evening paper will say how it ended. You will not read it.
+At the river
+Someone is floundering by the bridge. The current is strong.
+Jump in
+You pulled them out, racing the current.
+The current took you both. It threw you up on a shoal.
+Throw a rope
+At the third throw it reached. The man is ashore.

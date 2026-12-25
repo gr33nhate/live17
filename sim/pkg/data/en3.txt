@@ -1,3 +1,258 @@
+The clerk read your name aloud without a mistake and handed you a passport. Outside a neighbour asked the time and did not notice your accent. You answered, and only then realised you had not had to think.
+Stay
+The sister
+They led you down different corridors when you were seven. All that is left of her is half a postcard with a windmill. The orphanage archive is in {c}.
+Reach the archive: {c}
+The archivist shakes his head: he is not allowed to. There is cold tea on his desk and a pile of files up to the ceiling.
+Give him $10
+Sort his files for a day
+Tell him about the postcard
+He was silent for a long time. Then he opened the cabinet.
+You have the address: {c}
+A woman with your eyebrows opened the door. You silently showed the postcard. She went inside, rattled drawers for a long time and brought out the other half of the windmill.
+Stay near her
+your sister
+Your sister has a room for you: housing in this town is free now.
+Write to each other
+All seventeen fates are lived. One ordinary life is left.
+Fates lived: {1} of {2}.
+{1}: the story is over.
+The story is over.
+Waits for your decision
+ shifts
+ d
+The body forbids
+Here you are met {1}
+What it is made of: 
+You are like everybody here.
+own home|buildings|plots|businesses|vehicles|securities
+All you own: {1}
+With cash and savings; debts not taken off.
+honest|not to be trusted|kind|cruel|brave|a coward|generous|mean
+What people say of you
+The beginning: {1}. {2}.
+Nothing to pay with.
+The family debt is paid off.
+Lived: {1} of {2}
+How does this life begin? Tap a line.
+Start this life
+The story
+chapter 
+ of 
+Clean {1}/10 · care {2}/10 · safety {3}/10
+Left
+Short
+Live without a story
+Put the story aside
+Story and goal
+Now: 
+Return to the story
+Open the chapter
+Show on the map
+Put it aside
+Go back to the earlier one: {1}
+Family debt
+Pay {1} off the debt
+No money.
+A thing
+Bedroom
+one is enough: without a bedroom you rise less rested
+Kitchen
+one is enough: food +5 a day
+Living room
+one is enough: mood +2 a day
+skill +1 a week for each, up to two
+evening earnings from your craft
+Nursery
+closeness with the children +1 a week
+Gym
+health +1 a week, mood +1 a day
+Office
+your businesses in this town bring in a twentieth more
+Room to let
+a lodger pays every week, quiet and calm
+Bunk beds
+four bunks: one and a half times the income, faster wear
+Shop
+let as a shop, ground floor only; a big town pays more
+Production
+let for production, ground floor only; noise: mood -2
+mood +3 every evening, always clean; ground floor only
+Garage
+vehicles do not rust, repairs are half price; ground floor only
+A new boiler
+better health in winter: +1 a week
+Boiler
+Fine windows
+quiet and warm: mood +1 a day
+Windows
+Facing of the front
+tenants pay 20% more, the house is worth more
+Front
+A water filter
+health +1 a week
+Filter
+plain
+good
+fine
+Hall
+Rows of benches under a chandelier.
+Altar
+The altar table, a cross and candles under a tall window.
+Bell tower
+A bell and a rope all the way down.
+Classroom
+A blackboard, desks and pupils.
+Ward
+Beds for the sick and a cross on the wall.
+Surgery
+A table under a bright lamp, and the surgeon.
+Cell
+A plank bed behind bars.
+Counter
+A barred window: the cashier, the clerk, the man on duty.
+Store
+Crates up to the ceiling.
+Vault
+A fireproof safe with a wheel lock.
+Stage
+The curtain and whoever is on stage now.
+Laboratory
+Flasks, jars and a long table.
+Boiler room
+A boiler, a gauge and a pipe.
+Barn
+Bales of hay and the animals.
+Smelting shop
+A furnace, a ladle and heat to the ceiling: the dearest plant of all.
+Assembly shop
+Benches, machines and a belt of parts.
+Maternity ward
+Cradles in a row and the midwife.
+X-ray room
+A heavy apparatus behind a lead screen.
+Flower beds
+Beds of flowers: tulips in spring, roses in summer.
+Fountain
+A basin, jets of water and coins on the bottom.
+Statue
+A bronze townsman on a granite plinth.
+Hedge
+Clipped bushes as tall as a man.
+Avenue
+Limes, a lamp and a bench.
+Stalls
+An awning, a counter and a market woman with scales.
+Stand
+Benches in tiers and the fans.
+Pitch
+Grass, white lines and a goal.
+Wood
+Brick
+Stone
+Concrete
+Repair first: the house is below 4.
+You are short of 
+Not in a flat: it takes a house of your own.
+Not invented yet. Wait until 
+.
+Only on the ground floor.
+This is the last room you live in yourself.
+A new room upstairs, rooms now: 
+The extension is ready, rooms now: 
+A new stove
+Radiators
+No fine rooms in a wooden house.
+: done.
+Enough at the bench for today.
+Not enough energy.
+No orders today: the neighbours have empty pockets.
+An evening at the bench: +
+, skill +1
+Nobody can live in the house now.
+Every room is let, there is nowhere to sleep. Keep at least one.
+Repair first: at least 3/10.
+Let. Now you need a bed yourself: see Home and bed.
+Looking for a family of tenants.
+Looking for lodgers for the rooms.
+The lodger
+Your lodger is quiet, pays on time and suddenly asks for one thing: may there be a piano in the room?
+Yes
+Passers-by now stop under your windows. Some with a slipper in hand.
+Yes, for $6
+He paid at once and played something ironic.
+No
+The piano was taken away. In the evenings he drums his fingers on the table.
+{1}: the tenants have left your house. It needs repair.
+{1}: tenants have moved into your house.
+{1}: the lodgers are wearing your house out. Condition {2} of 10.
+The lodgers of your house have paid {1}.
+Empty room
+Bare walls and a bucket of paint. Decide what it will be.
+Still being built
+Boarded up: needs repair
+You live here; the lodgers pay 
+You live here
+No tenants: needs repair
+Income 
+ a week
+No tenants yet: looking
+Empty
+You own nothing. Houses and land are bought and built under "Home and bed".
+{1}
+The plot is in another town.
+The building is in another town.
+On the map
+Business
+A ruin.
+Condition {1}/10.
+What I own
+The house: rooms and tenants
+Look inside
+The house is gone.
+ · condition 
+/10 · squares 
+/10 · rooms 
+ of 25
+ of 12
+A new floor
+An extension at the side
+A room on floor 
+Walls and floor; the ground floor costs more for the foundation. You decide later what it will be.
+Build it · 
+ · floor 
+What will it be?
+in
+Affairs
+A room on floor 
+The house grows by a room, up to 12. You decide later what it will be.
+Build the room · 
+I live here
+To a family
+/wk
+Room by room
+no rooms
+First set rooms aside to let: tap a room in the picture.
+The town fills a big house: {1} of {2} now.
+A cook
+A maid
+in service · 
+hire · 
+Hired. Wages are paid every week.
+Paid off.
+The house is being pulled down: about {1} weeks left.
+Repair
+Nothing to mend.
+Pull down
+This building cannot be pulled down now.
+Sell · 
+Sell the house?
+. Available from 
+
+Already there.
+Install · 
+Change purpose
+An evening · 3 h
 The house is not yours: you can only look.
 You are not in this town: you can only look.
 The house brings in 
@@ -68,12 +323,12 @@ Expose abuses
 Decline
 Science exhibition
 In {c}, doctors demonstrate water treatment. Volunteers are needed.
-Hospital practice gives experience. The town funds a lab for seven weeks.
+Practice with the doctors gives experience. The town funds a lab for seven weeks.
 Work in the lab
 Bring a class
 Read the poster
 New neighbours
-Families looking for work sleep at the station in {c}.
+Families looking for work sleep in the square of {c}.
 Fewer vacancies and higher rental yields for six weeks.
 Help a family settle
 Hire porters
@@ -84,12 +339,12 @@ Represent the workers
 Defend contracts
 Stay home
 Epidemic
-Whole houses are ill in {c}. The hospital is full and shops are locked. They say it will last a month.
+Whole houses are ill in {c}. The doctors cannot keep up and shops are locked. They say it will last a month.
 Much higher risk of illness. Food, cleanliness and care help.
 Take care: buy medicine ($6)
-Help at the hospital (25 energy)
-The whole ward thanked you.
-The whole ward thanked you. A day later you were in bed yourself.
+Nurse the sick (25 energy)
+The whole street thanked you.
+The whole street thanked you. A day later you were in bed yourself.
 Carry on as usual
 Crop failure
 The harvest has failed. Bread gets dearer every market day and villages slaughter their cattle.
@@ -126,7 +381,7 @@ The factories have orders for a year ahead. Even the grumblers admit that life i
 Better pay across the country, and business is looking up.
 War
 In the morning the loudspeakers in the square of {c} spoke in an even voice instead of playing music. The border was crossed at dawn. Queues for salt formed before he finished.
-Food is dearer and work scarcer. People are called up. Who wins will be clear in many months.
+Food is dearer and work scarcer. Men from 18 to 40 are called up. Who wins will be clear in many months.
 Wait for the papers
 Volunteer
 Send parcels to the front ($5)
@@ -135,6 +390,8 @@ Not enough energy.
 The boss gave in: +$3 a week.
 The boss did not give in.
 They said: "Thank you, but no."
+They said: "Thank you, but no."
+The postman walked past your door. The papers are for others.
 The queue at the recruiting office lasted till evening. They took your name and sent you home: "We shall call you."
 A strike: the offices are empty. Come back when it is over.
 {1}: it is over.
@@ -191,7 +448,7 @@ Sea otters hold paws in their sleep so as not to drift apart.
 There are more trees on Earth than stars in our Galaxy.
 The shortest war in history lasted under an hour: Zanzibar, 1896.
 Oxford University is older than the Aztec Empire.
-Cleopatra lived closer to the Moon landing than to the building of the Great Pyramid.
+Cleopatra lived closer to our own day than to the building of the Great Pyramid.
 The friction match came after the lighter: 1826 against 1823.
 The tin can is about half a century older than the tin opener.
 The first traffic light stood in London in 1868. It ran on gas and exploded.
@@ -203,14 +460,14 @@ Giant pandas eat for about twelve hours a day.
 Butterflies taste with their feet.
 A person is a little taller in the morning than in the evening.
 There are more possible games of chess than atoms in the visible Universe.
-Australia once ran a military operation against emus. The emus held out.
+A desert snail can sleep for several years on end.
 The Tower of Pisa began to lean while it was being built.
 Cats sleep for two thirds of their lives.
 A snail has thousands of teeth, all on its tongue.
 There is gold in sea water, but getting it costs more than it is worth.
 Paper can be folded in half, but the record is only twelve times.
 Whales sing, and their songs change with time like fashion.
-A tardigrade can survive boiling water and open space.
+A tardigrade can survive both boiling water and bitter frost.
 Antarctica has a red waterfall: the water is full of iron.
 A sloth can hold its breath longer than a dolphin.
 The word "salary" is related to salt.
@@ -253,260 +510,3 @@ A medicine is proven
 Doctors in {a} cure coughs twice as fast. Chemists ask people not to buy it all at once.
 Warehouse fire
 {b}: {n} wool barns burned down. Everyone got out, the watchman carried the cat and the cash box.
-Eclipse
-{l}: dark for {n} minutes. The roosters of {a} crowed twice and took offence.
-New railway
-Engineers are laying a line towards {b}. They promise {n} years, the workers laugh.
-Minister resigns
-{l}: health was given as the reason. The whole square saw how rosy the minister looked.
-Parliament argued till dawn
-They debated a window tax, passed {n} amendments and lost the bill itself.
-Mayor of {a} promises a fountain
-{m} has promised it for {n} years. The pipes have arrived, the water has not.
-Town hall audited
-{a}: money and {n} chairs are missing from the treasury. {m} says the chairs will turn up.
-Money for schools
-{l}: three times more for textbooks. Teachers ask for firewood as well.
-Row over bread prices
-Some want a fixed price, some a free one. The bakers of {a} want some sleep.
-Elections without surprises
-{b}: the one who mended the road won. The rival had promised to mend it for longer.
-Women on the council
-{a}: {n} women councillors for the first time. They found the missing bathhouse budget at once.
-New police uniform
-{l}: twice as many buttons. Crooks in {b} are pleased: they hear them coming.
-Officials to be cut
-A committee of {n} departments was set up for it. The departments already want assistants.
-The quiet law
-{a}: no singing after ten at night. The choir rehearses in a whisper.
-Ambassadors exchanged
-{l} and {k} are talking again. The ambassadors have played {n} games of draughts, all square.
-Bathhouse riot
-{b}: the price doubled. People came to wash in the town hall and the price came back down.
-Nameless monument
-{a} put up a bronze horseman. A commission will decide who he is in {n} months.
-Goat elected elder
-A village near {a}: the goat beat both rivals. No complaints so far.
-Tower clock runs backwards
-{a} is {n} hours younger. The clockmaker wants to be paid for each of them.
-Fish with a ring
-An angler found a wedding ring in a pike. His wife knew it as her own. A talk awaits him.
-Ghost was the watchman
-{b}: a white figure scared people for {n} weeks. The watchman was cold and wore a sheet.
-Pumpkin bigger than a cart
-It was bound for the fair in {a} but never arrived: hedgehogs moved in.
-House moved overnight
-{b}: the owner fell asleep in one street and woke in another. Neighbours smile and say nothing.
-Parrot testifies
-The court of {a} heard the bird. It named the thief, the judge and {n} rude words.
-The longest wedding
-It lasted {n} days. The groom from {b} remembers only the first.
-Lights over the field
-A shepherd saw {n} lights standing still. The grass is flat there and the sheep are thoughtful.
-Letter took forty years
-{a}: the postman delivered a love letter. The addressee asks to send the answer: "Yes".
-Porch stolen
-{b}: the owner stepped out for the paper and fell. Wanted: a porch with three steps.
-Cat on the payroll
-A mill in {a} hired a cat. {n} dozen mice in a month and never late.
-Who is the oldest?
-Two old men of {b} add a year each week. Both are now over a hundred and twenty.
-A rain of frogs
-It lasted {n} minutes. The professor blamed the wind, the chemist filled a jar.
-Ate a boot on a bet
-A man from {a} did it in {n} hours. He gives the other boot away.
-The talking well
-The well answered questions for {n} days, until a boy with a bucket was taken out of it.
-Thief returns purse
-The note said: "I felt ashamed, there are only debts in it." The owner is touched.
-Fridge on the balcony
-{b}: the pigeons learned to open it. {n} cutlets are missing.
-Horoscope: a month of change
-The stars say: do not argue with the boss, do not borrow, finish your soup.
-Horoscope: expect guests
-A journey is possible, so is money. If neither comes, go to bed early.
-Hands wanted to unload flour. Paid at once.
-Help: 2 h, 14 energy, $5
-Lost: a ginger dog. Answers to sausage. Reward.
-Search: 3 h, 10 energy
-The dog found you. The owner wept and pressed money on you.
-No dog, but you walked the whole town.
-A retired teacher seeks someone to tell about mechanics. Free, with tea.
-Listen: 2 h, 6 energy
-Hot food for firewood. Old lady, ground floor.
-Chop: 2 h, 12 energy
-Amateur theatre needs a tree. No lines.
-Play the tree: 3 h, 8 energy
-The editors need a list of tenants copied. Handwriting matters.
-Copy: 3 h, 8 energy, $4
-Miracle water against all ills. Hardly cloudy.
-Buy for $2
-Tastes like tea with a nail, but you feel better.
-Plain water. The seller is gone.
-Draughts partner wanted. The last one gave up.
-Play: 2 h, 3 energy
-Done.
-Buy the new issue of the paper
-Buy the paper at the post office
-No papers reach this place.
-The new issue has not come yet.
-You have this issue already.
-The new issue is yours. Read it under Affairs, "Newspaper".
- Weeks to go: {1}.
-Expected: 
-Our man on the spot is sure it starts within weeks. 
-From the wide world
-{1}, {2}. Openings: {3}, {4} away.
-{1}, {2}. Openings: {3}, about {4} km away.
- is losing jobs
-Workshops are idle and pay is down. Do not go there for work.
-The university is waiting
-The nearest university: {1}, {2} away.
-Mayor: 
-: about 
- in 10 are satisfied. 
-Hard to unseat.
-An election could go either way.
-People are waiting for a challenger.
-The person everyone talks about
- is on everyone's lips. 
-: will this be the next candidate for mayor?
-Did you know?
-The largest place on the map: {1}, {2} people.
-{1}: only {2} people live here, and everyone knows whose dog that is.
-This whole land holds {1} people. You are one of them.
-Old people say the surest omens are printed in the papers, but a day later.
-A coin shone on the pavement. Nobody turned round.
-A pocket tore and the change stayed somewhere in the street.
-A neighbour brought a plate of pies: she had baked too many.
-Cats howled all night. In the morning everyone had the same face.
-An old man on a bench told of his days as a ship's boy. Hard to leave.
-Mistaken for someone else and hugged hard. Awkward and nice.
-Scolded in a queue for nothing. The right reply took all day to find.
-An hour's work turned up: moving someone's wardrobe.
-A stray dog walked you to the door and left, as if on duty.
-Tasted the cheese at the market, then more cheese. Forgot to buy.
-A street musician played that very song. He earned a coin.
-A bad cutlet. The diary would not survive the details.
-A fortune teller promised a journey and money. She took the money at once.
-A wallet was lifted in the crowd. Luckily half empty.
-Got lost in the lanes and found a tiny garden with a fountain.
-They gave out a trial magazine and soup. The magazine was so-so.
-{c}: a cow took the road. Traffic stopped till evening.
-Asked to dig potatoes. Paid in potatoes.
-So many stars over the roofs that bedtime was forgotten.
-{w}: sudden praise from the boss in front of everyone. Ears burned till lunch.
-{w}: someone ate your lunch and left a note saying "thanks".
-{w}: you helped a newcomer, who repaid you with a pie.
-{w}: a broken tool was paid for from the common box.
-{w}: laughed all day at one joke. By morning it was no longer funny.
-A night watchman let you in to warm up and poured some tea.
-A passer-by quietly left a parcel of bread.
-A downpour before dawn. Nothing is dry.
-A tin under the floorboard held coins and somebody's tooth.
-The roof leaked straight into a pot. It was oddly calming.
-Furniture moved: the bed is by the window now. Sleep is better.
-{f} drops in for no reason. You sat till dark.
-You and {f} argued over nothing. By evening both were right.
-{f} brings a jar of jam: "Nowhere to put it."
-{f} hears you are ill and leaves medicine at the door.
-The first customer bought without looking and left whistling.
-Someone added a letter to your sign. The meaning changed a lot.
-Petitioners filled the porch from dawn. One came just to say hello.
-The baker looked at the empty purse and wrapped up yesterday's bread.
-A distant relative appeared. Very distant and deep in debt.
-The tailor knew your face and opened the door. A pleasant trifle.
-Frost drew a whole forest on the glass. A pity to light the stove.
-Slipped by the well. Passers-by gave it eight out of ten.
-The ice broke and the whole town stood silent on the bank.
-Swam till dark. A goat took the clothes and later returned them.
-Gathered mushrooms. All edible, as tested.
-A fellow traveller shared bread and silence. The best talk of the year.
-A foot rubbed raw. The rest was walked like a duck.
-An oak by the road was carved with names. Yours is there now.
-A cellmate made chessmen of bread. The queen was lost to the mice.
-A plane crossed the sky at exercise time. It was discussed until lights out.
-A button turned up in the porridge. The whole block looked for its owner.
-The water was cut off. Everyone washed with rain, in turn, at the window.
-A cellmate snored so loudly he was given a far corner as a present.
-The notches of a former tenant were on the wall. He lost count at forty.
-The cook oversalted the soup and apologised. Nobody here remembers such a thing.
-A sparrow flew into the workshop and did half a shift.
-The hot water was cut off in the house. The kettle worked overtime.
-The lift stuck between the third and fourth floors. All five got acquainted.
-The fridge hummed something like an anthem all night.
-The neighbours upstairs bought a piano. Scales began at seven.
-The radiators were so hot that the window stayed open in the frost.
-The bus left right under your nose. The next one came empty and warm.
-The film tore at the cinema. The audience made up the ending aloud.
-The traffic light blinked yellow all day. Drivers greeted each other for once.
-The whole block watched the match on one TV. They shouted in unison.
-The repairman came for the TV and stayed for two films.
-The office computer froze. For half an hour everyone talked.
-An e-mail came from a prince asking for a transfer. It went unanswered.
-The stove smoked until a pigeon was chased out of the chimney.
-The milkman's horse knew every address. The milkman slept.
-An unsigned letter came: "Hold on."
-They sang behind the wall all night. The guards joined in.
-A friend
-You have fallen ill: it is going round the town. Stay in bed or see a doctor.
-Nothing has happened yet.
-No papers yet. A new issue comes out every month: Affairs, "Newspaper".
-Newspaper
-Chronicle
-Papers
-Events
-Weeks to go: {1}.
-It does not touch you: you are in another town.
-A day at the site. Paid at once.
-Route
-All is quiet now.
-Comes out once a month
-On the front page: 
-Inside: world news, jobs nearby, politics and oddities. The small ad on the last page sometimes pays.
-Buy this issue for $1
-No papers are sold here: the place has neither a newspaper office nor a post office.
-Reread the last issue
-World
-Jobs
-Politics
-Oddities
-You have already answered.
-This ad is out of date.
-Nobody is hiring now.
-New issue
-Read the newspaper
-"{h}? We have heard. In {c} a new face is noticed sooner than a new puddle."
-"On business or just so? If just so, sit down. Standing we only quarrel."
-Nods, but the handshake takes a while: the hand is wiped first.
-"Not from here, the shoes tell. Ours would be soaked by now."
-"Ah, {h}! We were just talking of you. Do not worry, good things."
-"{h}, come in! The kettle has just changed its mind about cooling."
-Waves from afar and nearly knocks off a hat.
-"Sit down, {h}. We can be silent too. Silence with you is never dull."
-"You again! I mean, I am glad. It just slipped out."
-"Good day. Unless somebody proves otherwise."
-"You are just in time. A minute ago I was busy, and in a minute I will be."
-"Have a seat. This chair hardly rocks."
-"Hello, hello. How is life? Briefly, it is my lunch."
-"Shut the door, the warmth will escape! Firewood knows its worth these days."
-"Hot. The shade on the square has been taken since six."
-"You are early. The town still pretends to sleep."
-"Good evening. It was a long day, let us not stretch it with business."
-"You are pale. Go to bed, and I will wipe the chair later, no offence."
-"You look worn out. When did you sleep? Yesterday does not count."
-"The mayor in person. Shall I stand up or will this do?"
-"Oh, the boss! Your people say you count everything. Have you counted us?"
-"No luck with work? It will come. Every town has a hole a person fits."
-"The shift is over and we are still here. This must be friendship."
-"How are the little ones? Mine ate soap at that age. They grew up clean."
-"It has been snowing for three days. Soon it will start going back."
-"Spring. Two shovels and a galosh came out from under the snow."
-"{r}: it sounds simple until you try. The first year I spoiled more than I made."
-"A good tool is half the master. People look for the other half all their lives."
-"The boss said: do it as for yourself. I did. Now he wants it as for people."
-"The main thing is not to hurry. Only lunch hurries here."
-"Work is not a wolf, true. A wolf rests sometimes."
-"They say the plant ("{p}") is hiring. Go in the morning: by night the manager is kind but forgets why."
-"A recommendation weighs more than two diplomas. I put them on the scales."
-"Without a job mornings are the worst: everybody goes somewhere and you are merely dressed."

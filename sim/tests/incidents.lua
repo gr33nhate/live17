@@ -85,7 +85,10 @@ local function prep(id)
   if id>=61 and id<=140 then
     local f=id>=137 and 11 or 1+(id-61)//8
     hire(t,jobs[f],f==1 and 3 or 2)
+  elseif id==147 or id==164 or id==173 then hire(t,'shop',1)          -- these speak of the hero's work
   else h.job=nil end
+  -- two situations are letters from relatives in another town
+  for _,p in ipairs(h.pp) do if p.kin then p.town=(id==184 or id==190) and t.id%#st.towns+1 or t.id end end
   h.mayor=id>=291 and id<=295 and t.id or nil
   if id>340 then h.home=nil end
   h.energy,h.cash,h.bank=100,id>=296 and id<=325 and 3000000 or 200,0
@@ -223,7 +226,7 @@ local function rate(mode)
     I.tick()
     if S.Scene.waiting()>0 then
       local id=st.scenes[1].a.id
-      assert(not seen[id] or st.day-seen[id]>=672)
+      assert(not seen[id] or st.day-seen[id]>=1344)
       seen[id]=st.day
       n=n+1; st.scenes={}
     end

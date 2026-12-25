@@ -323,6 +323,40 @@ def size(mod, f):
     return mod.m[f.end].end() - mod.m[f.start].start()
 
 
+def cuts(cold, files, goal):
+    """The ordered functions in files of nearly the same size: a file is read whole, so a large one costs memory. A cut
+    inside a group costs a little; inside the drawing of the map a lot: three files in turn would be read at every opening."""
+    n, at = len(cold), [0]
+    for c in cold:
+        at.append(at[-1] + c[2])
+    split = [0.0] * (n + 1)
+    for i in range(1, n):
+        g = cold[i][3]
+        split[i] = 0.0 if g != cold[i - 1][3] or g == "~" else 1.0 if g == "map 1" else 0.002
+    inf = float("inf")
+    best, back = [0.0] + [inf] * n, []
+    for _ in range(files):
+        now, frm, lo = [inf] * (n + 1), [0] * (n + 1), 0
+        for i in range(1, n + 1):
+            while at[i] - at[lo] > goal * 1.06 or i - lo > 255:
+                lo += 1
+            for k in range(lo, i):
+                if best[k] < inf:
+                    d = (at[i] - at[k]) / goal - 1
+                    c = best[k] + d * d + split[i]
+                    if c < now[i]:
+                        now[i], frm[i] = c, k
+        best = now
+        back.append(frm)
+    if best[n] == inf:  # few or very large functions: no even way
+        return [cold]
+    bins, i = [], n
+    for frm in reversed(back):
+        bins.append(cold[frm[i]:i])
+        i = frm[i]
+    return bins[::-1]
+
+
 def overlay(names, keys, modules, token, hot, first_file, files, least=48):
     """names, keys, modules: the source file names, name_keys() of them and their packed code; hot: {"module function": group}, the group
     "stay" is kept in memory and functions of one group lie together.
@@ -345,11 +379,7 @@ def overlay(names, keys, modules, token, hot, first_file, files, least=48):
     order = ["day", "hero", "map", "place", "deals", "journal"]
     cold.sort(key=lambda c: (c[3] == "~", order.index(c[3][:-2]) if c[3][:-2] in order else 99, c[3], c[0], c[1].start))
     total = sum(n for _, _, n, _ in cold)
-    goal, bins, size_now = total / files + 1, [[]], 0
-    for item in cold:
-        if bins[-1] and (size_now + item[2] / 2 > goal and len(bins) < files or len(bins[-1]) == 255):
-            bins.append([]); size_now = 0
-        bins[-1].append(item); size_now += item[2]
+    bins = cuts(cold, files, total / files)
     texts, tails, edits = [], {}, [dict() for _ in modules]
     boxes = {}
     for i, f, _, _ in cold:

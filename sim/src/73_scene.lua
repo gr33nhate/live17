@@ -27,6 +27,7 @@ end
 function Scene.waiting() local q = S.st and S.st.scenes; return q and #q or 0 end
 -- the first scene of the queue is put before the player
 function Scene.tick()
+  if Scene.onward then Scene.onward() end   -- a week cut short by a page goes on (83_work)
   local st = S.st
   local q = st and st.scenes
   if not q or not q[1] or not st.hero or st.hero.dead then return end
@@ -52,6 +53,8 @@ scr.scene = function()
     -- the outcome was written in the language of that moment: after a switch only the way on is left
     if e.ol == (S.ru and 1 or 0) then b[#b + 1] = { 't', e.out } end
     b[#b + 1] = { 'gap', 10 }
+    local left = Scene.left and Scene.left() or 0
+    if left > 0 then b[#b + 1] = { 'b', L('Остановиться сегодня', 'Stop here today'), function() Scene.halt(); done() end, L('осталось дней: ', 'days left: ') .. left } end
     b[#b + 1] = { 'b', L('Дальше', 'Go on'), done }
     return b
   end

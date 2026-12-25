@@ -148,6 +148,7 @@ day 3	78_days.lua push
 day 3	78_days.lua walk
 day 3	79_family.lua household
 day 3	79_family.lua week
+day 3	79_family.lua later
 day 3	81_things.lua 
 day 3	82_body.lua 
 day 3	82_body.lua count
@@ -181,6 +182,10 @@ day 3	95_echo.lua #2
 day 3	95_echo.lua #5
 day 3	95_echo.lua anyone
 day 3	95_echo.lua push
+day 3	83_work.lua M.happen
+day 3	95_later.lua 
+day 3	95_later.lua hero
+day 3	95_later.lua page
 day 3	96_street.lua #2
 day 3	96_street.lua give
 day 3	97_state.lua 
@@ -199,6 +204,7 @@ day 3	99_twobills.lua S.Household.bills
 day 3	99_zsituations.lua M.offer
 day 3	99_zsituations.lua M.pick
 day 3	99_zsituations.lua home
+day 3	99_zzvisits.lua 
 deals 3	95_echo.lua eraRow
 deeds 2	99_legacy.lua U.screens.deeds
 dream 2	94_dream.lua U.screens.dream
@@ -362,11 +368,7 @@ house 1	75_house.lua plan
 house 1	75_house.lua view
 house 2	62_iso.lua Iso.begin
 house 2	62_iso.lua Iso.tidy
-house 2	62_iso.lua hatch
-house 2	62_iso.lua mark
-house 2	62_iso.lua path
 house 2	62_iso.lua row
-house 2	62_iso.lua tree
 house 2	75_house.lua about
 house 2	75_house.lua ball
 house 2	75_house.lua build
@@ -462,23 +464,32 @@ layers 3	65_map.lua saveView
 legacy 2	99_legacy.lua U.screens.legacy
 leisure 2	99_mind.lua U.screens.leisure
 letter 2	72_create.lua scr.letter
+lines 2	65_map.lua V.box
+lines 2	65_map.lua canvas
+lines 2	65_map.lua drawGrass
+lines 2	65_map.lua label
+lines 2	65_map.lua markHero
+lines 2	65_map.lua moved
+lines 2	65_map.lua picture
+lines 2	65_map.lua replay
+lines 2	65_map.lua strokes
+lines 2	65_map.lua townCut
+lines 2	66_raster.lua R.bmp
+lines 2	66_raster.lua R.decode
+lines 2	66_raster.lua R.drop
+lines 2	66_raster.lua R.new
+lines 2	66_raster.lua R.show
+lines 2	66_raster.lua le16
+lines 2	66_raster.lua le32
 list 2	70_screens.lua scr.list
 living 2	99_living.lua U.screens.living
 loan 2	84_money.lua scr.loan
 local_history 2	99_legacy.lua U.screens.local_history
 local_history 2	99_legacy.lua snapshot
 log 2	61_log.lua U.screens.log
-map 3	65_map.lua Art.house
 map 3	65_map.lua M.hexAt
-map 3	65_map.lua drawLocal
-map 3	65_map.lua drawNature
-map 3	65_map.lua drawOverview
-map 3	65_map.lua hexPaths
-map 3	65_map.lua hill
-map 3	65_map.lua mountain
-map 3	66_raster.lua R.new
+map 3	65_map.lua farm
 map 3	70_screens.lua U.openWard
-map 3	70_screens.lua scr.map
 menu 2	93_end.lua scr.menu
 menu 2	99_zsituations.lua U.screens.menu
 mission 2	83_work.lua scr.mission
@@ -513,18 +524,8 @@ perks 2	99_rpg.lua scr.perks
 person 2	77_talk.lua gone
 person 2	77_talk.lua scr.person
 place 2	70_screens.lua scr.place
-place 3	62_iso.lua Iso.car
-place 3	62_iso.lua Iso.cross
-place 3	62_iso.lua Iso.flag
-place 3	62_iso.lua Iso.redcross
 place 3	62_iso.lua Iso.smoke
 place 3	62_iso.lua disc
-place 3	62_iso.lua flat
-place 3	62_iso.lua gable
-place 3	62_iso.lua hip
-place 3	62_iso.lua round3
-place 3	62_iso.lua walls
-place 3	62_iso.lua windows
 place 3	64_townart.lua Art.touch
 place 3	64_townart.lua DRAW.bank
 place 3	64_townart.lua DRAW.bath
@@ -547,24 +548,19 @@ place 3	64_townart.lua DRAW.library
 place 3	64_townart.lua DRAW.market
 place 3	64_townart.lua DRAW.paper
 place 3	64_townart.lua DRAW.park
-place 3	64_townart.lua DRAW.pharmacy
 place 3	64_townart.lua DRAW.police
 place 3	64_townart.lua DRAW.post
 place 3	64_townart.lua DRAW.restaurant
-place 3	64_townart.lua DRAW.rows
 place 3	64_townart.lua DRAW.sawmill
 place 3	64_townart.lua DRAW.school
 place 3	64_townart.lua DRAW.shop
 place 3	64_townart.lua DRAW.stadium
 place 3	64_townart.lua DRAW.station
 place 3	64_townart.lua DRAW.store
-place 3	64_townart.lua DRAW.tavern
-place 3	64_townart.lua DRAW.tenement
 place 3	64_townart.lua DRAW.theatre
 place 3	64_townart.lua DRAW.townhall
 place 3	64_townart.lua DRAW.university
 place 3	64_townart.lua KIND.bank
-place 3	64_townart.lua KIND.church
 place 3	64_townart.lua KIND.club
 place 3	64_townart.lua KIND.hall
 place 3	64_townart.lua KIND.park
@@ -573,33 +569,21 @@ place 3	64_townart.lua KIND[11]
 place 3	64_townart.lua KIND[12]
 place 3	64_townart.lua KIND[13]
 place 3	64_townart.lua KIND[19]
-place 3	64_townart.lua KIND[1]
 place 3	64_townart.lua KIND[20]
-place 3	64_townart.lua KIND[21]
 place 3	64_townart.lua KIND[22]
 place 3	64_townart.lua KIND[2]
 place 3	64_townart.lua KIND[3]
-place 3	64_townart.lua KIND[4]
 place 3	64_townart.lua KIND[5]
 place 3	64_townart.lua KIND[6]
-place 3	64_townart.lua awning
 place 3	64_townart.lua beds
-place 3	64_townart.lua build
-place 3	64_townart.lua closed
 place 3	64_townart.lua columns
-place 3	64_townart.lua cottage
-place 3	64_townart.lua door
-place 3	64_townart.lua drawTile
-place 3	64_townart.lua empty
 place 3	64_townart.lua fence
+place 3	64_townart.lua file
 place 3	64_townart.lua keep
+place 3	64_townart.lua kept
 place 3	64_townart.lua rails
-place 3	64_townart.lua ruin
-place 3	64_townart.lua slab
 place 3	64_townart.lua temple
 place 3	64_townart.lua wagon
-place 3	64_townart.lua waste
-place 3	64_townart.lua wood
 place 3	64_townart.lua works
 place 3	64_townart.lua workshop
 plea 2	87_law.lua scr.plea
@@ -881,7 +865,7 @@ stay	20_world.lua W.dist
 stay	20_world.lua W.ekey
 stay	20_world.lua W.idx
 stay	20_world.lua W.land
-stay	20_world.lua W.leg
+trip 2	20_world.lua W.leg
 stay	20_world.lua W.nat
 stay	20_world.lua W.natName
 stay	20_world.lua W.natOf
@@ -893,7 +877,7 @@ stay	20_world.lua W.roadsOf
 stay	20_world.lua W.side
 stay	20_world.lua W.xy
 stay	30_town.lua Town.at
-stay	30_town.lua Town.build
+gen 3	30_town.lua Town.build
 stay	30_town.lua Town.class
 stay	30_town.lua Town.count
 stay	30_town.lua Town.find
@@ -916,9 +900,9 @@ stay	30_town.lua Town.wage
 stay	30_town.lua Town.wardAt
 stay	30_town.lua Town.wardOf
 stay	30_town.lua Town.week
-stay	30_town.lua addHome
+gen 3	30_town.lua addHome
 stay	30_town.lua condOf
-stay	30_town.lua homeKind
+gen 3	30_town.lua homeKind
 stay	30_town.lua money
 stay	30_town.lua numOf
 stay	30_town.lua plot
@@ -933,20 +917,20 @@ stay	40_hero.lua Hero.pay
 stay	40_hero.lua Hero.post
 stay	40_hero.lua Hero.q
 stay	40_hero.lua Hero.rumour
-stay	40_hero.lua Hero.tax
+work 2	40_hero.lua Hero.tax
 stay	40_hero.lua Hero.tire
 stay	40_hero.lua Hero.top
 stay	40_hero.lua Hero.town
-stay	40_hero.lua Hero.unfit
+work 2	40_hero.lua Hero.unfit
 stay	40_hero.lua Hero.vacancies
 stay	40_hero.lua Hero.works
 stay	40_hero.lua posts
 stay	40_hero.lua weekEnd
 stay	41_body.lua #2
-stay	41_body.lua Body.able
+work 2	41_body.lua Body.able
 stay	41_body.lua Body.closed
 stay	41_body.lua Body.get
-stay	41_body.lua Body.lines
+hero 3	41_body.lua Body.lines
 stay	41_body.lua Body.marked
 stay	41_body.lua Body.works
 stay	41_body.lua part
@@ -954,13 +938,13 @@ stay	41_body.lua rec
 stay	42_self.lua 
 stay	42_self.lua Self.assets
 stay	42_self.lua Self.class
-stay	42_self.lua Self.far
+work 2	42_self.lua Self.far
 stay	42_self.lua Self.good
 stay	42_self.lua Self.is
 stay	42_self.lua Self.match
 stay	42_self.lua Self.meetWord
-stay	42_self.lua Self.regard
-stay	42_self.lua Self.regardParts
+work 2	42_self.lua Self.regard
+work 2	42_self.lua Self.regardParts
 stay	42_self.lua Self.tags
 stay	42_self.lua Self.touch
 stay	42_self.lua Self.trail
@@ -1013,6 +997,7 @@ stay	58_face.lua strokes
 stay	58_face.lua white
 stay	60_ui.lua U.btn
 stay	60_ui.lua U.draw
+stay	60_ui.lua U.fontAhead
 stay	60_ui.lua U.go
 stay	60_ui.lua U.home
 stay	60_ui.lua U.lean
@@ -1039,14 +1024,21 @@ stay	60_ui.lua text
 stay	60_ui.lua width
 stay	60_ui.lua wrap
 stay	61_log.lua Log.call
+stay	61_log.lua Log.clock
+stay	61_log.lua Log.counted
+stay	61_log.lua Log.frame
 stay	61_log.lua Log.keep
 stay	61_log.lua Log.start
 stay	61_log.lua Log.text
+stay	61_log.lua Log.took
 stay	61_log.lua U.lean
+stay	61_log.lua api
 stay	61_log.lua day
 stay	61_log.lua grab
 stay	61_log.lua line
+stay	61_log.lua slowest
 stay	61_log.lua top
+stay	61_log.lua fontLine
 stay	62_iso.lua Iso.at
 stay	62_iso.lua Iso.pack
 stay	62_iso.lua Iso.show
@@ -1063,62 +1055,78 @@ stay	62_iso.lua stop
 stay	64_townart.lua Art.draw
 stay	64_townart.lua Art.forget
 stay	64_townart.lua Art.label
+stay	64_townart.lua Art.quick
 stay	64_townart.lua Art.ready
 stay	64_townart.lua Art.spot
 stay	64_townart.lua Art.stale
-stay	64_townart.lua file
-stay	64_townart.lua kept
 stay	64_townart.lua outside
 stay	64_townart.lua stamp
 stay	65_map.lua B
+stay	65_map.lua M.able
+stay	65_map.lua M.board
 stay	65_map.lua M.draw
 stay	65_map.lua M.forget
+stay	65_map.lua M.held
+stay	65_map.lua M.hexAt
+stay	65_map.lua M.layered
+stay	65_map.lua M.leave
+stay	65_map.lua M.move
 stay	65_map.lua M.next
+stay	65_map.lua M.paint
 stay	65_map.lua M.pic
 stay	65_map.lua M.ready
+stay	65_map.lua M.spot
+stay	65_map.lua M.swipe
+stay	65_map.lua M.try
 stay	65_map.lua T
-stay	65_map.lua V.box
 stay	65_map.lua V.cut
 stay	65_map.lua V.ink
 stay	65_map.lua W
 stay	65_map.lua Z
 stay	65_map.lua alive
+stay	65_map.lua ask
 stay	65_map.lua at
-stay	65_map.lua canvas
 stay	65_map.lua clip
-stay	65_map.lua drawGrass
+stay	65_map.lua corner
 stay	65_map.lua drawPen
 stay	65_map.lua drawPin
 stay	65_map.lua drawTown
 stay	65_map.lua edge
 stay	65_map.lua firPts
+stay	65_map.lua frameOf
+stay	65_map.lua fresh
+stay	65_map.lua gap
 stay	65_map.lua grass
+stay	65_map.lua hexXY
+stay	65_map.lua hill
 stay	65_map.lua ice
 stay	65_map.lua ink
 stay	65_map.lua keyOf
-stay	65_map.lua label
-stay	65_map.lua markHero
+stay	65_map.lua landKey
+stay	65_map.lua layerWork
+stay	65_map.lua look
 stay	65_map.lua newPen
 stay	65_map.lua newRaw
 stay	65_map.lua oakPts
 stay	65_map.lua offset
+stay	65_map.lua onto
 stay	65_map.lua overviewPos
 stay	65_map.lua paint
-stay	65_map.lua picture
 stay	65_map.lua ply
 stay	65_map.lua rawSeg
 stay	65_map.lua rawVertex
 stay	65_map.lua rect
-stay	65_map.lua replay
 stay	65_map.lua roll
 stay	65_map.lua round
 stay	65_map.lua rounded
+stay	65_map.lua seen
 stay	65_map.lua seg
 stay	65_map.lua selRing
+stay	65_map.lua show
+stay	65_map.lua sideBits
+stay	65_map.lua stamp
 stay	65_map.lua storeStroke
 stay	65_map.lua stroke
-stay	65_map.lua strokes
-stay	65_map.lua townCut
 stay	65_map.lua townKind
 stay	65_map.lua townName
 stay	65_map.lua townPic
@@ -1127,11 +1135,9 @@ stay	65_map.lua tree
 stay	65_map.lua trees
 stay	65_map.lua vertex
 stay	65_map.lua view
+stay	65_map.lua wayBits
+stay	65_map.lua window
 stay	66_raster.lua R.able
-stay	66_raster.lua R.bmp
-stay	66_raster.lua R.decode
-stay	66_raster.lua le16
-stay	66_raster.lua le32
 stay	70_screens.lua U.heavy.map
 stay	70_screens.lua U.heavy.place
 stay	70_screens.lua button
@@ -1150,6 +1156,8 @@ stay	73_scene.lua Scene.def
 stay	73_scene.lua Scene.push
 stay	73_scene.lua Scene.tick
 stay	73_scene.lua Scene.waiting
+stay	73_words.lua S.fresh
+stay	73_words.lua S.gap
 stay	74_fate.lua 
 stay	74_fate.lua Story.chapter
 stay	74_fate.lua Story.check
@@ -1170,7 +1178,7 @@ stay	75_house.lua Town.rent
 stay	75_house.lua []
 stay	75_house.lua after
 stay	75_house.lua byLoc
-stay	75_house.lua fitting
+works 2	75_house.lua fitting
 stay	75_house.lua get
 stay	75_house.lua holdings
 stay	75_house.lua homeRec
@@ -1217,7 +1225,7 @@ stay	78_days.lua fits
 stay	78_days.lua hero
 stay	78_days.lua pageDef
 stay	79_family.lua F
-stay	79_family.lua cell
+family 2	79_family.lua cell
 stay	79_family.lua costs
 stay	79_family.lua free
 stay	79_family.lua hero
@@ -1250,10 +1258,10 @@ stay	81_things.lua dec
 stay	81_things.lua facts
 stay	81_things.lua flag
 stay	81_things.lua gear
-stay	81_things.lua has
+things 2	81_things.lua has
 stay	81_things.lua homeHere
-stay	81_things.lua ix
-stay	81_things.lua left
+things 2	81_things.lua ix
+things 2	81_things.lua left
 stay	81_things.lua makes
 stay	81_things.lua month
 stay	81_things.lua own
@@ -1263,29 +1271,29 @@ stay	81_things.lua small
 stay	81_things.lua worn
 stay	82_body.lua B.clocks
 stay	82_body.lua B.craft
-stay	82_body.lua B.craftBonus
+work 2	82_body.lua B.craftBonus
 stay	82_body.lua B.lived
 stay	82_body.lua B.temper
 stay	82_body.lua D.one
 stay	82_body.lua Hero.night
-stay	82_body.lua PAGE.__index
+scene 2	82_body.lua PAGE.__index
 stay	82_body.lua Scene.push
 stay	82_body.lua act
 stay	82_body.lua ageRisk
-stay	82_body.lua cannot
+scene 2	82_body.lua cannot
 stay	82_body.lua craftOf
 stay	82_body.lua fame
 stay	82_body.lua hero
 stay	82_body.lua key
-stay	82_body.lua say
+scene 2	82_body.lua say
 stay	82_body.lua val
 stay	82_body.lua yearly
 stay	83_work.lua #3
 stay	83_work.lua D.live
 stay	83_work.lua Hero.night
-stay	83_work.lua Hero.unfit
+work 2	83_work.lua Hero.unfit
 stay	83_work.lua M.craftId
-stay	83_work.lua M.payPct
+work 2	83_work.lua M.payPct
 stay	83_work.lua U.go
 stay	83_work.lua advance
 stay	83_work.lua finish
@@ -1307,7 +1315,7 @@ stay	85_biz.lua plan
 stay	85_biz.lua st
 stay	85_biz.lua sync
 stay	85_biz.lua today
-stay	85_biz.lua why
+deals 3	85_biz.lua why
 stay	86_civic.lua 
 stay	86_civic.lua C.ward
 stay	86_civic.lua Town.wage
@@ -1341,7 +1349,7 @@ stay	88_towns.lua TL.market
 stay	88_towns.lua TL.people
 stay	88_towns.lua TL.sick
 stay	88_towns.lua TL.tax
-stay	88_towns.lua Town.build
+gen 3	88_towns.lua Town.build
 stay	88_towns.lua Town.pull
 stay	88_towns.lua Town.week
 stay	88_towns.lua act
@@ -1353,7 +1361,7 @@ stay	88_towns.lua season
 stay	88_towns.lua sickWeek
 stay	88_towns.lua watched
 stay	89_army.lua Hero.unfit
-stay	89_army.lua Maim.unfit
+work 2	89_army.lua Maim.unfit
 stay	89_army.lua S.Day.live
 stay	89_army.lua U.go
 stay	89_army.lua []
@@ -1393,7 +1401,7 @@ stay	93_end.lua fit
 stay	93_end.lua gift
 stay	93_end.lua go
 stay	93_end.lua hero
-stay	93_end.lua plate
+heir 2	93_end.lua plate
 stay	93_end.lua sums
 stay	93_end.lua topic
 stay	94_dream.lua Z
@@ -1436,7 +1444,10 @@ stay	99_archive.lua topic
 stay	99_biography.lua M.adjust
 stay	99_biography.lua M.record
 stay	99_biography.lua row
-stay	99_career.lua R.spec
+stay	99_boot.lua U.prepare
+stay	99_boot.lua needed
+stay	99_boot.lua quietly
+work 2	99_career.lua R.spec
 stay	99_chains.lua option
 stay	99_dashboard.lua link
 stay	99_finance.lua F.net
@@ -1447,14 +1458,14 @@ stay	99_legacy.lua
 stay	99_legacy.lua M.anniversary
 stay	99_legacy.lua M.loss
 stay	99_legacy.lua count
-stay	99_living.lua eligible
+deals 3	99_living.lua eligible
 stay	99_living.lua price
 stay	99_memory.lua M.last
 stay	99_mind.lua M.change
 stay	99_mind.lua M.night
 stay	99_plan.lua P.evening
 stay	99_plan.lua P.get
-stay	99_plan.lua P.market
+deals 3	99_plan.lua P.market
 stay	99_plan.lua mode
 stay	99_plan.lua name
 stay	99_rpg.lua 
@@ -1463,7 +1474,7 @@ stay	99_school.lua M.tick
 stay	99_secrets.lua #2
 stay	99_secrets.lua promises
 stay	99_trade.lua 
-stay	99_trade.lua M.pass
+work 2	99_trade.lua M.pass
 stay	99_twobills.lua 
 stay	99_twobills.lua option
 stay	99_zsituations.lua M.category
@@ -1473,7 +1484,7 @@ stay	99_zsituations.lua candidate
 stay	99_zsituations.lua fits
 stay	99_zsituations.lua state
 stay	99_zzlife.lua 
-stay	99_zzlife.lua X.tree
+family 2	99_zzlife.lua X.tree
 stay	99_zzlife.lua pos
 stock 2	84_money.lua about
 stock 2	84_money.lua brand
@@ -1562,3 +1573,65 @@ world 2	60_ui.lua U.scale
 world 2	72_create.lua scale
 world 2	72_create.lua scr.world
 world 2	72_create.lua sketch
+stay	60_ui.lua U.clip
+stay	60_ui.lua U.pick
+map 1	62_iso.lua Iso.canvas
+map 1	62_iso.lua Iso.car
+map 1	62_iso.lua Iso.cross
+map 1	62_iso.lua Iso.flag
+map 1	62_iso.lua Iso.play
+map 1	62_iso.lua Iso.record
+map 1	62_iso.lua Iso.redcross
+map 1	62_iso.lua above
+map 1	62_iso.lua flat
+map 1	62_iso.lua gable
+stay	62_iso.lua hatch
+map 1	62_iso.lua hip
+stay	62_iso.lua mark
+stay	62_iso.lua path
+map 1	62_iso.lua round3
+stay	62_iso.lua tree
+map 1	62_iso.lua walls
+map 1	62_iso.lua windows
+map 1	64_townart.lua Art.step
+map 1	64_townart.lua DRAW.pharmacy
+map 1	64_townart.lua DRAW.rows
+map 1	64_townart.lua DRAW.tavern
+map 1	64_townart.lua DRAW.tenement
+map 1	64_townart.lua KIND.church
+map 1	64_townart.lua KIND[1]
+map 1	64_townart.lua KIND[21]
+map 1	64_townart.lua KIND[4]
+map 1	64_townart.lua awning
+map 1	64_townart.lua build
+map 1	64_townart.lua closed
+map 1	64_townart.lua cottage
+map 1	64_townart.lua door
+map 1	64_townart.lua drawTile
+map 1	64_townart.lua empty
+map 1	64_townart.lua laid
+map 1	64_townart.lua ruin
+map 1	64_townart.lua slab
+map 1	64_townart.lua waste
+map 1	64_townart.lua wood
+map 1	65_map.lua Art.house
+map 1	65_map.lua SHEET[][]#3
+map 1	65_map.lua SHEET[][]#6
+map 1	65_map.lua blades
+map 1	65_map.lua drawLocal
+map 1	65_map.lua drawNature
+map 1	65_map.lua drawOverview
+map 1	65_map.lua drawPlan
+map 1	65_map.lua fields
+map 1	65_map.lua fill
+map 1	65_map.lua hexPaths
+map 1	65_map.lua marks
+map 1	65_map.lua mound
+map 1	65_map.lua mountain
+map 1	65_map.lua press
+map 1	65_map.lua range
+map 1	65_map.lua relief
+map 1	65_map.lua sprout
+map 1	65_map.lua track
+map 1	70_screens.lua behind
+map 1	70_screens.lua scr.map

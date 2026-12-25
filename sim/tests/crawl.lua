@@ -2,7 +2,7 @@
 -- crawled the same way. After each tap: no swallowed error (S.err), at most 1024 drawing commands, no call longer
 -- than the reader allows, no text out of its frame or on other text, and not a cent appeared or vanished.
 --   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en] [most taps]   (CRAWL_TIMERS=1: run the timers on every screen)
-local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 6000
+local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 16000
 local files = {}
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })
 files['simlang.txt'] = LANG
@@ -39,52 +39,24 @@ end
 local steps
 local function timed(fn, ...)
   steps, fake.extended = 0, 0
-  debug.sethook(function() steps = steps + 1000 end, '', 1000)
+  local function count() steps = steps + 1000 end
+  local make = coroutine.create
+  coroutine.create = function(f) local co = make(f); debug.sethook(co, count, '', 1000); return co end -- a hook is for one coroutine
+  debug.sethook(count, '', 1000)
   local ok, err = pcall(fn, ...)
   debug.sethook()
-  -- extend(20000) lets 8 million pass, but not in on_draw: 0.36.0 closed there with 2.5 million
-  return ok, err, steps <= (fake.extended >= 20000 and fn ~= on_draw and 8000000 or 1500000)
+  coroutine.create = make
+  -- 11 seconds from extend(): the reader let 8 million pass, half of it is kept free. Not in on_draw: 0.36.0 closed there with 2.5 million
+  return ok, err, steps <= (fake.extended > 0 and fn ~= on_draw and 4000000 or 1500000)
 end
 local function where() local top = U.stack[#U.stack]; return top and top[1] or '?' end
--- Text against the frames and other text on the frame just drawn: a line that runs out of its plate or button,
--- or into another line, or off the screen. A bold line is two texts a pixel apart and counts as one
-local function layout(at)
-  local texts, boxes = {}, {}
-  for _, op in ipairs(canvas.ops()) do
-    if op[1] == 'T' then
-      local last = texts[#texts]
-      if not (last and last.y == op[3] and last.s == op[6] and op[2] == last.x + 1) then
-        texts[#texts + 1] = { x = op[2], y = op[3], w = U.width(op[6], op[4]), h = op[4], s = op[6] }
-      end
-    elseif op[1] == 'R' and op[6] == 0 and op[4] > 14 and op[5] > 14 then
-      boxes[#boxes + 1] = { op[2], op[3], op[2] + op[4] - 1, op[3] + op[5] - 1 }
-    end
-  end
-  for _, t in ipairs(texts) do
-    -- the glyphs of a line of size h stand in y+2 .. y+h
-    local x1, y1, x2, y2 = t.x, t.y + 2, t.x + t.w, t.y + t.h
-    if x1 < 0 or x2 > 480 then fail(at, 'text off the screen: ' .. t.s) end
-    for _, b in ipairs(boxes) do
-      local cross = x1 < b[3] and x2 > b[1] and y1 < b[4] and y2 > b[2]
-      local inside = x1 > b[1] and x2 < b[3] and y1 >= b[2] and y2 <= b[4] + 1
-      if cross and not inside then fail(at, 'text out of its frame: ' .. t.s) end
-    end
-  end
-  for i = 1, #texts do
-    for j = i + 1, #texts do
-      local a, b = texts[i], texts[j]
-      local ox = math.min(a.x + a.w, b.x + b.w) - math.max(a.x, b.x)
-      local oy = math.min(a.y + a.h, b.y + b.h) - math.max(a.y, b.y) - 2
-      if ox > 2 and oy > 3 and not (a.s == b.s and a.y == b.y) then fail(at, 'text on text: ' .. a.s .. ' / ' .. b.s) end
-    end
-  end
-end
+local layout = dofile('sim/tests/layout.lua')(canvas, U, fail)
 local function look(tag, quiet)
   local ok, err, fast = timed(on_draw, fake, canvas)
   -- long work in steps (the map as a picture): the reader shows a word, runs the steps, then draws again.
   -- CRAWL_TIMERS=1 waits on every screen: the film of a journey and the days of work move on, and screens open
   -- that a plain crawl never reaches
-  if ok and fast and U.busy and (where() == 'map' or os.getenv('CRAWL_TIMERS') == '1') then
+  if ok and fast and U.busy and (where() == 'map' or where() == 'way' or os.getenv('CRAWL_TIMERS') == '1') then
     for _ = 1, 20 do
       if not U.busy then break end
       local list_ok, list_err, list_fast = timed(function() return fake.turn() end)
@@ -152,8 +124,22 @@ local PHASES = {
     print('owner: home', h.home and h.home.own, 'businesses', S.st.biz and next(S.st.biz.f) ~= nil)
     assert(h.home and h.home.own and st.biz and next(st.biz.f), 'owner fixture failed')
   end },
+  -- a camp in the wild land (91_wild) and a page met there: only their own screens
+  { 'camp', function(st, h)
+    local V, W = S.Wild, S.W
+    for i = 1, W.w * W.h do
+      if not st.way and not W.owner(i) and V.far(i) == 3 and #V.acts({ at = i, did = {} }) == 3 and V.start(i) then st.way.at = i end
+    end
+    assert(st.way, 'no place for a camp')
+  end, { 'way', 'wild' } },
+  { 'meeting', function(st, h)
+    local V, W = S.Wild, S.W
+    for i = 1, W.w * W.h do if not st.way and not W.owner(i) and V.far(i) == 2 and V.start(i) then st.way.at, st.way.ev = i, 3 end end
+    assert(st.way, 'no place for a meeting')
+  end, { 'way' } },
 }
-for _, ph in ipairs(PHASES) do
+local ONLY = os.getenv('PHASE') -- one state alone: the five of them can run side by side
+for _, ph in ipairs(PHASES) do if not ONLY or ONLY == ph[1] then
   base = base0; fresh()
   if ph[2] then ph[2](S.st, S.st.hero); idle() end
   assert(S.save()); base = assert(S.saved())
@@ -172,12 +158,13 @@ for _, ph in ipairs(PHASES) do
   -- every screen that opens without an argument
   local names = {}
   for name in pairs(U.screens) do names[#names + 1] = name end
+  if ph[3] then names = ph[3] end
   table.sort(names)
   local SKIP = { gen = true, creator = true, start = true, dead = true, heir = true }
   for _, name in ipairs(names) do if not SKIP[name] then add({ { name } }) end end
   -- one building of every kind, in three towns of different size
   local st = S.st
-  for _, id in ipairs({ towns[1], towns[#towns // 2], towns[#towns] }) do
+  for _, id in ipairs(ph[3] and {} or { towns[1], towns[#towns // 2], towns[#towns] }) do
     local t, kinds = st.towns[id], {}
     for i = 1, #t.plots do
       local k = S.Town.at(t, i)
@@ -190,6 +177,7 @@ for _, ph in ipairs(PHASES) do
   while q <= #queue and taps < MOST do
     local item = queue[q]; q = q + 1
     local n = open(item.stack, item.town) and #U.hits or 0
+    if ph[3] and n == 0 and item.stack[1][1] == 'way' then fail(ph[1], 'nothing to tap: ' .. item.stack[1][1] .. ' ' .. tostring(S.err)) end
     for k = 1, n do
       if taps >= MOST then break end
       open(item.stack, item.town)
@@ -216,7 +204,7 @@ for _, ph in ipairs(PHASES) do
     end
   end
   print(string.format('%s %s: taps %d, screens %d, failures %d', LANG, ph[1], taps - taps0, q - 1, bad - bad0))
-end
+end end
 print(string.format('%s: taps %d, failures %d', LANG, taps, bad))
 print(bad == 0 and 'crawl OK' or 'crawl FAIL')
 if bad > 0 then os.exit(1) end

@@ -1,0 +1,88 @@
+Draw a map
+He got lost, but ended up in your youth and was quite content.
+Your place
+A stranger has sat down on your chair in the [1950:tavern|bar]. The room fell silent. The owner slowly put down his towel. The stranger does not know anything yet.
+Sit down next to him
+The room breathed out. You now have two chairs.
+Stand and wait
+He finished sooner than he had meant to, and left a tip for the chair.
+Whose blood
+An old man stops you in the street and studies your chin. "{o}. {y}. The same stubbornness." And he tells you what was never told at home.
+Listen until evening
+Half of it was untrue. You did not try to find out which.
+Ask him to show you the place
+It is an ordinary place. You stood there longer than you had meant to.
+A debt to the family
+A woman puts a bundle before you. "In {y} {o} would not take it. Said to give it back later. Well, this is later."
+Inside are {s} and a note: "With interest, but without questions."
+Refuse in the same way
+"The very image," said the woman, and took the bundle away for your children.
+The surname
+You gave your surname in the shop and were served at once. "Any relation to {o}?" The queue is waiting for the answer too, and for some reason smiling.
+"Yes"
+They put in something extra. One must take good care of such a surname.
+"No relation"
+"A pity," they said. "You look alike."
+The steps
+A name is scratched on the steps by the river: {o}, {y}. The letters are worn, but every year somebody goes over them. The brush lies nearby, under a stone.
+Go over them this year too
+The next morning the brush had been washed. Not by you.
+Add your own below
+There is room left under your name. Enough for two more.
+An old score
+"{o}," the man repeats your name. "{y}." And does not offer his hand. You may not even have been born then.
+Apologise for your family
+He thought about it and gave you his left hand. He promised the right one in a year.
+"I am not to blame for that"
+"True," he agreed. "But I do remember."
+The likeness
+A mother in the market takes a firmer hold of her child: you look like someone who left a bad memory here in {y}. {o}. The child is waving at you.
+Wave back
+The mother raised her hand too. Halfway.
+Help carry the basket
+She said nothing all the way home. At the door she said: "You are not alike."
+helped in a hard hour
+gave money when nobody else would
+paid for the schooling
+taught the trade
+stood up for me
+saved a life
+ran to the rescue
+kept your word
+helped me out
+put me back on my feet
+refused to help
+betrayed me
+threatened me
+wronged me
+did not keep your word
+showed courage
+showed courage
+did not spare money for others
+did not spare money for others
+acted kindly
+acted kindly
+acted honestly
+acted honestly
+treated people cruelly
+treated people cruelly
+took fright in a hard moment
+took fright in a hard moment
+let down those who counted on you
+let down those who counted on help
+were sentenced
+was sentenced
+gave the town: {1}
+gave the town: {1}
+were mayor
+was mayor
+opened a business: {1}
+opened a business: {1}
+the town remembers
+What they remember
+{1}. Deeds come back years later and stay with the family.
+you 
+ · nearly forgotten
+People here treat you better for it.
+People here treat you worse for it.
+So far it does not change how you are treated.

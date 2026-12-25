@@ -46,7 +46,7 @@ RPG.LIST = S.data({
     { {'Взять','Take it'}, { s = { 9, 8 }, sk = 'sneak', d = 10, dom = 'crime' }, { cash = 30 }, {'Тихо. Деньги в кармане, бумага подписана.','Quietly. The money in your pocket, the paper signed.'}, { cash = 30, fame = -8 }, {'Об этом узнали. Шёпот в коридорах.','It got out. Whispers in the corridors.'}, { mark = 'crook', rep = { 'crime', 4 }, brep = { 'police', -10, 'gov', -6 }, sec = 'bribe' } },
     { {'Отказать','Refuse'}, 0, { mood = 3 }, {'Посетитель забрал конверт и пошёл к соседнему столу.','The visitor took the envelope to the next desk.'}, false, false, { mark = 'honest', rep = { 'police', 3 } } },
     { {'Доложить начальству','Report it'}, { s = { 5, 7 }, sk = 'law', d = 10, dom = 'social' }, { fame = 5 }, {'Взяточника взяли. Вас поблагодарили.','The briber was arrested. You were thanked.'}, { mood = -6 }, {'Начальство замяло дело и косо на вас смотрит.','The management hushed it up and looks askance at you.'}, { mark = 'honest', bmark = 'brave', rep = { 'police', 8, 'gov', -4 }, brep = { 'gov', -8 } } } } },
-  { 'night', 'poor', 'poor:250 destitute:200 crook:200 honest:50', {'Ночная работа','Night work'}, {'Человек в кепке предлагает ночью разгрузить телегу. Не спрашивать, что в ящиках. Платит хорошо.','A man in a cap offers night work unloading a cart. No questions about the crates. Good pay.'}, {
+  { 'night', 'poor', 'poor:250 destitute:200 crook:200 honest:50', {'Ночная работа','Night work'}, {'Человек в кепке предлагает ночью разгрузить [1935:телегу|грузовик]. Не спрашивать, что в ящиках. Платит хорошо.','A man in a cap offers night work unloading a [1935:cart|lorry]. No questions about the crates. Good pay.'}, {
     { {'Согласиться','Agree'}, { s = { 1, 9 }, sk = 'sneak', d = 5, dom = 'crime' }, { cash = 15, energy = -20 }, {'Ящики тяжёлые, деньги лёгкие. Никто не видел.','Heavy crates, easy money. Nobody saw.'}, { cash = 5, health = -6, fame = -5 }, {'Нагрянула полиция. Вы убежали, но вас узнали.','The police came. You ran, but you were recognised.'}, { mark = 'crook', rep = { 'crime', 6 }, brep = { 'police', -8, 'crime', 3 }, sec = 'illegal' } },
     { {'Отказаться','Refuse'}, 0, {}, {'Человек в кепке пожал плечами.','The man in the cap shrugged.'}, false, false, { mark = 'honest' } } } },
   { 'invest', 'wealthy', 'wealthy:200 rich:200 greedy:150 sharp:60', {'Выгодное дело','A sure thing'}, {'Любезный господин предлагает вложить деньги в рудник. Обещает удвоить за год. Бумаги красивые.','A charming gentleman offers a share in a mine. Double in a year, he promises. The papers are handsome.'}, {
@@ -170,15 +170,15 @@ Scene.def('rpg', setmetatable({
   local q = S.st.scenes
   return options(q and q[1] and q[1].a)
 end }))
--- the situations that fit this hero today, by weight; one every two or three months, never the same within four years
+-- the situations that fit this hero today, by weight; one every two or three months, never the same within eight years
 function RPG.pick()
   local st = S.st
   st.rpg = st.rpg or { next = st.day + 20, seen = {} }
-  local list, ws, sum = {}, {}, 0
+  local list, ws, sum, gap = {}, {}, 0, S.gap(2688)
   for i = 1, RPG.LIST.n do
     local e = RPG.LIST:get(i)
     local at = st.rpg.seen[e[1]]
-    if not (at and st.day - at < 1344) and Self.match(e[2]) then
+    if not (at and st.day - at < gap) and Self.match(e[2]) then
       local w = Self.weight(e[3])
       if w > 0 then list[#list + 1] = e[1]; ws[#ws + 1] = w; sum = sum + w end
     end

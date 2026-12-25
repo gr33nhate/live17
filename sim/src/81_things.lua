@@ -802,7 +802,7 @@ Scene.def('th_break', {
 local function said(text) if text then S.note(text) end end
 local function plate(y, h) U.round(8, y, 464, h, 10) end
 local function right(y, s, n, heavy) local x = 464 - U.width(s, n); if heavy then U.bold(x, y, s, n) else U.text(x, y, s, n) end end
-local function small(x, y, s, w) U.text(x, y, s, U.width(s, 16) > w and 14 or 16) end
+local function small(x, y, s, w) local n = U.width(s, 16) > w and 14 or 16; U.text(x, y, U.clip(s, n, w), n) end
 -- a card of the shop: the name, the weight, what it is for, how many are left, and what can be done
 local function shelfCard(t, id, y, closed)
   local e = GOODS:get(id)
@@ -813,7 +813,7 @@ local function shelfCard(t, id, y, closed)
   plate(y, 88)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, dec(kg) .. L(' кг · ', ' kg · ') .. dec(l) .. L(' л', ' L') .. (id >= 18 and (pr * 5 <= base * 4 and L(' · дёшево', ' · cheap') or pr * 4 >= base * 5 and L(' · дорого', ' · dear')) or ''), 16)
-  if e[2] then small(16, y + 27, S.T(e[2]), 446) end
+  if e[2] then small(16, y + (U.big() and 23 or 27), S.T(e[2]), 446) end
   local w = mine and life > 0 and gear().w[id]
   U.text(16, y + 58, (qty > 0 and qty .. L(' шт.', ' left') or '') .. (w and L(' нед. ', ' wk ') .. w or mine and (worn(id) and L(' надето', ' worn') or L(' есть', ' owned')) or ''), 16)
   if mine and (now or id == 2) then U.btn(138, y + 44, 100, 40, L('Применить', 'Use'), function() said(use(id)) end)
@@ -827,7 +827,7 @@ local function usedCard(t, id, y, closed)
   plate(y, 88)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, L('новая ', 'new ') .. S.money((price(t, id))), 16)
-  small(16, y + 27, S.T(e[2]), 446)
+  small(16, y + (U.big() and 23 or 27), S.T(e[2]), 446)
   U.text(16, y + 58, L('подержанная, без гарантии', 'used, no promises'), 16)
   if not closed then U.btn(344, y + 44, 126, 40, L('Купить ', 'Buy ') .. S.money(usedPrice(t, id)), function() said(buyUsed(t, id)) end, true) end
 end
@@ -959,7 +959,7 @@ scr.cars = function()
       U.text(108, y + 34, o.new and L('новая, 10/10', 'new, 10/10') or known and L('проверено: ', 'checked: ') .. o.cond .. '/10' or L('со слов хозяина ', 'the owner says ') .. o.said .. '/10', 17)
       small(108, y + 56, S.T(c[2]) .. (o.new and '' or ' · ' .. line(o.who)), 356)
       U.text(18, y + 80, L('груз +', 'cargo +') .. c.kg .. L(' кг', ' kg'), 16)
-      U.text(18, y + 102, L('час пути: ', 'an hour: ') .. 60 // c.per .. L(' км по шоссе', ' km on a road'), 16)
+      U.text(18, y + 102, U.pick(known and 320 or 212, 16, L('час пути: ', 'an hour: ') .. 60 // c.per .. L(' км по шоссе', ' km on a road'), L('час пути: ', 'an hour: ') .. 60 // c.per .. L(' км', ' km')), 16)
       if not known then
         U.btn(236, y + 80, 112, 46, L('Осмотр ', 'Check ') .. S.money(120), function()
           if h.cash < 120 then return said(S.F(L('Нужно {1}.', 'You need {1}.'), S.money(120))) end

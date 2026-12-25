@@ -217,7 +217,7 @@ U.screens.overview=function()
   return b
 end
 U.screens.performance=function()
-  return {{'h','LifeSim '..S.ver},
+  return {{'h','Life17 '..S.ver},
     {'r',L('Память Lua','Lua heap'),S.memKB()..' KiB'},
     {'r',L('Пик при переходах','Screen peak'),S.Log.peak..' KiB'},
     {'s',S.Log.at..' · '..tostring(S.bankMode)},

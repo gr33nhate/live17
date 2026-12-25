@@ -1,3 +1,4 @@
+-- The second way of the map, for a reader that gives no layers (the first: "THE MAP ON LAYERS" in 65_map.lua).
 -- The map as one picture. The reader draws about a thousand commands a frame and drops the rest, but it shows a
 -- picture of any detail with one command (g:image, probe 1.3 in docs/arch/00-platform-build.md). So the map's
 -- lines and fills go into memory point by point, are packed as a 1-bit BMP (no checksums: cheaper than PNG) and
@@ -11,9 +12,10 @@ local TOPBIT = 1 << 31
 local FMT = '>' .. string.rep('I4', ROW)
 local MASK = 0xFFFFFFFF           -- 64-bit Lua on a computer: keep the numbers to 32 bits for string.pack
 
--- Can this reader decode a picture at all: the web version and old hosts cannot, and draw the map as lines
+-- Can this host show a picture at all: the web version cannot, and draws the map as lines. Since 0.39.0 the map is drawn
+-- on a layer (65_map), and a picture is made only where there are no layers
 function R.able()
-  return ctx and ctx.image and ctx.image.decode and not R.broken and true or false
+  return ctx and not R.broken and ctx.image and ctx.image.decode and true or false
 end
 
 -- A canvas of w = 480 by h points whose top row stands at y0 on the screen
@@ -167,6 +169,12 @@ function R.bmp(c)
     .. '\255\255\255\0' .. '\0\0\0\0' .. data
 end
 
+-- The canvas as something g:image shows, or nil
+function R.show(c) return R.decode(R.bmp(c)) end
+-- A picture no longer shown: the reader keeps at most eight at a time
+function R.drop(img)
+  if type(img) ~= 'string' then pcall(function() if img.release then img:release() end end) end
+end
 -- The picture the reader can show, or nil when it cannot decode one (then the map stays lines)
 function R.decode(s)
   local ok, img = pcall(function() return ctx.image:decode(s) end)

@@ -486,6 +486,7 @@ local function useLive(t, i)
   if ownRooms(rec) == 0 then S.note(L('Все комнаты сданы, самому лечь негде. Освободите хотя бы одну.', 'Every room is let, there is nowhere to sleep. Keep at least one.')); return end
   rec.m = 0
   h.home = { town = t.id, plot = i, own = true }
+  S.Bio.mile('home', Town.pair(t))
   sync(t, i, rec)
   S.note(L('Вы дома. Свой дом!', 'You are home. A house of your own!'))
 end
@@ -1020,6 +1021,12 @@ local function build(rec, k, cond, t, seed)
   local power, stove, garden = has(rec, 'p'), has(rec, 's'), has(rec, 'g')
   local open = k.open
   Iso.lod = 0
+  -- the sheet takes its room at once, and files of code are read while it is held: what can go goes first
+  if S.memKB() > S.COLD then
+    S.collect()
+    S.coldTrim(S.COLD, true)
+    if S.memKB() > S.COLD then S.Map.forget(); S.TownArt.forget(); S.collect() end
+  end
   Iso.begin(0, PT - 4, 479, BASE + 20, 1, 0, 0, BASE)
   Iso.at(0, 0)
   for f = #r, 1, -1 do
@@ -1203,8 +1210,9 @@ local ui = {}
 local function cell(g, x, y, w, h, top, sub, fn, on)
   g:rect(x, y, w, h)
   if on then g:rect(x + 1, y + 1, w - 2, h - 2); g:rect(x + 2, y + 2, w - 4, h - 4) end
-  U.bold(x + 5, y + 3, top, U.width(top, 16) > w - 10 and 13 or 16)
-  if sub then U.text(x + 5, y + 22, sub, 14) end
+  local up, n = U.big() and 3 or 0, U.width(top, 16) > w - 10 and 13 or 16
+  U.bold(x + 5, y + 3 - up, U.clip(top, n, w - 9), n)
+  if sub then U.text(x + 5, y + 22 - up, U.clip(sub, 14, w - 8), 14) end
   if fn then U.hit(x, y, w, h, fn) end
 end
 local function lines(s, y, n)

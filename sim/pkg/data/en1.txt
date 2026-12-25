@@ -218,7 +218,7 @@ This person is in another town.
 Call in for a talk
 You have met already today.
 A talk with {1}.
-Ask to the tavern
+Ask to the [1950:tavern|bar]
 A good evening with {1}.
 Ask to stay the night
 This person has no home either.
@@ -263,9 +263,14 @@ Mood
 Fed
 Str
 Hl
+Md
+Fd
+St
 No work
 Day
 Week
+Dy
+Wk
 Earlier
 More
 Game not saved. Check free space.
@@ -278,7 +283,9 @@ In hand
 On deposit 
 You have no cash.
 The account is empty.
-Seventeen roads. One life.
+One ordinary life is left
+Fates lived: {1} of 17
+Seventeen fates and one ordinary life
 Go on: 
 Go on with the life
 The save cannot be read.
@@ -300,7 +307,7 @@ You have no home.
 My house: rooms and tenants
 Everything I own
 The night ends the day. You sup from your store before bed, if there is any.
-Nobody lets a room for the night here: no inn, no tavern.
+Nobody lets a room for the night here: no inn, no [1950:tavern|bar].
 Stay the night with {1}
 Move into your house: {1}
 Rooms to let:
@@ -332,6 +339,8 @@ Railways
 Hills and forest
 What the map shows
 Compare towns
+Draw the old way
+Slower. Turn it on if the map is blank.
 My places
 You are here: 
 Home: 
@@ -347,7 +356,11 @@ No road
  · rail
 Set out
 Nobody lives here.
+Nobody here
+{1} km as the crow flies
+Set off
 Tap a town to learn the way.
+Tap a town.
 ruins
 wrecked
 very poor
@@ -414,8 +427,8 @@ Build here
 , the capital
 . {1} people.
 Tap a building or a plot.
-Drawing the map…
 Drawing the town…
+Drawing the map…
 Build a house here
 You are not in this town.
 The price includes pulling down what stands here: {1}.
@@ -497,16 +510,3 @@ Random
 Sex
 -1 y
 +1 y
-No free points: lower something first.
-Nobody is born above 7: life gives the rest.
-Free points: 
-from 1 to 7, 24 points for the six
-Next: the world
-Free points are left. Press again if you mean it.
-Character name
-Space
-Clear
-Del
-Cancel
-Done
-Appearance

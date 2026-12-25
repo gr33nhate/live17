@@ -47,6 +47,53 @@ function M.event(kind)
   h.periods=h.periods or {}
   h.periods[kind]=(h.periods[kind] or 0)+1
 end
+-- The turning points of a life: { day, kind, name }. The paper of the last day and the hall of fame begin with them.
+local MILE=S.data({
+  story={1,{'История «{1}» дошла до конца.','"{1}" came to its end.'}},
+  home={3,{'Появился свой дом: {1}.','A home of your own: {1}.'}},
+  wed={4,{'Свадьба: {1}.','The wedding: {1}.'}},
+  kid={3,{'Родился ребёнок: {1}.','A child was born: {1}.'}},
+  grand={3,{'Появился внук или внучка: {1}.','A grandchild was born: {1}.'}},
+  mayor={5,{'Город выбрал вас мэром: {1}.','The town elected you mayor: {1}.'}},
+  opus={5,{'Дело жизни закончено: {1}.','The work of your life was finished: {1}.'}},
+})
+-- a pair of texts written out in both languages: numbers of the text bank change with every build. The other language
+-- is read only when the bank goes by line, otherwise the text of the screen stands for both
+local function plain(p)
+  if type(p)~='table' then return {p or '',p or ''} end
+  local was,out=S.ru,{}
+  out[1]=S.T(p); out[2]=out[1]
+  if S.bankMode=='line' then
+    S.ru=not was
+    local ok,s=pcall(S.T,p)
+    S.ru=was
+    if ok and s then out[2]=s end
+  end
+  return was and out or {out[2],out[1]}
+end
+function M.mile(kind,name)
+  local h=S.st.hero
+  local l=h.miles or {}
+  h.miles=l
+  local n=0
+  for _,e in ipairs(l) do if e[2]==kind then n=n+1 end end
+  if n<(kind=='kid' and 3 or 2) then l[#l+1]={S.st.day,kind,plain(name)} end
+end
+-- the weightiest ones in the order of the years: { year, рус, eng }
+function M.miles(top)
+  local h=S.st.hero
+  local pick,out={}, {}
+  for i,e in ipairs(h.miles or {}) do pick[i]={i,MILE:get(e[2])[1]} end
+  table.sort(pick,function(a,b) if a[2]~=b[2] then return a[2]>b[2] end return a[1]<b[1] end)
+  for i=#pick,top+1,-1 do pick[i]=nil end
+  table.sort(pick,function(a,b) return a[1]<b[1] end)
+  for i,q in ipairs(pick) do
+    local e=h.miles[q[1]]
+    local x=plain(MILE:get(e[2])[2])
+    out[i]={S.st.y0+e[1]//336,S.F(x[1],e[3][1]),S.F(x[2],e[3][2])}
+  end
+  return out
+end
 local function row(b,ru,en,v) b[#b+1]={'r',L(ru,en),tostring(v)} end
 U.screens.biography=function()
   local st,h=S.st,S.st.hero
@@ -65,6 +112,7 @@ U.screens.biography=function()
   row(b,'Потрачено','Spent',money(h.spentLife))
   row(b,'Деньги и вклад','Cash and savings',S.money(h.cash+h.bank))
   row(b,'Дети','Children',#(st.fam and st.fam.kids or {}))
+  if st.fam and st.fam.gk and st.fam.gk[1] then row(b,'Внуки','Grandchildren',#st.fam.gk) end
   row(b,'Знакомые','Contacts',#h.pp)
   local best
   for _,p in ipairs(h.pp) do if not best or p.rel>best.rel then best=p end end

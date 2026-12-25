@@ -24,7 +24,13 @@ S.Day.live(28); heal()
 local day = count('day', 200, function() S.Day.live(1); heal() end)
 count('week', 30, function() S.Day.live(7); heal() end)
 count('hero+day', 60, function() S.Day.live(1); heal(); S.U.home('hero'); look() end)
-for _, nm in ipairs{ 'hero', 'map', 'place', 'deals', 'journal' } do count(nm, 10, function() S.U.home(nm); look() end) end
+local map
+for _, nm in ipairs{ 'hero', 'map', 'place', 'deals', 'journal' } do local r = count(nm, 10, function() S.U.home(nm); look() end); if nm == 'map' then map = r end end
 count('tour', 10, function() for _, nm in ipairs{ 'hero', 'map', 'place', 'deals', 'journal' } do S.U.home(nm); look() end end)
-print(day <= MOST and 'cold OK' or 'cold FAILED: ' .. day .. ' reads a day')
-os.exit(day <= MOST and 0 or 1)
+-- the inside of the houses, one after another: up to 0.44.0 three files took turns, 25 reads a house
+local t, built = S.Hero.town(), {}
+for i = 1, #t.plots do if S.Town.at(t, i) then built[#built + 1] = i end end
+local house = count('house', #built, function(k) S.U.home('place'); S.U.go('house', { t = t.id, i = built[k] }); look(); S.U.busy = nil end)
+local bad = day > MOST and day .. ' reads a day' or map > 3 and map .. ' reads a map' or house > 3 and house .. ' reads a house'
+print(bad and 'cold FAILED: ' .. bad or 'cold OK')
+os.exit(bad and 1 or 0)

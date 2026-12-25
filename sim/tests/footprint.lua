@@ -6,6 +6,8 @@ dofile('sim/tests/strict.lua')
 dofile(pkg..'/index.lua')
 on_load(fake)
 local S=Sim
+-- with no life begun the year is 1900: of the words of an age ('[1935:old|new]') the first one is shown
+local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local open=fake.package.open_text
 for _,mode in ipairs{'line','whole'} do
   fake.package.open_text=mode=='line' and open or nil
@@ -18,7 +20,7 @@ for _,mode in ipairs{'line','whole'} do
       if not text then break end
       assert(#text<=56*1024)
       for raw in text:gmatch('([^\n]*)\n') do
-        if n>0 then assert(S.L(-n)==raw:gsub('\1','\n'),name..' line '..n) end
+        if n>0 then assert(S.L(-n)==shown(raw),name..' line '..n) end
         n=n+1
       end
       block=block+1
@@ -37,7 +39,7 @@ for size=1,3 do
   while fake.turn()>0 do end
   M.big=true
   canvas:clear()
-  M.draw(canvas)
+  M.ready(); M.draw(canvas) -- a frame only shows the picture, the steps between frames make it
   assert(canvas.issued()<=1024)
   for i=1,W.w*W.h do
     local a,b=W.xy(i)
@@ -48,9 +50,13 @@ for size=1,3 do
   assert(not M.hexAt(0,0))
   M.big=false
   canvas:clear()
-  M.draw(canvas)
-  assert(M.cells and #M.cells>0)
-  for _,p in ipairs(M.cells) do assert(M.hexAt(p[1],p[2])==p[3]) end
+  M.ready(); M.draw(canvas) -- a frame only shows the picture, the steps between frames make it
+  local seen=0
+  for i=1,W.w*W.h do
+    local x,y=M.spot(i,false,M.center)
+    if x>=0 and x<480 and y>=82 and y<576 then seen=seen+1; assert(M.hexAt(x,y)==i,i) end
+  end
+  assert(seen>20,'few hexes on the map')
   M.forget()
   assert(not M.hexAt(200,300))
 end

@@ -1,3 +1,259 @@
+"Just do not tell my mother."
+Refuse
+"Proud. Then at least eat." And puts down a plate.
+I will work it off
+You chopped the wood. The dollars are honest.
+"Children ask where money comes from. What do you tell yours?"
+From work
+"So do I. They do not believe it: daddy works, but there is no money."
+From patience
+"I will write it down. I have patience but no interest on it."
+From Father Christmas
+"And who are the taxes from?"
+"Family medical emergency — I urgently need {a} for two weeks. Times are tight, can you lend it?"
+Lend {a} (+14 trust, delay risk)
+Give {b} as a gift (+4 trust)
+Lent {3} for a doctor: {1} {2}.
+"{h}, I am bad at asking, so quickly: I need {a}. My daughter has coughed for three weeks and the doctor without money only sympathises. I will repay in two weeks."
+Comes at night, crumpling a hat. "Teeth. All at once. {a} and I am human again. I will pay back in two weeks, not in teeth."
+"The cow is ill, and she is our breadwinner. The vet wants {a}, I will settle in two weeks."
+"Landlord threatens eviction — need a {a} guarantee deposit for two weeks!"
+Post {a} deposit (mood -5, +15 trust)
+Chip in {b} only (-2 trust)
+You backed {1} {2} with {3}.
+"The landlord put my case on the stairs. The case does not complain, but I would rather not. I need a {a} deposit for two weeks."
+"The pawnshop holds my tools, and without them I am just a man in an apron. {a} and I redeem them. Will you vouch?"
+"Workshop beam cracked! Need heavy hauling all weekend plus {a} in hardware — exhausting work..."
+Haul yourself ({a}, -34 strength, mood -9)
+Pay movers ({b}, save your strength)
+A day of heavy repair for {1} {2}. Spent: {3}.
+"The roof slid off last night. Literally: it is in the garden. One day off, four hands and {a} for nails."
+"The stove fell apart, the children sleep in coats. There is brick and clay, I need hands and {a} for the pipe."
+"Moving elderly parents across town — need {a} for transport and heavy lifting on stairs."
+Pay and lift ({a}, -28 strength, mood -7)
+Help for an hour (-16 strength, mood -3, -3 trust)
+You helped {1} {2} move house.
+"My mother-in-law is moving. Three [1935:carts|lorries], and every pot is a memory. I need hands and {a} for a [1935:cart|lorry]."
+"I bought a piano. Cheap, because of the fourth floor. {a} for straps and the porters, and will you help carry it?"
+"Boss will fire me if I miss tomorrow — can you cover for me at the cost of your own shift pay (-{a})?"
+Cover the shift ({a}, mood -7, +15 trust)
+Plead with the foreman (mood -4, -4 trust)
+You covered a shift for {1} {2} and lost your own pay.
+"My son has an exam tomorrow and I have a shift. Will you stand in? It costs you {a}, me a son."
+"I am to be a witness at a wedding, and the foreman says: marry on Sunday. Stand in for me? It is {a} of yours."
+"You have a solid reputation! Will you stake your good name to vouch for my nephew?"
+Spend your recommendation (mood -6, +14 trust)
+Give {b} toward the fine honestly (+5 trust)
+You risked your good name for {1} {2}.
+warm & open
+seasoned veteran
+loves a good chat
+quiet & reserved
+life of the cafe
+knows everyone around
+"Remember it with your hands, not your head."
+"Again. And again. Now it is almost not a shame."
+"Who taught you that? Oh, I did, yesterday."
+"Spoiled it? Good. It is educational damage."
+You ate the soup in silence and argued about the compote.
+You shared lunch and talked about how the town lives.
+The cutlets were of different sizes. You got the bigger one.
+"You pay? Then a pie as well."
+"Oh... thank you." The present goes into a cupboard where others like it live.
+"Thank you, you should not have." The eyes say: you should, but perhaps something else.
+"For me? How did you know!" The present goes to the best place, facing the guests.
+Bunch of flowers
+Box of sweets
+Pot of honey
+Bottle of wine
+Novel in three volumes
+Porcelain cup
+Carved box
+Silk scarf
+About work
+About the town
+Ask about their life
+Tell a joke
+What do people say?
+Complain
+Ask for advice
+Pay a compliment
+in good spirits
+as usual
+weary
+out of sorts
+An awkward talk
+{n} talks about the weather for twenty minutes, then about the price of nails. Then asks for {m}. It will come back as soon as things look up.
+Give it and ask nothing
+{n} counted the money, then your fingers, then hugged you. The part about the nails was true.
+Give half, for good
+"Not a loan?" {n} turned the hat round and round. Sometimes a gift is harder to take.
+Say you are broke yourself
+{n} looked at your shoes, believed you and left you a sandwich.
+{n} nodded and looked at your new watch. It ticked loudly.
+Just for a week
+{n} is on the doorstep with a suitcase, a rubber plant and a cat. "A week. The cat, two."
+Let all three in
+Two months went by. You talk to the plant, the cat sleeps in your hat, and {n} makes the best soup of your life. There were tears at parting; the cat wept too.
+Let them in, with a timetable
+Baths on even days, singing on odd ones. The cat did not accept the timetable. The week took exactly a week.
+Take the plant only
+The plant is growing. {n} comes to see it now and then, and greets you second.
+"At your place all evening"
+{n} asks in a whisper to tell the police the whole evening was spent at your place. "Nothing terrible. Just a horse. It walked up to the first floor by itself."
+Confirm it, with details
+You said you had played bingo. The detective asked who won. You both said: "The horse." He wrote it down.
+You said "bingo", {n} said "chess". Now you both have summonses, one hour apart.
+Talk them into confessing together
+The horse went back, the door was mended. Its owner laughed loudest and sent you both a horseshoe.
+{n} got two weeks and learned three songs there. None of them was sung to you.
+You hold the rings
+{n} is getting married. You are the witness and you have the rings. That is, you had them. The priest is already coughing.
+Take two rings off the curtain rail
+The rings were large, but could be seen from the back row. The curtain came down on the mother-in-law at the right moment. They still wear them, on chains.
+Play for time with a speech
+You spoke for forty minutes. Everybody wept, even the waiters. The rings turned up in the cake, but nobody was waiting for them any more.
+You spoke for forty minutes and got the name wrong. Twice. The same one.
+Say honestly that they are lost
+The whole wedding searched. They found three spoons missing since last year, and an uncle. New rings were bought.
+The third day running
+{n} has been drinking for three days and talks to the wardrobe. The wardrobe, they say, at least does not interrupt.
+Sit down beside the wardrobe
+By morning the wardrobe was silent and {n} was talking to you. The bottle went into the plant. The plant outlived everybody.
+Pour it all out and hide the shoes
+{n} shouted for two hours and fell asleep. In the morning there was a thank-you. The shoes are still missing.
+{n} left in yours. The job was lost the same day, in your shoes.
+It is somebody else's life
+The wardrobe managed without you, though not so well. {n} has to start again.
+Blood is needed
+{n} lies in hospital under a sheet, as pale as the sheet. The doctor asks your blood group and is already holding the needle.
+Roll up your sleeve
+You gave so much that they gave you a biscuit. Now {n} cannot stand cats, just like you. They call it a coincidence.
+Pay for the best doctor · {m}
+A luminary arrived. The luminary looked, said "hm" and cured it. The "hm" was charged separately.
+You are afraid of needles
+There was not enough blood. You sat in the corridor holding the hat.
+The watchman gave his blood. {n} calls him a brother now.
+A sure thing
+{n} has found a sure thing: a floating restaurant for fishermen. They eat without leaving their boats. It takes {m}, profits in half.
+Take a share
+Fishermen came from three countries. It was sold to a rich eccentric; your share: {1}.
+You broke even. But you have a table on the water for life.
+The restaurant sank on its opening day, slowly, with music. The fishermen say the fishing there is excellent now.
+Talk them out of it
+You asked what the fishermen would pay with. {n} thought and said: "Fish." And then understood everything.
+{n} built it without you. It failed, and now it is your fault: "You should have believed."
+Laugh at it
+You laughed for a long time. Alone.
+Fishing
+{n} invites you fishing. There is one rod, two hundred worms and eight sandwiches. They say there have been no fish there since last century.
+Go and be silent by the water
+There were no fish. In the whole day you said six words, all of them necessary. The worms went home.
+Go and sing
+A catfish came up at the singing and gave you a reproachful look. It was offered a sandwich and stayed for dinner. Food for several days.
+The boatman asked you to go on: the mosquitoes had left. The second line never came back to you.
+Some other time
+Another time was set for spring. In spring it was set for autumn.
+An unpleasant truth
+{n} puts down the fork. "You have changed. You used to laugh with us, now you laugh at us. I am the only one who will tell you."
+Hear it out
+It was hard to listen to. Then it became easy, as after a bath. You finished the food cold, and it was good.
+Bring up something in return
+You brought up the early days, and that soup. By midnight you were quarrelling about who had started the friendship.
+Get up and leave
+You made a fine exit, but in the wrong coat. They were exchanged in silence, through the doorman.
+The debt
+{n} has come with a cake and puts {m} on the table. "Every cent. And a cake for the wait."
+Take it and share the cake
+The cake was worse than the debt, but you finished it.
+Take half
+{n} hid the other half in your pocket. You put it back. It went on like this until evening.
+Say you remember nothing
+"What debt?" {n} wept and finished the cake. Some things cost more.
+The debt is not coming
+For three weeks {n} has been crossing to the other side of the street. You lent {m}. On that side there happens to be a new hat shop.
+Cross the street and hug them
+"I lost it all." Money was not mentioned again. The hat turned out to be for you, for your birthday.
+Demand the money
+{n} brought everything there was: {1}. You both counted it, and nobody sat down.
+Use the other side too
+Now you walk on the same side but do not say hello.
+{n} takes your hand so you know where {he|she} is.
+{n} speaks louder than usual and watches whether you follow.
+{n} tries to stand upwind of you.
+{n} keeps on guard and does not sit down first.
+"So it is you! People talk about you so much."
+{n} brightens visibly and offers the better chair at once.
+{n} glances at your bundle and keeps a hand on {his|her} pocket just in case.
+{n} has heard something of your past and does not know how to begin.
+{n} nods at your medal: "From out there?"
+{n} looks over your suit with respect.
+Close friend
+Friend
+Buddy
+Acquaintance
+Stranger
+A neighbour
+Faraway
+"You are ill. First a doctor or medicine, then heroics. The other order works only once."
+"Your nerves are tight. A bath, a walk, herbal tea. And no feats till Saturday."
+"Go to bed at ten. A simple discovery, and nobody uses it."
+"Look at Affairs, then Jobs, and do not be proud about the first place: people leave it, they do not start life there."
+"Buy a warm coat before the frosts. In January it costs the same, but you are already coughing."
+"Rent a room. It is pretty under the stars, but stars do not lock the door."
+"Money in a pocket grows thin. Put it into business: a stall is small but your own."
+"Ask for promotion after three months and with a recommendation. Without it they listen with half an ear."
+"In {1} they pay about {2} a week. The work there: {3}."
+"In {1} they pay about {2} a week. No works there, but it is quiet."
+There is nobody to talk to.
+Enough lessons for today.
+This person can teach you no more.
+One present a week, or it looks like a bribe.
+Skill: {1}. 
+Closeness {1}.
+Talk some more
+Learn the trade
+Give a present
+You know this life almost by heart. It is still pleasant to listen.
+You have already grown closer today: the rest is just a pleasant talk.
+Word reached the person you discussed: {1} -3 closeness.
+Mother
+Father
+ · {1} y
+Today 
+Known of their life: {1}/5
+This person is no longer among those you know.
+Not now
+You know nobody yet. People are met at work, in the [1950:tavern|bar], at dances, in church.
+You are owed
+The number on the right is how close you are, 0 to 100.
+Have a talk
+Say nothing
+What to give?
+Nothing to give. Sweets, flowers, books and trifles are sold in shops, each town has its own.
+What to ask for?
+This friend helped you recently. Wait a couple of weeks.
+You have a recommendation already.
+{1} {2} gave a recommendation.
+"Anything for a friend. I will put in a word for you." You have a recommendation.
+Talk, {1}:
+Lunch at the [1950:tavern|bar]
+Give a present...
+Ask for help
+You refused a hard request: {1} {2}. The friendship has suffered.
+Not enough money or strength — pick the compromise or refuse!
+You cannot afford even partial help — you must refuse.
+ The friendship is stronger.
+ There is a chill between you.
+The fine for false evidence: {1}.
+A friend asks
+The one who meant to ask you for something has left without waiting.
+Refuse (-{1} trust)
+A new friend: {1} {2}.
+{1} {2} could only repay {3} of {4}.
+{1} {2} repaid {3}!
+A bonus of 
+Three months of extra pay: 
 Docked 
 Skill +
 An injury: some days in bed.
@@ -22,7 +278,7 @@ In the evening the till has $9 too much. Somebody has come home today and is cou
 Put up a notice
 Four people came. The real one was an old lady: she knew the numbers of the notes.
 Keep it
-You bought an umbrella. You left it on the bus the same day.
+You bought an umbrella. You left it on a park bench the same day.
 Give it to the owner
 The owner counted it twice and looked at you more closely.
 The last pair
@@ -254,259 +510,3 @@ The bucket fell where you had been. There are green boot marks there now.
 You jumped exactly under the bucket. Green suits you.
 Look up
 It was a brush. The painter apologised with three dollars.
-It was the bucket.
-Passer-by number seven
-They are shooting a picture in the square. The director shouts through a horn: "You! Yes, you! Walk as usual, but better."
-Walk
-You stayed in the picture. Four whole seconds, and all yours.
-Eighteen takes. They kept the dog.
-Explain life to the director
-He wrote it all down and crossed it all out.
-The wrong suitcase
-The suitcase is yours, but inside are three tailcoats, a dove and a saw. The dove is calm, it has been here a while.
-Find the conjuror
-He sawed your suitcase in half and gave it back whole. Everything in it was ironed.
-Try the trick yourself
-The dove vanished. The hat is full of coins.
-The dove vanished. Altogether.
-A coat on a snowman
-Somebody has put a good coat on a snowman with a note: "Take it if you are cold. He is used to it."
-Take it and leave your old one
-In your old coat the snowman looks like you.
-Hang a scarf beside it
-By morning the snowman had boots, mittens and a kettle.
-The fountain is open
-It is so hot that the judge has allowed himself sandals. Children bathe in the fountain, older children envy them.
-Get in with your clothes on
-In a minute half the town hall stood in the fountain.
-Sell ice
-You sold everything, the water too.
-The ice melted before the demand.
-A goat in the shop
-A goat walked into the stationer's and is eating the account books. For some reason the owner does not mind.
-Lead the goat out
-The owner was upset. There is an audit tomorrow.
-Hand her another volume
-The owner shook your hand in silence. There was money in the hand.
-A knock in the wall
-For three nights there has been a knock in the wall. At two exactly. Politely, with pauses.
-Knock back
-It was the watchmaker next door, checking whether you slept. Now you have tea at two.
-Call a priest, a plumber and a cat
-The cat did it.
-The matchmaker
-A lady you do not know looked you over, teeth and shoes, wrote in a little book and said: "You will do. Thursday, six."
-Come on Thursday
-You did not suit the family but you suited the table. They gave you pies to take home.
-It was the wrong address. For two hours they tried to marry you to a chimney.
-Ask what she wrote
-"Good ears." That was all.
-An old debtor
-A man ran across the street to pay you a debt. You never lent him anything.
-Take it
-For a week you expected another man who would come to collect.
-He told everyone. Now people trust you with money.
-The lamp went out
-The whole block is dark. Somebody feels for a door, somebody sings not to be afraid. Not a bad voice.
-Join in
-When the light came back nobody wanted to leave.
-Mend it yourself
-The block is lit. People waved from the windows.
-Something did light up, briefly, and it was you.
-A lost boy
-A boy of about five took your hand and said: "I have found you. Now lead the way."
-Look for his home
-You found the house by the smell of pancakes. You got some too.
-Take him to the police
-By evening he commanded the whole station.
-The stamp is gone
-The town hall stamp has vanished. Without it nobody can marry, die or open a bath house. The queue goes round the corner.
-Cut one from a potato
-The eagle came out fat, but nobody noticed.
-By the third wedding the stamp had sprouted.
-Look for the real one
-They were cracking nuts with it in the archive.
-You found three umbrellas, a set of teeth and a report about losing it. No stamp.
-Steps in the warehouse
-Night, your shift, and somebody walks behind the crates. Walks and sighs.
-Go with a lantern
-The thief was lost and was glad to see you like family.
-It was the circus bear. It did not expect you either.
-Read the rule book aloud
-On page three somebody surrendered.
-A string snapped
-The middle of a concert, silence, and a string snaps. Somebody in the hall said "oh" for you.
-Play on those that are left
-They wrote it was a new school. Now people ask for it just like that.
-The tune reached the end, but not all of it, and not alone.
-Tell a joke
-They laughed so much that they forgot the music.
-Only the cloakroom man laughed. A minute later.
-Something under the spade
-The spade rang. There is a chest under your feet, and it belongs to nobody on paper.
-Open it with everyone
-Coins. You shared them equally, and the shouting lasted till evening.
-Inside was another spade and a note: "Dig deeper."
-Bury it and come back at night
-You came first. The boss came second.
-At night eleven people were digging there already. Politely, in turn.
-The client confessed
-A minute before the hearing your client whispers: "Actually, it was me." The judge is already coming in.
-Ask for a break
-During the break he gave back what he stole and got half a year instead of five.
-The judge had lunch and grew kinder. But not to you.
-Pretend you did not hear
-You won. He sent you your own briefcase.
-New Year
-{c} stayed up until dawn. There is a tree with paper chains in the square, and every window smells of pie.
-The town hall clock struck thirteen. Nobody objected.
-The snow came exactly at midnight, as if ordered.
-The children wished for a holiday until spring. So did the adults.
-Set a table for the neighbours · $6
-There were not enough chairs, so people sat on crates. They left by noon.
-Keep it quiet and look back
-You wrote down three things that went well. There were four.
-Deliver presents for pay
-Twenty-six doors and twenty-six glasses of fruit punch.
-Farewell to winter
-A straw winter is burning on the common. The pancakes are hot, the snow is wet and two men already argue who is stronger.
-The straw figure looks like the mayor. By chance, they say.
-The river ice cracked like a cannon and everyone cheered.
-Climb the pole for the boots
- The boots are yours! Too big, so you sold them at once.
- You were a hand short of the boots. At least everyone saw.
-Eat pancakes while they last
-You lost count after seven.
-Make peace with people
-On this day people hurry to apologise first. You were in time.
-Labour Day
-A banner hangs across the street and the band practises the same march. Mills and workshops are shut: nobody works today but the baker.
-An old worker tells how they won the free Sunday. There used to be none.
-The flag-bearer took a wrong turn and the march ended in a blind alley. They sang there.
-March in the front row
-A photographer took your picture. You blinked.
-Plant trees with the neighbours
-Ten lime trees. There will be shade for the grandchildren.
-Sleep through it
-The best tribute to labour there is.
-Night of bonfires
-The shortest night. Bonfires burn outside {c}, the young weave garlands and the old pretend they came for herbs.
-They say a fern flower brings riches. People mostly find nettles.
-Mist lies on the water, and voices from the other bank sound like yours.
-Jump over the fire
-Your sole smoked a little, but the flight was beautiful.
-Gather healing herbs
-An old woman corrected you: "That is not St John's wort, that is its neighbour."
-Look for the fern flower
- There was a purse under the fern. Nobody knows whose.
- No flower. But you saw the sun come up.
-Harvest fair
-You would not know the square: carts, honey, piglets, a carousel pulled by a donkey. Even people who need nothing are haggling.
-The winning pumpkin came in two wheelbarrows. The second carried its owner's pride.
-A strongman lifts an anvil and asks people not to tell his mother.
-Stock up for winter · $8
-Flour, bacon, dried apples. The seller added a handful of nuts.
-Sell your own craft
-Bet $5 on the piglet race
- Yours came first. The others stopped to eat.
- Yours ran to the trough and considered the job done.
-Remembrance Day
-There is no music in {c} today. People stand by the stone with names and take turns reading them aloud.
-One name was read twice: the grandson came late and had not heard.
-The wind put out all the candles but one. They lit the rest from it.
-Read names with the others
-The last name was the same as yours. You read it louder.
-Remember your own
-You stood in silence for a long time. It did not get easier, but steadier.
-Give $5 to the widows
-The box was made by a carpenter to whom nobody came back.
-A quarrel
-{n} walks past without a greeting. Someone repeated your words to {him|her}. The words were not yours, but the hurt is real.
-It seems to be about a shovel you supposedly never returned.
-They say you laughed at {his|her} hat. The hat is indeed funny.
-The root of it is a birthday that you forgot.
-Explain at once
- You laughed and shook hands.
- It only got worse, one word after another.
-Pay back in kind
-A lot was said, and said well. Now it is quiet.
-Let it cool down
-Sometimes time is a friend too, though a slow one.
-Making up
-{n} sits on the bench by your door, picking at the wood. "That was silly," {he|she} says. "I brought apples."
-Sit down and take an apple
-The apples were sour. You ate them all.
-Accept, but remember
-A thin peace, but without splinters.
-Dripping
-The first drop fell from the ceiling at night. By morning there are enough for a basin, a bucket and your favourite mug.
-Hire a roofer · $14
-He found a nest in the roof and carefully worked around it.
-Climb up yourself
- Dry! Almost.
- You came down faster than you went up.
-Put another basin
-At night the house plays the basins. The tune is dull.
-Mice
-Someone chewed through the grain sack and left a note of three dots. At night you can hear them celebrating behind the wall.
-Get a cat
-The cat looked at the mice, at you, and went to sleep. But the mice left.
-Block the holes
-Nineteen holes. You left the twentieth out of respect.
-Behind the wallpaper
-The wallpaper came loose. Under it are newspapers half a century old, a child's drawing and a boarded-up niche.
-Open the niche
- There was a jar of coins.
- There was a tin soldier. He had waited long enough.
- There was a pipe. Now it is in the room.
-Keep the drawing and paper over
-You framed the drawing. It shows this very house, with a flag.
-Harvest
-The apple tree decided to make up for all the years: its branches lie on the ground, and neighbours come with buckets and hope.
-Give to the neighbours
-For a month you were treated to your own apples in various pies.
-Take to the market
-Everything was sold. Even the wormy ones, "for honesty".
-Make jam
-Twenty jars. There were nineteen lids.
-Visitors asking
-Since you have money, there are more knocks on the door. Three today: a distant relative, an inventor and a lady from the aid society.
-Give the society $25
-The shelter got new blankets. And your surname, misspelled.
-Give the inventor $30
- The potato peeler sells! Here is your share.
- The machine took off. It was a potato peeler.
-See nobody
-They argued outside for a long time about whose fault it was.
-The crossing
-You stand at the kerb and listen to the street: hooves, wheels, somebody laughing. Someone touches your elbow: "Allow me to take you across."
-Take the arm
-He saw you to the door and told you his whole life. The life was long, the way was short.
-Thank him and cross alone
-You crossed. Behind you someone said: "Well I never." It was pleasant.
-The stairs
-The office is on the third floor and there is no rail. The clerk looks down and cannot decide whether to come down or pretend not to see.
-Climb up yourself
-At the top the clerk stood up. The paper was signed out of turn.
-Ask him to come down
-He came down with the stamp and the inkpot. On the step it came out crooked, but a stamp is a stamp.
-Not heard
-In the shop someone asked you something and you did not answer. Now they look at you as if you were proud.
-Explain that you hear badly
-The shopkeeper now speaks to you loudly and slowly. To everyone else too, just in case.
-Say nothing and leave
-In the evening the shop decided you had grown too grand.
-A shadow behind
-From the office a ragged man has been following you. He does not ask, he just walks. At the corner he coughs.
-Give money for a meal · $2
-He took off his cap and left. The next day three stood by the office. Word of mouth is capital too.
-Refuse him and walk faster
-He fell behind at the bridge. For a long time you could hear the cough.
-An invitation
-On thick paper with a monogram: a charity ball for orphans. The fee is not small, but everyone will be there.
-Go and donate · $20
-They made you a trustee and danced with you three times. The orphans got new boots.
-Send a polite refusal
-Your name was not in the paper. Your neighbour's was.
-Yesterday's bread
-The baker is closing up and holds out yesterday's loaf. He looks away so that it is not awkward.

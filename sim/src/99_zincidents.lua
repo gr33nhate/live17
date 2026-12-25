@@ -4,7 +4,7 @@ S.Incidents={deck=S.data({
   -- Daily life
   {"build","repair",{"С потолка капает прямо в кровать.","Rain drips onto your bed."},{"Переложить черепицу","Retile the roof"},8,{"После нескольких ливней потолок остался сухим.","The ceiling stayed dry through several downpours."},"rest"}, -- 1
   {"eng","clean",{"Насос во дворе гонит песок.","Sand in the yard pump."},{"Сменить фильтр","Replace the filter"},3,{"Соседи благодарят за чистую воду.","Neighbours thank you for clean water."},"med"}, -- 2
-  {"cook","meal",{"В погребе прорастает картошка.","The cellar potatoes are sprouting."},{"Испечь лепёшки на продажу","Bake potato cakes to sell"},2,{"Хозяин трактира выкупил остаток.","The inn bought the last batch."},"earn"}, -- 3
+  {"cook","meal",{"В погребе прорастает картошка.","The cellar potatoes are sprouting."},{"Испечь лепёшки на продажу","Bake potato cakes to sell"},2,{"Хозяин [1950:трактир|бар]а выкупил остаток.","The [1950:inn|bar] bought the last batch."},"earn"}, -- 3
   {"talk","rest",{"За стеной репетирует хор.","A choir rehearses next door."},{"Согласовать тихие часы","Agree on quiet hours"},6,{"Хористы оставили вам два билета.","The choir left you two tickets."},"joy"}, -- 4
   {"probe","repair",{"На стене под обоями чёрные пятна.","Dark spots under the wallpaper."},{"Найти источник сырости","Trace the damp"},5,{"Стена высохла, затхлый запах исчез.","The wall dried and the smell vanished."},"clean"}, -- 5
   {"surv","meal",{"Крысы добрались до амбара.","Rats got into the granary."},{"Подвесить мешки","Hang the sacks high"},12,{"Спасённое зерно смололи в муку.","The saved grain was milled into flour."},"meal"}, -- 6
@@ -25,7 +25,7 @@ S.Incidents={deck=S.data({
   {"manage","rest",{"Никто не хочет убирать двор.","Nobody wants to sweep the yard."},{"Составить график дежурств","Draw up a rota"}}, -- 21
   {"probe","clean",{"В кухне завелась моль.","Moths in the kitchen."},{"Перебрать крупу","Sort the grain"}}, -- 22
   {"money","rest",{"Хозяин прачечной поднял цены.","Laundry prices just rose."},{"Рассчитать расходы на стирку дома","Price out washing at home"}}, -- 23
-  {"surv","meal",{"До первых заморозков одна ночь.","First frost tonight."},{"Укрыть грядки во дворе","Cover the yard vegetable beds"}}, -- 24
+  {"surv","meal",{"До первых заморозков одна ночь.","One night is left before the first frost."},{"Укрыть грядки во дворе","Cover the yard vegetable beds"}}, -- 24
   {"build","skill",{"На полу гуляют доски.","Loose floorboards shift underfoot."},{"Стянуть пол клиньями","Wedge them tight"}}, -- 25
   {"talk","joy",{"Два жильца спорят о месте для белья.","Two tenants fight over a clothesline."},{"Разделить верёвку по дням","Allocate washing days"}}, -- 26
   {"eng","rest",{"Настенные часы бьют дважды в полночь.","The clock strikes midnight twice."},{"Отладить бой","Reset the chime"}}, -- 27
@@ -53,12 +53,12 @@ S.Incidents={deck=S.data({
   {"manage","clean",{"На берегу остался мусор после гулянья.","Litter along the riverbank."},{"Раздать мешки отдыхающим","Hand out cleanup bags"}}, -- 49
   {"speech","joy",{"В клубе не хватает чтеца на вечер.","The club needs a reader tonight."},{"Прочитать басню","Recite a fable"}}, -- 50
   {"eng","earn",{"Фотограф сломал штатив.","A photographer broke a tripod."},{"Сделать складную опору","Make a folding support"}}, -- 51
-  {"surv","workers",{"Сильный ветер унёс рыночный тент.","The market awning blew loose."},{"Закрепить растяжки","Tighten the guy ropes"}}, -- 52
+  {"surv","workers",{"Ветер сорвал рыночный тент с креплений.","The market awning blew loose."},{"Закрепить растяжки","Tighten the guy ropes"}}, -- 52
   {"trade","skill",{"Старьёвщик меняет лоскуты на посуду.","A dealer swaps crockery for scraps."},{"Собрать выгодный набор","Put together a good bundle"}}, -- 53
   {"teach","intel",{"В читальне перепутали карточки.","Library cards are mixed up."},{"Разобрать каталог по темам","Sort the catalogue by subject"}}, -- 54
   {"law","police",{"Почтальон принёс чужую посылку.","A parcel has the wrong address."},{"Оформить возврат","File a return"}}, -- 55
   {"med","health",{"Сапоги натёрли пятки перед дорогой.","Your boots rubbed your heels raw."},{"Зайти в перевязочную","Visit the dressing station"}}, -- 56
-  {"probe","joy",{"На афише пропала последняя строка.","A torn poster lacks its title."},{"Угадать пьесу по актёрам","Guess the play from its cast"}}, -- 57
+  {"probe","joy",{"На афише оторвали название пьесы.","A torn poster lacks its title."},{"Угадать пьесу по актёрам","Guess the play from its cast"}}, -- 57
   {"mind","rest",{"Бродячий пёс боится пройти мимо толпы.","A stray fears the crowd."},{"Отвлечь его игрой","Coax it through with a game"}}, -- 58
   {"cook","meal",{"У мельника есть мешок отрубей.","The miller offers a sack of bran."},{"Испечь дорожные хлебцы","Bake travelling biscuits"}}, -- 59
   {"manage","earn",{"Грузчики перепутали тюки с бельём.","Porters mixed up laundry bundles."},{"Сверить бирки за плату","Sort the tags for a fee"}}, -- 60
@@ -68,9 +68,9 @@ S.Incidents={deck=S.data({
   {"mind","med",{"Больной боится наркоза.","A patient fears anaesthesia."},{"Объяснить ход операции","Explain the operation"}}, -- 63
   {"manage","workers",{"Ночная смена осталась без белья.","The night ward lacks linen."},{"Открыть резервный склад","Release emergency stock"}}, -- 64
   {"med","skill",{"Показания двух термометров расходятся.","Two thermometers disagree."},{"Проверить приборы","Test the instruments"}}, -- 65
-  {"teach","intel",{"Стажёры путают записи в обходном листе.","Trainees mix up ward notes."},{"Провести учебный обход","Lead a practice round"}}, -- 66
+  {"teach","intel",{"Стажёры путают записи в листе обхода.","Trainees mix up ward notes."},{"Провести учебный обход","Lead a practice round"}}, -- 66
   {"law","med",{"Родственник требует чужую карту.","A relative demands a patient's file."},{"Защитить врачебную тайну","Defend confidentiality"}}, -- 67
-  {"lead","rest",{"Коллеги третьи сутки без выходного.","Staff have missed three days off."},{"Перестроить график","Replan cover"}}, -- 68
+  {"lead","rest",{"Коллеги третью неделю без выходных.","Staff have missed three days off."},{"Перестроить график","Replan cover"}}, -- 68
   {"probe","police",{"Свидетель описал вывеску, которой уже нет.","A witness recalls a vanished sign."},{"Проверить старые снимки","Check old photos"},6,{"Снимок подтвердил алиби подсудимого.","The photo confirmed the defendant's alibi."},"gov"}, -- 69
   {"law","skill",{"В деле отсутствует подпись переводчика.","The interpreter never signed."},{"Запросить повторное слушание","Request a fresh hearing"}}, -- 70
   {"mind","police",{"Мальчик боится опознать грабителя.","A boy fears identifying a robber."},{"Беседовать при матери","Interview him with his mother"}}, -- 71
@@ -141,7 +141,7 @@ S.Incidents={deck=S.data({
   {"talk","fame",{"Две семьи заказали один стол.","Two families booked one table."},{"Договориться о соседних столиках","Offer adjoining tables"}}, -- 136
   {"surv","meal",{"Запас корма портится от влаги.","Feed is spoiling in damp sacks."},{"Просушить мешки на настиле","Dry it on a platform"}}, -- 137
   {"eng","skill",{"Заклинило ворот у сарая.","A shed winch seized."},{"Заменить втулку","Replace its bushing"}}, -- 138
-  {"trade","earn",{"Улов и урожай дешевеют к вечеру.","Fresh produce loses value by dusk."},{"Договориться с засолочной артелью","Find a preserving cooperative"}}, -- 139
+  {"trade","earn",{"Улов и урожай дешевеют к вечеру.","Fish and produce lose value by dusk."},{"Договориться с засолочной артелью","Find a preserving cooperative"}}, -- 139
   {"lead","workers",{"Сезонных рабочих оставили без обеда.","Seasonal hands have no lunch."},{"Наладить полевую кухню","Set up a field kitchen"}}, -- 140
   -- Family
   {"teach","skill",{"Ребёнок просит научить его считать сдачу.","Your child wants to count change."},{"Сыграть в лавку","Play shop"},5,{"На рынке ребёнок сам заметил ошибку.","Your child caught a mistake at the market."},"bond"}, -- 141
@@ -155,7 +155,7 @@ S.Incidents={deck=S.data({
   {"probe","bond",{"Из копилки исчезла мелочь.","Coins vanished from a piggy bank."},{"Восстановить вместе траты","Trace purchases together"}}, -- 149
   {"trade","meal",{"Школьные завтраки подорожали.","School breakfasts cost more."},{"Собрать общий заказ родителей","Pool orders with parents"}}, -- 150
   {"surv","joy",{"Ребёнок мечтает о походе.","Your child dreams of camping."},{"Разбить лагерь во дворе","Pitch a backyard tent"}}, -- 151
-  {"mind","bond",{"После ссоры ребёнок избегает друзей.","A quarrel split up a playgroup."},{"Придумать, как помириться","Plan a reconciliation"}}, -- 152
+  {"mind","bond",{"После ссоры ребёнок избегает друзей.","After a quarrel your child avoids friends."},{"Придумать, как помириться","Plan a reconciliation"}}, -- 152
   {"eng","skill",{"У игрушечного поезда слетели колёса.","Toy train wheels fell off."},{"Показать, как устроена ось","Explain how an axle works"}}, -- 153
   {"law","gov",{"В школьном списке неверный год рождения.","School records show the wrong birth year."},{"Исправить запись","Correct the entry"}}, -- 154
   {"lead","workers",{"Ребятам негде играть в мяч.","Children have nowhere to play ball."},{"Добиться места во дворе","Secure a yard space"}}, -- 155
@@ -164,14 +164,14 @@ S.Incidents={deck=S.data({
   {"money","skill",{"Ребёнок копит на коньки.","Your child saves for skates."},{"Завести тетрадь сбережений","Start a savings book"}}, -- 158
   {"drive","bond",{"Велосипед пока велик ребёнку.","The bicycle is too big."},{"Научить держать равновесие","Teach balance"}}, -- 159
   {"talk","rest",{"Ребёнок хочет сменить кружок посреди года.","Your child wants a different club."},{"Найти пробное занятие","Find a trial lesson"}}, -- 160
-  {"mind","bond",{"Любимый человек скучает по родным.","Your partner misses home."},{"Устроить встречу без предупреждения","Plan a surprise reunion"},6,{"Родные предложили помощь по хозяйству.","Relatives offered help at home."},"rest"}, -- 161
+  {"mind","bond",{"Любимый человек скучает по родным.","Your partner misses home."},{"Тайком позвать родных в гости","Plan a surprise reunion"},6,{"Родные предложили помощь по хозяйству.","Relatives offered help at home."},"rest"}, -- 161
   {"money","earn",{"Вы по-разному видите семейный бюджет.","Your budgets clash."},{"Завести общий конверт","Try a shared envelope"},10,{"Первую общую покупку выбрали без спора.","You agreed on your first joint purchase."},"bond"}, -- 162
   {"speech","joy",{"Приближается годовщина знакомства.","Your anniversary approaches."},{"Сочинить песню для двоих","Write a duet"},12,{"Теперь это ваша семейная песня.","The duet became your family song."},"bond"}, -- 163
   {"manage","rest",{"Вы с партнёром работаете в разные часы.","Your schedules barely overlap."},{"Согласовать общий выходной","Arrange a shared day off"}}, -- 164
   {"talk","bond",{"Вас зовут в гости, дома хотят тишины.","Friends invite you out, your partner wants quiet."},{"Договориться о коротком визите","Agree on a short visit"}}, -- 165
   {"cook","joy",{"Партнёр вспоминает блюдо из детства.","Your partner misses a childhood dish."},{"Восстановить рецепт по памяти","Recreate it from memories"}}, -- 166
   {"build","repair",{"Дома нужен второй рабочий уголок.","You both need work space."},{"Отгородить часть комнаты","Partition the room"}}, -- 167
-  {"probe","bond",{"Пропала памятная записка с первого свидания.","A note from your first date is missing."},{"Перебрать старые карманы","Search old coat pockets"}}, -- 168
+  {"probe","bond",{"Пропала записка с первого свидания.","A note from your first date is missing."},{"Перебрать старые карманы","Search old coat pockets"}}, -- 168
   {"teach","joy",{"Партнёр хочет освоить новый танец.","Your partner wants to dance."},{"Разучить шаги вдвоём","Learn the steps together"}}, -- 169
   {"trade","earn",{"Партнёру предложили невыгодный обмен.","A bad swap tempts your partner."},{"Найти встречное предложение","Find a counteroffer"}}, -- 170
   {"law","rest",{"Родственники спорят о фамилии после свадьбы.","Relatives dispute married names."},{"Разъяснить права пары","Explain the couple's rights"}}, -- 171
@@ -247,14 +247,14 @@ S.Incidents={deck=S.data({
   {"talk","church",{"Приют не может пристроить щенков.","A shelter has homeless puppies."},{"Найти семьи на базаре","Find homes at the market"}}, -- 240
   -- Crime
   {"probe","police",{"В толпе срезали ремешок сумки.","A bag strap was cut in the crowd."},{"Запомнить приметы вора","Memorise the thief's features"},5,{"Хозяин сумки передал вознаграждение.","The owner sent a reward."},"earn"}, -- 241
-  {"law","gov",{"Вас просят подписать ложное алиби.","Someone wants a false alibi."},{"Отдать записку следователю","Hand the note to an investigator"},10,{"Записка помогла раскрыть сговор.","The note exposed a conspiracy."},"police"}, -- 242
+  {"law","gov",{"Вам прислали записку: просят подтвердить ложное алиби.","A note asks you to confirm a false alibi."},{"Отдать записку следователю","Hand the note to an investigator"},10,{"Записка помогла раскрыть сговор.","The note exposed a conspiracy."},"police"}, -- 242
   {"talk","workers",{"Вымогатель требует дань у торговки.","A vendor faces extortion."},{"Собрать свидетелей","Rally witnesses"},7,{"Торговцы предложили вам поручительство.","Market traders vouched for you."},"biz"}, -- 243
   {"fight","fame",{"У подъезда грабят курьера.","A courier is being robbed."},{"Отвлечь нападающего","Distract the attacker"},3,{"Курьерская служба дала вам рекомендацию.","The delivery office provided a reference."},"rec"}, -- 244
   {"money","biz",{"На рынке расплачиваются фальшивками.","Forged notes circulate in the market."},{"Сверить купюры в банке","Verify the notes at a bank"},6,{"Банк установил источник подделок.","The bank traced the forgeries."},"police"}, -- 245
   {"probe","press",{"Кто-то подменил итоги лотереи.","Lottery results were switched."},{"Найти дубликат списка","Find a duplicate list"}}, -- 246
   {"mind","police",{"Пропавший мальчик боится назвать адрес.","A lost boy fears giving his address."},{"Заслужить его доверие","Gain his trust"}}, -- 247
-  {"lead","workers",{"На складе расходятся слухи о поджоге.","A warehouse faces an arson threat."},{"Организовать ночное дежурство","Organise a night watch"}}, -- 248
-  {"speech","gov",{"Вора собираются судить прямо на рынке.","A market crowd wants instant justice."},{"Позвать городового","Call a constable"}}, -- 249
+  {"lead","workers",{"Складу грозят поджогом.","A warehouse faces an arson threat."},{"Организовать ночное дежурство","Organise a night watch"}}, -- 248
+  {"speech","gov",{"Вора собираются судить прямо на рынке.","A market crowd wants instant justice."},{"Позвать [1920:городового|постового]","Call a constable"}}, -- 249
   {"law","police",{"Полицейский требует плату без квитанции.","An officer demands an unreceipted fee."},{"Потребовать номер протокола","Ask for the report number"}}, -- 250
   {"eng","skill",{"Сломан замок общественной кассы.","A public cashbox lock is broken."},{"Зафиксировать следы взлома","Document signs of forced entry"}}, -- 251
   {"drive","police",{"Извозчик увёз чужой сундук.","A cab left with the wrong trunk."},{"Догнать экипаж","Catch the cab"}}, -- 252
@@ -308,13 +308,13 @@ S.Incidents={deck=S.data({
   {"build","workers",{"Старый флигель годится для дешёвых комнат.","An old wing could house tenants cheaply."},{"Профинансировать переделку","Fund the conversion"},15,{"На ваш пример ссылается союз домовладельцев.","The landlords' guild cites your example."},"biz"}, -- 298
   {"med","med",{"Клинике нужен меценат для нового кабинета.","A clinic needs a patron."},{"Снарядить кабинет","Equip an examination room"},12,{"Вас пригласили на первый осмотр.","You received the first check-up."},"health"}, -- 299
   {"speech","press",{"На благотворительном вечере ждут первого взноса.","A benefit needs an opening donation."},{"Объявить сбор со сцены","Launch the appeal on stage"},4,{"На собранные деньги открыли столовую.","Donations opened a soup kitchen."},"church"}, -- 300
-  {"teach","intel",{"Отличнику нечем платить за пансион.","A top pupil cannot afford board."},{"Учредить стипендию","Endow a scholarship"},30,{"Директор прислал рекомендательное письмо.","The headmaster sent a reference."},"rec"}, -- 301
+  {"teach","intel",{"Отличнику нечем платить за пансион.","A top pupil cannot afford board."},{"Учредить стипендию","Endow a scholarship"},30,{"Директор училища рекомендует вас всем знакомым.","The headmaster recommends you to everyone he knows."},"rec"}, -- 301
   {"law","gov",{"Два брокера продают вам один участок.","Two brokers offer you the same land."},{"Заказать проверку прав","Commission a title check"},7,{"Вернулся первый залог за землю.","Your land deposit was returned."},"earn"}, -- 302
   {"eng","biz",{"Мастер предлагает опытный пресс.","A maker offers a prototype press."},{"Оплатить испытания","Fund a trial"},13,{"Отчёт испытателей раскрыл слабость конструкции.","The test report revealed a design flaw."},"skill"}, -- 303
   {"manage","workers",{"Артели не хватает оборотных средств.","A cooperative lacks working capital."},{"Открыть фонд взаимопомощи","Set up a mutual fund"},16,{"Артель расплатилась частью урожая.","The cooperative sent a share of the harvest."},"meal"}, -- 304
   {"probe","fame",{"На продажу выставлена спорная картина.","A disputed painting goes on sale."},{"Оплатить экспертизу","Pay for authentication"},9,{"Эксперт нашёл подпись под рамой.","The expert uncovered a signature."},"intel"}, -- 305
-  {"trade","biz",{"Поставщик предлагает выкупить весь тираж книг.","A printer offers an entire edition."},{"Разместить заказ по подписке","Arrange subscriptions"}}, -- 306
-  {"lead","workers",{"Город ищет спонсора ремесленной премии.","A craft prize needs backing."},{"Собрать жюри мастеров","Recruit a jury of artisans"}}, -- 307
+  {"trade","biz",{"Типография предлагает выкупить весь тираж книги.","A printer offers an entire edition."},{"Разместить заказ по подписке","Arrange subscriptions"}}, -- 306
+  {"lead","workers",{"Ремесленной премии нужен покровитель и жюри.","A craft prize needs a patron and a jury."},{"Собрать жюри мастеров","Recruit a jury of artisans"}}, -- 307
   {"speech","fame",{"Оркестру не хватает зала для премьеры.","An orchestra needs a premiere venue."},{"Арендовать зал на вечер","Rent a hall for the evening"}}, -- 308
   {"money","skill",{"Страховщик удвоил взнос за ценности.","Insurance on valuables doubled."},{"Заказать независимую оценку","Commission an appraisal"}}, -- 309
   {"mind","joy",{"Дом отдыха продаёт места на весь сезон.","A resort offers season passes."},{"Выбрать тихий заезд","Book a quiet week"}}, -- 310
@@ -330,7 +330,7 @@ S.Incidents={deck=S.data({
   {"money","gov",{"Казначей предлагает городской заём.","The treasury offers municipal bonds."},{"Сравнить сроки облигаций","Compare maturities"}}, -- 320
   {"lead","med",{"Врач просит оплатить выезд в деревню.","A doctor needs rural travel funds."},{"Снарядить бригаду","Equip a visiting team"}}, -- 321
   {"teach","fame",{"Клуб ищет покровителя шахматного турнира.","A chess tournament seeks a patron."},{"Внести призовой фонд","Fund the prizes"}}, -- 322
-  {"eng","workers",{"В прачечной нет денег на новый котёл.","A laundry cannot afford a boiler."},{"Взять на себя монтаж","Cover installation costs"}}, -- 323
+  {"eng","workers",{"В прачечной нет денег на новый котёл.","A laundry cannot afford a boiler."},{"Оплатить монтаж","Cover installation costs"}}, -- 323
   {"talk","press",{"Издатель предлагает именную колонку.","A publisher offers a named column."},{"Заказать цикл интервью","Sponsor an interview series"}}, -- 324
   {"manage","clean",{"Набережная завалена строительным мусором.","Rubble covers the promenade."},{"Нанять бригаду уборщиков","Hire a cleanup crew"}}, -- 325
   -- Hardship
@@ -341,16 +341,16 @@ S.Incidents={deck=S.data({
   {"law","gov",{"Заявление о пособии вернули без объяснений.","Your relief claim came back unexplained."},{"Подать жалобу","Appeal the decision"},6,{"Назначена разовая помощь из казны.","The town granted emergency aid."},"earn"}, -- 330
   {"money","rest",{"Долги в бакалейной книге задвоились.","Grocer's tabs list duplicate debts."},{"Сверить покупки","Check each purchase"}}, -- 331
   {"teach","meal",{"Семья предлагает ужин за урок счёта.","A family offers supper for a lesson."},{"Объяснить дроби на яблоках","Teach fractions with apples"}}, -- 332
-  {"trade","clean",{"У старьёвщика залежались тёплые вещи.","A dealer has spare winter coats."},{"Выменять пальто на работу","Trade labour for a coat"}}, -- 333
+  {"trade","clean",{"У старьёвщика залежались тёплые вещи.","A dealer has warm clothes nobody buys."},{"Выменять пальто на работу","Trade labour for a coat"}}, -- 333
   {"probe","earn",{"В мастерской платят за сортировку лома.","A shop pays for sorting scrap."},{"Отобрать цветной металл","Separate nonferrous pieces"}}, -- 334
   {"mind","health",{"От стыда вы пропускаете бесплатные обеды.","Embarrassment keeps you from free meals."},{"Пойти вместе с волонтёром","Go with a volunteer"}}, -- 335
   {"eng","skill",{"На свалке лежат детали будильника.","Alarm clock parts lie in a dump."},{"Собрать рабочий механизм","Rebuild the mechanism"}}, -- 336
   {"manage","workers",{"Подёнщиков нанимают по одному.","Day labourers are hired singly."},{"Предложить работать бригадой","Offer a ready crew"}}, -- 337
   {"speech","church",{"Приход ищет чтеца за обед.","A parish needs a reader for lunch."},{"Прочесть объявление после службы","Read notices after the service"}}, -- 338
-  {"drive","earn",{"Возчик предлагает плату за обратный перегон.","A driver offers a return fee."},{"Отвести лошадь в конюшню","Take the horse back"}}, -- 339
+  {"drive","earn",{"Возчик предлагает плату за обратный перегон.","A carter will pay to have his horse taken back."},{"Отвести лошадь в конюшню","Take the horse back"}}, -- 339
   {"cook","health",{"В столовой выдают только жидкий суп.","A canteen serves thin soup."},{"Помочь сытнее составить меню","Plan a heartier menu"}}, -- 340
   {"build","rest",{"В сарае можно ночевать за ремонт крыши.","A barn offers shelter for roof repairs."},{"Заделать пробоину","Patch the hole"},3,{"Хозяин сарая нашёл для вас поручителя.","The barn owner found you a referee."},"rec"}, -- 341
-  {"surv","clean",{"Негде сушить вещи после ливня.","Rain soaked your only clothes."},{"Устроить навес на пустыре","Rig a shelter on vacant land"},2,{"Сухая одежда помогла пережить похолодание.","Dry clothes kept you well in the cold."},"health"}, -- 342
+  {"surv","clean",{"Негде сушить вещи после ливня.","After the downpour there is nowhere to dry your clothes."},{"Устроить навес на пустыре","Rig a shelter on vacant land"},2,{"Сухая одежда помогла пережить похолодание.","Dry clothes kept you well in the cold."},"health"}, -- 342
   {"talk","rest",{"В ночлежке закончились места.","The hostel is full."},{"Обменять дежурство на койку","Offer night duty for a bunk"},4,{"Дежурные приняли вас в свою артель.","Night porters admitted you to their guild."},"workers"}, -- 343
   {"lead","workers",{"Постояльцев выгоняют до рассвета.","Lodgers must leave before dawn."},{"Собрать коллективное прошение","Collect signatures"},7,{"Приют продлил часы ночлега.","The shelter extended sleeping hours."},"rest"}, -- 344
   {"manage","church",{"Пункт раздачи вещей не справляется.","A clothing depot is overwhelmed."},{"Помочь вести очередь","Help organise the queue"},3,{"Вам отложили комплект чистого белья.","The depot saved you fresh linen."},"clean"}, -- 345

@@ -371,9 +371,13 @@ local function outside(t, d, i, j, wet, woody)
   if s % 3 == 0 then waste(s) end
 end
 
-local function build(t, d)
-  Iso.begin(0, TOP, 479, BOT, HX, HY, CX, CY)
-  local tall = {}
+-- layer: nil for pen lines worked out here, or the canvas of a layer (Iso.play)
+local LOW = BOT - TOP
+local BACK, FRONT = -8, 18 -- the rows of plots, from the farthest to the nearest
+-- tall, from, to: a layer can be painted in parts, some rows at a time
+local function build(t, d, layer, tall, from, to)
+  if not layer then Iso.begin(0, TOP, 479, BOT, HX, HY, CX, CY) end
+  tall = tall or {}
   local cell = t.cells[d]
   local wet, woody = false, false
   for q = 1, 6 do
@@ -381,34 +385,49 @@ local function build(t, d)
     if nb and (Wd.land(nb) == 'w' or Wd.river(cell, nb)) then wet = true end
     if nb and Wd.land(nb) == 'f' then woody = true end
   end
-  for sum = 18, -8, -1 do
-    for i = max(-5, sum - 11), min(11, sum + 5) do
-      local j = sum - i
-      local x, y = CX + (i - j) * HX, CY + (i + j + 1) * HY
-      if x > -HX and x < 480 + HX and y > TOP - HY and y < BOT + HY + 30 then
-        Iso.at(i, j)
-        if i >= 0 and i < N and j >= 0 and j < N then
-          local n = (d - 1) * N * N + j * N + i + 1
-          tall[j * N + i + 1] = drawTile(t, d, n) or 10
-          -- the kerb of the plot
-          line({ 0.04, 0.96, 0, 0.96, 0.96, 0, 0.96, 0.04, 0, 0.04, 0.04, 0, 0.04, 0.96, 0 })
-        elseif not (Iso.lod > 1 and (i + j) % 2 == 0) then outside(t, d, i, j, wet, woody) end
-      end
+  local function plot(i, j)
+    local x, y = CX + (i - j) * HX, CY + (i + j + 1) * HY
+    if x > -HX and x < 480 + HX and y > TOP - HY and y < BOT + HY + 30 then
+      Iso.at(i, j)
+      if i >= 0 and i < N and j >= 0 and j < N then
+        local n = (d - 1) * N * N + j * N + i + 1
+        tall[j * N + i + 1] = drawTile(t, d, n) or 10
+        -- the kerb of the plot
+        line({ 0.04, 0.96, 0, 0.96, 0.96, 0, 0.96, 0.04, 0, 0.04, 0.04, 0, 0.04, 0.96, 0 })
+      elseif not (Iso.lod > 1 and (i + j) % 2 == 0) then outside(t, d, i, j, wet, woody) end
+      if layer then Iso.play(layer, LOW) end
     end
   end
-  Iso.at(0, 0)
   -- roads out of town and a few carts or cars, under everything else
-  for k = 0, 3 do Iso.car(0.6 + (t.id * 7 + k * 31) % 50 / 10, ({ 3, 1, 5, 2 })[k + 1], true) end
-  for _, a in ipairs({ 2.96, 3.04 }) do line({ a, 6, 0, a, 11, 0 }); line({ a, 0, 0, a, -6, 0 }); line({ 6, a, 0, 11, a, 0 }); line({ 0, a, 0, -6, a, 0 }) end
+  local function roads()
+    Iso.at(0, 0)
+    for k = 0, 3 do Iso.car(0.6 + (t.id * 7 + k * 31) % 50 / 10, ({ 3, 1, 5, 2 })[k + 1], true) end
+    for _, a in ipairs({ 2.96, 3.04 }) do line({ a, 6, 0, a, 11, 0 }); line({ a, 0, 0, a, -6, 0 }); line({ 6, a, 0, 11, a, 0 }); line({ 0, a, 0, -6, a, 0 }) end
+    if layer then Iso.play(layer, LOW) end
+  end
+  if layer then -- from the back to the front: the same picture for a fraction of the work
+    if from == BACK then
+      layer:rect(0, 0, 480, LOW + 1, { fill = true, color = 0 })
+      roads()
+    end
+    for sum = from, to do for i = min(11, sum + 5), max(-5, sum - 11), -1 do plot(i, sum - i) end end
+    return tall
+  end
+  for sum = FRONT, BACK, -1 do for i = max(-5, sum - 11), min(11, sum + 5) do plot(i, sum - i) end end
+  roads()
   return Iso.tidy(), tall
 end
+local STEPS = 6 -- so many breaks of Iso make one step of the work
 -- The picture of a district is worked out when its plots have changed and kept as pen lines
 local function stamp(t, d)
   local sum = 0
   for n = (d - 1) * 36 + 1, d * 36 do local p = t.plots[n]; sum = (sum * 31 + (p & 255) + (p ~= 0 and p >> 18 & 15 == 0 and 7 or 0)) % 1000003 end   -- kind and stage, not the people
   return t.id .. ':' .. d .. ':' .. S.st.seed .. ':' .. sum .. ':' .. S.ver
 end
-function Art.stale(t, d) return not (Art.cache and Art.cache.key == stamp(t, d)) end
+function Art.stale(t, d)
+  local c = Art.cache
+  return not (c and c.key == stamp(t, d) and (not c.img or c.img == S.Map.board()))
+end
 -- A finished picture is also kept on the card: opening the same district again costs a twentieth of drawing it
 local function file(t, d) return 'art' .. t.id .. '_' .. d .. '.txt' end
 local function keep(t, d, c)
@@ -433,28 +452,74 @@ local function kept(t, d, key)
   end
   if #c.out > 0 then return c end
 end
-function Art.ready(t, d)
-  local c = Art.cache
-  local key = stamp(t, d)
-  if c and c.key == key then return c end
-  Art.cache = nil -- the old plan goes before the new one is built
-  c = kept(t, d, key)
-  if not c then
-    local out, tall
-    for lod = 0, 3 do Iso.lod = lod; out, tall = build(t, d); if #out <= 800 then break end end
+-- On a layer the picture is drawn anew in one go; it stays there while the player is on other screens
+local laying -- a plan half way onto the layer: its key, the layer, the heights, the next row
+local function laid(t, d, key)
+  local M = S.Map
+  local img = M and M.board()
+  if not img then laying = nil; return end
+  if not (laying and laying[1] == key and laying[2] == img) then laying = { key, img, {}, BACK } end
+  local tall, from = laying[3], laying[4]
+  local to = from == BACK and 1 or min(FRONT, from + 2)
+  local ok = M.paint(function(g)
     Iso.lod = 0
-    Iso.out = {}
-    for n = 1, 36 do tall[n] = (tall[n] or 10) // 1 end
-    c = { key = key, out = out, tall = tall }
-    keep(t, d, c)
-  end
-  Art.cache = c
-  return c
+    Iso.canvas(HX, HY, CX, CY - TOP)
+    Iso.record(true)
+    build(t, d, g, tall, from, to)
+  end)
+  Iso.record()
+  if not ok then laying = nil; return end
+  laying[4] = to + 1
+  if to < FRONT then return false end
+  laying = nil
+  for n = 1, 36 do tall[n] = (tall[n] or 10) // 1 end
+  return { key = key, img = img, tall = tall }
 end
-function Art.forget() Art.cache = nil end
+local making -- the picture being made in steps: { key, coroutine }
+-- One step towards the picture; true when it is ready
+function Art.step(t, d)
+  local key = stamp(t, d)
+  if not Art.stale(t, d) then return true end
+  if not (making and making[1] == key) then
+    Art.cache, making = nil, nil -- the old plan goes before the new one is built
+    local c = laid(t, d, key)
+    if c == false then return end -- some rows are on the layer, the rest at the next step
+    Art.cache = c or kept(t, d, key)
+    if Art.cache then return true end
+    making = { key, coroutine.create(function()
+      local out, tall
+      for lod = 0, 3 do Iso.lod = lod; out, tall = build(t, d); if #out <= 800 then break end end
+      Iso.lod = 0
+      Iso.out = {}
+      for n = 1, 36 do tall[n] = (tall[n] or 10) // 1 end
+      return { key = key, out = out, tall = tall }
+    end) }
+    return
+  end
+  local co = making[2]
+  Iso.co = co
+  for _ = 1, STEPS do
+    local ok, c = coroutine.resume(co)
+    if not ok then making = nil; Iso.lod = 0; error(c, 0) end
+    if c then
+      making = nil
+      keep(t, d, c)
+      Art.cache = c
+      return true
+    end
+  end
+end
+-- can it be made in the call of the tap, with no word on the screen
+function Art.quick() return S.Map and S.Map.board() ~= nil end
+function Art.ready(t, d)
+  while not Art.step(t, d) do end
+  return Art.cache
+end
+-- a picture on the layer takes no memory of ours: only its heights are kept
+function Art.forget() making, laying = nil, nil; if Art.cache and not Art.cache.img then Art.cache = nil end end
 function Art.draw(g, t, d)
   local c = Art.ready(t, d)
-  Iso.show(g, c.out)
+  if c.img then g:image(c.img, 0, TOP, { src = { x = 0, y = 0, w = 480, h = LOW + 1 } }) else Iso.show(g, c.out) end
   return c
 end
 -- Middle of the plot (1..36) on the screen, and the height of what stands there
@@ -493,8 +558,9 @@ function Art.label(g, n, s, own)
   local x, y = Art.spot(n)
   local w = S.U.width(s, 16) + (own and 14 or 10)
   local lx, ly = clamp(x - w // 2, 2, 478 - w), y + HY - 15
-  if ly + 20 > BOT then ly = BOT - 20 end
-  g:rect(lx, ly, w, 19, { fill = true, color = 0 }); g:rect(lx, ly, w, 19)
-  if own then g:rect(lx, ly, 4, 19, { fill = true }) end
+  local high = clamp((S.U.font(16).line_height or 16) + 2, 19, 22)
+  if ly + high >= BOT then ly = BOT - high - 1 end
+  g:rect(lx, ly, w, high, { fill = true, color = 0 }); g:rect(lx, ly, w, high)
+  if own then g:rect(lx, ly, 4, high, { fill = true }) end
   g:text(lx + (own and 9 or 5), ly, s, { font = S.U.font(16) })
 end

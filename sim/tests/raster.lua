@@ -79,6 +79,7 @@ print('raster: lines, clipping, fills, bmp OK')
 do
   local fk, cv = dofile('sim/tests/fake.lua')({ scratch = true, seed = 5, timers = true })
   ctx = fk
+  fk.layers = nil -- the way of a reader without layers
   dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
   on_load(fk)
   local S = Sim
@@ -100,7 +101,7 @@ do
     for _, op in ipairs(cv:ops()) do if op[1] == 'I' then img = true end end
     assert(img and not S.err, 'no picture in town ' .. t)
   end
-  assert(most <= 1200000, 'a step of the picture worked ' .. most .. ' steps')
+  assert(most <= 1400000, 'a step of the picture worked ' .. most .. ' steps')
   assert(frame <= 400000, 'a frame with a ready picture worked ' .. frame .. ' steps')
   print('raster: the largest world, longest step', most, 'longest frame', frame)
 end

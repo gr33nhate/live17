@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.37.0', ru = true }
+Sim = { ver = '0.46.0', ru = true }
 local S = Sim
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
@@ -12,9 +12,20 @@ function S.memKB()
   if ok and type(v) == 'number' then return math.floor(v / 1024) end
   return collectgarbage and math.floor(collectgarbage('count')) or 0
 end
-function S.collect()
+-- Where the time of a slow call goes: milliseconds spent on reading code, texts and fonts from the card and on
+-- collecting garbage since the call began (61_log shows them for the slowest call of each kind)
+S.spent = {}
+function S.timed(kind, fn, ...)
+  local ok, t = pcall(function() return ctx.clock:millis() end)
+  if not ok or type(t) ~= 'number' then return fn(...) end
+  local a, b = fn(...)
+  S.spent[kind] = (S.spent[kind] or 0) + (((math.tointeger(ctx.clock:millis()) or 0) - (math.tointeger(t) or 0)) & 0x7FFFFFFF)
+  return a, b
+end
+local function sweep()
   if not pcall(function() ctx.gc:collect() end) and collectgarbage then collectgarbage() end
 end
+function S.collect() S.timed('gc', sweep) end
 -- Before a file or a long string is read or put together. Lua frees its garbage when a table does not fit, but the
 -- buffer of a C function (a file, table.concat, gsub) just fails: the call must find free memory. 01_cold sets the bar
 local rest = 0 -- what was in use after the last collection: with no new garbage another one gives nothing
@@ -46,7 +57,7 @@ local function bounds(idx, n)
   for k = i, stop - 1, 2 do off = off + digits[idx:byte(k)] * 64 + digits[idx:byte(k + 1)] end
   return off, off + signs(idx,stop,2)
 end
--- Text and data are split into files of 512 records. Offsets in the index are global.
+-- Texts are split into files of 512 records, data (its lines are longer) into files of 256. Offsets in the index are global.
 -- A failed open or short read must never promote the whole language to a Lua string.
 local function closeBlock(b)
   if b.rd then pcall(b.rd.close, b.rd) end
@@ -56,18 +67,18 @@ local function bankOpen(name)
   S.room()
   local idx = ctx.package:read(name .. 'idx.txt')
   if type(idx) ~= 'string' then error('no index: ' .. name, 0) end
-  return {name=name, idx=idx, cache={}, n=0}
+  return {name=name, idx=idx, cache={}, n=0, per=name=='decks' and 256 or 512}
 end
 local function readLine(rd, off)
   if rd:seek(off) == false then return end
   return rd:read_line()
 end
 local function record(b, n)
-  local block = n // 512
+  local block = n // b.per
   local off, stop = bounds(b.idx, n)
   if b.block ~= block then
     closeBlock(b)
-    b.start = bounds(b.idx, block * 512)
+    b.start = bounds(b.idx, block * b.per)
     b.file = b.name .. block .. '.txt'
     S.room()
     local p = ctx.package
@@ -117,10 +128,10 @@ local function bankGet(n, once)
   end
   local s = b.cache[n]
   if s then return s end
-  s = record(b,n)
+  s = S.timed('text', record, b, n)
   if s:find('\1', 1, true) then s = s:gsub('\1', '\n') end
   if once then return s end
-  if b.n >= 64 then b.cache, b.n = {}, 0 end
+  if b.n >= (S.POOL and S.POOL >= S.RICH and 256 or 64) then b.cache, b.n = {}, 0 end
   b.cache[n], b.n = s, b.n + 1
   return s
 end
@@ -194,11 +205,22 @@ function S.data(base, n, total, keys)
   return setmetatable({ base = base, n = n, total = total, keys = keys }, Deck)
 end
 local function bankMark(code) return bankGet(signs(code, 1, 3)) end
+-- Words of an age: '[1935:телега|грузовик]' in a text is the first word before the year 1935 and the second from it on.
+-- So a page written for 1900 can still be read in 1980
+local function aged(y, a, b) return S.now < tonumber(y) and a or b end
 function S.L(a, b)
   local s
   if S.ru then s = a or b else s = b or a end
-  if type(s) == 'number' then return s < 0 and bankGet(-s) or tostring(s) end
-  if type(s) == 'string' and s:find('\11', 1, true) then return (s:gsub('\11(...)', bankMark)) end
+  if type(s) == 'number' then
+    if s >= 0 then return tostring(s) end
+    s = bankGet(-s)
+  elseif type(s) ~= 'string' then return s
+  elseif s:find('\11', 1, true) then s = s:gsub('\11(...)', bankMark) end
+  if s and s:find('[1', 1, true) then
+    local st = S.st
+    S.now = st and st.y0 and st.day and st.y0 + st.day // 336 or 1900
+    s = s:gsub('%[(1%d%d%d):([^|%]]*)|([^%]]*)%]', aged)
+  end
   return s
 end
 -- a pair {'рус', 'eng'} kept in a table

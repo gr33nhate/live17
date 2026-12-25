@@ -631,9 +631,14 @@ Scene.def('bz', { t = function(a) return T(D:get(a.k).t) end, x = function(a) re
 -- urgent: comes whatever came lately
 push = function(k, a, urgent)
   local s = st()
-  if not urgent and (today() < s.nx or Scene.waiting() > 0) then return end
+  -- the everyday ones (12..21) are told once and return after years
+  local calm = k > 11 and k < 22
+  if not urgent and (today() < s.nx or Scene.waiting() > 0 or calm and not S.fresh('bz' .. k, 4)) then return end
   a.k = k
-  if Scene.push('bz', a) then s.nx = today() + 21; return true end
+  if Scene.push('bz', a) then
+    if calm then S.fresh('bz' .. k, 0, true) end
+    s.nx = today() + 21; return true
+  end
 end
 
 -- ------------------------------------------------------------------------------------------------ the rival

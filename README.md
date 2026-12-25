@@ -2,9 +2,11 @@
 
 **English** · [Русский](README.ru.md)
 
+Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on.
+
 A life simulator for the Xteink X4 Pro e-ink reader (XTOS Licorice, 480×800, black and white). It also runs right in the browser. English and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.36.2.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.46.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -52,6 +54,7 @@ The world is a set of records that the rules read. Jobs, prices, illness, rumour
 - **The law.** Each country has its own code, courts, lawyers, prison and a record.
 - **Power.** A mayor, the treasuries of the town and the country, taxes, great building works.
 - **Roads.** Bus, train, plane, your own car or cart, a lift by the roadside. A long journey is shown on the map.
+- **Wild places.** Walk to any square of the map with no road: fishing, mushrooms and berries in season, a night in the tent, huts and caves to be found.
 - **Newspaper and army.** News of the town and the world. Army service, and war.
 - **The end.** An obituary, life goals and challenges.
 - **Difficulty.** Chosen when the world is made.
@@ -68,7 +71,7 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
-1. Download [LifeSim-0.36.2.xtapp](LifeSim-0.36.2.xtapp).
+1. Download [LifeSim-0.46.0.xtapp](LifeSim-0.46.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

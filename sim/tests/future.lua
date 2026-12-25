@@ -223,7 +223,8 @@ do
     for j=1,#opt do
       h.energy,h.cash=100,5000
       st.scenes={}
-      if st.press then st.press.ev={} end
+      -- the page of one kind of event comes once in a year and a half; here every answer is tried
+      if st.press then st.press.ev,st.press.shown,st.pgs={},nil,nil end
       local limit=S.Money.limit()
       pr.spawn(id,t.id)
       if id=='panic' then assert(limit>0 and S.Money.limit()<limit) end

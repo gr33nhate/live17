@@ -5,6 +5,8 @@
 -- 3 married; love 0..100; seen, eve, gift, asked are days. The rest is in S.st.fam:
 --   kids { { n name, f, b day of birth, bond, done age of the last page, edu 1..4, sch 2 private 3 boarding, tut,
 --            st six qualities, up what schooling added, ch character, lv skill, look, away, ad adopted, cash } }
+--   gk { grandchildren: { n name, f, b day of birth, p their parent's place in kids, bond, did { pages seen } } }; a child
+--            who has married keeps the day in k.wed
 --   m there is a mate, want, due (day of the birth), gap, last, kn (clocks of the pages), adopt, gen, k1 k2 hk (parents)
 -- A dollar of the old game is forty cents here.
 local S = Sim
@@ -138,7 +140,7 @@ end
 -- schooling can add two points to a quality and no more
 local function lift(k, j) fit(k); if k.st[j] < 7 and k.up[j] < 2 then k.st[j], k.up[j] = k.st[j] + 1, k.up[j] + 1; return true end end
 Fam.kidName,Fam.age,Fam.lift,Fam.mate=kidName,kidAge,lift,mate
-local function kidOf(a) local f = S.st.fam; return f and f.kids[a.k or 0] end
+local function kidOf(a) local f = S.st.fam; return f and (a.g and f.gk and f.gk[a.g] or f.kids[a.k or 0]) end
 local function near(a, n) local k = kidOf(a); if k then k.bond = clamp(k.bond + n, 0, 100) end end
 -- a try that leans on a quality of the hero
 local function try(j, base) return S.rnd(100) <= base + 30 + Hero.q(j) * 8 end
@@ -148,6 +150,7 @@ local function try(j, base) return S.rnd(100) <= base + 30 + Hero.q(j) * 8 end
 local cases = S.People.cases
 -- who a page is about: a child (k), a parent (kin), a name not yet given (nm), or the mate (p)
 local function nameOf(a)
+  if a.g then local g = (F().gk or {})[a.g]; return g and kidName(g) or '' end
   if a.who then return first(a.who) end
   if a.k then local k = kidOf(a); return k and kidName(k) or '' end
   if a.nm then tmp.f, tmp.n = a.f, a.nm; return first(tmp) end
@@ -164,6 +167,8 @@ local function say(v, a)
   local t = S.st.towns[a.c or hero().town]
   s = s:gsub('{n}', raw(n)):gsub('{g}', raw(gen)):gsub('{v}', raw(acc)):gsub('{c}', t and raw(Town.name(t)) or '?')
     :gsub('{m}', raw(a.v and S.money(a.v) or a.m))
+  -- {r} the son or the daughter whose child this is
+  if a.r then local k = F().kids[a.r]; s = s:gsub('{r}', raw(k and kidName(k) or '')) end
   if S.ru and a.kin then
     for _, k in ipairs{ 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' } do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. S.lower(k) end) end
   end
@@ -185,6 +190,7 @@ local function apply(fx, a, notes)
   local k = kidOf(a)
   if k then
     if fx.bond then k.bond = clamp(k.bond + fx.bond, 0, 100); notes[#notes + 1] = kidName(k) .. L(': близость ', ': closeness ') .. signed(fx.bond) .. '.' end
+    if fx.lv then k.lv = min(60, (k.lv or 0) + fx.lv) end
     if fx.kidedu then k.edu = max(k.edu or 1, fx.kidedu) end
     if fx.away then k.away, k.sch, k.tut = true, nil, nil end
   end
@@ -194,7 +200,7 @@ end
 local function costOf(op, a) local c = op.cost; if type(c) == 'function' then c = c(a) end; return c end
 -- a page in the old shape. An option: { label, changes or function(h, a, notes), what came of it [, changes],
 --   cost = cents or function(a), can = function(a) -> why not }
-local function choices(t, x, opts, d)
+local function choices(id, t, x, opts, d)
   d = d or {}
   local o = {}
   for i, op in ipairs(opts) do
@@ -227,17 +233,17 @@ local function choices(t, x, opts, d)
         return op.can and op.can(a) or c and short(c) or nil
       end }
   end
-  return { t = function(a) return say(t, a) end, x = function(a) return say(x, a) end, o = o, who = d.who }
+  return { t = function(a) return say(t, a) end, x = function(a) return say(S.vary('f_' .. id, x, a), a) end, o = o, who = d.who }
 end
 -- Keep the registration stable for queued scenes and habits. Only materialize the
 -- most recently read page, including its choices and their captured effects.
 local current, content
 local pageMeta = { __index = function(p, key)
-  if current ~= p then current, content = p, choices(p[1]()) end
+  if current ~= p then current, content = p, choices(p[2], p[1]()) end
   return content[key]
 end }
 local function page(id, make)
-  Scene.def('f_' .. id, setmetatable({make}, pageMeta))
+  Scene.def('f_' .. id, setmetatable({make, id}, pageMeta))
 end
 local function waits(id, a)
   for _, e in ipairs(S.st.scenes or {}) do if e.id == id and (not a or e.a.k == a.k and e.a.kin == a.kin) then return true end end
@@ -325,6 +331,7 @@ addKid = function(fem, years, n, adopted)
   f.due, f.want = nil, nil
   lookOf(k); fit(k)
   S.news({ 'В семье теперь есть {1}.', 'The family now has {1}.' }, 0, kidPair(k))
+  S.Bio.mile('kid', kidPair(k))
   return k
 end
 local function cure(a, chance)
@@ -348,6 +355,8 @@ local function wed(feast)
     q.mate = 3
     S.Archive.keep(3,q)
     S.news({ 'Свадьба: {1} {2}.', 'The wedding: {1} {2}.' }, 0, P.pairs(q))
+    local first, last = P.pairs(q)
+    S.Bio.mile('wed', last and { first[1] .. ' ' .. last[1], first[2] .. ' ' .. last[2] } or first)
     if feast then
       for _, c in ipairs(h.pp) do if c.town == h.town and c ~= q then c.rel = clamp(c.rel + 6, 0, 100) end end
       apply({ mood = 25, stress = -20, fame = 10, love = 18 }, a, notes)
@@ -466,6 +475,49 @@ page('k_letter', function() return {'Письмо от {g}', 'A letter from {n}'
   { {'Ответить длинным письмом', 'Write a long answer'}, { bond = 8, stress = -8 }, {'Вы хотели написать три строки. Вышло шесть страниц.', 'You meant to write three lines. It came to six pages.'} },
   { {'Послать $10', 'Send $10'}, toKid(10 * RATE, { bond = 7 }), {'Через месяц деньги вернулись: «Купи себе пальто».', 'A month later the money came back: "Buy yourself a coat."'}, can = function() return short(10 * RATE) end },
   { {'Позвать в гости', 'Invite {him|her}'}, { bond = 10, mood = 14, energy = -5 }, {'{n} {приехал|приехала} на два дня и {починил|починила} всё, что скрипело.', '{n} came for two days and mended everything that creaked.'} } }, KID end)
+-- The grandchildren: a wedding, a birth, then one page for each age of each of them
+page('k_wed', function() return {'Свадьба', 'A wedding'}, {'{n} {привёл|привела} знакомиться и {сел|села} так, чтобы вы видели обоих сразу. «Мы решили. Нет, не посоветоваться. Сказать». Чай остыл, никто не заметил.', '{n} brought somebody to meet you and sat so that you could see them both at once. "We have decided. No, not to ask you. To tell you." The tea went cold and nobody noticed.'}, {
+  { {'Дать на свадьбу · $30', 'Give money for the wedding · $30'}, function(h, a, notes) if not spend(30 * RATE) then return false end; kidOf(a).wed = S.st.day; apply({ bond = 12, mood = 16 }, a, notes) end, {'Гуляли два дня. На третий обнаружили, что гармонист ничей: пришёл на звук.', 'They feasted for two days. On the third it turned out that the accordion player belonged to nobody: he had followed the sound.'}, can = function() return short(30 * RATE) end },
+  { {'Сказать тост', 'Propose a toast'}, function(h, a, notes) kidOf(a).wed = S.st.day; apply({ bond = 9, mood = 14, fame = 2 }, a, notes) end, {'Вы готовили речь неделю, а сказали четыре слова. Их потом повторяли весь вечер.', 'You prepared a speech for a week and said four words. They were repeated all evening.'} },
+  { {'Спросить, не рано ли', 'Ask whether it is too soon'}, function(h, a, notes) kidOf(a).wed = S.st.day; apply({ bond = -8, mood = 4 }, a, notes) end, {'«Рано», — согласились оба и назначили на субботу.', '"It is," they both agreed, and set it for Saturday.'} } }, KID end)
+local function gkAs(d)
+  return { function(a) tmp.f, tmp.n = a.f, freeName(a.f, a.i + d); return first(tmp) end, function(h, a)
+    local f = F()
+    f.gk = f.gk or {}
+    local g = { n = freeName(a.f, a.i + d), f = a.f or nil, b = S.st.day, p = a.k, bond = 50 }
+    f.gk[#f.gk + 1] = g
+    local k = kidOf(a)
+    if k then k.bond = clamp(k.bond + 6, 0, 100) end
+    Hero.fx({ mood = 24 })
+    S.Bio.mile('grand', kidPair(g))
+    return kidName(g) .. L('. Имя решили вместе, и крикнули в ответ оба: младенец и вы.', '. You chose the name together, and two voices answered it: the baby\'s and yours.')
+  end }
+end
+page('gk_born', function() return {'Телеграмма', 'A telegram'}, {'«{РОДИЛСЯ|РОДИЛАСЬ} ТЧК {ПОХОЖ|ПОХОЖА} НА ВАС ТЧК ПРОСТИТЕ ТЧК КАК НАЗВАТЬ». Подпись: {r}. Вы перечитали трижды и пошли сообщать соседям, хотя три часа ночи.', '"BORN STOP LOOKS LIKE YOU STOP SORRY STOP WHAT NAME." Signed: {r}. You read it three times and went to tell the neighbours, though it was three in the morning.'}, { gkAs(0), gkAs(4) }, { quiet = true } end)
+page('gk_first', function() return {'Первый визит', 'The first visit'}, {'{n} впервые у вас в гостях. {Он|Она} {обошёл|обошла} комнату на четвереньках, проверил{|а} всё на прочность и остановил{ся|ась} перед вашими ботинками. Кажется, это лучшее, что есть в доме.', '{n} is visiting you for the first time. {He|She} went round the room on all fours, tested everything for strength and stopped in front of your boots. They seem to be the best thing in the house.'}, {
+  { {'Отдать ботинки', 'Give up the boots'}, { bond = 10, mood = 14 }, {'Один вернули к вечеру. Второй уехал.', 'One was returned by evening. The other left on the train.'} },
+  { {'Лечь рядом на пол', 'Lie down on the floor too'}, { bond = 12, mood = 16, energy = -6 }, {'Снизу комната оказалась гораздо интереснее. Встать помогали вдвоём.', 'From below the room was much more interesting. It took two people to help you up.'} } }, KID end)
+page('gk_why', function() return {'Почему', 'Why'}, {'{n} спрашивает «почему» с самого утра. К обеду дошли до того, почему небо не падает, почему {r} вас слушается и почему вы вздыхаете.', '{n} has been asking "why" since morning. By lunch you had reached why the sky does not fall, why {r} does as you say, and why you are sighing.'}, {
+  { {'Отвечать до конца', 'Answer to the very end'}, { bond = 12, energy = -14, mood = 10 }, {'К вечеру вы поняли, что не знаете, почему. Искали вместе в словаре, на полу.', 'By evening you realised that you did not know why. You looked it up together in the dictionary, on the floor.'} },
+  { {'Спросить в ответ: «А ты как думаешь?»', 'Ask back: "What do you think?"'}, { bond = 9, mood = 12, energy = 4 }, {'Небо, оказывается, держат птицы, по очереди. Вы записали.', 'It turns out that birds hold up the sky, taking turns. You wrote it down.'} } }, KID end)
+page('gk_summer', function() return {'Лето у вас', 'A summer at your place'}, {'{r} привозит вам {v} на всё лето. В чемодане сандалии, банка с жуком и список на двух страницах, чего нельзя. Поезд ещё не тронулся, а {n} уже {спросил|спросила}, что из списка можно.', '{r} is leaving {n} with you for the whole summer. In the suitcase there are sandals, a beetle in a jar and two pages of things not allowed. The train had not even started when {n} asked which of them were allowed.'}, {
+  { {'Удочка, река, никаких списков', 'A rod, a river, no lists'}, { bond = 16, mood = 18, energy = -14 }, {'Рыбы не поймали. {n} потом всем {рассказывал|рассказывала}, какая она была.', 'You caught no fish. {n} told everyone afterwards how big it was.'} },
+  { {'Учить своему делу', 'Teach your craft'}, { bond = 9, mood = 10, energy = -12, lv = 8 }, {'К августу у {g} были свои инструменты и своё мнение о ваших.', 'By August {n} had tools of {his|her} own and an opinion of yours.'} },
+  { {'Соблюдать список', 'Keep to the list'}, { bond = -2, mood = 3 }, {'Лето прошло без единой царапины. Жук сбежал первым.', 'The summer passed without a scratch. The beetle was the first to escape.'} } }, KID end)
+page('gk_glass', function() return {'Стекло', 'The window pane'}, {'Соседское окно разбито. {n} стоит посреди двора с самым честным лицом на свете. Такое лицо вы видели один раз, в зеркале, лет в десять.', 'A neighbour\'s window is broken. {n} stands in the middle of the yard with the most honest face in the world. You have seen that face once, in a mirror, at about ten.'}, {
+  { {'Заплатить и вставить вместе · $4', 'Pay and put it in together · $4'}, { cash = -4, bond = 12, mood = 8, energy = -8 }, {'Стекло вставили криво. Сосед сказал, что так даже светлее.', 'The pane went in crooked. The neighbour said it was even brighter that way.'} },
+  { {'Сказать, что это вы', 'Say that it was you'}, { bond = 16, mood = 10, fame = -2 }, {'Сосед долго смотрел на вас, потом на мяч у вас под мышкой. {n} с того дня говорит вам правду. Другим не всегда.', 'The neighbour looked at you for a long time, then at the ball under your arm. Since that day {n} tells you the truth. Others not always.'} },
+  { {'Позвонить родителям', 'Call the parents'}, { bond = -10 }, {'В трубке помолчали. «А кто у нас раньше бил?» — спрашивает {r}. Дальше говорили о другом.', 'There was a silence on the line. "And who used to break them in our house?" asks {r}. After that you talked of other things.'} } }, KID end)
+page('gk_ask', function() return {'Тайный разговор', 'A private talk'}, {'{n} {приехал|приехала} без предупреждения и второй час ест суп. Потом говорит: «Они хотят, чтобы я {пошёл|пошла} в контору. А я не хочу. Скажи им ты».', '{n} came without warning and has been eating soup for the second hour. Then: "They want me to go into an office. I do not want to. You tell them."'}, {
+  { {'Сказать', 'Tell them'}, { bond = 14, mood = 8, stress = 4 }, {'{r} долго молчит. «Мне ты когда-то то же самое не разрешил<|а>». «Вот поэтому», — ответили вы.', '{r} is silent for a long time. "You once refused me the very same thing." "That is why," you answered.'} },
+  { {'Помочь сказать самим', 'Help to say it without you'}, { bond = 10, mood = 10 }, {'Речь готовили до ночи. {n} {уехал|уехала} утром, забыв бумажку. Она и не понадобилась.', 'You worked on the speech until night. {n} left in the morning and forgot the paper. It was not needed.'} },
+  { {'Встать на сторону родителей', 'Side with the parents'}, { bond = -12 }, {'Суп доели молча. Тарелку {n} {вымыл|вымыла} очень тщательно.', 'The soup was finished in silence. {n} washed the plate very carefully.'} } }, KID end)
+page('gk_grown', function() return {'Взрослый гость', 'A grown-up guest'}, {'В дверь постучали. На пороге {высокий молодой человек|высокая молодая женщина} с вашими ушами. «Я проездом. На час». {n} снял{|а} пальто, повесил{|а} на детский крючок, и крючок выдержал.', 'There was a knock. In the doorway stood a tall young {man|woman} with your ears. "I am passing through. Just for an hour." {n} took off the coat, hung it on the child\'s hook, and the hook held.'}, {
+  { {'Отдать часы, что лежали для этого дня', 'Give the watch you kept for this day'}, { bond = 16, mood = 22 }, {'Час прошёл в четыре. {n} {завёл|завела} часы и {опоздал|опоздала} на поезд, нарочно.', 'The hour took four. {n} wound the watch and missed the train, on purpose.'} },
+  { {'Попросить рассказать всё', 'Ask to be told everything'}, { bond = 12, mood = 20, stress = -8 }, {'Вы слушали и узнавали слова, которые сами когда-то говорили. Они стали лучше.', 'You listened and recognised words that you had once said. They had improved.'} } }, KID end)
+page('gk_tea', function() return {'Воскресенье', 'Sunday'}, {'{r} и все остальные приехали разом. Стульев не хватило, сидят на подоконнике, на ящике и друг на друге. Говорят разом. Вы вдруг заметили, что молчите и что вам хорошо.', '{r} and all the others came at once. There were not enough chairs, so they sit on the window sill, on a crate and on one another. All talk at once. You suddenly noticed that you were silent, and that you were happy.'}, {
+  { {'Запомнить', 'Remember it'}, { mood = 24, stress = -12 }, {'Кто сидел где, кто что сказал, как упала ложка. Всё запомнили.', 'Who sat where, who said what, how the spoon fell. You remembered it all.'} },
+  { {'Стукнуть ложкой и рассказать ту самую историю', 'Tap a spoon and tell that same old story'}, { mood = 18, bond = 8 }, {'Её знают наизусть и подсказывают. В этот раз вы изменили конец, и все закричали.', 'They know it by heart and prompt you. This time you changed the ending, and everybody shouted.'} } }, KID end)
 local function fromKid(n)
   return function(h, a, notes)
     local k = kidOf(a)
@@ -601,6 +653,37 @@ local function household(h, f, q)
   end
 end
 
+-- the next generation: a grown child marries, children come, and each of them is met once at every age
+local GK = { { 'first', 1, 3 }, { 'why', 4, 6 }, { 'summer', 7, 11 }, { 'glass', 8, 12 }, { 'ask', 14, 17 }, { 'grown', 18, 24 }, { 'tea', 2, 16 } }
+local function later(f)
+  local st = S.st
+  if st.day < (f.kg or 0) then return false end
+  f.gk = f.gk or {}
+  local many = {}
+  for _, g in ipairs(f.gk) do many[g.p] = (many[g.p] or 0) + 1 end
+  for i, k in ipairs(f.kids) do
+    local a = kidAge(k)
+    if not k.wed and a >= 21 and a <= 40 and S.rnd(90) == 1 then
+      if push('k_wed', { k = i, f = k.f }) then f.kg = st.day + 28; return true end
+    elseif k.wed and st.day - k.wed > 280 and a <= 44 and (many[i] or 0) < 3 and #f.gk < 9 and S.rnd(110) == 1 then
+      if push('gk_born', { k = i, r = i, f = S.rnd(2) == 1, i = S.rnd(12) }) then f.kg = st.day + 28; return true end
+    end
+  end
+  if #f.gk == 0 or S.rnd(4) > 1 then return false end
+  local can = {}
+  for i, g in ipairs(f.gk) do
+    local a = kidAge(g)
+    for j, e in ipairs(GK) do if a >= e[2] and a <= e[3] and not (g.did or ''):find(j, 1, true) then can[#can + 1] = { i, j } end end
+  end
+  local e = can[1] and can[S.rnd(#can)]
+  if not e then return false end
+  local g = f.gk[e[1]]
+  if not push('gk_' .. GK[e[2]][1], { g = e[1], r = g.p, f = g.f }) then return false end
+  g.did = (g.did or '') .. e[2]
+  f.kg = st.day + 50 + S.rnd(90)
+  return true
+end
+
 local PAGES = { 1, 3, 5, 7, 9, 11, 13, 15, 18 }
 local PART = { 'quarrel_money', 'quarrel_time', 'partner_ill', 'partner_offer', 'partner_day' }
 local function week()
@@ -671,6 +754,7 @@ local function week()
     local e = can[1] and can[S.rnd(#can)]
     if e and e[1] ~= f.lastKn and push(e[1], { k = e[2], f = f.kids[e[2]].f, v = e[3] }) then f.lastKn, f.kn = e[1], st.day + 70 + S.rnd(90); return end
   end
+  if later(f) then return end
   if st.day < f.gap then return end
   local can = {}
   if together(q) then for _, s in ipairs(PART) do can[#can + 1] = { s, { p = 1, f = q.f } } end end
@@ -688,7 +772,9 @@ local function week()
   end
   if #can > 0 and S.rnd(3) == 1 then
     local e = can[S.rnd(#can)]
-    if e[1]~=f.last then
+    local key=e[1]..(e[2].kin or e[2].k or '')
+    if e[1]~=f.last and S.fresh(key,3) then
+      S.fresh(key,0,true)
       local bills=e[1]=='kin_ill' and S.Household.bills(kin(e[2].kin))
       if bills or push(e[1],e[2]) then f.last,f.gap=e[1],st.day+26+S.rnd(24) end
     end
@@ -753,6 +839,24 @@ local function surname(name, fem)
     if adj then s = adj .. (fem and 'ская' or 'ский') end
   end
   return s
+end
+-- a son or a daughter with a family of their own goes on: the husband or wife is beside them, the grandchildren are
+-- the children now
+local function married(h, k, i, gk, fam)
+  local st = S.st
+  local town = st.towns[h.town]
+  local r = S.hash(st.seed, k.wed, 23)
+  local q = { f = not k.f, n = r % 12 + 1, s = h.s, age = clamp(h.age0 - 3 + r // 12 % 7, 18, 60), town = h.town, rel = 80, met = k.wed, last = st.day,
+    lent = 0, home = h.home and h.home.plot or 0, work = workPlot(town, r), mate = 3, love = 70, seen = st.day }
+  table.insert(h.pp, 1, q)
+  while #h.pp > P.MAX() do table.remove(h.pp) end
+  fam.m = true
+  for _, g in ipairs(gk) do
+    if g.p == i then
+      local a = kidAge(g)
+      fam.kids[#fam.kids + 1] = { n = g.n, f = g.f, b = g.b, bond = max(40, g.bond or 50), done = a, edu = a >= 7 and 2 or 1, lv = g.lv, away = a >= 21 or nil }
+    end
+  end
 end
 function Fam.continueAs(i)
   local st, old, f = S.st, S.st.hero, F()
@@ -820,11 +924,12 @@ function Fam.continueAs(i)
   S.pay('bank', { town, 'gov' }, h.bank // 100 * duty, 'estate')
   S.Household.split(h,town,share,total)
   if k and (k.cash or 0) > 0 then S.pay('world', 'hero', k.cash, 'estate') end
-  st.fam = { kids = i == 'sp' and f.kids or {}, gap = st.day + 30, gen = f.gen + (i == 'sp' and 0 or 1) }
+  st.fam = { kids = i == 'sp' and f.kids or {}, gk = i == 'sp' and f.gk or nil, gap = st.day + 30, gen = f.gen + (i == 'sp' and 0 or 1) }
+  if k and k.wed then married(h, k, i, f.gk or {}, st.fam) end
   st.scenes = {}
   S.news({ 'Новая глава: вам {1}. Жизнь продолжается.', 'A new chapter: you are {1}. Life goes on.' }, 0, age)
   if years > 0 then S.news({ 'Прошло лет: {1}.', 'Years passed: {1}.' }, 0, years) end
-  if S.Story then S.Story.start('legacy', town) end
+  if S.Story then S.Story.start(i == 'sp' and 'widowed' or far and 'distant' or st.fam.gen > 2 and 'line' or 'legacy', town) end
   if i == 'sp' then push('kn_widow', {}) elseif far then push('kn_far', {}) end
   if S.Map then S.Map.center, S.Map.sel, S.Map.trace, S.Map.pin = nil, nil, nil, nil end
   S.fire('begin')
@@ -969,6 +1074,11 @@ scr.kid = function(i)
   if not k.away and a<18 then
     b[#b+1]={'b',L('Воспитание','Parenting'),function() U.go('parenting',i) end,S.Household.style(k)}
   end
+  if k.wed then
+    local names = {}
+    for _, g in ipairs(f.gk or {}) do if g.p == i then names[#names + 1] = kidName(g) .. ', ' .. kidAge(g) end end
+    b[#b + 1] = { 's', (k.f and L('Замужем', 'Married') or L('Женат', 'Married')) .. (names[1] and L('. Дети: ', '. Children: ') .. table.concat(names, '; ') or '') .. '.' }
+  end
   if k.away then
     b[#b + 1] = { 'b', L('Написать письмо', 'Write a letter'), function()
       S.pay('hero', { h.town, 'gov' }, 3, 'family')
@@ -1100,6 +1210,11 @@ scr.tree = function()
       end
     end } }
   S.Pulse.tree(b,h)
+  if f.gk and f.gk[1] then
+    local names = {}
+    for _, g in ipairs(f.gk) do names[#names + 1] = kidName(g) .. ', ' .. kidAge(g) end
+    b[#b + 1] = { 's', L('Внуки: ', 'Grandchildren: ') .. table.concat(names, '; ') .. '.' }
+  end
   if #kids > 5 then b[#b + 1] = { 's', L('Ещё детей: ', 'More children: ') .. (#kids - 5) .. L(', они ниже.', ', listed below.') } end
   if n == 0 then
     b[#b + 1] = { 't', q and L('Детей пока нет. В «Семье» есть кнопка «Хотим ребёнка». Или приют, если город большой.', 'No children yet. Family has a Want a child button. Or the orphanage, in a big town.')

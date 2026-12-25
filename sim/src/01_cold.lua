@@ -4,8 +4,9 @@
 local S = Sim
 local read = ...            -- index.lua: runs a file of the package; a cold file fails on purpose, so it can be read again
 S.coldEnv = {}              -- the locals of its module that a cold file asks for
-local have, again = {}, nil -- the files in memory; can this host read a file twice?
+local have, again = {}, nil -- the files in memory and, under 0, the number of reads so far; can this host read a file twice?
 local count, evicting = 0, false
+local first, warming = {}, false -- the first files of the session
 -- A computer's pointers are twice as long:
 -- the same game takes 1.45 times as much there
 local ok, bytes = pcall(string.packsize, 'T')
@@ -22,6 +23,7 @@ function S.pool(kb)
   if S.U then S.U.TIGHT = at(1470) end
 end
 S.pool(2048)
+S.RICH = 3600 -- KB measured: with so much the next screens are made ready ahead (the reader has more than 4600)
 -- The studio gives an app 2 MB, the reader gives more, and there the code can stay once it is read. Nobody tells how
 -- much, so strings are piled up until one fails or there is as much as the game can use
 function S.measure()
@@ -41,7 +43,7 @@ S.hits = {}                 -- calls by function, only in a build with SIM_PROFI
 local function drop(keep, kb)
   while count > keep and kb > 0 do
     local old
-    for k, t in pairs(have) do if not old or t.at < have[old].at then old = k end end
+    for k, t in pairs(have) do if k ~= 0 and (not old or t.at < have[old].at) then old = k end end
     have[old] = nil
     count, kb = count - 1, kb - S.ONE
   end
@@ -71,19 +73,38 @@ local function load(file)
   if again == nil then again = fetch(0) ~= nil and fetch(0) ~= nil end
   S.coldTrim()
   local b = ctx and ctx.budget
-  if b and b.extend then pcall(b.extend, b, 4000) end
-  local t, err = fetch(file)
+  if b and b.extend then pcall(b.extend, b) end
+  local t, err = S.timed('code', fetch, file)
   if not t and again then drop(0, 1 << 20); S.collect(); t, err = fetch(file) end
   if not t then error('cannot read c' .. file .. ': ' .. tostring(err), 0) end
   S.coldReads = S.coldReads + 1
-  have[file], t.at = t, 0
+  have[file], t.at, have[0] = t, 0, S.coldReads
   count = count + 1
+  if #first < 12 and not warming then first[#first + 1] = file end
   return t
 end
+-- The files the last session began with (61_log keeps their numbers) are read one by one while the menu is on the
+-- screen: the first page of the life does not wait for them. Returns false when there is nothing left to read
+function S.coldAhead(list, read1)
+  while list[1] and rawget(have, list[1]) do table.remove(list, 1) end
+  if not list[1] then return false end
+  if read1 then
+    warming = true
+    local file = table.remove(list, 1)
+    first[#first + 1] = file
+    if not pcall(load, file) then while list[1] do table.remove(list) end end
+    warming = false
+  end
+  return true
+end
+function S.coldFirst() return table.concat(first, ' ') end
+-- Near two thousand of these stay in memory, so each holds as little as it can: the table and its number. A file
+-- that is not there is read by the table itself
+setmetatable(have, { __index = function(_, file) return load(file) end })
 function S.cold(id)
   return function(...)
-    local t = have[id >> 8] or load(id >> 8)
-    t.at = S.coldReads
+    local t = have[id >> 8]
+    t.at = have[0]
     return t[id & 255](...)
   end
 end

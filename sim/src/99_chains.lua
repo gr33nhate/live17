@@ -193,7 +193,7 @@ local function trigger(k,h)
   elseif k=='estate' then return S.st.fam and S.st.fam.gen>1
   elseif k=='charge' then return workplace(h) and (S.Self.is('record') or #(h.sec or {})>0 or S.Rep.get('workers')<0)
   elseif k=='graft' then return S.Self.is('mayor') or C.sk('law')>=10 or S.Self.trail('honest')>=2
-  elseif k=='lost' then return true
+  elseif k=='lost' then return not h.noKin
   elseif k=='firm' then
     for i,p in ipairs(t.plots) do if T.ownerOf(p)==2 and T.isOpen(t,i) and T.at(t,i).jobs>0 then return true,nil,i end end
   elseif k=='fever' then return h.ill or C.sk('med')>0 or S.st.day>=336
@@ -244,7 +244,10 @@ function M.tick()
     if not a then h.nextArc=d+84; return end
   end
   if d<a.due then return end
-  if d>a.due+84 or not valid(a) then finish(h,a,4); return end
+  if d>a.due+84 or not valid(a) then
+    S.news({'{1}: дело закрылось само, без вас.','{1}: the matter settled itself without you.'},a.town,M.list:get(a.id)[5])
+    finish(h,a,4); return
+  end
   if a.town==h.town then Scene.push('chapter',{id=a.id,stage=a.stage,score=a.score,uid=a.uid,route=a.route}) end
 end
 S.on('week',M.tick)

@@ -13,11 +13,30 @@ local VX, VY = {40,40,0,-40,-40,0}, {-23,23,46,23,-23,-46}
 local rec, spent, seed = {}, 0, 0
 local BLACK, WHITE = {fill=true}, {fill=true, color=0}
 local V = {}
+local DETAIL = 2400 -- the budget of a picture: more than any land takes
+-- Where the pen draws now: the window everything is cut to, how far it is moved, and the layer it goes to (nil: `rec`).
+-- Usually the window is the map's place on the screen and nothing is moved. The detailed map is drawn in points of the
+-- world (a hex 80 by 69), so that pieces drawn at different times fit together. A layer is a ring: what runs over its
+-- edge comes back at the other side, so a piece may go onto it moved in up to four ways
+local CX0, CY0, CX1, CY1 = 0, YA, 479, YB
+local HOME = { 0, 0 }
+local shifts, into = HOME, nil
+local function window(x0, y0, x1, y1, list, g)
+  CX0, CY0, CX1, CY1, shifts, into = x0 or 0, y0 or YA, x1 or 479, y1 or YB, list or HOME, g
+end
 local function rect(x, y, w, h, style, g)
-  local top, bottom = max(YA, y), min(YB + 1, y + h)
+  local top, bottom = max(CY0, y), min(CY1 + 1, y + h)
   if top >= bottom then return end
-  if g then g:rect(x, top, w, bottom - top, style == 0 and WHITE or BLACK)
-  else rec[#rec + 1] = { x, top, w, bottom - top, style } end
+  if g then return g:rect(x, top, w, bottom - top, style == 0 and WHITE or BLACK) end
+  if not into then rec[#rec + 1] = { x + shifts[1], top + shifts[2], w, bottom - top, style }; return end
+  if style ~= 3 then
+    local l, r = max(CX0, x), min(CX1 + 1, x + w)
+    if l >= r then return end
+    x, w = l, r - l
+  end
+  for k = 1, #shifts, 2 do
+    into:rect(x + shifts[k], top + shifts[k + 1], w, bottom - top, style == 0 and WHITE or style == 1 and BLACK or nil)
+  end
 end
 function V.cut(x, y, w, h) rect(x, y, w, h, 0) end
 function V.ink(x, y, w, h) rect(x, y, w, h, 1) end
@@ -44,19 +63,28 @@ end
 local function storeStroke(pts, g)
   if #pts < 4 then return end
   if g then return traceLine(g, pts) end
+  -- moved in place: nobody uses the points after they are handed over
+  local u, v = 0, 0
+  for q = 1, #shifts, 2 do
+    local a, b = shifts[q] - u, shifts[q + 1] - v
+    if a ~= 0 or b ~= 0 then for k = 1, #pts, 2 do pts[k], pts[k + 1] = pts[k] + a, pts[k + 1] + b end end
+    u, v = shifts[q], shifts[q + 1]
+    if into then traceLine(into, pts) end
+  end
+  if into then return end
   spent = spent + 1
   rec[#rec + 1] = S.Iso.pack(pts)
 end
 local function ink(x, y, w, h) spent = spent + 1; V.ink(x, y, w, h) end
 -- Cut a segment to the map area; nil when it lies outside
 local function clip(x1, y1, x2, y2)
-  if x1 >= 0 and x2 >= 0 and x1 <= 479 and x2 <= 479 and y1 >= YA and y2 >= YA and y1 <= YB and y2 <= YB then
+  if x1 >= CX0 and x2 >= CX0 and x1 <= CX1 and x2 <= CX1 and y1 >= CY0 and y2 >= CY0 and y1 <= CY1 and y2 <= CY1 then
     return fl(x1 + 0.5), fl(y1 + 0.5), fl(x2 + 0.5), fl(y2 + 0.5)
   end
   local t0, t1, dx, dy = 0, 1, x2 - x1, y2 - y1
   for s = 1, 4 do
     local p = s == 1 and -dx or s == 2 and dx or s == 3 and -dy or dy
-    local q = s == 1 and x1 or s == 2 and 479 - x1 or s == 3 and y1 - YA or YB - y1
+    local q = s == 1 and x1 - CX0 or s == 2 and CX1 - x1 or s == 3 and y1 - CY0 or CY1 - y1
     if p == 0 then if q < 0 then return nil end
     else
       local r = q / p
@@ -71,7 +99,7 @@ end
 -- Clip only paths crossing the viewport. Keep disconnected runs separate.
 local function stroke(pts, g)
   for i = 2, #pts, 2 do
-    if pts[i] < YA or pts[i] > YB or pts[i-1] < 0 or pts[i-1] > 479 then
+    if pts[i] < CY0 or pts[i] > CY1 or pts[i-1] < CX0 or pts[i-1] > CX1 then
       local run = {}
       for j = 1, #pts - 3, 2 do
         local x, y, u, v = clip(pts[j], pts[j+1], pts[j+2], pts[j+3])
@@ -90,6 +118,25 @@ local function stroke(pts, g)
   storeStroke(pts, g)
 end
 
+-- STAMPS. The same firs, hills, fields, mountains and woodcuts stand on the map hundreds of times. On layers each is
+-- drawn once, onto a layer of its own, and then put where it belongs with one command: a tenth of the work.
+-- stamps[name] = { x, y, w, h, its middle dx, dy, options, layer }; with no stamps the strokes are drawn as before (fn)
+local stamps, stampImg, pressing = {}, nil, false
+local function stamp(name, x, y, fn, ...)
+  local s = into and not pressing and stamps[name]
+  if not s then return fn(...) end
+  local l, t = x - s[5], y - s[6]
+  local r, b = l + s[3], t + s[4]
+  if l > CX1 or t > CY1 or r <= CX0 or b <= CY0 then return end
+  local o = s[7]
+  if l < CX0 or t < CY0 or r > CX1 + 1 or b > CY1 + 1 then -- cut at the edge of the piece
+    local l2, t2 = max(l, CX0), max(t, CY0)
+    o = { src = { x = s[1] + l2 - l, y = s[2] + t2 - t, w = min(r, CX1 + 1) - l2, h = min(b, CY1 + 1) - t2 } }
+    l, t = l2, t2
+  end
+  for k = 1, #shifts, 2 do into:image(s[8], l + shifts[k], t + shifts[k + 1], o) end
+end
+
 -- A pen collects segments in any order and then draws them in as few strokes as it can, going back over
 -- its own line when that is cheaper than lifting
 -- Flat adjacency lists avoid one Lua table per point. Screen coordinates fit in a single integer.
@@ -99,7 +146,7 @@ local function edge(pen, a, b)
   pen.dest[k], pen.prev[k], pen.head[a] = b, pen.head[a], k
 end
 local function vertex(pen, x, y)
-  local key = x * 1024 + y
+  local key = (x + 64) * 4096 + y + 64 -- the world is up to 2400 points wide, and the view may stand 40 outside it
   local v = pen.id[key]
   if not v then v = #pen.pos + 1; pen.id[key], pen.pos[v], pen.head[v] = v, key, 0 end
   return v
@@ -124,7 +171,7 @@ local function drawPen(pen)
       storeStroke(out); out = { x, y }
     end
     local xy = pen.pos[v]
-    out[#out + 1] = xy // 1024; out[#out + 1] = xy % 1024
+    out[#out + 1] = xy // 4096 - 64; out[#out + 1] = xy % 4096 - 64
   end
   -- the next line from here, taken off the lists of both its ends
   local function take(v)
@@ -236,7 +283,13 @@ end
 -- A fir has at most 24 points and an oak 19. Share a short baseline where trees touch.
 -- stroke() packs immediately, so both the points and their storage can be reused.
 local treePts
+local function sprout(x, y, h, oak)
+  local pts = {}
+  if oak then oakPts(pts, x, y, h / 15) else firPts(pts, x, y, h) end
+  stroke(pts)
+end
 local function tree(x, y, h, oak, join)
+  if into and stampImg and not pressing then return stamp((oak and 'o' or 'f') .. h, x, y, sprout, x, y, h, oak) end
   if oak then oakPts(treePts, x, y, h / 15) else firPts(treePts, x, y, h) end
   if not join then
     stroke(treePts)
@@ -245,6 +298,17 @@ local function tree(x, y, h, oak, join)
 end
 local function trees(list)
   local joined = false
+  if into and stampImg then
+    local last
+    for _, t in ipairs(list) do
+      tree(t[1], t[2], t[3], t[4])
+      joined = last and not joined and not (t[4] and last[4]) and abs(t[1] - last[1]) <= 24 and abs(t[2] - last[2]) <= 5
+      -- two neighbours share the ground: the line from the foot of one to the skirt of the next
+      if joined then stroke({ last[1], last[2], t[1] - (t[4] and 1 or round(t[3] * 0.42)), t[2] - (t[4] and 0 or 3) }) end
+      last = t
+    end
+    return
+  end
   for k,t in ipairs(list) do
     local n = list[k+1]
     joined = not joined and n and not (t[4] and n[4]) and abs(n[1]-t[1]) <= 24 and abs(n[2]-t[2]) <= 5
@@ -255,7 +319,7 @@ end
 -- A mountain: uneven outline, a broken ridge and hachures running down the dark side.
 -- `lim(y)` is the left edge of a nearer mountain
 local function mountain(i, x, y, r, wl, wr, lim)
-  local function j(k, n) return roll(i, 930 + k + r, n) - 1 end
+  local function j(k, n) return hash(7, i, 930 + k + r) % n end -- i: which of the four kinds, the same in every world
   local pts = { x - wl, y + r }
   for k = 3, 1, -1 do pts[#pts + 1] = x - round(wl * k / 4) + j(k, 5) - 2; pts[#pts + 1] = y + round(r * k / 4) - j(k + 4, 4) end
   pts[#pts + 1] = x; pts[#pts + 1] = y
@@ -299,7 +363,7 @@ local function at(x, y, pts)
   stroke(out)
 end
 -- A rounded hill with hachures under its crest
-local function hill(x, y, w, h)
+local function mound(x, y, w, h)
   local pts = {}
   for k = 0, 8 do
     local t = k / 8
@@ -314,6 +378,8 @@ local function hill(x, y, w, h)
   end
   stroke(pts)
 end
+
+local function hill(x, y, w, h) stamp('h' .. w .. '_' .. h, x, y, mound, x, y, w, h) end
 
 local Art = {}
 function Art.house(x, y, w, h, r, win)
@@ -354,27 +420,64 @@ local function townPic(g, d, x, y)
   for k = 1, #d[4], 4 do
     local p, q, w, h = d[4]:byte(k, k + 3)
     local l = x + num(p) - d[1]
-    local r = min(480, l + num(w)); l = max(0, l)
+    local r = min(CX1 + 1, l + num(w)); l = max(CX0, l)
     if r > l then rect(l, y + num(q) - d[2], r - l, num(h), 0, g) end
   end
   for w in d[3]:gmatch('%S+') do
     local t = { w:byte(1, -1) }
-    for k = 1, #t, 2 do t[k], t[k + 1] = clamp(num(t[k]) - d[1] + x, 0, 479), num(t[k + 1]) - d[2] + y end
+    for k = 1, #t, 2 do t[k], t[k + 1] = num(t[k]) - d[1] + x, num(t[k + 1]) - d[2] + y end
     stroke(t, g)
   end
 end
 -- Grass is a single stroke, two pointed blades and two side stems. Only store its origin.
+local function blades(x, y)
+  local lean = x % 4 - 2 -- keeps the same shape as the map pans by 40 or 80 pixels
+  return {x-5,y-3, x-2,y+2, x-2+lean,y-5, x,y+2, x+2+lean,y-4, x+2,y+2, x+5,y-3}
+end
 local function grass(x, y)
-  if y >= YA + 5 and y <= YB - 2 then
-    rec[#rec+1] = x * 1024 + y
+  if into then return stroke(blades(x, y)) end
+  if y >= CY0 + 5 and y <= CY1 - 2 then
+    rec[#rec+1] = (x + shifts[1]) * 1024 + y + shifts[2]
     spent = spent + 1
   end
 end
-local function drawGrass(g, pos)
-  local x,y = pos // 1024, pos % 1024
-  local lean = x % 4 - 2 -- keeps the same shape as the map pans by 40 or 80 pixels
-  traceLine(g, {x-5,y-3, x-2,y+2, x-2+lean,y-5, x,y+2, x+2+lean,y-4, x+2,y+2, x+5,y-3})
+local function drawGrass(g, pos) traceLine(g, blades(pos // 1024, pos % 1024)) end
+-- The mountains of a hex, one of eight kinds of each of the three groups; 'b' = beside a road
+local function range(f, v, x, y)
+  if f == 'b' then mountain(v, x - 20, y - 30, 20, 13, 13); mountain(v, x + 21, y + 4, 19, 13, 13)
+  elseif f == 0 then
+    local mx, my = x + 18, y - 8
+    mountain(v, x - 9, y - 38, 48, 24, 25, function(yy) return yy < my and 999 or mx - (yy - my) * 15 / 30 end)
+    mountain(v, mx, my, 30, 15, 17)
+  elseif f == 1 then
+    local mx, my = x - 14, y - 14
+    mountain(v, mx, my, 36, 20, 20)
+    mountain(v, x + 14, y - 34, 30, 13, 18)
+    stroke({ x + 8, y + 4, x + 14, y - 2, x + 20, y + 5, x + 28, y + 14, x + 20, y + 7, x + 23, y + 14, x + 16, y + 3, x + 17, y + 12 })
+  else
+    mountain(v, x, y - 40, 34, 18, 20)
+    mountain(v, x - 19, y - 2, 26, 15, 14); mountain(v, x + 18, y, 25, 14, 15)
+  end
 end
+-- a patchwork of fields: every parcel is ploughed its own way
+local function fields(f, x, y)
+  local function parcel(ox, oy, w, h, dir, step)
+    local pts, flip = {}, false
+    local function q(u, v) return round(x + ox + u + v * 0.45), round(y + oy + v - u * 0.22) end
+    local function p(u, v) local a, b = q(u, v); pts[#pts + 1] = a; pts[#pts + 1] = b end
+    p(0, 0); p(w, 0); p(w, h); p(0, h); p(0, 0)
+    for k = step, (dir and w or h) - 1, step do
+      local a, b = dir and k or 0, dir and 0 or k
+      local c, d = dir and k or w, dir and h or k
+      if flip then a, b, c, d = c, d, a, b end
+      flip = not flip
+      p(a, b); p(c, d)
+    end
+    stroke(pts)
+  end
+  parcel(-34, -12, 26, 17, f, 4); parcel(-4, -20, 30, 18, not f, 3); parcel(-24, 10, 22, 17, not f, 99); parcel(3, 3, 25, 18, f, 5)
+end
+local function farm(x, y) Art.house(x, y, 10, 6, 5) end
 -- Relief and nature. `busy` = a road crosses the hex, so its middle stays free
 local function drawNature(i, x, y, busy)
   local wi = W(i)
@@ -395,7 +498,7 @@ local function drawNature(i, x, y, busy)
   local relief, biome = T(i), B(i)
   local cold = Z(i) == 1
   if busy then
-    if relief == 3 then mountain(i, x - 20, y - 30, 20, 13, 13); mountain(i, x + 21, y + 4, 19, 13, 13)
+    if relief == 3 then local v = roll(i, 899, 4); stamp('mb' .. v, x, y, range, 'b', v, x, y)
     elseif biome == 1 then
       trees({ { x - 27, y - 8, 14, not cold and r(1, 3) == 0 }, { x - 14, y - 19, 14 }, { x + 14, y - 18, 15 }, { x + 27, y - 8, 13, not cold and r(2, 3) == 0 }, { x - 24, y + 22, 14 }, { x + 23, y + 23, 14 } })
     elseif relief == 2 then hill(x - 18, y - 12, 13, 9); hill(x + 18, y + 20, 13, 8)
@@ -404,20 +507,8 @@ local function drawNature(i, x, y, busy)
     return
   end
   if relief == 3 then
-    local f = r(3, 3)
-    if f == 0 then
-      local mx, my = x + 18, y - 8
-      mountain(i, x - 9, y - 38, 48, 24, 25, function(yy) return yy < my and 999 or mx - (yy - my) * 15 / 30 end)
-      mountain(i, mx, my, 30, 15, 17)
-    elseif f == 1 then
-      local mx, my = x - 14, y - 14
-      mountain(i, mx, my, 36, 20, 20)
-      mountain(i, x + 14, y - 34, 30, 13, 18)
-      stroke({ x + 8, y + 4, x + 14, y - 2, x + 20, y + 5, x + 28, y + 14, x + 20, y + 7, x + 23, y + 14, x + 16, y + 3, x + 17, y + 12 })
-    else
-      mountain(i, x, y - 40, 34, 18, 20)
-      mountain(i, x - 19, y - 2, 26, 15, 14); mountain(i, x + 18, y, 25, 14, 15)
-    end
+    local f, v = r(3, 3), roll(i, 899, 4)
+    stamp('m' .. f .. v, x, y, range, f, v, x, y)
     if biome == 1 then trees({ { x - 6, y + 29, 12 }, { x + 5, y + 33, 12 }, { x + 30, y + 22, 11 } }) end
   elseif biome == 1 then
     local list = {}
@@ -436,24 +527,9 @@ local function drawNature(i, x, y, busy)
     if biome == 3 then trees({ { x - 4, y + 27, 12, true }, { x - 28, y - 8, 12, true } })
     elseif biome == 2 then at(x, y, { -18,20, 12,20, 8,23, -14,23, -10,26, 6,26 }) end
   elseif biome == 2 then
-    -- patchwork of fields: every parcel is ploughed its own way
-    local function parcel(ox, oy, w, h, dir, step)
-      local pts, flip = {}, false
-      local function q(u, v) return round(x + ox + u + v * 0.45), round(y + oy + v - u * 0.22) end
-      local function p(u, v) local a, b = q(u, v); pts[#pts + 1] = a; pts[#pts + 1] = b end
-      p(0, 0); p(w, 0); p(w, h); p(0, h); p(0, 0)
-      for k = step, (dir and w or h) - 1, step do
-        local a, b = dir and k or 0, dir and 0 or k
-        local c, d = dir and k or w, dir and h or k
-        if flip then a, b, c, d = c, d, a, b end
-        flip = not flip
-        p(a, b); p(c, d)
-      end
-      stroke(pts)
-    end
     local f = r(4, 2) == 0
-    parcel(-34, -12, 26, 17, f, 4); parcel(-4, -20, 30, 18, not f, 3); parcel(-24, 10, 22, 17, not f, 99); parcel(3, 3, 25, 18, f, 5)
-    if r(5, 3) == 0 then Art.house(x - 18, y + 20, 10, 6, 5) else trees({ { x - 14, y + 24, 12, true }, { x - 33, y + 8, 11, true } }) end
+    stamp(f and 'p1' or 'p2', x, y, fields, f, x, y)
+    if r(5, 3) == 0 then stamp('farm', x - 18, y + 20, farm, x - 18, y + 20) else trees({ { x - 14, y + 24, 12, true }, { x - 33, y + 8, 11, true } }) end
   elseif biome == 3 then
     grass(x - 24 + r(0,7) - 3, y - 10 + r(6,6) - 3)
     grass(x + 24 + r(2,7) - 3, y - 6 + r(8,6) - 3)
@@ -612,85 +688,157 @@ local function townKind(t, i, lean, pin)
   return core and 'mc' or 'mt'
 end
 local function drawTown(x, y, cuts, name)
+  if into then return stamp('t_' .. name, x, y, function() townPic(nil, townCut(cuts, name)[1], x, y) end) end
   local d = townCut(cuts, name)
-  rec[#rec+1] = {x, y, d[1], 0, 5}
+  rec[#rec+1] = {x + shifts[1], y + shifts[2], d[1], 0, 5}
   spent = spent + d[2]
 end
 
 -- The part of the world round a hex, a hex 80 pixels wide
 local cells
-local function drawLocal(center, sel, pin, trace)
+-- where the local map stands for a middle hex: the shift of its columns and the row in the middle
+local function frameOf(center)
+  local cx, cy = Wd.xy(center)
+  return clamp(cx * 80 + cy % 2 * 40, 200, Wd.w * 80 - 240), clamp(cy, 3, Wd.h - 4)
+end
+-- the left top corner of what the local map shows, in points of the world
+local function corner(center)
+  local ox, cy = frameOf(center)
+  return ox - 240, cy * 69 - (MIDY - YA)
+end
+-- the middle of a hex in points of the world
+local function hexXY(i)
+  local a, b = Wd.xy(i)
+  return a * 80 + b % 2 * 40, b * 69
+end
+-- What runs along the six sides of a hex, worked out once: bit d-1 a shore, d+5 a river, d+11 a border of two countries;
+-- in `ways`, bit d-1 a road over the side, d+5 a railway
+local sides, ways = {}, {}
+local of = setmetatable({}, { __mode = 'v' }) -- of which life they are; weak, or a life that is over would stay in memory
+local function sideBits(i)
+  local v, land, na = 0, W(i) == nil, Wd.nat(i)
+  for d = 1, 6 do
+    local j = near(i, d)
+    if j then
+      if land ~= (W(j) == nil) then v = v | 1 << d - 1 end
+      if Wd.river(i, j) then v = v | 1 << d + 5 end
+      local nb = Wd.nat(j)
+      if na ~= nb and na > 0 and nb > 0 then v = v | 1 << d + 11 end
+    end
+  end
+  sides[i] = v
+  return v
+end
+local function wayBits(i, net)
+  local v = 0
+  for d = 1, 6 do
+    local j = near(i, d)
+    local key = j and ekey(i, j)
+    if key then
+      if net.road[key] then v = v | 1 << d - 1 end
+      if net.rail[key] then v = v | 1 << d + 5 end
+    end
+  end
+  ways[i] = v
+  return v
+end
+-- The land inside the window: onto a layer, a piece of any size; or into `rec`, for the view round `center`.
+-- A piece takes the hexes whose drawing may reach into it, and always draws them in the same order
+local function drawLocal(center, pin, trace)
   local river, road, line = newPen(), newPen(), newPen()
   local rawRiver, rawCoast, sea = newRaw(), newRaw(), {}
   local seen, busy = {}, {}
   local net = Wd.net()
   local function to(pen) return function(a, b, c, d) seg(pen, a, b, c, d) end end
-  local cx, cy = Wd.xy(center)
-  local origin = clamp(cx * 80 + cy % 2 * 40, 200, Wd.w * 80 - 240)
-  cy = clamp(cy, 3, Wd.h - 4)
+  -- a picture is cut at its edges point by point, so the hexes seen in part are drawn too; as lines they are left out
+  local whole = into or budget == DETAIL
+  local x0, x1 = CX0 + (whole and 0 or 26), CX0 + (whole and 480 or 453)
   cells = {}
-  for i = 1, Wd.w * Wd.h do
-    local a, b = Wd.xy(i)
-    local x, y = 240 + a * 80 + b % 2 * 40 - origin, MIDY + (b - cy) * 69
-    if x >= 0 and x < 480 and y >= 107 and y <= 530 then cells[#cells + 1] = { x, y, i } end
+  if into then
+    -- the art of a hex reaches 48 points from its middle; the ripples of a shore are bent by shores up to 112 away
+    for b = max(0, (CY0 - 112) // 69), min(Wd.h - 1, (CY1 + 112) // 69) do
+      for a = max(0, (CX0 - 152) // 80), min(Wd.w - 1, (CX1 + 112) // 80 + 1) do
+        local x, y = a * 80 + b % 2 * 40, b * 69
+        if x >= CX0 - 112 and x <= CX1 + 112 and y >= CY0 - 112 and y <= CY1 + 112 then
+          cells[#cells + 1] = { x, y, Wd.idx(a, b), x < CX0 - 52 or x > CX1 + 52 or y < CY0 - 52 or y > CY1 + 52 }
+        end
+      end
+    end
+  else
+    for i = 1, Wd.w * Wd.h do
+      local x, y = hexXY(i)
+      local u, v = x - CX0, y - CY0 + YA
+      if u >= 0 and u < (whole and 481 or 480) and v >= 107 and v <= (whole and 600 or 530) then cells[#cells + 1] = { x, y, i } end
+    end
   end
+  if of.sides ~= S.st then sides, of.sides = {}, S.st end
+  if of.ways ~= net then ways, of.ways = {}, net end
   for k = 1, #cells do
-    local x, y, i = cells[k][1], cells[k][2], cells[k][3]
-    local rd, rl = {}, {}
-    for d = 1, 6 do
-      local j, e = near(i, d), d % 6 + 1
-      local key = j and ekey(i, j)
-      local x1, y1, x2, y2 = x + VX[d], y + VY[d], x + VX[e], y + VY[e]
-      if j and not seen[key] then
-        seen[key] = true
-        if Wd.river(i, j) then rawSeg(rawRiver, x1, y1, x2, y2) end
-        -- the border between two countries: a heavy dash along the side of the hex
-        local na, nb = Wd.nat(i), Wd.nat(j)
-        if na ~= nb and na > 0 and nb > 0 then
-          local ax, ay, bx, by = x1 + (x2 - x1) / 5, y1 + (y2 - y1) / 5, x2 - (x2 - x1) / 5, y2 - (y2 - y1) / 5
-          border(ax, ay, bx, by, true)
-        end
-        if (W(i) == nil) ~= (W(j) == nil) then
-          rawSeg(rawCoast, x1, y1, x2, y2)
-          local wx, wy = x, y
-          if W(i) == nil then wx, wy = x + VX[d] + VX[e], y + VY[d] + VY[e] end
-          for q = 1, 2 do
-            local px, py = q == 1 and x1 or x2, q == 1 and y1 or y2
-            local kk = (px + 2048) * 8192 + py + 2048
-            local s = sea[kk] or { 0, 0, px, py }; sea[kk] = s
-            s[1], s[2] = s[1] + (wx - px) / 46, s[2] + (wy - py) / 46
+    local x, y, i, far = cells[k][1], cells[k][2], cells[k][3], cells[k][4]
+    local side = sides[i] or sideBits(i)
+    if far then side = side & 63 end -- only the shores matter from afar
+    if side ~= 0 then
+      for d = 1, 6 do
+        local shore, river, front = side >> d - 1 & 1 == 1, side >> d + 5 & 1 == 1, side >> d + 11 & 1 == 1
+        local j = (shore or river or front) and near(i, d)
+        local key = j and ekey(i, j)
+        if key and not seen[key] then
+          seen[key] = true
+          local e = d % 6 + 1
+          local x1, y1, x2, y2 = x + VX[d], y + VY[d], x + VX[e], y + VY[e]
+          if river then rawSeg(rawRiver, x1, y1, x2, y2) end
+          -- the border between two countries: a heavy dash along the side of the hex
+          if front and not far then
+            border(x1 + (x2 - x1) / 5, y1 + (y2 - y1) / 5, x2 - (x2 - x1) / 5, y2 - (y2 - y1) / 5, true)
           end
-          sea[#sea + 1] = { x1, y1, x2, y2 }
+          if shore then
+            rawSeg(rawCoast, x1, y1, x2, y2)
+            local wx, wy = x, y
+            if W(i) == nil then wx, wy = x + VX[d] + VX[e], y + VY[d] + VY[e] end
+            for q = 1, 2 do
+              local px, py = q == 1 and x1 or x2, q == 1 and y1 or y2
+              local kk = (px + 2048) * 8192 + py + 2048
+              local s = sea[kk] or { 0, 0, px, py }; sea[kk] = s
+              s[1], s[2] = s[1] + (wx - px) / 46, s[2] + (wy - py) / 46
+            end
+            sea[#sea + 1] = { x1, y1, x2, y2 }
+          end
         end
       end
-      if j then
-        local mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-        if net.road[key] then rd[#rd + 1] = { mx, my } end
-        if net.rail[key] then rl[#rl + 1] = { mx, my } end
-        if net.road[key] then busy[i] = true end
-      end
     end
-    local town = Wd.owner(i)
-    if #rd > 0 and M.on[2] then
-      for _, p in ipairs(hexPaths(rd, x, y, town)) do
-        ply(road, offset(p, 2.5)); ply(road, offset(p, -2.5))
+    local way = far and 0 or ways[i] or wayBits(i, net)
+    if way ~= 0 then
+      local rd, rl = {}, {}
+      for d = 1, 6 do
+        if way >> d - 1 & 65 ~= 0 then
+          local e = d % 6 + 1
+          local at = { x + (VX[d] + VX[e]) / 2, y + (VY[d] + VY[e]) / 2 }
+          if way >> d - 1 & 1 == 1 then rd[#rd + 1] = at; busy[i] = true end
+          if way >> d + 5 & 1 == 1 then rl[#rl + 1] = at end
+        end
       end
-    end
-    if #rl > 0 and M.on[3] then
-      for _, p in ipairs(hexPaths(rl, x, y, town)) do
-        track(offset(p, 8))
+      local town = Wd.owner(i)
+      if #rd > 0 and M.on[2] then
+        for _, p in ipairs(hexPaths(rd, x, y, town)) do
+          ply(road, offset(p, 2.5)); ply(road, offset(p, -2.5))
+        end
+      end
+      if #rl > 0 and M.on[3] then
+        for _, p in ipairs(hexPaths(rl, x, y, town)) do
+          track(offset(p, 8))
+        end
       end
     end
   end
   drawPen(road)
   road, seen, rawRiver.id, rawCoast.id = nil, nil, nil, nil
-  if rawRiver.n + rawCoast.n > 24 then S.collect() end
+  if not into and rawRiver.n + rawCoast.n > 24 then S.collect() end
   rounded(rawRiver, function(a, b, c, d) seg(river, a - 1, b - 1, c - 1, d - 1); seg(river, a + 1, b + 1, c + 1, d + 1) end, 3)
   rounded(rawCoast, function(a, b, c, d) seg(line, a, b, c, d); seg(line, a, b + 1, c, d + 1) end, 2.5)
   drawPen(line); drawPen(river)
   line, river, rawRiver, rawCoast = nil, nil, nil, nil
   -- Release the road graph before building the ripples along the coast.
-  if #sea > 0 then S.collect() end
+  if not into and #sea > 0 then S.collect() end
   for q = 5, 15, 5 do
     if #sea == 0 then break end
     local r, water = newRaw(), newPen()
@@ -703,7 +851,7 @@ local function drawLocal(center, sel, pin, trace)
     drawPen(water)
   end
   sea = nil
-  S.collect()
+  if not into then S.collect() end
 
   -- towns, the chosen hex and the road just travelled
   local cuts = {}
@@ -711,12 +859,12 @@ local function drawLocal(center, sel, pin, trace)
   -- Towns come before the land, which takes what is left. The woodcuts give way to plain signs only when the towns
   -- alone would not fit, and for the whole view at once: the chosen hex does not change how a town is drawn
   local lean = 0
-  while lean < 2 do
+  while lean < 2 and not into do
     local need = 0
     for k = 1, #cells do
       local x, i = cells[k][1], cells[k][3]
       local id = Wd.owner(i)
-      if id and x >= 26 and x <= 453 then need = need + townCut(cuts, townKind(S.st.towns[id], i, lean, pin))[2] end
+      if id and x >= x0 and x <= x1 then need = need + townCut(cuts, townKind(S.st.towns[id], i, lean, pin))[2] end
     end
     if spent + need <= budget - 40 then break end
     lean = lean + 1
@@ -725,7 +873,7 @@ local function drawLocal(center, sel, pin, trace)
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
-    if id and x >= 26 and x <= 453 then drawTown(x, y, cuts, townKind(S.st.towns[id], i, lean, pin)) end
+    if id and (into and not cells[k][4] or not into and x >= x0 and x <= x1) then drawTown(x, y, cuts, townKind(S.st.towns[id], i, lean, pin)) end
     if i == pin then hx, hy, hs = x, y, id end
     if trace then
       for d = 1, 3 do
@@ -734,7 +882,7 @@ local function drawLocal(center, sel, pin, trace)
           local ux, uy = VX[d] + VX[d % 6 + 1], VY[d] + VY[d % 6 + 1]
           for h = 0, 3 do
             local px, py = round(x + ux * h / 4), round(y + uy * h / 4)
-            if px > 3 and px < 476 and py > YA + 3 and py < YB - 3 then ink(px - 2, py - 2, 5, 5) end
+            if px > CX0 + 3 and px < CX1 - 3 and py > CY0 + 3 and py < CY1 - 3 then ink(px - 2, py - 2, 5, 5) end
           end
         end
       end
@@ -746,25 +894,32 @@ local function drawLocal(center, sel, pin, trace)
   -- in a scattered order, so a shortage never leaves the lower half of the map empty
   local n = #cells
   local jump = 1
-  for _, q in ipairs({ 17, 19, 23 }) do if n % q ~= 0 then jump = q; break end end
+  if not into then for _, q in ipairs({ 17, 19, 23 }) do if n % q ~= 0 then jump = q; break end end end
   -- A dense forest creates many short-lived tables on Lua builds with a slow collector.
   local mark = S.memKB()
   for m = 1, n do
-    if spent >= budget then break end
+    if spent >= budget and not into then break end
     if m % 4 == 0 and S.memKB() > mark + 96 then S.collect(); mark = S.memKB() end
     local c = cells[(m * jump) % n + 1]
     local x, y, i = c[1], c[2], c[3]
-    if x >= 34 and x <= 445 and not Wd.owner(i) and (M.on[4] or W(i) ~= nil) then
+    if not c[4] and (whole or x - CX0 >= 34 and x - CX0 <= 445) and not Wd.owner(i) and (M.on[4] or W(i) ~= nil) then
       drawNature(i, x, y, busy[i])
     end
   end
   treePts = nil
+  if into then return end -- the names and the hero's mark stand on top of a layer (marks)
+  -- from here on in points of the screen
+  local u, v = shifts[1], shifts[2]
+  window()
+  for k = 1, #cells do local c = cells[k]; c[1], c[2] = c[1] + u, c[2] + v end
+  x0, x1 = x0 + u, x1 + u
+  if hx then hx, hy = hx + u, hy + v end
   if hx and hx > 16 and hx < 463 then markHero(hx, hy - (hs and 16 or 0)) end
   -- names of the towns: a plate under the picture
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
-    if M.on[1] and id and S.st.towns[id].cells[1] == i and y >= 118 and y <= 524 then
+    if M.on[1] and id and S.st.towns[id].cells[1] == i and y >= 107 and y <= 530 and x >= x0 and x <= x1 then
       local name = Town.name(S.st.towns[id])
       local w = min(150, S.U.width(name, 17) + 14)
       local by = y + 18; local bx = clamp(x - w // 2, 6, (by > 298 and 416 or 474) - w) -- not under the side buttons
@@ -781,51 +936,71 @@ local function overviewPos(i, sx, sy)
   local a,b = Wd.xy(i)
   return 10.001 + (a + 0.25 + b % 2 * 0.5) * sx, 110.001 + (b + 0.5) * sy
 end
-local function drawOverview(sel, pin, trace)
+-- where a hex comes on the overview, or on the local map with `center` in the middle
+function M.spot(i, big, center)
+  if big then local x, y = overviewPos(i, 460 / Wd.w, 452 / Wd.h); return round(x), round(y) end
+  local ox, oy = corner(center)
+  local x, y = hexXY(i)
+  return x - ox, y - oy + YA
+end
+-- part: 1 the roads, the borders and the relief, 2 the shores and the rivers; nil is all of it
+-- part: 1 the borders, roads, towns and sea, 2 the shores, 3 the rivers, 4 the hills and woods; nil: all of it
+local function relief(center)
+  local all = Wd.w * Wd.h
+  for n = 1, all do
+    if spent >= budget and not into then break end
+    local i = (n * 37) % all + 1
+    if M.on[4] and W(i) == nil and not Wd.owner(i) then
+      local x, y = center(i)
+      if T(i) == 3 then stroke({ x - 5, y + 4, x - 1, y - 4, x + 5, y + 4, x + 2, y - 1, x + 1, y + 3, x, y - 2 })
+      elseif B(i) == 1 then
+        if i % 2 == 0 then stroke({ x - 3, y + 3, x - 3, y - 3, x - 5, y + 1, x - 1, y + 1, x - 3, y - 3, x - 3, y + 3, x + 3, y + 5, x + 3, y - 1, x + 1, y + 3, x + 5, y + 3, x + 3, y - 1 }) end
+      elseif T(i) == 2 then if i % 2 == 0 then stroke({ x - 5, y + 2, x - 2, y - 2, x + 2, y - 2, x + 5, y + 2 }) end end
+    end
+  end
+end
+local function drawOverview(pin, trace, part)
   local sx, sy = 460 / Wd.w, 452 / Wd.h
   local road, rails = newPen(), newPen()
   local rc, rr = newRaw(), newRaw()
   local net = Wd.net()
+  if of.sides ~= S.st then sides, of.sides = {}, S.st end
+  if of.ways ~= net then ways, of.ways = {}, net end
   local ex, ey = {}, {}
   for d = 1, 6 do ex[d], ey[d] = VX[d] * sx / 80, VY[d] * sy / 69 end
   local function center(i)
     local x,y = overviewPos(i,sx,sy)
     return round(x),round(y)
   end
+  if part == 4 then return relief(center) end
   for i = 1, Wd.w * Wd.h do
     local x, y = overviewPos(i,sx,sy)
-    for d = 1, 3 do
-      local j, e = near(i, d), d + 1
-      if j then
-        local key = ekey(i, j)
-        local shore = (W(i) == nil) ~= (W(j) == nil)
-        if shore or Wd.river(i, j) then
-          local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
-          rawSeg(shore and rc or rr, x1, y1, x2, y2)
-        end
-        local na, nb = Wd.nat(i), Wd.nat(j)
-        if na ~= nb and na > 0 and nb > 0 then
-          local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
-          local ax, ay, bx, by = x1 + (x2 - x1) / 4, y1 + (y2 - y1) / 4, x2 - (x2 - x1) / 4, y2 - (y2 - y1) / 4
-          border(ax, ay, bx, by, false)
-        end
+    local side, way = sides[i] or sideBits(i), ways[i] or wayBits(i, net)
+    if side & 29127 ~= 0 or way & 455 ~= 0 then for d = 1, 3 do -- the first three sides of a shore, a river, a border; a road, a railway
+      local e, s, v = d + 1, side >> d - 1, way >> d - 1
+      if part == 3 and s & 65 == 64 or part ~= 3 and s & (part == 1 and 4096 or part == 2 and 1 or 4161) ~= 0 then
+        local x1, y1, x2, y2 = x + ex[d], y + ey[d], x + ex[e], y + ey[e]
+        if part ~= 1 and s & 65 ~= 0 then rawSeg(s & 1 == 1 and rc or rr, x1, y1, x2, y2) end
+        if (part or 1) == 1 and s & 4096 ~= 0 then border(x1 + (x2 - x1) / 4, y1 + (y2 - y1) / 4, x2 - (x2 - x1) / 4, y2 - (y2 - y1) / 4, false) end
+      end
+      if (part or 1) == 1 and v & 65 ~= 0 then
         local qx, qy = x + ex[d] + ex[e], y + ey[d] + ey[e]
-        if M.on[2] and net.road[key] then
+        if M.on[2] and v & 1 == 1 then
           seg(road, x, y, qx, qy)
           seg(road, x, y, x, y + 1); seg(road, x, y + 1, qx, qy + 1)
         end
-        if M.on[3] and net.rail[key] then
+        if M.on[3] and v & 64 ~= 0 then
           seg(rails, x + 2, y + 3, qx + 2, qy + 3)
           local mx, my = (x + qx) / 2 + 2, (y + qy) / 2 + 3
           seg(rails, mx, my, mx - (qy - y) * 0.2, my + (qx - x) * 0.2)
         end
       end
-    end
-    if W(i) == 1 then stroke({round(x - sx / 3), round(y), round(x + sx / 3), round(y)}) end
+    end end
+    if (part or 1) == 1 and W(i) == 1 then stroke({round(x - sx / 3), round(y), round(x + sx / 3), round(y)}) end
   end
   drawPen(road); drawPen(rails)
   road, rails, rc.id, rr.id = nil, nil, nil, nil
-  S.collect()
+  if not into then S.collect() end
   -- Smooth at full resolution in bounded batches. The raw neighbours span batch boundaries.
   local function waterways(raw, double)
     local pen = newPen()
@@ -834,17 +1009,18 @@ local function drawOverview(sel, pin, trace)
       if double then seg(pen, a, b + 1, c, d + 1) end
       if #pen.pos >= 240 then
         drawPen(pen); pen = newPen()
-        S.collect()
+        if not into then S.collect() end
       end
     end, 1, 3)
     drawPen(pen)
   end
   waterways(rc, true)
   rc = nil
-  S.collect()
+  if not into then S.collect() end
   waterways(rr, false)
   rr = nil
-  S.collect()
+  if part == 2 or part == 3 then return end
+  if not into then S.collect() end
   for id, t in ipairs(S.st.towns) do
     local x,y = center(t.cells[1])
     local pop = Town.pop(t)
@@ -855,7 +1031,6 @@ local function drawOverview(sel, pin, trace)
   for i = 1, Wd.w * Wd.h do
     local x,y = center(i)
     if trace then for d = 1, 3 do local j = near(i, d); if j and trace[ekey(i, j)] then ink(x - 1, y - 1, 4, 4) end end end
-    if i == sel then spent = spent + 1; V.box(x - 8, y - 8, 17, 17) end
   end
   -- waves along whole rows of sea, then mountains and forests
   for b = 1, Wd.h - 1, 2 do
@@ -869,22 +1044,13 @@ local function drawOverview(sel, pin, trace)
       else stroke(pts); pts = {} end
     end
   end
-  local all = Wd.w * Wd.h
-  for n = 1, all do
-    if spent >= budget then break end
-    local i = (n * 37) % all + 1
-    if M.on[4] and W(i) == nil and not Wd.owner(i) then
-      local x, y = center(i)
-      if T(i) == 3 then stroke({ x - 5, y + 4, x - 1, y - 4, x + 5, y + 4, x + 2, y - 1, x + 1, y + 3, x, y - 2 })
-      elseif B(i) == 1 then
-        if i % 2 == 0 then stroke({ x - 3, y + 3, x - 3, y - 3, x - 5, y + 1, x - 1, y + 1, x - 3, y - 3, x - 3, y + 3, x + 3, y + 5, x + 3, y - 1, x + 1, y + 3, x + 5, y + 3, x + 3, y - 1 }) end
-      elseif T(i) == 2 then if i % 2 == 0 then stroke({ x - 5, y + 2, x - 2, y - 2, x + 2, y - 2, x + 5, y + 2 }) end end
-    end
-  end
+  if part == 1 then return end
+  relief(center)
+  if into then return end
   if pin then local x,y = center(pin); markHero(x,y) end
   -- the capital and the cities are named
   for id, t in ipairs(S.st.towns) do
-    if M.on[1] and (Town.pop(t) >= 1200 or t.cells[1] == sel or t.cells[1] == pin) then
+    if M.on[1] and (Town.pop(t) >= 1200 or t.cells[1] == pin or M.shot and t.cells[1] == M.shot.from) then
       local x,y = center(t.cells[1])
       local name = Town.name(t)
       local w = S.U.width(name, 14) + 6
@@ -896,7 +1062,6 @@ end
 
 -- The strokes of the map onto a canvas: the reader's, or the picture's (66_raster). With `over`, the names and the
 -- hero's mark are kept aside for the reader to draw on top of the picture
-local DETAIL = 2400
 local function replay(g, list, over, from, upto)
   local f = S.U.font
   for k = from or 1, upto or #list do
@@ -922,25 +1087,26 @@ local function replay(g, list, over, from, upto)
 end
 -- The picture is worked out when something it shows has changed; M.draw only repeats the strokes
 local keyNow
--- M.quick: the map moves every half second (the film of a journey), so it is drawn as lines, not made a picture
+-- M.quick: a map that moves with every tap (one's own way, square by square) is drawn as lines, not made a picture
 M.quick = false
 M.on = { true, true, true, true } -- names of towns, roads, railways, hills and forest
 -- One optional number per save. Only the four layer bits are used.
 local function view()
   local bits = 0
   for k = 1, 4 do if not M.on[k] then bits = bits | (1 << (k-1)) end end
-  return bits
+  return M.plain and bits | 32 or bits
 end
 local function saveView()
   local bits = view()
   S.st.mapView = bits ~= 0 and bits or nil
 end
 function M.toggle(k)
-  M.on[k] = not M.on[k]
+  if k == 5 then M.plain = not M.plain; M.drop() else M.on[k] = not M.on[k] end
   saveView()
 end
 S.on('load', function(st)
-  local bits = (st.mapView or 0) & 15 -- ignore the retired 0.35.0/1 style bit
+  local bits = (st.mapView or 0) & 47 -- ignore the retired 0.35.0/1 style bit
+  M.plain = bits & 32 ~= 0
   st.mapView = bits ~= 0 and bits or nil
   for k = 1, 4 do M.on[k] = bits & (1 << (k-1)) == 0 end
 end)
@@ -948,96 +1114,536 @@ S.on('begin', saveView)
 -- The picture is made in four steps, each in its own call of the reader (U.heavy.map, between two frames): the land
 -- as strokes, the strokes onto the canvas in two halves, the canvas packed and decoded. Together they take up to 2.5 million Lua
 -- steps, which one call of on_draw cannot hold: 0.36.0 closed on the reader ("App timed out", on_draw).
+-- M.shot: { big, center, sel, from }, the still map of a journey's film, set only for the time of a call; the player's own
+-- view of the map stays as it was, and the hero's mark is left out: in the film he is the thing that moves
+local function look()
+  local q = M.shot
+  if q then return q.big, q.center, q.sel end
+  return M.big, M.center, M.sel, M.pin, M.trace
+end
 local function keyOf()
   local st = S.st
   M.center = M.center or st.towns[st.hero.town].cells[1]
   M.pin = M.pin or st.towns[st.hero.town].cells[1]
-  local raster = S.Raster.able() and not M.quick
-  -- the chosen hex is drawn on top (selRing), so a tap on the local map never makes the picture again
-  return table.concat({ raster and 'r' or budget, view(), M.big and 1 or 0, M.center, M.big and M.sel or 0, M.pin, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':'), raster
+  local raster = S.Raster.able() and not M.quick and not M.layered()
+  local big, center, _, pin = look()
+  -- the chosen hex is drawn on top (selRing), so a tap never makes the picture again
+  return table.concat({ raster and 'r' or budget, view(), big and 1 or 0, center, pin or M.shot.from, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':'), raster
 end
-local stage -- nil, or the half-made picture: { key, canvas, names on top, all strokes on the canvas }
-local function alive() local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b, 20000) end end
+-- The picture on show stays until the next one is ready: M.view says what it shows, and after a swipe it is drawn at
+-- once moved to its new place, with an empty strip at the edge, while the next one is made behind it.
+local mid -- the middle hex of the local map as the player sees it: taps and the ring go by it
+local stage -- nil, or the half-made picture: { key, view, strokes, cells, canvas, names on top, all strokes on it }
+local function alive() local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b) end end
 -- step 1: the land as strokes (as a picture it takes all the land there is, DETAIL; as lines it keeps to budget)
 local function strokes(key, raster)
-  if M.rec then M.forget(); S.collect() end -- discard the previous picture before panning
+  if M.rec and not (raster and M.img) then M.forget(); S.collect() end -- lines are heavy: the old ones go first
   rec, spent, seed = {}, 0, S.st.seed
   alive()
   local lines = budget
   if raster then budget = DETAIL end
+  local big, center, _, pin, trace = look()
   local ok, err = pcall(function()
-    if M.big then drawOverview(M.sel, M.pin, M.trace) else drawLocal(M.center, M.sel, M.pin, M.trace) end
+    if big then window(); drawOverview(pin, trace)
+    else
+      local ox, oy = corner(center)
+      window(ox, oy, ox + 479, oy + YB - YA, { -ox, YA - oy })
+      drawLocal(center, pin, trace)
+    end
   end)
+  window()
   budget = lines
-  if not ok then error(err, 0) end
-  M.rec, M.cells = rec, cells
+  if not ok then rec, cells = {}, nil; error(err, 0) end
+  if raster then stage = { key, { big, center }, rec, cells or false }
+  else M.rec, M.cells, keyNow = rec, cells, key end
   rec, cells = {}, nil
   S.collect() -- drop construction tables before expanding strokes for the display
-  if raster then stage = { key } else keyNow = key end
 end
 -- steps 2 and 3: everything but the names and the hero's mark onto the canvas, half the strokes at a call; the names
 -- and the mark stay on top as the reader's own text
 local function canvas()
   alive()
-  local n = #M.rec
-  if not stage[2] then
-    stage[2], stage[3] = S.Raster.new(YB - YA + 1, YA), {}
-    replay(stage[2], M.rec, stage[3], 1, n // 2)
+  local list = stage[3]
+  local n = #list
+  if not stage[5] then
+    stage[5], stage[6] = S.Raster.new(YB - YA + 1, YA), {}
+    replay(stage[5], list, stage[6], 1, n // 2)
   else
-    replay(stage[2], M.rec, stage[3], n // 2 + 1, n)
-    M.rec, stage[4] = stage[3], true
+    replay(stage[5], list, stage[6], n // 2 + 1, n)
+    stage[3], stage[7] = nil, true
   end
   S.collect()
 end
--- step 4: the canvas packed and decoded
+-- step 4: the canvas packed and decoded; only now the old picture goes
 local function picture()
   alive()
-  local bmp = S.Raster.bmp(stage[2])
-  local key = stage[1]
+  local q = stage
   stage = nil
   S.collect()
-  M.img = S.Raster.decode(bmp)
-  bmp = nil
-  if M.img then keyNow = key; return end
-  M.forget() -- this reader shows no pictures: the map is lines from now on
+  local img = S.Raster.show(q[5])
+  q[5] = nil
+  if not img then M.forget(); return end -- this reader shows no pictures: the map is lines from now on
+  if M.img and M.img ~= img then S.Raster.drop(M.img) end
+  M.img, M.view, M.rec, M.cells, keyNow = img, q[2], q[6], q[4] or nil, q[1]
 end
--- the next step to take, or nil when the map is ready to show
-function M.next()
+-- The stamps on their layer: rows of cells w by h with the middle at dx, dy. Made in a few calls: the small ones first
+local SHEET = {
+  { 24, 24, 12, 21, 'f%d', { 11, 12, 13, 14, 15, 16, 17 }, function(h, x, y) sprout(x, y, h) end },
+  { 24, 24, 12, 21, 'o%d', { 11, 12, 13, 14, 15, 16, 17 }, function(h, x, y) sprout(x, y, h, true) end },
+  { 48, 28, 24, 18, 'h%s', { '22_13', '19_12', '18_12', '18_11', '15_10', '13_9', '13_8' }, function(k, x, y)
+    local w, h = k:match('(%d+)_(%d+)'); mound(x, y, math.tointeger(tonumber(w)), math.tointeger(tonumber(h))) end },
+  { 100, 76, 48, 36, 'p%d', { 1, 2 }, function(k, x, y) fields(k == 1, x, y) end },
+  { 32, 24, 6, 20, '%s', { 'farm' }, function(_, x, y) farm(x, y) end },
+  { 100, 92, 50, 46, 'm%s', { '01', '02', '03', '04', '11', '12', '13', '14', '21', '22', '23', '24', 'b1', 'b2', 'b3', 'b4' }, function(k, x, y)
+    local f = k:sub(1, 1); range(math.tointeger(tonumber(f)) or f, math.tointeger(tonumber(k:sub(2))), x, y) end },
+  { 100, 96, 50, 50, 't_%s', { 'v1', 'v2', 'v3', 't1', 't2', 't3', 'c1', 'c2', 'c3', 'c4' }, function(k, x, y) townPic(nil, TOWNS:get(k, true), x, y) end } }
+-- Where they lie, for each row of SHEET: the layer (1 the stamps' own, 2 under the map of the world), the left top corner,
+-- how many side by side. No layer is wider than the screen: see the head of the map on layers
+local PLAN_H, STAMPS_H, BOARD = 494, 765, 397 -- the town plan of 64_townart lies in the upper 397 rows of the stamps' layer
+do
+  local place = { { 1, 400, BOARD, 3 }, { 1, 400, BOARD + 72, 3 }, { 1, 400, BOARD + 144, 1 }, { 2, 200, PLAN_H + 192, 2 }, { 1, 400, BOARD + 340, 1 }, { 1, 0, BOARD, 4 }, { 2, 0, PLAN_H, 4 } }
+  for n, q in ipairs(SHEET) do
+    local at = place[n]
+    q.at, q.layer = {}, at[1]
+    for k = 1, #q[6] do q.at[k] = (at[3] + (k - 1) // at[4] * q[2]) * 1024 + at[2] + (k - 1) % at[4] * q[1] end
+  end
+end
+-- THE MAP ON LAYERS (0.39.0). The reader draws lines onto a layer by itself and shows any part of it in 8 ms (docs,
+-- sections 5 and 11). A layer is never wider than the screen: right of point 480 the Studio shows another part of it.
+-- `sheet` holds the detailed map: two layers side by side, 800 by 759 points of the world round
+-- the view, more than the screen shows. It is a ring of blocks 40 by 23: a block of the world always lies at the same
+-- place of it, and `have` says which block lies there now. A swipe draws only the blocks that are not there yet, at
+-- once; the blocks round the view and the map of the world (`plan`) are drawn behind it, before they are asked for.
+-- Names, the hero's mark, the road travelled and the chosen hex are drawn on top (marks), so a tap costs nothing.
+local BW, BH, NX, NY = 40, 23, 20, 33
+local HALF = NX // 2                -- the blocks of one of the two layers of the ring, side by side
+local WX, WY = -40, -30            -- the left top corner of what can be seen of the world: block 0, 0
+local sheet, plan, noLayers
+local dirX, dirY = 0, 0            -- where the last swipe went: more is made ready on that side
+function M.layered()
+  -- M.plain: the player asked for the way without layers (whether a layer comes out on the glass cannot be known here)
+  if noLayers or M.plain or not (ctx and ctx.layers and ctx.layers.create) then return false end
+  if (ctx.api and ctx.api.minor or 0) < 13 then return false end -- a part of a layer is shown since API 2.13
+  if sheet then return true end
+  local ok, a, err = pcall(function() return ctx.layers:create(HALF * BW, NY * BH) end)
+  local a2
+  if ok and a then ok, a2, err = pcall(function() return ctx.layers:create(HALF * BW, NY * BH) end) end
+  local b
+  if ok and a and a2 then ok, b, err = pcall(function() return ctx.layers:create(480, PLAN_H + 288) end) end
+  if ok and a and a2 and b then
+    sheet, plan = { a, a2, have = {}, whole = {} }, { img = b }
+    -- without a layer for the stamps everything is drawn by strokes: slower, but the same
+    local fine, c = pcall(function() return ctx.layers:create(480, STAMPS_H) end)
+    stampImg = fine and c or nil
+    return true
+  end
+  if a then pcall(function() a:release() end) end
+  if a2 then pcall(function() a2:release() end) end
+  noLayers = true -- the map is a picture then, or lines
+  if S.Log and S.Log.note then S.Log.note('map: no layers: ' .. tostring(ok and err or a)) end
+  return false
+end
+-- What the drawing of the land depends on. Roads and rails are counted anew when they change (Wd.net); the towns are
+-- looked over once a day, and only what shows on the map counts
+local sigDay, sig
+local function landKey()
   local st = S.st
-  if not (st and st.hero) then return end
-  local key, raster = keyOf()
-  if key == keyNow then return end
-  if stage and stage[1] == key then return stage[4] and picture or canvas end
-  stage = nil
-  return function() strokes(key, raster) end
+  if of.sig ~= st or sigDay ~= st.day then
+    local v = 0
+    for _, t in ipairs(st.towns) do
+      local pop = Town.pop(t)
+      local plant = Town.count(t, 'factory') + Town.count(t, 'plant') + Town.count(t, 'mine') > 0
+      v = (v * 31 + (pop >= 1500 and 4 or pop >= 1200 and 3 or pop >= 200 and 2 or 1) * 512 + (plant and 256 or 0) + #t.cells * 8 + Wd.natOf(t)) % 1000003
+    end
+    sigDay, of.sig, sig = st.day, st, v
+  end
+  return st.seed .. ':' .. (st.sz or 0) .. ':' .. (view() & 14) .. ':' .. sig
 end
--- all steps at once: the film of a journey (lines) and the tests
-function M.ready()
-  for _ = 1, 5 do local f = M.next(); if not f then return end; f() end
+-- Draws onto a layer. The docs say a layer takes any number of commands; the Studio counts them with those of the frame
+-- on show: together 1024 commands and 8192 points of lines, and the rest is dropped (measured). So the drawing is a
+-- coroutine: at a refusal it stops and gives the same command again in the next call of layer:draw, which counts anew
+local real, used
+local function ask(name, ...)
+  local r, err = real[name](real, ...)
+  if err == 'limit_exceeded' and used > 0 then coroutine.yield(); r, err = real[name](real, ...) end
+  if err then error('layer ' .. name .. ': ' .. tostring(err), 0) end
+  used = used + 1
+  return r
 end
-function M.forget()
-  treePts, stage = nil, nil
-  keyNow, M.rec, M.cells, M.img, rec, cells = nil, nil, nil, nil, nil, nil
+local counted = {}
+for _, name in ipairs({ 'rect', 'polyline', 'polygon', 'image' }) do counted[name] = function(_, ...) return ask(name, ...) end end
+local function onto(img, fn, ...)
+  alive()
+  local was, args = rec, { ... }
+  local co = coroutine.create(function() seed = S.st.seed; fn(counted, table.unpack(args)) end)
+  local ok, err, why
+  repeat
+    ok, err, why = pcall(function()
+      return img:draw(function(g)
+        real, used = g, 0
+        local fine, e = coroutine.resume(co)
+        if not fine then error(e, 0) end
+      end)
+    end)
+  until not ok or why or coroutine.status(co) == 'dead'
+  real = nil
+  window()
+  rec, cells, treePts, spent = was, nil, nil, 0
+  if not ok then error(err, 0) end
+  if why then error('layer: ' .. tostring(why), 0) end
 end
--- Only the chosen hex has a visible outline: three rings over the map
-local function selRing(g)
-  if M.big or not M.sel then return end
-  for _, c in ipairs(M.cells or {}) do
-    if c[3] == M.sel then
-      local x, y = c[1], c[2]
-      for qq = 94, 84, -5 do -- whole numbers: a fractional step gave two rings here and three on the reader
-        local q, pts = qq / 100, {}
-        for d = 1, 7 do local e = (d - 1) % 6 + 1; pts[#pts + 1] = clamp(round(x + VX[e] * q), 0, 479); pts[#pts + 1] = round(y + VY[e] * q) end
-        stroke(pts, g)
+-- The stamps the hexes of the window need and that are not there yet are drawn first
+local where -- name -> its row in SHEET and its number there
+local function press(x0, y0, x1, y1)
+  if not stampImg then return end
+  if not where then
+    where = {}
+    for n, q in ipairs(SHEET) do for k, v in ipairs(q[6]) do where[q[5]:format(v)] = n * 64 + k end end
+  end
+  local list, asked = {}, {}
+  local function want(name) if not asked[name] and not stamps[name] and where[name] then asked[name] = true; list[#list + 1] = name end end
+  if not next(stamps) then
+    for name, at in pairs(where) do if at < 6 * 64 then list[#list + 1] = name end end -- the small ones all at once
+    table.sort(list)
+  end
+  local net = Wd.net()
+  for b = max(0, (y0 - 52) // 69), min(Wd.h - 1, (y1 + 52) // 69 + 1) do
+    for a = max(0, (x0 - 92) // 80), min(Wd.w - 1, (x1 + 52) // 80 + 1) do
+      local i = Wd.idx(a, b)
+      local id = Wd.owner(i)
+      if id then want('t_' .. townKind(S.st.towns[id], i, 0))
+      elseif W(i) == nil and T(i) == 3 then
+        want('m' .. ((ways[i] or wayBits(i, net)) & 63 ~= 0 and 'b' or roll(i, 903, 3) - 1) .. roll(i, 899, 4))
       end
-      return
+    end
+  end
+  if #list == 0 then return end
+  for l, img in ipairs({ stampImg, plan.img }) do
+    local part = {}
+    for _, name in ipairs(list) do if SHEET[where[name] // 64].layer == l then part[#part + 1] = name end end
+    if #part > 0 then
+      pressing = true
+      local ok, err = pcall(onto, img, function(g)
+        for _, name in ipairs(part) do
+          local n, k = where[name] // 64, where[name] % 64
+          local q = SHEET[n]
+          local x, y = q.at[k] % 1024, q.at[k] // 1024
+          window(x, y, x + q[1] - 1, y + q[2] - 1, HOME, g)
+          q[7](q[6][k], x + q[3], y + q[4])
+        end
+      end)
+      pressing = false
+      if not ok then error(err, 0) end
+      for _, name in ipairs(part) do
+        local q = SHEET[where[name] // 64]
+        local at = q.at[where[name] % 64]
+        local x, y = at % 1024, at // 1024
+        stamps[name] = { x, y, q[1], q[2], q[3], q[4], { src = { x = x, y = y, w = q[1], h = q[2] } }, img }
+      end
     end
   end
 end
+local function fresh()
+  local key, net = landKey(), Wd.net()
+  if sheet.key ~= key or of.net ~= net then sheet.key, of.net, sheet.have, sheet.whole, plan.key, plan.done = key, net, {}, {}, nil, nil end
+end
+-- a rectangle of blocks onto the ring, each of the two layers by itself
+local fill
+function fill(x0, y0, x1, y1)
+  local half = x0 // HALF
+  if x1 // HALF > half then
+    fill(x0, y0, half * HALF + HALF - 1, y1)
+    return fill(half * HALF + HALF, y0, x1, y1)
+  end
+  if of.ways ~= Wd.net() then ways, of.ways = {}, Wd.net() end
+  seed = S.st.seed
+  press(WX + x0 * BW, WY + y0 * BH, WX + (x1 + 1) * BW - 1, WY + (y1 + 1) * BH - 1)
+  onto(sheet[half % 2 + 1], function(g)
+    local list = {}
+    for j = y0 // NY, y1 // NY do list[#list + 1] = -WX - HALF * BW * half; list[#list + 1] = -WY - NY * BH * j end
+    window(WX + x0 * BW, WY + y0 * BH, WX + (x1 + 1) * BW - 1, WY + (y1 + 1) * BH - 1, list, g)
+    V.cut(CX0, CY0, CX1 - CX0 + 1, CY1 - CY0 + 1)
+    drawLocal()
+  end)
+  -- what was drawn may have taken the place of something else on the ring
+  sheet.whole = {}
+  for y = y0, y1 do for x = x0, x1 do sheet.have[y % NY * NX + x % NX + 1] = y * 256 + x end end
+end
+-- the first rectangle of blocks that are not there yet, at most w by h of them; nil when all are. A place found whole
+-- is remembered until something is drawn: it is asked for several times at every tap
+local function gap(x0, y0, x1, y1, w, h)
+  local have, whole = sheet.have, sheet.whole
+  local name = (y0 * 256 + x0) * 256 + (x1 - x0)
+  if whole[name] == have then return end
+  for y = y0, y1 do
+    local row, id = y % NY * NX + 1, y * 256
+    for x = x0, x1 do if have[row + x % NX] ~= id + x then
+      local r, b = x, y
+      while r < x1 and r - x + 1 < w and have[row + (r + 1) % NX] ~= id + r + 1 do r = r + 1 end
+      while b < y1 and b - y + 1 < h do
+        local under, below = (b + 1) % NY * NX + 1, (b + 1) * 256
+        for k = x, r do if have[under + k % NX] == below + k then return x, y, r, b end end
+        b = b + 1
+      end
+      return x, y, r, b
+    end end
+  end
+  whole[name] = have
+end
+-- the blocks the view takes
+local function seen(center)
+  local ox, oy = corner(center)
+  local x, y = (ox - WX) // BW, (oy - WY) // BH
+  return x, y, x + 11, y + (YB - YA) // BH
+end
+local function drawPlan(all)
+  -- one step of it: the sides of all hexes, the roads and the relief, the shores
+  if of.sides ~= S.st then sides, of.sides = {}, S.st end
+  if not plan.done then
+    local n, cnt = 0, Wd.w * Wd.h
+    for i = 1, cnt do
+      if not sides[i] then sideBits(i); n = n + 1; if n >= 200 and not all then return end end
+    end
+    plan.done = 0
+    if not all then return end
+  end
+  for part = plan.done + 1, all and 4 or plan.done + 1 do
+    onto(plan.img, function(g)
+      window(0, YA, 479, YB, { 0, -YA }, g)
+      if part == 1 then V.cut(0, YA, 480, YB - YA + 1) end
+      drawOverview(nil, nil, part)
+    end)
+    plan.done = part
+  end
+  if plan.done == 4 then plan.done, plan.key = nil, sheet.key end
+end
+-- the work to do and how soon: 'now', for what the next frame shows; 'spare', for what may be asked for later.
+-- behind: another screen is shown, all of it goes in small pieces
+local function layerWork(behind)
+  fresh()
+  local big, center = look()
+  if big then
+    if plan.key ~= sheet.key then return function() drawPlan(not behind) end, 'now' end
+    if M.shot then return end
+  end
+  local x0, y0, x1, y1 = seen(center)
+  if not big and gap(x0, y0, x1, y1, NX, NY) then
+    return function()
+      if behind then return fill(gap(x0, y0, x1, y1, 6, 6)) end
+      for _ = 1, 9 do
+        local a, b, c, d = gap(x0, y0, x1, y1, NX, NY)
+        if not a then return end
+        fill(a, b, c, d)
+      end
+    end, 'now'
+  end
+  if M.shot then return end
+  -- the rest of the ring: the side the player is going to gets most of it
+  local u = dirX < 0 and x0 - 7 or dirX > 0 and x0 - 1 or x0 - 4
+  local v = dirY < 0 and y0 - 9 or dirY > 0 and y0 - 2 or y0 - 5
+  u = clamp(u, 0, max(0, Wd.w * 2 + 1 - NX))
+  v = clamp(v, 0, max(0, Wd.h * 3 + 1 - NY)) -- the view must lie inside, or the two would push each other out for ever
+  local a, b, c, d = gap(u, v, min(u + NX - 1, Wd.w * 2), min(v + NY - 1, Wd.h * 3), 8, 6)
+  if a then return function() fill(a, b, c, d) end, 'spare' end
+  if plan.key ~= sheet.key then return function() drawPlan() end, 'spare' end
+end
+-- What stands on the layer: the names, the road just travelled, the hero
+local function marks(g, big, center, pin, trace)
+  if trace then
+    for i = 1, Wd.w * Wd.h do
+      for d = 1, 3 do
+        local j = near(i, d)
+        if j and trace[ekey(i, j)] then
+          local x, y = M.spot(i, big, center)
+          if big then g:rect(x - 1, y - 1, 4, 4, BLACK)
+          else
+            local ux, uy = VX[d] + VX[d % 6 + 1], VY[d] + VY[d % 6 + 1]
+            for h = 0, 3 do
+              local px, py = round(x + ux * h / 4), round(y + uy * h / 4)
+              if px > 3 and px < 476 and py > YA + 3 and py < YB - 3 then g:rect(px - 2, py - 2, 5, 5, BLACK) end
+            end
+          end
+        end
+      end
+    end
+  end
+  if pin then
+    local x, y = M.spot(pin, big, center)
+    if not big and Wd.owner(pin) then y = y - 16 end
+    if x > 16 and x < 463 and y > YA and y < YB then drawPin(g, { x - 14, clamp(y - 27, YA, YB - 29) }) end
+  end
+  if not M.on[1] then return end
+  for _, t in ipairs(S.st.towns) do
+    local c = t.cells[1]
+    local x, y = M.spot(c, big, center)
+    if big then
+      if Town.pop(t) >= 1200 or c == pin or M.shot and c == M.shot.from then
+        local name = Town.name(t)
+        local w = S.U.width(name, 14) + 6
+        local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
+        g:rect(bx, by, w, 17, WHITE); g:text(bx + 3, by, name, { font = S.U.font(14) })
+      end
+    elseif x >= 0 and x <= 480 and y >= 107 and y <= 530 then
+      local name = Town.name(t)
+      local w = min(150, S.U.width(name, 17) + 14)
+      local by = y + 18; local bx = clamp(x - w // 2, 6, (by > 298 and 416 or 474) - w) -- not under the side buttons
+      g:rect(bx - 1, by - 1, w + 2, 26, WHITE); g:rect(bx, by, w, 24); g:rect(bx + 1, by + 1, w - 2, 22)
+      g:text(bx + 7, by + 2, name, { font = S.U.font(17) })
+    end
+  end
+end
+local function show(g)
+  local big, center, _, pin, trace = look()
+  local h = YB - YA + 1
+  if big then
+    if plan.key ~= sheet.key then return false end
+    g:image(plan.img, 0, YA, { src = { x = 0, y = 0, w = 480, h = YB - YA + 1 } }) -- woodcuts lie under it
+  else
+    if gap(seen(center)) then return false end
+    local ox, oy = corner(center)
+    -- in parts, where the view runs over the edge of a layer or of the ring
+    local x, y, wide, high = 0, 0, HALF * BW, NY * BH
+    while y < h do
+      local ly = (oy - WY + y) % high
+      local hh = min(high - ly, h - y)
+      x = 0
+      while x < 480 do
+        local half, lx = (ox - WX + x) // wide, (ox - WX + x) % wide
+        local w = min(wide - lx, 480 - x)
+        g:image(sheet[half % 2 + 1], x, YA + y, { src = { x = lx, y = ly, w = w, h = hh } })
+        x = x + w
+      end
+      y = y + hh
+    end
+  end
+  marks(g, big, center, pin, trace)
+  return true
+end
+-- a reader that refuses the work on a layer gets the other way; a shortage of memory is seen to by the caller
+function M.try(work, ...)
+  local ok, err = pcall(work, ...)
+  if ok then return true end
+  if S.short(err) then error(err, 0) end
+  if S.Log and S.Log.note then S.Log.note('map: layers are off: ' .. tostring(err)) end
+  M.drop(); noLayers = true
+end
+-- the place for the town plan (64_townart), 480 by 397 at the top of the layer; nil: there is none
+function M.board() if M.layered() then return stampImg end end
+function M.paint(fn) return M.try(onto, stampImg, fn) end
+-- the next step to take, or nil when the map is ready to show
+function M.next(behind)
+  local st = S.st
+  if not (st and st.hero) then return end
+  if not M.quick and M.layered() then
+    keyOf()
+    local work, how = layerWork(behind)
+    if not work then return end
+    return function() M.try(work) end, how
+  end
+  local key, raster = keyOf()
+  if key == keyNow then return end
+  if stage and stage[1] == key then return stage[7] and picture or canvas end
+  stage = nil
+  return function() strokes(key, raster) end
+end
+-- all steps at once: a map as lines, and the tests
+function M.ready()
+  for _ = 1, 5 do local f, how = M.next(); if not f or how == 'spare' then return end; f() end
+end
+function M.forget()
+  treePts, stage, mid = nil, nil, nil
+  if M.img then S.Raster.drop(M.img) end
+  keyNow, M.rec, M.cells, M.img, M.view, rec, cells = nil, nil, nil, nil, nil, {}, nil
+end
+-- gives the layers back
+function M.drop()
+  if sheet then for _, l in pairs({ sheet[1], sheet[2], plan.img, stampImg }) do pcall(function() l:release() end) end end
+  sheet, plan, stampImg, stamps = nil, nil, nil, {}
+  M.forget()
+end
+-- another screen opens: a made picture is small and lies outside Lua's memory, so the way back to the map is quick
+function M.leave()
+  if M.img then stage = nil else M.forget() end
+end
+-- How far the picture on show has to be moved to stand for what is asked now; nil when it cannot stand for it.
+-- A part of a picture can be shown since API 2.13 (src); an older reader shows the old place until the new one is made
+local function moved()
+  local v = M.img and M.view
+  if not v then return end
+  local big, center = look()
+  if (big or false) ~= (v[1] or false) then return end
+  if big or center == v[2] then return 0, 0 end
+  local x0, y0 = M.spot(center, false, v[2])
+  local x1, y1 = M.spot(center, false, center)
+  local dx, dy = x1 - x0, y1 - y0
+  if abs(dx) > 400 or abs(dy) > 420 then return end
+  if not (ctx.api and (ctx.api.minor or 0) >= 13) then return 0, 0 end
+  return dx, dy
+end
+function M.held() return moved() ~= nil end
+-- what lies on the layers is drawn anew (the tests)
+function M.redo() if sheet then sheet.key = nil end end
+-- can the map be made ready before it is shown: on a layer or as a picture; the web version draws it as lines
+function M.able() return M.layered() or S.Raster.able() end
+-- Only the chosen hex has a visible outline: three rings over the map
+local offX, offY = 0, 0 -- where the picture on show stands now, moved from where it was made
+local function selRing(g)
+  local big, _, sel = look()
+  if not sel then return end
+  if big then
+    local x, y = M.spot(sel, true)
+    g:rect(x - 8, y - 8, 17, 17)
+    local id = Wd.owner(sel)
+    if id and M.on[1] then
+      local name = Town.name(S.st.towns[id])
+      local w = S.U.width(name, 14) + 6
+      local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
+      g:rect(bx, by, w, 17, WHITE); g:text(bx + 3, by, name, { font = S.U.font(14) })
+    end
+    return
+  end
+  local x, y = M.spot(sel, false, mid)
+  if x < 0 or x > 480 or y < 107 or y > 600 then return end
+  for qq = 94, 84, -5 do -- whole numbers: a fractional step gave two rings here and three on the reader
+    local q, pts = qq / 100, {}
+    for d = 1, 7 do local e = (d - 1) % 6 + 1; pts[#pts + 1] = round(x + VX[e] * q); pts[#pts + 1] = round(y + VY[e] * q) end
+    stroke(pts, g)
+  end
+end
 local function paint(g)
-  M.ready()
-  if M.img then g:image(M.img, 0, YA) end
-  replay(g, M.rec)
+  offX, offY = 0, 0
+  local key, raster = keyOf()
+  local _, center = look()
+  if not M.quick and M.layered() then
+    mid = center
+    fresh()
+    if show(g) then selRing(g) end -- not there yet: the screen says so
+    return
+  end
+  if not raster then M.ready() end -- lines: made here, and the old ones are forgotten with `mid`
+  mid = center
+  if not raster then -- ready
+  elseif key ~= keyNow then
+    local dx, dy = moved()
+    if not dx then return end -- the picture is on its way: the screen says so
+    offX, offY = dx, dy
+    if dx == 0 and dy == 0 then mid = M.view[2] end
+  end
+  if offX == 0 and offY == 0 then
+    if M.img then g:image(M.img, 0, YA) end
+    replay(g, M.rec)
+  else
+    local w, h = 480 - abs(offX), YB - YA + 1 - abs(offY)
+    g:image(M.img, max(0, offX), YA + max(0, offY), { src = { x = max(0, -offX), y = max(0, -offY), w = w, h = h } })
+    -- the names and the hero's mark go along; one that would be cut by the edge waits for the new picture
+    for _, p in ipairs(M.rec) do
+      local x, y = p[1] + offX, p[2] + offY
+      local wide = p[5] == 4 and p[3] or S.U.width(p[3], p[4])
+      if x >= 0 and x + wide <= 480 and y >= YA and y <= YB - 30 then
+        if p[5] == 4 then drawPin(g, { x, y }) else g:text(x, y, p[3], { font = S.U.font(p[4]) }) end
+      end
+    end
+  end
   selRing(g)
 end
 -- The reader refused a line: its frame is full. What is drawn stays on the screen, the rest of the land is left out,
@@ -1069,7 +1675,7 @@ end
 -- the hex under a point of the screen
 function M.hexAt(x, y)
   local best, bd
-  if M.big and keyNow then
+  if M.big and (keyNow or plan) then
     local sx,sy = 460 / Wd.w, 452 / Wd.h
     for i = 1, Wd.w * Wd.h do
       local px,py = overviewPos(i,sx,sy)
@@ -1079,9 +1685,11 @@ function M.hexAt(x, y)
     if bd and bd <= 20 * 20 then return best end
     return
   end
-  for _, c in ipairs(M.cells or {}) do
-    local d = (c[1] - x) ^ 2 + (c[2] - y) ^ 2
-    if not bd or d < bd then best, bd = c[3], d end
+  if not mid then return end
+  for i = 1, Wd.w * Wd.h do
+    local px, py = M.spot(i, false, mid)
+    local d = (px - x) ^ 2 + (py - y) ^ 2
+    if not bd or d < bd then best, bd = i, d end
   end
   if best and bd <= 48 * 48 then return best end
 end
@@ -1094,5 +1702,6 @@ function M.swipe(u, v)
 end
 function M.move(dx, dy)
   local x, y = Wd.xy(M.center)
+  dirX, dirY = dx, dy
   M.center = Wd.idx(clamp(x + dx, 2, Wd.w - 3), clamp(y + dy, 3, Wd.h - 4))
 end

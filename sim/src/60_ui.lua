@@ -17,13 +17,19 @@ local function font(n)
   local f = fonts[n]
   if not f then
     local F = ctx and ctx.fonts
-    local ok, v = pcall(function() return F:size(n) end)
+    local ok, v = pcall(function() return (S.timed('font', F.size, F, n)) end)
     f = ok and v or F and F.small
     fonts[n] = f
   end
   return f
 end
 U.font = font
+-- the first use of a size reads the font from the card: the sizes of the common pages are opened behind the menu
+local SIZES = { 14, 16, 17, 18, 20, 22, 24 }
+function U.fontAhead(open)
+  for _, n in ipairs(SIZES) do if not fonts[n] then if open then font(n) end return true end end
+  return false
+end
 local function width(s, n) local f = font(n); return f and f.measure and f:measure(s) or #s * n // 2 end
 U.width = width
 local g
@@ -72,6 +78,22 @@ local function wrap(s, n, w)
   return out
 end
 U.wrap = wrap
+-- A line for a place that cannot grow. A reader without a TTF font has letters of 20, 24 and 30 only: what is laid
+-- out for 16 comes a quarter wider there. Words are left out from the end, then letters
+function U.clip(s, n, w)
+  if width(s, n) <= w then return s end
+  local cut = wrap(s, n, w - width('..', n))[1] or ''
+  while cut:find('[%s%p]$') and not cut:find('[%)%%]$') do cut = cut:sub(1, -2) end
+  return cut .. (cut:find('%s') and '..' or '.')
+end
+-- the reader draws small texts with letters of 20 (no TTF font): lines that stand close are moved apart
+function U.big() return width('Проба', 16) > 54 end
+-- the first of the ways to say it that fits
+function U.pick(w, n, ...)
+  local t = { ... }
+  for _, s in ipairs(t) do if width(s, n) <= w then return s end end
+  return U.clip(t[#t], n, w)
+end
 
 -- MEMORY. The picture of the map and the drawn districts are kept for a quick return, but they are the first to go
 -- when the pool gets tight: the reader gives Lua one pool for everything and closes the app when it runs out.
@@ -80,7 +102,7 @@ S.on('begin', function() U.hits = {} end); S.on('clear', function() U.hits = {} 
 U.TIGHT = S.FULL -- S.pool sets it when the heap has been measured
 function U.lean(name)
   -- the two big pictures are never kept together: the plan of a district waits on the card and comes back cheaply
-  if name == 'map' and S.TownArt then S.TownArt.forget() elseif name == 'place' and S.Map then S.Map.forget() end
+  if name == 'map' and S.TownArt then S.TownArt.forget() elseif name == 'place' and S.Map then S.Map.leave() end
   -- the drawing of a building is kept only while it is looked at
   if name ~= 'house' and name ~= 'repair' and S.House then S.House.forget() end
   if S.memKB() < U.TIGHT then return end
@@ -219,7 +241,13 @@ local function draw(b, y)
       if b[n][3] then U.round(x + 3, yy + 3, cw - 6, 38, 6); fill(x + 10, yy + 18, 8, 8) end -- the one chosen
       local s = b[n][1]
       local size = width(s, 20) > cw - 16 and 16 or 20
-      text(x + (cw - width(s, size)) // 2, yy + (size == 20 and 10 or 13), s, size)
+      local two = size == 16 and width(s, 16) > cw - 16 and wrap(s, 16, cw - 16)
+      if two and #two == 2 then
+        text(x + (cw - width(two[1], 16)) // 2, yy + 2, two[1], 16); text(x + (cw - width(two[2], 16)) // 2, yy + 22, two[2], 16)
+      else
+        if two then s = U.clip(s, 16, cw - 16) end
+        text(x + (cw - width(s, size)) // 2, yy + (size == 20 and 10 or 13), s, size)
+      end
       hit(x, yy, cw, 44, b[n][2])
     end
   elseif kind == 'img' then b[3](g, PAD, y, W - 2 * PAD, b[2]) end
@@ -249,6 +277,13 @@ function U.btn(x, y, w, h, label, fn, heavy, on)
   U.round(x, y, w, h, 8, heavy and 2 or 1)
   if on then fill(x + 8, y + h - 5, w - 16, 3) elseif not heavy then foot(x, y, w, h) end
   local size = width(label, 20) > w - 12 and 16 or 20
+  if size == 16 and width(label, 16) > w - 6 then
+    -- large letters: two lines where the button is high enough
+    local two = h >= 40 and label:find(' ', 1, true) and wrap(label, 16, w - 8)
+    if two and #two == 2 and width(two[1], 16) <= w - 6 and width(two[2], 16) <= w - 6 then
+      mid(x, w, y + h // 2 - 20, two[1], 16, heavy or on); label, y = two[2], y + 9
+    else label = U.clip(label, 16, w - 6) end
+  end
   mid(x, w, y + (h - size) // 2 - 3, label, size, heavy or on)
   if fn then hit(x, y, w, h, fn) end
 end
@@ -294,15 +329,22 @@ local function frame()
   bold(8, 7, S.clock(), 20)
   bold(78, 7, S.money(h.cash), 20)
   local x = W - 8
+  local purse, gap = 78 + width(S.money(h.cash), 20) + 8, 12
+  local names = { L('Настр', 'Mood'), L('Сыт', 'Fed'), L('Сил', 'Str'), L('Зд', 'Hl') }
+  local function whole() local n = width(' ' .. h.mood .. ' ' .. h.food .. ' ' .. h.energy .. ' ' .. h.health, 17) + 3 * gap; for _, s in ipairs(names) do n = n + width(s, 17) end return n end
+  if whole() > x - purse then
+    gap = 7
+    if whole() > x - purse then names = { L('На', 'Md'), L('Сы', 'Fd'), L('Си', 'St'), L('Зд', 'Hl') } end
+  end
   -- a figure that has gone bad is framed and bold; a tap on the figures opens the body and what to do about it
   local x1 = x
-  for _, v in ipairs{ { L('Настр', 'Mood'), h.mood, 25 }, { L('Сыт', 'Fed'), h.food, 25 }, { L('Сил', 'Str'), h.energy, 25 }, { L('Зд', 'Hl'), h.health, 35 } } do
+  for _, v in ipairs{ { names[1], h.mood, 25 }, { names[2], h.food, 25 }, { names[3], h.energy, 25 }, { names[4], h.health, 35 } } do
     local s = v[1] .. ' ' .. v[2]
     local bad = v[2] < v[3]
     local w = width(s, 17)
     x = x - w
     if bad then bold(x, 9, s, 17); g:rect(x - 4, 5, w + 8, 26) else text(x, 9, s, 17) end
-    x = x - 12
+    x = x - gap
   end
   if U.screens.body and top[1] ~= 'body' then hit(x, 0, x1 - x, 34, U.link('body')) end
   g:line(0, 34, W, 34); g:line(0, 35, W, 35)
@@ -330,7 +372,7 @@ local function frame()
     local bx = 352 + (i - 1) * 64
     fill(bx, 36, 2, 44)
     for k = 1, i do play(bx + 33 - i * 7 + (k - 1) * 13, 41, 14) end
-    mid(bx, 64, 59, i == 1 and L('День', 'Day') or L('Неделя', 'Week'), 16, true)
+    mid(bx, 64, 59, U.pick(58, 16, i == 1 and L('День', 'Day') or L('Неделя', 'Week'), i == 1 and L('Дн', 'Dy') or L('Нед', 'Wk')), 16, true)
     hit(bx, 36, 64, 44, function() S.Day.live(i == 1 and 1 or 7) end)
   end
   g:line(0, 80, W, 80); g:line(0, 81, W, 81)
@@ -341,7 +383,7 @@ local function frame()
     local bx = (i - 1) * 96
     local on = root == tab[1]
     if on then fill(bx + 8, DOCK, 80, 6) end
-    mid(bx, 96, 774, S.T(tab[2]), 16, on)
+    mid(bx, 96, 774, U.clip(S.T(tab[2]), 16, 94), 16, on)
     hit(bx, DOCK, 96, 94, function() U.home(tab[1]) end)
   end
   -- turning the pages
@@ -438,8 +480,11 @@ function U.swipe(u, v)
   return false
 end
 function U.key(k)
-  if k == 'back' then return U.back() end
   local top = U.stack[#U.stack]
+  if k == 'back' then
+    if top and top[1] == 'map' and #U.stack == 1 and S.Map and S.Map.big then S.Map.big = false; return true end -- from the world to the land
+    return U.back()
+  end
   if top and top[1] == 'map' and S.Map and not S.Map.big then
     local d = ({ left = { -1, 0 }, right = { 1, 0 }, up = { 0, -1 }, down = { 0, 1 } })[k]
     if d then S.Map.move(d[1], d[2]); return true end

@@ -339,7 +339,7 @@ act('calldoc', 'care', {'Вызвать врача из города','Send for 
     if h.ill then h.ill = nil; Hero.fx({ health = 6 }); out[#out + 1] = L('болезнь отступила', 'the illness is gone')
     else Hero.fx({ health = 8 }); out[#out + 1] = L('назначил лечение', 'he prescribed a cure') end
     if h.inj and not h.inj.c then h.inj.c, h.inj.w = true, math.max(1, (h.inj.w * 6 + 9) // 10); out[#out + 1] = L('наложил гипс', 'he set a cast') end
-    return S.F(L('Врач приехал из города {1} к обеду: {2}. Уехал последним автобусом.', 'The doctor came from {1} by noon: {2}. He left on the last bus.'), Town.name(from), table.concat(out, ', '))
+    return S.F(L('Врач приехал из города {1} к обеду: {2}. Вечером уехал обратно.', 'The doctor came from {1} by noon: {2}. He went back in the evening.'), Town.name(from), table.concat(out, ', '))
   end })
 -- no money: a free queue once a week. Slow and modest, but nobody has to die for the lack of a fee
 act('queue', 'care', {'Бесплатная очередь','The free queue'}, { tag = 'heal1', mins = 300, week = true, to = 480,
@@ -459,7 +459,7 @@ end
 local PAGE = { __index = function(d, k)
   local p = PAGES:get(d.id)
   if k == 't' then return p.t
-  elseif k == 'x' then return function(a) return say(p.x, a) end
+  elseif k == 'x' then return function(a) return say(S.vary(d.id, p.x, a), a) end
   elseif k == 'o' then
     local out = {}
     for i, o in ipairs(p.o or PAGES:get('te_o').o) do
@@ -1035,7 +1035,8 @@ function Hero.night(where)
   if h.jail or h.army or Scene.waiting() > 0 or day - (bd.any or -99) < 4 then return end
   for _, k in ipairs{ 1, 4, 3, 2 } do
     local low = k == 1 and h.health <= 35 or k == 4 and h.mood <= 25 or k == 3 and h.food <= 25 and h.stock == 0 or k == 2 and tired <= 18
-    if low and day - (bd.care[k] or -99) >= 12 and Scene.push('care_' .. k, {}) then
+    -- the first warning comes at once, the next ones wait longer: the gauge on the page of the hero is seen anyway
+    if low and day - (bd.care[k] or -99) >= (S.st.detail == 3 and 28 or 56) and Scene.push('care_' .. k, {}) then
       bd.care[k], bd.any = day, day
       return
     end

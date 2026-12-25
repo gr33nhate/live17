@@ -1,3 +1,320 @@
+Carpenter
+Potter & Glazier
+Mechanic
+Watchmaker
+Farmer
+Merchant
+Public Worker
+Accounting & Finance
+Medicine
+Teaching & Science
+Law & Justice
+Journalism
+Politics & Governance
+Electrician & Telecom
+Plumber
+Driver
+Cook & Baker
+Builder
+Programmer
+Photo & Film
+Soldiering
+Music and stage
+Sea and earth
+Thrift
+food lasts longer, but nobody calls you generous: persuading -3
+Fearlessness
+fights +8, threats +5, flight -5: you always start running too late
+A kind heart
+persuading +8, threats -8, you are attacked more often
+A hard heart
+threats +8, persuading -6, stronger nerves
+Prison temper
+fights +6, threats +6, caught less often, persuading -5
+Dust of the road
+flight +6, persuading +3, but staying put is dreary
+Distrust
+attacked and robbed less often, persuading -5
+A merry temper
+persuading +6, the mood rises by itself, threats -5: nobody believes you
+Grumpiness
+threats +5, persuading -4, grumbling heals the nerves
+the neighbours bring things to mend: a little money every week, and a little less rest
+Workaholism
+a bonus for zeal on top of the pay; energy and mood drain away
+Used to being alone
+stealth +6, stronger nerves, persuading -4
+Light fingers
+stealth +6, caught less often, but things jump into your pocket by themselves
+Hypochondria
+you take care of your health, not of your nerves
+Used to fame
+persuading +7, stealth -6: you are recognised everywhere
+A taste for risk
+fights +3, flight +3, a quiet life is annoying
+No hospital here
+Hospital open, but no beds today
+Injury: {1}. {2}
+An accident on the way.
+A check-up
+The doctor frowned and wrote something down. An illness you did not know of was found.
+The doctor listened, tapped and said "Fit". Nothing new was found.
+Plaster and bandages
+You have no injury.
+The injury is being treated.
+Plaster and bandages. It will heal faster and cleanly.
+Send for a town doctor
+There is a doctor here.
+The nearest doctor is too far: he would not come by evening.
+The doctor says hospital: this is not treated at home.
+the illness is gone
+he prescribed a cure
+he set a cast
+The doctor came from {1} by noon: {2}. He went back in the evening.
+The free queue
+The free queue is once a week.
+You were seen for free. Recovery will be slower.
+Treatment
+There is nothing to treat.
+The treatment still holds.
+The operation took three hours. The surgeon did all he could.
+: cured.
+: it has gone quiet. Repeat the treatment in half a year.
+: it did not help. You may try again.
+Lie down
+Two hours passed like two minutes.
+A day of rest in bed
+The day has begun: a day of rest starts in the morning.
+That helped.
+Invite yourself to dinner
+The door opened on the chain: nobody asks you in looking like that.
+You know nobody here well enough to drop in.
+You were fed this week already. They gave you a rusk and looked at the clock.
+They fed you. And told you of all their ailments.
+Life left its mark: {1}.
+From now on this settles itself, in one line of the journal. To cancel: Affairs, Habits.
+Always decide this way, do not ask
+As usual. {1}: {2}.
+A familiar matter
+the usual way
+Habits
+These settle themselves, in one line of the journal. Tap a line to be asked again.
+Nothing yet. Answer a familiar page the same way three times and it will stop taking the screen.
+Habits are off: ask about everything
+Habits are on
+The machine was not stopped in time. The shift was sent home.
+It happened at work. The shop collected {1} for you.
+The machine was stopped a second too late.
+Crafts
+A craft grows at its own work and adds to the pay: a title at 20, 45, 70 and 90.
+You have learnt no craft yet. A craft comes with the shifts.
+Class {1} of {2}.
+Graduated: {1}. Wits {2}.
+Enrol
+This is not taught here.
+Employer required
+Your employer has no money for it now.
+You are enrolled. Classes are on Tuesday, Wednesday and Thursday evenings.
+University seminar
+The seminar is for those with a degree.
+Three hours of science. The head hums, in a good way.
+Study alone
+Enrol first: Affairs, Study.
+You have left the town of your studies.
+ ({1} of 4) · wits {2}
+Lessons
+Classes run Tue, Wed and Thu evenings if you are in town with 14 energy. Missed: {1}.
+Study alone · +1 lesson
+You left the study town: classes are missed. Missed: {1}.
+Transfer here
+Way back: 
+Drop out
+Drop out?
+Finished lessons and the fee are lost.
+Drop out
+Your employer paid: work {1} more weeks or return part of the fee.
+You have a degree. Doctors, lawyers, scientists and bankers are open to you.
+Lessons: {1}, evenings on Tue, Wed and Thu. Fits with a job. The diploma adds +1 wits.
+Enroll and pay
+Let the employer pay · 8 weeks bond
+A university
+A college
+A school
+ is not available here.
+Nearest towns that teach it:
+fee 
+ {1} was taken from the account.
+ On the hospital bill: {1}, paid off a little every week.
+Ailments
+Doctors
+Put right
+Severe illness
+Mild illness
+ · recovering, {1} d
+You are not ill
+Admissions open (doctor on duty)
+Hospital bill: {1}. 
+Short of cash: the rest comes from the account, then goes on the hospital bill.
+See a doctor
+Send for the doctor of {1}
+Other hospitals nearby
+Go to a doctor
+walking is risky
+No other open hospitals are known.
+Age {1} · the most health {2}
+Risk to die within a year: 
+It is made of: 
+: a doctor or medicine
+ · heals in weeks: {1}
+ · treated
+quiet, days left: {1}
+Treat
+. Cures it: 
+; quiet for half a year: 
+. Deaths on the table: 
+it happens
+ Short of cash: the account pays the rest, then the hospital bill.
+Treat it
+You feel nothing. Good, but some illnesses are silent at first: have a check-up once a year.
+The body
+Closed: 
+Last check-up, days ago: {1}
+Spirits
+What helps now:
+Go to bed right now
+Talk to people
+Character
+what life has made of you
+Traits come by themselves, out of what you have lived. One person has room for five.
+So far you are a blank sheet. Years of poverty, roads, prison, kindness and other people's purses will leave their mark.
+About me
+Character: traits {1} of 5
+How to put yourself right
+How you feel
+Ice, a porch, three steps.
+The wound is infected. You need a doctor.
+The wound was neglected. The surgeon chose life.
+{1}: it healed badly. {2} -1.
+{1}: healed.
+In your sleep, in your own bed. A cup of tea was left unfinished.
+The heart stopped in the middle of an ordinary day.
+The illness outlived you, but not by much.
+This is now dangerous.
+You should see a doctor.
+Tuition bond broken: paid back {1}.
+Farm day-laborer
+Fisherman
+Lumberjack
+Lorry driver
+Cab driver
+Survey labourer
+Miner
+Geologist
+a tractor stopped in mid-field
+Workshop apprentice
+Cobbler
+Potter
+Workshop artisan
+Cabinetmaker
+Tailor
+Car mechanic
+Electrician's helper
+Electrician
+Welder
+Shift foreman
+Workshop manager
+Production manager
+Building labourer
+Plumber's mate
+Plant technician
+Crane operator
+Chief engineer
+Power engineer
+Company director
+Shop helper
+Courier
+Baker
+Barber
+Senior shop clerk
+Confectioner
+Security guard
+Buyer for the plant
+Senior accountant
+Waiter
+Cook
+Head cook
+Hotel porter
+Bank teller
+Junior bookkeeper
+Auditor
+Stockbroker
+Chief economist
+Orchestra musician
+Cinema pianist
+Projectionist
+Actor
+Conductor
+Librarian
+Sports coach
+Municipal janitor
+School teacher
+Typist
+Translator
+University professor
+Archaeologist
+Architect
+a patient in a village, the roads are washed out
+Orderly
+Attending doctor
+Clinic paramedic
+Nurse
+Chief physician
+Pharmacist
+Town hall clerk
+Deputy mayor aide
+Department head
+Postman
+Telephone operator
+something is missing and all point at each other
+Constable
+Detective
+City prosecutor
+Firefighter
+two brothers divide one cow
+Legal counsel
+Barrister
+Judge
+they saw something the telephone does not believe
+Newspaper reporter
+Typesetter
+Photographer
+Designer
+Advertising agent
+Train attendant
+Fireman on a locomotive
+Engine driver
+Bus driver
+Sailor
+Navigator
+flour
+bricks
+crockery
+apples
+a grand piano
+glass
+mail
+furniture
+A melody
+You play in an hour and the notes have just come. Wet.
+That melody is whistled under your window. Almost right.
+The seating
+Six guests stand in the doorway, each with a condition on where to sit.
+Two from that seating got married. You are invited to the wedding, to seat the guests.
+The search
+The plot is large and the day is short. Search with wit.
+Your find stands under glass. Your name is smaller than the inventory number.
+a search
+An operation
 A patient was brought in. There is one surgeon, and it is you.
 A man with a stick stands under the window. You sewed him up. He brought a fish and the scar, to show.
 Seeing a patient
@@ -142,371 +459,54 @@ The shopkeeper chose for you. His taste is better.
 Urgent Order on Shift
 A rush order arrived ({e}). The boss offers +{1} for evening overtime, which conflicts with evening study.
 Work late (+{1}, +7 stress)
+The last crate was nailed up by lamplight. The customer counted everything and sat down for the first time that day.
 Help 1h (+{2}, keep evening)
+For an hour you worked for two, then you looked at the clock. Everybody saw you do it.
 Decline & leave on time
+It is still light outside. You had forgotten what that looks like.
 Mentoring a Newcomer
 A green rookie joined your unit. Coaching them takes patience, but earns respect and skill mastery.
-Mentor rookie (+4 skill, rec, +5 stress)
-Show basics (+2 skill)
+Mentor rookie (+2 skill, rec, +5 stress)
+In a week the questions became clever. For two of them you had to look in a book.
+Show the basics (+1 skill)
+You showed where things are and what not to touch. The second part was found more interesting.
 Focus on own quota
+By noon the new face stood at somebody else's place, nodding. Your quota came out right.
 Batch Defect / Audit Glitch
 Someone left a flaw before inspection. Fixing it yourself costs stamina; ignoring it risks a {3} shift fine.
-Fix it yourself (-14 en, +3 skill, +{2})
+Fix it yourself (-14 en, +2 skill, +{2})
+You finished a minute before the inspection. Somebody else was praised, but the bonus went to you.
 Report formally (+4 stress)
+A paper was drawn up in three copies. It found that a nail was to blame.
 Hope nobody notices (risk -{3})
+The inspector stared at that very spot for a long time. He was thinking of something else.
+It was found at once. The whole shift was fined, and the shift will remember it.
 Efficiency Idea at Work
 You spotted a way to streamline work at {e}. Drafting it raises your base pay!
 Implement idea (-12 en, base pay +$3/wk!)
+The drawing was hung on the wall with your name under it. Misspelt, but in large letters.
 Share with coworkers (+trust)
+Everybody does it that way now, and each claims to have thought of it. You are served tea first.
 Keep quiet (save energy)
+You still do it your own way when nobody is looking. It is quicker.
 Late wages
 The till is empty and the foreman asks everyone to wait. People want to go to the owner.
 Go with them (+6 stress, +6 trust)
+The owner came out, saw how many you were and went back for his keys. Part of it was paid.
 Settle your own quietly (+$4)
+It was counted out to you under the table, and you were asked not to rustle. It rustled loudly.
 Wait in silence (+3 stress)
+They paid some days later, in small change. The counting lasted till dark.
 A coworker is hurt
 A colleague is ill
 The person next to you cannot work, but the shift must be finished.
 Work for two (-16 en, recommendation)
+The shift was finished. The boss wrote down your name, and you found your legs again only at home.
 Help and call a medic (-6 en, +4 trust)
+The doctor prescribed rest and broth. Next day a small pie in a handkerchief was passed to you.
 Do only your part (-4 trust)
+You did your own part well. That day nobody sat down to lunch with you.
 Town inspection
 An inspector asks how things are run here. The boss is watching you.
 Tell the truth (+6 fame, +8 stress)
-Stay vague (+2 stress)
-Praise the boss (+$5, -3 trust)
-A staff party
-An anniversary tonight. Everyone chips in $3 and tomorrow starts early.
-Stay to the end (-$3, -10 en, -12 stress)
-Drop in for an hour (-$3, -5 stress)
-Go home to sleep (+6 en)
-New equipment
-New equipment has arrived and nobody knows how to use it. The manual is thick.
-Figure it out (-12 en, +5 skill)
-Learn together (-5 en, +2 skill)
-Keep to the old way
-In charge
-The boss is ill and left you the keys, the stamp and a note: "Just don't touch anything."
-Put things in order
-The boss came back and could find nothing for a week. Then he saw that everything was in its place.
-You touched something.
-Touch nothing
-The stamp lay there for a week. The world did not end.
-Send everyone home early
-They will remember you at every anniversary.
-The new one
-A newcomer has been put next to you. They write down every word you say, including "oops".
-Teach properly
-While explaining you found your own mistake, ten years old.
-Send for a square drill
-Back by evening. With a square drill.
-Let them just watch
-A month later they worked with your gestures.
-A mistake in the drawing
-According to the drawing the pipe goes through the chief accountant. Three people have signed it.
-Say it aloud
-Silence. Then the accountant shook your hand.
-Correct it quietly
-The pipe went round. Nobody ever knew the risk.
-Sign as the fourth
-The pipe was laid. The accountant was moved.
-The firm's anniversary
-Tables are laid and the wall newspaper is up. It has your portrait. The nose is clearly not yours.
-Propose a toast
-Even the accounts office laughed.
-The toast was longer than the patience.
-Dance
-You did not know you could. Now everybody knows.
-Eat and watch
-The salad was the best speaker of the night.
-A fellow traveller with chess
-The old man opposite sets up his chessmen. A salt cellar stands for a rook and a thimble for the queen.
-Play
-You took the thimble. The old man raised his hat.
-Checkmated by a salt cellar.
-Ask about his life
-He has travelled this road forty times and never once looked out of the window.
-Sleep
-You dreamt you were a knight.
-Merry company
-Three men in caps offer a game, "just for fun, a dollar a go". They have their own pack, and it is warm.
-Play · $6
-They did not expect it. You got off early.
-Five aces. You saw all five.
-Call the conductor
-The conductor sat down as the fourth.
-In the window there are a field, a cow and no tricks.
-Somebody's child
-A boy of about five sat down and said his mother "will be right back". That was two stops ago.
-Look for the mother
-You found her in the dining car. She was looking for him there.
-Feed him a pie and wait · $1
-The mother came. The boy introduced you as an old friend.
-Hand him to the guard
-The guard sighed and took out a second mug.
-Not moving
-Snow on the line ahead, or a fallen tree, or a sleeping signalman. Opinions differ. Two hours already.
-Go and clear the way
-It was the sleeping signalman. You cleared him too.
-Make tea for everybody
-By the time you left, the carriage was one family. A rather loud one.
-Quarrel with the train master
-He agreed with everything. The train stayed where it was.
-The wrong suitcase
-You open the suitcase and the things are not yours: sheet music, a tailcoat and a live tortoise.
-Take it back to the station
-The violinist wept and hugged the tortoise. You got tickets and your own case.
-Sell the tailcoat
-You let the tortoise go. It left without looking back, by evening.
-A song to the bend
-Your companion sings. Loudly, and always the same song. The town is still far.
-Sing along
-By the end of the road there were two voices and one sore throat.
-Suggest another song
-He knew that one too. The tune was the same.
-At night you caught yourself on the second verse.
-A five-minute stop
-Boiled potatoes with dill are sold on the platform. You can smell them from the last carriage. The whistle has gone once.
-Run for the potatoes · $1
-You made it. The whole carriage envies you.
-You caught the train at a run, potatoes in your cap.
-Buy from the window · $2
-You got a pickled cucumber and some advice.
-Just smell it
-That is a little like eating.
-Talk in the dark
-The light went out. A voice from above suddenly asked: "Would you change your life if they let you?"
-"I would"
-"So would I," came the answer. It helped you both.
-"No"
-You were surprised how fast you said it.
-Pretend to be asleep
-In the morning everybody pretended they had slept.
-A business trip
-You are called to the office. "Pack your things. The town is {c}. We pay the ticket and the hotel, plus a daily allowance, and your room at home will wait."
-Go {w} · {n} days, {m} each
-Ask for a bigger allowance
-You bargained and went.
-The director's nephew went. They lost both him and the suitcase.
-Home again
-The town of {c} is behind the carriage window. {m}
-Say nothing about it
-They only asked about the weather. It was good.
-Tell it in two words
-"Fine," you said. They understood.
-Tell it over supper
-Everyone listened. Even the kettle.
-Tell it for a week
-By Friday the story had grown a bear.
-A hard task
-Do it yourself
-You rolled up your sleeves. The task waits: Work, A hard task.
-Leave it to another
-Somebody else managed. Now he tells it at lunch, each time with new details.
-You are remembered
-Sit together
-The tea went cold twice.
-Ask to put in a good word
-They put in a word. A long one, on two sheets.
-A complaint
-The boss lays a letter on the desk. It is about your work, with details and a blot.
-Redo it at your own cost
-You redid it. The same person wrote the next complaint about the weather.
-Explain that such things happen
-The boss agreed that it happens and docked you for it.
-Your pay is now {1} a week.
-{1}: a fine of {2}.
-A fine of {1}.
-Refused: more weeks of work needed: {1}
-A mayor cannot hold another job.
-You are in custody.
-Refused: no one with a record for three years.
-Hired as: {1} ({2}), {3} a week. Shifts start between 6 and 9, six days.
-A recommendation helps
-Get more tenure
-Get more skill
- or a formal suit
-Promoted! You are now: {1}, pay {2} a week.
-A hard task is given once a week. The next one in days: {1}.
-Your hands do not obey: you need 20 energy.
-Extra pay {1}.
- Stress +8.
- People talk of you.
- The boss wrote you a reference.
-One odd job a day. Tomorrow the board is new.
-Not enough energy. Get some sleep.
-Paid {1}.
-Not paid.
- In the evening a policeman came. 
- Nobody saw a thing.
-Odd job: {1}.
-Done without shine, but done. Your back confirms it.
-Odd jobs
- · the board changes every day
-You have done your share today. New papers tomorrow.
-The better you play, the better the pay. One job a day.
- · energy -
- · you may be caught: 
-hardly
-with bad luck
-most likely
-up to 
-Do it like everybody, no game
-Seasonal work, once a day:
- · risky
-You have arrived. Your tasks are under Affairs, Business trip.
-The ticket is paid. Set out when you are ready: Affairs, Business trip.
-The allowance: {1}. 
-They wrote it down. You will be asked less often. 
-The presents were welcome.
- Bonus {1}.
-Business trip: back with nothing.
-Business trip: it went as usual.
-Business trip: the job is done.
-Business trip: a brilliant trip.
-Time is up, go home.
-Not enough energy. Sleep on it.
- A new acquaintance: {1}.
- You were seen. 
-A bribe at an inspection
- Task: {1}.
-Business trip
-Nobody is sending you anywhere now.
- · days left 
-Done
-You are expected in {1}. The ticket is paid.
- A working day without extra tasks still gives one point.
-done
- h · energy -
- · task 
- · with luck
-You are home. It remains to report.
-You are not in the town you were sent to. You can go home from here, the fare is paid.
-Go home · 
-failed
-so-so
-good
-brilliant
-The job is not done: there will be hardly any bonus.
-Sleep first: you need 30 energy.
-They will not let you out at night. In the morning.
-It was not far to the town. Others delivered the load.
-An accident on the run. 
-You are in {1}
-, minutes late: {1}
-, on time
-The run went badly.
-You got there, and that will do.
-A good run.
-A run like clockwork.
-Minutes late: {1}
-On time
-Load
-Happy riders
-The train is whole
-Run money {1}.
- You are trusted with longer runs.
-A run: {1}. Run money {2}.
-Rest first: you need 15 energy.
-You are in {1}. The night is paid for. Walk about, see friends and go back within five days.
-The run home
-Look round the town
-Calls to the villages
-Runs
-No calls yet. The next one in days: {1}.
-Get to work
-You drive there yourself and do your work with your own hands. A call comes once in ten days; pay and fame depend on it.
-leave in the morning · runs 
- km · one way 
-load: 
-a passenger train
-with stops on the way
-Nowhere to go: no town is linked with this one.
-On a run you drive yourself: speed, weather, people on the way. You may stay and walk about the other town. Runs are paid on top of wages.
-It failed
-Done, without shine
-Well done
-Brilliant!
-Trades
-Offices
-Town Hall
-Region
- · the way 
- · openings: 
-No major hiring waves reported in nearby cities right now.
-From the papers: who is hiring now
-You have no fresh paper.
-Newspaper: buy an issue
-Executive (4/4)
-Senior (3/4)
-Specialist (2/4)
-Entry (1/4)
-shifts {1}/6 · due {2} · days missed {3} of 3
-Specialization
-Team
-Trade skills
-Your run
-Calls
-A hard task: later
-Promotion: 
-Week plan
-Resign
-Leave the job?
-The post will be filled at once.
-Leave
- · a full post
-Pay {1} a week from the treasury · weeks to the election: {2}. A mayor takes no other post; a business of his own he may keep.
-The town hall
-No job. Schooling: {1}. Skill: {2} of 100.
-heavy
-on your feet
-desk
- · needs: 
-No local openings in this category. Regional newspaper job ads nearby:
-Newspaper ads — booming neighbor towns:
-Odd jobs: today's board
-Active Job in Town!
-You are employed in this town ({1} a week). Choose how to handle your job before leaving for {2}:
-Resign, collect earned pay (+{1}) & depart
-Take 7-day unpaid leave & depart
-Work at least 1 week first
-Stay in town (cancel trip)
- · shift done
-Make the pending decision first.
-Check your reserve and clinic hours.
-Your input is needed.
-Treatment needed.
-You are out of work.
-You have lost your home.
-You have nothing to eat.
-Money is running low. Check jobs and gigs.
-Days passed
-Learn
-Normal
-Overtime
-7-day estimate
-Take-home {1} · home {2} · food {3}
-{1} shifts at current prices, before unexpected costs and debt payments.
-Living expenses
-No groceries here. Find food.
-Faster learning, base pay -10%
-Base pay +15%, energy -8 per shift
-Regular work pace
-Shift energy {1} · after sleep up to {2}
-Find work
-Live the paused days: 
-One week
-One month
-Last result
-Result: {1} d
-Result
-Plan paused.
-Net change
-Shifts {1} · gross pay {2} · activities {3}
-Received {1} · paid {2}
-Doctor visits {1} · errands skipped {2}
-Mood
-Illness drains health and strength. It passes badly by itself: see a doctor or take medicine.
-Carry on, days left: 
-Close
-You have a supervisor at work now: {1}.
+It grew so quiet that you could hear the inspector's pen. By evening the whole town was talking about it.
