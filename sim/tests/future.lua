@@ -142,6 +142,28 @@ do
   for i,v in ipairs(h.pp) do if v==grad then pos=i end end
   table.remove(h.pp,pos)
   S.School.tick(); assert(#st.scenes==0)
+  -- a teacher from a story: in the list with his craft, teaches without a place of work, is not forgotten
+  for _,o in ipairs({{'letter',20},{'silence',7},{'face',23}}) do
+    h,t,st=life()
+    st.story,st.tale,h.mentor=nil,nil,nil
+    local tutor
+    if o[1]=='silence' then for _,g in ipairs(S.Story.ORIGINS) do if g.story=='silence' then g.go(setmetatable({},{__index=function() return 0 end,__newindex=function() end}),h.town) end end
+    else
+      S.Story.start(o[1],h.town); st.story.pend=true
+      if o[1]=='letter' then S.Story.choose(1); h.town=st.story.cid; S.Story.check(); assert(S.Story.choose(3)) else assert(S.Story.choose(2)) end
+    end
+    for _,q in ipairs(h.pp) do if q.trade==o[2] then tutor=q end end
+    assert(tutor and h.mentor==tutor.uid and S.Memory.protected(tutor),o[1])
+    local was=S.Body.craft(o[2]); assert(was>0)
+    h.skill,h.mood,tutor.work=10,60,0
+    h.town=tutor.town
+    for i=1,3 do days(1); h.food,h.energy,h.mood=90,90,70; S.st.min=600; run('lesson',tutor) end
+    assert(S.Body.craft(o[2])>was)
+    local b,names={},0; S.School.rows(b,h)
+    for _,r in ipairs(b) do if r[1]=='s' and r[2]:find(S.Body.craftName(o[2]),1,true) then names=names+1 end end
+    assert(names==1,o[1]..' '..names)
+    bilingual('schoolmates'); bilingual('crafts')
+  end
   print('OK mentor, apprentice, protected contacts, return after 84 days, rival, absent graduate')
 end
 do

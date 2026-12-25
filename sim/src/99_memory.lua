@@ -234,7 +234,7 @@ function M.protected(p)
   if p.uid and h.inc then
     for _,a in ipairs(h.inc.wait) do if a.uid==p.uid then return true end end
   end
-  if p.uid and (p.uid==h.pupil or p.uid==h.mentor or p.grad and not p.grad.result) then return true end
+  if p.trade or p.uid and (p.uid==h.pupil or p.uid==h.mentor or p.grad and not p.grad.result) then return true end
   for _,m in ipairs(p.mem or {}) do if m.w>=80 then return true end end
   for _,o in ipairs(h.prom or {}) do if S.Secret.find(o.w)==p then return true end end
   for _,o in ipairs(h.sec or {}) do if not o.pub and S.Secret.find(o.w)==p then return true end end

@@ -77,7 +77,7 @@
 73_words.lua	hc_tune	2ac8aa90 50c14e41 f7218fbd 0a50caaf
 73_words.lua	wev_flood	d7a3e1eb edb719f8 87563f66 e78aed9c
 73_words.lua	wk_tof	d3134bd7 b8512563 55127e4d 92c5ef80 befab7bc b24407e0 b879d0f0
-74_fate.lua	ORIGINS	4d8ebf71 1fcfe9dc 57fe3062 aced694f eee48a35 48c77b07 853ec4ef a2744dc2 ba32dc4d c54178a9 5ab25cf3 9aac9f82 c469ef85 2d0d98bb 0b2e23cb 94e19647 1a65b536 f389865e
+74_fate.lua	ORIGINS	4d8ebf71 1fcfe9dc 57fe3062 aced694f eee48a35 48c77b07 4e480686 a2744dc2 ba32dc4d c54178a9 5ab25cf3 9aac9f82 c469ef85 2d0d98bb 0b2e23cb 94e19647 1a65b536 f389865e
 75_house.lua	ROOMS	6842d528 8bc87077 51262569 a70a310a e3bcb7b5 c3a7380a ef426ef7 d30b32a6 2d2c169d c6245793 ef78899c d50b1601 82d6d3a6 207cdd6d
 75_house.lua	UP	e868cd64 8671c93f f920103f ccec43ba
 75_house.lua	]	3bdfb88b 3023a24f 7005c886 4fd4eee4

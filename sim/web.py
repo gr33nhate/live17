@@ -120,40 +120,48 @@ class Host:
         return self.p.stdout.readline()
 
 
-def shot(host, path, cmds):
+def shot(host, path, cmds, k=1):
+    """The screen after the commands as a picture; k times the size of the reader's screen (the store asks for 3)."""
     from PIL import Image, ImageDraw, ImageFont
     st = json.loads(host.cmd("LOOK"))
     for c in cmds:
         st = json.loads(host.cmd(c))
-    im = Image.new("L", (480, 800), 244)
+    im = Image.new("L", (480 * k, 800 * k), 244)
     d = ImageDraw.Draw(im)
     fonts = {}
+
+    def line(pts):
+        d.line([(x * k + k // 2, y * k + k // 2) for x, y in pts], fill=17, width=k, joint="curve" if k > 1 else None)
+
     for o in st["ops"]:
-        k = o[0]
-        if k == "R":
+        t = o[0]
+        if t == "R":
+            box = (o[1] * k, o[2] * k, (o[1] + o[3]) * k - 1, (o[2] + o[4]) * k - 1)
+            if box[2] < box[0] or box[3] < box[1]:
+                continue
             if o[5]:
-                d.rectangle((o[1], o[2], o[1] + o[3] - 1, o[2] + o[4] - 1), fill=17 if o[6] else 244)
+                d.rectangle(box, fill=17 if o[6] else 244)
             else:
-                d.rectangle((o[1], o[2], o[1] + o[3] - 1, o[2] + o[4] - 1), outline=17)
-        elif k == "L":
-            d.line((o[1], o[2], o[3], o[4]), fill=17)
-        elif k == "P":
-            d.line([(o[i], o[i + 1]) for i in range(1, len(o) - 1, 2)], fill=17)
-        elif k == "G":
+                d.rectangle(box, outline=17, width=k)
+        elif t == "L":
+            line([(o[1], o[2]), (o[3], o[4])])
+        elif t == "P":
+            line([(o[i], o[i + 1]) for i in range(1, len(o) - 1, 2)])
+        elif t == "G":
             pts = [(o[i], o[i + 1]) for i in range(3, len(o) - 1, 2)]
             if o[1]:
-                d.polygon(pts, fill=17 if o[2] else 244)
+                d.polygon([(x * k, y * k) for x, y in pts], fill=17 if o[2] else 244)
             else:
-                d.polygon(pts, outline=17)
-        elif k == "O":
-            box = (o[1] - o[3], o[2] - o[3], o[1] + o[3], o[2] + o[3])
+                line(pts + pts[:1])
+        elif t == "O":
+            box = ((o[1] - o[3]) * k, (o[2] - o[3]) * k, (o[1] + o[3]) * k + k - 1, (o[2] + o[3]) * k + k - 1)
             if o[4]:
                 d.ellipse(box, fill=17 if o[5] else 244)
             else:
-                d.ellipse(box, outline=17)
-        elif k == "T":
-            f = fonts.setdefault(o[3], ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", o[3]))
-            d.text((o[1], o[2]), o[5], fill=17, font=f)
+                d.ellipse(box, outline=17, width=k)
+        elif t == "T":
+            f = fonts.setdefault(o[3], ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf", o[3] * k))
+            d.text((o[1] * k, o[2] * k), o[5], fill=17, font=f)
     im.save(path)
     print(path, st["screen"], "draws", st["draws"], "err", st["err"])
 

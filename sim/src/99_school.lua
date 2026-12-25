@@ -6,7 +6,10 @@ S.School=M
 local function localPerson(h,p)
   if p and p.town==h.town then for _,q in ipairs(h.pp) do if p==q then return true end end end
 end
+-- a person who taught the hero in a story keeps the craft itself: p.trade, a number in the list of crafts (82_body)
+local SKILL={[7]='eng',[20]='cook'}
 local function field(p)
+  if p.trade then return SKILL[p.trade] end
   local t=S.st.towns[p.town]
   if not p.work or p.work<=0 or not T.isOpen(t,p.work) then return end
   local k=T.at(t,p.work).id
@@ -15,7 +18,16 @@ local function field(p)
   end
   return 'lead'
 end
+-- He becomes the mentor at once: the story was the lessons
+function M.tutor(p,craft,pts)
+  p.trade=craft
+  S.st.hero.mentor=S.Memory.id(p); S.Memory.remember(p,'guide')
+  S.Body.gain(craft,pts)
+  S.news({'{1} учит вас ремеслу: {2}.','{1} is teaching you a craft: {2}.'},0,P.full(p),S.Body.craftPair(craft))
+  S.note(S.F(L('{1} теперь ваш наставник. Ремесло: {2}. Где найти: Герой, Персонаж, Наставники.','{1} is your mentor now. Craft: {2}. To find: Hero, Character, Mentors.'),P.name(p),S.Body.craftName(craft)))
+end
 function M.lesson(h,p)
+  if p.trade then S.Body.gain(p.trade,120) end
   local sk=field(p)
   if not sk or p.course then return end
   p.lessons=(p.lessons or 0)+1
@@ -120,10 +132,21 @@ function M.support(h)
   end
   return S.clamp(n,-10,10)
 end
+-- what he teaches, how far the hero has come and where to find him
+function M.what(p)
+  return S.F(L('Учит: {1}. Ваш уровень {2}. Живёт: {3}.','Teaches: {1}. Your level: {2}. Lives in {3}.'),S.Body.craftName(p.trade),S.Body.craft(p.trade),T.name(S.st.towns[p.town]))
+end
 local outcomes={{'Партнёр','Partner'},{'Коллега','Fellow professional'},{'Конкурент','Competitor'}}
 function M.rows(b,h)
   local mentor=h.mentor and S.Secret.find({uid=h.mentor})
   if mentor then b[#b+1]={'b',P.name(mentor),function() U.go('person',mentor) end,L('Наставник','Mentor')} end
+  if mentor and mentor.trade then b[#b+1]={'s',M.what(mentor)} end
+  for _,p in ipairs(h.pp) do
+    if p.trade and p~=mentor then
+      b[#b+1]={'b',P.name(p),function() U.go('person',p) end,L('Учит вас','Teaches you')}
+      b[#b+1]={'s',M.what(p)}
+    end
+  end
   local q=student(h)
   if q then
     b[#b+1]={'b',P.name(q),function() U.go('person',q) end,L('Ученик','Apprentice')..' · '..q.course.n..'/5'}
@@ -147,6 +170,7 @@ U.screens.schoolmates=function()
 end
 U.personMore[#U.personMore+1]=function(b,p)
   local h=S.st.hero
+  if p.trade then b[#b+1]={'s',M.what(p)} end
   if p.uid and h.mentor==p.uid then b[#b+1]={'s',L('Ваш наставник','Your mentor')}
   elseif p.grad then b[#b+1]={'r',S.T(C.SK[C.SKBY[p.grad.sk]][2]),tostring(p.grad.level)}
   elseif not (p.kin or p.mate) and p.age>=16 then

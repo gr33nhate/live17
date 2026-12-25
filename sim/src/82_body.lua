@@ -660,6 +660,7 @@ end
 
 -- ================================================================ crafts
 function B.craftName(id) return T(DATA:get('craft')[id]) end
+function B.craftPair(id) return DATA:get('craft')[id] end
 local function craftOf(k) return S.Work.craftId(k) end
 -- 0..100 in a craft, and its title
 B.jobCraft = craftOf
@@ -717,7 +718,9 @@ scr.crafts = function()
     local lv = B.craft(id)
     if lv > 0 then
       b[#b + 1] = { 'bar', T(C[id]), lv }
-      b[#b + 1] = { 's', rank(lv) }
+      local by = ''
+      for _, p in ipairs(h.pp) do if p.trade == id then by = L(' · учит ', ' · taught by ') .. S.People.name(p) end end
+      b[#b + 1] = { 's', rank(lv) .. by }
     end
   end
   if #b == 2 then b[#b + 1] = { 't', L('Пока вы ничему не выучились. Ремесло приходит со сменами.', 'You have learnt no craft yet. A craft comes with the shifts.') } end

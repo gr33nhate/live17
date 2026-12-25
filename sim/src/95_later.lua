@@ -235,7 +235,7 @@ R.chair = function() return { t = {'Отцовский стул', 'Father\'s cha
   { x = {'По адресу живёт старый часовщик. «Он собирался у меня учиться. Двенадцать лет собирался. Потом написал, что родились вы и что он передумал. Без обиды написал, даже весело».',
          'An old watchmaker lives at the address. "He was going to study with me. He was going to for twelve years. Then he wrote that you had been born and he had changed his mind. He wrote it without a grudge, even cheerfully."'},
     o = { { {'Попросить письмо', 'Ask for the letter'}, function(p, s) s.n = 1; calm(p, 12) end },
-          { {'Попросить один урок, за него', 'Ask for one lesson, on his behalf'}, function(p, s) s.n = 2; train(14) end },
+          { {'Попросить один урок, за него', 'Ask for one lesson, on his behalf'}, function(p, s) s.n = 2; S.Body.gain(7, 700); S.note(L('Ремесло часовщика теперь немного ваше.', 'The watchmaker\'s craft is a little yours now.')); train(14) end },
           { {'Поблагодарить и уйти', 'Thank him and leave'}, function(p, s) s.n = 3; calm(p, 6) end } },
     aim = {'Прожить ещё три месяца', 'Live three months more'}, days = 84, done = passed(84) },
   { x = {'Стул вы поставили к столу. На нём сидят гости, и никто не знает, почему вы смотрите на него, когда они уходят.',

@@ -1,16 +1,9 @@
 local zOo={}
 do
-local R,dv=Sim.coldEnv[7725]()
-zOo[1]=function(g,b)local k=0
-for B,f in ipairs(b.pp)do if f.mate then k=9 elseif not f.kin then k=k+1 end end
-return({b.home,b.job or b.mayor,b.shifts>=6,b.cash+b.bank>=50*R,b.edu>=2 or b.learnt>0,k>=2,k>=9 or#dv().al>=3 or b.home and b.home.own})[g]
-end
-end
-do
-local E,G,J,M,P,S,V,_,a,a3,a9,aI,aQ,ab,ai,aj,ak,ar,bD,bs,cT,d,dv,hY,s,y,yj=Sim.coldEnv[7726]()
-zOo[2]=function(j,aL)return ai(100)<=(j>0 and V(aL+(E.q(j)+5)*6,8,92)or aL)end
-zOo[3]=function(dY,ev,ao)return P(ev*40,M(S().cash//100*dY,ao*40))end
-zOo[4]=function(i,BS,i0,zF)local c=a.st.towns[BS]local f={f=i.f,n=i.n,s=i.s,age=i.age or 30,town=BS,rel=i0,met=_(),last=_(),lent=0,home=0,work=0,dr={zF[1],zF[2]}}
+local E,G,J,M,P,S,V,_,a,a3,a9,aI,aQ,ab,ai,aj,ak,ar,bD,bs,cM,d,dv,hY,s,y,yj=Sim.coldEnv[7726]()
+zOo[1]=function(j,aL)return ai(100)<=(j>0 and V(aL+(E.q(j)+5)*6,8,92)or aL)end
+zOo[2]=function(dY,ev,ap)return P(ev*40,M(S().cash//100*dY,ap*40))end
+zOo[3]=function(i,BS,i0,zF)local c=a.st.towns[BS]local f={f=i.f,n=i.n,s=i.s,age=i.age or 30,town=BS,rel=i0,met=_(),last=_(),lent=0,home=0,work=0,dr={zF[1],zF[2]}}
 local k,A=0,0
 for j=1,#c.plots do
 if y.isOpen(c,j)then
@@ -20,8 +13,8 @@ end
 end
 if ab.add(f,true)then return ab.name(f)end
 end
-zOo[5]=function(v)return V(28+(E.q(ak:get(v.k).b[2])+5)*6,10,90)end
-zOo[6]=function(v)local F,fx,b,gK={},true,S(),ak:get(42)for B,o in ipairs(ak:get(v.k).ch[v.ch][3])do
+zOo[4]=function(v)return V(28+(E.q(ak:get(v.k).b[2])+5)*6,10,90)end
+zOo[5]=function(v)local F,fx,b,gL={},true,S(),ak:get(42)for B,o in ipairs(ak:get(v.k).ch[v.ch][3])do
 local g,k,w,aH=o[1],o[2],0,nil
 if g=='fund'then w,k=v.fund,k*40
 elseif g=='fame'then aH=v.home;w=P(0,b.fame and b.fame[aH]or 0)elseif g=='pals'then for B,f in ipairs(b.pp)do if not f.kin and(f.rel or 0)>=35 then w=w+1 end end
@@ -31,11 +24,11 @@ elseif g=='seen'then
 for B in pairs(b.seen)do w=w+1 end
 k=M(k,P(2,#a.st.towns*k//18))elseif g=='fit'then w=b.health
 elseif g=='days'then w=M(k,_()-v.since)else aH=g=='here'and v.c or v.home;w=b.town==aH and not a.st.way and 1 or 0 end
-F[#F+1]={G(gK[g])..(aH and y.name(a.st.towns[aH])or''),w,k,g=='fund'}if w<k then fx=false end
+F[#F+1]={G(gL[g])..(aH and y.name(a.st.towns[aH])or''),w,k,g=='fund'}if w<k then fx=false end
 end
 return F,fx
 end
-zOo[7]=function(cC,h,m)
+zOo[6]=function(cC,h,m)
 local H,b,bC,q=dv(),S(),_(),a.st
 local v,D,l=H.d,H.o,H.z
 local aF=not m and(cC==4 and h*60+60 or cC==11 and 240-h*60)if aF and(b.jail or b.army or q.way)then return d(-9642)end
@@ -65,9 +58,9 @@ elseif cC==14 then s.go(h,m)elseif cC==15 then
 local O,bn={},J.natOf(q.towns[v.c])for B,c in ipairs(q.towns)do if c.id~=v.c and J.natOf(c)==bn and not(q.tl and q.tl[c.id]or{}).gone then O[#O+1]=c.id end end
 if O[1]then v.c=O[ai(#O)]end
 elseif cC==16 then
-r=ak:get(42+D.k)local ao=42+hY(r)*45//100
+r=ak:get(42+D.k)local ap=42+hY(r)*45//100
 D.did,D.pr=bC,D.pr+h
-if m<0 or D.q<ao then D.q=V(D.q+(m<0 and m or M(m,ao-D.q)),0,100)end
+if m<0 or D.q<ap then D.q=V(D.q+(m<0 and m or M(m,ap-D.q)),0,100)end
 a.Body.gain(r.c[1],60)if D.pr>=100 then D.pr,D.turn=100,bC+1 end
 elseif cC==6 then H.past[#H.past+1]={H.d.k,H.d.st};H.d=nil
 elseif cC==7 then H.o={inc=D.inc,left=D.left}elseif cC==8 then h.auto=not h.auto or nil
@@ -101,7 +94,7 @@ if v.fund>0 then a.pay('world','hero',v.fund,'dream');v.fund=0 end
 bs(10-t,r.t)if t>1 then
 if g~=2 and g~=4 then x[c.id]=(x[c.id]or 0)+(g==3 and 15 or 20)*(t-1)end
 if g==3 and t==3 then ar({gain=1},{v=24000})end
-if g==2 then cT(f,v.c,45*(t-1),ak:get(76)[10])end
+if g==2 then cM(f,v.c,45*(t-1),ak:get(76)[10])end
 if g==4 and not(b.home and b.home.own and b.home.town==c.id)then
 for j=1,#c.plots do
 local eu,p=y.at(c,j)if eu and eu.cap>0 and eu.cap<=8 and y.isOpen(c,j)and y.ownerOf(p)==0 then
@@ -113,7 +106,7 @@ end
 end
 aQ(t==1 and 38 or 39,{f=f.f,n=f.n,s=f.s,age=f.age,g=t,id=g})end
 end
-zOo[8]=function()
+zOo[7]=function()
 local H=a.st.dr
 if not H then return end
 local ay,v,D,h={},H.d,H.o,H.z
@@ -122,14 +115,14 @@ if D.k and not D.fin then ay[#ay+1]=a.F(d(-10651),G(ak:get(42+D.k).t))end
 if h.k and not h.fin then ay[#ay+1]=a.F(d(-10652),G(ak:get(53+h.k).t))end
 return ay[1]and table.concat(ay,', ')or nil
 end
-zOo[9]=function(t,h,m,by,l,j0)s.round(h,m+4,16,16,3)if by then for g=0,1 do t:polyline({h+3,m+12+g,h+7,m+16+g,h+13,m+7+g})end end;(j0 and s.bold or s.text)(h+26,m,l,19)end
-zOo[10]=function(c,h,ng,cC,i)return s.screens.ask({c,h,ng,function()aI(cC,i)end})end
-zOo[11]=function(e,f)if f.dr then e[#e+1]={'s',a.cap(G(f.dr))}end end
+zOo[8]=function(t,h,m,by,l,j0)s.round(h,m+4,16,16,3)if by then for g=0,1 do t:polyline({h+3,m+12+g,h+7,m+16+g,h+13,m+7+g})end end;(j0 and s.bold or s.text)(h+26,m,l,19)end
+zOo[9]=function(c,h,nh,cC,i)return s.screens.ask({c,h,nh,function()aI(cC,i)end})end
+zOo[10]=function(e,f)if f.dr then e[#e+1]={'s',a.cap(G(f.dr))}end end
 end
 do
-local Hh,R,S,V,a,aQ,ai,d,hH,kz,y=Sim.coldEnv[7727]()
-zOo[12]=function(f)return V(S().cash//100*f[1],f[2]*R,(f[3]or 60000)*R)end
-zOo[13]=function(g)if not g:find('^bg_[123]$')then return g end
+local Hi,R,S,V,a,aQ,ai,d,hH,kz,y=Sim.coldEnv[7727]()
+zOo[11]=function(f)return V(S().cash//100*f[1],f[2]*R,(f[3]or 60000)*R)end
+zOo[12]=function(g)if not g:find('^bg_[123]$')then return g end
 local al,Z
 for h in(g=='bg_1'and' b c d e f g 'or' b c d e f '):gmatch('(%l?) ')do
 local w=((a.st.pgs or{})[g..h]or 0)+ai(1000)/1000
@@ -137,74 +130,74 @@ if not Z or w<Z then al,Z=g..h,w end
 end
 a.fresh(al,0,true)return al
 end
-zOo[14]=function()local H=a.st.ech
+zOo[13]=function()local H=a.st.ech
 return H and(H.lend and d(-12040)..a.money(H.lend.v)or H.w and d(-12041))or nil
 end
-zOo[15]=function(c,j)local m=kz(c,j)local e=a.st and hH()[6]or 100
+zOo[14]=function(c,j)local m=kz(c,j)local e=a.st and hH()[6]or 100
 if m>0 and e~=100 and y.at(c,j).cap==0 then m=m*e//100 end
 return m
 end
-zOo[16]=function(bT)
-local A=a.st and bT and hH()[10]:match(bT..' (%-?%d+)')return Hh(bT)+(A and tonumber(A)or 0)end
-zOo[17]=function()local L={}for g in('soup glove twin tip menu bow fish forks cake cooks purr best ice poet bill waltz'):gmatch('%a+')do if a.fresh('lx'..g,6)then L[#L+1]=g end end
+zOo[15]=function(bT)
+local A=a.st and bT and hH()[10]:match(bT..' (%-?%d+)')return Hi(bT)+(A and tonumber(A)or 0)end
+zOo[16]=function()local L={}for g in('soup glove twin tip menu bow fish forks cake cooks purr best ice poet bill waltz'):gmatch('%a+')do if a.fresh('lx'..g,6)then L[#L+1]=g end end
 local g=L[1]and L[ai(#L)]
 if g and aQ('lx_'..g,{})then a.fresh('lx'..g,0,true)end
 end
 end
 do
-local Dj,E,M,S,V,Z,a,aB,aw,b7,bI,bM,bf,bh,c7,cG,cT,cb,d,d2,dK,e5,eD,gb,iN,jF,kS,l7,qK=Sim.coldEnv[7728]()
-zOo[18]=function(k)return function(B,l)return a.st.day-l.day>=k end end
-zOo[19]=function(p)local i=a.People.full(p);return{i[1]:match('^%S+'),i[2]:match('^%S+')}end
-zOo[20]=function()return a.st.fam and a.st.fam.kids or{}end
-zOo[21]=function()return a.st.fam and a.st.fam.gk or{}end
-zOo[22]=function()for j,g in ipairs(dK())do local i=a.Family.age(g);if i>=10 and i<=17 and not g.away then return j end end end
-zOo[23]=function()for j,t in ipairs(iN())do local i=a.Family.age(t);if i>=5 and i<=13 then return j end end end
-zOo[24]=function(p,k)if p then p.bond=V((p.bond or 40)+k,0,100)end end
-zOo[25]=function(k)for B,p in ipairs(S().pp)do if p.rel>=50 then p.rel=M(100,p.rel+k)end end end
-zOo[26]=function()return{t={'2yF','2yF'},{x={'2yG',
+local Dj,E,M,S,V,Z,a,aB,aw,b7,bI,bM,bf,bh,c7,cG,cM,cb,d,d2,dK,e6,eD,gc,iN,jF,kS,l7,qL=Sim.coldEnv[7728]()
+zOo[17]=function(k)return function(B,l)return a.st.day-l.day>=k end end
+zOo[18]=function(p)local i=a.People.full(p);return{i[1]:match('^%S+'),i[2]:match('^%S+')}end
+zOo[19]=function()return a.st.fam and a.st.fam.kids or{}end
+zOo[20]=function()return a.st.fam and a.st.fam.gk or{}end
+zOo[21]=function()for j,g in ipairs(dK())do local i=a.Family.age(g);if i>=10 and i<=17 and not g.away then return j end end end
+zOo[22]=function()for j,t in ipairs(iN())do local i=a.Family.age(t);if i>=5 and i<=13 then return j end end end
+zOo[23]=function(p,k)if p then p.bond=V((p.bond or 40)+k,0,100)end end
+zOo[24]=function(k)for B,p in ipairs(S().pp)do if p.rel>=50 then p.rel=M(100,p.rel+k)end end end
+zOo[25]=function()return{t={'2yF','2yF'},{x={'2yG',
 '2yG'},o={{{'2yH','2yH'},function(f,l)l.n=1;aw(f,6)end},
 {{'2yI','2yI'},function(f,l)l.n=2;aw(f,8)end}},start=function(l,aR)l.cid=cb(aR,2)end,aim={'2yJ','2yJ'},done=function(f,l)return Z(l.cid)end},
 {x={'2yK','2yK'},
 xs={[2]={'2yL','2yL'}},
-o={{{'2yM','2yM'},function(f,l)l.n=3;cT('Игнат','Ignatius',d(-12055),l.cid,64);aw(f,16)end},{{'2yO','2yO'},function(f,l)l.n=4;cT('Игнат','Ignatius',d(-12055),l.cid,56);d2(8)end},
-{{'2yP','2yP'},function(f,l)l.n=5 end}},aim={'2yQ','2yQ'},days=84,done=gb(84)},{x={'2yR',
+o={{{'2yM','2yM'},function(f,l)l.n=3;cM('Игнат','Ignatius',d(-12055),l.cid,64);aw(f,16)end},{{'2yO','2yO'},function(f,l)l.n=4;cM('Игнат','Ignatius',d(-12055),l.cid,56);d2(8)end},
+{{'2yP','2yP'},function(f,l)l.n=5 end}},aim={'2yQ','2yQ'},days=84,done=gc(84)},{x={'2yR',
 '2yR'},xs={[4]={'2yS',
 '2yS'},[5]={'2yT',
 '2yT'}},o={{{'2yU','2yU'},function(f)aw(f,26)end},
 {{'2yV','2yV'},function(f,l)kS(6);aw(f,20);bf(l.cid,5)end}}}}end
-zOo[27]=function()return{t={'2yW','2yW'},{x={'2yX',
-'2yX'},start=function(l)l.k=e5();local g=dK()[l.k];if g then l.nm,l.f=b7({f=g.f,n=g.n,s=1}),g.f and true or nil end end,
-o={{{'0ta','0ta'},function(f,l)l.n=1;c7(dK()[l.k],5)end},{{'2yY','2yY'},function(f,l)l.n=2;c7(dK()[l.k],7);aw(f,4)end}},aim={'2yZ','2yZ'},days=56,done=gb(56)},
+zOo[26]=function()return{t={'2yW','2yW'},{x={'2yX',
+'2yX'},start=function(l)l.k=e6();local g=dK()[l.k];if g then l.nm,l.f=b7({f=g.f,n=g.n,s=1}),g.f and true or nil end end,
+o={{{'0ta','0ta'},function(f,l)l.n=1;c7(dK()[l.k],5)end},{{'2yY','2yY'},function(f,l)l.n=2;c7(dK()[l.k],7);aw(f,4)end}},aim={'2yZ','2yZ'},days=56,done=gc(56)},
 {x={'2ya','2ya'},
 xs={[2]={'2yb','2yb'}},
 o={{{'2yc','2yc'},function(f,l)if not aB(f,10)then return false end;l.n=1;c7(dK()[l.k],14);aw(f,8)end},{{'2yd','2yd'},function(f,l)l.n=2;c7(dK()[l.k],10);aw(f,10)end},
-{{'2ye','2ye'},function(f,l)l.n=3;c7(dK()[l.k],-18);cG({mood=-6})end}},aim={'2yf','2yf'},days=168,done=gb(168)},{x={'2yg',
+{{'2ye','2ye'},function(f,l)l.n=3;c7(dK()[l.k],-18);cG({mood=-6})end}},aim={'2yf','2yf'},days=168,done=gc(168)},{x={'2yg',
 '2yg'},xs={[3]={'2yh',
 '2yh'}},o={{{'2yi','2yi'},function(f,l)c7(dK()[l.k],16);aw(f,24)end},
 {{'2yj','2yj'},function(f,l)c7(dK()[l.k],12);aw(f,20)end}}}}end
-zOo[28]=function()return{t={'1GT','1GT'},{x={'2yk',
+zOo[27]=function()return{t={'1GT','1GT'},{x={'2yk',
 '2yk'},o={{{'2yl','2yl'},function(f,l)l.n=1;aw(f,4)end},
 {{'2ym','2ym'},function(f,l)l.n=2;d2(12)end},{{'2yn','2yn'},function(f,l)l.n=3;aw(f,6);a.note(d(-12082))end}},
 start=bh,aim={'2yp','2yp'},weeks=10,done=function(f,l)return eD(f,l,10)end},{x={'2yq','2yq'},
-o={{mark='loyal',{'2yr','2yr'},function(f,l)l.n=1;cT('Лёва','Leo',d(-12086),l.cid,70);cG({mood=6})end},{mark='honest',{'2yt','2yt'},function(f,l)l.n=2;cT('Лёва','Leo',d(-12086),l.cid,48);f.hasRec=true end},
+o={{mark='loyal',{'2yr','2yr'},function(f,l)l.n=1;cM('Лёва','Leo',d(-12086),l.cid,70);cG({mood=6})end},{mark='honest',{'2yt','2yt'},function(f,l)l.n=2;cM('Лёва','Leo',d(-12086),l.cid,48);f.hasRec=true end},
 {{'2yu','2yu'},function(f,l)l.n=3;cG({mood=-8})end}},aim={'2yv','2yv'},weeks=8,done=function(f,l)return eD(f,l,8)end},{x={'2yw',
 '2yw'},xs={[3]={'2yx',
 '2yx'}},o={{{'2yy','2yy'},function(f)aw(f,26)end},
 {{'2yz','2yz'},function(f)kS(6);aw(f,20)end}}}}end
-zOo[29]=function()return{t={'2U2','2U2'},{x={'2y+',
+zOo[28]=function()return{t={'2U2','2U2'},{x={'2y+',
 '2y+'},o={{{'2y-','2y-'},function(f)aw(f,4)end},
 {{'2z0','2z0'},function(f)d2(4)end}},start=bh,aim={'2z1','2z1'},done=function()local p=S().home;return p and p.own end},{x={'2z2',
 '2z2'},o={{{'2z3','2z3'},function(f)aw(f,30)end},
 {{'2z4','2z4'},function(f)kS(10);aw(f,22)end}}}}end
-zOo[30]=function()return{t={'2z5','2z5'},{x={'2z6',
+zOo[29]=function()return{t={'2z5','2z5'},{x={'2z6',
 '2z6'},o={{{'2z7','2z7'}},{{'2z8','2z8'},function(f)aw(f,6);a.note(d(-12105))end}},
 start=function(l,aR)l.cid=cb(aR,3)end,aim={'0Jx','0Jx'},done=function(f,l)return Z(l.cid)end},{x={'2zA',
 '2zA'},
-o={{mark='honest',{'2zB','2zB'},function(f,l)if not aB(f,12)then return false end;l.n=1;cT('Фаина','Faina',d(-12108),l.cid,66,true);aw(f,12)end},{{'2zD','2zD'},function(f,l)l.n=2;cT('Фаина','Faina',d(-12108),l.cid,54,true);aw(f,14)end}},
-aim={'2zE','2zE'},days=56,done=gb(56)},{x={'2zF','2zF'},
+o={{mark='honest',{'2zB','2zB'},function(f,l)if not aB(f,12)then return false end;l.n=1;cM('Фаина','Faina',d(-12108),l.cid,66,true);aw(f,12)end},{{'2zD','2zD'},function(f,l)l.n=2;cM('Фаина','Faina',d(-12108),l.cid,54,true);aw(f,14)end}},
+aim={'2zE','2zE'},days=56,done=gc(56)},{x={'2zF','2zF'},
 xs={[2]={'2zG','2zG'}},
 o={{{'2zH','2zH'},function(f)aw(f,26)end},{{'2zI','2zI'},function(f)kS(8);aw(f,20)end}}}}end
-zOo[31]=function()return{t={'2zJ','2zJ'},
+zOo[30]=function()return{t={'2zJ','2zJ'},
 {x={'2zK','2zK'},xo={{'2zL',
 '2zL'},
 {'2zM','2zM'},
@@ -245,101 +238,101 @@ xo={{'2zh','2zh'},
 {'2zx','2zx'},
 {'2zy','2zy'},
 },o={{mark='honest',{'2zz','2zz'},function(f,l)bf(l.cid,10);aw(f,26)end},{{'2z+','2z+'},function(f)kS(5);aw(f,26)end},{{'2z-','2z-'},function(f)d2(6);f.hasRec=true;aw(f,18)end}}}}end
-zOo[32]=function()return{t={'2+0','2+0'},{x={'2+1',
+zOo[31]=function()return{t={'2+0','2+0'},{x={'2+1',
 '2+1'},o={{mark='kind',{'2+2','2+2'},function(f,l)l.n=1;aw(f,6)end},
 {{'2+3','2+3'},function(f,l)l.n=2 end},{ends=true,{'0Mh','0Mh'},function(f)cG({mood=-6});a.note(d(-12164))end}},
-start=bh,aim={'2+5','2+5'},days=84,done=gb(84)},{x={'2+6','2+6'},
+start=bh,aim={'2+5','2+5'},days=84,done=gc(84)},{x={'2+6','2+6'},
 xs={[2]={'2+7','2+7'}},
 o={{mark='modest',{'2+8','2+8'},function(f,l)l.n=1;aw(f,14)end},{{'2+9','2+9'},function(f,l)l.n=2;d2(6)end},{{'2+A','2+A'},function(f,l)l.n=3;cG({energy=-15});aw(f,10)end}},
-aim={'2+B','2+B'},days=168,done=gb(168)},{x={'2+C','2+C'},
+aim={'2+B','2+B'},days=168,done=gc(168)},{x={'2+C','2+C'},
 xs={[2]={'2+D','2+D'}},
-o={{mark='modest',{'2+E','2+E'},function(f,l)cT('Зоя','Zoya',d(-12175),l.cid,82,true);bf(l.cid,12);aw(f,26)end},{{'2+G','2+G'},function(f,l)cT('Зоя','Zoya',d(-12175),l.cid,70,true);f.cash=f.cash+25;aw(f,18)end}}}}end
-zOo[33]=function()return{t={'2+H','2+H'},{x={'2+I',
+o={{mark='modest',{'2+E','2+E'},function(f,l)cM('Зоя','Zoya',d(-12175),l.cid,82,true);bf(l.cid,12);aw(f,26)end},{{'2+G','2+G'},function(f,l)cM('Зоя','Zoya',d(-12175),l.cid,70,true);f.cash=f.cash+25;aw(f,18)end}}}}end
+zOo[32]=function()return{t={'2+H','2+H'},{x={'2+I',
 '2+I'},o={{{'2+J','2+J'}},
 {{'2+K','2+K'},function(f)aw(f,6);a.note(d(-12181))end}},start=function(l,aR)l.cid=cb(aR,3)end,aim={'0Jx','0Jx'},done=function(f,l)return Z(l.cid)end},
 {x={'2+M','2+M'},
-o={{{'2+N','2+N'},function(f,l)l.n=1;aw(f,12)end},{{'2+O','2+O'},function(f,l)l.n=2;d2(14)end},{{'1Uq','1Uq'},function(f,l)l.n=3;aw(f,6)end}},
-aim={'2+P','2+P'},days=84,done=gb(84)},{x={'2+Q','2+Q'},
-xs={{'2+R','2+R'},
-{'2+S','2+S'}},
-o={{{'2+T','2+T'},function(f)aw(f,30)end},{{'2+U','2+U'},function(f)bf(S().town,6);aw(f,22)end}}}}end
-zOo[34]=function()return{t={'2+V','2+V'},
-{x={'2+W','2+W'},
-o={{{'2+X','2+X'},function(f,l)if not aB(f,5)then return false end;l.n=1 end},{mark='greedy',{'2+Y','2+Y'},function(f,l)l.n=2;f.cash=f.cash+20;bf(l.cid,-5)end},{{'2+Z','2+Z'},function(f,l)l.n=3;aw(f,4)end}},
-start=bh,aim={'2+a','2+a'},days=84,done=gb(84)},{x={'2+b',
-'2+b'},xs={{'2+c',
-'2+c'},{'2+d',
-'2+d'}},o={{mark='generous',{'2+e','2+e'},function(f,l)l.n=1;cT('Дарья','Daria',d(-12201),l.cid,64,true);bf(l.cid,12)end},
-{mark='honest',{'2+g','2+g'},function(f,l)l.n=2;cT('Дарья','Daria',d(-12201),l.cid,56,true);aw(f,14)end},{{'2+h','2+h'},function(f,l)l.n=3;cG({mood=-5})end}},
-aim={'2+i','2+i'},days=168,done=gb(168)},{x={'2+j','2+j'},
-xs={[2]={'2+k','2+k'},
-[3]={'2+l','2+l'}},
-o={{{'2+m','2+m'},function(f,l)kS(6);aw(f,26)end},{{'2+n','2+n'},function(f,l)bf(l.cid,14);aw(f,20)end}}}}end
-zOo[35]=function()return{t={'2+o','2+o'},
-{x={'2+p','2+p'},
-o={{{'2+q','2+q'},function(f)aw(f,6)end},{{'2+r','2+r'},function(f)a.note(d(-12214))end}},
-start=bh,aim={'2+t','2+t'},days=28,done=gb(28)},{x={'2+u',
-'2+u'},o={{{'2+v','2+v'},function(f,l)l.n=1;cT('Лука','Luke',d(-12218),l.cid,58);aw(f,14)end},
-{{'2+x','2+x'},function(f,l)l.n=2;aw(f,12)end},{mark='diligent',{'2+y','2+y'},function(f,l)l.n=3;d2(8);bf(l.cid,5)end}},aim={'2+z','2+z'},days=56,done=gb(56)},
-{x={'2++','2++'},xs={[3]={'2+-',
+o={{{'2+N','2+N'},function(f,l)l.n=1;aw(f,12)end},{{'2+O','2+O'},function(f,l)l.n=2;a.Body.gain(7,700);a.note(d(-16474));d2(14)end},
+{{'1Uq','1Uq'},function(f,l)l.n=3;aw(f,6)end}},aim={'2+P','2+P'},days=84,done=gc(84)},{x={'2+Q',
+'2+Q'},xs={{'2+R',
+'2+R'},{'2+S',
+'2+S'}},o={{{'2+T','2+T'},function(f)aw(f,30)end},{{'2+U','2+U'},function(f)bf(S().town,6);aw(f,22)end}}}}end
+zOo[33]=function()return{t={'2+V','2+V'},{x={'2+W',
+'2+W'},o={{{'2+X','2+X'},function(f,l)if not aB(f,5)then return false end;l.n=1 end},
+{mark='greedy',{'2+Y','2+Y'},function(f,l)l.n=2;f.cash=f.cash+20;bf(l.cid,-5)end},{{'2+Z','2+Z'},function(f,l)l.n=3;aw(f,4)end}},start=bh,aim={'2+a','2+a'},days=84,done=gc(84)},
+{x={'2+b','2+b'},
+xs={{'2+c','2+c'},
+{'2+d','2+d'}},
+o={{mark='generous',{'2+e','2+e'},function(f,l)l.n=1;cM('Дарья','Daria',d(-12201),l.cid,64,true);bf(l.cid,12)end},{mark='honest',{'2+g','2+g'},function(f,l)l.n=2;cM('Дарья','Daria',d(-12201),l.cid,56,true);aw(f,14)end},
+{{'2+h','2+h'},function(f,l)l.n=3;cG({mood=-5})end}},aim={'2+i','2+i'},days=168,done=gc(168)},{x={'2+j',
+'2+j'},xs={[2]={'2+k',
+'2+k'},[3]={'2+l',
+'2+l'}},o={{{'2+m','2+m'},function(f,l)kS(6);aw(f,26)end},
+{{'2+n','2+n'},function(f,l)bf(l.cid,14);aw(f,20)end}}}}end
+zOo[34]=function()return{t={'2+o','2+o'},{x={'2+p',
+'2+p'},o={{{'2+q','2+q'},function(f)aw(f,6)end},
+{{'2+r','2+r'},function(f)a.note(d(-12214))end}},start=bh,aim={'2+t','2+t'},days=28,done=gc(28)},
+{x={'2+u','2+u'},
+o={{{'2+v','2+v'},function(f,l)l.n=1;cM('Лука','Luke',d(-12218),l.cid,58);aw(f,14)end},{{'2+x','2+x'},function(f,l)l.n=2;aw(f,12)end},
+{mark='diligent',{'2+y','2+y'},function(f,l)l.n=3;d2(8);bf(l.cid,5)end}},aim={'2+z','2+z'},days=56,done=gc(56)},{x={'2++',
+'2++'},xs={[3]={'2+-',
 '2+-'}},o={{{'2-0','2-0'},function(f)cG({health=16});aw(f,20)end},
 {{'2-1','2-1'},function(f)cG({health=10});aw(f,26)end}}}}end
-zOo[36]=function()return{t={'2-2','2-2'},{x={'2-3',
+zOo[35]=function()return{t={'2-2','2-2'},{x={'2-3',
 '2-3'},o={{{'2-4','2-4'},function(f)aw(f,8)end},
 {{'2-5','2-5'},function(f,l)l.n=1;aw(f,8)end}},start=function(l,aR)l.home=aR;l.cid=cb(aR,5)end,aim={'0Jx','0Jx'},done=function(f,l)return Z(l.cid)end},
 {x={'2-6','2-6'},
-o={{{'2-7','2-7'},function(f,l)cT('Ефим','Yefim',d(-12232),l.cid,60);aw(f,24)end},{{'2-9','2-9'},function(f,l)bf(l.cid,10);aw(f,20)end}},
+o={{{'2-7','2-7'},function(f,l)cM('Ефим','Yefim',d(-12232),l.cid,60);aw(f,24)end},{{'2-9','2-9'},function(f,l)bf(l.cid,10);aw(f,20)end}},
 aim={'2-A','2-A'},done=function(f,l)return Z(l.home)or a.st.day-l.day>=168 end},{x={'2-B','2-B'},
 o={{{'2-C','2-C'},function(f)aw(f,30)end},{{'2-D','2-D'},function(f)for B,p in ipairs(iN())do c7(p,10)end;kS(4);aw(f,26)end}}}}end
-zOo[37]=function()return{t={'2-E','2-E'},
+zOo[36]=function()return{t={'2-E','2-E'},
 {x={'2-F','2-F'},
 o={{{'2-G','2-G'},function(f,l)l.n=1 end},{{'2-H','2-H'},function(f,l)l.n=2;aw(f,6)end},{{'2-I','2-I'},function(f,l)l.n=3 end}},
-start=bh,aim={'2-J','2-J'},days=56,done=gb(56)},{x={'2-K','2-K'},
+start=bh,aim={'2-J','2-J'},days=56,done=gc(56)},{x={'2-K','2-K'},
 xs={[2]={'2-L','2-L'},[3]={'2-M','2-M'}},
 o={{mark='honest',{'2-N','2-N'},function(f,l)l.n=1;aw(f,8)end},{{'2-O','2-O'},function(f,l)l.n=2;aw(f,10)end},{{'2-P','2-P'},function(f,l)l.n=3;cG({mood=-4})end}},
-aim={'2-Q','2-Q'},days=84,done=gb(84)},{x={'2-R','2-R'},
+aim={'2-Q','2-Q'},days=84,done=gc(84)},{x={'2-R','2-R'},
 xs={[2]={'2-S','2-S'},
 [3]={'2-T','2-T'}},
 o={{{'2-U','2-U'},function(f)for B,g in ipairs(dK())do c7(g,5)end;aw(f,28)end},{{'2-V','2-V'},function(f)bf(S().town,16);aw(f,22)end}}}}end
-zOo[38]=function()return{t={'2-W','2-W'},{x={'2-X','2-X'},
-o={{{'2-Y','2-Y'},function(f,l)l.n=1;cG({energy=-8});aw(f,10)end},{{'2-Z','2-Z'},function(f,l)l.n=2;cG({energy=-8});bf(l.cid,8)end}},start=bh,aim={'2-a','2-a'},days=168,done=gb(168)},
+zOo[37]=function()return{t={'2-W','2-W'},{x={'2-X','2-X'},
+o={{{'2-Y','2-Y'},function(f,l)l.n=1;cG({energy=-8});aw(f,10)end},{{'2-Z','2-Z'},function(f,l)l.n=2;cG({energy=-8});bf(l.cid,8)end}},start=bh,aim={'2-a','2-a'},days=168,done=gc(168)},
 {x={'2-b','2-b'},
 xs={[2]={'2-c','2-c'}},
-o={{{'2-d','2-d'},function(f)cG({energy=-8});aw(f,10)end},{{'2-e','2-e'},function(f)aw(f,14)end}},aim={'2-f','2-f'},days=336,done=gb(336)},
+o={{{'2-d','2-d'},function(f)cG({energy=-8});aw(f,10)end},{{'2-e','2-e'},function(f)aw(f,14)end}},aim={'2-f','2-f'},days=336,done=gc(336)},
 {x={'2-g','2-g'},
 o={{{'2-h','2-h'},function(f)for B,p in ipairs(iN())do c7(p,8)end;bf(S().town,6);aw(f,28)end},{{'2-i','2-i'},function(f)cG({health=5});aw(f,28)end}}}}end
-zOo[39]=function()return{t={'2-j','2-j'},{x={'2-k','2-k'},
-o={{{'2-l','2-l'},function(f,l)l.n=1 end},{{'2-m','2-m'},function(f,l)l.n=2 end}},start=bh,aim={'2-n','2-n'},days=28,done=gb(28)},{x={'2-o',
+zOo[38]=function()return{t={'2-j','2-j'},{x={'2-k','2-k'},
+o={{{'2-l','2-l'},function(f,l)l.n=1 end},{{'2-m','2-m'},function(f,l)l.n=2 end}},start=bh,aim={'2-n','2-n'},days=28,done=gc(28)},{x={'2-o',
 '2-o'},xs={[2]={'2-p',
 '2-p'}},o={{{'2-q','2-q'},function(f)kS(8);for B,g in ipairs(dK())do c7(g,8)end;aw(f,14)end},
 {mark='generous',{'2-r','2-r'},function(f,l)bf(l.cid,8);for B,g in ipairs(dK())do c7(g,6)end;aw(f,16)end},{{'2-s','2-s'},function(f)f.cash=f.cash+30 end}},
-aim={'2zE','2zE'},days=56,done=gb(56)},{x={'2-t','2-t'},
+aim={'2zE','2zE'},days=56,done=gc(56)},{x={'2-t','2-t'},
 o={{{'2-u','2-u'},function(f)kS(6);aw(f,28)end},{{'2-v','2-v'},function(f)aw(f,22);f.hasRec=true end}}}}end
-zOo[40]=function()return{t={'2-w','2-w'},{x={'2-x',
+zOo[39]=function()return{t={'2-w','2-w'},{x={'2-x',
 '2-x'},start=function(l,aR)l.cid=aR;l.k=jF();local t=iN()[l.k];if t then l.nm,l.f=b7({f=t.f,n=t.n,s=1}),t.f and true or nil end end,
 o={{{'2-y','2-y'},function(f,l)l.n=1;c7(iN()[l.k],8);aw(f,10)end},{{'2-z','2-z'},function(f,l)l.n=2;cG({energy=-8});c7(iN()[l.k],12);aw(f,12)end},
-{{'2-+','2-+'},function(f,l)l.n=3;c7(iN()[l.k],2)end}},aim={'2--','2--'},days=28,done=gb(28)},{x={'300',
+{{'2-+','2-+'},function(f,l)l.n=3;c7(iN()[l.k],2)end}},aim={'2--','2--'},days=28,done=gc(28)},{x={'300',
 '300'},o={{{'301','301'},function(f,l)l.n=1;cG({energy=-12,health=-1});c7(iN()[l.k],14);aw(f,16)end},
 {{'302','302'},function(f,l)l.n=2;c7(iN()[l.k],12);aw(f,12)end},{mark='honest',{'303','303'},function(f,l)l.n=3;c7(iN()[l.k],8);aw(f,8)end}},
-aim={'304','304'},days=28,done=gb(28)},{x={'305','305'},
+aim={'304','304'},days=28,done=gc(28)},{x={'305','305'},
 xs={[3]={'306','306'}},
 o={{{'307','307'},function(f,l)c7(iN()[l.k],6);aw(f,30)end},{{'308','308'},function(f,l)c7(iN()[l.k],12);aw(f,24)end}}}}end
-zOo[41]=function(Q)for B,i in ipairs(a.Self.assets())do if i[1]==Q then return true end end end
-zOo[42]=function(b)for B,p in ipairs(b.pp)do if p.kin==2 then return false end end return true end
-zOo[43]=function(b)return#dK()>0 or b.cash+b.bank>400000 end
-zOo[44]=function(a5)local k=0;for j,i in ipairs(qK)do if a5>=i then k=j end end return k end
-zOo[45]=function(b,z)for B,w in ipairs(b.tales or{})do if w==z then return true end end end
-zOo[46]=function(b,k)if k==3 and b.origin and not l7(b,'past')then return'past'end
+zOo[40]=function(Q)for B,i in ipairs(a.Self.assets())do if i[1]==Q then return true end end end
+zOo[41]=function(b)for B,p in ipairs(b.pp)do if p.kin==2 then return false end end return true end
+zOo[42]=function(b)return#dK()>0 or b.cash+b.bank>400000 end
+zOo[43]=function(a5)local k=0;for j,i in ipairs(qL)do if a5>=i then k=j end end return k end
+zOo[44]=function(b,z)for B,w in ipairs(b.tales or{})do if w==z then return true end end end
+zOo[45]=function(b,k)if k==3 and b.origin and not l7(b,'past')then return'past'end
 local L={}for B,u in ipairs(Dj[(k+1)//2])do
 if not l7(b,u[1])and u[2](b)then for B=1,u[3]or 1 do L[#L+1]=u[1]end end
 end
 return L[1]and L[a.rnd(#L)]end
-zOo[47]=function()local q,b=a.st,S()local a5=E.age()local k=a5>=qK[1]and bM.turn(a5)or 0
+zOo[46]=function()local q,b=a.st,S()local a5=E.age()local k=a5>=qL[1]and bM.turn(a5)or 0
 if k<=(b.turn or 0)or q.day-b.day0<336 then return false end
 local l=q.story
 local D=bM.ORIGINS[b.origin or 0]if l and D and D.story==l.id then b.cid0=l.cid2 or l.cid end
 if l and not l.ended then
-if not l.off and a5<qK[k]+2 then return false end
+if not l.off and a5<qL[k]+2 then return false end
 if not q.tale then q.tale=l end
 end
 b.turn=k
@@ -350,30 +343,30 @@ return true
 end
 end
 do
-local DI,E,G,M,P,R,V,a,aB,ah,ai,aj,au,ax,b3,bg,cU,cj,d,d4,dt,eo,fk,hc,hz,iw,jp,lR,nO,p,pP,pd,q,rc,s,uF,w1=Sim.coldEnv[7729]()
-zOo[48]=function()local k=0;for B,A in ipairs(q().g)do k=k+A.s end;return k end
-zOo[49]=function()return p(1)*2+p(2)+p(3)+24+q().r//8-(a.st.hero.health<40 and 12 or 0)end
-zOo[50]=function(c)local f=a.Town.pop(c);return f>=3000 and 3 or f>=800 and 2 or 1 end
-zOo[51]=function(k,Q,z)local bx='world'if Q then z=z or E.town().id;bx={z,Q};k=M(k,P(0,a.st.towns[z][Q]))end
+local DJ,E,G,M,P,R,V,a,aB,ah,ai,aj,au,ax,b3,bg,cU,cj,d,d4,dt,eo,fk,hc,hz,iw,jp,lR,nP,p,pQ,pe,q,rd,s,uG,w1=Sim.coldEnv[7729]()
+zOo[47]=function()local k=0;for B,A in ipairs(q().g)do k=k+A.s end;return k end
+zOo[48]=function()return p(1)*2+p(2)+p(3)+24+q().r//8-(a.st.hero.health<40 and 12 or 0)end
+zOo[49]=function(c)local f=a.Town.pop(c);return f>=3000 and 3 or f>=800 and 2 or 1 end
+zOo[50]=function(k,Q,z)local bx='world'if Q then z=z or E.town().id;bx={z,Q};k=M(k,P(0,a.st.towns[z][Q]))end
 if k<=0 then return 0 end
 aB(bx,'hero',k,'crime')
 return k
 end
-zOo[52]=function(bN,...)a.Press.note('case',bN,0,...)end
-zOo[53]=function(Q,ad,N)return ai(100)<=60+(ad or 0)and a.Law.crime(Q,E.town().id,N or 0)end
-zOo[54]=function(k)local b=a.st.hero;E.fx({health=-M(k,P(0,b.health-6))},'violence')end
-zOo[55]=function(bN,...)local b=a.st.hero
-if type(bN)=='table'then pd(bN,...)end
+zOo[51]=function(bN,...)a.Press.note('case',bN,0,...)end
+zOo[52]=function(Q,ad,N)return ai(100)<=60+(ad or 0)and a.Law.crime(Q,E.town().id,N or 0)end
+zOo[53]=function(k)local b=a.st.hero;E.fx({health=-M(k,P(0,b.health-6))},'violence')end
+zOo[54]=function(bN,...)local b=a.st.hero
+if type(bN)=='table'then pe(bN,...)end
 b.hurt,b.health={violence=999},0
 E.die()end
-zOo[56]=function(u,aF,pT)
+zOo[55]=function(u,aF,pU)
 local b,l,lf=a.st.hero,q(),a.st
-local am=(b.jail or b.army)and d(-12449)or u>0 and b.energy<u+8 and d(-12450)or pT and l.l==lf.day and d(-12451)
+local am=(b.jail or b.army)and d(-12449)or u>0 and b.energy<u+8 and d(-12450)or pU and l.l==lf.day and d(-12451)
 or lf.min+aF>a.DAY and d(-466)if am then a.note(am);return end
-lf.min,b.energy=lf.min+aF,b.energy-(u>0 and E.tire(u)or 0)if pT then l.l=lf.day end
+lf.min,b.energy=lf.min+aF,b.energy-(u>0 and E.tire(u)or 0)if pU then l.l=lf.day end
 return true
 end
-zOo[57]=function(D,i,h)
+zOo[56]=function(D,i,h)
 local l,z=q(),E.town().id
 if D.lose then h=b3(D.lose=='m'and i.m or D.lose*R)end
 if D.buy then b3(D.buy*R,'biz')end
@@ -394,27 +387,27 @@ if D.gl then for B,A in ipairs(l.g)do A.l=A.l+D.gl end end
 if D.kl then l.k=l.k+1;if i.bs then l.dd[z]=(l.dd[z]or 0)+1 end end
 if D.tf then
 local w=V((l.tf[z]or 0)+D.tf+ai(D.tr or 1)-1,0,D.cap or 100)l.tf[z]=w>0 and w or nil
-if w>=100 and not l.crown then l.crown=true;pd({'32a','32a'},a.Town.pair(E.town()))end
+if w>=100 and not l.crown then l.crown=true;pe({'32a','32a'},a.Town.pair(E.town()))end
 end
 if D.mug then
-local k,r=pP(),DI[i.w]i.u,i.b,i.pre=k//2-r+(D.mug==2 and(r>=45 and-10 or 15)or 0),r-k,D.mug==2 and G(w1:get(3)[r>=45 and 2 or 1])or''return dt(w1:get(D.mug),i)end
+local k,r=pQ(),DJ[i.w]i.u,i.b,i.pre=k//2-r+(D.mug==2 and(r>=45 and-10 or 15)or 0),r-k,D.mug==2 and G(w1:get(3)[r>=45 and 2 or 1])or''return dt(w1:get(D.mug),i)end
 if D.die then return hc(D.die,au(h or 0),i.bs)end
 local m=D.try
 if m then
-local g=m[2]m=g=='r'and(l.r>=m[1]and 100 or 0)or g=='p'and m[1]or V(m[1]+(g=='n'and pP()or g=='l'and p(6)*6 or g=='c'and p(5)*8 or g=='g'and rc()
+local g=m[2]m=g=='r'and(l.r>=m[1]and 100 or 0)or g=='p'and m[1]or V(m[1]+(g=='n'and pQ()or g=='l'and p(6)*6 or g=='c'and p(5)*8 or g=='g'and rd()
 or g=='t'and l.r//3+p(5)*5+p(4)*2 or i[g]or 0),5,95)return dt(ai(100)<=m and D.ok or D.bad,i,h)end
-m=(i.pre or'')..ah(G(i.w==4 and D.sf or D.s),au(h or 0),i.bs)if D.cr and nO(D.cr,D.ca)then return m..G(i.w==4 and D.lf or D.ls)end
+m=(i.pre or'')..ah(G(i.w==4 and D.sf or D.s),au(h or 0),i.bs)if D.cr and nP(D.cr,D.ca)then return m..G(i.w==4 and D.lf or D.ls)end
 return D.lt and m..G(D.lt)or m
 end
-zOo[58]=function(i,g)local od=iw:get(i.k).o
-if type(od)=='number'then od=iw:get(od).o end
-return od[g]end
-zOo[59]=function(i)return G(a.vary('sw_'..i.k,iw:get(i.k).x,i))end
-zOo[60]=function(c)local k,lf=q().dd[c.id]or 0,a.st.seed
+zOo[57]=function(i,g)local oe=iw:get(i.k).o
+if type(oe)=='number'then oe=iw:get(oe).o end
+return oe[g]end
+zOo[58]=function(i)return G(a.vary('sw_'..i.k,iw:get(i.k).x,i))end
+zOo[59]=function(c)local k,lf=q().dd[c.id]or 0,a.st.seed
 return G(hz:get(1)[bg(lf,c.id*7,731+k)%6+1])..' '..G(hz:get(2)[bg(lf,c.id*11,733+k)%7+1]),12+fk(c)*14+(10-a.Civic.scales(c).safe)*3+bg(lf,c.id,735+k)%15
 end
-zOo[61]=function(z,w)return w*(6+fk(a.st.towns[z])*11)*(w>=100 and 14 or 10)//1000*R end
-zOo[62]=function(g,i)
+zOo[60]=function(z,w)return w*(6+fk(a.st.towns[z])*11)*(w>=100 and 14 or 10)//1000*R end
+zOo[61]=function(g,i)
 local l,b,c,v=q(),a.st.hero,E.town(),a.st.day
 if g==1 then cj[i//10]=i%10
 elseif g==2 then l.pk=i
@@ -429,31 +422,31 @@ if l.bd and v-l.bd<30 then return d(-12454).. 30-v+l.bd..'.'end
 if not ax(35,240,1)then return end
 local w,h=45+p(3)*9+p(6)*5+ai(41)-21-l.pk*5,G(e[1])..'. 'local xN=V((w-20)//15,0,5)l.bd=v
 if w>=30 and xN==0 then
-lR(6)h=nO('raid_try',10)and d(-12455)or d(-12456)
+lR(6)h=nP('raid_try',10)and d(-12455)or d(-12456)
 else
-local Y=ai(100)<=V(58+rc()-e[3]+pP()//2-f[5]-lR()//4-(w<30 and 34 or 0)+p(6)*3,6,94)lR(25+l.pk*10)if Y then
+local Y=ai(100)<=V(58+rd()-e[3]+pQ()//2-f[5]-lR()//4-(w<30 and 34 or 0)+p(6)*3,6,94)lR(25+l.pk*10)if Y then
 local k=eo(e[2]*f[6]//10*(35+xN*25)//100*(80+ai(40))//100*R//10,l.pk~=2 and'biz'or nil)local db=k*2//(2+#l.g)if k>db then aB('hero',{c.id,'folk'},k-db,'crime')end
 l.r=M(100,l.r+6+l.pk*4)for B,A in ipairs(l.g)do A.l,A.s=M(100,A.l+10),M(60,A.s+2)end
 h=h..ah(d(-12457),au(k),au(db))else
 jp(10+ai(15))h=h..d(-12458)
-if ai(2)==1 then h=h..uF(table.remove(l.g,ai(#l.g)))..d(-12459)end
+if ai(2)==1 then h=h..uG(table.remove(l.g,ai(#l.g)))..d(-12459)end
 end
-if nO('armed',Y and 0 or 30)then h=h..d(-12460)end
+if nP('armed',Y and 0 or 30)then h=h..d(-12460)end
 end
 l.pk=nil
-pd({'{1}','{1}'},h)
+pe({'{1}','{1}'},h)
 return h
 elseif g==6 then
 local jg,hs=d4(c)if#l.g<1 and i~=3 then return d(-12461)end
 if not ax(28,180,1)then return end
-return dt(hz:get(6)[i],{bs=jg,f=rc()+pP()//2+(l.tf[c.id]or 0)//4-hs*(i==3 and 1 or 2)//2})
+return dt(hz:get(6)[i],{bs=jg,f=rd()+pQ()//2+(l.tf[c.id]or 0)//4-hs*(i==3 and 1 or 2)//2})
 elseif g==8 then
 local o=i.s*2*R
 if#l.g>=5 then return d(-12462)end
 if l.r<5 then return d(-12463)end
 if b.cash<o then return d(-12464)..au(o)..'.'end
 b3(o);l.g[#l.g+1]=i
-return uF(i)..d(-8572)elseif g==9 then table.remove(l.g,i)elseif g==10 then
+return uG(i)..d(-8572)elseif g==9 then table.remove(l.g,i)elseif g==10 then
 i=i*R
 if b.cash<i then return d(-12465)end
 if not ax(0,30)then return end
@@ -481,54 +474,54 @@ elseif g==18 then l.rk=l.rk+1
 elseif g==20 then if ax(20,180,true)then a.Echo.push('bg_1',{})end
 elseif g==19 then i=hz:get(15)[i];s.ask(G(i[1]),G(i[2]),G(i[3]),cU(i[4],i[5]))end
 end
-zOo[63]=function(e,A,aE,aX,g,i)local a_=cU(g,i)e[#e+1]={'img',62,function(t,h,m,r)a.Face.who(t,h+4,m+4,0.46,{f=A.f,n=A.n,s=A.n+3,age=20+A.s//2});s.bold(h+64,m+6,uF(A),20);s.text(h+64,m+34,aE,16)
-s.btn(h+r-132,m+9,132,44,aX,a_)end}end
+zOo[62]=function(e,A,aE,aX,g,i)local a0=cU(g,i)e[#e+1]={'img',62,function(t,h,m,r)a.Face.who(t,h+4,m+4,0.46,{f=A.f,n=A.n,s=A.n+3,age=20+A.s//2});s.bold(h+64,m+6,uG(A),20);s.text(h+64,m+34,aE,16)
+s.btn(h+r-132,m+9,132,44,aX,a0)end}end
 end
 do
-local BX,BY,G,J,M,V,a,ac,ag,bg,bj,c4,hH,km,mj,nu,qh,tk,tu,vb,y=Sim.coldEnv[7730]()
-zOo[64]=function(c,ol)local o,u=y.scan(c),c.emp or 0
+local BX,BY,G,J,M,V,a,ac,ag,bg,bj,c4,hH,km,mj,nv,qi,tl,tv,vb,y=Sim.coldEnv[7730]()
+zOo[63]=function(c,om)local o,u=y.scan(c),c.emp or 0
 if o.jobs==0 then return 0 end
-return(u*620+o.prod*u//o.jobs*400+o.trade*u//o.jobs*200)*ol//100
+return(u*620+o.prod*u//o.jobs*400+o.trade*u//o.jobs*200)*om//100
 end
-zOo[65]=function(k,n)local o=n.c
+zOo[64]=function(k,n)local o=n.c
 n.c=nil
-local u=nu[tk[o[1]]]
-local bY=bj.capital({nat=k})local pw=a.st.hero and km(a.Hero.town())if o[1]=='rail'then
+local u=nv[tl[o[1]]]
+local bY=bj.capital({nat=k})local px=a.st.hero and km(a.Hero.town())if o[1]=='rail'then
 local c=a.st.towns[o[4]]local af=c and bY and J.route(c.id,bY.id,'foot')if af then for B,hM in ipairs(af.legs)do hM[4]=1 end end
 J.graph,J.nets=nil,nil
 if a.st.tl then for B,h in pairs(a.st.tl)do h.mm=nil end end
-if c and pw==k then a.news(c4:get('n_rail')[3],a.st.hero.town,y.pair(c))end
+if c and px==k then a.news(c4:get('n_rail')[3],a.st.hero.town,y.pair(c))end
 return
 end
 n.d[o[1]]=a.year()if o[1]=='univ'and bY then y.build(bY,ag.by.university,true,1)end
-if pw==k then a.news(c4:get('n_'..o[1])[3],a.st.hero.town)end
+if px==k then a.news(c4:get('n_'..o[1])[3],a.st.hero.town)end
 y.touch(bY or a.st.towns[1])
 end
-zOo[66]=function(c,u)local an,d9=qh(c,u)c.bw={u[1],d9,an//d9+1}y.touch(c)end
-zOo[67]=function(c)local z=c.bw[1]c.bw=nil
-c.big=c.big or{}c.big[z]=a.year()local u=mj[tu[z]]if u[9]then y.build(c,ag.by[u[9]],true,1)end
+zOo[65]=function(c,u)local ao,d9=qi(c,u)c.bw={u[1],d9,ao//d9+1}y.touch(c)end
+zOo[66]=function(c)local z=c.bw[1]c.bw=nil
+c.big=c.big or{}c.big[z]=a.year()local u=mj[tv[z]]if u[9]then y.build(c,ag.by[u[9]],true,1)end
 local X=a.st.civ and a.st.civ.of
 if X and X.c==c.id then X.appr=V(X.appr+6,0,100)end
 if a.Press and a.Press.note then a.Press.note('town',c4:get('t_'..z)[3],c.id,y.pair(c))else a.news(c4:get('t_'..z)[3],c.id,y.pair(c))end
 y.touch(c)end
-zOo[68]=function(bx,k9,fH,c,p,bP)p=p or 10
+zOo[67]=function(bx,k9,fH,c,p,bP)p=p or 10
 if k9>=fH then
 a.pay(bx,{c.id,'folk'},fH,'upkeep')if p<10 and bP%4==0 then p=p+1 end
 elseif bP%6==0 and p>0 then p=p-1 end
 return p
 end
-zOo[69]=function()local q=a.st
+zOo[68]=function()local q=a.st
 if not q or not q.towns then return end
 local b=q.hero
-local pw=b and km(a.Hero.town())local X=q.civ and q.civ.of
+local px=b and km(a.Hero.town())local X=q.civ and q.civ.of
 for B,c in ipairs(q.towns)do
 if c.cap then
 local k=km(c)local n=ac(k)bj.stateAcc(c)n.li,n.lo,n.i,n.o=n.i,n.o,0,0
-local b1,v4=n.r,hH()-(n.e or 0)local u,an,d9,Z=vb(k,n)if v4>0 then n.r,n.e=M(30,n.r+v4),hH()elseif c.state<0 or n.lo>n.li and c.state<n.li*100 then n.r=M(30,n.r+1)elseif n.r>2 and c.state>n.li*200 and not(u and c.state>=an)then n.r=n.r-1 end
-if n.r~=b1 and pw==k then
+local b1,v4=n.r,hH()-(n.e or 0)local u,ao,d9,Z=vb(k,n)if v4>0 then n.r,n.e=M(30,n.r+v4),hH()elseif c.state<0 or n.lo>n.li and c.state<n.li*100 then n.r=M(30,n.r+1)elseif n.r>2 and c.state>n.li*200 and not(u and c.state>=ao)then n.r=n.r-1 end
+if n.r~=b1 and px==k then
 a.news(c4:get(n.r>b1 and(v4>0 and'times'or'up')or'down'),b.town,J.NATIONS[(k+q.seed)%#J.NATIONS+1],n.r)end
-if not n.c and u and c.state>=an then
-n.c={u[1],d9,an//d9+1,Z and Z.id or c.id}if pw==k then
+if not n.c and u and c.state>=ao then
+n.c={u[1],d9,ao//d9+1,Z and Z.id or c.id}if px==k then
 local aa=a.lower(G(c4:get('n_'..u[1])[1]))..(Z and' — '..y.name(Z)or'')
 a.news(c4:get('start'),b.town,J.NATIONS[(k+q.seed)%#J.NATIONS+1],aa)end
 end
@@ -536,7 +529,7 @@ end
 if not c.bw and not(X and X.c==c.id)and bg(q.seed,c.id,a.year(),9702)%3==0 then
 for B,u in ipairs(mj)do
 if not BY(c,u)then
-local an=qh(c,u)if c.gov>=an*3//2 then BX(c,u)end
+local ao=qi(c,u)if c.gov>=ao*3//2 then BX(c,u)end
 break
 end
 end
@@ -545,95 +538,99 @@ end
 end
 end
 do
-local G,P,V,a,aK,ag,b6,bx,d,hD,k7,k9,n9,p0,s,vD,y=Sim.coldEnv[7731]()
-zOo[70]=function(c)local q=a.st
+local G,P,V,a,aK,ag,b6,bx,d,hD,k7,k9,oa,p1,s,vD,y=Sim.coldEnv[7731]()
+zOo[69]=function(c)local q=a.st
 q.crews=q.crews or{}local O=q.crews[c.id]if not O then
 O={}for p=1,4 do
 local n=a.hash(q.seed,c.id,p,401)local g=p<=2 and 1 or p-1
 local v=2+n%9
-local n0=n//7%10
-O[p]={n=n//11%12+1,s=n//13%12+1,k=g,h=n0,d=v,l=v*(aK:get(g)[6]+(9-n0)*3)//100,x=v*aK:get(g)[7]*(10-n0)//1000}
+local n1=n//7%10
+O[p]={n=n//11%12+1,s=n//13%12+1,k=g,h=n1,d=v,l=v*(aK:get(g)[6]+(9-n1)*3)//100,x=v*aK:get(g)[7]*(10-n1)//1000}
 end
 q.crews[c.id]=O
 end
 return O
 end
-zOo[71]=function(o)return a.People.name(o)..' · '..G(aK:get(o.k)[1])end
-zOo[72]=function(o)local f4=(o.l+2*o.x)*10//P(1,o.d)return a.F(d(-12620),o.d,o.l,o.x)
-..(o.d<3 and d(-12621)or f4<=2 and d(-12622)or f4<=6 and d(-12623)or d(-12624))end
-zOo[73]=function(o,aL,S)return aL*aK:get(o.k)[3]//100*(100-(S and o.cut or 0))//100 end
-zOo[74]=function(o,cH,sw)o.d=o.d+1
+zOo[70]=function(o)return a.People.name(o)..' · '..G(aK:get(o.k)[1])end
+zOo[71]=function(o)local f5=(o.l+2*o.x)*10//P(1,o.d)return a.F(d(-12620),o.d,o.l,o.x)
+..(o.d<3 and d(-12621)or f5<=2 and d(-12622)or f5<=6 and d(-12623)or d(-12624))end
+zOo[72]=function(o,aL,S)return aL*aK:get(o.k)[3]//100*(100-(S and o.cut or 0))//100 end
+zOo[73]=function(o,cH,sx)o.d=o.d+1
 if cH then o.l=o.l+1 end
-if sw then o.x=o.x+1 end
+if sx then o.x=o.x+1 end
 o.cut=nil
 end
-zOo[75]=function(o)return a.rnd(100)<=aK:get(o.k)[6]+(9-o.h)*3 end
-zOo[76]=function(o)return a.rnd(1000)<=aK:get(o.k)[7]*(10-o.h)end
-zOo[77]=function(c,aA)return aA=='hero'and a.st.hero.cash or c.gov end
-zOo[78]=function(c,aA)return aA=='hero'and'hero'or{c.id,'gov'}end
-zOo[79]=function(c,g,f,j)if y.ownerOf(f)==2 then return not(a.Biz and a.Biz.of(c,j))end
-return n9(c)and y.ownerOf(f)==1
+zOo[74]=function(o)return a.rnd(100)<=aK:get(o.k)[6]+(9-o.h)*3 end
+zOo[75]=function(o)return a.rnd(1000)<=aK:get(o.k)[7]*(10-o.h)end
+zOo[76]=function(c,aA)return aA=='hero'and a.st.hero.cash or c.gov end
+zOo[77]=function(c,aA)return aA=='hero'and'hero'or{c.id,'gov'}end
+zOo[78]=function(c,g,f,j)if y.ownerOf(f)==2 then return not(a.Biz and a.Biz.of(c,j))end
+return oa(c)and y.ownerOf(f)==1
 end
-zOo[80]=function(g,o)return P(1,ag.weeks(g)//3)*aK:get(o.k)[5]//100+1 end
-zOo[81]=function(c,j,g,k)local f=c.plots[j]local aA=y.condOf(f)==0 and y.ownerOf(f)~=2 and n9(c)and'gov'or k7(c,g,f)if not aA then return end
-local o=hD(c)[k]or hD(c)[3]local an=b6.price(o,p0(c,g),aA=='hero')if k9(c,aA)<an then a.note(aA=='hero'and d(-12627)or d(-12628));return end
+zOo[79]=function(g,o)return P(1,ag.weeks(g)//3)*aK:get(o.k)[5]//100+1 end
+zOo[80]=function(c,j,g,k)local f=c.plots[j]local aA=y.condOf(f)==0 and y.ownerOf(f)~=2 and oa(c)and'gov'or k7(c,g,f)if not aA then return end
+local o=hD(c)[k]or hD(c)[3]local ao=b6.price(o,p1(c,g),aA=='hero')if k9(c,aA)<ao then a.note(aA=='hero'and d(-12627)or d(-12628));return end
 if y.condOf(f)>0 and y.stageOf(f)~=2 then y.close(c,j,'razed')end
-a.pay(bx(c,aA),{c.id,'folk'},an,'build')if c.rp then c.rp[j]=nil end
+a.pay(bx(c,aA),{c.id,'folk'},ao,'build')if c.rp then c.rp[j]=nil end
 local b=a.st.hero
 if b.home and b.home.town==c.id and b.home.plot==j then b.home=nil end
 local cH=b6.late(o)c.rz=c.rz or{}
-c.rz[j]={vD(g,o)+(cH and 1+a.rnd(2)or 0),k,cH,y.ownerOf(f)==2 or nil}local X=n9(c)local t3=g.cat=='care'or g.id=='church'or g.id=='park'if X and y.ownerOf(f)~=2 then
-X.appr=V(X.appr-(t3 and 6 or 1),0,100)a.news({'35L','35L'},c.id,y.pair(c),g.name)
+c.rz[j]={vD(g,o)+(cH and 1+a.rnd(2)or 0),k,cH,y.ownerOf(f)==2 or nil}local X=oa(c)local t4=g.cat=='care'or g.id=='church'or g.id=='park'if X and y.ownerOf(f)~=2 then
+X.appr=V(X.appr-(t4 and 6 or 1),0,100)a.news({'35L','35L'},c.id,y.pair(c),g.name)
 end
 a.note(a.F(d(-12630),a.People.name(o),vD(g,o)))while s.stack[#s.stack]and(s.stack[#s.stack][1]=='house'or s.stack[#s.stack][1]=='repair')do s.back()end
 end
-zOo[82]=function(e,c,aL,dO,GX,aA)
+zOo[81]=function(e,c,aL,dO,GY,aA)
 for k,o in ipairs(hD(c))do
-e[#e+1]={'b',(dO==k and'[x]  'or'[  ]  ')..b6.crewName(o),function()GX(k)end,a.money(b6.price(o,aL,aA=='hero'))}e[#e+1]={'s',G(aK:get(o.k)[2])..' '..b6.fame(o)..(aA=='hero'and o.cut and a.F(d(-12643),o.cut)or'')}
+e[#e+1]={'b',(dO==k and'[x]  'or'[  ]  ')..b6.crewName(o),function()GY(k)end,a.money(b6.price(o,aL,aA=='hero'))}e[#e+1]={'s',G(aK:get(o.k)[2])..' '..b6.fame(o)..(aA=='hero'and o.cut and a.F(d(-12643),o.cut)or'')}
 end
 local o=hD(c)[dO]if o then e[#e+1]={'b',a.F(d(-12644),a.People.name(o)),function()s.go('crew',{t=c.id,n=dO})end}end
 end
 end
 do
 local a,jb=Sim.coldEnv[7732]()
-zOo[83]=function()local q=a.st
+zOo[82]=function()local q=a.st
 if not q or not q.hero then return end
 local zO,cl=q.lpx or 10000,q.lwx or 10000
 local f,r=q.px or 10000,q.wx or 10000
 q.lpx,q.lwx=f,r
-local ud,ug=(f-zO)*1000//zO,(r-cl)*1000//cl
-if ud>=30 or ud<=-10 then
-a.news({'36C','36C'},0,jb.pct(ud),jb.pct(ug))
+local ue,uh=(f-zO)*1000//zO,(r-cl)*1000//cl
+if ue>=30 or ue<=-10 then
+a.news({'36C','36C'},0,jb.pct(ue),jb.pct(uh))
 end
 end
 end
 do
-local a,bD,b_,c3,d,o0=Sim.coldEnv[7733]()
-zOo[84]=function(z,f)local b=a.st.hero
+local W,a,ab,bD,b_,c3,d,o1,s=Sim.coldEnv[7733]()
+zOo[83]=function(z,f)local b=a.st.hero
 b.keeps=b.keeps or{}if b.keeps[z]then return end
 b.keeps[z]={day=a.st.day,town=b.town,status=1,gen=0,who=f and{n=f.n,s=f.s,f=f.f,name=f.name}or nil}
 a.news({'36a','36a'},0,b_[z])end
-zOo[85]=function(aG,b)b.books=aG.books
+zOo[84]=function(aG,b)b.books=aG.books
 for j,n in pairs(aG.keeps or{})do
 if n.status==1 then
 b.keeps=b.keeps or{}b.keeps[j]={day=n.day,town=n.town,status=1,gen=n.gen+1,who=n.who}
 end
 end
 end
-zOo[86]=function(b,z)local n=b.keeps and b.keeps[z]return n and n.status==1 and n
+zOo[85]=function(b,z)local n=b.keeps and b.keeps[z]return n and n.status==1 and n
 end
-zOo[87]=function(b,f)for B,p in ipairs(b.pp)do if f==p and f.town==b.town then return true end end
+zOo[86]=function(b,f)for B,p in ipairs(b.pp)do if f==p and f.town==b.town then return true end end
 end
-zOo[88]=function(b,c,j,h)if not h or not o0(b,h.id)then return d(-12710)end
+zOo[87]=function(b,c,j,h)if not h or not o1(b,h.id)then return d(-12710)end
 if h.to then
 if not bD(b,h.to)then return d(-12711)end
 elseif c.biz<c3(h.id)then return d(-12712)end
 end
-zOo[89]=function(b,c,j,h)local n=o0(b,h.id)if h.to then
+zOo[88]=function(b,c,j,h)local n=o1(b,h.id)if h.to then
 n.status=3
 a.Memory.remember(h.to,'help')h.to.rel=math.min(100,h.to.rel+12);a.Self.mark('generous')return d(-12713)end
 n.status=2
 a.pay({c.id,'biz'},'hero',c3(h.id),'sale')
 a.Mind.change(b,5)return a.T(b_[h.id])..' +'..a.money(c3(h.id))end
+zOo[89]=function(j,f)local h={id=j,to=f}local aX=f and d(-12714)or d(-830)return{'b',f and ab.name(f)or aX,function()s.ask(aX..'?',a.T(b_[j])..' · '..(f and ab.name(f)or a.money(c3(j))),aX,function()
+local B,dN=W.run(W.by.souvenir,nil,h)return dN
+end)end,not f and a.money(c3(j))or nil,W.can(W.by.souvenir,nil,h)}end
+zOo[90]=function(i)return a.F(d(-12721),a.T(b_[i.i]))end
 end
 Sim.ov=zOo error('',0)

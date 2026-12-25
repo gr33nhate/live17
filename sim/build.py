@@ -418,7 +418,7 @@ def main():
     temp.replace(PKG / "index.lua")
     manifest = {"app_id": "lifesim", "display_name": "Life17", "version": version, "author": "Life17",
                 "description": DESCRIPTION, "entry": "index.lua", "api": "2.0", "permissions": [],
-                "requires": ["pointer"], "app_icon_s": "app_icon_s", "app_icon_l": "app_icon_l"}
+                "requires": ["pointer"], "display": {"orientation": "portrait"}, "app_icon_s": "app_icon_s", "app_icon_l": "app_icon_l"}
     # ctx.package reads only the files that the manifest lists (docs, section 8). Until 0.39.0 the package for the reader
     # had no list: the firmware of the day reads the data without it, a later one need not. xtpack checks the list
     # against what it packs and adds its own banks.tsv.

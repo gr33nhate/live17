@@ -382,7 +382,7 @@ local function advice(p, x)
 end
 
 -- ---------------------------------------------------------------- the conversation
-local function teachTop(p) return 35 + (p.rel >= 55 and 10 or 0) + (temper(p) == 2 and 10 or 0) end   -- how far this person can take the hero's craft
+local function teachTop(p) return 35 + (p.rel >= 55 and 10 or 0) + (temper(p) == 2 and 10 or 0) + (p.trade and 15 or 0) end   -- how far this person can take the hero's craft
 local function giftOf() local g = D:get('gifts'); return g[C.gift or 1] or g[1] end
 -- Three acts of this file share one test and one deed: `chat` is the second talk of a day and the ones after it
 -- (pleasant, but nobody grows closer twice a day), `lesson` raises the craft, `present` is bought in a shop that stands
@@ -392,7 +392,7 @@ local function test(id)
     local no = here(p)
     if no then return no end
     if id == 'lesson' then
-      if p.work == 0 or not Town.isOpen(t, p.work) then return L('Он сам без работы.', 'This person is out of work too.') end
+      if not p.trade and (p.work == 0 or not Town.isOpen(t, p.work)) then return L('Он сам без работы.', 'This person is out of work too.') end
       if p.rel < 12 then return L('Вы не так близко знакомы.', 'You do not know each other that well.') end
       if h.learnDay == S.st.day then return L('На сегодня уроков хватит.','Enough lessons for today.') end
       if h.skill >= teachTop(p) then return L('Большему этот человек вас не научит.', 'This person can teach you no more.') end

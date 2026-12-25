@@ -16469,3 +16469,10 @@ $40 · 30 мин	$40 · 30 min
 Здесь к вам относятся лучше из-за этого.	People here treat you better for it.
 Здесь к вам относятся хуже из-за этого.	People here treat you worse for it.
 На отношение к вам это пока не влияет.	So far it does not change how you are treated.
+Мастера учат вас столярному делу.	The masters teach you carpentry.
+ · учит 	 · taught by 
+Ремесло часовщика теперь немного ваше.	The watchmaker's craft is a little yours now.
+{1} учит вас ремеслу: {2}.	{1} is teaching you a craft: {2}.
+{1} теперь ваш наставник. Ремесло: {2}. Где найти: Герой, Персонаж, Наставники.	{1} is your mentor now. Craft: {2}. To find: Hero, Character, Mentors.
+Учит: {1}. Ваш уровень {2}. Живёт: {3}.	Teaches: {1}. Your level: {2}. Lives in {3}.
+Учит вас	Teaches you

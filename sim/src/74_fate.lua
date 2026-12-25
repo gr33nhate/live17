@@ -234,7 +234,7 @@ local ORIGINS = {
     d = {'Руки мастера и тишина вокруг', "A craftsman's hands and silence around"},
     go = function(p, cid)
       p.cash = 40; effect({ body = { 'ears', 2 } }); train(26)
-      befriend('Мастер Аким', 'Master Akim', L('часовщик, знает жесты','watchmaker, knows signs'), cid, 48)
+      S.School.tutor(befriend('Мастер Аким', 'Master Akim', L('часовщик, знает жесты','watchmaker, knows signs'), cid, 48), 7, 1200)
     end },
   { id = 'debt', story = 'debt', native = true, t = {'Семейный долг', 'A family debt'},
     d = {'Отец оставил имя и $180 долга', 'Your father left a name and a $180 debt'},
@@ -321,7 +321,7 @@ local STORIES = {
            'Yevsey is an old man with flour up to his elbows: he runs a tiny bakery. He read the note, sat down and was silent for a long time. "Your father saved us," he said.'},
       o = { { mark = 'greedy', {'Взять $30 — всё, что у него есть', 'Take $30, all he has'}, function(p) p.cash = p.cash + 30 end },
             { mark = 'generous', {'Простить долг', 'Forgive the debt'}, function(p, s) befriend('Евсей', 'Yevsey', L('пекарь','baker'), s.cid, 62); p.hasRec = true; calm(p, 10); s.n = 1 end },
-            { {'Попросить научить ремеслу', 'Ask to be taught a trade'}, function(p, s) befriend('Евсей', 'Yevsey', L('пекарь','baker'), s.cid, 45); train(10); train(6); s.n = 2 end } },
+            { {'Попросить научить ремеслу', 'Ask to be taught a trade'}, function(p, s) S.School.tutor(befriend('Евсей', 'Yevsey', L('пекарь','baker'), s.cid, 45), 20, 800); train(10); train(6); s.n = 2 end } },
       aim = {'Прожить ещё два месяца своей жизнью', 'Live your own life for two more months'}, days = 56, done = function(p, s) return S.st.day - s.day >= 56 end },
     { x = {'Пришло письмо из города {c}. Евсей пишет крупными буквами: пекарня расширилась, на вывеске теперь стоит и ваша фамилия. В конверте лежат деньги.',
            'A letter from {c}. Yevsey writes in large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.'},
@@ -380,7 +380,7 @@ local STORIES = {
       start = function(s, cid) s.cid = nearTown(cid, 1, function(t) return Town.count(t, 'workshop') > 0 end) end, done = function(p, s) return at(s.cid) end },
     { x = {'В артели шумно. Никто не жалеет и не отводит глаз. Староста Вера показывает полки: «Чего хочешь? Ремесло, вещь, которая облегчит день, или людей, к которым можно прийти?»',
            'The workshop is noisy. Nobody pities you or looks away. Vera, the elder, shows the shelves: "What do you want? A craft, a thing that makes the day easier, or people you can come to?"'},
-      o = { { {'Ремесло: учиться у мастеров', 'A craft: learn from the masters'}, function(p) train(14); train(10) end },
+      o = { { {'Ремесло: учиться у мастеров', 'A craft: learn from the masters'}, function(p) S.Body.gain(4, 900); S.note(L('Мастера учат вас столярному делу.', 'The masters teach you carpentry.')); train(14); train(10) end },
             { {'Вещь ($10 за материал)', 'A thing ($10 for materials)'}, function(p)
                 if not pay(p, 10) then return false end
                 local BP, h = S.BodyParts, hero()
@@ -399,7 +399,7 @@ local STORIES = {
     { x = {'В зеркало вы смотрите только по делу. На улице вас остановила женщина с фотоаппаратом: «Роза, портреты. Красивых я уже наснимала, они все одинаковые. Посидите для меня?»',
            'You look in the mirror only on business. A woman with a camera stopped you in the street: "Rosa, portraits. I have had enough of the beautiful ones, they are all alike. Will you sit for me?"'},
       o = { { {'Сесть перед камерой', 'Sit for the camera'}, function(p, s) s.n = 1; fame(hero().town, 6); calm(p, 8) end },
-            { {'Попросить научить снимать', 'Ask to be taught to take pictures'}, function(p) train(12) end } },
+            { {'Попросить научить снимать', 'Ask to be taught to take pictures'}, function(p) S.School.tutor(befriend('Роза', 'Rosa', L('фотограф','photographer'), hero().town, 40), 23, 600); train(12) end } },
       aim = {'Отработать шесть недель на любой работе', 'Work six weeks at any job'}, weeks = 6, done = function(p, s) return worked(p, s, 6) end },
     { x = {'Вы сняли всю свою улицу. На карточках люди смотрят прямо: при вас никто не боится выйти плохо. Роза перебирает снимки и молчит. Для неё это похвала.',
            'You have photographed the whole of your street. In the prints people look straight at you: with you nobody is afraid of looking bad. Rosa goes through them and says nothing. From her that is praise.'},

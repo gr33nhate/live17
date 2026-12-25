@@ -86,3 +86,10 @@ you
 People here treat you better for it.
 People here treat you worse for it.
 So far it does not change how you are treated.
+The masters teach you carpentry.
+ · taught by 
+The watchmaker's craft is a little yours now.
+{1} is teaching you a craft: {2}.
+{1} is your mentor now. Craft: {2}. To find: Hero, Character, Mentors.
+Teaches: {1}. Your level: {2}. Lives in {3}.
+Teaches you
