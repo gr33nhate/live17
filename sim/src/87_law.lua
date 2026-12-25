@@ -417,9 +417,8 @@ local function jail(lc, days, kind)
     if h.fame then for id, f in pairs(h.fame) do if f > 0 then h.fame[id] = f * 45 // 100 end end end
     for _, p in ipairs(h.pp) do if p.rel then p.rel = max(5, p.rel * 3 // 4) end end
     if h.mayor then
-      if S.Mayor and S.Mayor.fall then S.Mayor.fall() end
+      S.Civic.fall({'Приговор вступил в силу: вы больше не мэр.', 'The sentence is in force: you are no longer mayor.'})
       h.mayor = nil
-      S.news({'Приговор вступил в силу: вы больше не мэр.', 'The sentence is in force: you are no longer mayor.'}, 0)
     end
     if h.home and h.home.rent then h.home = nil end
   end
@@ -680,6 +679,7 @@ S.on('night', function()
   if not h or h.dead or not lw then return end
   local j = h.jail
   if not j then
+    if h.army then return end -- the court waits until he is back from the front
     for i = #lw.cs, 1, -1 do if not h.jail then hearing(lw, i) end end
     return
   end
@@ -890,3 +890,5 @@ U.spotMore[#U.spotMore + 1] = function(b, t, i)
   end, '3' .. L(' ч', ' h'), h.jail and L('Вы в тюрьме.', 'You are in prison.') or h.traits and h.traits.record and L('С судимостью в присяжные не берут.', 'A juror cannot have a record.')
     or h.did.jury == st.day // 7 and L('На этой неделе вы уже заседали.', 'You have already sat this week.') or st.min + 180 > S.DAY and L('Сегодня уже не успеть.', 'Too late for that today.') or nil }
 end
+-- cases, terms and suspicions belong to the one who did it, not to the heir
+S.on('begin', function() S.st.law = nil end)

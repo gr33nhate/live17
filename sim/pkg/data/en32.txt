@@ -93,3 +93,78 @@ The watchmaker's craft is a little yours now.
 {1} is your mentor now. Craft: {2}. To find: Hero, Character, Mentors.
 Teaches: {1}. Your level: {2}. Lives in {3}.
 Teaches you
+Your building is finished.
+You are in the army.
+Aged {1}. {2}.
+Your sister's house is yours now.
+Your sister is gone. The rent is yours to pay now.
+Your wife has died: {1} {2}.
+Your husband has died: {1} {2}.
+Somebody close to you has died: {1} {2}.
+Your mother has died: {1} {2}.
+Your father has died: {1} {2}.
+Your sister has died: {1} {2}.
+Your brother has died: {1} {2}.
+Too young for such places.
+You live with your sister and pay no rent.
+With my sister
+Master Akim
+Hoarse Gregory
+Pockmarked Boatswain
+Yevsey
+Tikhon from home
+Vera of the workshop
+Misha the pupil
+Rosa
+Martha next door
+Lazar
+Martha, Andrew's widow
+Officer Hans
+Sasha from next door
+Mr N.
+Maria from the market
+Sister Nina
+No doctor, no good post, $6 in your pocket
+A house of your own, a mortgaged field and $140 owed
+A letter from {c}. Yevsey writes in large letters: the bakery stood shut for a long while, but the oven is warm again. He bears no grudge. In the envelope is the interest on the debt, to the last cent.
+Yevsey lives three streets away and has sent you a letter all the same. In large letters: the bakery stood shut for a long while, but the oven is warm again. He bears no grudge. In the envelope is the interest on the debt, to the last cent.
+Yevsey lives three streets away and has sent you a letter all the same. In large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+Yevsey lives three streets away and has sent you a letter all the same. In large letters: he was too shy to say it aloud. Your family name is on the bakery sign now. There is money in the envelope.
+Your grandmother says people leave this place only once. There is no doctor here and no post that pays on time, and {c} is a day away. You need at least $25 for the road and the first week.
+Your father left you a name, a hat with a hole and a $180 debt. Lazar the creditor is not cruel, he simply counts. "$5 a week," he said, "and we might even become friends."
+The lady of the house did not know the author. She offers three things: a portrait commission, drawing lessons for her children, or the picture itself, but for $30.
+Wait for the spring
+A girl, seven pounds. They gave her your name, though it does not quite fit.
+You look surprised. The date is on the back, so that you can be surprised again.
+You hung a string of bread rings round your neck. It is an ornament now.
+The house, the firms, the things and most of the money stay in the family. Personal loans and office go; a family debt and loans with a pledge stay. For a child under 16 years will pass.
+The loan on the pledge is paid from this money: {1}.
+There is a paper on the table: {n} supposedly took a bribe. Sign it, and {m} is yours. Do not sign, and somebody else will sign one. About you, too.
+Ask for a pill
+Now it is blue and on prescription. Your health improved.
+A traffic man at an empty crossing waves his baton and says the load needs inspecting. For the inspection, $3.
+The waiter leans over: he has saved half of the money for a cafe of his own. The other half is missing: $20. He carries soup as if it were a crown.
+Go into it with him · $20
+The mail train · $400
+The casino · $900
+The diamond · $1500
+The mint · $3500
+Offer $500
+Ignatius
+Leo
+Faina
+Daria
+Luke
+Yefim
+A parcel came from Faina: the umbrella, mended, and a note: "You never did return the $12. I did not remind you on purpose. As long as you owe me, you will come."
+The thief came to the station himself, old, in a clean shirt. He asked whether it was finished. You looked at the painting with his eyes and asked for a brush. One stroke was enough.
+Wait until the sapling has wintered
+Wait for the apples
+An old woman with a bundle. She looks straight at you: "Whose child are you?"
+"Speaks well. A pity about the money." They took {1}.
+Slip him a coin
+A neighbour sees you are hard up: "I will lend you $15. Pay it back in two months and that is that."
+Soon you must repay {1}: {2}. Repay on the person’s page.
+A magnate of the time
+An honest person
+An ordinary person of the century

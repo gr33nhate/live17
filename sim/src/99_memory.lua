@@ -180,7 +180,7 @@ function P.chance(t,i,odds,important)
   return p
 end
 -- a person met in a scene: somebody living in the town, of the age given
-function M.meet(t,age)
+function M.meet(t,age,fem)
   local list={}
   for i=1,#t.plots do
     local k=T.isOpen(t,i) and T.at(t,i)
@@ -193,6 +193,7 @@ function M.meet(t,age)
     p=P.chance(t,list[S.rnd(#list)],100,true)
     if p then break end
   end
+  if p and fem~=nil then p.f=fem end
   if p and age then p.age=age; if age<18 then p.work=0 end end
   return p
 end

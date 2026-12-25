@@ -49,6 +49,16 @@ local function somePlot(t, r, home)
   end
   return #list > 0 and list[r % #list + 1] or 0
 end
+-- a home in the town for somebody of a story, and a place of work of the given kinds, if there is one
+function P.settle(q, kinds)
+  local t = S.st.towns[q.town]
+  q.home, q.work = somePlot(t, S.hash(#S.T(q.name), t.id), true), 0
+  for w in (kinds or ''):gmatch('%S+') do
+    for i = 1, #t.plots do
+      if Town.isOpen(t, i) and Town.at(t, i).id == w then q.work = i; return end
+    end
+  end
+end
 -- All introductions use the same eviction rule, including dreams and story pages.
 function P.add(who,important)
   local h=S.st.hero
@@ -79,7 +89,7 @@ end
 -- what is known about a person: where he works and lives, from the plots
 function P.about(p)
   local t = S.st.towns[p.town]
-  local out = { (p.kin == 1 and L('Ваша мать. ', 'Your mother. ') or p.kin == 2 and L('Ваш отец. ', 'Your father. ') or '') .. S.F(L('{1} лет. {2}.', 'Aged {1}. {2}.'), p.age, Town.name(t)) }
+  local out = { (p.kin == 1 and L('Ваша мать. ', 'Your mother. ') or p.kin == 2 and L('Ваш отец. ', 'Your father. ') or '') .. S.F(L('Возраст: {1}. {2}.', 'Aged {1}. {2}.'), p.age, Town.name(t)) }
   out[#out + 1] = p.work > 0 and S.F(L('Работает: {1}.', 'Works at: {1}.'), S.T(Town.at(t, p.work).name)) or L('Без работы.', 'Out of work.')
   out[#out + 1] = p.home > 0 and S.F(L('Живёт: {1}.', 'Lives in: {1}.'), S.T(Town.at(t, p.home).name)) or L('Без своего угла.', 'Has no home.')
   if p.lent > 0 then out[#out + 1] = S.F(L('Вы должны: {1}.', 'You owe: {1}.'), S.money(p.lent)) end
@@ -99,7 +109,7 @@ function P.family(h, t)
   if home > 0 then h.home = h.pp[1] and { town = t.id, plot = home, kin = true } or { town = t.id, plot = home, rent = true, owe = 0 } end
 end
 -- the last of the parents is gone: their home passes to the hero if it is a small one, otherwise he pays rent now
-local function orphan(h)
+local function orphan(h, sister)
   for _, p in ipairs(h.pp) do if p.kin then return end end
   local home = h.home
   if not (home and home.kin) then return end
@@ -111,12 +121,14 @@ local function orphan(h)
     S.st.outside = S.st.outside + Town.numOf(p)
     t.plots[home.plot] = (p & ~(255 << 8)) | 2 << 16
     Town.touch(t)
-    S.news({ 'Родительский дом теперь ваш.', 'Your parents\' house is yours now.' }, t.id)
+    S.news(sister and { 'Дом сестры теперь ваш.', 'Your sister\'s house is yours now.' } or { 'Родительский дом теперь ваш.', 'Your parents\' house is yours now.' }, t.id)
   else
     home.rent, home.owe = true, 0
-    S.news({ 'Родителей не стало. За жильё теперь платите вы.', 'Your parents are gone. The rent is yours to pay now.' }, t.id)
+    S.news(sister and { 'Сестры не стало. За жильё теперь платите вы.', 'Your sister is gone. The rent is yours to pay now.' } or { 'Родителей не стало. За жильё теперь платите вы.', 'Your parents are gone. The rent is yours to pay now.' }, t.id)
   end
 end
+-- the hero lives in the sister's room, not with parents
+function P.withSister() for _, p in ipairs(S.st.hero.pp) do if p.kin == 3 then return true end end end
 function P.closed(t, i)
   for _, p in ipairs(S.st.hero.pp) do
     if p.town == t.id then
@@ -143,14 +155,18 @@ function P.year()
     p.age = p.age + 1
     local t = st.towns[p.town]
     if p.age > 62 and S.rnd(1000) <= (p.age - 60) * (p.age - 60) // 4 then
-      S.news({ 'Умер ваш знакомый: {1} {2}.', 'Someone you knew has died: {1} {2}.' }, 0, P.pairs(p))
+      S.news((p.mate or 0) >= 3 and (p.f and { 'Умерла ваша жена: {1} {2}.', 'Your wife has died: {1} {2}.' } or { 'Умер ваш муж: {1} {2}.', 'Your husband has died: {1} {2}.' })
+        or p.mate and { 'Умер близкий вам человек: {1} {2}.', 'Somebody close to you has died: {1} {2}.' }
+        or p.kin == 1 and { 'Умерла ваша мать: {1} {2}.', 'Your mother has died: {1} {2}.' } or p.kin == 2 and { 'Умер ваш отец: {1} {2}.', 'Your father has died: {1} {2}.' }
+        or p.sibling and (p.f and { 'Умерла ваша сестра: {1} {2}.', 'Your sister has died: {1} {2}.' } or { 'Умер ваш брат: {1} {2}.', 'Your brother has died: {1} {2}.' })
+        or { 'Умер ваш знакомый: {1} {2}.', 'Someone you knew has died: {1} {2}.' }, 0, P.pairs(p))
       if S.Archive then
         if p.kin==2 then S.Archive.keep(2,p)
         elseif not p.kin and not p.mate and p.rel>=60 and st.day-(p.met or st.day)>=336 then S.Archive.keep(5,p) end
       end
       table.remove(h.pp, n)
-      orphan(h)
-    elseif p.work == 0 and p.age < 60 and not p.kin then
+      orphan(h, p.kin == 3)
+    elseif p.work == 0 and p.age >= 17 and p.age < 60 and not p.kin and not p.name then
       -- a year without work: he finds a post here, or goes where there is work
       local w, _, j = Town.labour(t)
       if j >= w then p.work = somePlot(t, p.n * 7 + st.day, false)
@@ -198,6 +214,7 @@ act('treat', {'Позвать в [1950:трактир|бар]','Ask to the [1950
   test = function(h, t, i, p)
     local no = here(h, t, i, p)
     if no then return no end
+    if p.age < 18 then return L('Рано ещё по таким местам.', 'Too young for such places.') end
     if p.last == S.st.day then return L('Сегодня вы уже виделись.', 'You have met already today.') end
   end,
   run = function(h, t, i, p) warm(p, 10); return S.F(L('Хороший вечер: {1}.', 'A good evening with {1}.'), P.name(p)) end })

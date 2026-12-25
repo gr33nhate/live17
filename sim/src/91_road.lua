@@ -204,6 +204,7 @@ end
 function R.start(m, to)
   local st, h = S.st, S.st.hero
   if on() or to == h.town then return false end
+  if Hero.held(h) then return say(Hero.held(h)) end
   local v
   if m == 'ride' then
     v = ride()
@@ -513,6 +514,7 @@ end
 function R.buy(k, to)
   local st, h = S.st, S.st.hero
   if on() then return end
+  if Hero.held(h) then return say(Hero.held(h)) end
   local fare, mins, seats = ticket(k, to)
   if not fare or seats <= 0 then return say(L('Мест на сегодня нет','Sold out for today')) end
   local night = st.min + mins > S.DAY
@@ -550,6 +552,7 @@ end
 function R.lift(to)
   local st, h = S.st, S.st.hero
   if on() then return end
+  if Hero.held(h) then return say(Hero.held(h)) end
   local ok, _, road = lift(to)
   if not ok then return end
   local mins = road[3] * (S.year() < 1925 and 6 or 2) + 10
@@ -824,6 +827,7 @@ scr.trip = function(to)
   local b = { { 'h', S.F(L('Путь: {1}', 'The way to {1}'), Town.name(goal)) } }
   if on() then b[2] = { 't', L('Вы уже в пути.', 'You are on your way already.') }; return b end
   if to == t.id then b[2] = { 't', L('Вы уже здесь.', 'You are here already.') }; return b end
+  if Hero.held(h) then b[2] = { 't', Hero.held(h) }; return b end
   local path = W.route(t.id, to, 'foot')
   local via, km, at = {}, 0, t.id
   for _, r in ipairs(path and path.legs or {}) do

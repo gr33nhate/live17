@@ -141,6 +141,21 @@ local function repay(n, sum)
   if l.p <= 0 then closed(m, n) end
 end
 -- the bank takes what stands as the pledge, then the dearest building, and the papers before that
+-- what stands as a pledge is sold: the loan taken for it is paid off from that money first
+local seizing
+local function redeem(t, plot)
+  local m, h = S.st.mon, hero()
+  if not m or seizing then return end
+  for n = #m.ln, 1, -1 do
+    local l = m.ln[n]
+    if l.at == t.id * 1000 + plot then
+      local x = min(h.cash, l.p)
+      pay('hero', 'world', x, 'loan'); l.p, l.at = l.p - x, nil
+      S.news({ 'Из этих денег погашен заём под залог: {1}.', 'The loan on the pledge is paid from this money: {1}.' }, 0, money(x))
+      if l.p <= 0 then closed(m, n) end
+    end
+  end
+end
 local function seize(h, m, l)
   for i in pairs(m.own) do M.sell(i, false, true) end
   if h.cash < l.p then
@@ -155,7 +170,7 @@ local function seize(h, m, l)
     end
     if bt then
       local name = Town.at(bt, bi).name
-      A.by.sell.run(h, bt, nil, bi)
+      seizing = true; A.by.sell.run(h, bt, nil, bi); seizing = nil
       S.news({ 'Банк продал за долги ваше здание: {1}.', 'The bank sold your building for the debt: {1}.' }, 0, name)
     end
   end
@@ -257,7 +272,7 @@ scr.bank = function()
   local pal = h.job
   for _, p in ipairs(h.pp) do if p.rel >= 60 then pal = true end end
   b[#b + 1] = { 'b', sums(L('Учебный заём $120 · 7,5% · $8 в неделю', 'Student loan $120 · 7.5% · $8 a week')), function() ask(L('Взять учебный заём?', 'Take the student loan?'), sums(L('$120 · 7,5% · $8 в неделю', '$120 · 7.5% · $8 a week')), L('Взять', 'Take'), function() borrow('s', 120 * RATE, 75, 8 * RATE) end) end, nil,
-    (h.insolvent or 0)>S.st.day and L('После банкротства кредит закрыт.','Credit suspended after bankruptcy.') or loanOf('s') and L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.')
+    S.Hero.held(h) or (h.insolvent or 0)>S.st.day and L('После банкротства кредит закрыт.','Credit suspended after bankruptcy.') or loanOf('s') and L('Такой кредит у вас уже есть. Сначала погасите его.', 'You already have such a loan. Pay it off first.')
     or not pal and L('Для студенческого займа нужен поручитель (знакомый с доверием 60+) или доход', 'Student loan requires guarantor (trust 60+) or income') or nil }
   return b
 end
@@ -553,8 +568,21 @@ A.by.sell.run = function(h, t, i, x)
   local out = sell0(h, t, i, x)
   if q then pay('hero', 'world', min(h.cash, due), 'issue'); m.ipo[key] = nil end
   m.o[key] = nil
+  redeem(t, x)
   return out
 end
+local sellHome0 = A.by.sell_home.run
+A.by.sell_home.run = function(h, t, i, x)
+  local plot = h.home.plot
+  local out = sellHome0(h, t, i, x)
+  redeem(t, plot)
+  return out
+end
+-- the heir answers for what stands as a pledge; what the late hero borrowed on his word is written off
+S.on('begin', function()
+  local m = S.st.mon
+  if m then for n = #m.ln, 1, -1 do if not m.ln[n].at then table.remove(m.ln, n) end end end
+end)
 local function holders(h, m)
   for key, q in pairs(m.ipo) do
     local t, i = S.st.towns[key // 1000], key % 1000

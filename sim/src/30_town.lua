@@ -411,7 +411,7 @@ function Town.week(t, gen)
       local left = numOf(p) - 1
       if left <= 0 then
         t.plots[i] = plot(p & 63, OPEN, 0, Town.ownerOf(p), 10); changed = true
-        if Town.ownerOf(p) == 2 then S.news({ 'Ваш дом достроен. Можно въезжать.', 'Your house is finished. You can move in.' }, t.id)
+        if Town.ownerOf(p) == 2 then S.news(K.list[p & 63].cap > 0 and { 'Ваш дом достроен. Можно въезжать.', 'Your house is finished. You can move in.' } or { 'Ваше здание достроено.', 'Your building is finished.' }, t.id)
         elseif not gen then S.news({ '{1}: открылось новое здание — {2}.', '{1}: a new building has opened: {2}.' }, t.id, Town.pair(t), K.list[p & 63].name) end
       else t.plots[i] = p - 256 end
       Town.touch(t)

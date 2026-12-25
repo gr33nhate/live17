@@ -1012,7 +1012,7 @@ local function lifeTags(h, t, where, pr)
   if h.jail or h.prison then s.prison = true; return s end
   local m = S.month()
   s[(m == 12 or m <= 2) and 'winter' or m <= 5 and 'spring' or m <= 8 and 'summer' or 'autumn'] = true
-  if pr.town and pr.town ~= t.id then s.road = true; return s end   -- a day spent on the road
+  if S.st.way or pr.town and pr.town ~= t.id then s.road = true; return s end   -- a day spent on the road
   s.town = true
   local y, pop = S.year(), Town.pop(t)
   if y >= 1975 or y >= 1955 and Town.count(t, 'block') > 0 then s.modern = true elseif pop < 1500 and y < 1985 then s.old = true end
@@ -1034,6 +1034,7 @@ local function lifeTags(h, t, where, pr)
 end
 function Press.happen(where, forced)
   local pr, h, t = state(), hero(), Hero.town()
+  if h.army and not forced then return end -- the front has pages of its own
   local tags = lifeTags(h, t, where, pr)
   local i = forced
   if not i then

@@ -23,6 +23,8 @@ local function fee(id)
 end
 -- Returns true or the specific family member / neighbour involved. No dice or assignments on draw.
 local HORSES={[31]=1,[33]=1,[101]=1,[188]=1,[249]=1,[252]=1,[261]=1,[317]=1}
+-- a common budget, chores and rooms: only for two who live together
+local HOME={[162]=1,[164]=1,[167]=1,[171]=1,[174]=1}
 local NEEDJOB={[147]=1,[164]=1,[173]=1}
 local FAR={[184]=1,[190]=1}                -- relatives who write from another town
 local YOUNG={[141]=11,[157]=9}
@@ -51,7 +53,7 @@ local function fits(id,h,a)
   if id<=220 then
     for _,p in ipairs(h.pp) do
       if (p.town==h.town)~=(FAR[id]~=nil) and (not a or a.uid and a.uid==p.uid) then
-        if id<=175 and p.mate or id>=176 and id<=190 and p.kin or
+        if id<=175 and p.mate and (p.mate>=2 or not HOME[id]) or id>=176 and id<=190 and p.kin or
           id>=191 and not p.kin and not p.mate and p.rel>=20 and p.age>=18 then return p end
       end
     end

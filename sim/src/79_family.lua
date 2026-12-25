@@ -30,7 +30,7 @@ local function kin(n) for _, p in ipairs(hero().pp) do if p.kin == n then return
 local function kidAge(k) return (S.st.day - k.b) // 336 end
 Fam.kidAge = kidAge
 local function homeHere() local h = hero(); return h.home and h.home.town == h.town end
-local function together(q) local h = hero(); return q and q.mate >= 2 and h.home and h.home.town == q.town or false end
+local function together(q) local h = hero(); return not Hero.held(h) and q and q.mate >= 2 and h.home and h.home.town == q.town or false end
 local function first(p) return P.name(p):match('^%S+') end
 local tmp = { s = 1 }
 local function kidName(k) tmp.f, tmp.n = k.f, k.n; return first(tmp) end
@@ -87,6 +87,7 @@ local function gain(n)
 end
 local function spendTime(mins)
   local st = S.st
+  if Hero.held() then return Hero.held() end
   if st.min + mins > S.DAY then return L('Сегодня уже не успеть.', 'Too late for that today.') end
 end
 
@@ -730,6 +731,8 @@ local function week()
     end
   end
   if f.due and st.day >= f.due and (not q or together(q)) and push('born', { f = S.rnd(2) == 1, i = S.rnd(12) }) then f.due = nil; return end
+  -- the children are at home: nothing of theirs happens before the eyes of one who is away, in prison or at the front
+  if Hero.held(h) or h.home and not homeHere() then return end
   for i, k in ipairs(f.kids) do
     local a = kidAge(k)
     for _, at in ipairs(PAGES) do
@@ -913,7 +916,11 @@ function Fam.continueAs(i)
   S.Legacy.bequeath(old,h,years)
   S.Archive.inherit(old,h)
   st.mil=nil -- personal service, medals and injuries belong to the late hero
-  for _,p in ipairs(h.pp) do p.course,p.grad,p.lessons,p.discuss=nil,nil,nil,nil end
+  for _,p in ipairs(h.pp) do
+    -- lessons and personal loans were between him and the late hero
+    p.course,p.grad,p.lessons,p.discuss,p.trade,p.lent=nil,nil,nil,nil,nil,0
+    for n=#(p.mem or {}),1,-1 do if p.mem[n].k=='guide' then table.remove(p.mem,n) end end
+  end
   h.accounts,h.booksFrom={},st.day
   st.hero = h
   S.Bio.init(st)
@@ -924,7 +931,8 @@ function Fam.continueAs(i)
   S.pay('bank', { town, 'gov' }, h.bank // 100 * duty, 'estate')
   S.Household.split(h,town,share,total)
   if k and (k.cash or 0) > 0 then S.pay('world', 'hero', k.cash, 'estate') end
-  st.fam = { kids = i == 'sp' and f.kids or {}, gk = i == 'sp' and f.gk or nil, gap = st.day + 30, gen = f.gen + (i == 'sp' and 0 or 1) }
+  st.fam = { kids = i == 'sp' and f.kids or {}, gk = i == 'sp' and f.gk or nil, gap = st.day + 30, gen = f.gen + (i == 'sp' and 0 or 1),
+    due = i == 'sp' and fem and f.due or nil } -- the child she carries will be born
   if k and k.wed then married(h, k, i, f.gk or {}, st.fam) end
   st.scenes = {}
   S.news({ 'Новая глава: вам {1}. Жизнь продолжается.', 'A new chapter: you are {1}. Life goes on.' }, 0, age)
@@ -973,7 +981,7 @@ local function mateButtons(b, h, f, q)
     q.gift, q.seen = st.day, st.day
     q.love = clamp(q.love + 8, 0, 100)
     S.note(L('Близость +8.', 'Closeness +8.'))
-  end, S.money(8 * RATE), (q.gift or -9) > st.day - 7 and L('Подарок уже был на этой неделе.', 'There was a present this week already.')
+  end, S.money(8 * RATE), Hero.held(h) or (q.gift or -9) > st.day - 7 and L('Подарок уже был на этой неделе.', 'There was a present this week already.')
     or not (Town.has(t, 'goods') or Town.has(t, 'food')) and L('В этом городе такого нет.', 'There is no such place in this town.') or short(8 * RATE) or nil }
   if q.mate == 1 then
     b[#b + 1] = { 'b', L('Жить вместе', 'Live together'), function()
@@ -1035,7 +1043,7 @@ scr.family = function()
       f.adopt = st.day
       local fem = S.rnd(2) == 1
       push('adopt', { nm = freeName(fem, S.rnd(12)), f = fem, m = 3 + S.rnd(6) })
-    end, S.money(25 * RATE), f.adopt and st.day - f.adopt < 30 and L('В приют зовут не чаще раза в месяц.', 'The orphanage sees you once a month.') or nil }
+    end, S.money(25 * RATE), Hero.held(h) or f.adopt and st.day - f.adopt < 30 and L('В приют зовут не чаще раза в месяц.', 'The orphanage sees you once a month.') or nil }
   end
   return b
 end
@@ -1228,8 +1236,8 @@ U.bare.heir = true
 scr.heir = function()
   local st, h, f = S.st, hero(), F()
   local b = { { 'h', L('Кто продолжит', 'Who goes on') },
-    { 't', L('Дом, дела, вещи и большая часть денег останутся семье. Долги и должность уйдут. За ребёнка до 16 лет пройдут годы.',
-      'The house, the firms, the things and most of the money stay in the family. Debts and office go. For a child under 16 years will pass.') }, { 'gap', 6 } }
+    { 't', L('Дом, дела, вещи и большая часть денег останутся семье. Личные займы и должность уйдут, долг семьи и займы под залог останутся. За ребёнка до 16 лет пройдут годы.',
+      'The house, the firms, the things and most of the money stay in the family. Personal loans and office go; a family debt and loans with a pledge stay. For a child under 16 years will pass.') }, { 'gap', 6 } }
   if not h.dead then return b end
   local q = mate()
   for _, i in ipairs(Fam.heirs()) do

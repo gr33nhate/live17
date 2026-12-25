@@ -837,7 +837,7 @@ end
 local SUM = { money = 1215, bet = 1540, blood = 625 }   -- a share of the purse, per cent, and the least, old dollars
 S.on('week', function()
   local st, h = S.st, S.st.hero
-  if not h or h.dead or Scene.waiting() > 0 then return end
+  if not h or h.dead or Hero.held(h) or Scene.waiting() > 0 then return end
   local m = mem()
   -- somebody the hero knows comes with a request: two or three times a year (what else they come with: 99_zzvisits)
   if st.day - m.reqDay >= (st.detail==1 and 160 or st.detail==3 and 56 or 98) and S.rnd(100) <= 22 then

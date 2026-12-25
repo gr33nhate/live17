@@ -762,7 +762,7 @@ local function shareWeek(s, h, day)
     if day - q.d < 100 then return end
     k = 55 + S.rnd(3)
     q = push(k, { fr = q.fr, x = q.x, i = q.id, v = k == 56 and max(200, q.v * 3 // 10) or q.v * (105 + S.rnd(35)) // 100 })
-  elseif #s.sk < 4 and h.cash >= 2400 then
+  elseif #s.sk < 4 and h.cash >= 2400 and not S.Hero.held(h) then
     local l = {}
     for _, p in ipairs(h.pp) do if (p.rel or 0) >= 36 and not p.dead and p.n ~= s.lastn then l[#l + 1] = p end end
     local p, w = l[1] and l[S.rnd(#l)], 11

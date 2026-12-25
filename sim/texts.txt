@@ -16476,3 +16476,78 @@ $40 · 30 мин	$40 · 30 min
 {1} теперь ваш наставник. Ремесло: {2}. Где найти: Герой, Персонаж, Наставники.	{1} is your mentor now. Craft: {2}. To find: Hero, Character, Mentors.
 Учит: {1}. Ваш уровень {2}. Живёт: {3}.	Teaches: {1}. Your level: {2}. Lives in {3}.
 Учит вас	Teaches you
+Ваше здание достроено.	Your building is finished.
+Вы в армии.	You are in the army.
+Возраст: {1}. {2}.	Aged {1}. {2}.
+Дом сестры теперь ваш.	Your sister's house is yours now.
+Сестры не стало. За жильё теперь платите вы.	Your sister is gone. The rent is yours to pay now.
+Умерла ваша жена: {1} {2}.	Your wife has died: {1} {2}.
+Умер ваш муж: {1} {2}.	Your husband has died: {1} {2}.
+Умер близкий вам человек: {1} {2}.	Somebody close to you has died: {1} {2}.
+Умерла ваша мать: {1} {2}.	Your mother has died: {1} {2}.
+Умер ваш отец: {1} {2}.	Your father has died: {1} {2}.
+Умерла ваша сестра: {1} {2}.	Your sister has died: {1} {2}.
+Умер ваш брат: {1} {2}.	Your brother has died: {1} {2}.
+Рано ещё по таким местам.	Too young for such places.
+Вы живёте у сестры и за жильё не платите.	You live with your sister and pay no rent.
+У сестры	With my sister
+Мастер Аким	Master Akim
+Гриша Сиплый	Hoarse Gregory
+Боцман Рябой	Pockmarked Boatswain
+Евсей	Yevsey
+Земляк Тихон	Tikhon from home
+Вера из артели	Vera of the workshop
+Ученик Мишка	Misha the pupil
+Роза	Rosa
+Соседка Марта	Martha next door
+Лазарь	Lazar
+Марфа, вдова Андрея	Martha, Andrew's widow
+Пристав Ганс	Officer Hans
+Сашка с межи	Sasha from next door
+Господин Н.	Mr N.
+Мария с рынка	Maria from the market
+Сестра Нина	Sister Nina
+Ни врача, ни хорошего места, в кармане $6	No doctor, no good post, $6 in your pocket
+Свой дом, поле в залоге и $140 банку	A house of your own, a mortgaged field and $140 owed
+Пришло письмо из города {c}. Евсей пишет крупными буквами: пекарня долго стояла закрытой, но печь снова тёплая. Зла он не держит. В конверте проценты с долга, до последнего цента.	A letter from {c}. Yevsey writes in large letters: the bakery stood shut for a long while, but the oven is warm again. He bears no grudge. In the envelope is the interest on the debt, to the last cent.
+Евсей живёт через три улицы, но всё равно прислал письмо. Крупными буквами: пекарня долго стояла закрытой, но печь снова тёплая. Зла он не держит. В конверте проценты с долга, до последнего цента.	Yevsey lives three streets away and has sent you a letter all the same. In large letters: the bakery stood shut for a long while, but the oven is warm again. He bears no grudge. In the envelope is the interest on the debt, to the last cent.
+Евсей живёт через три улицы, но всё равно прислал письмо. Крупными буквами: пекарня расширилась, на вывеске теперь стоит и ваша фамилия. В конверте лежат деньги.	Yevsey lives three streets away and has sent you a letter all the same. In large letters: the bakery has grown, and your family name is on the sign now. There is money in the envelope.
+Евсей живёт через три улицы, но всё равно прислал письмо. Крупными буквами: сказать это вслух он постеснялся. На вывеске пекарни теперь и ваша фамилия. В конверте лежат деньги.	Yevsey lives three streets away and has sent you a letter all the same. In large letters: he was too shy to say it aloud. Your family name is on the bakery sign now. There is money in the envelope.
+Бабушка говорит: отсюда уезжают один раз. В деревне нет ни врача, ни места, где платят вовремя, а до ближайшего города {c} день пути. На дорогу и первую неделю нужно хотя бы $25.	Your grandmother says people leave this place only once. There is no doctor here and no post that pays on time, and {c} is a day away. You need at least $25 for the road and the first week.
+Отец оставил фамилию, дырявую шляпу и $180 долга. Кредитор Лазарь не злой человек, он просто считает. «$5 в неделю, — сказал он, — и мы с вами даже подружимся».	Your father left you a name, a hat with a hole and a $180 debt. Lazar the creditor is not cruel, he simply counts. "$5 a week," he said, "and we might even become friends."
+Хозяйка гостиной не знала имени автора. Она предлагает три вещи: заказ на портрет, уроки рисования для её детей или саму картину, но за $30.	The lady of the house did not know the author. She offers three things: a portrait commission, drawing lessons for her children, or the picture itself, but for $30.
+Дождаться весны	Wait for the spring
+Девочка, три двести. Назвали вашим именем<, хотя оно и не совсем подходит|>.	A girl, seven pounds. They gave her your name, though it does not quite fit.
+Вы вышли удивлённ<ым|ой>. На обороте дата, чтобы потом удивиться ещё раз.	You look surprised. The date is on the back, so that you can be surprised again.
+Связку баранок вы надели на шею. Теперь это украшение.	You hung a string of bread rings round your neck. It is an ornament now.
+Дом, дела, вещи и большая часть денег останутся семье. Личные займы и должность уйдут, долг семьи и займы под залог останутся. За ребёнка до 16 лет пройдут годы.	The house, the firms, the things and most of the money stay in the family. Personal loans and office go; a family debt and loans with a pledge stay. For a child under 16 years will pass.
+Из этих денег погашен заём под залог: {1}.	The loan on the pledge is paid from this money: {1}.
+Бумага на столе: {n} якобы взял{|а} взятку. Подпишете, и {m} ваши. Не подпишете, и бумагу подпишет кто-нибудь другой. О вас тоже.	There is a paper on the table: {n} supposedly took a bribe. Sign it, and {m} is yours. Do not sign, and somebody else will sign one. About you, too.
+Попросить пилюлю	Ask for a pill
+Теперь она синяя и на рецепт. Здоровья прибавилось.	Now it is blue and on prescription. Your health improved.
+Регулировщик на пустом перекрёстке машет жезлом и говорит, что груз надо досмотреть. За досмотр — $3.	A traffic man at an empty crossing waves his baton and says the load needs inspecting. For the inspection, $3.
+Официант наклоняется: он скопил половину суммы на своё кафе. Второй половины нет: $20. Суп он носит, как корону.	The waiter leans over: he has saved half of the money for a cafe of his own. The other half is missing: $20. He carries soup as if it were a crown.
+Войти в долю · $20	Go into it with him · $20
+Почтовый поезд · $400	The mail train · $400
+Казино · $900	The casino · $900
+Алмаз · $1500	The diamond · $1500
+Монетный двор · $3500	The mint · $3500
+Предложить $500	Offer $500
+Игнат	Ignatius
+Лёва	Leo
+Фаина	Faina
+Дарья	Daria
+Лука	Luke
+Ефим	Yefim
+От Фаины пришла посылка: зонт, починенный, и записка: «$12 вы так и не отдали. Я нарочно не напомнила. Пока должны, приедете».	A parcel came from Faina: the umbrella, mended, and a note: "You never did return the $12. I did not remind you on purpose. As long as you owe me, you will come."
+Вор сам пришёл на вокзал, старый, в чистой рубашке. Спросил, закончена ли она. Вы посмотрели на картину его глазами и попросили кисть. Хватило одного мазка.	The thief came to the station himself, old, in a clean shirt. He asked whether it was finished. You looked at the painting with his eyes and asked for a brush. One stroke was enough.
+Подождать, пока саженец перезимует	Wait until the sapling has wintered
+Дождаться яблок	Wait for the apples
+Старуха с узлом. Смотрит прямо на вас: «Ты чьих будешь?»	An old woman with a bundle. She looks straight at you: "Whose child are you?"
+«Красиво говорит. Жалко, что при деньгах». Забрали {1}.	"Speaks well. A pity about the money." They took {1}.
+Сунуть монету	Slip him a coin
+Сосед видит, что вам туго: «Дам $15. Вернёте через два месяца — и разговора нет».	A neighbour sees you are hard up: "I will lend you $15. Pay it back in two months and that is that."
+Скоро срок долга: {1}, {2}. Вернуть можно на странице человека.	Soon you must repay {1}: {2}. Repay on the person’s page.
+Магнат своего времени	A magnate of the time
+Честный человек	An honest person
+Простой человек своего века	An ordinary person of the century

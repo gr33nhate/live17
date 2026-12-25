@@ -125,7 +125,7 @@ Scene.def('remind', {
     local p = o and find(o.w)
     if not p then return L('Обещание больше некому исполнять.', 'There is nobody left to keep the promise to.') end
     local t = S.st.towns[p.town]
-    return o.k == 'money' and S.F(L('Скоро срок вернуть {1} долг: {2}. Вернуть можно на странице человека.', 'Soon you must repay {1}: {2}. Repay on the person’s page.'), P.name(p), S.money(o.sum * RATE))
+    return o.k == 'money' and S.F(L('Скоро срок долга: {1}, {2}. Вернуть можно на странице человека.', 'Soon you must repay {1}: {2}. Repay on the person’s page.'), P.name(p), S.money(o.sum * RATE))
       or S.F(L('Скоро вас ждут в гости: {1}, город {2}. Нужно быть там до срока.', 'Soon you are expected: {1}, in {2}. Be there before the day.'), P.name(p), Town.name(t))
   end })
 S.A.register('repay_promise', 'people', {'Вернуть долг','Repay the debt'}, {
@@ -160,6 +160,7 @@ local function promises(visitsOnly)
     local o = pr[i]
     local p = find(o.w)
     if not p then table.remove(pr, i)
+    elseif st.day >= o.due and (h.jail or h.army) then o.due = st.day + 14 -- those who hold him do not let him go: the word waits
     elseif st.day > o.due then broke(i, o, p)
     elseif o.k == 'visit' and not (st.way or h.jail or h.army) and h.town == p.town then kept(i, p); S.Press.note('life', { 'Вы приехали, как обещали: {1} рад{2}.', 'You came as promised: {1} is glad.' }, 0, P.full(p), p.f and 'а' or '')
     elseif not visitsOnly and not o.told and o.due - st.day <= 7 then
@@ -241,17 +242,17 @@ function Sec.title(h)
   return n('saved') >= 2 and L('Спасший чужие жизни', 'The one who saved lives')
     or rep('crime') >= 60 and Self.trail('honest') <= -6 and L('Хозяин преступного мира', 'Master of the underworld')
     or t.mayor and L('Человек, поднявший город', 'The one who raised a town')
-    or Self.class(h) == 5 and L('Магнат своего времени', 'A magnate of his time')
+    or Self.class(h) == 5 and L('Магнат своего времени', 'A magnate of the time')
     or Check.sk('med') >= 60 and L('Народный врач', 'The people’s doctor')
     or (n('taught') >= 3 or Check.sk('teach') >= 60) and L('Учитель поколений', 'A teacher of generations')
     or rep('workers') >= 60 and L('Заступник рабочих', 'The workers’ champion')
     or (S.st.fam and S.st.fam.kids and #S.st.fam.kids >= 4) and L('Основатель рода', 'Founder of a line')
     or n('ruin') >= 1 and Self.class(h) == 1 and L('Человек, потерявший всё', 'The one who lost everything')
     or (h.fame and h.fame[h.town] or 0) >= 80 and L('Знаменитость', 'A celebrity')
-    or Self.trail('honest') >= 6 and L('Честный человек', 'An honest man')
+    or Self.trail('honest') >= 6 and L('Честный человек', 'An honest person')
     or Self.trail('kind') >= 6 and L('Добрая душа', 'A kind soul')
     or Self.trail('crook') >= 6 and L('Ловкач', 'A sharp operator')
-    or L('Простой человек своего века', 'An ordinary man of his century')
+    or L('Простой человек своего века', 'An ordinary person of the century')
 end
 local dead0 = scr.dead
 scr.dead = function()

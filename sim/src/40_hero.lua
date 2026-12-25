@@ -225,6 +225,13 @@ function Hero.settle(job)
   job.due=0
   return net,tax
 end
+-- why the hero can do nothing in the town now: prison, the front, the road. Nil when he is free
+function Hero.held(h)
+  h = h or S.st.hero
+  if h.jail then return L('Вы в тюрьме.', 'You are in prison.') end
+  if h.army then return L('Вы в армии.', 'You are in the army.') end
+  if S.st.way then return L('Вы уже в пути.', 'You are on your way already.') end
+end
 function Hero.lose(pair)
   local h = S.st.hero
   Hero.settle(h.job)
@@ -323,7 +330,7 @@ function Hero.night(where)
   local health0 = h.health
   -- a working day missed
   local wd = S.weekday()
-  if h.job and wd <= 6 and h.did.shift ~= st.day and not h.ill then h.job.miss = h.job.miss + 1 end
+  if h.job and wd <= 6 and h.did.shift ~= st.day and not h.ill and where ~= 'ward' then h.job.miss = h.job.miss + 1 end
   -- supper and breakfast from the larder
   local meals = 0
   while meals < 2 and h.stock > 0 and h.food <= 75 do h.stock = h.stock - 1; h.food = clamp(h.food + 35, 0, 100); meals = meals + 1 end

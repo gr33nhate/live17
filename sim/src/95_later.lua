@@ -6,19 +6,29 @@
 local S = Sim
 local L, U, Hero, Town, Scene, Story = S.L, S.U, S.Hero, S.Town, S.Scene, S.Story
 local R, K = Story.STORIES, Story.kit
-local at, pay, calm, fame, train, effect, befriend, near, worked = K.at, K.pay, K.calm, K.fame, K.train, K.effect, K.befriend, K.near, K.worked
+local at, pay, calm, fame, train, effect, befriend, depart, near, worked = K.at, K.pay, K.calm, K.fame, K.train, K.effect, K.befriend, K.depart, K.near, K.worked
 local min, max, clamp = math.min, math.max, S.clamp
 local function hero() return S.st.hero end
 local function passed(n) return function(_, s) return S.st.day - s.day >= n end end
 local function here(s, cid) s.cid = cid end
 -- the first name of somebody as a pair
-local function first(q) local a = S.People.full(q); return { a[1]:match('^%S+'), a[2]:match('^%S+') } end
+local function first(q) return (S.People.pairs(q)) end
 local function kids() return S.st.fam and S.st.fam.kids or {} end
 local function grand() return S.st.fam and S.st.fam.gk or {} end
 local function child() for i, k in ipairs(kids()) do local a = S.Family.age(k); if a >= 10 and a <= 17 and not k.away then return i end end end
 local function small() for i, g in ipairs(grand()) do local a = S.Family.age(g); if a >= 5 and a <= 13 then return i end end end
 local function bond(q, n) if q then q.bond = clamp((q.bond or 40) + n, 0, 100) end end
 local function closer(n) for _, q in ipairs(hero().pp) do if q.rel >= 50 then q.rel = min(100, q.rel + n) end end end
+-- the people of these stories, in the form of cast() in 74_fate
+local function ignat() return { {'Игнат', 'Ignatius'}, {'ваша другая жизнь', 'your other life'}, Hero.age(), 'workshop shop' } end
+local function leo() return { {'Лёва', 'Leo'}, {'работали рядом', 'worked beside you'}, 24, 'workshop offices factory' } end
+local function faina() return { {'Фаина', 'Faina'}, {'хранила ваш зонт', 'kept your umbrella'}, Hero.age() + 3, 'shop market post', 1 } end
+local function zoya() return { {'Зоя', 'Zoya'}, {'ваша ученица', 'your pupil'}, 16, 'workshop market', 1 } end
+local function darya() return { {'Дарья', 'Daria'}, {'лавка напротив', 'the shop opposite'}, 30, 'shop market', 1 } end
+local function luka() return { {'Лука', 'Luke'}, {'сосед по скамейке', 'from the same bench'}, Hero.age() + 2, nil } end
+local function yefim() return { {'Ефим', 'Yefim'}, {'красит скамейки', 'paints benches'}, 46, 'park workshop' } end
+-- so many days have passed, and the hero is not standing in the town the letter comes from
+local function letter(n) return function(_, s) local d = S.st.day - s.day; return d >= n and (not at(s.cid) or d >= n * 3) end end
 
 -- Thirty-five and forty-three -------------------------------------------------------------------------------------
 R.other = function() return { t = {'Другая жизнь', 'The other life'},
@@ -31,10 +41,10 @@ R.other = function() return { t = {'Другая жизнь', 'The other life'},
          'He has a house, a quiet yard and three chairs on the porch. One is always empty. "I keep wondering who should be sitting on it," he says. "You wonder too, don\'t you?"'},
     xs = { [2] = {'У него дом, тихий двор и три стула на крыльце. Один всегда пустой. «Вы так хорошо рассказывали на вокзале, — говорит он. — Я три дня жалел, что вошёл не в ту дверь. Потом понял, что вы тоже».',
            'He has a house, a quiet yard and three chairs on the porch. One is always empty. "You told it so well at the station," he says. "For three days I was sorry I took the wrong door. Then I saw that you were too."'} },
-    o = { { {'Сесть на пустой стул', 'Sit down on the empty chair'}, function(p, s) s.n = 3; befriend('Игнат', 'Ignatius', L('ваша другая жизнь', 'your other life'), s.cid, 64); calm(p, 16) end },
-          { {'Спросить, о чём он жалеет', 'Ask what he regrets'}, function(p, s) s.n = 4; befriend('Игнат', 'Ignatius', L('ваша другая жизнь', 'your other life'), s.cid, 56); train(8) end },
+    o = { { {'Сесть на пустой стул', 'Sit down on the empty chair'}, function(p, s) s.n = 3; befriend(ignat(), s.cid, 64); calm(p, 16) end },
+          { {'Спросить, о чём он жалеет', 'Ask what he regrets'}, function(p, s) s.n = 4; befriend(ignat(), s.cid, 56); train(8) end },
           { {'Успеть на вечерний поезд', 'Catch the evening train'}, function(p, s) s.n = 5 end } },
-    aim = {'Прожить три месяца своей жизнью', 'Live three months of your own life'}, days = 84, done = passed(84) },
+    aim = {'Прожить три месяца своей жизнью', 'Live three months of your own life'}, days = 84, done = letter(84) },
   { x = {'Игнат прислал письмо на одной странице. «Сел и посчитал, кто из нас прожил лучше. Вышло поровну, если не считать стул. Стул отправил вам багажом».',
          'Ignatius sent a one-page letter. "I sat down and counted which of us has lived better. It came out even, not counting the chair. I have sent you the chair by freight."'},
     xs = { [4] = {'Игнат прислал письмо на одной странице. «Вы спросили, о чём я жалею. Я писал список неделю, вышло четыре пункта, и три из них — про погоду. Четвёртый сделал вчера. Спасибо». Стул он отправил вам багажом.',
@@ -75,8 +85,8 @@ R.bench = function() return { t = {'Новенький', 'The new one'},
     start = here, aim = {'Отработать десять недель', 'Work ten weeks'}, weeks = 10, done = function(p, s) return worked(p, s, 10) end },
   { x = {'Лёва ошибся. Сильно, на виду у всех, и впервые не свистит. Начальник спрашивает, кто вчера стоял рядом. Рядом стояли вы.',
          'Leo has made a mistake. A bad one, in front of everybody, and for the first time he is not whistling. The boss asks who was standing next to him yesterday. You were.'},
-    o = { { mark = 'loyal', {'Взять половину вины на себя', 'Take half the blame'}, function(p, s) s.n = 1; befriend('Лёва', 'Leo', L('работали рядом', 'worked beside you'), s.cid, 70); effect({ mood = 6 }) end },
-          { mark = 'honest', {'Сказать, как было', 'Say how it was'}, function(p, s) s.n = 2; befriend('Лёва', 'Leo', L('работали рядом', 'worked beside you'), s.cid, 48); p.hasRec = true end },
+    o = { { mark = 'loyal', {'Взять половину вины на себя', 'Take half the blame'}, function(p, s) s.n = 1; befriend(leo(), s.cid, 70); effect({ mood = 6 }) end },
+          { mark = 'honest', {'Сказать, как было', 'Say how it was'}, function(p, s) s.n = 2; befriend(leo(), s.cid, 48); p.hasRec = true end },
           { {'Посмотреть в потолок', 'Look at the ceiling'}, function(p, s) s.n = 3; effect({ mood = -8 }) end } },
     aim = {'Отработать ещё восемь недель', 'Work eight weeks more'}, weeks = 8, done = function(p, s) return worked(p, s, 8) end },
   { x = {'Лёва задержался после смены. «Вы однажды спросили глазами, как я всё успеваю. Никак. Я свищу, чтобы не было слышно, как я боюсь». Он помолчал. «Вас боюсь больше всех».',
@@ -105,13 +115,13 @@ R.loan = function() return { t = {'До весны', 'Until spring'},
     start = function(s, cid) s.cid = near(cid, 3) end, aim = {'Доехать до города {c}', 'Travel to {c}'}, done = function(p, s) return at(s.cid) end },
   { x = {'Фаина помнит не долг, а вас: вы бежали на поезд и забыли у неё зонт. Зонт стоит в углу. «Я всё ждала дождя, чтобы был повод написать. А дождей у нас хватает, просто повод каждый раз казался мал».',
          'Faina does not remember the debt; she remembers you: you were running for a train and left your umbrella. It stands in the corner. "I kept waiting for rain, to have a reason to write. We have plenty of rain here; it is just that the reason always seemed too small."'},
-    o = { { mark = 'honest', {'Вернуть $12', 'Return the $12'}, function(p, s) if not pay(p, 12) then return false end; s.n = 1; befriend('Фаина', 'Faina', L('хранила ваш зонт', 'kept your umbrella'), s.cid, 66, true); calm(p, 12) end },
-          { {'Остаться на чай, про долг молчать', 'Stay for tea and not mention the debt'}, function(p, s) s.n = 2; befriend('Фаина', 'Faina', L('хранила ваш зонт', 'kept your umbrella'), s.cid, 54, true); calm(p, 14) end } },
-    aim = {'Прожить два месяца', 'Live two months'}, days = 56, done = passed(56) },
+    o = { { mark = 'honest', {'Вернуть $12', 'Return the $12'}, function(p, s) if not pay(p, 12) then return false end; s.n = 1; befriend(faina(), s.cid, 66); calm(p, 12) end },
+          { {'Остаться на чай, про долг молчать', 'Stay for tea and not mention the debt'}, function(p, s) s.n = 2; befriend(faina(), s.cid, 54); calm(p, 14) end } },
+    aim = {'Прожить два месяца', 'Live two months'}, days = 56, done = letter(56) },
   { x = {'От Фаины пришла посылка: зонт, починенный, и ваша записка. Поперёк неё написано: «Получено. Теперь нас ничего не связывает, так что приезжайте просто так».',
          'A parcel came from Faina: the umbrella, mended, and your note. Across it is written: "Received. Now nothing ties us, so come for no reason at all."'},
-    xs = { [2] = {'От Фаины пришла посылка: зонт, починенный, и записка: «Двенадцать долларов вы так и не отдали. Я нарочно не напомнила. Пока должны, приедете».',
-           'A parcel came from Faina: the umbrella, mended, and a note: "You never did return the twelve dollars. I did not remind you on purpose. As long as you owe me, you will come."'} },
+    xs = { [2] = {'От Фаины пришла посылка: зонт, починенный, и записка: «$12 вы так и не отдали. Я нарочно не напомнила. Пока должны, приедете».',
+           'A parcel came from Faina: the umbrella, mended, and a note: "You never did return the $12. I did not remind you on purpose. As long as you owe me, you will come."'} },
     o = { { {'Раскрыть зонт в комнате', 'Open the umbrella indoors'}, function(p) calm(p, 26) end },
           { {'Написать ей, не дожидаясь дождя', 'Write to her without waiting for rain'}, function(p) closer(8); calm(p, 20) end } } } } end
 
@@ -159,7 +169,13 @@ R.past = function() return { t = {'То, с чего началось', 'What it
     },
     o = { { {'Собраться и поехать', 'Pack and go'}, function(p) calm(p, 6) end },
           { {'Спросить, можно ли не ехать', 'Ask whether you may stay away'}, function() S.note(L('Ответили быстро: «Можно. Ждём».', 'The answer was quick: "You may. We are waiting for you."')) end } },
-    start = function(s, cid) local h = hero(); s.o = h.origin; s.cid = h.cid0 and h.cid0 ~= cid and h.cid0 or near(cid, 2) end,
+    start = function(s, cid)
+      local h = hero(); s.o = h.origin
+      -- those the letter tells of as gone are no longer among the people one knows
+      local gone = ({ [1] = 'yevsey', [7] = 'akim', [8] = 'lazar', [10] = 'mrn', [17] = 'hans' })[s.o or 0]
+      if gone then depart(gone) end
+      s.cid = h.cid0 and h.cid0 ~= cid and h.cid0 or near(cid, 2)
+    end,
     aim = {'Доехать до города {c}', 'Travel to {c}'}, done = function(p, s) return at(s.cid) end },
   { x = {'Вас узнали сразу, хотя вы сами себя на старой карточке не нашли.', 'They knew you at once, though you did not find yourself in the old photograph.'},
     xo = {
@@ -193,8 +209,8 @@ R.past = function() return { t = {'То, с чего началось', 'What it
        'The side of the new "Seagull" still smells of paint. The bottle broke at the third try. The boatswain said it meant a long life, and turned away. The deck moved under your feet. At last.'},
       {'На деревянной раме за креслом зарубки: ваш рост в семь лет, в девять, в двенадцать. А выше, другим ножом и уже дрожащей рукой, ещё одна, с подписью: «У проходной. На глаз».',
        'There are notches on the wooden frame behind the chair: your height at seven, at nine, at twelve. And higher up, cut with another knife and by a shaking hand, one more, with a note: "At the factory gate. By eye."'},
-      {'Вор сам пришёл на вокзал, старый, в чистой рубашке. Спросил, закончена ли она. Вы посмотрели на картину впервые за много лет и попросили кисть. Хватило одного мазка.',
-       'The thief came to the station himself, old, in a clean shirt. He asked whether it was finished. You looked at the painting for the first time in many years and asked for a brush. One stroke was enough.'},
+      {'Вор сам пришёл на вокзал, старый, в чистой рубашке. Спросил, закончена ли она. Вы посмотрели на картину его глазами и попросили кисть. Хватило одного мазка.',
+       'The thief came to the station himself, old, in a clean shirt. He asked whether it was finished. You looked at the painting with his eyes and asked for a brush. One stroke was enough.'},
       {'Книгу положили под стекло. Экскурсовод говорит о суровом времени, а на раскрытой странице видно пятно от чая и приписку пристава: «Сегодня снова проиграл мне. Поддался<|ась>, по-моему».',
        'The book lies under glass. The guide speaks of stern times, while on the open page there is a tea stain and a note by the officer: "Lost to me again today. On purpose, I think."'},
       {'Двадцать учеников смотрели, как вы берёте землю в горсть. Вы понюхали её, подумали и сказали: «Рано». Все записали. Назавтра пошёл снег.',
@@ -223,8 +239,8 @@ R.pupil = function() return { t = {'Чужие инструменты', 'Somebod
          'The customer asked whose work it was. You were going to say "mine", looked more closely and saw that it was not. It was better.'},
     xs = { [2] = {'Зоя закончила до утра, как вы велели, и ушла спать. Заказчик спросил, чья работа. Вы хотели сказать «моя», посмотрели внимательнее и поняли, что нет. Лучше. И строже.',
            'Zoya finished before morning, as you told her, and went to sleep. The customer asked whose work it was. You were going to say "mine", looked more closely and saw that it was not. It was better. And sterner.'} },
-    o = { { mark = 'modest', {'Сказать: «Её»', 'Say: "Hers"'}, function(p, s) befriend('Зоя', 'Zoya', L('ваша ученица', 'your pupil'), s.cid, 82, true); fame(s.cid, 12); calm(p, 26) end },
-          { {'Сказать: «Наша»', 'Say: "Ours"'}, function(p, s) befriend('Зоя', 'Zoya', L('ваша ученица', 'your pupil'), s.cid, 70, true); p.cash = p.cash + 25; calm(p, 18) end } } } } end
+    o = { { mark = 'modest', {'Сказать: «Её»', 'Say: "Hers"'}, function(p, s) befriend(zoya(), s.cid, 82); fame(s.cid, 12); calm(p, 26) end },
+          { {'Сказать: «Наша»', 'Say: "Ours"'}, function(p, s) befriend(zoya(), s.cid, 70); p.cash = p.cash + 25; calm(p, 18) end } } } } end
 
 R.chair = function() return { t = {'Отцовский стул', 'Father\'s chair'},
   { x = {'Стул отца вы возили с места на место и никогда на него не садились. Сегодня сели: больше было некуда. Спинка щёлкнула, и из неё выпал билет до города {c}. Неиспользованный.',
@@ -260,8 +276,8 @@ R.oppo = function() return { t = {'Лавка напротив', 'The shop acros
             'She wrapped your purchase and said: "Father said you would come. He said it for twenty years." Father sits at the window under a rug and looks at your door without any anger, as at the weather.'},
            {'Через месяц после ваших цен она пришла сама, с тетрадью. «Отец всё записывал. Вот прошлый раз: те же цены и тот же месяц. Вы и тогда сдались к октябрю. Я подожду».',
             'A month after your prices she came herself, with a notebook. "Father wrote everything down. Here is the last time: the same prices and the same month. You gave up by October then too. I shall wait."'} },
-    o = { { mark = 'generous', {'Предложить одно дело на двоих', 'Offer to do one job together'}, function(p, s) s.n = 1; befriend('Дарья', 'Daria', L('лавка напротив', 'the shop opposite'), s.cid, 64, true); fame(s.cid, 12) end },
-          { mark = 'honest', {'Поговорить с отцом', 'Talk to the father'}, function(p, s) s.n = 2; befriend('Дарья', 'Daria', L('лавка напротив', 'the shop opposite'), s.cid, 56, true); calm(p, 14) end },
+    o = { { mark = 'generous', {'Предложить одно дело на двоих', 'Offer to do one job together'}, function(p, s) s.n = 1; befriend(darya(), s.cid, 64); fame(s.cid, 12) end },
+          { mark = 'honest', {'Поговорить с отцом', 'Talk to the father'}, function(p, s) s.n = 2; befriend(darya(), s.cid, 56); calm(p, 14) end },
           { {'Вернуться на свою сторону', 'Go back to your side'}, function(p, s) s.n = 3; effect({ mood = -5 }) end } },
     aim = {'Прожить ещё полгода', 'Live half a year more'}, days = 168, done = passed(168) },
   { x = {'Вывески две, а очередь одна: люди переходят улицу, как им удобно. Старик у окна считает покупателей и вечером объявляет счёт. Сегодня ничья.',
@@ -281,7 +297,7 @@ R.pulse = function() return { t = {'Вторая смена', 'The second shift'
     start = here, aim = {'Прожить месяц спокойнее', 'Live more quietly for a month'}, days = 28, done = passed(28) },
   { x = {'Вы сидите на скамейке по назначению врача. Рядом сидит человек, которому назначили то же самое. Через час выяснилось, что он тоже не умеет.',
          'You are sitting on a bench by doctor\'s orders. Beside you sits a man with the same prescription. After an hour it turned out that he cannot do it either.'},
-    o = { { {'Учиться вдвоём: завтра в это же время', 'Learn together: tomorrow at the same time'}, function(p, s) s.n = 1; befriend('Лука', 'Luke', L('сосед по скамейке', 'from the same bench'), s.cid, 58); calm(p, 14) end },
+    o = { { {'Учиться вдвоём: завтра в это же время', 'Learn together: tomorrow at the same time'}, function(p, s) s.n = 1; befriend(luka(), s.cid, 58); calm(p, 14) end },
           { {'Кормить голубей строго по расписанию', 'Feed the pigeons strictly by the clock'}, function(p, s) s.n = 2; calm(p, 12) end },
           { mark = 'diligent', {'Починить скамейку', 'Mend the bench'}, function(p, s) s.n = 3; train(8); fame(s.cid, 5) end } },
     aim = {'Прожить так два месяца', 'Go on like this for two months'}, days = 56, done = passed(56) },
@@ -301,7 +317,7 @@ R.voyage = function() return { t = {'Зелёный город', 'The green town
     start = function(s, cid) s.home = cid; s.cid = near(cid, 5) end, aim = {'Доехать до города {c}', 'Travel to {c}'}, done = function(p, s) return at(s.cid) end },
   { x = {'Город {c} оказался обычного цвета. Вы сели на площади, огорчились и только потом прочли табличку на скамейке. Её утром покрасили. Теперь вы тоже зелён<ый|ая>.',
          '{c} turned out to be of the ordinary colour. You sat down in the square, disappointed, and only then read the notice on the bench. It was painted this morning. Now you are green too.'},
-    o = { { {'Смеяться, пока не придёт маляр', 'Laugh until the painter comes'}, function(p, s) befriend('Ефим', 'Yefim', L('красит скамейки', 'paints benches'), s.cid, 60); calm(p, 24) end },
+    o = { { {'Смеяться, пока не придёт маляр', 'Laugh until the painter comes'}, function(p, s) befriend(yefim(), s.cid, 60); calm(p, 24) end },
           { {'Обойти весь город в этом пальто', 'Walk round the whole town in that coat'}, function(p, s) fame(s.cid, 10); calm(p, 20) end } },
     aim = {'Вернуться домой: {h}', 'Go back home: {h}'},
     done = function(p, s) return at(s.home) or S.st.day - s.day >= 168 end },
@@ -338,14 +354,16 @@ R.apple = function() return { t = {'Яблоня', 'The apple tree'},
          'An old man at the market is selling an apple sapling. "Fruit in seven years or so." He looked at you and halved the price. You took offence and paid in full.'},
     o = { { {'Посадить под окном', 'Plant it under the window'}, function(p, s) s.n = 1; effect({ energy = -8 }); calm(p, 10) end },
           { {'Посадить у школы', 'Plant it by the school'}, function(p, s) s.n = 2; effect({ energy = -8 }); fame(s.cid, 8) end } },
-    start = here, aim = {'Подождать полгода', 'Wait half a year'}, days = 168, done = passed(168) },
+    start = here, aim = {'Подождать, пока саженец перезимует', 'Wait until the sapling has wintered'},
+    done = function(_, s) local m = S.month(); return S.st.day - s.day >= 84 and m >= 3 and m <= 6 end },
   { x = {'Зимой саженец погрызли зайцы. Соседи говорят, что не выживет. Про вас они в прошлом году говорили то же самое, вы слышали.',
          'In winter hares gnawed the sapling. The neighbours say it will not live. They said the same about you last year; you heard them.'},
     xs = { [2] = {'Зимой саженец погрызли зайцы, а весной в него попали мячом. Сторож говорит, что не выживет. Школьники поставили вокруг забор из четырёх лыж.',
            'In winter hares gnawed the sapling, and in spring a ball hit it. The caretaker says it will not live. The schoolchildren have put up a fence of four skis around it.'} },
     o = { { {'Обмотать ствол мешковиной', 'Wrap the trunk in sacking'}, function(p) effect({ energy = -8 }); calm(p, 10) end },
           { {'Сказать дереву пару слов', 'Have a word with the tree'}, function(p) calm(p, 14) end } },
-    aim = {'Подождать ещё год', 'Wait one more year'}, days = 336, done = passed(336) },
+    aim = {'Дождаться яблок', 'Wait for the apples'},
+    done = function(_, s) local m = S.month(); return S.st.day - s.day >= 336 and m >= 8 and m <= 10 end },
   { x = {'На яблоне одно яблоко. На пять лет раньше срока, кривое и кислое до слёз. Вы съели половину и не поморщились: дерево смотрело.',
          'There is one apple on the tree. Five years early, crooked, and sour enough to make you weep. You ate half and did not pull a face: the tree was watching.'},
     o = { { {'Отдать вторую половину детям', 'Give the other half to the children'}, function(p) for _, q in ipairs(grand()) do bond(q, 8) end; fame(hero().town, 6); calm(p, 28) end },
@@ -398,13 +416,19 @@ local function always() return true end
 local POOL = {
   { { 'other', always }, { 'loan', always }, { 'grown', child, 2 }, { 'bench', function(h) return h.job end, 2 }, { 'roof', function(h) return not (h.home and h.home.own) end, 1 } },
   { { 'pulse', always }, { 'pupil', function(h) return h.skill >= 50 end, 2 }, { 'oppo', function() return owns('biz') end, 3 },
-    { 'chair', function(h) for _, q in ipairs(h.pp) do if q.kin == 2 then return false end end return true end, 1 } },
+    { 'chair', function(h)
+      -- somebody who came with one bundle, or never knew his father, has no such chair
+      if h.noKin or h.origin == 12 then return false end
+      for _, q in ipairs(h.pp) do if q.kin == 2 then return false end end
+      return true
+    end, 1 } },
   { { 'voyage', always }, { 'memo', always }, { 'apple', always }, { 'summer', small, 4 }, { 'share', function(h) return #kids() > 0 or h.cash + h.bank > 400000 end, 1 } },
 }
 function Story.turn(age) local n = 0; for i, a in ipairs(TURNS) do if age >= a then n = i end end return n end
 local function told(h, id) for _, v in ipairs(h.tales or {}) do if v == id then return true end end end
 local function pick(h, n)
-  if n == 3 and h.origin and not told(h, 'past') then return 'past' end
+  if n == 3 and h.origin and h.far0 and not told(h, 'past') then return 'past' end
+  if h.sum and small() and not told(h, 'summer') then return 'summer' end
   local l = {}
   for _, e in ipairs(POOL[(n + 1) // 2]) do
     if not told(h, e[1]) and e[2](h) then for _ = 1, e[3] or 1 do l[#l + 1] = e[1] end end
@@ -419,14 +443,16 @@ function Story.later()
   if n <= (h.turn or 0) or st.day - h.day0 < 336 then return false end
   local s = st.story
   local o = Story.ORIGINS[h.origin or 0]
-  if s and o and o.story == s.id then h.cid0 = s.cid2 or s.cid end
+  if s and o and o.story == s.id then h.cid0 = s.cid1 or s.cid; if s.ended or s.ch > 1 then h.far0 = true end end
   if s and not s.ended then
     -- a story under way is let finish for two years; then it is put aside and can be gone back to
     if not s.off and age < TURNS[n] + 2 then return false end
     if not st.tale then st.tale = s end
   end
-  h.turn = n
   local id = pick(h, n)
+  -- a grandchild comes for the summer when it is summer
+  if id == 'summer' and (S.month() < 6 or S.month() > 7) then h.sum = true; return false end
+  h.turn, h.sum = n, nil
   if not id then return false end
   h.tales = h.tales or {}; h.tales[#h.tales + 1] = id
   Story.start(id, h.town)

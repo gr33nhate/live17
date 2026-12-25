@@ -48,6 +48,7 @@ for _, ru in ipairs { true, false } do
       Y.start(id, h.town)
       local s = S.st.story
       check(s and s.id == id and not s.ended, 'start', id)
+      if id == 'grown' or id == 'summer' then check(s.nm and #S.T(s.nm) > 2, id, 'has a name') end
       if id == 'past' then s.o = run end
       for step = 1, 5 do
         check(s.pend, id, step, 'waits')
@@ -68,6 +69,8 @@ for _, ru in ipairs { true, false } do
           s.day, s.wk = s.day - 400, s.wk - 200
           if id == 'roof' then h.home = { town = h.town, plot = 1, own = true } end
           if s.cid and not Y.check() then h.town = s.cid end
+          -- an aim that waits for its season
+          for _ = 1, 12 do if s.pend or Y.check() then break end S.st.day = S.st.day + 28; s.day = s.day - 28 end
           if not s.pend and not Y.check() and s.home then h.town = s.home; check(Y.check(), id, step, 'home') end
           if not s.pend then check(Y.check(), id, step, 'the aim is never reached') end
         end
@@ -100,7 +103,7 @@ for try = 1, 12 do
   local h = life(35, 1 + try)
   local first, ids = S.st.story, {}
   check(not Y.later() and S.st.story == first, 'the first story is let finish')
-  first.pend = false
+  first.pend, first.ch = false, 2 -- begun, so that at fifty it has something to come back to
   for n, age in ipairs { 38, 44, 51, 59, 66, 74 } do
     h.age0 = h.age0 + age - S.Hero.age()
     check(Y.later(), 'turn', n)

@@ -29,15 +29,15 @@ RPG.LIST = S.data({
     { {'Позвать полицию','Call the police'}, 0, {}, {'Пока бегали, парни ушли. Протокол составили.','By the time you ran back they were gone. A report was written.'}, false, false, { mark = 'careful', rep = { 'police', 2 } } },
     { {'Пройти мимо','Walk past'}, 0, { mood = -5 }, {'Вы прибавили шагу.','You walked faster.'}, false, false, { mark = 'coward' } } } },
   { 'purse', '', 'poor:200 honest:150 crook:150', {'Кошелёк','A purse'}, {'На тротуаре лежит толстый кошелёк. Внутри деньги и визитная карточка.','A fat purse lies on the pavement. Inside: money and a calling card.'}, {
-    { {'Вернуть по адресу','Return it to the address'}, 0, { energy = -5, fame = 3 }, {'Хозяин долго жал руку и записал ваше имя.','The owner shook your hand a long time and wrote down your name.'}, false, false, { mark = 'honest', who = 'adult', mem = 'help', rep = { 'biz', 3, 'police', 2 } } },
-    { {'Оставить себе','Keep it'}, { s = { 3, 9 }, sk = 'sneak', d = 0, dom = 'crime' }, { cash = 12 }, {'Никто не видел. Кажется.','Nobody saw. It seems.'}, { cash = 12, fame = -4 }, {'Из окна напротив на вас смотрела женщина. Она вас запомнила.','A woman was watching from the window opposite. She will remember you.'}, { mark = 'crook', bmark = 'crook', bwho = 'adult', bmem = 'witness', brep = { 'police', -4 }, sec = 'theft', bsec = 'theft' } } } },
+    { {'Вернуть по адресу','Return it to the address'}, 0, { energy = -5, fame = 3 }, {'Хозяин долго жал руку и записал ваше имя.','The owner shook your hand a long time and wrote down your name.'}, false, false, { mark = 'honest', fem = false, who = 'adult', mem = 'help', rep = { 'biz', 3, 'police', 2 } } },
+    { {'Оставить себе','Keep it'}, { s = { 3, 9 }, sk = 'sneak', d = 0, dom = 'crime' }, { cash = 12 }, {'Никто не видел. Кажется.','Nobody saw. It seems.'}, { cash = 12, fame = -4 }, {'Из окна напротив на вас смотрела женщина. Она вас запомнила.','A woman was watching from the window opposite. She will remember you.'}, { mark = 'crook', bmark = 'crook', bfem = true, bwho = 'adult', bmem = 'witness', brep = { 'police', -4 }, sec = 'theft', bsec = 'theft' } } } },
   { 'machine', 'worker', 'worker:200 te_risk:150', {'Станок','The machine'}, {'Станок заело, ремень вот-вот порвётся. Рядом стоит новичок.','The machine has jammed and the belt is about to snap. A new hand is standing next to it.'}, {
-    { {'Остановить руками','Stop it by hand'}, { s = { 3, 8 }, sk = 'eng', d = 15, dom = 'work', body = 'arms' }, { fame = 5, skill = 2 }, {'Успели. Мастер записал вам премию.','In time. The foreman put you down for a bonus.'}, { health = -12, skill = 1 }, {'Ремень хлестнул по руке. Неделю в бинтах.','The belt lashed your arm. A week in bandages.'}, { mark = 'brave', who = 'adult', mem = 'saved', rep = { 'workers', 5 } } },
-    { {'Оттолкнуть новичка и звать мастера','Pull the new hand away and call the foreman'}, { s = { 3 }, d = -20, dom = 'work' }, { mood = 3 }, {'Станок встал сам. Новичок цел и теперь ходит за вами хвостом.','The machine stopped by itself. The new hand is safe and follows you about.'}, { mood = -4 }, {'Пока бегали, ремень порвался. Обошлось.','While you ran the belt snapped. No harm done.'}, { mark = 'careful', who = 'adult', mem = 'help' } } } },
+    { {'Остановить руками','Stop it by hand'}, { s = { 3, 8 }, sk = 'eng', d = 15, dom = 'work', body = 'arms' }, { fame = 5, skill = 2, cash = 4 }, {'Успели. Мастер записал вам премию.','In time. The foreman put you down for a bonus.'}, { health = -12, skill = 1 }, {'Ремень хлестнул по руке. Неделю в бинтах.','The belt lashed your arm. A week in bandages.'}, { mark = 'brave', who = 'adult', mem = 'saved', rep = { 'workers', 5 } } },
+    { {'Оттолкнуть новичка и звать мастера','Pull the new hand away and call the foreman'}, { s = { 3 }, d = -20, dom = 'work' }, { mood = 3 }, {'Станок встал сам. Новичок цел и теперь ходит за вами хвостом.','The machine stopped by itself. The new hand is safe and follows you about.'}, { mood = -4 }, {'Пока бегали, ремень порвался. Обошлось.','While you ran the belt snapped. No harm done.'}, { mark = 'careful', fem = false, who = 'adult', mem = 'help' } } } },
   { 'blame', '!jobless', 'clerk:150 boss:150 te_risk:120', {'Чужая ошибка','Somebody else’s mistake'}, {'Начальство ищет виноватого в сорванном заказе. Коллега шепчет, что виноваты вы.','The management are looking for whoever spoilt an order. A colleague whispers that it was you.'}, {
     { {'Оправдаться','Clear yourself'}, { s = { 5, 4 }, sk = 'speech', d = 10, dom = 'social' }, { mood = 3 }, {'Вы показали бумаги. Вопросов больше нет.','You showed the papers. No more questions.'}, { mood = -8, fame = -3 }, {'Вам не поверили. Выговор.','They did not believe you. A reprimand.'}, { mark = 'honest' } },
-    { {'Взять вину на себя','Take the blame'}, 0, { mood = -6, cash = -5 }, {'Вычли из жалованья. Коллега отводит глаза и благодарит.','Docked from your pay. The colleague looks away and thanks you.'}, false, false, { mark = 'loyal', who = 'adult', mem = 'help', rep = { 'workers', 4 } } },
-    { {'Свалить на коллегу','Pin it on the colleague'}, { s = { 5, 9 }, d = 5, dom = 'social' }, { mood = 2 }, {'Коллегу уволили. Он запомнил вас.','The colleague was sacked. He will remember you.'}, { mood = -6, fame = -4 }, {'Все поняли, кто врёт.','Everyone saw who was lying.'}, { mark = 'faithless', bmark = 'crook', who = 'adult', mem = 'betray', bwho = 'adult', bmem = 'wronged', rep = { 'workers', -5 }, sec = 'betray', secw = 1 } } } },
+    { {'Взять вину на себя','Take the blame'}, 0, { mood = -6, cash = -5 }, {'Вычли из жалованья. Коллега отводит глаза и благодарит.','Docked from your pay. The colleague looks away and thanks you.'}, false, false, { mark = 'loyal', fem = false, who = 'adult', mem = 'help', rep = { 'workers', 4 } } },
+    { {'Свалить на коллегу','Pin it on the colleague'}, { s = { 5, 9 }, d = 5, dom = 'social' }, { mood = 2 }, {'Коллегу уволили. Он запомнил вас.','The colleague was sacked. He will remember you.'}, { mood = -6, fame = -4 }, {'Все поняли, кто врёт.','Everyone saw who was lying.'}, { mark = 'faithless', bmark = 'crook', fem = false, bfem = false, who = 'adult', mem = 'betray', bwho = 'adult', bmem = 'wronged', rep = { 'workers', -5 }, sec = 'betray', secw = 1 } } } },
   { 'strike', 'worker', 'worker:200 poor:150', {'Забастовка','The strike'}, {'Рабочие решили не выходить на смену, пока не поднимут плату. Ждут, что скажете вы.','The hands have decided not to work until pay goes up. They wait for your word.'}, {
     { {'Возглавить','Lead it'}, { s = { 5, 11 }, sk = 'lead', d = 15, dom = 'social' }, { fame = 8, raise = 5 }, {'Хозяин уступил. Прибавка всем.','The owner gave way. A rise for everyone.'}, { fame = 3, mood = -6 }, {'Хозяин не уступил, зачинщиков записали.','The owner held firm and the ringleaders were noted.'}, { mark = 'brave', rep = { 'workers', 15, 'biz', -10, 'gov', -3 }, brep = { 'workers', 8, 'biz', -12 } } },
     { {'Поддержать в стороне','Back it quietly'}, 0, { mood = 2 }, {'Вы не вышли на смену вместе со всеми.','You stayed out with everyone.'}, false, false, { mark = 'loyal', rep = { 'workers', 6, 'biz', -3 } } },
@@ -54,7 +54,7 @@ RPG.LIST = S.data({
     { {'Вложить не глядя','Put money in without looking'}, { s = { 6 }, d = 40, dom = 'money' }, { cash = 40 }, {'Невероятно, но рудник был. Деньги пришли.','Unbelievably the mine was real. The money came.'}, { cash = -40 }, {'Господин исчез вместе с деньгами.','The gentleman vanished with the money.'}, { mark = 'reckless' } },
     { {'Отказать','Decline'}, 0, {}, {'Господин вежливо откланялся.','The gentleman bowed politely and left.'}, false, false, { mark = 'careful' } } } },
   { 'sick', '', 'kind:200 educated:150', {'Ночью стучат','A knock at night'}, {'Соседка: мужу плохо, задыхается. Врача в доме нет.','A neighbour: her husband is ill, he cannot breathe. There is no doctor in the house.'}, {
-    { {'Помочь самому','Help yourself'}, { s = { 4, 3 }, sk = 'med', d = 20, dom = 'med' }, { energy = -10, fame = 5 }, {'Вы уложили его повыше и открыли окно. К утру отпустило.','You propped him up and opened the window. By morning it eased.'}, { energy = -10, mood = -8 }, {'Вы сделали что могли. Не хватило умения.','You did what you could. Your skill was not enough.'}, { mark = 'kind', who = 'adult', mem = 'saved', cnt = 'saved', rep = { 'med', 4 }, brep = { 'med', 1 } } },
+    { {'Помочь самому','Help yourself'}, { s = { 4, 3 }, sk = 'med', d = 20, dom = 'med' }, { energy = -10, fame = 5 }, {'Вы уложили его повыше и открыли окно. К утру отпустило.','You propped him up and opened the window. By morning it eased.'}, { energy = -10, mood = -8 }, {'Вы сделали что могли. Не хватило умения.','You did what you could. Your skill was not enough.'}, { mark = 'kind', fem = false, who = 'adult', mem = 'saved', cnt = 'saved', rep = { 'med', 4 }, brep = { 'med', 1 } } },
     { {'Бежать за врачом','Run for a doctor'}, { s = { 2 }, d = -15, dom = 'phys' }, { energy = -15 }, {'Врач успел. Соседи будут помнить.','The doctor came in time. The neighbours will remember.'}, { energy = -15, mood = -6 }, {'Врача не было дома. Пришлось ждать утра.','The doctor was out. You had to wait till morning.'}, { mark = 'kind', who = 'adult', mem = 'help' } },
     { {'Не открывать','Do not open'}, 0, { mood = -6 }, {'Стук прекратился.','The knocking stopped.'}, false, false, { mark = 'cruel' } } } },
   { 'thief', '', 'sharp:150 strong:150', {'Вор на рынке','A thief at the market'}, {'Мальчишка срезал кошелёк у торговки и ныряет в толпу.','A boy has cut a woman’s purse and is diving into the crowd.'}, {
@@ -62,23 +62,23 @@ RPG.LIST = S.data({
     { {'Запомнить приметы','Note his looks'}, { s = { 9, 4 }, sk = 'probe', d = 5, dom = 'mind' }, { fame = 3 }, {'По вашему описанию его нашли к вечеру.','He was found by evening from your description.'}, {}, {'Приметы оказались у половины мальчишек города.','Half the boys of the town fitted the description.'}, { rep = { 'police', 5 } } },
     { {'Пусть бежит','Let him run'}, 0, {}, {'Торговка кричит. Вы смотрите в другую сторону.','The woman screams. You look the other way.'}, false, false, { mark = 'careful' } } } },
   { 'pupil', 'skill>=40', 'educated:150 kind:150', {'Ученик','A pupil'}, {'Соседский подросток просит научить его вашему делу. Говорит, что будет стараться.','A neighbour’s youngster asks you to teach him your trade. He says he will work hard.'}, {
-    { {'Взять в ученики','Take him on'}, { s = { 4, 5 }, sk = 'teach', d = 0, dom = 'mind' }, { energy = -15, mood = 6 }, {'Месяц вечерами. Парень схватывает быстро.','A month of evenings. The lad picks it up fast.'}, { energy = -15, mood = -3 }, {'Учёба шла туго, но кое-что он запомнил.','The lessons went hard, but he took some of it in.'}, { mark = 'kind', who = 'child', mem = 'taught', cnt = 'taught', rep = { 'intel', 3 } } },
+    { {'Взять в ученики','Take him on'}, { s = { 4, 5 }, sk = 'teach', d = 0, dom = 'mind' }, { energy = -15, mood = 6 }, {'Месяц вечерами. Парень схватывает быстро.','A month of evenings. The lad picks it up fast.'}, { energy = -15, mood = -3 }, {'Учёба шла туго, но кое-что он запомнил.','The lessons went hard, but he took some of it in.'}, { mark = 'kind', fem = false, who = 'child', mem = 'taught', cnt = 'taught', rep = { 'intel', 3 } } },
     { {'Отказать','Say no'}, 0, {}, {'Подросток ушёл к другому мастеру.','The youngster went to another master.'}, false, false, {} } } },
   { 'comrade', 'veteran', 'veteran:300', {'Однополчанин','An old comrade'}, {'На вокзале вас окликает человек в шинели без погон. Вы служили вместе. Ему не на что уехать домой.','At the station a man in a greatcoat calls out to you. You served together. He has no money to get home.'}, {
-    { {'Купить билет · $8','Buy his ticket · $8'}, 0, { cash = -8, mood = 6 }, {'Обнялись. Он записал ваш адрес.','You embraced. He wrote down your address.'}, false, false, { mark = 'loyal', who = 'adult', mem = 'help', rep = { 'army', 6 } } },
-    { {'Сделать вид, что не узнали','Pretend not to know him'}, 0, { mood = -6 }, {'Он узнал. Он запомнит.','He knew you. He will remember.'}, false, false, { mark = 'faithless', who = 'adult', mem = 'wronged', rep = { 'army', -6 } } } } },
+    { {'Купить билет · $8','Buy his ticket · $8'}, 0, { cash = -8, mood = 6 }, {'Обнялись. Он записал ваш адрес.','You embraced. He wrote down your address.'}, false, false, { pay = 1, mark = 'loyal', fem = false, who = 'adult', mem = 'help', rep = { 'army', 6 } } },
+    { {'Сделать вид, что не узнали','Pretend not to know him'}, 0, { mood = -6 }, {'Он узнал. Он запомнит.','He knew you. He will remember.'}, false, false, { mark = 'faithless', fem = false, who = 'adult', mem = 'wronged', rep = { 'army', -6 } } } } },
   { 'press', 'famous', 'famous:250 charming:150', {'Интервью','An interview'}, {'Репортёр городской газеты просит рассказать о себе. Блокнот уже раскрыт.','A reporter from the town paper asks you to talk about yourself. His notebook is already open.'}, {
     { {'Рассказать','Talk'}, { s = { 5, 4 }, sk = 'speech', d = 10, dom = 'social' }, { fame = 6 }, {'Вышло хорошо. Вырезку повесили в лавке на углу.','It came out well. The corner shop pinned up the cutting.'}, { fame = -5 }, {'Вас переврали. Город смеётся.','They twisted your words. The town is laughing.'}, { mark = 'vain', rep = { 'press', 8 }, brep = { 'press', -3 } } },
     { {'Отказаться','Decline'}, 0, {}, {'Репортёр написал про соседа.','The reporter wrote about your neighbour.'}, false, false, { mark = 'modest', rep = { 'press', -3 } } } } },
   { 'check', 'record', 'record:300 poor:150', {'Проверка','A check'}, {'Полицейский останавливает вас на улице: «Документы. Вы ведь у нас на учёте».','A policeman stops you in the street: "Papers. You are on our books, aren’t you?"'}, {
     { {'Спокойно объясниться','Explain calmly'}, { s = { 8, 5 }, sk = 'law', d = 5, dom = 'social', g = 'police' }, {}, {'Полицейский козырнул и пошёл дальше.','The policeman saluted and moved on.'}, { mood = -10 }, {'Ночь в участке «до выяснения».','A night in the cells "until it is cleared up".'}, { rep = { 'police', 2 }, brep = { 'police', -3 } } },
-    { {'Сунуть рубль','Slip him a coin'}, 0, { cash = -3 }, {'Полицейский ничего не видел.','The policeman saw nothing.'}, false, false, { mark = 'crook', rep = { 'crime', 2 } } } } },
-  { 'loan', 'poor', 'poor:250 honest:150', {'Заём','A loan'}, {'Сосед видит, что вам туго: «Дам пятнадцать долларов. Вернёте через два месяца — и разговора нет».','A neighbour sees you are hard up: "I will lend you fifteen dollars. Pay it back in two months and that is that."'}, {
-    { {'Взять и дать слово','Take it and give your word'}, 0, { cash = 15 }, {'Сосед записал срок карандашом на двери.','The neighbour pencilled the date on his door.'}, false, false, { who = 'adult', mem = 'loan', prom = { 'money', 56, 15 } } },
+    { {'Сунуть монету','Slip him a coin'}, 0, { cash = -3 }, {'Полицейский ничего не видел.','The policeman saw nothing.'}, false, false, { pay = 1, mark = 'crook', rep = { 'crime', 2 } } } } },
+  { 'loan', 'poor', 'poor:250 honest:150', {'Заём','A loan'}, {'Сосед видит, что вам туго: «Дам $15. Вернёте через два месяца — и разговора нет».','A neighbour sees you are hard up: "I will lend you $15. Pay it back in two months and that is that."'}, {
+    { {'Взять и дать слово','Take it and give your word'}, 0, { cash = 15 }, {'Сосед записал срок карандашом на двери.','The neighbour pencilled the date on his door.'}, false, false, { fem = false, who = 'adult', mem = 'loan', prom = { 'money', 56, 15 } } },
     { {'Поблагодарить и отказаться','Thank him and refuse'}, 0, {}, {'«Как знаете. Предложение в силе».','"As you like. The offer stands."'}, false, false, { mark = 'modest' } } } },
   { 'wedding', '!homeless', 'married:150 charming:150 kind:150', {'Приглашение','An invitation'}, {'Старый приятель уезжает в другой город и зовёт на свадьбу через три месяца. «Приедешь? Без тебя не начну».','An old friend is moving to another town and asks you to his wedding in three months. "Will you come? I won\'t start without you."'}, {
-    { {'Пообещать приехать','Promise to come'}, 0, { mood = 6 }, {'Он обнял вас и написал адрес на билете.','He hugged you and wrote the address on a ticket.'}, false, false, { who = 'adult', mem = 'help', move = 1, prom = { 'visit', 84 } } },
-    { {'Честно сказать, что не сможете','Say honestly you cannot'}, 0, { mood = -3 }, {'«Жаль. Пришли хоть открытку».','"A pity. Send a card at least."'}, false, false, { mark = 'honest', who = 'adult', mem = 'help', move = 1 } } } },
+    { {'Пообещать приехать','Promise to come'}, 0, { mood = 6 }, {'Он обнял вас и написал адрес на билете.','He hugged you and wrote the address on a ticket.'}, false, false, { fem = false, who = 'adult', mem = 'help', move = 1, prom = { 'visit', 84 } } },
+    { {'Честно сказать, что не сможете','Say honestly you cannot'}, 0, { mood = -3 }, {'«Жаль. Пришли хоть открытку».','"A pity. Send a card at least."'}, false, false, { mark = 'honest', fem = false, who = 'adult', mem = 'help', move = 1 } } } },
 })
 -- the index by name is made when first wanted: the bank cannot be read while the code loads
 local BY
@@ -108,7 +108,9 @@ local function grant(x, ok, person)
   if ok and x.cnt then Check.cnt(x.cnt) end
   local who, mem = ok and x.who or not ok and x.bwho, ok and x.mem or not ok and x.bmem
   if who and mem and S.Memory then
-    local p = person or S.Memory.meet(t, who == 'child' and 7 + S.rnd(8) or 18 + S.rnd(35))
+    -- the words of a page may say whether it was a man or a woman
+    local fem = x.fem; if not ok then fem = x.bfem end
+    local p = person or S.Memory.meet(t, who == 'child' and 7 + S.rnd(8) or 18 + S.rnd(35), fem)
     if p then
       S.Memory.remember(p, mem)
       -- he leaves for another town of the country; a promise made to him; the secret he holds
@@ -131,8 +133,10 @@ local function options(a)
     local no
     if x.prom and #(S.st.hero.prom or {}) >= 6 then no = L('Сначала исполните другие обещания.', 'Keep your other promises first.') end
     if x.job and jobKind() ~= x.job then no = L('Нужна работа: пожарный.', 'You need to work as a fireman.') end
+    local fee = x.pay and -o[3].cash * S.Story.RATE
+    if fee and S.st.hero.cash < fee then no = S.F(L('Нужно {1}.', 'You need {1}.'), S.money(fee)) end
     out[i] = { function()
-        local l = S.T(o[1])
+        local l = S.Story.sums(S.T(o[1]))
         return c and l .. ' · ' .. Check.word((Check.odds(c))) or l
       end,
       function(aa)
@@ -148,11 +152,11 @@ local function options(a)
         local person
         if ok and x.prom then
           if #(S.st.hero.prom or {}) >= 6 then return L('Слишком много обещаний.', 'Too many promises.') end
-          person = S.Memory.meet(Hero.town(), 18 + S.rnd(35))
+          person = S.Memory.meet(Hero.town(), 18 + S.rnd(35), x.fem)
           if not person then return L('Не удалось договориться. Вы ничего не обещали.', 'No agreement. You gave no promise.') end
         end
         local parts2 = Self.apply(f, { why = 'ill' })
-        local s = S.T(text) .. grant(x, ok, person)
+        local s = S.Story.sums(S.T(text)) .. grant(x, ok, person)
         local w = Self.words(parts2)
         if w ~= '' then s = s .. '\n' .. w end
         if c then s = s .. '\n' .. Check.say(res, n, parts) end
@@ -164,7 +168,7 @@ local function options(a)
 end
 Scene.def('rpg', setmetatable({
   t = function(a) local e = ev(a); return e and S.T(e[4]) or '' end,
-  x = function(a) local e = ev(a); return e and S.T(e[5]) or '' end,
+  x = function(a) local e = ev(a); return e and S.Story.sums(S.T(e[5])) or '' end,
 }, { __index = function(_, k)
   if k ~= 'o' then return end
   local q = S.st.scenes

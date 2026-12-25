@@ -1021,7 +1021,7 @@ function Hero.night(where)
   local h, wd = hero(), S.weekday()
   local c, tired = h.course, h.energy
   if c and wd >= 2 and wd <= 4 and not h.jail and not h.army then
-    if where ~= 'ward' and (c.kind > 3 or h.town == c.town and offer(Hero.town(), c.lv)) and h.energy >= 14 and not (h.ill and h.ill.sev == 2) then lesson(h)
+    if where ~= 'ward' and (c.kind > 3 or not S.st.way and h.town == c.town and offer(Hero.town(), c.lv)) and h.energy >= 14 and not (h.ill and h.ill.sev == 2) then lesson(h)
     else c.miss = c.miss + 1 end
   end
   night0(where)

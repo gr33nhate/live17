@@ -741,6 +741,7 @@ local function seen(t, base) return base + (Town.count(t, 'police') > 0 and 8 or
 local function gig(i, plain)
   local st, h, t, w = S.st, S.st.hero, Hero.town(), wk()
   local j = GIGS:get(i)
+  if Hero.held(h) then return S.note(Hero.held(h)) end
   if w.gig == st.day then return S.note(L('Одна подработка в день. Завтра доска будет новая.', 'One odd job a day. Tomorrow the board is new.')) end
   if h.energy < j[5] + 6 then return S.note(L('Не хватает бодрости. Выспитесь.', 'Not enough energy. Get some sleep.')) end
   if st.min + j[4] > S.DAY then return S.note(L('Сегодня уже не успеть.', 'Too late for that today.')) end

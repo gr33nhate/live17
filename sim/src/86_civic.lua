@@ -604,6 +604,7 @@ local function fall(pair)
   note(pair, 0)
   S.note(S.T(pair))
 end
+C.fall = fall
 local function vote(c, cp)
   local h, t = hero(), S.st.towns[cp.c]
   c.camp, c.run = nil, S.st.day

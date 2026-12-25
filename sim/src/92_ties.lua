@@ -332,15 +332,15 @@ local cases = S.People.cases
 -- {n} the name, {g} {v} the first name in two Russian cases, {m} what the page is about, {s} the sum, {k} a number,
 -- {he|she} by the person, <he|she> by the hero, $N a sum of the old game
 local function say(v, a, s, k)
-  local str = T(v)
+  local str = S.Story.sums(T(v)) -- before {s} and {m}: what they put in is in today's money already
   if str:find('{', 1, true) then
     local name = P.name(a)
     local g, acc = cases(name:match('^%S+'), a.f)
     local m = a.m
-    m = type(m) == 'number' and S.money(m) or T(m) or ''
+    m = type(m) == 'number' and S.money(m) or S.Story.sums(T(m) or '')
     str = str:gsub('{(%a)}', { n = name, g = g, v = acc, m = m, s = S.money(s or 0), k = tostring(k or 0) }):gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   end
-  return S.Story.sums((str:gsub('<([^<>|]*)|([^<>|]*)>', hero().sex == 2 and '%2' or '%1')))
+  return (str:gsub('<([^<>|]*)|([^<>|]*)>', hero().sex == 2 and '%2' or '%1'))
 end
 local function odds(q, e)
   local n = q[1] + ((q[2] or 0) > 0 and (Hero.q(q[2]) + 5) * q[3] or 0) + ((q[4] or 0) > 0 and (Hero.q(q[4]) + 5) * q[5] or 0)

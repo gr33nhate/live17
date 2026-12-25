@@ -293,7 +293,8 @@ end
 local function try(i, base) return rnd(100) <= (i > 0 and clamp(base + (Hero.q(i) + 5) * 6, 8, 92) or base) end
 -- a share of the purse in old dollars: at least lo, at most top
 local function part(pct, lo, top) return max(lo * 40, min(hero().cash // 100 * pct, top * 40)) end
-local function person(f) return { f = f, n = rnd(12), s = rnd(16), age = max(18, Hero.age() + rnd(21) - 9) } end
+-- older: by so many years at least (a mother, an old soldier); 0 is one born on the same day
+local function person(f, older) return { f = f, n = rnd(12), s = rnd(16), age = max(18, Hero.age() + (older and older + (older > 0 and rnd(10) or 0) or rnd(21) - 9)) } end
 -- the person of a page becomes somebody the hero knows (lbl: who that is), living and working in buildings that stand
 local function befriend(a, tid, rel, lbl)
   local t = S.st.towns[tid]
@@ -394,7 +395,9 @@ for i = 1, 3 do
     return false
   end }
 end
-local DEF = { o = O, who = function(a) return a.n and a end,
+-- pages of a secret on which somebody else speaks: the jeweller, the maid, the archivist, the clerk, the innkeeper, the post
+local OTHER = { [59] = 1, [60] = 1, [63] = 1, [64] = 1, [67] = 1, [69] = 1, [71] = 1 }
+local DEF = { o = O, who = function(a) return a.n and not OTHER[a.key] and a end,
   t = function(a) return T(a.g and D:get(37).t[a.g] or D:get(a.key).t) end, x = function(a) return say(a.g and D:get(30 + a.id)[a.g] or D:get(a.key).x, a) end }
 Scene.def('dr3', DEF)
 Scene.def('dr2', setmetatable({ o = { O[1], O[2] } }, { __index = DEF }))
@@ -596,7 +599,7 @@ S.on('week', function()
       local k, ma = rnd(4), false
       for _, q in ipairs(h.pp) do if q.kin == 1 then ma = true end end
       if k == 1 and not ma or k == 4 and not h.noKin then k = h.noKin and 4 or 1 + rnd(2) end
-      x.k, x.n, x.q, x.p, x.nx = k, 0, 0, person(k == 1 or k == 3 and h.sex == 2), now + 250 + rnd(300)
+      x.k, x.n, x.q, x.p, x.nx = k, 0, 0, person(k == 1 or k == 3 and h.sex == 2, (k == 1 or k == 4) and 20 or 0), now + 250 + rnd(300)
       note(11, D:get(53 + k).t)
     end
     return

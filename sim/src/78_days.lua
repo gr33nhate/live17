@@ -146,7 +146,7 @@ local PAGES = S.data({
     o = { { {'Остаться до утра', 'Stay till morning'}, { bonus = 45, energy = -35, stress = 8, skl = 2 }, {'Триста первая деталь вышла в пять утра. Её подписали все.', 'The three hundred and first piece came at five. Everybody signed it.'} },
       { {'Уйти вовремя', 'Leave on time'}, { mood = 5, stress = 3 }, {'План сделали без вас и теперь здороваются чуть тише.', 'The plan was met without you, and now the greetings are a little quieter.'} } } },
   d_night = { t = {'Ночной вызов', 'A night call'}, x = {'В три часа ночи стучат: роды на хуторе, снег, лошадь одна, дорога тоже.', 'A knock at three in the morning: a birth on a farm, snow, one horse and one road.'},
-    o = { { mark = 'brave', {'Ехать', 'Go'}, { try = 0, { fame = 10, skl = 4, energy = -25, mood = 12 }, { energy = -30, stress = 12, skl = 3 }, {'Девочка, три двести. Назвали вашим именем, хотя оно и не совсем подходит.', 'A girl, seven pounds. They gave her your name, though it does not quite fit.'}, {'Было трудно, справились едва. Хозяйка сказала спасибо, вы ей не поверили.', 'It was hard and close. The mother said thank you, and you did not believe her.'} } },
+    o = { { mark = 'brave', {'Ехать', 'Go'}, { try = 0, { fame = 10, skl = 4, energy = -25, mood = 12 }, { energy = -30, stress = 12, skl = 3 }, {'Девочка, три двести. Назвали вашим именем<, хотя оно и не совсем подходит|>.', 'A girl, seven pounds. They gave her your name, though it does not quite fit.'}, {'Было трудно, справились едва. Хозяйка сказала спасибо, вы ей не поверили.', 'It was hard and close. The mother said thank you, and you did not believe her.'} } },
       { {'Послать акушерку', 'Send the midwife'}, { stress = 4, fame = -2 }, {'Акушерка вернулась с мёдом и больше не смотрит вам в глаза.', 'The midwife came back with honey and no longer looks you in the eye.'} } } },
   d_hen = { t = {'Гонорар с перьями', 'A fee with feathers'}, x = {'Пациент здоров и беден. Вместо денег он ставит на стол живую курицу. Курица смотрит на вас с надеждой.', 'The patient is well and poor. Instead of money he puts a live hen on the desk. The hen looks at you with hope.'},
     o = { { {'Взять курицу', 'Take the hen'}, { mood = 10, satiety = 15 }, {'Она живёт у вас на кухне и каждое утро платит ещё раз.', 'She lives in your kitchen and pays again every morning.'} },
@@ -200,7 +200,7 @@ local PAGES = S.data({
     o = { { {'Взять · $2', 'Take it · $2'}, { special = 2 }, need = 2 },
       { {'Лучше пирожок', 'A pie instead'}, { satiety = 15, mood = 4 }, {'Пирожок выиграл сразу.', 'The pie won at once.'} } } },
   d_photo = { t = {'Фотограф на площади', 'The photographer in the square'}, x = {'Он накрывается тканью и просит не дышать. Карточка стоит $3, на ней все выходят умнее.', 'He hides under the cloth and asks you not to breathe. A card costs $3; everybody looks cleverer on it.'},
-    o = { { {'Сняться', 'Have it taken'}, { cash = -3, mood = 12 }, {'Вы вышли удивлённым. На обороте дата, чтобы потом удивиться ещё раз.', 'You look surprised. The date is on the back, so that you can be surprised again.'} },
+    o = { { {'Сняться', 'Have it taken'}, { cash = -3, mood = 12 }, {'Вы вышли удивлённ<ым|ой>. На обороте дата, чтобы потом удивиться ещё раз.', 'You look surprised. The date is on the back, so that you can be surprised again.'} },
       { {'Посмотреть, как снимаются другие', 'Watch the others'}, { mood = 5, stress = -3 }, {'Восемь человек не дышали двадцать секунд. Младший победил.', 'A family of eight held its breath for twenty seconds. The youngest won.'} } } },
   d_noise = { t = {'Сосед с трубой', 'The neighbour\'s trumpet'}, x = {'Сосед разучивает марш. Третью неделю, первые шесть нот. Завтра вам рано вставать.', 'The neighbour is learning a march. The third week, the first six notes. You get up early tomorrow.'},
     o = { { {'Постучать и поговорить', 'Knock and talk'}, { try = 5, { mood = 6, stress = -8 }, { stress = 8 }, {'Договорились: он играет, когда вы на работе. Теперь вы скучаете по седьмой ноте.', 'You agreed: he plays while you are at work. Now you miss the seventh note.'}, {'Он решил, что вам нравится, и позвал кума с барабаном.', 'He decided that you liked it and called a friend with a drum.'} } },
@@ -468,7 +468,7 @@ local ROAD = S.data({
   { {'Мальчишки строят запруду и требуют плату за проход: одну тайну.','Boys are building a dam and ask a toll: one secret.'}, { {'Рассказать тайну','Tell a secret'}, { mood = 10, stress = -10 }, {'Легче стало вам. Тайна уйдёт не дальше ручья.','You feel lighter. The secret will go no farther than the brook.'} }, { {'Перейти вброд','Wade across'}, { mins = 10, health = -1 }, {'Мокрые ноги, зато тайна при вас.','Wet feet, but the secret is still yours.'} } },
   { {'На столбе объявление: «Осторожно, дальше интересно».','A notice on a post: "Careful, it gets interesting further on."'}, { {'Пойти осторожно','Go carefully'}, { mins = 20, mood = 5 }, {'Было интересно: гнездо, радуга и чьи-то танцующие овцы.','It was interesting: a nest, a rainbow and somebody\'s dancing sheep.'} }, { {'Дописать «очень»','Add "very"'}, { mood = 8 }, {'Следующий путник остановился и поправил шляпу.','The next traveller stopped and straightened his hat.'} } },
   { {'На мосту встретились две [1940:телеги|машины]. Ни одна не уступает с утра. У них уже общий костёр.','Two [1940:carts|cars] met on the bridge. Neither has given way since morning. They already share a fire.'}, { {'Помирить','Make peace'}, { mins = 15, mood = 8 }, {'Бросили монету. Она упала в реку, и оба полезли доставать.','They tossed a coin. It fell into the river and both went in after it.'} }, { {'Искать брод','Look for a ford'}, { mins = 35 }, {'Брод был. Рядом с табличкой «брода нет».','There was a ford. By the sign "no ford".'} } },
-  { {'Деревенская ярмарка прямо на дороге. Вас окружили баранки.','A village fair right on the road. You are surrounded by bread rings.'}, { {'Купить всего понемногу','Buy a bit of everything'}, { cash = -3, satiety = 30, mood = 10, mins = 25 }, {'Связку баранок повесили на зеркало. Теперь это украшение.','They hung a string of bread rings on the mirror. It is an ornament now.'} }, { {'Медленно ехать насквозь','Drive slowly through'}, { mins = 15 }, {'На выезде в кузове нашлись двое детей и петух. Вернули.','On the way out you found two children and a cock in the back. You returned them.'} } },
+  { {'Деревенская ярмарка прямо на дороге. Вас окружили баранки.','A village fair right on the road. You are surrounded by bread rings.'}, { {'Купить всего понемногу','Buy a bit of everything'}, { cash = -3, satiety = 30, mood = 10, mins = 25 }, {'Связку баранок вы надели на шею. Теперь это украшение.','You hung a string of bread rings round your neck. It is an ornament now.'} }, { {'Медленно ехать насквозь','Drive slowly through'}, { mins = 15 }, {'На выезде в кузове нашлись двое детей и петух. Вернули.','On the way out you found two children and a cock in the back. You returned them.'} } },
   { {'У дороги стоит печь. Просто печь, тёплая, и из неё пахнет.','An oven stands by the road. Just an oven, warm, with a smell coming from it.'}, { {'Заглянуть','Look inside'}, { satiety = 25, mood = 8, mins = 8 }, {'Пирог и записка «один кусок с человека». Вы поступили честно.','A pie and a note "one slice a person". You were honest.'} }, { {'Подбросить дров','Put some wood in'}, { mood = 10, mins = 5 }, {'Кто-то следующий поест горячего.','The next one will have it hot.'} } },
 })
 -- the few choices that are not a table of changes
@@ -634,6 +634,10 @@ local function fits(id, gap, tier)
   if id == 'd_hail' then local m = S.month(); return m >= 6 and m <= 8 end
   if id == 'd_class' then return S.Hero.age() >= 28 end
   if id == 's_seat' then return Town.pop(S.Hero.town()) >= 1500 end
+  if id == 's_spouse' then
+    for _, p in ipairs(hero().pp) do if (p.mate or 0) >= 2 and p.town == hero().town then return true end end
+    return false
+  end
   if id == 's_woman' then return S.year() < 1965 end
   if id == 's_kids' then
     for _, k in ipairs(S.st.fam and S.st.fam.kids or {}) do if not k.away and S.Family.age(k) <= 10 then return true end end
@@ -647,7 +651,7 @@ local function walk(want)
   local h, st = hero(), S.st
   local job, sum = h.job, 0
   age = S.gap(1)
-  if job then
+  if job and job.town == h.town and not st.way then
     local k = Town.at(st.towns[job.town], job.plot)
     local l = k and TRADE[k.id]
     if l then
@@ -672,6 +676,8 @@ local function push(id, a, d)
 end
 -- somebody the hero knows comes with something of his own: the first part of a story when they are close enough,
 -- the second when they are friends; now and then a quarrel, and three weeks later peace
+-- how old a person has to be for each of the ten stories: a son at sea, eleven years of saving, a war behind him
+local GROWN = { 45, 30, 40, 30, 18, 35, 18, 18, 25, 25 }
 local function people(d)
   local h, st = hero(), S.st
   local n = #h.pp
@@ -679,7 +685,7 @@ local function people(d)
   local dice
   for i = 1, n do
     local p = h.pp[(st.day + i) % n + 1]
-    if p.town == h.town and not p.kin then
+    if p.town == h.town and not p.kin and not p.mate and p.age >= 18 then
       local id
       local s = p.vs or 0
       if p.vq then
@@ -687,8 +693,15 @@ local function people(d)
       elseif s == 0 and p.rel >= 30 then
         if not p.vi then
           local k = S.hash(st.seed, p.n or 1, p.s or 1, 707) % NVIL
-          for j = 0, NVIL - 1 do if d.u >> (k + j) % NVIL & 1 == 0 then k = (k + j) % NVIL; break end end
-          p.vi = k + 1
+          local any
+          for j = 0, NVIL - 1 do
+            local i = (k + j) % NVIL
+            if p.age >= GROWN[i + 1] then
+              any = any or i
+              if d.u >> i & 1 == 0 then any = i; break end
+            end
+          end
+          p.vi = (any or 4) + 1
         end
         id = 'v' .. p.vi .. 'a'
       elseif s == 1 and p.rel >= 60 then id = 'v' .. p.vi .. 'b'

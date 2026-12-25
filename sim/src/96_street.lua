@@ -72,7 +72,7 @@ local SC = S.data({
     { {'Пропустить','Let him pass'}, { fx = { mood = 2 }, s = {'Прохожий так и не узнал, какой сегодня был вечер.','He never learned what kind of evening it was.'} } } } },
   { t = {'Переулок','The lane'}, x = {'Господин в хорошем пальто, навеселе. Поёт и здоровается с фонарями.','A gentleman in a good coat, tipsy. He sings and greets the lamps.'}, o = 1 },
   { t = {'Переулок','The lane'}, x = {'Грузчик после смены. Плечи не помещаются в переулок.','A docker after his shift. His shoulders do not fit the lane.'}, o = 1 },
-  { t = {'Переулок','The lane'}, x = {'Старуха с узлом. Смотрит прямо на вас: «Ты чей будешь?»','An old woman with a bundle. She looks straight at you: "Whose boy are you?"'}, o = {
+  { t = {'Переулок','The lane'}, x = {'Старуха с узлом. Смотрит прямо на вас: «Ты чьих будешь?»','An old woman with a bundle. She looks straight at you: "Whose child are you?"'}, o = {
     { {'Преградить дорогу','Block the way'}, { mug = 1 } }, { {'Достать нож','Draw a knife'}, { mug = 2 } },
     { {'Донести ей узел до дома','Carry the bundle home for her'}, { fx = { mood = 14, food = 25 }, s = {'Дома она накормила вас и спрятала кошелёк при вас, не стесняясь.','She fed you at home and hid her purse before your eyes, without shame.'} } } } },
   { t = {'Переулок','The lane'}, x = {'Отставной военный, идёт в ногу сам с собой.','A retired soldier, marching in step with himself.'}, o = 1 },
@@ -84,7 +84,7 @@ local SC = S.data({
       bad = { try = { 4, 'p' }, ok = { lose = 'm', die = {'Надо было отдать кошелёк. В нём было {1}.', 'The wallet should have been given up. It held {1}.'} },
         bad = { lose = 'm', hurt = 10, s = {'Их было трое. Забрали {1}.', 'There were three. They took {1}.'} } } } },
     { {'Заговорить им зубы','Talk them out of it'}, { try = { 45, 'c' }, ok = { s = {'Через десять минут они жаловались вам на начальство. Один просил совета о женитьбе.', 'In ten minutes they were complaining to you about their boss. One asked for advice on marriage.'} },
-      bad = { lose = 'm', fx = { mood = -6 }, s = {'«Красиво говорит. Жалко, что богатый». Забрали {1}.', '"Speaks well. A pity he is rich." They took {1}.'} } } },
+      bad = { lose = 'm', fx = { mood = -6 }, s = {'«Красиво говорит. Жалко, что при деньгах». Забрали {1}.', '"Speaks well. A pity about the money." They took {1}.'} } } },
     { {'Назвать своё имя','Say your name'}, { try = { 20, 'r' }, ok = { nm = 1, s = {'Молчание. Потом вас проводили до дома и несли вашу сумку.', 'Silence. Then they walked you home and carried your bag.'} },
       bad = { lose = 'm', s = {'Имя им ничего не сказало. Кошелёк сказал больше: {1}.', 'The name told them nothing. The wallet told more: {1}.'} } } } } },
   { t = {'Чужие следы','Strange footprints'}, x = {'Дверь открыта, ящики на полу. Вор доел ваш суп и вымыл тарелку.','The door is open, drawers on the floor. The thief finished your soup and washed the plate.'}, o = {
@@ -204,7 +204,12 @@ do
     return opts[k]
   end
   local OPT = {}
-  for k = 1, 5 do OPT[k] = { function(a) return S.Story.sums(T(option(a, k)[1])) end, function(a) return run(option(a, k)[2], a) end } end
+  for k = 1, 5 do OPT[k] = { function(a) return S.Story.sums(T(option(a, k)[1])) end, function(a) return run(option(a, k)[2], a) end,
+    can = function(a) -- what is paid for has to be in the purse
+      local o = option(a, k)[2]
+      local n = ((type(o.lose) == 'number' and o.lose or 0) + (o.buy or 0)) * RATE
+      if n > 0 and S.st.hero.cash < n then return F(L('Нужно {1}.', 'You need {1}.'), money(n)) end
+    end } end
   for _, n in ipairs({ 2, 3, 5 }) do Scene.def('sw' .. n, { t = function(a) return T(SC:get(a.k).t) end, x = function(a) return T(S.vary('sw_' .. a.k, SC:get(a.k).x, a)) end, o = table.move(OPT, 1, n, 1, {}) }) end
 end
 
@@ -481,3 +486,5 @@ end
 U.dealsMore[#U.dealsMore + 1] = { {'Улица', 'The street'}, 'street' }
 U.dealsMore[#U.dealsMore + 1] = { {'Клуб и подполье', 'Club and underworld'}, 'under' }
 U.dealsMore[#U.dealsMore + 1] = { {'СРОЧНО: Опасное поручение', 'URGENT: Dangerous mission'}, 'under', function() return S.st.sw and S.st.sw.ms ~= nil end }
+-- the gang, the name in the street and the attention of the police do not pass to the heir
+S.on('begin', function() S.st.sw = nil end)

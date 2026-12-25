@@ -205,7 +205,7 @@ scr.home = function()
   if home then
     local ht = st.towns[home.town]
     local k = Town.at(ht, home.plot)
-    b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
+    b[#b + 1] = { 't', S.T(k.name) .. ', ' .. Town.name(ht) .. '. ' .. (home.kin and S.People.withSister() and L('Вы живёте у сестры и за жильё не платите.', 'You live with your sister and pay no rent.') or home.kin and L('Вы живёте у родителей и за жильё не платите.', 'You live with your parents and pay no rent.')
       or home.own and L('Это ваш дом.', 'The house is yours.')
       or home.flat and S.F(L('Ваша квартира, комнат: {1}. На содержание дома {2} в неделю.', 'Your flat, {1} rooms. {2} a week for the upkeep of the house.'), home.flat, S.money(A.flatFee(ht, home.plot, home.flat))) or S.F(L('Плата {1} по понедельникам.', '{1} is due every Monday.'), S.money(Town.rentAt(ht,home.plot)))) }
   else b[#b + 1] = { 't', L('Жилья у вас нет.', 'You have no home.') } end
@@ -752,7 +752,7 @@ scr.hero = function()
   local b = { { 'img', 74, function(g, x, y)
     U.bold(x, y + 2, Hero.name(h) .. ', ' .. Hero.age(), 24)
     local subtitle = not h.home and L('Нет жилья','No home') or h.home.town~=h.town and L('Дом в другом городе','Away from home')
-      or h.home.own and L('Свой дом','Own house') or h.home.kin and L('У родителей','With parents')
+      or h.home.own and L('Свой дом','Own house') or h.home.kin and (S.People.withSister() and L('У сестры','With my sister') or L('У родителей','With parents'))
       or h.home.flat and L('Своя квартира','Own flat') or L('Снимаю жильё','Renting')
     if h.job then subtitle = subtitle .. ' · ' .. S.money(S.Work.weekPay(h,h.job)) .. L('/нед.', '/wk')
     elseif h.mayor and st.civ and st.civ.of then subtitle=subtitle..' · '..S.money(S.Civic.salary(st.towns[st.civ.of.c]))..L('/нед.', '/wk') end
