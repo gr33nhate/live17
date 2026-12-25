@@ -73,6 +73,8 @@ Open [the game page](https://gr33nhate.github.io/live17/). There is nothing to i
 
 You need the usual XTOS Licorice firmware, with no changes to it.
 
+The game is in the XTApp store as Life17. To install it from a file (older files are in [archive](archive/README.md)):
+
 1. Download [LifeSim-0.49.0.xtapp](LifeSim-0.49.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
@@ -83,7 +85,7 @@ If the game closes by itself, the menu has an Error log page, and the file `siml
 
 ## The old game, Life17 4.x
 
-The previous version, with stories and mini-games, is in `src/` and `Life17/` and is no longer fixed. [Its description](docs/life17-4/README.md), [play it in the browser](https://gr33nhate.github.io/live17/old/), [the file for the reader](Life17-4.3.3.xtapp).
+The previous version, with stories and mini-games, is in `src/` and `Life17/` and is no longer fixed. [Its description](docs/life17-4/README.md), [play it in the browser](https://gr33nhate.github.io/live17/old/), [the file for the reader](archive/Life17-4.3.3.xtapp).
 
 ## For developers
 

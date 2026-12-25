@@ -435,7 +435,7 @@ def main():
     if os.environ.get("SIM_PKG"):
         return
     out = ROOT / f"LifeSim-{version}.xtapp"
-    if out.exists() and "--force" not in sys.argv:
+    if (out.exists() or (ROOT / "archive" / out.name).exists()) and "--force" not in sys.argv:
         sys.exit(f"{out.name} exists: raise ver in sim/src/00_base.lua (the reader's sync refuses a repeated name) or pass --force")
     if banks:
         write_texts(ru, en)

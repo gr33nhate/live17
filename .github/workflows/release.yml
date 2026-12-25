@@ -1,0 +1,20 @@
+# A tag vX.Y.Z makes a release with the reader file of that version; the notes are the message of the tag.
+name: Release
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TOKEN: ${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      # Plain git for the same reason as in pages.yml: SHA-256 object ids
+      - run: git clone --depth 1 --branch "$TAG" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+      - run: |
+          git for-each-ref "refs/tags/$TAG" --format='%(contents)' > ../notes.md
+          gh release create "$TAG" "LifeSim-${TAG#v}.xtapp" -R "$GITHUB_REPOSITORY" --verify-tag --latest --title "Life17 ${TAG#v}" --notes-file ../notes.md
