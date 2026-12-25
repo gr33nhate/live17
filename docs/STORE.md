@@ -51,7 +51,10 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 **Description** (до 3000):
 
-> Be born in an invented world of the last century and live a whole life in it. Start at seventeen with one of seventeen fates, each with a story of its own, or take the plain life and see where it leads.
+В магазине с 0.49.0 стоит прежний первый абзац, где жизнь начинается в семнадцать. Это неверно: возраст выбирают от 17 до 65. Поправить при
+следующем обновлении карточки.
+
+> Live a life in an invented world of the last century. Choose who you are and how old you are, from 17 to 65. Take one of seventeen fates, each with a story of its own, or the plain life and see where it leads.
 >
 > Work in a mine or an office. Rent a room, build a house, open a business, run for mayor. Marry, raise children, keep friends and make enemies. People remember kindness and grudges, rumours reach the neighbours, and the paper writes about the town. Towns grow and decline by themselves: jobs exist only where a building stands.
 >
@@ -61,7 +64,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 Ниже в том же поле, по-русски:
 
-> Родитесь в выдуманном мире прошлого века и проживите в нём целую жизнь. Начните в семнадцать с одной из семнадцати судеб, у каждой своя история, или возьмите обычную жизнь и посмотрите, куда она приведёт.
+> Проживите жизнь в выдуманном мире прошлого века. Выберите, кто вы и сколько вам лет, от 17 до 65. Возьмите одну из семнадцати судеб, у каждой своя история, или обычную жизнь и посмотрите, куда она приведёт.
 >
 > Работайте на шахте или в конторе. Снимайте комнату, стройте дом, открывайте дело, идите в мэры. Женитесь, растите детей, храните дружбу и наживайте врагов. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. Города растут и пустеют сами: работа есть только там, где стоит здание.
 >
