@@ -19,7 +19,7 @@ local base0 = assert(S.saved())
 local base = base0
 local writes, write = {}, fake.storage.write
 fake.storage.write = function(self, k, v)
-  if v:sub(1, 3) == 'S1{' then writes[k] = v end
+  if v:sub(1, 3) == 'S2{' then writes[k] = v end
   return write(self, k, v)
 end
 local bad, taps, seenErr = 0, 0, {}
@@ -193,7 +193,7 @@ for _, ph in ipairs(PHASES) do if not ONLY or ONLY == ph[1] then
       idle()
       if S.saveError then fail(tag, 'save failed') end
       for name, data in pairs(writes) do
-        local body = data:match('^S1(.*)\n!%d+\n#%d+$')
+        local body = data:match('^S2(.*)\n!%d+\n#%d+$') or data:match('^S2(.*)\n#%d+$') -- the shelf has no checksum
         if not body or not pcall(S.parse, body) then fail(tag, 'unreadable ' .. name) end
         writes[name] = nil
       end

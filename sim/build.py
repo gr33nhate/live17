@@ -3,6 +3,7 @@
 
 The same Lua modules run in both languages. Text and data banks are read in bounded blocks.
     python3 sim/build.py            build and pack
+    python3 sim/build.py --reorder  let the records of a list change places (see tools/order_guard.py)
     python3 sim/build.py --plain    leave the texts in the code (for looking at the code that runs)
 """
 import json, os, pathlib, re, subprocess, sys
@@ -13,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 from build import TOKEN, compact_lua  # noqa: E402
 from lua_shrink import shrink_locals  # noqa: E402
 from text_bank import bank_texts, data_files, code_of  # noqa: E402
+import order_guard  # noqa: E402
 from overlay import name_keys, overlay, profile  # noqa: E402
 
 SRC, PKG = ROOT / "sim" / "src", ROOT / "sim" / "pkg"
@@ -24,10 +26,11 @@ if os.environ.get("SIM_SRC"):
     SRC = pathlib.Path(os.environ["SIM_SRC"])
 
 
-# Shown with the app on the reader: Russian first, then English
+# Shown with the app on the reader: English first, as the game starts, then Russian
 DESCRIPTION = (
-    "Семнадцать судеб и одна обычная жизнь в выдуманном мире прошлого века. Шахта или контора, свадьба или суд, свой дом или комната внаём. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. А когда жизнь кончится, её может продолжить наследник. "
-    "Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on. RU / EN")
+    "Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on. "
+    "Семнадцать судеб и одна обычная жизнь в выдуманном мире прошлого века. Шахта или контора, свадьба или суд, свой дом или комната внаём. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. А когда жизнь кончится, её может продолжить наследник. EN / RU")
+
 
 class NotData(Exception):
     pass
@@ -172,6 +175,48 @@ def split_banks(files):
     return out
 
 
+TEXTS, ORDER = ROOT / "sim" / "texts.txt", ROOT / "sim" / "order.txt"
+
+
+def committed(path):
+    """What git keeps of a file; the file itself outside of git; None if there is none."""
+    res = subprocess.run(["git", "show", f"HEAD:{path.relative_to(ROOT)}"], cwd=ROOT, capture_output=True)
+    if res.returncode == 0:
+        return res.stdout.decode("utf-8")
+    inside = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True).returncode == 0
+    return None if inside or not path.exists() else path.read_text(encoding="utf-8")
+
+
+def check_order():
+    now = {}
+    for path in sorted(SRC.glob("*.lua")):
+        for name, records in order_guard.lists_of(path.read_text(encoding="utf-8"), TOKEN):
+            now.setdefault((path.name, name), []).append(records)
+    bad = order_guard.moved(order_guard.read(committed(ORDER) or ""), now)
+    if bad and "--reorder" not in sys.argv and not os.environ.get("SIM_SKIP"):
+        sys.exit("Saves point into lists by number, and these have changed places:\n  " + "\n  ".join(bad)
+                 + "\nPut new records at the end. If no save uses the list, or a step of S.STEPS mends it: --reorder")
+    return order_guard.write(now)
+
+
+def known_texts():
+    """The numbers of the texts never change once they are committed: saves hold them. sim/texts.txt is the list, line n is
+    text n, new texts go to the end. The committed list counts, so words tried between two commits leave no trace."""
+    out = [tuple(line.split("\t")) for line in (committed(TEXTS) or "").split("\n")[:-1]]
+    if any(len(p) != 2 for p in out):
+        sys.exit("sim/texts.txt: a line is not a pair of texts")
+    return [(a.replace("\\n", "\x01"), b.replace("\\n", "\x01")) for a, b in out]
+
+
+def write_texts(ru, en):
+    lines = []
+    for a, b in zip(ru[1:], en[1:]):
+        if "\t" in a + b or "\\n" in a + b:
+            sys.exit(f"a text with a tab or a written \\n cannot be listed: {a}")
+        lines.append(f"{a}\t{b}\n".replace("\x01", "\\n"))
+    TEXTS.write_text("".join(lines), encoding="utf-8")
+
+
 def compact_checked(code):
     # A name that is local in one module can also be a global in another.
     small = shrink_locals(code, TOKEN, preserve=("ctx", "Sim", "self", "_ENV"))
@@ -266,6 +311,7 @@ def hot_names():
 
 def main():
     version = re.search(r"ver = '([\d.]+)'", (SRC / "00_base.lua").read_text(encoding="utf-8")).group(1)
+    order = check_order()
     parts = []
     for path in sorted(SRC.glob("*.lua")):
         if path.name == os.environ.get("SIM_SKIP"):
@@ -279,7 +325,8 @@ def main():
     (PKG / "data").mkdir(parents=True, exist_ok=True)
     banks = {}
     if "--plain" not in sys.argv:
-        code, ru, en = bank_texts(code, TOKEN)
+        known = known_texts()
+        code, ru, en = bank_texts(code, TOKEN, known)
         code, decks = shelve_data(code, 1)
         if len(set(decks)) != len(decks):
             sys.exit("duplicate record in shared game data")
@@ -292,7 +339,7 @@ def main():
         banks = split_banks(data_files(ru, en, compact=True, decks=decks))
         if not os.environ.get("SIM_RAW"):
             code = compact_checked(code)
-        print(f"texts: {len(ru) - 1} lines")
+        print(f"texts: {len(ru) - 1} lines, {len(ru) - 1 - len(known)} of them new")
     modules = code.split(BOUNDARY)
     if len(modules) != len(parts):
         sys.exit("module boundary lost or duplicated during packing")
@@ -334,6 +381,10 @@ def main():
             res = subprocess.run(["luac5.4", "-p", "-"], input=text, capture_output=True, text=True)
             if res.returncode:
                 sys.exit("a cold file does not compile: " + res.stderr)
+        # nameless functions are listed by their place in the module: after one is taken out, the rest answer to other numbers
+        lost = set(stay) - {f"{r[0]} {r[1]}" for r in report}
+        if lost and not os.environ.get("SIM_SKIP"):
+            sys.exit("sim/hot.txt names functions that are not there: " + ", ".join(sorted(lost)))
         away = [r for r in report if not r[3]]
         print(f"cold: {len(away)} functions, {sum(r[2] for r in away)} bytes in {len(cold_files)} files; "
               f"the largest {max(len(t.encode()) for t in cold_files)}")
@@ -366,22 +417,29 @@ def main():
     temp.write_text(LOADER % resident, encoding="utf-8")
     temp.replace(PKG / "index.lua")
     manifest = {"app_id": "lifesim", "display_name": "Life17", "version": version, "author": "Life17",
-                "description": DESCRIPTION, "entry": "index.lua", "api": "2.0", "permissions": []}
+                "description": DESCRIPTION, "entry": "index.lua", "api": "2.0", "permissions": [],
+                "requires": ["pointer"], "app_icon_s": "app_icon_s", "app_icon_l": "app_icon_l"}
     # ctx.package reads only the files that the manifest lists (docs, section 8). Until 0.39.0 the package for the reader
     # had no list: the firmware of the day reads the data without it, a later one need not. xtpack checks the list
     # against what it packs and adds its own banks.tsv.
     manifest["data_files"] = [{"name": p.name, "format": "txt", "max_bytes": (p.stat().st_size + 4095) // 4096 * 4096}
                               for p in sorted((PKG / "data").glob("*.txt"))]
     (PKG / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
-    icon = ROOT / "Life17" / "icon.png"
-    if icon.exists() and not (PKG / "icon.png").exists():
-        (PKG / "icon.png").write_bytes(icon.read_bytes())
+    # the icons (tools/store_art.py): assets/ is what the Studio and the store read, icon.png is for xtpack and the web page
+    art = ROOT / "sim" / "art"
+    (PKG / "assets").mkdir(exist_ok=True)
+    for name in ("app_icon_s", "app_icon_l"):
+        (PKG / "assets" / f"{name}.png").write_bytes((art / f"{name}.png").read_bytes())
+    (PKG / "icon.png").write_bytes((art / "app_icon_s.png").read_bytes())
     print(f"code: {len(code.encode('utf-8'))} bytes in {len(pieces)} parts, the largest {max(len(t.encode()) for t in pieces)}")
     if os.environ.get("SIM_PKG"):
         return
     out = ROOT / f"LifeSim-{version}.xtapp"
     if out.exists() and "--force" not in sys.argv:
         sys.exit(f"{out.name} exists: raise ver in sim/src/00_base.lua (the reader's sync refuses a repeated name) or pass --force")
+    if banks:
+        write_texts(ru, en)
+        ORDER.write_text(order, encoding="utf-8")
     # Only package a full game that passed the reader-facing regression checks.
     # SIM_PKG builds above may deliberately omit modules for profiling.
     if banks:

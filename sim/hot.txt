@@ -178,8 +178,8 @@ day 3	92_ties.lua weekF
 day 3	93_end.lua 
 day 3	93_end.lua clanWeek
 day 3	94_dream.lua 
-day 3	95_echo.lua #2
-day 3	95_echo.lua #5
+day 3	95_echo.lua 
+day 3	95_echo.lua #4
 day 3	95_echo.lua anyone
 day 3	95_echo.lua push
 day 3	83_work.lua M.happen
@@ -277,8 +277,8 @@ gen 3	61_log.lua
 gen 3	70_screens.lua 
 gen 3	70_screens.lua resetPlace
 gen 3	75_house.lua #4
-gen 3	76_press.lua #2
-gen 3	76_press.lua #5
+gen 3	76_press.lua 
+gen 3	76_press.lua #4
 gen 3	83_work.lua 
 gen 3	83_work.lua clearWork
 gen 3	86_civic.lua #4
@@ -292,7 +292,7 @@ gen 3	91_road.lua #3
 gen 3	92_ties.lua #3
 gen 3	93_end.lua #2
 gen 3	94_dream.lua #2
-gen 3	95_echo.lua #3
+gen 3	95_echo.lua #2
 gen 3	99_biography.lua 
 gen 3	99_biography.lua M.post
 gen 3	99_biography.lua init
@@ -811,7 +811,7 @@ spot 2	70_screens.lua plotLine
 spot 2	70_screens.lua scr.spot
 spot 2	75_house.lua #3
 spot 2	75_house.lua H.drawn
-spot 2	76_press.lua #7
+spot 2	76_press.lua #6
 spot 2	81_things.lua #3
 spot 2	84_money.lua #3
 spot 2	84_money.lua M.own
@@ -1186,7 +1186,7 @@ stay	75_house.lua mine
 stay	75_house.lua priceOf
 stay	75_house.lua wallOf
 stay	75_house.lua worth
-stay	76_press.lua #4
+stay	76_press.lua #3
 stay	76_press.lua Hero.vacancies
 stay	76_press.lua Press.active
 stay	76_press.lua Press.happen
@@ -1219,7 +1219,7 @@ stay	77_talk.lua mem
 stay	77_talk.lua run
 stay	77_talk.lua test
 stay	77_talk.lua three
-stay	78_days.lua #2
+stay	78_days.lua 
 stay	78_days.lua clocks
 stay	78_days.lua fits
 stay	78_days.lua hero
@@ -1248,6 +1248,8 @@ stay	80_save.lua put
 stay	80_save.lua read
 stay	80_save.lua save
 stay	80_save.lua updateHead
+stay	80_save.lua pack
+stay	80_save.lua S.sealed
 stay	81_things.lua #2
 stay	81_things.lua Th.fx
 stay	81_things.lua Th.has
@@ -1381,6 +1383,8 @@ stay	90_rules.lua on
 stay	91_road.lua S.Day.live
 stay	91_road.lua U.home
 stay	91_road.lua on
+stay	91_road.lua S.Story.tick
+stay	91_road.lua S.Scene.tick
 stay	92_ties.lua 
 stay	92_ties.lua []
 stay	92_ties.lua []#2
@@ -1406,8 +1410,8 @@ stay	93_end.lua sums
 stay	93_end.lua topic
 stay	94_dream.lua Z
 stay	94_dream.lua cb
+stay	95_echo.lua #5
 stay	95_echo.lua #6
-stay	95_echo.lua #7
 stay	95_echo.lua Town.wage
 stay	95_echo.lua Z
 stay	95_echo.lua era
@@ -1444,9 +1448,6 @@ stay	99_archive.lua topic
 stay	99_biography.lua M.adjust
 stay	99_biography.lua M.record
 stay	99_biography.lua row
-stay	99_boot.lua U.prepare
-stay	99_boot.lua needed
-stay	99_boot.lua quietly
 work 2	99_career.lua R.spec
 stay	99_chains.lua option
 stay	99_dashboard.lua link

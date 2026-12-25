@@ -4,7 +4,7 @@ local U,L,H,P,A,T=S.U,S.L,S.Hero,S.People,S.A,S.Town
 local X={}
 S.Pulse=X
 -- Honesty, ambition, empathy, risk tolerance, discipline and need for approval.
--- Recompute from the deed trail so old saves immediately have a personality.
+-- The personality is worked out from the trail of deeds and is not kept in the save.
 function X.trait(i)
   local t=S.Self.trail
   local h=S.st.hero

@@ -11,7 +11,7 @@ function V.rollHero(n) free = (free * 16807 + 11) % 2147483647; return 1 + free 
 function V.cut(x, y, w, h) V.g:rect(round(x), round(y), round(w), round(h), { fill = true, color = 0 }) end
 local Face = {}
 S.Face = Face
--- parts of a look, in this order; a save of the older kind simply has no last two
+-- parts of a look, in this order, which is kept in saves
 Face.PARTS = {
   { {'Лицо','Face'}, 8 }, { {'Причёска','Hair'}, 16 }, { {'Цвет волос','Hair colour'}, 3 }, { {'Глаза','Eyes'}, 6 }, { {'Брови','Brows'}, 6 },
   { {'Нос','Nose'}, 6 }, { {'Рот','Mouth'}, 6 }, { {'Борода, усы','Beard'}, 9 }, { {'Одежда','Clothes'}, 9 }, { {'Вещь','Thing'}, 13 },

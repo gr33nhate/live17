@@ -500,7 +500,7 @@ function W.nat(i) local m = S.st.nat; return m and (m:byte(i) - 48) or 1 end
 function W.natOf(t) return t.nat or 1 end
 function W.natName(k) return S.T(W.NATIONS[(k + S.st.seed) % #W.NATIONS + 1]) end
 function W.make(seed, year, nations)
-  local st = { v = 3, sz = W.n or 3, seed = seed, y0 = year, day = 0, min = 0, rng = seed % 2147483646 + 1, news = {}, book = {},
+  local st = { v = S.FORMAT, sz = W.n or 3, seed = seed, y0 = year, day = 0, min = 0, rng = seed % 2147483646 + 1, news = {}, book = {},
     world = 0, worldBig = 0, outside = 1000000, towns = {}, born = 0, gone = 0, riv = {}, roads = {} }
   S.st, W.own, W.graph, W.riv, W.nets, reach = st, nil, nil, nil, nil, nil
   local stage, id, laid, road, far = 0, 0, {}, 0, {}

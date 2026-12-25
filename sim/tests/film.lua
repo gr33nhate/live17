@@ -46,3 +46,43 @@ for _, pictures in ipairs{ true, false } do
   print('film ' .. (pictures and 'picture' or 'lines') .. ' OK', #seen .. ' journeys', 'longest ' .. math.max(table.unpack(seen)) .. ' calls')
   Sim = nil
 end
+-- What waits in the town of arrival comes after the road: a chapter of a story, then a page. By a timer and by a tap
+for _, timers in ipairs{ true, false } do
+  local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, seed = 9, images = false })
+  dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
+  on_load(fake)
+  local S = Sim
+  local U, W = S.U, S.W
+  local letter
+  for k, o in ipairs(S.Story.ORIGINS) do if o.story == 'letter' then letter = k end end
+  S.Create.reroll(); S.Create.size = 3; S.Create.p.age = 17
+  S.begin(1930, 2, S.Create.p, letter, '777', 3)
+  for _ = 1, 400 do if fake.turn() == 0 then break end end
+  local function top() return U.stack[#U.stack][1] end
+  local function shown() on_draw(fake, canvas); assert(not S.err, S.err) end
+  local st = S.st
+  assert(st.story.id == 'letter' and S.Story.choose(1) and not st.story.pend)
+  local to = st.story.cid
+  assert(to ~= st.hero.town)
+  st.scenes = {}
+  assert(S.Scene.push('day', { id = 'd_cat' }))
+  if not timers then fake.after = nil end
+  U.home('place'); st.min, st.hero.energy, st.hero.food = 480, 100, 100
+  -- a tap: the journey is made inside of it, and the game looks for waiting pages at its end
+  U.tap = function() assert(S.Road.travel(to, 60, 0, 'lorry')) end
+  on_input(fake, { type = 'touch', x = 1, y = 1 })
+  assert(st.hero.town == to and top() == 'way', 'the road is not shown first: ' .. top())
+  shown()
+  local pages = 0
+  while top() == 'way' and pages < 40 do
+    pages = pages + 1
+    assert(not st.story.pend, 'the chapter opened on the way')
+    if timers then fake.turn() else U.tap = S.Road.tick; on_input(fake, { type = 'touch', x = 1, y = 1 }) end
+    shown()
+  end
+  assert(pages > 1 and top() == 'story' and st.story.pend, 'no chapter after the road: ' .. top())
+  assert(S.Story.choose(1)); U.back(); S.Scene.tick()
+  assert(top() == 'scene', 'no page after the chapter: ' .. top())
+  print('the road, then the meeting' .. (timers and '' or ', by taps') .. ' OK')
+  Sim = nil
+end

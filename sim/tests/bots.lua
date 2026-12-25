@@ -444,7 +444,7 @@ for life = tonumber(os.getenv('FIRST') or '1'), LIVES do
     -- SAVEOUT=prefix: the life as it ends, for memory.lua LOADSAVE (the heaviest states come from rich, long lives)
     if os.getenv('SAVEOUT') then
       local h0 = st.hero; local dead = h0.dead; h0.dead = nil
-      local f = io.open(os.getenv('SAVEOUT') .. life .. '.txt', 'w'); f:write('S1' .. S.dump(st)); f:close()
+      local f = io.open(os.getenv('SAVEOUT') .. life .. '.txt', 'w'); f:write(S.sealed(S.dump(st), 999999)); f:close()
       h0.dead = dead
     end
     local age = Hero.age()

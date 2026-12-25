@@ -579,7 +579,13 @@ local function land()
   film = nil
   lookAt()
   U.home('place')
+  S.Story.tick(); S.Scene.tick()
 end
+-- The hero is in the new town from the moment he pays, and the film only shows the way there. What waits for him in that
+-- town, a chapter of a story or a page, comes after the film: before it a meeting was shown first and then the road to it
+local chapter, page = S.Story.tick, S.Scene.tick
+function S.Story.tick() if not (on() and film) then return chapter() end end
+function S.Scene.tick() if not (on() and film) then return page() end end
 function R.tick()
   local f = film
   if not f then return end

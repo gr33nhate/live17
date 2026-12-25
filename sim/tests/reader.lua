@@ -239,12 +239,11 @@ M.ready=function() error('broken map',0) end
 local ok,msg=pcall(M.draw,g)
 assert(not ok and msg=='broken map' and not S.st.mapView)
 M.ready=ready
--- 0.35.0/1 saved bit 16 for the retired map style. Keep only the layer filters.
+-- The layer filters are kept with the life.
 local layers=S.U.screens.layers()
 assert(#layers==6)
 for i=1,4 do layers[2+i][3]() end
 assert(S.st.mapView==15)
-S.st.mapView=31
 assert(S.save())
 for i=1,4 do M.toggle(i) end
 assert(not S.st.mapView and S.load() and S.st.mapView==15)

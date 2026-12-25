@@ -246,20 +246,19 @@ do
   budget('family history',a,16)
 end
 
--- Old saves used two different ids and timers for the same household event.
+-- One id and one timer for a household event.
 do
   local h,t,st=life()
   for i,k in ipairs(S.K.list) do assert(S.K.by[k.id]==i,k.id) end
   for _,a in ipairs(A.list) do assert(A.by[a.id]==a,a.id) end
   local aff=S.Self.AFF
   if aff.keys then assert(aff:index("house_wall") and aff:index("house_wall")==aff:index("house_leak")) end
-  h.houseGap,h.houseLast=st.day+41,'house_wall'
-  st.days={h=st.day+18,hl='h_guests',n=100,v=100,r=10,last=0,u=0}
-  st.scenes={{id='day',a={id='h_mice'}},{id='house_leak',a={}}}
+  st.days={h=st.day+41,hl='house_wall',n=100,v=100,r=10,last=0,u=0}
+  st.scenes={{id='house_mice',a={}},{id='house_leak',a={}}}
   st.habit={on={house_mice={id='house_mice',i=2,a={}}},seen={},no={}}
   assert(S.save() and S.load())
   st=S.st
-  assert(st.days.h==st.day+41 and st.days.hl=='house_wall' and not st.hero.houseGap and not st.hero.houseLast)
+  assert(st.days.h==st.day+41 and st.days.hl=='house_wall')
   for _,id in ipairs{'house_mice','house_leak'} do
     assert(st.scenes[1].id==id)
     draw('scene')

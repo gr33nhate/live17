@@ -1105,7 +1105,7 @@ function M.toggle(k)
   saveView()
 end
 S.on('load', function(st)
-  local bits = (st.mapView or 0) & 47 -- ignore the retired 0.35.0/1 style bit
+  local bits = st.mapView or 0
   M.plain = bits & 32 ~= 0
   st.mapView = bits ~= 0 and bits or nil
   for k = 1, 4 do M.on[k] = bits & (1 << (k-1)) == 0 end

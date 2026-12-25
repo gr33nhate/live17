@@ -717,7 +717,7 @@ function Story.lived(id)
   if id then return lived[id] end
   return lived.n
 end
-function Story.close(s, quiet)
+function Story.close(s)
   s.ended = true
   -- the plain life, an heir's story and those of the later years (95_later) are not among the seventeen
   local own
@@ -727,13 +727,9 @@ function Story.close(s, quiet)
   local out = {}
   for k = 2, #ORIGINS do if lived[ORIGINS[k].story] then out[#out + 1] = ORIGINS[k].story end end
   S.writeFile(FATES, table.concat(out, ' '))
-  if quiet then return end
   S.note(lived.n == #ORIGINS - 1 and L('Все семнадцать судеб прожиты. Осталась обычная жизнь.', 'All seventeen fates are lived. One ordinary life is left.')
     or S.F(L('Судеб прожито: {1} из {2}.', 'Fates lived: {1} of {2}.'), lived.n, #ORIGINS - 1))
 end
-
--- a story that ended before 0.43.0 counts as well
-S.on('decode', function(st) if type(st.story) == 'table' and st.story.ended then Story.close(st.story, true) end end)
 
 -- Only the active story needs its chapter tables and choice handlers.
 local activeId, activeStory

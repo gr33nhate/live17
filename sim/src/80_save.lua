@@ -1,8 +1,27 @@
 -- The life is kept as one text: tables, numbers, strings and yes/no, nothing else. The reader has no load(),
 -- so the text is read back by hand.
+-- To keep it short: @abc is a pair {ru, en} that stands in the text bank under abc (00_base; the numbers of the bank never
+-- change, sim/texts.txt), = is the same string as the one before it, #4n:... is a list of n whole numbers of four signs each.
 local S = Sim
+-- The format of a life. When what is kept in it changes its meaning, raise the number and add the step that turns a life of
+-- the format before into this one: S.STEPS[1] = function(st) ... end makes 2 of 1. The steps run one after another, so a
+-- life of any released version opens. Nothing else in the game looks at how old a save is.
+S.FORMAT, S.STEPS = 1, {}
+local SIGNS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz+-'
+local signOf = {} -- the byte of a sign -> its value
+for i = 1, 64 do signOf[SIGNS:byte(i)] = i - 1 end
 local escape = { ['\\'] = '\\\\', ['"'] = '\\"', ['\n'] = '\\n' }
 local function keyOrder(a,b) return tostring(a) < tostring(b) end
+-- a list of n whole numbers as signs of one width; the pieces go to out
+local function pack(v, n, wide, out)
+  local buf, m = {}, 0
+  out[#out + 1] = '#' .. wide .. n .. ':'
+  for i = 1, n do
+    local x = v[i]
+    for k = wide - 1, 0, -1 do m = m + 1; buf[m] = SIGNS:byte((x >> 6 * k & 63) + 1) end
+    if m >= 64 or i == n then out[#out + 1] = string.char(table.unpack(buf, 1, m)); m = 0 end
+  end
+end
 -- Bound the scratch array even for long diaries. The output is byte-for-byte the same.
 local function put(v, out, chunks)
   if #out >= 192 then
@@ -15,12 +34,24 @@ local function put(v, out, chunks)
   elseif tv == 'boolean' then out[#out + 1] = v and 'T' or 'F'
   elseif tv == 'string' then out[#out + 1] = '"' .. v:gsub('[\\"\n]', escape) .. '"'
   elseif tv == 'table' then
-    out[#out + 1] = '{'
-    local n = 0
-    while v[n + 1] ~= nil do n = n + 1 end
-    for i = 1, n do put(v[i], out, chunks); out[#out + 1] = ',' end
+    local n, top = 0, 0 -- top: the largest number of the list, or none if something else stands in it
+    while true do
+      local x = v[n + 1]
+      if x == nil then break end
+      n = n + 1
+      top = top and math.type(x) == 'integer' and x >= 0 and x < 16777216 and (x > top and x or top)
+    end
     local keys
     for k in pairs(v) do if not (math.type(k) == 'integer' and k >= 1 and k <= n) then keys = keys or {}; keys[#keys + 1] = k end end
+    if not keys then
+      if n == 2 and v[1] == v[2] and type(v[1]) == 'string' and v[1]:find('^\11...$') then out[#out + 1] = '@' .. v[1]:sub(2); return end
+      if n >= 6 and top then return pack(v, n, top < 4096 and 2 or 4, out) end
+    end
+    out[#out + 1] = '{'
+    for i = 1, n do
+      if i > 1 and v[i] == v[i - 1] and type(v[i]) == 'string' then out[#out + 1] = '=' else put(v[i], out, chunks) end
+      out[#out + 1] = ','
+    end
     if keys then
       table.sort(keys, keyOrder)
       for _, k in ipairs(keys) do
@@ -61,12 +92,10 @@ local function get(s, i)
       else
         local a, b = s:find('^[%a_][%w_:]*=', i)
         if a then key = s:sub(a, b - 1); i = b + 1
-        elseif c == 'e' and s:sub(i, i + 4) == 'ec_-=' then
-          key, i = 'ec_-', i + 5 -- legacy invention placeholder removed by 95_echo on load
         end
       end
       local v
-      v, i = get(s, i)
+      if not key and c == '=' then v, i = t[n], i + 1 else v, i = get(s, i) end
       if key then t[key] = v else n = n + 1; t[n] = v end
       if s:byte(i) ~= 44 then error('missing comma') end
       i = i + 1
@@ -82,6 +111,26 @@ local function get(s, i)
       end
       j = q + 2
     end
+  elseif c == '@' then
+    local mark = '\11' .. s:sub(i + 1, i + 3)
+    return { mark, mark }, i + 4
+  elseif c == '#' then
+    local wide, count, at = s:match('^([24])(%d+):()', i + 1)
+    wide, count = tonumber(wide), tonumber(count)
+    local t, stop = {}, at + wide * count
+    assert(stop <= #s + 1, 'a list is cut short')
+    local n = 0
+    while at < stop do
+      if wide == 2 then
+        local a, b = s:byte(at, at + 1)
+        n = n + 1; t[n] = signOf[a] << 6 | signOf[b]
+      else
+        local a, b, d, e = s:byte(at, at + 3)
+        n = n + 1; t[n] = signOf[a] << 18 | signOf[b] << 12 | signOf[d] << 6 | signOf[e]
+      end
+      at = at + wide
+    end
+    return t, stop
   elseif c == 'T' then return true, i + 1
   elseif c == 'F' then return false, i + 1
   else
@@ -109,9 +158,16 @@ local function read(name)
 end
 function S.writeFile(name, data)
   if not data then return false end
-  local ok, result, err = pcall(ctx.storage.write, ctx.storage, name, data)
-  -- Some hosts return nothing on success. In every case check what actually got stored.
-  return ok and result ~= false and not (result == nil and err) and read(name) == data
+  local card = ctx.storage
+  local ok, result, err = pcall(card.write, card, name, data)
+  if not ok or result == false or result == nil and err then return false end
+  -- Is it there, and whole? The size tells, without a second copy of the text in memory; damage within is found by the
+  -- checksum at the next opening, and then the copy before it is taken
+  if card.size then
+    local good, n = pcall(card.size, card, name)
+    if good and n then return n == #data end
+  end
+  return read(name) == data
 end
 -- A short checksum for accidental corruption, using the same low bits on both Lua builds.
 -- from, to: the part of the text, so that a long save is not copied for it
@@ -127,8 +183,7 @@ local function checksum(s, n, from, to)
   return (v ~ (v >> 16)) & 0x7fffffff
 end
 local function number(s)
-  if type(s) ~= 'string' or s:sub(1, 3) ~= 'S1{' then return end
-  if s:sub(-1) == '}' then return 0 end -- before alternating saves
+  if type(s) ~= 'string' or s:sub(1, 3) ~= 'S2{' then return end
   local n = tonumber(s:match('\n#(%d+)$'))
   if n and math.type(n) == 'integer' and n < 2147483647 then return n end
 end
@@ -139,15 +194,22 @@ local function copies()
   if y > x then return b, FILE2, a, FILE end
   return a, FILE, b, FILE2
 end
-local function decode(s)
+-- the last sign of the life in a whole file, or nothing
+local function whole(s)
   local n = number(s)
-  if not n then return end
-  local endAt, sum = s:match('()\n!(%d+)\n#%d+$')
-  local last = (endAt or s:find('\n#%d+$') or #s + 1) - 1
-  if sum and checksum(s, n, 3, last) ~= tonumber(sum) then return end
+  local endAt, sum = (n and s or ''):match('()\n!(%d+)\n#%d+$')
+  if endAt and checksum(s, n, 3, endAt - 1) == tonumber(sum) then return endAt - 1 end
+end
+local NEWER = 'a save of a newer version'
+local function decode(s)
+  local last = whole(s)
+  if not last then return end
   local st = S.parse(s, 3, last)
-  local h = type(st) == 'table' and st.hero
-  if type(h) ~= 'table' or st.v ~= 3 or type(st.towns) ~= 'table' or not st.towns[h.town]
+  if type(st) ~= 'table' or type(st.v) ~= 'number' then return end
+  if st.v > S.FORMAT then error(NEWER, 0) end
+  while st.v < S.FORMAT do S.STEPS[st.v](st); st.v = st.v + 1 end
+  local h = st.hero
+  if type(h) ~= 'table' or type(st.towns) ~= 'table' or not st.towns[h.town]
     or type(st.roads) ~= 'table' or type(st.day) ~= 'number' or type(st.y0) ~= 'number'
     or type(h.pp) ~= 'table' or type(h.cash) ~= 'number' or type(st.land) ~= 'string' then return end
   if not S.W.sizeOf(st.sz or 3) or type(st.seed) ~= 'number' or type(st.rng) ~= 'number'
@@ -161,7 +223,6 @@ local function decode(s)
     if not st.towns[road[1]] or not st.towns[road[2]] then return end
   end
   for _, entry in ipairs(st.diary or {}) do if type(entry) ~= 'table' then return end end
-  S.fire('decode', st) -- migrate the candidate while it can still be rejected safely
   return st, last
 end
 -- A save is a whole world beside the one in play. Short of memory is not the same as a broken file
@@ -192,7 +253,7 @@ end
 -- Store name indices, not two rendered translations. Never open the other language bank to save.
 local function updateHead()
   local h = S.st.hero
-  header = { name = h.name, n = h.n, s = h.s, sex = h.sex, age = S.Hero.age(), year = S.year() }
+  header = { v = S.FORMAT, name = h.name, n = h.n, s = h.s, sex = h.sex, age = S.Hero.age(), year = S.year() }
   local data = S.dump(header)
   if read(HEAD) ~= data and not S.writeFile(HEAD, data) then
     pcall(ctx.storage.remove, ctx.storage, HEAD)
@@ -204,8 +265,7 @@ function S.saveTitle()
   if header == nil then
     local s = read(HEAD)
     local ok, h = pcall(S.parse, s or '')
-    if ok and type(h) == 'table' and type(h.age) == 'number' and type(h.year) == 'number' then header = h
-    elseif s and s:sub(1, 1) ~= '{' then header = s
+    if ok and type(h) == 'table' and h.v and type(h.age) == 'number' and type(h.year) == 'number' then header = h
     else header = S.saved() and '' or false end
   end
   if not header then return end
@@ -213,31 +273,22 @@ function S.saveTitle()
     local ok, name = pcall(S.Hero.name, header)
     return ok and type(name) == 'string' and name .. ', ' .. header.age .. ' · ' .. header.year or ''
   end
-  local ru, en = header:match('^([^\n]*)\n?(.*)$')
-  return not S.ru and en ~= '' and en or ru
+  return header
 end
 -- Verify the old slot before a new world and its serialized copy compete for space.
 function S.prepareSave()
   if active or not (ctx and ctx.storage) then return end
   local a, f, b, g = copies()
-  if number(a) then
-    b = nil
-    local ok, st = tryDecode(a)
-    if not ok and S.short(st) then
-      -- no room for a second world: the checksum tells whether the file is whole
-      local endAt, sum = a:match('()\n!(%d+)\n#%d+$')
-      ok = sum and checksum(a, number(a), 3, endAt - 1) == tonumber(sum)
-      if not ok then error(st, 0) end
-    end
-    active = ok and st and f or g
+  if number(a) then active = whole(a) and f or g
   elseif b then active = g end
 end
+-- a whole file: the life, its checksum and the number of the copy
+function S.sealed(body, n) return 'S2' .. body .. '\n!' .. checksum(body, n) .. '\n#' .. n end
 local function commit(body)
   S.prepareSave()
   local dest = active == FILE2 and FILE or FILE2
   local n = seq + 1
-  local data = 'S1' .. body .. '\n!' .. checksum(body, n) .. '\n#' .. n
-  if not S.writeFile(dest, data) then return false end
+  if not S.writeFile(dest, S.sealed(body, n)) then return false end
   seq, active = n, dest
   return true
 end
@@ -273,9 +324,10 @@ function S.readFile(name)
   local best, bn, source
   for _, f in ipairs({ name, name .. 'b' }) do
     local s = read(f)
-    if s then
-      local k = tonumber(s:match('\n#(%d+)$')) or 0
-      local good, t = pcall(S.parse, (s:gsub('\n#%d+$', '')))
+    local endAt, k = (s and s:sub(1, 2) == 'S2' and s or ''):match('()\n#(%d+)$')
+    if endAt then
+      k = tonumber(k)
+      local good, t = pcall(S.parse, s, 3, endAt - 1)
       if good and type(t) == 'table' and (not bn or k > bn) then best, bn, source = t, k, f end
     end
   end
@@ -284,13 +336,12 @@ end
 function S.keepFile(name, body)
   if not (ctx and ctx.storage) then return false end
   local _, n, f = S.readFile(name)
-  local ok = S.writeFile(f == name .. 'b' and name or name .. 'b', body .. '\n#' .. ((n or 0) + 1))
+  local ok = S.writeFile(f == name .. 'b' and name or name .. 'b', 'S2' .. body .. '\n#' .. ((n or 0) + 1))
   if not ok and S.Log then S.Log.err('save', name .. ' write failed') end
   return ok
 end
 local function install(st)
   S.fire('load', st)
-  if st.build ~= S.ver then st.news = {} end
   S.W.size(st.sz)
   S.st, S.W.own, S.W.graph, S.Town.cache = st, nil, nil, {}
   S.W.riv, S.W.nets = nil, nil
@@ -320,6 +371,11 @@ function S.load()
       local ok, st = tryDecode(a, true)
       if not ok and S.short(st) then -- the older copy would not fit either, and it is not the one to go back to
         S.noRoom = S.L('Не хватило памяти, чтобы открыть сохранение. Закройте игру и откройте снова.', 'Not enough memory to open the save. Close the game and open it again.')
+        if S.Log then S.Log.err('load', st) end
+        return false
+      end
+      if not ok and st == NEWER then
+        S.noRoom = S.L('Эту жизнь сохранила более новая версия игры. Обновите игру, чтобы открыть её.', 'This life was saved by a newer version of the game. Update the game to open it.')
         if S.Log then S.Log.err('load', st) end
         return false
       end

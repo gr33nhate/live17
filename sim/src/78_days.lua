@@ -621,22 +621,6 @@ local function clocks(st)
   st.seen = st.seen or {}
   return d
 end
--- Merge both old household clocks and any queued family pages when loading an older save.
-S.on('load',function(st)
-  local h=st.hero
-  if h and h.houseGap then
-    local d=clocks(st)
-    if h.houseGap>=d.h then d.h,d.hl=h.houseGap,h.houseLast end
-    h.houseGap,h.houseLast=nil,nil
-  end
-  local d=st.days
-  if d and d.hl then d.hl=d.hl:gsub('^h_', 'house_') end
-  for _,e in ipairs(st.scenes or {}) do
-    if e.id=='day' and e.a and e.a.id and e.a.id:sub(1,2)=='h_' then
-      e.id,e.a='house_'..e.a.id:sub(3),{}
-    end
-  end
-end)
 -- some stories want frost, heat or a certain age; none comes back soon
 local age = 1 -- S.gap for the day in hand
 local function fits(id, gap, tier)

@@ -30,25 +30,6 @@ local KIND={
 M.KIND=KIND
 local function label(k) return KIND[k] and KIND[k][1] or {'?','?'} end
 function M.last(p) return p.mem and p.mem[#p.mem] end
--- Before 0.34.1 the same event could be used independently by the weekly and monthly rules.
-S.on('load',function(st)
-  for _,p in ipairs(st.hero.pp) do
-    local old=p.memory
-    if old then
-      local m=M.last(p)
-      if not p.mem and old.kind and old.day then
-        local e=KIND[old.kind]
-        m={k=old.kind,d=old.day,w=e and e[2] or 50}
-        p.mem={m}
-      end
-      if m and m.k==old.kind and m.d==old.day then
-        if old.used then m.u=m.k=='refuse' and 'peace' or 'ref' end
-        m.cold,m.family=old.cold,old.family
-      end
-      p.memory=nil
-    end
-  end
-end)
 function M.feel(p)
   if not p.rs then p.rs={tr=(p.rel or 10)//2,rp=20,fe=0,gr=0,rs=0} end
   return p.rs

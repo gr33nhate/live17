@@ -37,7 +37,7 @@ for _, d in ipairs(ROOMS) do ROOM[d[1]] = d end
 -- letter, name, price in old dollars, what it gives, from what year, the short name
 -- What a whole house can be bettered with. Light, water and the garden are not bought: the mains reach every house
 -- in their year (light 1912, water 1925), and a wooden house stands in its garden. Furniture comes with each room:
--- its quality is chosen room by room (QUAL below). Old saves keep their letters: s is the boiler, f the facade
+-- its quality is chosen room by room (QUAL below). The letters are kept in saves: s is the boiler, f the facade
 local UP = {
   { 's', {'Модернизация котельной','A new boiler'}, 24, {'зимой здоровье крепче: +1 в неделю','better health in winter: +1 a week'}, nil, {'Котёл','Boiler'} },
   { 'o', {'Дорогие окна','Fine windows'}, 30, {'тихо и тепло: настроение +1 в день','quiet and warm: mood +1 a day'}, nil, {'Окна','Windows'} },

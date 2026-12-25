@@ -887,19 +887,6 @@ local function push(k, a)
   return true
 end
 
--- Older builds interpreted the empty follow-up in d_invent as a Lua pattern.
--- Discard just that placeholder, even if the broken scene was already waiting on screen.
-S.on('decode', function(st)
-  local z = st.ech
-  if z and z.sown then z.sown['ec_-'] = nil end
-  local due = z and z.due or {}
-  for i = #due, 1, -1 do if due[i].k == 'ec_-' then table.remove(due, i) end end
-  local q = st.scenes or {}
-  for i = #q, 1, -1 do
-    if q[i].id == 'echo' and q[i].a.k == 'ec_-' then table.remove(q, i) end
-  end
-end)
-
 -- The answers of other pages that are remembered: the pages of days by a.id, of work by wk: and a.id, of the army by a.k
 local scene0 = scr.scene
 scr.scene = function()

@@ -39,11 +39,10 @@ do
     check(S.load() and S.dump(S.st.hero.did) == expected, 'load after ruin search, write ' .. i)
   end
   local old = S.saved()
-  local legacy = 'S1' .. S.dump(S.st)
   assert(old:match('ruin%d+:%d+=%d+'))
-  check(S.restore(legacy) and S.restore(legacy .. '\n#123') and S.load(), 'old saves with and without numbers')
+  check(S.restore(old) and S.load(), 'a whole save opens from a slot')
   local active = S.saved()
-  check(not S.restore('S1{?}\n#400') and S.saved() == active, 'reject invalid slot before replacing autosave')
+  check(not S.restore('S2{?}\n#400') and not S.restore('S2' .. S.dump(S.st)) and not S.restore((old:gsub('%d\n#', 'x\n#'))) and S.saved() == active, 'reject invalid slot before replacing autosave')
   S.U.screens.slots()[4][2][2]()
   check(fake.files['sim1.txt'] and S.restore(fake.files['sim1.txt']), 'manual slot round trip')
   local function slot(action)
@@ -103,7 +102,7 @@ for _, kind in ipairs({'false','nil + error','partial'}) do
   fake.storage.write = write
   check(S.load() and not S.saveError and S.st.hero.name ~= 'Changed', 'old copy is intact')
 end
--- 'Patent it' has no follow-up. The second choice does. Older builds scheduled an invalid ec_-.
+-- 'Patent it' has no follow-up. The second choice does.
 do
   local S = life(1)
   S.pay('world','hero',5000,'test')
@@ -124,12 +123,6 @@ do
   check(#due == 0, 'patent does not schedule a missing event')
   invent(2)
   check(#due == 1 and due[1].k == 'ec_method', 'giving away the method schedules its return')
-  due[#due + 1] = { k = 'ec_-', d = S.st.day }
-  S.st.scenes = { { id = 'echo', a = { k = 'ec_-' } }, { id = 'day', a = { id = 'd_invent' } } }
-  local broken, count = S.dump(S.st):gsub('sown={', 'sown={ec_-=1,', 1)
-  assert(count == 1 and S.restore('S1' .. broken) and S.save() and S.load())
-  check(#S.st.ech.due == 1 and S.st.ech.due[1].k == 'ec_method'
-    and #S.st.scenes == 1 and S.st.scenes[1].id == 'day', 'recover old queues and preserve valid events')
 end
 -- Simulate 18 completed shifts to unlock chapter 2 without making any change to the town.
 do

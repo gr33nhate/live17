@@ -31,7 +31,7 @@ function Scene.tick()
   local st = S.st
   local q = st and st.scenes
   if not q or not q[1] or not st.hero or st.hero.dead then return end
-  while q[1] and not Scene.defs[q[1].id] do table.remove(q, 1) end   -- a scene of an older build
+  while q[1] and not Scene.defs[q[1].id] do table.remove(q, 1) end   -- a scene this version no longer has
   local top = U.stack[#U.stack]
   if q[1] and top and not U.bare[top[1]] and top[1] ~= 'scene' and top[1] ~= 'story' then U.go('scene') end
 end

@@ -3,6 +3,7 @@ local pkg=os.getenv('SIM_PKG') or 'sim/pkg'
 dofile('sim/tests/strict.lua')
 local fake,canvas=dofile('sim/tests/fake.lua')({timers=true,seed=9})
 dofile(pkg..'/index.lua')
+fake.files['simlang.txt'] = 'ru'
 on_load(fake)
 local S=Sim
 local U,T,C=S.U,S.Town,S.Civic

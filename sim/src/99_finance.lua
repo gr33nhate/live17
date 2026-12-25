@@ -29,7 +29,6 @@ local function init(st)
   st.level = st.level or 2
 end
 S.on('begin', function() init(S.st) end)
-S.on('load', init)
 function F.total()
   local st, rows, net = S.st, {}, 0
   for _, r in pairs(st.hero.accounts or {}) do

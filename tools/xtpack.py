@@ -347,6 +347,9 @@ def pack(app_dir, out=None, image=None, big=False):
     data_files += collect_widget_layouts(app_dir, man)
     out = out or os.path.join(app_dir, man['app_id'] + '.xtapp')
     icons = collect_icons(app_dir)
+    # the icon goes in by its own section; the keys of assets/ are for the official packer, and nothing here holds them
+    for key in ('app_icon_s', 'app_icon_l'):
+        man.pop(key, None)
     pkg, _ = build_container(man, device_pubkey(image), code_files, data_files, icons, big)
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with open(out, 'wb') as f:

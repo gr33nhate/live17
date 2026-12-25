@@ -7,7 +7,7 @@ local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = tru
 fake.files['simlang.txt'] = 'ru'
 local CAP, YEARS = tonumber(os.getenv('HEAP') or 2048), tonumber(os.getenv('YEARS') or 2)
 local OLD = os.getenv('LOADSAVE')
-if OLD then local f = assert(io.open(OLD)) fake.files['sim.txt'] = f:read('a') .. '\n#9' f:close() end
+if OLD then local f = assert(io.open(OLD)) fake.files['sim.txt'] = f:read('a') f:close() end
 local errs, n, peak, pw = {}, 0, 0, ''
 local where = 'open'
 local function bad(e) n = n + 1; local k = where .. ': ' .. tostring(e):sub(1, 90); errs[k] = (errs[k] or 0) + 1 end

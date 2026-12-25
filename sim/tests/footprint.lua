@@ -67,7 +67,7 @@ if arg[1] then
   local raw=f:read('a')
   f:close()
   -- No migration here. Compare the writer on exactly the same input across builds.
-  state=S.parse(assert(raw:match('^S1(.*})')))
+  state=S.parse(assert(raw:match('^S%d(.*})')))
 else
   state.exercise={}
   for i=1,600 do state.exercise[i]={i,-i,i%2==1,'line\n"with"\\escapes',x=i,[22]=false} end
@@ -83,7 +83,7 @@ debug.sethook()
 assert(S.dump(S.parse(body))==body)
 if arg[1] then
   local f=assert(io.open(arg[1],'rb'))
-  assert(body==f:read('a'):match('^S1(.*})'))
+  assert(body==f:read('a'):match('^S%d(.*})'))
   f:close()
 end
 print('OK save round trip, bytes',#body,'sampled extra KiB',math.floor(high-before))

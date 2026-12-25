@@ -16,7 +16,7 @@ local function T(v) return v and L(v[1], v[2]) or '' end
 -- the sums of the old game counted over into the money of this world
 local function sums(s) return (s:gsub('%$(%d+)', function(n) return S.money(tonumber(n) * RATE) end)) end
 
--- What the module keeps in the save. Made when first asked for: an older save has none
+-- What the module keeps in the save. Made when first asked for
 local function state()
   local st = S.st
   local pr = st.press
@@ -34,7 +34,7 @@ local function dice(n)
 end
 
 -- ============================================================================
--- THE DIARY: every line of the news is kept as two finished texts, so a new build cannot spoil it
+-- THE DIARY: a line keeps the numbers of its texts and what stands in them, and is put into words when it is shown
 -- ============================================================================
 local CAP = 200
 -- the short words of the module: rubrics of the diary, names of what a small thing changes, months, papers and
@@ -67,13 +67,10 @@ local function fillX(text, x)
     return (table.concat(o, ' '):gsub('%s+$', ''))
   end))
 end
--- A piece of news in the diary is kept as one text: as tables the 180 lines of a long life weighed 100 KB, more
--- than all the towns. The mark in front tells it from a line written out
-local NEWS = '\1'
-local function isNews(v) return type(v) == 'table' or type(v) == 'string' and v:sub(1, 1) == NEWS end
-Press.isNews = isNews
+-- A line of the diary: { day, rubric, the news as one text, 1 if it is a weekly trifle }. As tables the 200 lines of a long
+-- life weighed 100 KB, more than all the towns; written out in one language they were half of the save
 local pend, pendSt, nextTag = {}, nil, nil
--- The lines that wait are put into the diary in both languages: the second language is resolved on demand
+-- The lines that wait are put into the diary
 local function flush()
   local st = S.st
   if pendSt ~= st then pend, pendSt = {}, st end
@@ -82,62 +79,43 @@ local function flush()
   pend = {}
   local d = st.diary
   if not d then d = {}; st.diary = d end
-  local cur, other = {}, {}
-  for i, p in ipairs(list) do cur[i] = fillX(S.newsText(p[1]), p[1].x) end
-  -- (the other language is not read: it would load a second bank of texts at once, more than the reader has;
-  -- a diary read after a change of language shows these lines as they were written)
-  local was = S.ru
-  for i, p in ipairs(list) do
-    -- the line in this language is written out; the other one keeps the news itself, to be read when shown
-    local news = NEWS .. S.dump(p[1])
-    local ru, en = was and cur[i] or news, was and news or cur[i]
-    local tag, dull = p[2], nil
+  for _, p in ipairs(list) do
+    local e, tag, dull = p[1], p[2], nil
+    local s = S.newsText(e)
+    -- the forms of a word are kept only where the line has a place for them
+    local x = e.x
+    if x and not s:find('{%a}') then e.x = nil end
     if not tag then
-      tag = p[1][2] ~= 0 and 'town' or 'life'
+      s = fillX(s, x)
+      tag = e[2] ~= 0 and 'town' or 'life'
       for rub, word, often in GUESS:gmatch('(%a+)=([^=;]+)=?(1?);') do
-        if cur[i]:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
+        if s:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
       end
     end
-    d[#d + 1] = { p[1][1], tag, ru, en, dull }
+    d[#d + 1] = { e[1], tag, S.dump(e), dull }
   end
   if #d > CAP then
     -- the weekly trifles of the oldest third go first, then whatever is oldest
     local out, third, plain = {}, #d // 3, #d - CAP + 20
-    for i = 1, third do if d[i][5] then plain = plain - 1 end end
+    for i = 1, third do if d[i][4] then plain = plain - 1 end end
     for i = 1, #d do
-      if i <= third and d[i][5] then                               -- forgotten
+      if i <= third and d[i][4] then                               -- forgotten
       elseif plain > 0 then plain = plain - 1
       else out[#out + 1] = d[i] end
     end
     st.diary = out
   end
 end
--- the text of a diary line in one language: a line kept as news is read now, in the language of the screen
+-- the text of a diary line in one language. The other language is read only when texts go by line: a whole second bank does
+-- not fit in the reader's memory, and then there is nothing to show
 function Press.line(e, ru)
-  local k = ru and 3 or 4
-  local v = e[k]
-  if isNews(v) then
-    local ok, s = false, nil
-    local here = (S.ru and true or false) == (ru and true or false)
-    -- the other language only when texts are read by line: a whole second bank does not fit in the reader's memory
-    if here or S.bankMode == 'line' then
-      local was = S.ru
-      S.ru = ru
-      ok, s = pcall(function() if type(v) == 'string' then v = S.parse(v, 2) end return fillX(S.newsText(v), v.x) end)
-      S.ru = was
-    end
-    v = ok and s or e[7 - k]
-  end
-  return type(v) == 'string' and not isNews(v) and v or ''
+  local was = S.ru
+  if (was and true or false) ~= ru and S.bankMode ~= 'line' then return '' end
+  S.ru = ru
+  local ok, s = pcall(function() local v = S.parse(e[3], 1); return fillX(S.newsText(v), v.x) end)
+  S.ru = was
+  return ok and s or ''
 end
--- after an update the texts are numbered anew: a line kept as news falls back to the one written out
-S.on('load', function(st)
-  if st.build == S.ver then return end
-  for _, e in ipairs(st.diary or {}) do
-    if isNews(e[3]) then e[3] = not isNews(e[4]) and e[4] or '' end
-    if isNews(e[4]) then e[4] = e[3] end
-  end
-end)
 -- the waiting lines belong to one life: a new or loaded one must not keep the old world through them
 -- (an heir goes on in the same world: his first lines are written before 'begin' and stay)
 S.on('begin', function() if pendSt ~= S.st then pend, pendSt, nextTag = {}, nil, nil end end)
@@ -1190,7 +1168,7 @@ local function chronicle(b)
     if e[1] // 28 == m then
       local day = e[1]
       local when = string.format('%d.%02d.%d', day % 28 + 1, day % 336 // 28 + 1, S.st.y0 + day // 336) .. ' · ' .. T(rub[e[2]] or rub.life)
-      local lines = U.wrap(Press.line(e, S.ru), 20, 446)
+      local lines = U.wrap(Press.line(e, S.ru and true or false), 20, 446)
       local tall = 24 + #lines * 26
       b[#b + 1] = { 'img', tall + 12, function(g, x, y, w)
         U.text(x, y, when, 16)

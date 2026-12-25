@@ -176,7 +176,7 @@ function on_load(c)
   local t0 = S.Log.clock()
   S.measure()     -- while the memory is empty
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
-  S.ru = not (ok and type(s) == 'string' and s:match('^en'))
+  S.ru = ok and type(s) == 'string' and s:match('^ru') ~= nil -- English until the player asks for Russian
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
   U.home('start')
   S.Log.took('open', t0)

@@ -2,7 +2,7 @@
 --   SIM_PROFILE=1 SIM_PKG=<dir> python3 sim/build.py
 --   SIM_HOT=none SIM_REPORT=<report> SIM_PKG=<dir2> python3 sim/build.py        the list of functions and their sizes
 --   SIM_REPORT=<report> SIM_PKG=<dir> lua5.4 sim/tests/hot.lua 140 > sim/hot.txt        140: KB of code to keep
--- <dir> and <dir2> are two empty folders with a copy of sim/pkg/icon.png.
+-- <dir> and <dir2> are two empty folders.
 -- A line is  <group> TAB <module> <function>. "stay": in memory. Functions called while the modules load must stay; the
 -- rest are ranked by how often a day and the main screens need them for a byte of their code, until the size is
 -- reached. The other groups say what lies together in a file: the screen (or the day) that needs a function most.

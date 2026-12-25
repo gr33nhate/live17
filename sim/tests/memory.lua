@@ -118,7 +118,7 @@ local k0 = rest()
 if os.getenv('LOADSAVE') then
   -- a life written by bots.lua SAVEOUT: the game reads it as it would its own file
   local f = assert(io.open(os.getenv('LOADSAVE'))); local s = f:read('a'); f:close()
-  files['sim.txt'], files['simb.txt'] = s .. '\n#999999', nil
+  files['sim.txt'], files['simb.txt'] = s, nil
   check(S.load(), 'the save is read'); turn()
   S.st.hero.dead = nil
 else

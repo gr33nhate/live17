@@ -145,19 +145,6 @@ function Hero.leads(t, most)
 end
 -- A refusal belongs to a particular building in a particular town, until Monday.
 function Hero.vacancyKey(t,v) return t.id*10000+v.plot*10+v.tier end
-S.on('load',function(st)
-  local h=st.hero
-  local old=h and h.tried
-  if not old then return end
-  for k in pairs(old) do
-    if k<10000 then
-      local keys={}
-      for n,v in pairs(old) do keys[n<10000 and h.town*10000+n or n]=v end
-      h.tried=keys
-      break
-    end
-  end
-end)
 function Hero.nextTier(k,tier)
   for c in k.tiers:gmatch('%d') do if tonumber(c)>tier then return tonumber(c) end end
 end

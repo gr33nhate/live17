@@ -3,6 +3,7 @@ local pkg=os.getenv('SIM_PKG') or 'sim/pkg'
 dofile('sim/tests/strict.lua')
 local c=dofile('sim/tests/fake.lua')({seed=9,timers=true})
 dofile(pkg..'/index.lua')
+c.files['simlang.txt'] = 'ru'
 on_load(c)
 local S=Sim
 local H,T,A,U=S.Hero,S.Town,S.A,S.U
@@ -18,17 +19,10 @@ do
   local h,t,st=life()
   local other=st.towns[2]
   local v={plot=3,tier=1}
-  -- A pre-0.34.1 refusal did not carry a town.
-  h.tried[31]=true
-  local p=h.pp[1]
-  p.mem={{k='saved',d=st.day,w=95}}
-  p.memory={kind='saved',day=st.day,used=true,family=true}
+  h.tried[H.vacancyKey(t,v)]=true
   assert(S.save() and S.load())
   h=S.st.hero
   assert(h.tried[H.vacancyKey(t,v)] and not h.tried[H.vacancyKey(other,v)])
-  p=h.pp[1]
-  assert(not p.memory and #p.mem==1 and p.mem[1].family and p.mem[1].u=='ref')
-  assert(S.save() and S.load() and #S.st.hero.pp[1].mem==1)
 end
 do
   local h,t,st=life()

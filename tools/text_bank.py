@@ -50,13 +50,17 @@ def value_of(lit):
     return s
 
 
-def bank_texts(code, token_re):
-    """-> the code with marks, the lines of ru.txt, the lines of en.txt."""
+def bank_texts(code, token_re, known=()):
+    """-> the code with marks, the lines of ru.txt, the lines of en.txt. known: the lines (ru, en) that already have a number,
+    from 1 on. They keep it, used or not: saves refer to texts by number."""
     toks = [(m.lastgroup, m.group(0)) for m in token_re.finditer(code)]
     real = [i for i, (k, _) in enumerate(toks) if k not in ("comment", "space")]
     text = [s for _, s in toks]
     ru, en, ids = [FIRST], [FIRST], {}
     drop = set()
+    for a, b in known:
+        ids[(a.replace("\x01", "\n"), b.replace("\x01", "\n"))] = len(ru)
+        ru.append(a); en.append(b)
 
     def mark(a, b, plain=False):
         key = (a, b)

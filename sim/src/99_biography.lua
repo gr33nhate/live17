@@ -40,7 +40,6 @@ local function init(st)
   h.settled=h.settled or (h.home and h.home.town or h.town)
 end
 M.init=init
-S.on('load',init)
 S.on('begin',function() init(S.st); M.post(S.st.hero) end)
 function M.event(kind)
   local h=S.st.hero
@@ -57,8 +56,7 @@ local MILE=S.data({
   mayor={5,{'Город выбрал вас мэром: {1}.','The town elected you mayor: {1}.'}},
   opus={5,{'Дело жизни закончено: {1}.','The work of your life was finished: {1}.'}},
 })
--- a pair of texts written out in both languages: numbers of the text bank change with every build. The other language
--- is read only when the bank goes by line, otherwise the text of the screen stands for both
+-- a pair of texts written out in both languages. The other language is read only when the bank goes by line, otherwise the text of the screen stands for both
 local function plain(p)
   if type(p)~='table' then return {p or '',p or ''} end
   local was,out=S.ru,{}
