@@ -38,7 +38,8 @@ def sim(out):
     for name in files:
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / name, out / name)
-    parts = ["sim/tests/fake.lua", "tests/pkg.lua", "sim/pkg/index.lua"] + [f"sim/pkg/{p.name}" for p in sorted((out / "sim" / "pkg").glob("c*.lua"), key=lambda p: int(p.stem[1:]))] + [f"sim/pkg/data/{p.name}" for p in sorted((out / "sim" / "pkg" / "data").glob("*.txt"))]
+    # the manifest too: fake.lua gives the game only the data files listed there, as the reader does
+    parts = ["sim/tests/fake.lua", "tests/pkg.lua", "sim/pkg/manifest.json", "sim/pkg/index.lua"] + [f"sim/pkg/{p.name}" for p in sorted((out / "sim" / "pkg").glob("c*.lua"), key=lambda p: int(p.stem[1:]))] + [f"sim/pkg/data/{p.name}" for p in sorted((out / "sim" / "pkg" / "data").glob("*.txt"))]
     (out / "parts.json").write_text(json.dumps(parts))
 
 
