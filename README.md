@@ -139,6 +139,7 @@ SIM_PKG=sim/pkg lua5.4 sim/tests/footprint.lua
 
 ```bash
 SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua en
+SIM_PKG=sim/pkg lua5.4 sim/tests/screens.lua
 ```
 
 ```bash

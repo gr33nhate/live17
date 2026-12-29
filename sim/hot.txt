@@ -1636,3 +1636,9 @@ map 1	65_map.lua sprout
 map 1	65_map.lua track
 map 1	70_screens.lua behind
 map 1	70_screens.lua scr.map
+stay	02_fit.lua Fit.on
+stay	02_fit.lua Fit.close
+stay	02_fit.lua Fit.layer
+stay	02_fit.lua Fit.font
+stay	02_fit.lua Fit.back
+stay	02_fit.lua Fit.touch

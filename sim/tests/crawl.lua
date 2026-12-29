@@ -184,7 +184,8 @@ for _, ph in ipairs(PHASES) do if not ONLY or ONLY == ph[1] then
       local hk = U.hits[k]
       if not hk then break end
       local before = total()
-      local ok, err, fast = timed(on_input, fake, { type = 'touch', x = hk[1] + hk[3] // 2, y = hk[2] + hk[4] // 2 })
+      local fx, fy = fake.finger(hk[1] + hk[3] // 2, hk[2] + hk[4] // 2)
+      local ok, err, fast = timed(on_input, fake, { type = 'touch', x = fx, y = fy })
       taps = taps + 1
       local tag = ph[1] .. ' ' .. item.stack[#item.stack][1] .. '#' .. k
       if not ok then fail(tag, err) end

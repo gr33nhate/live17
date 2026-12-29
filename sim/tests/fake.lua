@@ -3,6 +3,10 @@
 return function(opt)
   opt = opt or {}
   local WIDTHS = dofile('tools/font_widths.lua')
+  -- SCREEN=758x1024: another reader (docs/arch/99-screens.md); what is drawn is written down in points of that screen
+  local SW, SH = (opt.screen or os.getenv('SCREEN') or '480x800'):match('^(%d+)x(%d+)$')
+  SW, SH = math.tointeger(tonumber(SW)), math.tointeger(tonumber(SH))
+  local LONG = math.max(SW, SH)
   local ops, count = {}, 0
   local function add(op) count = count + 1; if count <= 1024 then ops[#ops + 1] = op end end
   local canvas = {
@@ -16,13 +20,13 @@ return function(opt)
     circle = function(_, x, y, r, st) add({ 'O', x, y, r, st and st.fill and 1 or 0, st and st.color == 0 and 0 or 1 }) end,
     text = function(_, x, y, s, f) add({ 'T', x, y, f and f.font and f.font.n or 20, 0, tostring(s) }) end,
     text_box = function(_, x, y, w, h, s, f) add({ 'T', x, y, 16, 0, tostring(s) }) end,
-    size = function() return 480, 800 end,
+    size = function() return SW, SH end,
     -- a picture from ctx.image:decode: one command, as on the reader; the op keeps the picture for a look
     image = function(_, img, x, y, o)
       assert(not img.gone, 'a released picture is drawn')
       local q = o and o.src or { x = 0, y = 0, w = img.w or img.width, h = img.h or img.height }
-      assert(q.x >= 0 and q.y >= 0 and q.w >= 1 and q.h >= 1 and q.x + q.w <= math.min(480, img.w or img.width) and q.y + q.h <= (img.h or img.height), 'src outside the picture')
-      add({ 'I', x, y, q.w, q.h, img, q.x, q.y })
+      assert(q.x >= 0 and q.y >= 0 and q.w >= 1 and q.h >= 1 and q.x + q.w <= math.min(SW, img.w or img.width) and q.y + q.h <= (img.h or img.height), 'src outside the picture')
+      add({ 'I', x, y, o and o.w or q.w, o and o.h or q.h, img, q.x, q.y })
     end,
   }
   local WIDER = os.getenv('FONTS') == 'wide' and 1.12 or 1 -- a player's own font can be wider than the one of the layout
@@ -88,6 +92,13 @@ return function(opt)
     budget = {},
     invalidate = function() end,
     api = { major = 2, minor = 42 },
+    screen = { width = SW, height = SH },
+    -- a point of the game's page as the finger meets it on this screen
+    finger = function(x, y)
+      local w = math.max(math.min(SW, SH * 3 // 5), math.min(SW, 480))
+      local h = math.min(SH, w * 5 // 3)
+      return (SW - w) // 2 + x * w // 480, (SH - h) // 2 + y * h // 800
+    end,
     perf = { info = function() return { cmd_count = math.min(count, 1024) } end },
     after = opt.timers and function(_, ms, fn) later[#later + 1] = fn; return true end or nil,
   }
@@ -113,17 +124,17 @@ return function(opt)
       ctx.decoded = (ctx.decoded or 0) + 1
       ctx.alive = (ctx.alive or 0) + 1
       if ctx.alive > 8 then ctx.alive = 8; return nil, 'limit_exceeded' end -- the reader holds eight, and drops none itself
-      return { w = w, h = h, bmp = s, release = function(i) if not i.gone then i.gone = true; ctx.alive = ctx.alive - 1 end return true end }
+      return { w = w, h = h, width = w, height = h, bmp = s, release = function(i) if not i.gone then i.gone = true; ctx.alive = ctx.alive - 1 end return true end }
     end }
   end
-  -- Offscreen layers, section 11 of the docs: at most four, a side up to 800, drawn on by the usual commands with no
+  -- Offscreen layers, section 11 of the docs: at most four, a side up to the longer one of the screen, drawn on by the usual commands with no
   -- limit of their number, never inside on_draw or another layer. With opt.pixels the points are kept: layer.bits[y][x]
   if kind ~= '0' and kind ~= 'picture' then
     ctx.made, ctx.painted = 0, 0
     local busy = false
     local function int(v, what) assert(math.type(v) == 'integer' and v >= -32768 and v <= 32767, what .. ' is not a whole number: ' .. tostring(v)); return v end
     ctx.layers = { create = function(_, w, h)
-      assert(int(w, 'w') >= 1 and w <= 800 and int(h, 'h') >= 1 and h <= 800, 'a layer is too large')
+      assert(int(w, 'w') >= 1 and w <= LONG and int(h, 'h') >= 1 and h <= LONG, 'a layer is too large')
       if ctx.made >= 4 then return nil, 'limit_exceeded' end
       ctx.made = ctx.made + 1
       local l = { width = w, height = h, cmds = 0 }
@@ -184,7 +195,7 @@ return function(opt)
         assert(img ~= l and not img.gone, 'a layer onto itself, or a released one')
         local q = o and o.src or { x = 0, y = 0, w = img.width, h = img.height }
         int(x, 'x'); int(y, 'y')
-        assert(int(q.x, 'src.x') >= 0 and int(q.y, 'src.y') >= 0 and int(q.w, 'src.w') >= 1 and int(q.h, 'src.h') >= 1 and q.x + q.w <= math.min(480, img.width) and q.y + q.h <= img.height, 'src outside the layer, or right of the screen\'s width: the Studio shows another part then')
+        assert(int(q.x, 'src.x') >= 0 and int(q.y, 'src.y') >= 0 and int(q.w, 'src.w') >= 1 and int(q.h, 'src.h') >= 1 and q.x + q.w <= math.min(SW, img.width) and q.y + q.h <= img.height, 'src outside the layer, or right of the screen\'s width: the Studio shows another part then')
         if l.bits then for j = 0, q.h - 1 do for i = 0, q.w - 1 do local v = img.bits[q.y + j][q.x + i]; if v then dot(x + i, y + j, v) end end end end
       end
       function l:draw(fn)

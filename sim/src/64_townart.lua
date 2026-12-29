@@ -558,7 +558,7 @@ function Art.label(g, n, s, own)
   local x, y = Art.spot(n)
   local w = S.U.width(s, 16) + (own and 14 or 10)
   local lx, ly = clamp(x - w // 2, 2, 478 - w), y + HY - 15
-  local high = clamp((S.U.font(16).line_height or 16) + 2, 19, 22)
+  local high = clamp(S.Fit.back(S.U.font(16).line_height or 16) + 2, 19, 22)
   if ly + high >= BOT then ly = BOT - high - 1 end
   g:rect(lx, ly, w, high, { fill = true, color = 0 }); g:rect(lx, ly, w, high)
   if own then g:rect(lx, ly, 4, high, { fill = true }) end

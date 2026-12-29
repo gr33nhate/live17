@@ -64,7 +64,7 @@ local function api() local ok, v = pcall(function() return ctx.api.major .. '.' 
 local function fontLine()
   local ok, s = pcall(function()
     local f = U.font(16)
-    return 'font ' .. tostring(f.name) .. ' ' .. tostring(f.px) .. '/' .. tostring(f.line_height) .. ' ' .. U.width('Проба', 16) .. ' ' .. U.width('Проба', 20) .. ' ' .. U.width('Проба', 24)
+    return 'screen ' .. S.Fit.name() .. ' font ' .. tostring(f.name) .. ' ' .. tostring(f.px) .. '/' .. tostring(f.line_height) .. ' ' .. U.width('Проба', 16) .. ' ' .. U.width('Проба', 20) .. ' ' .. U.width('Проба', 24)
   end)
   return ok and s or 'font ?'
 end

@@ -175,6 +175,7 @@ function on_load(c)
   ctx = c or ctx
   local t0 = S.Log.clock()
   S.measure()     -- while the memory is empty
+  S.Fit.start()
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
   S.ru = ok and type(s) == 'string' and s:match('^ru') ~= nil -- English until the player asks for Russian
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
@@ -182,7 +183,8 @@ function on_load(c)
   S.Log.took('open', t0)
 end
 function on_draw(a, b)
-  local g = b or a
+  local glass = b or a
+  local g = S.Fit.on(glass)
   local t0, at = S.Log.clock(), U.stack[#U.stack]
   S.Log.counted()
   alive()
@@ -192,6 +194,7 @@ function on_draw(a, b)
   if ok then ok, err = S.again('draw', function() prepare(); U.draw(g) end) end
   drawing = false
   if not ok then g:clear(0); pcall(function() g:text(8, 8, 'ERR', { font = U.font(20) }); g:text_box(8, 40, 464, 700, tostring(err), { font = U.font(16) }) end); S.err = err end
+  S.Fit.close(glass)
   S.Log.frame(at and at[1] or '-', t0)
 end
 local downX, downY
@@ -207,10 +210,11 @@ function on_input(c, e)
       if e.phase and e.phase ~= (e.key == 'back' and 'up' or 'down') then return end
       done = U.key(e.key)
       if done == false and e.key == 'back' then return end
-    elseif e.type == 'pointer' and e.phase == 'down' then downX, downY = e.x or 0, e.y or 0; return
+    elseif e.type == 'pointer' and e.phase == 'down' then downX, downY = S.Fit.touch(e.x or 0, e.y or 0); return
     elseif e.type == 'pointer' and e.phase == 'up' or e.type == 'touch' then
-      local x, y = e.x or 0, e.y or 0
-      local u, v = x - (downX or e.down_x or x), y - (downY or e.down_y or y)
+      local x, y = S.Fit.touch(e.x or 0, e.y or 0)
+      if not downX and e.down_x then downX, downY = S.Fit.touch(e.down_x, e.down_y or e.y or 0) end
+      local u, v = x - (downX or x), y - (downY or y)
       downX, downY = nil, nil
       if S.genTap then S.genTap() elseif U.busy then U.busyGo()
       elseif not U.swipe(u, v) then U.tap(x, y) end

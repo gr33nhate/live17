@@ -30,6 +30,8 @@ local function call(label, fn, ...)
 end
 on_load(fake)
 for k in pairs(Sim.hits) do must[k] = true end
+-- asked at every line and letter; the rest of the module is for other screens and is read once (sim/src/02_fit.lua)
+for k in pairs(size) do if k:match('^02_fit%.lua Fit%.') and not k:match('start') and not k:match('name') then must[k] = true end end
 local S = Sim
 local function top() local t = S.U.stack[#S.U.stack]; return t and t[1] or 'start' end
 local function look() call(top(), on_draw, fake, canvas) end

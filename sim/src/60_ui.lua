@@ -17,7 +17,7 @@ local function font(n)
   local f = fonts[n]
   if not f then
     local F = ctx and ctx.fonts
-    local ok, v = pcall(function() return (S.timed('font', F.size, F, n)) end)
+    local ok, v = pcall(function() return (S.timed('font', S.Fit.font, F, n)) end)
     f = ok and v or F and F.small
     fonts[n] = f
   end
@@ -30,7 +30,7 @@ function U.fontAhead(open)
   for _, n in ipairs(SIZES) do if not fonts[n] then if open then font(n) end return true end end
   return false
 end
-local function width(s, n) local f = font(n); return f and f.measure and f:measure(s) or #s * n // 2 end
+local function width(s, n) local f = font(n); return f and f.measure and S.Fit.back(f:measure(s)) or #s * n // 2 end
 U.width = width
 local g
 local function text(x, y, s, n) g:text(x, y, s, { font = font(n) }) end

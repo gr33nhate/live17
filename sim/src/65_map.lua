@@ -1225,15 +1225,15 @@ function M.layered()
   if noLayers or M.plain or not (ctx and ctx.layers and ctx.layers.create) then return false end
   if (ctx.api and ctx.api.minor or 0) < 13 then return false end -- a part of a layer is shown since API 2.13
   if sheet then return true end
-  local ok, a, err = pcall(function() return ctx.layers:create(HALF * BW, NY * BH) end)
+  local ok, a, err = pcall(function() return S.Fit.layer(HALF * BW, NY * BH) end)
   local a2
-  if ok and a then ok, a2, err = pcall(function() return ctx.layers:create(HALF * BW, NY * BH) end) end
+  if ok and a then ok, a2, err = pcall(function() return S.Fit.layer(HALF * BW, NY * BH) end) end
   local b
-  if ok and a and a2 then ok, b, err = pcall(function() return ctx.layers:create(480, PLAN_H + 288) end) end
+  if ok and a and a2 then ok, b, err = pcall(function() return S.Fit.layer(480, PLAN_H + 288) end) end
   if ok and a and a2 and b then
     sheet, plan = { a, a2, have = {}, whole = {} }, { img = b }
     -- without a layer for the stamps everything is drawn by strokes: slower, but the same
-    local fine, c = pcall(function() return ctx.layers:create(480, STAMPS_H) end)
+    local fine, c = pcall(function() return S.Fit.layer(480, STAMPS_H) end)
     stampImg = fine and c or nil
     return true
   end
