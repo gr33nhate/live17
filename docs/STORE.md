@@ -3,7 +3,8 @@
 Порядок: соглашение → профиль → проект в Studio → карточка → проверка на читалке → отправка на модерацию.
 
 **Состояние на 25 декабря 2026 года.** Life17 0.49.0 одобрена и стоит в магазине (`listed`). Разделы ниже нужны для обновлений.
-**Следующая версия: 0.51.0** (китайский язык; X6, Neo и Ultra). Тексты ниже уже для неё, в магазин ещё не отправлены.
+**Следующая версия: 0.51.0** (китайский язык; X6, Neo и Ultra). 30 декабря 2026 года она сохранена в основном
+проекте Studio (498db2cb), карточка заполнена текстами ниже и сохранена черновиком. На проверку не отправлена.
 Держите открытой одну вкладку Studio: две вкладки хранят разные копии проекта и затирают настройки друг друга.
 
 ## 1. Соглашение и профиль (делаете вы)
@@ -44,10 +45,10 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 **Номер версии.** Второе сохранение той же версии поднимает её само (0.49.0 → 0.49.1), а игра показывает прежнюю. Тогда вернуть номер
 в настройках проекта и сохранить ещё раз.
 
-## 3. Карточка (языки English и 中文, устройства X4 Pro, Neo, X6)
+## 3. Карточка (языки English, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
 
-На 30 декабря 2026 года в карточке можно выбрать X4 Pro, Neo (только международный магазин) и X6. Ultra в списке нет: игра под неё готова,
-отметить её можно будет, когда устройство появится в магазине.
+Заполнять на странице выпуска: https://inkapp.xteink.com/merchant?project=498db2cb-1505-43bb-8b5f-fe747dbe9013. Там есть все четыре читалки и
+русский язык. Инструмент плагина `xtapp_store_listing` знает только X4 Pro, Classic, Neo и X6 и языки zh-CN и en, русский через него потеряется.
 
 **Title** (до 30): `Life17`
 
@@ -64,7 +65,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > When the life ends, an heir can go on in the same world, with your name and what you left.
 >
-> Every world is made anew. No network, no ads, no purchases. English, Chinese and Russian. Fits the screens of X4 Pro, Neo, X6 and Ultra.
+> Every world is made anew. English, Chinese and Russian. Fits the screens of X4 Pro, Neo, X6 and Ultra.
 
 По-китайски:
 
@@ -74,7 +75,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > 一生结束，继承人可以在同一个世界里接着活，带着你的姓，和你留下的一切。
 >
-> 每个世界都是新的。不联网，没有广告，没有内购。中文、英文、俄文。适配 X4 Pro、Neo、X6 和 Ultra 的屏幕。
+> 每个世界都是新的。中文、英文、俄文。适配 X4 Pro、Neo、X6 和 Ultra 的屏幕。
 
 Ниже в том же поле, по-русски:
 
@@ -84,7 +85,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > Когда жизнь кончится, в том же мире её может продолжить наследник, с вашей фамилией и тем, что вы оставили.
 >
-> Каждый мир создаётся заново. Без сети, рекламы и покупок. Русский, английский и китайский: язык выбирается на стартовом экране. Подходит экранам X4 Pro, Neo, X6 и Ultra.
+> Каждый мир создаётся заново. Русский, английский и китайский. Подходит экранам X4 Pro, Neo, X6 и Ultra.
 
 **Gameplay** (до 3000):
 
@@ -93,6 +94,14 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 > Two buttons, Day and Week, move time. Eat, sleep and earn first: hunger and cold are the real enemies of the first year. Pages with a choice come up as you live; what you answer comes back years later.
 >
 > The game saves by itself. Five more slots are in Menu, Saves. The language is on the start screen and in the menu.
+
+По-китайски и по-русски там же, через `---`. Китайский текст:
+
+> 全部用手指点。底部的栏打开地图、城市、主角和事务。点一栋楼，就能看到在那儿能做什么；灰色的按钮会告诉你还缺什么。
+>
+> 时间靠两个按钮走：“一天”和“一周”。先顾吃、睡和挣钱：头一年里，饥饿和寒冷才是真正的敌人。日子过着过着，会出现要你选择的页面；你的回答，多年以后还会找回来。
+>
+> 游戏自动存档。菜单的“存档”里还有五个位置。语言在开始画面和菜单里都能换。
 
 **Release notes** (до 1000), 0.51.0:
 
@@ -111,7 +120,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 **Для проверяющих:**
 
-> Touch only. X4 Pro, Neo, X6 (one package for all screens). Works offline, no permissions. The game mentions crime, war, illness and death in plain text, without graphic images. Card games and bets use the game's own money only; nothing can be bought. To look around quickly: Random fate, then the Week button.
+> Touch only. X4 Pro, Neo, X6, Ultra (one package for all screens). Works offline, no permissions. The game mentions crime, war, illness and death in plain text, without graphic images. Card games and bets use the game's own money only; nothing can be bought. To look around quickly: Random fate, then the Week button.
 
 ## 4. Что помнить
 
