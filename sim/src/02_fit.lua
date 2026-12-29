@@ -138,7 +138,7 @@ function Fit.on(g) return far and far.on(g) or g end
 function Fit.close(g) if far then far.close(g) end end
 function Fit.layer(w, h) if far then return far.layer(w, h) end return ctx.layers:create(w, h) end
 -- the letters for this screen, and what is measured of them in points of the page
-function Fit.font(F, n) return (far and far.font or F.size)(F, n) end
+function Fit.font(F, n, sample) return (far and far.font or F.size)(F, n, sample) end
 function Fit.back(n) return far and far.back(n) or n end
 function Fit.touch(x, y) if far then return far.touch(x, y) end return x, y end
 function Fit.name() return far and far.name or '480x800' end

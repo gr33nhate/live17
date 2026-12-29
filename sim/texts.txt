@@ -16551,3 +16551,41 @@ $40 · 30 мин	$40 · 30 min
 Магнат своего времени	A magnate of the time
 Честный человек	An honest person
 Простой человек своего века	An ordinary person of the century
+ мин	 min
+ ч 	 h 
+Система	System
+Клавиатура читалки не открылась.	The keyboard of the reader did not open.
+Деревня получила чистую воду.	The village has clean water now.
+Не удалось сохранить игру. Проверьте свободное место и повторите.	Save failed. Check free space and try again.
+Эту жизнь сохранила более новая версия игры. Обновите игру, чтобы открыть её.	This life was saved by a newer version of the game. Update the game to open it.
+Загружена резервная копия.	Loaded the backup save.
+минут	minutes
+состояние машины	vehicle
+Язык	Language
+выбран	chosen
+война	the war
+неурожай	the failed harvest
+кризис	the crisis
+хорошие времена	the good times
+великая депрессия	the depression
+карточки и дефицит	rationing and shortages
+долги казны страны	the country's debts
+Происхождение	Origin
+Образование	Education
+Смен за жизнь	Shifts worked
+Построено	Buildings built
+Получено	Received
+Потрачено	Spent
+Деньги и вклад	Cash and savings
+Дети	Children
+Внуки	Grandchildren
+Знакомые	Contacts
+Самый близкий	Closest contact
+Спасено жизней	Lives saved
+Выпущено учеников	Pupils taught
+Сдержано обещаний	Promises kept
+Судебные дела	Legal cases
+Причина смерти	Cause of death
+Лживость	Dishonesty
+Лень	Idleness
+Ненадёжность	Unreliability

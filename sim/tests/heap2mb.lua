@@ -2,9 +2,10 @@
 -- lives YEARS years in each and opens every screen and every building of the town. caplua counts what the blocks
 -- would take on the reader.
 --   LOADSAVE=file: goes on with a life written by bots.lua SAVEOUT=prefix instead of making worlds
+--   LANGX=en, zh: the language (ru)
 --   SIM_PKG=sim/pkg caplua sim/tests/heap2mb.lua          caplua is made from sim/tests/caplua.c
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = 9 })
-fake.files['simlang.txt'] = 'ru'
+fake.files['simlang.txt'] = os.getenv('LANGX') or 'ru'
 local CAP, YEARS = tonumber(os.getenv('HEAP') or 2048), tonumber(os.getenv('YEARS') or 2)
 local OLD = os.getenv('LOADSAVE')
 if OLD then local f = assert(io.open(OLD)) fake.files['sim.txt'] = f:read('a') f:close() end

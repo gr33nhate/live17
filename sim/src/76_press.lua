@@ -56,6 +56,9 @@ local function words(k) return WORDS:get(k) end
 local GUESS = 'cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'
   .. 'cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;'
   .. 'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'
+-- the same for Chinese lines: they are looked up by their own words
+local GUESS_ZH = 'cash=发工钱=1;cash=这周进账=1;home=城里付着房租=1;body=快断粮了=1;body=露天=1;life=新年了;life=十七岁;life=学历;life=故事;'
+  .. 'life=父母;life=父亲;life=母亲;cash=债;body=病;body=你好了;body=挨饿;body=受伤;body=街头;work=工作;work=工伤;work=辞;home=房;home=赶;home=柴;home=肥皂;home=住;'
 -- {c}, {f}, {w} of a line: each is a list of pairs joined by a space
 local function fillX(text, x)
   if not x then return text end
@@ -88,7 +91,7 @@ local function flush()
     if not tag then
       s = fillX(s, x)
       tag = e[2] ~= 0 and 'town' or 'life'
-      for rub, word, often in GUESS:gmatch('(%a+)=([^=;]+)=?(1?);') do
+      for rub, word, often in (S.zh and GUESS_ZH or GUESS):gmatch('(%a+)=([^=;]+)=?(1?);') do
         if s:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
       end
     end
@@ -108,13 +111,11 @@ local function flush()
 end
 -- the text of a diary line in one language. The other language is read only when texts go by line: a whole second bank does
 -- not fit in the reader's memory, and then there is nothing to show
-function Press.line(e, ru)
-  local was = S.ru
-  if (was and true or false) ~= ru and S.bankMode ~= 'line' then return '' end
-  S.ru = ru
-  local ok, s = pcall(function() local v = S.parse(e[3], 1); return fillX(S.newsText(v), v.x) end)
-  S.ru = was
-  return ok and s or ''
+local function worded(e) local v = S.parse(e[3], 1); return fillX(S.newsText(v), v.x) end
+function Press.line(e, lang)
+  lang = lang or S.lang
+  if lang ~= S.lang and S.bankMode ~= 'line' then return '' end
+  return S.within(lang, worded, e) or ''
 end
 -- the waiting lines belong to one life: a new or loaded one must not keep the old world through them
 -- (an heir goes on in the same world: his first lines are written before 'begin' and stay)
@@ -660,7 +661,9 @@ local function yearNews(y) y = tostring(y); for i = 1, #YEARS // 4 do if YEARS:s
 -- issues: { n = the number of the month, a = { { rubric, kind, ... } }, ad = index, done = the ad is answered, c = town }.
 -- Only numbers and short keys are kept; the texts stay in the tables below
 local KEEP = 6
-local function monthName(n) return S.cap(T(words('months')[(n - 1) % 12 + 1])) .. ' ' .. (n - 1) // 12 end
+local function monthName(n)
+  if S.zh then return (n - 1) // 12 .. '年' .. T(words('months')[(n - 1) % 12 + 1]) end
+  return S.cap(T(words('months')[(n - 1) % 12 + 1])) .. ' ' .. (n - 1) // 12 end
 local function monthNo(day) return (S.st.y0 + day // 336) * 12 + day % 336 // 28 + 1 end
 local function paperName(t) return T(words('papers')[S.hash(S.st.seed, t.id, 13) % 6 + 1]) end
 
@@ -1168,8 +1171,8 @@ local function chronicle(b)
     local e = d[i]
     if e[1] // 28 == m then
       local day = e[1]
-      local when = string.format('%d.%02d.%d', day % 28 + 1, day % 336 // 28 + 1, S.st.y0 + day // 336) .. ' · ' .. T(rub[e[2]] or rub.life)
-      local lines = U.wrap(Press.line(e, S.ru and true or false), 20, 446)
+      local when = S.dmy(day):gsub('^0', '') .. ' · ' .. T(rub[e[2]] or rub.life)
+      local lines = U.wrap(Press.line(e), 20, 446)
       local tall = 24 + #lines * 26
       b[#b + 1] = { 'img', tall + 12, function(g, x, y, w)
         U.text(x, y, when, 16)
@@ -1234,7 +1237,7 @@ scr.press = function()
     Press.view = nil
     local b = { { 'h', paperName(t) }, { 's', L('Выходит раз в месяц', 'Comes out once a month') } }
     if n then
-      if cover.n ~= n or cover.t ~= t.id or cover.st ~= st or cover.ru ~= S.ru then cover = { n = n, t = t.id, st = st, ru = S.ru, s = (article(compose(n, t)[1])) } end
+      if cover.n ~= n or cover.t ~= t.id or cover.st ~= st or cover.ru ~= S.tongueNo then cover = { n = n, t = t.id, st = st, ru = S.tongueNo, s = (article(compose(n, t)[1])) } end
       b[#b + 1] = head(monthName(n))
       b[#b + 1] = { 't', L('На первой полосе: ', 'On the front page: ') .. '«' .. cover.s .. '».' }
       b[#b + 1] = { 't', L('Внутри новости мира, работа в округе, политика и всякая всячина. Объявление внизу последней полосы иногда приносит деньги.', 'Inside: world news, jobs nearby, politics and oddities. The small ad on the last page sometimes pays.') }

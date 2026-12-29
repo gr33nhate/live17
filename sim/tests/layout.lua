@@ -6,8 +6,9 @@ local SW, SH = canvas.size()
 local PAGE = math.max(math.min(SW, SH * 3 // 5), math.min(SW, 480))
 local LEFT = (SW - PAGE) // 2
 local function wide(s, n)
-  if SW == 480 and SH == 800 then return U.width(s, n) end
-  local f = ctx.fonts:size(n)
+  -- a size drawn in Chinese is already the larger one: it is not asked through U.width a second time
+  if SW == 480 and SH == 800 and not Sim.zh then return U.width(s, n) end
+  local f = ctx.fonts:size(n, Sim.zh and '中' or nil)
   return f:measure(s)
 end
 return function(at)
@@ -27,6 +28,14 @@ return function(at)
       boxes[#boxes + 1] = { op[2], op[3], op[2] + op[4] - 1, op[3] + op[5] - 1 }
     end
   end
+  -- a Chinese screen has no foreign words but the names of the languages and of the program, and no Latin points after a sign
+  if Sim.zh then for _, t in ipairs(texts) do
+    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Русский', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
+    s = s:gsub('LIFE17', '')
+    if at:find(' log', 1, true) or at:find(' performance', 1, true) or at:find(' letter', 1, true) then s = '' end
+    if s:find('%a%a') or s:find('[\208\209]') then fail(at, 'foreign word: ' .. t.s) end
+    if s:find('[\227-\239][\128-\191][\128-\191][,:;!?]') or s:find('[\227-\239][\128-\191][\128-\191] +[\227-\239]') or s:find('{%a') or s:find('\11', 1, true) then fail(at, 'pieces badly joined: ' .. t.s) end
+  end end
   for _, t in ipairs(texts) do
     -- the glyphs of a line of size h stand in y+2 .. y+h
     local x1, y1, x2, y2 = t.x, t.y + 2, t.x + t.w, t.y + t.h

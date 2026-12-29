@@ -203,10 +203,10 @@ S.on('night', function()
 end)
 
 -- ------------------------------------------------------------------ the page of the character
-local LEAN = { {'honest','Честность','Honesty','Лживость','Dishonesty'}, {'kind','Доброта','Kindness','Жестокость','Cruelty'},
-  {'brave','Смелость','Courage','Трусость','Cowardice'}, {'generous','Щедрость','Generosity','Жадность','Greed'},
-  {'diligent','Трудолюбие','Diligence','Лень','Idleness'}, {'careful','Осторожность','Caution','Безрассудство','Recklessness'},
-  {'loyal','Верность','Loyalty','Ненадёжность','Unreliability'}, {'modest','Скромность','Modesty','Тщеславие','Vanity'} }
+local LEAN = { {'honest',{'Честность','Honesty'},{'Лживость','Dishonesty'}}, {'kind',{'Доброта','Kindness'},{'Жестокость','Cruelty'}},
+  {'brave',{'Смелость','Courage'},{'Трусость','Cowardice'}}, {'generous',{'Щедрость','Generosity'},{'Жадность','Greed'}},
+  {'diligent',{'Трудолюбие','Diligence'},{'Лень','Idleness'}}, {'careful',{'Осторожность','Caution'},{'Безрассудство','Recklessness'}},
+  {'loyal',{'Верность','Loyalty'},{'Ненадёжность','Unreliability'}}, {'modest',{'Скромность','Modesty'},{'Тщеславие','Vanity'}} }
 local function q10(v) return (v + 4) * 10 end
 scr.rpg = function()
   local h = S.st.hero
@@ -223,7 +223,7 @@ scr.rpg = function()
     local v = Self.trail(l[1])
     if math.abs(v) >= 2 then
       any = true
-      local name = v > 0 and L(l[2], l[3]) or L(l[4], l[5])
+      local name = S.T(v > 0 and l[2] or l[3])
       b[#b + 1] = { 'r', name, math.abs(v) >= 6 and L('черта', 'a trait') or L('склонность', 'a leaning') }
     end
   end

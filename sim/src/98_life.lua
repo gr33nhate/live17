@@ -21,17 +21,17 @@ local function drivers()
   local t = h and st.towns[h.town]
   local P = S.Press and S.Press.active
   local y, out, sum = S.year(), {}, 5            -- peace: half a per cent a year
-  local function add(v, ru, en) sum = sum + v; out[#out + 1] = { v, { ru, en } } end
+  local function add(v, why) sum = sum + v; out[#out + 1] = { v, why } end
   if P and t then
-    if P('war', t.id) then add(200, 'война', 'the war') end
-    if P('harvest', t.id) then add(15, 'неурожай', 'the failed harvest') end
-    if P('crisis', t.id) then add(-30, 'кризис', 'the crisis') end
-    if P('boom', t.id) then add(5, 'хорошие времена', 'the good times') end
+    if P('war', t.id) then add(200, {'война', 'the war'}) end
+    if P('harvest', t.id) then add(15, {'неурожай', 'the failed harvest'}) end
+    if P('crisis', t.id) then add(-30, {'кризис', 'the crisis'}) end
+    if P('boom', t.id) then add(5, {'хорошие времена', 'the good times'}) end
   end
-  if y >= 1930 and y < 1936 then add(-20, 'великая депрессия', 'the depression') end
-  if y >= 1939 and y < 1947 then add(30, 'карточки и дефицит', 'rationing and shortages') end
+  if y >= 1930 and y < 1936 then add(-20, {'великая депрессия', 'the depression'}) end
+  if y >= 1939 and y < 1947 then add(30, {'карточки и дефицит', 'rationing and shortages'}) end
   local cap = t and S.Towns and S.Towns.capital and S.Towns.capital(t)
-  if cap and (cap.state or 0) < 0 then add(15, 'долги казны страны', 'the country\'s debts') end
+  if cap and (cap.state or 0) < 0 then add(15, {'долги казны страны', 'the country\'s debts'}) end
   return sum, out
 end
 Life.drivers = drivers

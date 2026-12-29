@@ -2,7 +2,7 @@
 --   SIM_PKG=sim/pkg lua5.4 sim/tests/cold.lua [most reads a day, 1]     POOL=2048: as in the studio
 local MOST = tonumber(arg and arg[1]) or 1
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = 9 })
-fake.files['simlang.txt'] = 'ru'
+fake.files['simlang.txt'] = os.getenv('LANGX') or 'ru'
 local collects, collect = 0, fake.gc.collect
 fake.gc.collect = function() collects = collects + 1; collect() end
 dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua'); on_load(fake)

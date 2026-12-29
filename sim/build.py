@@ -6,7 +6,7 @@ The same Lua modules run in both languages. Text and data banks are read in boun
     python3 sim/build.py --reorder  let the records of a list change places (see tools/order_guard.py)
     python3 sim/build.py --plain    leave the texts in the code (for looking at the code that runs)
 """
-import json, os, pathlib, re, subprocess, sys
+import collections, json, os, pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -29,7 +29,8 @@ if os.environ.get("SIM_SRC"):
 # Shown with the app on the reader: English first, as the game starts, then Russian
 DESCRIPTION = (
     "Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on. "
-    "Семнадцать судеб и одна обычная жизнь в выдуманном мире прошлого века. Шахта или контора, свадьба или суд, свой дом или комната внаём. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. А когда жизнь кончится, её может продолжить наследник. EN / RU")
+    "十七种命运，一种平常人生，发生在上个世纪一个虚构的国度。矿井还是办公室，婚礼还是法庭，自己的房子还是租来的房间。人们记得恩情，也记得仇怨；闲话会传到邻居耳朵里，报纸写着城里的事。一生结束，还有继承人接着活下去。 "
+    "Семнадцать судеб и одна обычная жизнь в выдуманном мире прошлого века. Шахта или контора, свадьба или суд, свой дом или комната внаём. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. А когда жизнь кончится, её может продолжить наследник. EN / 中文 / RU")
 
 
 class NotData(Exception):
@@ -217,6 +218,30 @@ def write_texts(ru, en):
     TEXTS.write_text("".join(lines), encoding="utf-8")
 
 
+def chinese(ru, en):
+    """The lines of zh.txt: sim/zh.txt, line n = text n (docs/zh-guide.md, tools/zh_check.py). A text without a translation is
+    shown in English and counted. Line 0 holds the commonest signs: the game draws them ahead behind the menu."""
+    path = ROOT / "sim" / "zh.txt"
+    got = path.read_text(encoding="utf-8").split("\n")[:-1] if path.exists() else []
+    if len(got) > len(ru) - 1:
+        sys.exit("sim/zh.txt has more lines than there are texts")
+    if any("\t" in s or "\r" in s for s in got):
+        sys.exit("sim/zh.txt: a tab in a line")
+    out, missing = [""], []
+    for n in range(1, len(ru)):
+        s = got[n - 1] if n <= len(got) else ""
+        if not s and en[n].strip():
+            missing.append(n)
+        out.append(s.replace("\\n", "\x01") or en[n])
+    signs = collections.Counter(c for s in got for c in s if "\u4e00" <= c <= "\u9fff")
+    out[0] = "".join(c for c, _ in signs.most_common(300)) or ru[0]
+    if missing:
+        print(f"zh: {len(missing)} texts without a translation")
+        for n in missing[:80]:
+            print(f"  {n}\t{ru[n]}\t{en[n]}")
+    return out
+
+
 def compact_checked(code):
     # A name that is local in one module can also be a global in another.
     small = shrink_locals(code, TOKEN, preserve=("ctx", "Sim", "self", "_ENV"))
@@ -336,7 +361,7 @@ def main():
                 sys.exit(f"duplicate RU/EN bank record at lines {seen[pair]} and {i}")
             seen[pair] = i
         print(f"data entries: {len(decks)}")
-        banks = split_banks(data_files(ru, en, compact=True, decks=decks))
+        banks = split_banks(data_files(ru, en, compact=True, decks=decks, more={"zh": chinese(ru, en)}))
         if not os.environ.get("SIM_RAW"):
             code = compact_checked(code)
         print(f"texts: {len(ru) - 1} lines, {len(ru) - 1 - len(known)} of them new")

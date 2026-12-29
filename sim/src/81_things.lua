@@ -802,7 +802,7 @@ Scene.def('th_break', {
 local function said(text) if text then S.note(text) end end
 local function plate(y, h) U.round(8, y, 464, h, 10) end
 local function right(y, s, n, heavy) local x = 464 - U.width(s, n); if heavy then U.bold(x, y, s, n) else U.text(x, y, s, n) end end
-local function small(x, y, s, w) local n = U.width(s, 16) > w and 14 or 16; U.text(x, y, U.clip(s, n, w), n) end
+local function small(x, y, s, w) local n = (S.zh or U.width(s, 16) > w) and 14 or 16; U.text(x, y, U.clip(s, n, w), n) end
 -- a card of the shop: the name, the weight, what it is for, how many are left, and what can be done
 local function shelfCard(t, id, y, closed)
   local e = GOODS:get(id)

@@ -648,7 +648,10 @@ end
 local function rankOf(f)
   return f >= 60 and L('легенда','a legend') or f >= 35 and L('звёзды','stars') or f >= 15 and L('вас знают в крае','known in the region') or f >= 4 and L('местные любимцы','local favourites') or L('вас пока не знают','nobody knows you yet')
 end
-local function title(s) return '«' .. T(D:get('ta')[s.a]) .. ' ' .. T(D:get('tb')[s.b]) .. '»' end
+local function title(s)
+  local a, b = T(D:get('ta')[s.a]), T(D:get('tb')[s.b])
+  return S.zh and '《' .. a .. b .. '》' or '«' .. a .. ' ' .. b .. '»'
+end
 local function best(b)
   local top
   for _, s in ipairs(b.songs) do if not top or s.q * 10 + s.h > top.q * 10 + top.h then top = s end end

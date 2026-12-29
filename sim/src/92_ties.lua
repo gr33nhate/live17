@@ -335,7 +335,7 @@ local function say(v, a, s, k)
   local str = S.Story.sums(T(v)) -- before {s} and {m}: what they put in is in today's money already
   if str:find('{', 1, true) then
     local name = P.name(a)
-    local g, acc = cases(name:match('^%S+'), a.f)
+    local g, acc = cases(P.first(name), a.f)
     local m = a.m
     m = type(m) == 'number' and S.money(m) or S.Story.sums(T(m) or '')
     str = str:gsub('{(%a)}', { n = name, g = g, v = acc, m = m, s = S.money(s or 0), k = tostring(k or 0) }):gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
@@ -723,7 +723,7 @@ S.on('begin', function()
   local f, fp, ep = alive(t.f), tied('f'), tied('e')
   if fp then fp.lt = nil end
   if ep then ep.lt = nil end
-  if f and (f.cl or 0) >= 35 then t.fl = { f = f.f, n = f.n, s = f.s, age = ageOf(f), c = h.town, m = t.pm and t.pm:match('^%S+') or (P.pairs({ f = t.pf, n = t.pn or 1, s = 1 })), v = bite(5, 60) } end
+  if f and (f.cl or 0) >= 35 then t.fl = { f = f.f, n = f.n, s = f.s, age = ageOf(f), c = h.town, m = t.pm and P.first(t.pm) or (P.pairs({ f = t.pf, n = t.pn or 1, s = 1 })), v = bite(5, 60) } end
   t.d0, t.f, t.e, t.eh, t.fn, t.en = h.day0, nil, nil, nil, st.day + 120 + rnd(200), st.day + 200 + rnd(300)
 end)
 
@@ -839,7 +839,7 @@ function Ties.words()
   local st = S.st
   local t = st and st.ties
   if not t then return nil end
-  local list, ru, f, e, fp, ep = {}, S.ru, alive(t.f), t.e, tied('f'), tied('e')
+  local list, f, e, fp, ep = {}, alive(t.f), t.e, tied('f'), tied('e')
   local w = { f and fp and fp.rel >= 55 and {'Дольше всех у могилы стоял друг: {n}.', 'The last to leave the grave was a friend: {n}.'},
     e and ep and (e.st and {'{n} нёс гроб первым и сказал: «Столько лет мы ненавидели друг друга. Лучшие годы».', '{n} carried the coffin first and said: "So many years of hating each other. The best years."'}
       or {'{n} {пришёл|пришла} на похороны без шляпы и {сказал|сказала}: «Хороший был враг. Других таких не осталось».', '{n} came to the funeral hatless and said: "A good enemy. There are none like that left."'}) }

@@ -588,12 +588,15 @@ U.heavy.start = function()
   if U.fontAhead() then return function() U.fontAhead(true) end, 'fonts', 'spare' end
   local list = S.Log.ahead
   if list and S.coldAhead(list) then return function() S.coldAhead(list, true) end, 'code', 'spare' end
+  if U.warm() then return function() U.warm(true) end, 'signs', 'spare' end
 end
 U.heavy.hero = function()
   if S.POOL < S.RICH or U.fontAhead() or not S.st.hero or S.st.hero.dead or not M.layered() then return end
   local step = M.next(true)
   if step then return step, L('Рисую карту…', 'Drawing the map…'), 'spare' end
-  return behind()
+  local fn, word, how = behind()
+  if fn then return fn, word, how end
+  if U.warm() then return function() U.warm(true) end, 'signs', 'spare' end
 end
 U.heavy.map = function()
   if not M.able() then return end

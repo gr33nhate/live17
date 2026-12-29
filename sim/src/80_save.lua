@@ -3,6 +3,7 @@
 -- To keep it short: @abc is a pair {ru, en} that stands in the text bank under abc (00_base; the numbers of the bank never
 -- change, sim/texts.txt), = is the same string as the one before it, #4n:... is a list of n whole numbers of four signs each.
 local S = Sim
+local L = S.L
 -- The format of a life. When what is kept in it changes its meaning, raise the number and add the step that turns a life of
 -- the format before into this one: S.STEPS[1] = function(st) ... end makes 2 of 1. The steps run one after another, so a
 -- life of any released version opens. Nothing else in the game looks at how old a save is.
@@ -300,7 +301,7 @@ local function save()
 end
 local function failed(err)
   S.saveError = true
-  S.note(S.L('Не удалось сохранить игру. Проверьте свободное место и повторите.', 'Save failed. Check free space and try again.'))
+  S.note(L('Не удалось сохранить игру. Проверьте свободное место и повторите.', 'Save failed. Check free space and try again.'))
   if S.Log then S.Log.err('save', err or 'write failed') end
   return false
 end
@@ -370,12 +371,13 @@ function S.load()
     if a then
       local ok, st = tryDecode(a, true)
       if not ok and S.short(st) then -- the older copy would not fit either, and it is not the one to go back to
-        S.noRoom = S.L('Не хватило памяти, чтобы открыть сохранение. Закройте игру и откройте снова.', 'Not enough memory to open the save. Close the game and open it again.')
+        -- written here and not in the bank: there may be no room to read it
+        S.noRoom = S.zh and '内存不足，打不开存档。请退出游戏，再重新打开。' or S.L('Не хватило памяти, чтобы открыть сохранение. Закройте игру и откройте снова.', 'Not enough memory to open the save. Close the game and open it again.')
         if S.Log then S.Log.err('load', st) end
         return false
       end
       if not ok and st == NEWER then
-        S.noRoom = S.L('Эту жизнь сохранила более новая версия игры. Обновите игру, чтобы открыть её.', 'This life was saved by a newer version of the game. Update the game to open it.')
+        S.noRoom = L('Эту жизнь сохранила более новая версия игры. Обновите игру, чтобы открыть её.', 'This life was saved by a newer version of the game. Update the game to open it.')
         if S.Log then S.Log.err('load', st) end
         return false
       end
@@ -385,7 +387,7 @@ function S.load()
         updateHead()
         if S.Log then S.Log.took('load', t0) end
         if i == 2 then
-          S.recovered = S.L('Загружена резервная копия.', 'Loaded the backup save.')
+          S.recovered = L('Загружена резервная копия.', 'Loaded the backup save.')
           S.note(S.recovered)
         end
         return true

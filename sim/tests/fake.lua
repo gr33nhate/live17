@@ -30,10 +30,12 @@ return function(opt)
     end,
   }
   local WIDER = os.getenv('FONTS') == 'wide' and 1.12 or 1 -- a player's own font can be wider than the one of the layout
-  local function font(n)
+  -- Chinese signs and their points are as wide as they are high; so are — … “ ” in a font that has them
+  local HANW = { [0x2014] = 1000, [0x2026] = 1000, [0x201C] = 500, [0x201D] = 500 }
+  local function font(n, sample)
     return { n = n, measure = function(_, s)
       local sum = 0
-      for _, c in utf8.codes(tostring(s)) do sum = sum + (WIDTHS[1][c] or 600) end
+      for _, c in utf8.codes(tostring(s)) do sum = sum + (c >= 0x2E80 and 1000 or sample and HANW[c] or WIDTHS[1][c] or 600) end
       return math.ceil(sum * n * WIDER / 1000)
     end }
   end
@@ -41,7 +43,12 @@ return function(opt)
   local SYSTEM = {} -- the widths measured on the reader: 61, 74 and 94 for one word
   for k, v in ipairs{ { 20, 61 }, { 24, 74 }, { 30, 94 } } do
     local f = font(v[1]); local whole = f.measure(f, 'Проба')
-    SYSTEM[k] = { n = v[1], line_height = v[1], measure = function(_, t) return math.ceil(f.measure(f, t) * v[2] / whole) end }
+    SYSTEM[k] = { n = v[1], line_height = v[1], measure = function(_, t)
+      t = tostring(t)
+      -- the small system face has no Chinese: the whole line is set in the middle one, of 24
+      if t:find('[\227-\239]') then return font(math.max(24, v[1]), true).measure(nil, t) end
+      return math.ceil(f.measure(f, t) * v[2] / whole)
+    end }
   end
   local dir = opt.dir
   local io_open, os_remove = io.open, os.remove
@@ -85,7 +92,7 @@ return function(opt)
     package = dofile('tests/pkg.lua')(os.getenv('SIM_PKG') or 'sim/pkg'),
     -- with no TTF, or no memory for one, a reader has three system fonts of 20, 24 and 30 and gives the nearest
     -- (docs, section 7; so it is on the player's reader, 0.39.0). FONTS=system: all tests on them
-    fonts = { size = function(_, n) return os.getenv('FONTS') == 'system' and SYSTEM[n < 22 and 1 or n < 27 and 2 or 3] or font(n) end, small = font(20) },
+    fonts = { size = function(_, n, sample) return os.getenv('FONTS') == 'system' and SYSTEM[n < 22 and 1 or n < 27 and 2 or 3] or font(n, sample) end, small = font(20) },
     clock = { millis = function() clock = clock + 17; return opt.seed or clock end },
     gc = { count = function() return cg('count') * 1024 end, collect = function() cg('collect') end },
     extended = 0,
@@ -163,6 +170,7 @@ return function(opt)
           if st and st.fill or i == x or j == y or i == x + a - 1 or j == y + b - 1 then l.bits[j][i] = v end
         end end
       end
+      function c:text(x, y) l.cmds = l.cmds + 1; int(x, 'x'); int(y, 'y') end
       function c:polyline(p)
         l.cmds = l.cmds + 1
         assert(#p >= 4 and #p % 2 == 0 and #p <= 256, 'polyline of ' .. #p / 2 .. ' points')

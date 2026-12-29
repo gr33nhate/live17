@@ -1,6 +1,6 @@
 -- The package itself, driven by random taps on both languages: nothing may fail, nothing may leave the screen, and
 -- no call may work longer than the reader allows.   lua5.4 sim/tests/ui.lua [taps] [seed]
--- ONLY=ru_line (ru_whole, en_line, en_whole): one of the four walks, so that they can go at the same time
+-- ONLY=ru_line (ru_whole, en_line, en_whole, zh_line, zh_whole): one of the six walks, so that they can go at the same time
 local TYPED = {} -- every name the walk typed (see the Russian check)
 local TAPS, SEED = tonumber(arg and arg[1]) or 3000, tonumber(arg and arg[2]) or 1
 local hook = debug.sethook
@@ -8,7 +8,7 @@ local heap, limit = dofile('sim/tests/heap.lua')
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage, only ctx.gc: the game must do without it
 local fails = 0
 local function check(ok, text) if not ok then fails = fails + 1; if fails < 3000 then print('FAIL ' .. text) end end end
-for _, lang in ipairs{ 'ru', 'en' } do
+for _, lang in ipairs{ 'ru', 'en', 'zh' } do
   for _, bank in ipairs{ 'line', 'whole' } do if (os.getenv('ONLY') or lang .. '_' .. bank) == lang .. '_' .. bank then
     local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = SEED * 7 + #lang })
     if bank == 'whole' then fake.package.open_text = nil end
@@ -74,7 +74,7 @@ for _, lang in ipairs{ 'ru', 'en' } do
           if typed ~= '' and not TYPED[typed] then TYPED[typed] = true; TYPED[#TYPED + 1] = typed end
           local known = false
           for _, n in ipairs(TYPED) do if n ~= '' and s:find(n, 1, true) then known = true end end
-          if not S.ru and s ~= 'Русский' and not (top and top[1] == 'letter') and not typed:find('[\208\209]') and not known then check(not (s:find('\208[\144-\191]') or s:find('\209[\128-\143]')), 'Russian on the English screen: ' .. s) end
+          if not S.ru and not s:find('Русский', 1, true) and not (top and top[1] == 'letter') and not typed:find('[\208\209]') and not known then check(not (s:find('\208[\144-\191]') or s:find('\209[\128-\143]')), 'Russian on the English screen: ' .. s) end
         elseif op[1] == 'R' then
           check(op[2] >= -4 and op[2] + op[4] <= 484 and op[3] >= 0 and op[3] + op[5] <= 800, (top and top[1] or '') .. ': a box off the screen')
         end

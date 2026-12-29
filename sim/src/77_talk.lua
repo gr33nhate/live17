@@ -259,7 +259,7 @@ end
 local function temper(p) return p.tr or S.hash(p.n or 1, p.s or 1, (p.f and 1 or 2) + (p.name and #p.name[1] or 0), 29) % 6 + 1 end
 local function moodOf(p) local r = S.hash(S.st.seed, S.st.day, (p.n or 1) * 31 + (p.s or 1), 77) % 10 + 1; return r <= 3 and 1 or r <= 7 and 2 or r <= 8 and 3 or 4 end
 Tk.temper, Tk.moodOf = temper, moodOf
-local function firstName(p) local a = P.pairs(p); return (T(a):match('^%S+')) or '' end
+local function firstName(p) local a = P.pairs(p); return P.first(T(a)) end
 -- a person is named in a scene and in a debt by what does not change: sex, name, family
 local function ref(p, a) a = a or {}; a.pf, a.pn, a.ps, a.nm = p.f and true or false, p.n or 1, p.s or 1, p.name and p.name[2] or nil; return a end
 local function find(a)
@@ -268,7 +268,7 @@ local function find(a)
   end
 end
 local function pairsOf(a) return P.pairs(find(a) or { f = a.pf, n = a.pn, s = a.ps }) end
-local function nameOf(a) local p = find(a); if p then return P.name(p) end; local x, y = pairsOf(a); return T(x) .. ' ' .. T(y) end
+local function nameOf(a) local p = find(a); if p then return P.name(p) end; local x, y = pairsOf(a); return P.join(T(x), T(y)) end
 local function here(p) if p.town ~= S.st.hero.town then return L('Этот человек в другом городе.', 'This person is in another town.') end end
 local function works(t, list)
   for id in list:gmatch('%a+') do if Town.count(t, id) > 0 then return S.T(K.list[K.by[id]].name) end end
@@ -302,7 +302,7 @@ local function mayor(t)
   local v = S.Civic and S.Civic.mayor and S.Civic.mayor(t)
   if type(v) == 'table' then v = (v.n or v.name) and P.name(v) or T(v) end
   if type(v) ~= 'string' or v == '' then v = P.name({ f = false, n = S.hash(S.st.seed, t.id, 5) % 12 + 1, s = S.hash(S.st.seed, t.id, 6) % 16 + 1 }) end
-  return (v:match('%S+$'))
+  return P.last(v)
 end
 local function fill(v, p)
   local s = type(v) == 'table' and sums(T(v)) or v
@@ -316,7 +316,7 @@ local function fill(v, p)
     s = s:gsub('{o} {([^{}|]*)|([^{}|]*)}', function(a, b) return '{o} ' .. (o and o.f and b or a) end):gsub('{o}', function() return name end)
   end
   s = s:gsub('{(%a)}', function(c)
-    if c == 'h' then return (Hero.name():match('^%S+'))
+    if c == 'h' then return P.first(Hero.name())
     elseif c == 'n' then return P.name(p)
     elseif c == 'c' then return Town.name(t)
     elseif c == 'm' then return mayor(t)
@@ -430,7 +430,7 @@ act('lesson', {'Учиться ремеслу','Learn the trade'}, { mins = 60, 
 act('present', {'Подарить','Give a present'}, { tag = 'goods', mins = 30, cost = function() return giftOf()[2] * RATE end })
 
 function Tk.open(p)
-  C.p, C.ru, C.said, C.note, C.ask, C.mode, C.other = p, S.ru, nil, nil, nil, nil, nil
+  C.p, C.ru, C.said, C.note, C.ask, C.mode, C.other = p, S.tongueNo, nil, nil, nil, nil, nil
   C.line = pick(D:get('hello'), nil, p, around(p))
   -- one who is not close yet sees first who is before them: the rags, the suit, the medal, the bad name
   if (p.rel or 0) < 40 and not p.kin then
@@ -617,7 +617,7 @@ end
 scr.talk = function(p)
   local b = gone(p)
   if b then return b end
-  if C.p ~= p or C.ru ~= S.ru then Tk.open(p) end
+  if C.p ~= p or C.ru ~= S.tongueNo then Tk.open(p) end
   local h = S.st.hero
   b = { card(p) }
   if C.said then b[#b + 1] = { 's', C.said } end
@@ -677,7 +677,7 @@ end
 local FULL = { { 14, 0, 0 }, { 15, 0, -5 }, { 14, -34, -9 }, { 12, -28, -7 }, { 15, -24, -7 }, { 14, 0, -6 } }
 local PART = { 4, -2, 8, -3, -4, 5 }
 local function half(a) return a.tpl == 1 and max(4 * RATE, a.amt * 4 // 10) or a.tpl == 2 and 10 * RATE or a.tpl == 3 and a.amt + 8 * RATE or a.tpl == 6 and 14 * RATE or 0 end
-local function reqText(v, a) return (T(v):gsub('{h}', function() return (Hero.name():match('^%S+')) end):gsub('{a}', function() return S.money(a.amt) end):gsub('{b}', function() return S.money(half(a)) end)) end
+local function reqText(v, a) return (T(v):gsub('{h}', function() return P.first(Hero.name()) end):gsub('{a}', function() return S.money(a.amt) end):gsub('{b}', function() return S.money(half(a)) end)) end
 local function owe(p, a, back, kind, days)
   local m = mem()
   m.owed[#m.owed + 1] = ref(p, { amt = back, full = a.amt or back, due = S.st.day + days, town = p.town, k = kind })

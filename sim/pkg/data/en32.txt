@@ -168,3 +168,41 @@ Soon you must repay {1}: {2}. Repay on the person’s page.
 A magnate of the time
 An honest person
 An ordinary person of the century
+ min
+ h 
+System
+The keyboard of the reader did not open.
+The village has clean water now.
+Save failed. Check free space and try again.
+This life was saved by a newer version of the game. Update the game to open it.
+Loaded the backup save.
+minutes
+vehicle
+Language
+chosen
+the war
+the failed harvest
+the crisis
+the good times
+the depression
+rationing and shortages
+the country's debts
+Origin
+Education
+Shifts worked
+Buildings built
+Received
+Spent
+Cash and savings
+Children
+Grandchildren
+Contacts
+Closest contact
+Lives saved
+Pupils taught
+Promises kept
+Legal cases
+Cause of death
+Dishonesty
+Idleness
+Unreliability

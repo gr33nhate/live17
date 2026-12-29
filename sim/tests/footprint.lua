@@ -11,8 +11,8 @@ local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|
 local open=fake.package.open_text
 for _,mode in ipairs{'line','whole'} do
   fake.package.open_text=mode=='line' and open or nil
-  for _,name in ipairs{'ru','en'} do
-    S.setLang(name=='ru')
+  for _,name in ipairs{'ru','en','zh'} do
+    S.setLang(name)
     local n=0
     local block=0
     while true do

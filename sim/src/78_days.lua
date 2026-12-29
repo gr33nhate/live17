@@ -22,7 +22,7 @@ local function say(v, a)
   local s = type(v) == 'table' and S.T(v) or L(v)
   if not s:find('[{<$]') then return s end
   if s:find('{', 1, true) then
-    local name = a and (a.n or a.name) and (P.name(a):match('^%S+')) or ''
+    local name = a and (a.n or a.name) and P.first(P.name(a)) or ''
     local gen, acc = cases(name, a and a.f)
     local t = S.st.towns[hero().town]
     s = s:gsub('{([ngvc])}', function(k) return k == 'n' and name or k == 'g' and gen or k == 'v' and acc or Town.name(t) end)

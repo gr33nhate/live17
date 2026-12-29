@@ -11,7 +11,16 @@ local WOMEN = { {'Анна','Anna'}, {'Мария','Maria'}, {'Вера','Vera'}
 local FAMILY = { {'Коваль','Koval'}, {'Мельник','Melnik'}, {'Бондарь','Bondar'}, {'Гончар','Gonchar'}, {'Лесник','Lesnik'}, {'Рыбак','Rybak'},
   {'Шевчук','Shevchuk'}, {'Сорока','Soroka'}, {'Заяц','Zayats'}, {'Дрозд','Drozd'}, {'Кравец','Kravets'}, {'Столяр','Stolyar'},
   {'Жук','Zhuk'}, {'Чайка','Chaika'}, {'Скрипник','Skripnik'}, {'Пасечник','Pasechnik'} }
-function P.name(p) if p.name then return S.T(p.name) end return S.T((p.f and WOMEN or MEN)[p.n]) .. ' ' .. S.T(FAMILY[p.s]) end
+-- a first name and a surname together: Chinese puts a point between the two of a foreign name
+function P.join(a, b) return a .. (S.zh and '·' or ' ') .. b end
+-- the first name out of a whole one, and the surname. A Chinese name typed by the player has no point: 李雷 is called so
+-- to the face, and the children get 李
+function P.first(s) return s and (S.zh and s:match('^(.-)·') or s:match('^%S+')) or '' end
+function P.last(s)
+  if S.zh then return s:match('·([^·]+)$') or s:match('^[\228-\233][\128-\191][\128-\191]') or s:match('%S+$') or '' end
+  return s:match('%S+$') or ''
+end
+function P.name(p) if p.name then return S.T(p.name) end return P.join(S.T((p.f and WOMEN or MEN)[p.n]), S.T(FAMILY[p.s])) end
 function P.full(p)
   if p.name then return p.name end
   local a,b=(p.f and WOMEN or MEN)[p.n],FAMILY[p.s]

@@ -30,8 +30,8 @@ local S=Sim
 local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local ok,err=pcall(S.L,-1)
 assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
-for _,lang in ipairs{'ru','en','ru'} do
-  S.setLang(lang=='ru')
+for _,lang in ipairs{'ru','en','zh','ru'} do
+  S.setLang(lang)
   local i,block=0,0
   while true do
     local data=read(p,lang..block..'.txt')

@@ -56,18 +56,16 @@ local MILE=S.data({
   mayor={5,{'Город выбрал вас мэром: {1}.','The town elected you mayor: {1}.'}},
   opus={5,{'Дело жизни закончено: {1}.','The work of your life was finished: {1}.'}},
 })
--- a pair of texts written out in both languages. The other language is read only when the bank goes by line, otherwise the text of the screen stands for both
+-- a text written out in every language: { рус, eng, z = 中文 }. Another language is read only when the bank goes by line, otherwise the text of the screen stands for both
 local function plain(p)
   if type(p)~='table' then return {p or '',p or ''} end
-  local was,out=S.ru,{}
-  out[1]=S.T(p); out[2]=out[1]
-  if S.bankMode=='line' then
-    S.ru=not was
-    local ok,s=pcall(S.T,p)
-    S.ru=was
-    if ok and s then out[2]=s end
+  local here,out=S.T(p),{}
+  for i,l in ipairs{'ru','en','zh'} do
+    local s=here
+    if l~=S.lang and S.bankMode=='line' then s=S.within(l,S.T,p) or here end
+    if i<3 then out[i]=s else out.z=s end
   end
-  return was and out or {out[2],out[1]}
+  return out
 end
 function M.mile(kind,name)
   local h=S.st.hero
@@ -88,45 +86,45 @@ function M.miles(top)
   for i,q in ipairs(pick) do
     local e=h.miles[q[1]]
     local x=plain(MILE:get(e[2])[2])
-    out[i]={S.st.y0+e[1]//336,S.F(x[1],e[3][1]),S.F(x[2],e[3][2])}
+    out[i]={S.st.y0+e[1]//336,S.F(x[1],e[3][1]),S.F(x[2],e[3][2]),z=S.F(x.z,e[3].z or e[3][2])}
   end
   return out
 end
-local function row(b,ru,en,v) b[#b+1]={'r',L(ru,en),tostring(v)} end
+local function row(b,name,v) b[#b+1]={'r',name,tostring(v)} end
 U.screens.biography=function()
   local st,h=S.st,S.st.hero
   local b={{'h',H.name()},{'s',S.Secret.title(h)}}
-  row(b,'Возраст','Age',H.age())
-  row(b,'Происхождение','Origin',S.Story.originTitle() or T.name(st.towns[h.born or h.startTown or h.town]))
-  row(b,'Образование','Education',h.edu..'/3')
-  row(b,'Смен за жизнь','Shifts worked',h.shifts)
-  row(b,'Построено','Buildings built',h.built or 0)
+  row(b,L('Возраст','Age'),H.age())
+  row(b,L('Происхождение','Origin'),S.Story.originTitle() or T.name(st.towns[h.born or h.startTown or h.town]))
+  row(b,L('Образование','Education'),h.edu..'/3')
+  row(b,L('Смен за жизнь','Shifts worked'),h.shifts)
+  row(b,L('Построено','Buildings built'),h.built or 0)
   for _,j in ipairs(h.posts or {}) do
     local t=st.towns[j.town]
     b[#b+1]={'s',(st.y0+j.day//336)..' · '..T.name(t)..' · '..S.Work.postName(j.k,j.plot,j.tier,st.y0+j.day//336)}
   end
   b[#b+1]={'s',S.F(L('Движение денег с {1} года без переводов между своими счетами.','Cash flow since {1}, excluding transfers between your accounts.'),st.y0+(h.sinceBio or st.day)//336)}
-  row(b,'Получено','Received',money(h.earnedLife))
-  row(b,'Потрачено','Spent',money(h.spentLife))
-  row(b,'Деньги и вклад','Cash and savings',S.money(h.cash+h.bank))
-  row(b,'Дети','Children',#(st.fam and st.fam.kids or {}))
-  if st.fam and st.fam.gk and st.fam.gk[1] then row(b,'Внуки','Grandchildren',#st.fam.gk) end
-  row(b,'Знакомые','Contacts',#h.pp)
+  row(b,L('Получено','Received'),money(h.earnedLife))
+  row(b,L('Потрачено','Spent'),money(h.spentLife))
+  row(b,L('Деньги и вклад','Cash and savings'),S.money(h.cash+h.bank))
+  row(b,L('Дети','Children'),#(st.fam and st.fam.kids or {}))
+  if st.fam and st.fam.gk and st.fam.gk[1] then row(b,L('Внуки','Grandchildren'),#st.fam.gk) end
+  row(b,L('Знакомые','Contacts'),#h.pp)
   local best
   for _,p in ipairs(h.pp) do if not best or p.rel>best.rel then best=p end end
   if best then
-    row(b,'Самый близкий','Closest contact',S.People.name(best))
+    row(b,L('Самый близкий','Closest contact'),S.People.name(best))
     if h.dead and best.rel>=60 then b[#b+1]={'s',S.F(L('{1} бережёт память о вас.','{1} cherishes your memory.'),S.People.name(best))} end
   end
-  row(b,'Спасено жизней','Lives saved',S.Check.n('saved'))
-  row(b,'Выпущено учеников','Pupils taught',S.Check.n('taught'))
-  row(b,'Сдержано обещаний','Promises kept',S.Check.n('kept'))
-  row(b,'Судебные дела','Legal cases',h.cases or 0)
+  row(b,L('Спасено жизней','Lives saved'),S.Check.n('saved'))
+  row(b,L('Выпущено учеников','Pupils taught'),S.Check.n('taught'))
+  row(b,L('Сдержано обещаний','Promises kept'),S.Check.n('kept'))
+  row(b,L('Судебные дела','Legal cases'),h.cases or 0)
   for _,id in ipairs(S.Press.history) do
     local n=h.periods and h.periods[id]
     if n then b[#b+1]={'r',S.T(S.Press.KINDS:get(id).t),tostring(n)} end
   end
-  if h.dead then row(b,'Причина смерти','Cause of death',S.T(H.CAUSE[h.dead.cause] or H.CAUSE.ill)) end
+  if h.dead then row(b,L('Причина смерти','Cause of death'),S.T(H.CAUSE[h.dead.cause] or H.CAUSE.ill)) end
   b[#b+1]={'g',{L('Поступки','Deeds'),U.link('deeds')},{L('Истории','Stories'),U.link('chapters')},
     {L('Особенности','Traits'),U.link('perks')},{L('Репутация','Standing'),U.link('rep')}}
   return b

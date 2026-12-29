@@ -1128,7 +1128,7 @@ local function keyOf()
   local raster = S.Raster.able() and not M.quick and not M.layered()
   local big, center, _, pin = look()
   -- the chosen hex is drawn on top (selRing), so a tap never makes the picture again
-  return table.concat({ raster and 'r' or budget, view(), big and 1 or 0, center, pin or M.shot.from, M.traceId or 0, st.day // 28, S.ru and 1 or 0, st.seed }, ':'), raster
+  return table.concat({ raster and 'r' or budget, view(), big and 1 or 0, center, pin or M.shot.from, M.traceId or 0, st.day // 28, S.tongueNo, st.seed }, ':'), raster
 end
 -- The picture on show stays until the next one is ready: M.view says what it shows, and after a swipe it is drawn at
 -- once moved to its new place, with an empty strip at the edge, while the next one is made behind it.

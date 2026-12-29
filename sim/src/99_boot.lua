@@ -2,10 +2,12 @@
 local S = Sim
 local U, W, Hero, Town, L = S.U, S.W, S.Hero, S.Town, S.L
 local LANG = 'simlang.txt'
-function S.setLang(ru)
-  S.ru = ru
+-- 'ru', 'en' or 'zh'; the tests say true for Russian and false for English
+function S.setLang(lang)
+  S.tongue(lang == true and 'ru' or lang or 'en')
+  U.retongue()
   if S.Map then S.Map.forget() end -- the names over the kept picture are in the other language
-  if ctx and ctx.storage then pcall(function() ctx.storage:write(LANG, ru and 'ru' or 'en') end) end
+  if ctx and ctx.storage then pcall(function() ctx.storage:write(LANG, S.lang) end) end
   U.page = 1
 end
 -- eleven seconds more from this moment, thirty at most for one call (docs, section 2); it takes no number
@@ -177,7 +179,12 @@ function on_load(c)
   S.measure()     -- while the memory is empty
   S.Fit.start()
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
-  S.ru = ok and type(s) == 'string' and s:match('^ru') ~= nil -- English until the player asks for Russian
+  s = ok and type(s) == 'string' and s:match('^%a%a')
+  if not s then -- the first start: Chinese on a Chinese reader, English on any other until the player asks for Russian
+    local there, l = pcall(function() return ctx.i18n.locale end)
+    s = there and type(l) == 'string' and l:match('^zh') or 'en'
+  end
+  S.tongue(s)
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
   U.home('start')
   S.Log.took('open', t0)

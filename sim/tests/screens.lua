@@ -9,7 +9,7 @@ for _, size in ipairs({ '480x800', '552x768', '758x1024', '688x1144' }) do
   local PAGE = math.max(math.min(SW, SH * 3 // 5), math.min(SW, 480))
   local TALL = math.min(SH, PAGE * 5 // 3)
   local LEFT, TOP = (SW - PAGE) // 2, (SH - TALL) // 2
-  local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, seed = 9, screen = size, pixels = true, files = { ['simlang.txt'] = 'ru' } })
+  local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, seed = 9, screen = size, pixels = true, files = { ['simlang.txt'] = os.getenv('LANGX') or 'ru' } })
   ctx = fake
   dofile(pkg); on_load(fake)
   local S = Sim; local U, Fit = S.U, S.Fit

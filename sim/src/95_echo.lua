@@ -710,7 +710,7 @@ local function say(v, a, sum)
     s = s:gsub('{([nvmstc])}', function(k)
       if k == 'n' then return name elseif k == 's' then return sum or '' elseif k == 'c' then return Town.name(Hero.town())
       elseif k == 'v' then   -- «с Иваном», «с Анной»
-        local n = name:match('^%S+') or ''
+        local n = S.People.first(name)
         local x = n:match('^(.*)а$')
         if not S.ru then return n elseif x then return x .. ((x:find('ж$') or x:find('ш$') or x:find('ч$') or x:find('щ$') or x:find('ц$')) and 'ей' or 'ой') end
         x = n:match('^(.*)я$')
@@ -853,8 +853,9 @@ local function run(o, a)
   end
   for _, s in ipairs(r.t) do out[#out + 1] = s end
   if r.m ~= 0 then sm[1] = (r.m > 0 and '+' or '-') .. S.money(r.m > 0 and r.m or -r.m) end
-  for k, n in ('mood настроение health здоровье energy бодрость fame известность'):gmatch('(%a+) (%S+)') do
-    if r[k] and r[k] ~= 0 then sm[#sm + 1] = (S.ru and n or k) .. ' ' .. signed(r[k]) end
+  for _, q in ipairs{ { 'mood', L('настроение', 'mood') }, { 'health', L('здоровье', 'health') }, { 'energy', L('бодрость', 'energy') }, { 'fame', L('известность', 'fame') } } do
+    local n = r[q[1]]
+    if n and n ~= 0 then sm[#sm + 1] = q[2] .. ' ' .. signed(n) end
   end
   if sm[1] then out[#out + 1] = '(' .. table.concat(sm, ', ') .. ')' end
   local d = get(a.k)

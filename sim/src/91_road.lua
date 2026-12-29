@@ -85,10 +85,10 @@ end
 -- what the numbers were, in words one can count
 local function tally(x)
   local s = {}
-  local function w(v, ru, en) if v and v ~= 0 then s[#s + 1] = L(ru, en) .. ' ' .. (v > 0 and '+' or '') .. v end end
-  w(x.t, 'минут', 'minutes'); w(x.e, 'бодрость', 'energy'); w(x.h, 'здоровье', 'health'); w(x.s, 'сытость', 'food')
+  local function w(v, name) if v and v ~= 0 then s[#s + 1] = S.T(name) .. ' ' .. (v > 0 and '+' or '') .. v end end
+  w(x.t, {'минут', 'minutes'}); w(x.e, {'бодрость', 'energy'}); w(x.h, {'здоровье', 'health'}); w(x.s, {'сытость', 'food'})
   if x.c then s[#s + 1] = (x.c > 0 and '+' or '') .. S.money(x.c * RATE) end
-  w(x.r, 'еда в запасе', 'food in store'); w(x.k, 'состояние машины', 'vehicle')
+  w(x.r, {'еда в запасе', 'food in store'}); w(x.k, {'состояние машины', 'vehicle'})
   return s[1] and ' (' .. table.concat(s, ', ') .. ')' or ''
 end
 

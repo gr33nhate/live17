@@ -133,10 +133,11 @@ def compact_offsets(at):
     return "".join(parts)
 
 
-def data_files(ru, en, *, compact=False, decks=None):
-    """The lines and a single line of encoded offsets, including the final line."""
+def data_files(ru, en, *, compact=False, decks=None, more=None):
+    """The lines and a single line of encoded offsets, including the final line. more: { language: its lines }, with the
+    same numbers as ru and en."""
     files = {}
-    sections = [("ru", ru), ("en", en)]
+    sections = [("ru", ru), ("en", en), *(more or {}).items()]
     if decks is not None:
         sections.append(("decks", [FIRST, *decks]))
     for name, lines in sections:

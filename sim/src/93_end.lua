@@ -202,7 +202,7 @@ local function nameP(h)
   return { a[1] .. ' ' .. b[1], a[2] .. ' ' .. b[2] }
 end
 local function natP(t) return (S.st.nn or 1) > 1 and W.NATIONS[(W.natOf(t) + S.st.seed) % #W.NATIONS + 1] end
-local function dateOf(s) return string.format('%02d.%02d.%d', s.day % 28 + 1, s.day % 336 // 28 + 1, s.y0 + s.day // 336) end
+local function dateOf(s) return S.dmy(s.day, s.y0) end
 local function meta()
   local st, h = S.st, hero()
   return { seed = st.seed, n = nameP(h), c = Town.pair(Hero.town()), cash = h.cash + h.bank, day = st.day, y0 = st.y0 }
@@ -280,9 +280,9 @@ local function marks(top)
     local e = d[i]
     if #out >= top then break end
     if e[2]=="life" and not e[4] then
-    local ru, en = S.Press.line(e, true), S.Press.line(e, false)
+    local ru, en, zh = S.Press.line(e, 'ru'), S.Press.line(e, 'en'), S.Press.line(e, 'zh')
     -- a language that could not be read keeps an empty line: it is left out there
-    if #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en }) end
+    if #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en, z = zh ~= '' and zh or nil }) end
     end
   end
   for i = #out, 1, -1 do table.insert(best, out[i]) end
@@ -424,7 +424,7 @@ scr.obit = function()
     end
     for _, q in ipairs(type(a) == 'table' and type(a[1]) == 'table' and a or { a, b }) do py = para(T(q), 16, py, 448, 18, 3) + 4 end
     for _, e in ipairs(marks(4)) do
-      if py < y + 500 then U.bold(16, py, e[1] .. '', 16); py = para(S.L(e[2], e[3]), 74, py, 390, 16, 2) + 3 end
+      if py < y + 500 then U.bold(16, py, e[1] .. '', 16); py = para(S.zh and e.z or S.L(e[2], e[3]), 74, py, 390, 16, 2) + 3 end
     end
     -- what was left undone: a debt to a friend, and what other modules add
     local u, owe = {}, 0
@@ -661,7 +661,7 @@ end end
 scr.clan = function()
   local z = Z()
   local r, w, hon = z.relic, z.will, z.hon
-  local b = { { 'h', L('Род: ', 'The house of ') .. Hero.name():match('%S+$') }, { 's', L('поколение ', 'generation ') .. #z.heads + 1 },
+  local b = { { 'h', L('Род: ', 'The house of ') .. P.last(Hero.name()) }, { 's', L('поколение ', 'generation ') .. #z.heads + 1 },
     { 'bar', L('Честь рода', 'Honour of the name'), (hon + 100) // 2, hon .. '' } }
   if r then
     b[4] = { 's', L('Из ящика комода: ', 'From the drawer: ') .. (r == 'watch' and L('часы, которые спешат', 'the watch that runs fast')
@@ -786,7 +786,7 @@ scr.bio = function(i)
   if not e then return { { 'h', L('Подробности не сохранились.', 'No details are left.') } } end
   local b = { { 'h', L('Прожитая жизнь', 'A finished life') }, { 't', T(e.n) .. ' (' .. e.b .. ' — ' .. e.d .. '), ' .. T(D:get(23 + e.k)[4]) .. '. ' .. lifeLine(e) .. '.' },
     { 't', verdict(e.sc) .. ': ' .. e.sc .. '/100.' }, { 't', e.w and '«' .. T(e.w) .. '»' or '' } }
-  for _, m in ipairs(e.x) do local s = S.L(m[2], m[3]); if s ~= '' then b[#b + 1] = { 's', m[1] .. ' · ' .. s } end end
+  for _, m in ipairs(e.x) do local s = S.zh and m.z or S.L(m[2], m[3]); if s ~= '' then b[#b + 1] = { 's', m[1] .. ' · ' .. s } end end
   return b
 end
 
@@ -839,7 +839,7 @@ scr.menu = function()
     { 'b', L('Сохранения', 'Saves'), go('slots') },
     { 'b', L('Миры и прожитые жизни', 'Worlds and finished lives'), library(1) },
     { 'b', L('Как играть', 'How to play'), go('help') },
-    { 'b', L('Язык: русский', 'Language: English'), function() S.setLang(not S.ru) end },
+    { 'b', L('Язык: русский', 'Language: English'), go('lang') },
     { 'b', L('Журнал ошибок', 'Error log'), go('log') },
     { 'b', L('Новая жизнь', 'New life'), go('creator') },
     { 'b', L('Выйти в начало', 'Exit to the start screen'), function() if not live or S.save() then U.home('start') end end },
@@ -850,11 +850,19 @@ scr.menu = function()
     end },
     { 's', 'Life17 ' .. S.ver .. (st and L(' · мир #', ' · world #') .. st.seed or '') .. ' · ' .. S.memKB() .. ' KB' } }
 end
+-- every language is called by its own name, so that whoever cannot read the screen finds the way out
+scr.lang = function()
+  local b = { { 'h', L('Язык', 'Language') } }
+  for _, l in ipairs{ { 'en', 'English' }, { 'ru', 'Русский' }, { 'zh', '中文' } } do
+    b[#b + 1] = { 'b', l[2], function() if l[1] ~= S.lang then S.setLang(l[1]) end; U.back() end, S.lang == l[1] and L('выбран', 'chosen') or nil }
+  end
+  return b
+end
 local start0 = scr.start
 scr.start = function()
   local b = start0()
   table.insert(b, { 'g', { L('Сохранения', 'Saves'), go('slots') }, { L('Картотека', 'Library'), library(2) },
-    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English' or 'Русский', function() S.setLang(not S.ru) end }, { L('Выход', 'Leave'), function() if S.st and S.st.hero and not S.st.hero.dead and not S.save() then return end; S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
+    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English · 中文' or S.zh and 'English · Русский' or '中文 · Русский', go('lang') }, { L('Выход', 'Leave'), function() if S.st and S.st.hero and not S.st.hero.dead and not S.save() then return end; S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
   return b
 end
 local n = #U.dealsMore

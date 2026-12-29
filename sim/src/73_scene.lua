@@ -51,7 +51,7 @@ scr.scene = function()
   if who and S.Face then b[#b + 1] = { 'img', 96, function(g, x, y) S.Face.who(g, x, y, 0.8, who); U.bold(x + 96, y + 30, S.People.name(who), 20) end } end
   if e.out then
     -- the outcome was written in the language of that moment: after a switch only the way on is left
-    if e.ol == (S.ru and 1 or 0) then b[#b + 1] = { 't', e.out } end
+    if e.ol == S.tongueNo then b[#b + 1] = { 't', e.out } end
     b[#b + 1] = { 'gap', 10 }
     local left = Scene.left and Scene.left() or 0
     if left > 0 then b[#b + 1] = { 'b', L('Остановиться сегодня', 'Stop here today'), function() Scene.halt(); done() end, L('осталось дней: ', 'days left: ') .. left } end
@@ -69,7 +69,7 @@ scr.scene = function()
       if S.st.hero.dead then S.forget(); U.home('dead'); return end
       if out == false then return end
       if S.Self then S.Self.deed(o.mark) end
-      if type(out) == 'string' and out ~= '' then e.out, e.ol = out, S.ru and 1 or 0 else done() end
+      if type(out) == 'string' and out ~= '' then e.out, e.ol = out, S.tongueNo else done() end
     end, nil, no }
   end
   return b

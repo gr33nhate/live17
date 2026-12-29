@@ -395,7 +395,7 @@ local STORIES = {
       o = { { {'Отдать $20 на колодец', 'Give $20 for the well'}, function(p, s)
                 if not invest(s.home, 'well', 20, 20) then return false end
                 p.energy = max(5, p.energy - 20); s.n = 1; calm(p, 10)
-                say(L('Колодец','Well'), 'Деревня получила чистую воду.', 'The village has clean water now.')
+                S.news({'Деревня получила чистую воду.', 'The village has clean water now.'}, 0)
               end },
             { {'Беречь деньги и ехать', 'Keep the money and go'} } },
       aim = {'Добраться до города {c}', 'Reach {c}'}, done = function(p, s) return at(s.cid) end },

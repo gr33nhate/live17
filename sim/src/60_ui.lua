@@ -13,27 +13,76 @@ S.U = U
 local W, H, PAD, TOP, DOCK = 480, 800, 16, 86, 706
 local BOT = 700   -- the foot of the page: higher when the buttons that turn the pages are shown
 local fonts = {}
+-- Chinese signs are dense: the smallest letters grow a little. Fewer sizes, for every sign is drawn anew for each of them
+-- (about 12 ms on the reader)
+local function sizeOf(n)
+  if not S.zh then return n end
+  return n <= 14 and 16 or n <= 18 and 18 or n <= 21 and 20 or n <= 23 and 22 or n <= 26 and 24 or n
+end
 local function font(n)
+  n = sizeOf(n)
   local f = fonts[n]
   if not f then
     local F = ctx and ctx.fonts
-    local ok, v = pcall(function() return (S.timed('font', S.Fit.font, F, n)) end)
+    -- the sample makes the reader take a file that has Chinese signs, whatever the language of the system
+    local ok, v = pcall(function() return (S.timed('font', S.Fit.font, F, n, S.zh and '中' or nil)) end)
     f = ok and v or F and F.small
     fonts[n] = f
   end
   return f
 end
 U.font = font
+-- CHINESE. The game joins its lines of pieces with spaces and Latin points. In a finished Chinese line there are no spaces
+-- between the signs, and the points are wide. Every line passes here where it is measured and where it is drawn
+local WIDE = { [','] = '，', ['.'] = '。', [':'] = '：', [';'] = '；', ['?'] = '？', ['!'] = '！' }
+local SIGN = '([\227-\239][\128-\191][\128-\191])'
+local han
+function han(s)
+  if not S.zh or type(s) ~= 'string' or not s:find('[\227-\239]') then return s end
+  s = s:gsub('«', '“'):gsub('»', '”')
+  if s:find('[()]') then s = s:gsub(' *%(', '（'):gsub('%) ?', '）') end
+  local no = s:match('^%d+%. ') -- the number of a line in a list
+  if no then return no .. han(s:sub(#no + 1)) end
+  if s:find('[,.:;?!]') then
+    s = s:gsub('\226\128\157([,:;.])%f[^.] *', function(b) return '”' .. WIDE[b] end)
+    s = s:gsub(SIGN .. '([,:;?!]) *', function(a, b) return a .. WIDE[b] end):gsub(SIGN .. '%.%f[^%.] *', '%1。')
+    s = s:gsub('([,:;]) +', WIDE):gsub('([%d%%])%. +%f[\227-\239]', '%1。'):gsub('([%d%%])%.$', '%1。')
+  end
+  -- the code puts a number after its words: "days left: 5" is 剩余5天
+  if s:find('天数：', 1, true) then s = s:gsub('天数：(%d+)', '%1天') end
+  if s:find('周数：', 1, true) then s = s:gsub('周数：(%d+)', '%1周') end
+  if s:find(' ', 1, true) then s = s:gsub(SIGN .. ' +%f[\227-\239]', '%1'):gsub(' +(\226\128\156)', '%1'):gsub('(\226\128\157) +%f[\227-\239]', '%1') end
+  return s
+end
+U.han = han
+-- The commonest signs (line 0 of the Chinese texts) are drawn once out of sight, eight at a step: the reader keeps what
+-- it has drawn, and a page opens without waiting for each of them
+local warmed = 0
+function U.warm(open)
+  if not S.zh or warmed >= 600 then return false end
+  if not open then return true end
+  local ok = pcall(function()
+    local all = S.common()
+    local a, b = utf8.offset(all, warmed % 300 + 1), utf8.offset(all, warmed % 300 + 9) or #all + 1
+    if not a or a > #all then error('no more', 0) end
+    local tray = S.Fit.layer(8, 8) -- the map wants all the layers there are: this one is let go at once
+    local done, err = pcall(tray.draw, tray, function(c) c:text(0, 0, all:sub(a, b - 1), { font = font(warmed < 300 and 20 or 16) }) end)
+    tray:release()
+    if not done then error(err, 0) end
+  end)
+  warmed = ok and warmed + 8 or warmed < 300 and 300 or 600
+  return true
+end
 -- the first use of a size reads the font from the card: the sizes of the common pages are opened behind the menu
 local SIZES = { 14, 16, 17, 18, 20, 22, 24 }
 function U.fontAhead(open)
-  for _, n in ipairs(SIZES) do if not fonts[n] then if open then font(n) end return true end end
+  for _, n in ipairs(SIZES) do if not fonts[sizeOf(n)] then if open then font(n) end return true end end
   return false
 end
-local function width(s, n) local f = font(n); return f and f.measure and S.Fit.back(f:measure(s)) or #s * n // 2 end
+local function width(s, n) local f = font(n); return f and f.measure and S.Fit.back(f:measure(han(s))) or #s * n // 2 end
 U.width = width
 local g
-local function text(x, y, s, n) g:text(x, y, s, { font = font(n) }) end
+local function text(x, y, s, n) g:text(x, y, han(s), { font = font(n) }) end
 U.text = text
 local function fill(x, y, w, h) g:rect(x, y, w, h, { fill = true }) end
 U.fill = fill
@@ -50,12 +99,60 @@ function U.paper(x, y, w, h) g:rect(x, y, w, h, { fill = true, color = 0 }) end
 
 -- Lines of a text that fit a width; remembered until the screen changes
 local wrapped,wrapCount = {},0
+-- Chinese goes to the next line after any sign, but a line does not begin with a point or a closing bracket and does not
+-- end with an opening one. Signs are of one width, so a line is counted and not measured again at every step
+local signW = {}
+local NOT_FIRST, NOT_LAST = '，。、：；？！）》」』”’…·—', '（《「『“‘'
+local function piece(c, n)
+  local b = c:byte()
+  if b >= 228 and b <= 233 then c = '中' end
+  local t = signW[n]
+  if not t then t = {}; signW[n] = t end
+  local v = t[c]
+  if not v then
+    -- figures and letters are measured beside a sign: with no TTF font the reader draws a mixed line in the larger face
+    v = width('中', n)
+    if c ~= '中' then v = width('中' .. c, n) - v end
+    if #c <= 3 then t[c] = v end
+  end
+  return v
+end
+-- where the pieces of the line being filled begin and how wide they are: two tables for all the lines there will be
+local at, ws = {}, {}
+local function rows(s, n, w, out)
+  for para in (han(s) .. '\n'):gmatch('(.-)\n') do
+    local k, x, i = 0, 0, 1
+    local function sign(j) return para:sub(at[j], at[j + 1] - 1) end
+    while i <= #para do
+      -- letters and figures stay together, a space or a sign stands alone
+      local c = para:match('^[\33-\126\195\208\209][\33-\126\195\208\209\128-\191]*', i)
+      local v = c and piece(c, n)
+      if not c or v > w then c = para:match('^[%z\1-\127\194-\244][\128-\191]*', i) or para:sub(i, i); v = piece(c, n) end
+      at[k + 1], at[k + 2], ws[k + 1] = i, i + #c, v
+      if x + v > w and k > 0 and c ~= ' ' then
+        local b = k + 1
+        while b > 2 and k + 1 - b < 8 and (NOT_FIRST:find(sign(b), 1, true) or NOT_LAST:find(sign(b - 1), 1, true)) do b = b - 1 end
+        if NOT_FIRST:find(sign(b), 1, true) or NOT_LAST:find(sign(b - 1), 1, true) then b = k + 1 end
+        out[#out + 1] = para:sub(at[1], at[b] - 1):gsub(' +$', '')
+        while b <= k and sign(b) == ' ' do b = b + 1 end
+        x = 0
+        for q = b, k do at[q - b + 1], ws[q - b + 1] = at[q], ws[q]; x = x + ws[q] end
+        k = k + 1 - b
+      else k, x, i = k + 1, x + v, i + #c end
+    end
+    out[#out + 1] = k > 0 and para:sub(at[1]):gsub(' +$', '') or ''
+  end
+  return out
+end
+-- another language: other letters, other widths, other lines
+function U.retongue() fonts, signW, wrapped, wrapCount = {}, {}, {}, 0 end
 local function wrap(s, n, w)
   local key = n .. ':' .. w .. ':' .. s
   local out = wrapped[key]
   if out then return out end
   out = {}
-  for para in (s .. '\n'):gmatch('(.-)\n') do
+  if S.zh then rows(tostring(s), n, w, out)
+  else for para in (s .. '\n'):gmatch('(.-)\n') do
     local line = ''
     for word in para:gmatch('%S+') do
       if width(word, n) > w then
@@ -71,7 +168,7 @@ local function wrap(s, n, w)
       end
     end
     out[#out + 1] = line
-  end
+  end end
   if wrapCount>=96 then wrapped,wrapCount={},0 end
   wrapCount=wrapCount+1
   wrapped[key] = out
@@ -82,12 +179,13 @@ U.wrap = wrap
 -- out for 16 comes a quarter wider there. Words are left out from the end, then letters
 function U.clip(s, n, w)
   if width(s, n) <= w then return s end
+  if S.zh then return (wrap(s, n, w - width('…', n))[1] or '') .. '…' end
   local cut = wrap(s, n, w - width('..', n))[1] or ''
   while cut:find('[%s%p]$') and not cut:find('[%)%%]$') do cut = cut:sub(1, -2) end
   return cut .. (cut:find('%s') and '..' or '.')
 end
 -- the reader draws small texts with letters of 20 (no TTF font): lines that stand close are moved apart
-function U.big() return width('Проба', 16) > 54 end
+function U.big() if S.zh then return width('中', 16) > 20 end return width('Проба', 16) > 54 end
 -- the first of the ways to say it that fits
 function U.pick(w, n, ...)
   local t = { ... }
@@ -172,13 +270,15 @@ function U.redraw() if ctx and ctx.invalidate then pcall(ctx.invalidate, ctx) en
 local function hit(x, y, w, h, fn) U.hits[#U.hits + 1] = { x, y, w, h, fn } end
 U.hit = hit
 
+-- the step of the small lines: a reader without a Chinese font of its own has signs of 24 only
+local function small() return S.zh and (U.big() and 27 or 22) or 21 end
 -- how tall a block is; the wrapped lines are kept in the block for the drawing
 local function tall(b)
   local kind = b[1]
   if kind == 'h' then b.lines = wrap(b[2], 26, W - 2 * PAD); return #b.lines * 32 + 8
   elseif kind == 't' then b.lines = wrap(b[2], 20, W - 2 * PAD); return #b.lines * 26 + 6
   elseif kind == 'note' then b.lines = wrap(b[2], 20, W - 2 * PAD - 20); return #b.lines * 26 + 22
-  elseif kind == 's' then b.lines = wrap(b[2], 16, W - 2 * PAD); return #b.lines * 21 + 4
+  elseif kind == 's' then b.lines = wrap(b[2], 16, W - 2 * PAD); return #b.lines * small() + 4
   elseif kind == 'r' then
     -- a label too long for its column takes a line of its own, so the value never runs over it
     b.up = width(b[2], 20) > 162
@@ -191,7 +291,7 @@ local function tall(b)
     local sub = b[4] and width(b[4], 16) + 14 or 0
     b.lines = wrap(b[2], 20, W - 2 * PAD - 24 - sub)
     b.why = b[5] and wrap(b[5], 16, W - 2 * PAD - 24) or nil
-    return #b.lines * 26 + 16 + (b.why and #b.why * 21 or 0) + 8
+    return #b.lines * 26 + 16 + (b.why and #b.why * small() or 0) + 8
   elseif kind == 'g' then return ((#b - 1) + 1) // 2 * 52
   elseif kind == 'img' then return b[2] end
   return 0
@@ -207,7 +307,7 @@ local function draw(b, y)
     U.round(PAD, y, W - 2 * PAD, h, 6); fill(PAD + 5, y + 6, 3, h - 12)
     for i, line in ipairs(b.lines) do text(PAD + 16, y + 6 + (i - 1) * 26, line, 20) end
   elseif kind == 's' then
-    for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * 21, line, 16) end
+    for i, line in ipairs(b.lines) do text(PAD, y + (i - 1) * small(), line, 16) end
   elseif kind == 'r' then
     text(PAD, y, b[2], 20)
     if b.up then y = y + 26 end
@@ -231,7 +331,7 @@ local function draw(b, y)
     else U.round(PAD, y, W - 2 * PAD, h); foot(PAD, y, W - 2 * PAD, h) end
     for i, line in ipairs(b.lines) do text(PAD + 12, y + 8 + (i - 1) * 26, line, 20) end
     if b[4] then text(W - PAD - 10 - width(b[4], 16), y + 11, b[4], 16) end
-    if b.why then for i, line in ipairs(b.why) do text(PAD + 12, y + h + 2 + (i - 1) * 21, line, 16) end end
+    if b.why then for i, line in ipairs(b.why) do text(PAD + 12, y + h + 2 + (i - 1) * small(), line, 16) end end
     if not off and b[3] then hit(PAD, y, W - 2 * PAD, h, b[3]) end
   elseif kind == 'g' then
     local cw = (W - 2 * PAD - 12) // 2
@@ -279,7 +379,7 @@ function U.btn(x, y, w, h, label, fn, heavy, on)
   local size = width(label, 20) > w - 12 and 16 or 20
   if size == 16 and width(label, 16) > w - 6 then
     -- large letters: two lines where the button is high enough
-    local two = h >= 40 and label:find(' ', 1, true) and wrap(label, 16, w - 8)
+    local two = h >= 40 and (S.zh or label:find(' ', 1, true)) and wrap(label, 16, w - 8)
     if two and #two == 2 and width(two[1], 16) <= w - 6 and width(two[2], 16) <= w - 6 then
       mid(x, w, y + h // 2 - 20, two[1], 16, heavy or on); label, y = two[2], y + 9
     else label = U.clip(label, 16, w - 6) end
@@ -331,10 +431,10 @@ local function frame()
   local x = W - 8
   local purse, gap = 78 + width(S.money(h.cash), 20) + 8, 12
   local names = { L('Настр', 'Mood'), L('Сыт', 'Fed'), L('Сил', 'Str'), L('Зд', 'Hl') }
-  local function whole() local n = width(' ' .. h.mood .. ' ' .. h.food .. ' ' .. h.energy .. ' ' .. h.health, 17) + 3 * gap; for _, s in ipairs(names) do n = n + width(s, 17) end return n end
+  local function whole() local n, v = 3 * gap, { h.mood, h.food, h.energy, h.health }; for i, s in ipairs(names) do n = n + width(s .. ' ' .. v[i], 17) end return n end
   if whole() > x - purse then
     gap = 7
-    if whole() > x - purse then names = { L('На', 'Md'), L('Сы', 'Fd'), L('Си', 'St'), L('Зд', 'Hl') } end
+    if whole() > x - purse then names = S.zh and { '心', '饱', '力', '健' } or { L('На', 'Md'), L('Сы', 'Fd'), L('Си', 'St'), L('Зд', 'Hl') } end
   end
   -- a figure that has gone bad is framed and bold; a tap on the figures opens the body and what to do about it
   local x1 = x
@@ -359,7 +459,7 @@ local function frame()
   end
   fill(60, 36, 2, 44)
   bold(70, 39, S.weekdayName(), 17)
-  text(70, 58, string.format('%02d.%02d.%d', st.day % 28 + 1, S.month(), S.year()), 16)
+  text(70, 58, S.dmy(st.day), 16)
   fill(198, 36, 2, 44)
   local job = h.job
   local line1 = S.Hero.post(h) or L('Без работы', 'No work')

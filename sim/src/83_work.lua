@@ -1204,7 +1204,7 @@ scr.work = function()
     if (k.cat == 'civic' and k.pub and 3 or (v.tier >= 3 or load == 1) and 2 or 1) == tab then
       shown = shown + 1
       b[#b + 1] = { 's', T(k.name) .. ' · ' .. (load == 3 and L('тяжёлая', 'heavy') or load == 2 and L('на ногах', 'on your feet') or L('сидячая', 'desk'))
-        .. L(' · нужно: ', ' · needs: ') .. T(K.edu[K.tier[v.tier].edu + 1]) .. ' · ' .. craft(r) }
+        .. L(' · нужно: ', ' · needs: ') .. (S.zh and K.tier[v.tier].edu == 0 and '不限学历' or T(K.edu[K.tier[v.tier].edu + 1])) .. ' · ' .. craft(r) }
       b[#b + 1] = button('apply', nil, v, M.title(t, v.plot, v.tier), money(weekPay(h, {town=t.id, plot=v.plot, tier=v.tier})) .. L(' в нед.', ' a week'))
     end
   end
@@ -1292,7 +1292,7 @@ local function finish(r, stop)
   flow = nil
   if h.dead then S.forget(); U.home('dead'); return end
   w.rem = r.want - r.n
-  r.stop, r.paid, r.ru = stop, paid, S.ru
+  r.stop, r.paid, r.ru = stop, paid, S.tongueNo
   r.balance, r.diff = h.cash, h.cash + h.bank - r.cash
   r.done, r.skill, r.after = h.shifts - r.sh, h.skill, { h.health, h.energy, h.food, h.mood }
   r.tasks = (S.Plan.get().count or 0) - r.tasks0
@@ -1440,7 +1440,7 @@ scr.week_report = function()
   local r = w.report
   local b = { { 'h', r and F(L('Итог: {1} дн.', 'Result: {1} d'), r.n) or L('Итог', 'Result') } }
   if r then
-    if r.stop and r.stop ~= '' then b[#b+1] = {'note', r.ru == S.ru and r.stop or L('План прерван.', 'Plan paused.')} end
+    if r.stop and r.stop ~= '' then b[#b+1] = {'note', r.ru == S.tongueNo and r.stop or L('План прерван.', 'Plan paused.')} end
     b[#b+1] = {'b', L('Изменение средств','Net change'), U.link('budget'), S.Funds.signed(r.diff)}
     b[#b+1] = {'s', S.F(L('Смен {1} · начислено {2} · занятий по плану {3}', 'Shifts {1} · gross pay {2} · activities {3}'), r.done, money(r.paid), r.tasks)}
     if r.inflow or r.outflow then b[#b+1]={'s',F(L('Получено {1} · уплачено {2}','Received {1} · paid {2}'),money(r.inflow or 0),money(r.outflow or 0))} end

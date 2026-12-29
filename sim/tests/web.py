@@ -45,7 +45,7 @@ def main():
             (page / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(site / name, page / name)
         (page / "run.lua").write_text(RUN)
-        for lang in ("en", "ru"):
+        for lang in ("en", "ru", "zh"):
             shutil.rmtree(page / "sd", ignore_errors=True)
             (page / "sd").mkdir()
             (page / "sd" / "simlang.txt").write_text(lang)

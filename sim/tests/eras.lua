@@ -53,8 +53,8 @@ for _, ru in ipairs { true, false } do
   end
 end
 -- 3. all the raw banks as the package keeps them: what S.L makes of each line
-for _, lang in ipairs { 'ru', 'en' } do
-  S.setLang(lang == 'ru')
+for _, lang in ipairs { 'ru', 'en', 'zh' } do
+  S.setLang(lang)
   for i = 1, 60 do
     local f = io.open(pkg .. '/data/' .. lang .. i .. '.txt', 'rb')
     if f then

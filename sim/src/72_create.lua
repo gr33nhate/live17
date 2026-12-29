@@ -36,6 +36,7 @@ function C.reroll()
 end
 local function free(p) local s = p.stats; return Hero.POINTS - (s[1] + s[2] + s[3] + s[4] + s[5] + s[6]) end
 local function years(n)
+  if S.zh then return n .. '岁' end
   if not S.ru then return n .. (n == 1 and ' year' or ' years') end
   local d, dd = n % 10, n % 100
   return n .. ((d == 1 and dd ~= 11) and ' год' or (d >= 2 and d <= 4 and (dd < 12 or dd > 14)) and ' года' or ' лет')
@@ -108,7 +109,17 @@ scr.letter = function()
       local ch = alpha:sub(1 + (j - 1) * step, j * step)
       btn(6 + ((j - 1) % 7) * 67, 156 + (j - 1) // 7 * 68, 66, 66, ch, function() add(ch) end)
     end
-    btn(8, 510, 102, 60, C.lat and 'АБВ' or 'ABC', function() C.lat = not C.lat end)
+    if S.zh then -- the keyboard of the reader itself has pinyin
+      btn(8, 510, 102, 60, L('Система', 'System'), function()
+        local ok, r = pcall(function()
+          return ctx.input:text({ title = L('Имя персонажа', 'Character name'), text = #C.edit <= 36 and C.edit or '', max_bytes = 36 }, function(_, s)
+            if type(s) == 'string' then C.edit = s:gsub('[%c]', '') end
+            U.redraw()
+          end)
+        end)
+        if not ok or r == false then S.note(L('Клавиатура читалки не открылась.', 'The keyboard of the reader did not open.')) end
+      end)
+    else btn(8, 510, 102, 60, C.lat and 'АБВ' or 'ABC', function() C.lat = not C.lat end) end
     btn(114, 510, 96, 60, C.cap and 'abc' or 'ABC', function() C.cap = not C.cap end)
     btn(214, 510, 168, 60, L('Пробел', 'Space'), function() add(' ') end)
     btn(386, 510, 86, 60, '-', function() add('-') end)

@@ -1,8 +1,25 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.50.0', ru = true }
+Sim = { ver = '0.51.0' }
 local S = Sim
+
+-- The language of the texts: S.lang is 'ru', 'en' or 'zh'. S.ru and S.zh are for the rules of one language only (cases,
+-- the breaking of lines); S.tongueNo is a number that tells what was drawn or written in which language
+local TONGUES = { en = 0, ru = 1, zh = 2 }
+function S.tongue(lang)
+  if not TONGUES[lang] then lang = 'en' end
+  S.lang, S.ru, S.zh, S.tongueNo = lang, lang == 'ru', lang == 'zh', TONGUES[lang]
+end
+S.tongue('ru')
+-- a text in another language than the one of the screen; nil if it could not be read
+function S.within(lang, fn, ...)
+  local was = S.lang
+  S.tongue(lang)
+  local ok, v = pcall(fn, ...)
+  S.tongue(was)
+  return ok and v or nil
+end
 
 function S.clamp(v, a, b) if v < a then return a elseif v > b then return b end return v end
 
@@ -118,7 +135,7 @@ local function bankGet(n, once)
     if not decks then decks=bankOpen('decks') end
     b=decks
   else
-    local name = S.ru and 'ru' or 'en'
+    local name = S.lang
     if not bank or bank.name~=name then
       if bank then closeBlock(bank); bank=nil; S.collect() end
       S.bankMode = ctx.package.open_text and 'line' or 'whole'
@@ -204,6 +221,7 @@ function S.data(base, n, total, keys)
   if type(base) == 'table' then return setmetatable({ raw = base, n = #base }, Deck) end
   return setmetatable({ base = base, n = n, total = total, keys = keys }, Deck)
 end
+function S.common() return bankGet(0) end -- the commonest signs of the language (sim/build.py)
 local function bankMark(code) return bankGet(signs(code, 1, 3)) end
 -- Words of an age: '[1935:телега|грузовик]' in a text is the first word before the year 1935 and the second from it on.
 -- So a page written for 1900 can still be read in 1980
@@ -215,7 +233,10 @@ function S.L(a, b)
     if s >= 0 then return tostring(s) end
     s = bankGet(-s)
   elseif type(s) ~= 'string' then return s
-  elseif s:find('\11', 1, true) then s = s:gsub('\11(...)', bankMark) end
+  elseif s:find('\11', 1, true) then
+    if S.zh then s = s:gsub('(\11...) %f[\11]', '%1·') end -- a first name and a surname kept as two marks
+    s = s:gsub('\11(...)', bankMark)
+  end
   if s and s:find('[1', 1, true) then
     local st = S.st
     S.now = st and st.y0 and st.day and st.y0 + st.day // 336 or 1900
@@ -224,10 +245,16 @@ function S.L(a, b)
   return s
 end
 -- a pair {'рус', 'eng'} kept in a table
-function S.T(p) if type(p) ~= 'table' then return p end return S.L(p[1], p[2]) end
+function S.T(p)
+  if type(p) ~= 'table' then return p end
+  if p.z and S.zh then return p.z end -- a text written out for a book that outlives the life: { рус, eng, z = 中文 }
+  return S.L(p[1], p[2])
+end
 -- a text with {1}, {2}... filled in
 function S.F(s, ...)
   local a = { ... }
+  -- a person of one name: no point is left where the surname would be
+  if S.zh then s = s:gsub('·{(%d)}', function(d) if a[tonumber(d)] == '' then return '' end end) end
   return (s:gsub('{(%d)}', function(d) return tostring(a[tonumber(d)]) end))
 end
 
@@ -272,13 +299,20 @@ function S.week() return S.st.day % 336 // 7 + 1 end
 function S.winter() local m = S.month(); return m == 12 or m <= 2 end
 function S.dateText()
   local st = S.st
+  if S.zh then return S.year() .. '年' .. S.T(MONTHS[S.month()]) .. (st.day % 28 + 1) .. '日 ' .. S.weekdayName() end
   return S.weekdayName() .. ' ' .. (st.day % 28 + 1) .. ' ' .. S.T(MONTHS[S.month()]) .. ' ' .. S.year()
+end
+-- a day in figures: 12.03.1935, or 1935.03.12 where the year goes first
+function S.dmy(day, y0)
+  local d, m, y = day % 28 + 1, day % 336 // 28 + 1, (y0 or S.st.y0) + day // 336
+  return S.zh and string.format('%d.%02d.%02d', y, m, d) or string.format('%02d.%02d.%d', d, m, y)
 end
 function S.clock(min) min = min or S.st.min; return string.format('%d:%02d', 6 + min // 60, min % 60) end
 function S.span(min)
-  if min < 60 then return min .. S.L(' мин', ' min') end
-  if min % 60 == 0 then return min // 60 .. S.L(' ч', ' h') end
-  return min // 60 .. S.L(' ч ', ' h ') .. min % 60 .. S.L(' мин', ' min')
+  local L = S.L
+  if min < 60 then return min .. L(' мин', ' min') end
+  if min % 60 == 0 then return min // 60 .. L(' ч', ' h') end
+  return min // 60 .. L(' ч ', ' h ') .. min % 60 .. L(' мин', ' min')
 end
 
 -- Money is counted in cents of constant worth: there is no inflation in this world, so that a sum saved in youth

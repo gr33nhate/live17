@@ -341,7 +341,7 @@ local function person(a) return a.uid and S.Secret.find(a) or nil end
 local function detail(k, x) if k == 'work' then return S.Civic.projectName(x) end local i = S.K.by[x]; return i and S.T(S.K.list[i].name) or '' end
 local function whose(g) local o = S.st.tmo and S.st.tmo[g]; return o and P.name(o) or '' end
 local function say(v, a, sum)
-  local function first(a) return T(P.pairs(a)):match('^%S+') or '' end
+  local function first(a) return P.first(T(P.pairs(a))) end
   local s = T(v)
   if s:find('{', 1, true) then
     local p = person(a) or a

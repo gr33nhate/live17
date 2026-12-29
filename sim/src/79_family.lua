@@ -31,7 +31,7 @@ local function kidAge(k) return (S.st.day - k.b) // 336 end
 Fam.kidAge = kidAge
 local function homeHere() local h = hero(); return h.home and h.home.town == h.town end
 local function together(q) local h = hero(); return not Hero.held(h) and q and q.mate >= 2 and h.home and h.home.town == q.town or false end
-local function first(p) return P.name(p):match('^%S+') end
+local function first(p) return P.first(P.name(p)) end
 local tmp = { s = 1 }
 local function kidName(k) tmp.f, tmp.n = k.f, k.n; return first(tmp) end
 local function kidPair(k) tmp.f, tmp.n = k.f, k.n; return (P.pairs(tmp)) end
@@ -834,7 +834,7 @@ local function distant()
 end
 -- the family name, with the Russian ending of a woman or a man
 local function surname(name, fem)
-  local s = name:match('%S+$') or ''
+  local s = P.last(name)
   if S.ru then
     local base = s:gsub('а$', '')
     if base:match('ов$') or base:match('ев$') or base:match('ёв$') or base:match('ин$') then s = fem and base .. 'а' or base end
@@ -884,7 +884,7 @@ function Fam.continueAs(i)
     stock = old.stock, edu = 1, learnt = 0, skill = 5, did = {}, tried = {}, pp = {}, seen = old.seen or {}, shifts = 0, hurt = {},
     sex = fem and 2 or 1, n = who.n, s = old.s or old.fam or 1, fam = old.fam, traits = {}, home = home, born = town, things = old.things, fame = old.fame }
   h.seen[town] = true
-  if old.name then tmp.f, tmp.n = fem, who.n; h.name = first(tmp) .. ' ' .. surname(old.name, fem) end
+  if old.name then tmp.f, tmp.n = fem, who.n; h.name = P.join(first(tmp), surname(old.name, fem)) end
   local sibs = {}
   if k then
     h.look, h.stats = lookOf(k), k.st
@@ -1058,7 +1058,7 @@ scr.kid = function(i)
   fit(k)
   local a = kidAge(k)
   local b = { { 'h', kidName(k) .. ', ' .. a },
-    { 's', (k.f and L('родилась ', 'born ') or L('родился ', 'born ')) .. string.format('%02d.%02d.%d', k.b % 28 + 1, k.b % 336 // 28 + 1, st.y0 + k.b // 336) },
+    { 's', (k.f and L('родилась ', 'born ') or L('родился ', 'born ')) .. S.dmy(k.b) },
     { 'img', 134, function(g, x, y)
       U.round(x, y, 116, 128)
       S.Face.draw(g, x + 4, y + 6, 1.08, lookOf(k), a, k.bond >= 60 and 1 or k.bond < 25 and 2 or nil)
