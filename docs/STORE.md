@@ -107,15 +107,15 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 > 0.51.0
 > - New language: Chinese. Choose it on the start screen or in the menu.
-> - New readers: the game now fills the screens of X6, Neo and Ultra as well as X4 Pro.
+> - Now supports X6, Neo and Ultra.
 > - Your lives from 0.49.0 go on.
 >
 > - 新增中文：在开始画面或菜单里选择。
-> - 新增机型：除 X4 Pro 外，现已适配 X6、Neo 和 Ultra 的屏幕。
+> - 现已支持 X6、Neo 和 Ultra。
 > - 0.49.0 的存档可以接着玩。
 >
 > - Новый язык: китайский. Выбирается на стартовом экране или в меню.
-> - Новые читалки: кроме X4 Pro игра заполняет экраны X6, Neo и Ultra.
+> - Теперь поддерживаются X6, Neo и Ultra.
 > - Жизни из 0.49.0 продолжаются.
 
 **Для проверяющих:**
