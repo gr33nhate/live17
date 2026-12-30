@@ -2,9 +2,8 @@
 
 Порядок: соглашение → профиль → проект в Studio → карточка → проверка на читалке → отправка на модерацию.
 
-**Состояние на 25 декабря 2026 года.** Life17 0.49.0 одобрена и стоит в магазине (`listed`). Разделы ниже нужны для обновлений.
-**Следующая версия: 0.51.0** (китайский язык; X6, Neo и Ultra). 30 декабря 2026 года она сохранена в основном
-проекте Studio (498db2cb), карточка заполнена текстами ниже и сохранена черновиком. На проверку не отправлена.
+**Состояние на 30 декабря 2026 года.** Life17 0.51.0 одобрена и стоит в магазине (`listed`). Разделы ниже нужны для обновлений.
+**Следующая версия: 0.52.0** (испанский язык). Собрана, в проект Studio (498db2cb) не загружена, на проверку не отправлена.
 Держите открытой одну вкладку Studio: две вкладки хранят разные копии проекта и затирают настройки друг друга.
 
 ## 1. Соглашение и профиль (делаете вы)
@@ -18,7 +17,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 | Поле | Что поставить |
 |---|---|
 | App name | Life17 |
-| Version | как в файле, сейчас 0.51.0 |
+| Version | как в файле, сейчас 0.52.0 |
 | Author | имя, которое увидят игроки |
 | Description | текст «Description» ниже |
 | Category | Simulation |
@@ -56,8 +55,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 **Description** (до 3000):
 
-В магазине с 0.49.0 стоит прежний первый абзац, где жизнь начинается в семнадцать. Это неверно: возраст выбирают от 17 до 65. Текст ниже
-исправлен, он уйдёт вместе с 0.51.0.
+По сравнению с 0.51.0 меняется только список языков в последнем абзаце; испанский текст новый.
 
 > Live a life in an invented world of the last century. Choose who you are and how old you are, from 17 to 65. Take one of seventeen fates, each with a story of its own, or the plain life and see where it leads.
 >
@@ -65,7 +63,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > When the life ends, an heir can go on in the same world, with your name and what you left.
 >
-> Every world is made anew. English, Chinese and Russian. Fits the screens of X4 Pro, Neo, X6 and Ultra.
+> Every world is made anew. English, Spanish, Chinese and Russian. Fits the screens of X4 Pro, Neo, X6 and Ultra.
 
 По-китайски:
 
@@ -75,7 +73,17 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > 一生结束，继承人可以在同一个世界里接着活，带着你的姓，和你留下的一切。
 >
-> 每个世界都是新的。中文、英文、俄文。适配 X4 Pro、Neo、X6 和 Ultra 的屏幕。
+> 每个世界都是新的。中文、英文、西班牙文、俄文。适配 X4 Pro、Neo、X6 和 Ultra 的屏幕。
+
+По-испански:
+
+> Vive una vida en un mundo inventado del siglo pasado. Elige quién eres y cuántos años tienes, de 17 a 65. Toma uno de los diecisiete destinos, cada uno con su propia historia, o la vida corriente, y mira adónde te lleva.
+>
+> Trabaja en una mina o en una oficina. Alquila un cuarto, construye una casa, abre un negocio, aspira a la alcaldía. Cásate, cría hijos, cuida las amistades y gánate enemigos. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad. Las ciudades crecen y se vacían solas: solo hay trabajo donde hay un edificio en pie.
+>
+> Cuando la vida termina, quien herede puede seguir en el mismo mundo, con tu apellido y lo que dejaste.
+>
+> Cada mundo se crea de nuevo. Español, inglés, chino y ruso. Se adapta a las pantallas de X4 Pro, Neo, X6 y Ultra.
 
 Ниже в том же поле, по-русски:
 
@@ -85,7 +93,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > Когда жизнь кончится, в том же мире её может продолжить наследник, с вашей фамилией и тем, что вы оставили.
 >
-> Каждый мир создаётся заново. Русский, английский и китайский. Подходит экранам X4 Pro, Neo, X6 и Ultra.
+> Каждый мир создаётся заново. Русский, английский, испанский и китайский. Подходит экранам X4 Pro, Neo, X6 и Ultra.
 
 **Gameplay** (до 3000):
 
@@ -103,20 +111,20 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > 游戏自动存档。菜单的“存档”里还有五个位置。语言在开始画面和菜单里都能换。
 
-**Release notes** (до 1000), 0.51.0:
+**Release notes** (до 1000), 0.52.0:
 
-> 0.51.0
-> - New language: Chinese. Choose it on the start screen or in the menu.
-> - Now supports X6, Neo and Ultra.
-> - Your lives from 0.49.0 go on.
+> 0.52.0
+> - New language: Spanish. Choose it on the start screen or in the menu.
+> - Your lives from 0.51.0 go on.
 >
-> - 新增中文：在开始画面或菜单里选择。
-> - 现已支持 X6、Neo 和 Ultra。
-> - 0.49.0 的存档可以接着玩。
+> - Nuevo idioma: español. Se elige en la pantalla de inicio o en el menú.
+> - Tus vidas de la 0.51.0 continúan.
 >
-> - Новый язык: китайский. Выбирается на стартовом экране или в меню.
-> - Теперь поддерживаются X6, Neo и Ultra.
-> - Жизни из 0.49.0 продолжаются.
+> - 新增西班牙文：在开始画面或菜单里选择。
+> - 0.51.0 的存档可以接着玩。
+>
+> - Новый язык: испанский. Выбирается на стартовом экране или в меню.
+> - Жизни из 0.51.0 продолжаются.
 
 **Для проверяющих:**
 

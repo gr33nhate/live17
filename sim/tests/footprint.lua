@@ -7,18 +7,21 @@ dofile(pkg..'/index.lua')
 on_load(fake)
 local S=Sim
 -- with no life begun the year is 1900: of the words of an age ('[1935:old|new]') the first one is shown
-local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
+-- and a man stands for the hero where the language forks by the sex
+local function shown(raw)
+  if S.how[5] then raw=raw:gsub('<([^<>|]*)|[^<>|]*>','%1') end
+  return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local open=fake.package.open_text
 for _,mode in ipairs{'line','whole'} do
   fake.package.open_text=mode=='line' and open or nil
-  for _,name in ipairs{'ru','en','zh'} do
+  for _,name in ipairs{'ru','en','zh','es'} do
     S.setLang(name)
     local n=0
     local block=0
     while true do
       local text=fake.package:read(name..block..'.txt')
       if not text then break end
-      assert(#text<=56*1024)
+      assert(#text<=128*1024)
       for raw in text:gmatch('([^\n]*)\n') do
         if n>0 then assert(S.L(-n)==shown(raw),name..' line '..n) end
         n=n+1

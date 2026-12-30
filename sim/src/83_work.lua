@@ -527,6 +527,7 @@ local function fill(s, a)
     s = s:gsub('<(.-)|(.-)>', fem and '%2' or '%1')
   end
   if s:find('{', 1, true) then
+    s = s:gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1') -- of the one on the page, where S.L has seen to the hero
     local _, pay, _, k = boss()
     pay = pay or 420
     s = s:gsub('{(%w)}', function(c)

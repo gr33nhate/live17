@@ -2,7 +2,7 @@
 local S = Sim
 local U, W, Hero, Town, L = S.U, S.W, S.Hero, S.Town, S.L
 local LANG = 'simlang.txt'
--- 'ru', 'en' or 'zh'; the tests say true for Russian and false for English
+-- a code of S.TONGUES; the tests say true for Russian and false for English
 function S.setLang(lang)
   S.tongue(lang == true and 'ru' or lang or 'en')
   U.retongue()
@@ -180,11 +180,12 @@ function on_load(c)
   S.Fit.start()
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
   s = ok and type(s) == 'string' and s:match('^%a%a')
-  if not s then -- the first start: Chinese on a Chinese reader, English on any other until the player asks for Russian
+  if not s then -- the first start: the language of the reader if the game has it; Russian only when the player asks for it
     local there, l = pcall(function() return ctx.i18n.locale end)
-    s = there and type(l) == 'string' and l:match('^zh') or 'en'
+    s = there and type(l) == 'string' and l:match('^%a%a')
+    if s == 'ru' then s = nil end
   end
-  S.tongue(s)
+  S.tongue(s or 'en')
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written
   U.home('start')
   S.Log.took('open', t0)

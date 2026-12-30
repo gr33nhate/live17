@@ -24,8 +24,8 @@ local function font(n)
   local f = fonts[n]
   if not f then
     local F = ctx and ctx.fonts
-    -- the sample makes the reader take a file that has Chinese signs, whatever the language of the system
-    local ok, v = pcall(function() return (S.timed('font', S.Fit.font, F, n, S.zh and '中' or nil)) end)
+    -- the sample makes the reader take a file that has the signs of the language, whatever the system speaks
+    local ok, v = pcall(function() return (S.timed('font', S.Fit.font, F, n, S.how[3])) end)
     f = ok and v or F and F.small
     fonts[n] = f
   end

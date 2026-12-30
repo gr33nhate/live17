@@ -51,14 +51,6 @@ local WORDS = S.data({
   papers = { {'Утренний вестник','Morning Herald'}, {'Голос края','Voice of the Land'}, {'Свободное слово','Free Word'}, {'Новое время','New Times'}, {'Дорожный листок','Road Gazette'}, {'Правдивый сосед','Honest Neighbour'} },
 })
 local function words(k) return WORDS:get(k) end
--- The rubric of a line that came without one, by its Russian words: rubric=word, and =1 for what is written every
--- week and is the first to be forgotten
-local GUESS = 'cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;'
-  .. 'cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;'
-  .. 'life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;'
--- the same for Chinese lines: they are looked up by their own words
-local GUESS_ZH = 'cash=发工钱=1;cash=这周进账=1;home=城里付着房租=1;body=快断粮了=1;body=露天=1;life=新年了;life=十七岁;life=学历;life=故事;'
-  .. 'life=父母;life=父亲;life=母亲;cash=债;body=病;body=你好了;body=挨饿;body=受伤;body=街头;work=工作;work=工伤;work=辞;home=房;home=赶;home=柴;home=肥皂;home=住;'
 -- {c}, {f}, {w} of a line: each is a list of pairs joined by a space
 local function fillX(text, x)
   if not x then return text end
@@ -91,7 +83,10 @@ local function flush()
     if not tag then
       s = fillX(s, x)
       tag = e[2] ~= 0 and 'town' or 'life'
-      for rub, word, often in (S.zh and GUESS_ZH or GUESS):gmatch('(%a+)=([^=;]+)=?(1?);') do
+      -- by its words, each language has its own: rubric=word, and =1 for what is written every week and is the first to
+      -- be forgotten
+      for rub, word, often in L('cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;',
+        'cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;'):gmatch('(%a+)=([^=;]+)=?(1?);') do
         if s:find(word, 1, true) then tag, dull = rub, often ~= '' and 1 or nil; break end
       end
     end

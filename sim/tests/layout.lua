@@ -8,7 +8,7 @@ local LEFT = (SW - PAGE) // 2
 local function wide(s, n)
   -- a size drawn in Chinese is already the larger one: it is not asked through U.width a second time
   if SW == 480 and SH == 800 and not Sim.zh then return U.width(s, n) end
-  local f = ctx.fonts:size(n, Sim.zh and '中' or nil)
+  local f = ctx.fonts:size(n, Sim.how[3])
   return f:measure(s)
 end
 return function(at)
@@ -30,11 +30,15 @@ return function(at)
   end
   -- a Chinese screen has no foreign words but the names of the languages and of the program, and no Latin points after a sign
   if Sim.zh then for _, t in ipairs(texts) do
-    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Русский', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
+    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Language', ''):gsub('Русский', ''):gsub('Español', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
     s = s:gsub('LIFE17', '')
     if at:find(' log', 1, true) or at:find(' performance', 1, true) or at:find(' letter', 1, true) then s = '' end
     if s:find('%a%a') or s:find('[\208\209]') then fail(at, 'foreign word: ' .. t.s) end
     if s:find('[\227-\239][\128-\191][\128-\191][,:;!?]') or s:find('[\227-\239][\128-\191][\128-\191] +[\227-\239]') or s:find('{%a') or s:find('\11', 1, true) then fail(at, 'pieces badly joined: ' .. t.s) end
+  end end
+  -- a fork by the sex of the hero or of another person that nobody has filled in
+  if Sim.how[5] then for _, t in ipairs(texts) do
+    if t.s:find('[<{][^<>{}]*|') or t.s:find('|[^<>{}]*[>}]') then fail(at, 'a fork is shown: ' .. t.s) end
   end end
   for _, t in ipairs(texts) do
     -- the glyphs of a line of size h stand in y+2 .. y+h

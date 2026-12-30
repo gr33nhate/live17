@@ -89,8 +89,9 @@ do
   S.Press.note('life', { 'Проверка: {1}.', 'A check: {1}.' }, 0, S.Town.pair(S.Hero.town()))
   assert(S.save() and S.load())
   local e = S.st.diary[#S.st.diary]
-  local ru, en, zh = S.Press.line(e, 'ru'), S.Press.line(e, 'en'), S.Press.line(S.st.diary[1], 'zh') -- a text of the game: the one above is not in the banks
-  check(ru:find('^Проверка: ') and en:find('^A check: ') and not en:find('[\128-\255]') and zh:find('[\228-\233]') and not zh:find('%a%a'), 'a line of the diary in three languages')
+  local ru, en, zh, es = S.Press.line(e, 'ru'), S.Press.line(e, 'en'), S.Press.line(S.st.diary[1], 'zh'), S.Press.line(S.st.diary[1], 'es') -- a text of the game: the one above is not in the banks
+  check(ru:find('^Проверка: ') and en:find('^A check: ') and not en:find('[\128-\255]') and zh:find('[\228-\233]') and not zh:find('%a%a')
+    and es:find('%a%a') and not es:find('[\208\209]') and es ~= S.Press.line(S.st.diary[1], 'en'), 'a line of the diary in four languages')
   local plain = 0
   for _, l in ipairs(S.st.diary) do if #l > 4 or type(l[3]) ~= 'string' or l[3]:sub(1, 1) ~= '{' then plain = plain + 1 end end
   check(plain == 0, 'no line is written out')

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The browser version with only the files the page mounts (parts.json and the two of web/app.js): the game must
-start in both languages and answer the finger. A file that is on the disk but not in the list was missed before 0.49.0.
+start in every language and answer the finger. A file that is on the disk but not in the list was missed before 0.49.0.
 
   python3 sim/tests/web.py
 """
@@ -45,7 +45,7 @@ def main():
             (page / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(site / name, page / name)
         (page / "run.lua").write_text(RUN)
-        for lang in ("en", "ru", "zh"):
+        for lang in ("en", "ru", "zh", "es"):
             shutil.rmtree(page / "sd", ignore_errors=True)
             (page / "sd").mkdir()
             (page / "sd" / "simlang.txt").write_text(lang)

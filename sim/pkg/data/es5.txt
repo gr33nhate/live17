@@ -1,0 +1,2120 @@
+Buscarles casa en el mercado
+Entre el gentío cortaron la correa de un bolso.
+Memorizar las señas del ladrón
+El dueño del bolso mandó una recompensa.
+Te llegó una nota: piden que confirmes una coartada falsa.
+Dar la nota al inspector
+La nota ayudó a destapar un complot.
+Un extorsionista exige tributo a una vendedora.
+Reunir testigos
+Los vendedores se ofrecieron a responder por ti.
+Junto al portal asaltan a un mensajero.
+Distraer al asaltante
+La oficina de mensajeros te dio una recomendación.
+En el mercado pagan con billetes falsos.
+Cotejarlos en el banco
+El banco dio con el origen de las falsificaciones.
+Alguien cambió los resultados de la lotería.
+Buscar la copia de la lista
+Un niño perdido teme decir su dirección.
+Ganarse su confianza
+Amenazan con quemar un almacén.
+Organizar guardias nocturnas
+Quieren juzgar a un ladrón en pleno mercado.
+Llamar [1920:al gendarme|al guardia]
+Un policía exige un pago sin recibo.
+Pedir el número del acta
+Forzaron la cerradura de la caja común.
+Anotar las marcas del robo
+Un cochero se llevó un baúl ajeno.
+Alcanzar el coche
+Venden un manuscrito con el sello de una biblioteca.
+Buscar al dueño
+Un chantajista amenaza con publicar un rumor absurdo.
+Contar la verdad en público
+En un día desaparecieron tres cajas de raciones.
+Cotejar las listas de reparto
+En el muelle apartaron una caja sin albarán.
+Aceptar la entrega secreta
+En el muelle reconocieron al mozo y salió tu nombre.
+Un negociante busca testaferro para cobrar un giro.
+Aceptar por una parte
+Un cómplice reclamó su parte del giro.
+Te ofrecen dinero por callar un robo.
+Aceptar el dinero
+El ladrón nombró a sus cómplices en el interrogatorio.
+Un perista busca quien venda relojes robados.
+Encargarse de la venta
+El perista se quedó una comisión por el riesgo.
+Unos tahúres buscan gancho para un club tramposo.
+Atraer al público
+Los que perdieron recordaron tu cara.
+Una carga dudosa necesita conductor.
+Aceptar el viaje nocturno
+Un acomodador propone dejar pasar sin entrada.
+Repartir la recaudación
+En la subasta hace falta un comprador fingido.
+Hacer el papel de rico
+Un contratista quiere tapar una infracción.
+Firmar a cambio de dinero
+Prometen una prima por unas cartas ajenas.
+Entregar las cartas
+Venden tela usada como nueva.
+Entrar en el negocio
+Un impostor necesita un testigo convincente.
+Confirmar la identidad falsa
+Un revendedor paga a una turba para reventar una venta.
+Encabezar el alboroto
+Un contable propone repartir gastos inventados.
+Apuntarse en la nómina
+Un intermediario vende puestos en la cola.
+Trabajar para él
+Se habla de cerrar los baños gratuitos.
+Defender las horas gratis
+Los baños vuelven a abrir los domingos.
+El proyecto de estatuto no da descanso a los jornaleros.
+Presentar una enmienda
+Aprobaron la enmienda del día de descanso.
+Los comerciantes protestan por el nuevo peaje del puente.
+Proponer una tarifa por peso
+El ayuntamiento probó tu tarifa en el puente.
+Del acta desapareció el discurso de la oposición.
+Buscar la transcripción
+El periódico te citó como fuente de la noticia.
+En la asamblea no hay delegados de las afueras.
+Convocar otra asamblea
+Las afueras lograron un puesto en la comisión.
+Quieren trasladar el mercado junto al cementerio.
+Proponer otro sitio
+Los vendedores abrieron puestos junto a la plaza nueva.
+El puesto médico pide terreno para ampliarse.
+Juntar firmas de pacientes
+En el ala nueva hicieron revisiones gratuitas.
+A los hijos de los temporeros no los admiten en la escuela.
+Lograr una clase de prueba
+La nueva clase admitió a veinte alumnos.
+En el censo electoral hay muertos.
+Pedir una revisión
+El resultado de la revisión salió en primera plana.
+Los candidatos esquivan la pregunta de los precios.
+Organizar un debate abierto
+Te invitaron a moderar otro debate.
+Las arcas pagan un edificio vacío.
+Proponer que se alquile
+Los manifestantes no se fían del mediador.
+Escuchar a las dos partes
+Una disputa de tierras dividió a la parroquia.
+Convocar a los ancianos
+Los vendedores callejeros rechazan la licencia única.
+Proponer un pase por temporada
+Un pariente de un funcionario ganó la contrata.
+Pedir la lista de aspirantes
+Quieren convertir la biblioteca en archivo.
+Trazar un plan compartido
+Prohibieron publicar las respuestas de los lectores.
+Leerlas en la plaza
+Disolvieron una reunión nocturna de inquilinos.
+Recurrir la prohibición
+A la ciudad le imponen un alumbrado carísimo.
+Comparar dos proyectos
+Las quejas menudas desbordan la comisaría.
+Proponer una mediación
+Tu segundo se va justo antes del informe.
+Elegir un sustituto
+El consejo te exige bajar la tasa de alquiler.
+Defender una bajada gradual
+Acusan a la alcaldía de comprar a puerta cerrada.
+Abrir la sesión a la prensa
+Los obreros exigen que la alcaldía dé la cara.
+Hablar ante la fábrica
+Dos hospitales piden a la alcaldía el mismo terreno.
+Organizar consultas comunes
+El banco ofrece una participación en un almacén nuevo.
+Revisar la renta prevista
+El almacén pagó su primer dividendo.
+Subastan el archivo de un sabio.
+Comprarlo para la biblioteca
+Tu nombre apareció en la cubierta del catálogo.
+Un ala vieja serviría para habitaciones baratas.
+Pagar la reforma
+La unión de propietarios cita tu ejemplo.
+El hospital necesita mecenas para una consulta nueva.
+Equipar la consulta
+Te invitaron a la primera revisión.
+En la gala benéfica esperan la primera donación.
+Abrir la colecta en escena
+Con lo recaudado abrieron un comedor.
+Un alumno brillante no puede pagar el internado.
+Crear una beca
+El director de la escuela te recomienda a todos sus conocidos.
+Dos corredores te venden la misma parcela.
+Encargar revisar los títulos
+Te devolvieron la primera señal por el terreno.
+Un artesano ofrece una prensa experimental.
+Pagar las pruebas
+El informe de las pruebas reveló un fallo de diseño.
+A la cooperativa le falta dinero para funcionar.
+Abrir un fondo de ayuda mutua
+La cooperativa pagó con parte de la cosecha.
+Sale a la venta un cuadro dudoso.
+Pagar el peritaje
+El perito halló una firma bajo el marco.
+La imprenta te ofrece la tirada entera de un libro.
+Vender por suscripción
+Un premio de artesanía busca patrocinio y jurado.
+Reunir un jurado de artesanos
+A la orquesta le falta sala para el estreno.
+Alquilar una sala esa noche
+El seguro de los objetos de valor costará el doble.
+Encargar otra tasación
+Una casa de reposo vende plazas para toda la temporada.
+Elegir una semana tranquila
+La cocina benéfica cerró por falta de leña.
+Comprar leña al por mayor
+Una colecta falsa usa tu apellido.
+Contratar a un abogado
+Los cocineros compiten por servir tu cena.
+Encargar una cata a ciegas
+Unos cómicos de gira no pueden pagar la vuelta a casa.
+Comprar su función de despedida
+No hay dinero para arreglar el cenador del parque.
+Encargar planos de reforma
+Se vende una parcela para un jardín de verano.
+Probar antes el suelo
+Una cuadra particular liquida sus coches de caballos.
+Pedir un paseo de prueba
+Los comerciantes juntan fondos para una caravana lejana.
+Negociar parte de la ganancia
+Un socio propone un trato de palabra por un año.
+Firmar ante notario
+El tesorero ofrece un empréstito municipal.
+Comparar los plazos
+Un médico pide dinero para visitar las aldeas.
+Equipar a la brigada
+El club busca mecenas para un torneo de ajedrez.
+Poner el dinero del premio
+La lavandería no puede pagar una caldera nueva.
+Pagar la instalación
+Un editor te ofrece una columna con tu nombre.
+Encargar unas entrevistas
+El paseo del río está lleno de escombros.
+Contratar una cuadrilla
+En la cocina del albergue solo quedan cortezas.
+Hacer sopa de pan
+El panadero empezó a guardarte pan.
+Un tendero regala cajones rotos.
+Arreglarlos y revenderlos
+El tendero respondió por ti ante un carpintero.
+Hay cola por el carbón gratuito.
+Pedir las sobras para el patio
+A cambio, el vecindario compartió su leña.
+En el campo segado quedaron espigas.
+Pedir permiso para espigar
+El granjero te llamó a la cosecha, con paga.
+Te devolvieron la solicitud de ayuda sin explicaciones.
+Presentar un recurso
+El ayuntamiento concedió una ayuda única.
+En la libreta del tendero las deudas salen dobles.
+Cotejar las compras
+Una familia ofrece cena por una lección de cuentas.
+Enseñar fracciones con manzanas
+Al trapero no se le vende la ropa de abrigo.
+Trabajar por un abrigo
+En un taller pagan por clasificar chatarra.
+Apartar el cobre y el latón
+Por vergüenza te pierdes las comidas gratuitas.
+Ir con alguien del comedor
+En el basurero hay piezas de un despertador.
+Montar un reloj que ande
+Contratan a los jornaleros de uno en uno.
+Ofrecer una cuadrilla
+La parroquia busca quien lea a cambio de comida.
+Leer los avisos tras la misa
+Un carretero paga por llevar de vuelta su caballo.
+Llevar el caballo a la cuadra
+En el comedor solo dan sopa aguada.
+Idear un menú más sustancioso
+En un pajar se puede dormir a cambio de arreglar el techo.
+Tapar el agujero
+El dueño del pajar te encontró quien responda por ti.
+Tras el aguacero no hay dónde secar la ropa.
+Montar un toldo en un solar
+La ropa seca te ayudó a pasar el frío.
+En el albergue no quedan camas.
+Cambiar guardia por litera
+Los de guardia te admitieron en su cuadrilla.
+Echan a los huéspedes antes del amanecer.
+Juntar firmas
+El albergue alargó las horas de sueño.
+El reparto de ropa no da abasto.
+Ayudar con la cola
+Te apartaron una muda de ropa limpia.
+En la estación buscan a los dueños de unos bultos olvidados.
+Ordenarlos a cambio de cama
+Sin dirección no dan trabajo.
+Sacar un papel provisional
+El nuevo vecino de litera grita en sueños.
+Pedir un rincón tranquilo
+En la descarga pagan solo con comida.
+Elegir lo que más dure
+Un artista callejero busca pareja hasta el anochecer.
+Anunciar los números
+La última teja está en su sitio. La palangana de las goteras volvió a la cocina.
+Retejaste medio tejado. Ahora no gotea sobre la almohada, sino sobre los pies.
+Mover la cama y poner una palangana
+La cama quedó junto a la estufa. Las gotas tintinean en la palangana y tú, en seco y al calor.
+Del filtro viejo cayó medio cubo de arena. El agua sale clara.
+El filtro nuevo quedó torcido. Hay la misma arena, pero más fina.
+Dejar reposar el agua en un cubo
+Por la mañana la arena estaba en el fondo. Primer té de la semana que no cruje.
+La primera hornada voló aún caliente. Te guardaste un buen plato.
+Las tortas salieron recias. Van muy bien para sujetar la puerta.
+Quitar los brotes y hacer sopa
+La sopa salió espesa. Un vecino vino siguiendo el olor, con su propia cuchara.
+Trato hecho: después de las nueve, ni una nota. Esa noche solo oíste la tetera.
+El coro te escuchó con atención y se negó a cuatro voces.
+Cantar desde este lado de la pared
+En la tercera estrofa ya afinabas. Al otro lado dieron unos golpes de aprobación.
+La culpa era de un canalón rajado. Lo ataste y tapaste la grieta.
+Golpeaste la pared entera. En todas partes suena igual de mojada.
+Apartar el armario y ventilar
+Detrás del armario apareció la manopla perdida. En la habitación se respira mejor.
+Los sacos cuelgan de las vigas. Las ratas, sentadas abajo, miran hacia arriba.
+La cuerda resultó más sabrosa que el grano. Por la mañana un saco volvía a estar en el suelo.
+Pedir prestado el gato vecino
+El gato vino, se echó sobre los sacos y se durmió. A las ratas les bastó con eso.
+Vinieron cinco con martillos. El peldaño llevó una hora; el té, dos.
+Todos admitieron que el peldaño estaba podrido y se fueron por él de puntillas.
+Clavar encima una tabla firme
+La tabla aguanta. Por costumbre, la gente sigue saltándose ese peldaño.
+Asiento de sillón, respaldo de cama. Te columpiaste hasta que oscureció.
+El columpio duró un minuto. En el desván hay algo más de muebles rotos.
+Ordenar los trastos entre vecinos
+Cada cual se llevó una silla coja. En el desván apareció una ventana.
+El segundo recibo era un error. En la caja te devolvieron lo que sobraba.
+Los dos recibos son correctos: la misma letra y el mismo mes. El cajero tampoco lo entiende.
+Preguntar a los vecinos por los suyos
+A toda la casa le llegaron dos. Indignarse en compañía es mucho más alegre.
+Seis letras en una tarde. La vecina las encontró todas en el bote de la harina.
+A la letra G no llegaron: la vecina había horneado empanadas y ahí acabó la clase.
+Leerle la carta en voz alta
+El hijo dice que está bien y que la añora. Esa parte la leíste tres veces.
+El sombrerete encajó como un guante. El humo por fin se va hacia arriba.
+El sombrerete quedó magnífico. Ahora la estufa echa humo también con viento del oeste.
+Encender poco, con la ventana abierta
+El humo salió por la ventana y el calor alcanzó para la tetera y tus rodillas.
+Por la tarde colgaba de la gasa una buena bola. Hay requesón para tres desayunos.
+El requesón no cuajó. En la olla flota algo pensativo.
+Hacer con ella tortitas
+Las tortitas subieron esponjosas. La leche no pudo cortarse en mejor día.
+Todo el barro de la calle se queda en la rejilla. En la entrada vuelve a verse el suelo.
+Las visitas pasan educadamente por encima de la rejilla para no mancharla.
+Pedir que todos se descalcen
+Junto a la puerta hay una fila de botas. Una visita traía calcetines distintos y todos se alegraron.
+La rendija quedó bien tapada. La almohada huele a bosque, y en ella se duerme como en el bosque.
+El musgo se secó y se cayó. Ahora a la almohada le llega el viento con musgo.
+Dormir con la cabeza al otro lado
+Ahora el aire da en los talones, y los talones van bajo la manta. Dormiste bien.
+El coleccionista dio tres vueltas al samovar, pagó y se lo llevó como a un niño de pecho.
+Hallaste un coleccionista, pero solo junta planchas. Hablaron de planchas.
+Encenderlo e invitar a los vecinos
+El samovar gotea apenas un poco. Hubo agua caliente para todo el piso.
+Los gorriones desayunan en el comedero y tú los miras por la ventana. El umbral está limpio.
+A los gorriones les gustó el comedero y trajeron a la familia. Ahora hay dos nidos.
+Clavar una tablilla bajo el nido
+La tablilla recoge lo que cae. Al atardecer asomaron tres picos del nido.
+Según el plano, la valla está a un paso de su sitio. En el ayuntamiento lo admitieron y tomaron nota.
+En el plano, el lindero pasa por un borrón de tinta. El vecino dice que el borrón es suyo.
+Hablar con el vecino en la valla
+El vecino confesó: quería sitio para sus frambuesas. Prometió darte la mitad.
+Todo era un tornillo. La costura va recta, y a ese tornillo ya lo conoces de vista.
+La máquina dejó de romper el hilo y empezó a hacerle nudos.
+Acabar el bajo a mano
+Las puntadas salieron torcidas, pero la habitación está en calma. Cosiendo se piensa bien.
+Las bisagras aguantan. Los postigos se cierran con suavidad, como si pidieran perdón.
+El postigo izquierdo quedó en el sitio del derecho. Cierran los dos, pero no a la vez.
+Atar los postigos con cuerda
+Un vecino te enseñó un nudo marinero. El viento le dio unos tirones y se rindió.
+Tomaron la sopa de ayer por una receta antigua. Te pidieron que la apuntaras.
+Las sobras alcanzaron justo para un invitado. Los demás elogiaron el mantel.
+Pedir ayuda a los invitados
+Uno pelaba patatas, otro contaba historias. La cena se hizo casi sola.
+Al más gruñón le tocó el primero de la lista. Tú mirabas por la ventana y descansabas.
+Colgaste los turnos junto a la verja. Por la mañana cada apellido llevaba al lado «no se encuentra bien».
+Barrer tu mitad del patio
+La frontera de lo limpio pasaba justo por el medio. Por la tarde alguien barrió la otra mitad.
+La culpa era de un saquito de mijo. Fue a la basura, y la polilla con él.
+Revisaste el grano uno por uno. La polilla miraba desde la cortina.
+Poner hojas de laurel
+La polilla se fue a buscar un sitio más tranquilo. La cocina huele a una sopa que no hay.
+Lavar en casa sale más barato, y no hay que ir a ninguna parte. Con esa idea te acostaste.
+Sumaste jabón, leña y agua. En casa sale más caro que en la lavandería.
+Lavar a medias con una vecina
+Entre dos, las sábanas se escurren mejor y las noticias llegan antes.
+Por la mañana había escarcha sobre la arpillera y, debajo, coles intactas.
+De noche el viento quitó las cubiertas y las colgó con esmero en la valla.
+Recoger lo maduro antes de la noche
+El último pepino lo hallaste a tientas. El cuenco está lleno y las manos te huelen a huerto.
+Las cuñas entraron al tercer golpe. De paso entendiste qué sostiene un suelo.
+Las tablas ya no se mueven. Cantan, y cada una da su nota.
+Tapar el sitio con una alfombra
+El crujido es más sordo y los pies van más calientes. Las visitas alaban la alfombra.
+Para uno los días pares, para el otro los impares. Se reconciliaron allí mismo, entre las sábanas.
+Los días están repartidos. Ahora discuten de quién es el treinta y uno.
+Tender otra cuerda
+En el cobertizo había cordel. El patio parece un velero, y los del pleito se calmaron.
+Doce campanadas y silencio. Tardaste un poco en dormirte, solo por oírlo.
+Ahora el reloj da la medianoche una sola vez, pero a las tres y cuarto.
+Parar el péndulo por la noche
+La medianoche pasó sin aviso. Por la mañana preguntaste la hora a los vecinos.
+Las rodajas se secan en hilos por toda la cocina. Hay compota para rato.
+La mitad se puso negra y la otra gustó a las avispas. Eso sí, huele de maravilla.
+Dar manzanas a los niños del patio
+Durante media hora entera, en el patio solo se oyó masticar.
+El gancho sacó un puñado de monedas y el botón de alguien. El botón también servirá.
+Las monedas tintinearon y rodaron más allá. Ahora suena debajo del armario.
+Preguntar a los más antiguos
+La viejecita de abajo recordó que ahí escondía el dinero para unos patines. Se rieron hasta llorar.
+No hubo palas para todos, pero la verja se abrió. De la puerta a la calle está limpio.
+Cavaron hasta la verja. Detrás había un montón de nieve idéntico.
+Abrir senda con botas de fieltro
+La senda es tan estrecha que hay que cruzarse en un abrazo. Nadie se queja.
+El caballo reculó, la rueda hizo un chasquido y salió. Los carreteros te dieron la mano.
+El caballo te escuchó y tiró hacia delante. La rueda se hundió más.
+Poner ramas bajo la rueda
+Las ramas crujieron, el carro se meció y echó a andar. El carretero te saludó con el gorro.
+Las campanas te llevaron hasta las afueras. En casa esperaban el silencio y unos calcetines secos.
+Era un cencerro. La vaca también volvía a casa, pero a la suya.
+Seguir la cerca de mimbre
+La cerca acababa en una puerta ajena. Allí te dieron pan caliente y te indicaron el camino.
+Quedaron en el precio de siempre. La diferencia siguió en tu bolsillo.
+El cochero te habló de la avena, de las herraduras y de su suegra. El precio no se movió.
+Hacer a pie el resto del camino
+Eran diez minutos, y pasando por la panadería. El aire allí es gratis.
+La marca llevó hasta el vigilante de un almacén. En la comisaría anotaron quién devolvió las llaves.
+La marca está gastada. Según ella, las llaves son de una B o de un 8.
+Colgar las llaves en el pozo
+Por la tarde las llaves ya no estaban, y en el brocal había una manzana.
+Cuello suelto, piernas en alto. El practicante dijo que estaba todo bien hecho.
+Mientras buscabas al practicante, el hombre se sentó, se sacudió la ropa y se fue a comer.
+Traer agua y apartar a la gente
+El hombre bebió un poco, recobró el color y preguntó la hora. Todos respiraron.
+De la caja salió medio cubo de peras buenas. Para mermelada sobra.
+Las de arriba eran hermosas. Debajo había puré ya hecho.
+Comerse un par allí mismo
+El lado golpeado es el más dulce. El jugo te llegó al codo y el vendedor te dio un periódico.
+Lazo, pecas, un gallo de caramelo. La madre llegó corriendo antes de que acabaras.
+La orquesta tapó todas las señas. La madre la encontró sin ti, junto al pan de jengibre.
+Buscarla por los tiovivos
+La niña acariciaba un caballito de madera. Fue hasta su madre de tu mano.
+Las tablas quedaron firmes. Primero pasaron los mozos con sus cajas y dieron las gracias.
+La tabla se posó y salió flotando. Los niños la nombraron barco enseguida.
+Echar ladrillos en el charco
+Ahora a la tienda se entra a saltitos. La tendera sale a mirar.
+El carnicero añadió en silencio las monedas y guardó la pesa bajo el mostrador.
+El cambio estaba bien. La pesa, según el carnicero, es de adorno.
+Pedirle que lo pese otra vez
+Sin la pesa, la carne adelgazó, y el precio con ella. El carnicero la envolvió con cortesía.
+Los números se recortaron en cartón. La cola se sentó y tú tomaste tu baño en paz.
+Los números están repartidos. La cola discute quién tiene el siete auténtico.
+Dejar pasar a los más ruidosos
+Los ruidosos entraron a lavarse. Los demás charlaron en paz sobre ramas de abedul.
+Había un hueso de cereza en los engranajes. De paso, ya conoces un organillo por dentro.
+La manivela gira sin esfuerzo, pero ahora el vals suena al revés.
+Tararear la melodía en su lugar
+Tú cantabas y el organillero marcaba el compás con el pie. Se juntó más público que nunca.
+Elegiste la de centeno. El panadero pagó tu franqueza y añadió un currusco.
+A la sexta masa madre todo el pan sabía igual. El panadero suspiró y abrió la ventana.
+Dar a probar a toda la cola
+La cola votó con cortezas. Ganó el pan de comino.
+La cesta llena y las mangas enganchadas. De vuelta ya pudiste ir por la senda.
+La zarza entregó cuatro moras y se quedó un botón.
+Recoger las moras del borde
+Las del borde son más pequeñas, pero no pelean. Las palmas te quedaron moradas hasta la noche.
+Vuelta completa. Con la última remada te aplaudieron desde la orilla.
+Remaste con toda el alma, y la orilla tuvo la gentileza de no moverse.
+Dar de comer a los patos
+Vino nadando la familia entera. La corteza se acabó, pero ellos se quedaron un rato a tu lado.
+El tomito gastado era justo el que buscabas. El librero se quitó el sombrero ante ti.
+Resultó ser la decimocuarta edición. Al menos alguien discute con el autor en los márgenes.
+Leer de pie hasta que te echen
+Llegaste al tercer capítulo. El librero te acercó un taburete.
+Jugaron hasta que oscureció. La copa fue una tetera, y todos recuerdan quién organizó el torneo.
+Mientras trazabas la tabla, los equipos hicieron las paces y se fueron a nadar.
+Proponer partir el campo
+A cada equipo le tocó una portería. Los goles se multiplicaron.
+El forzudo se puso rojo, la mesa crujió y tu mano quedó arriba.
+El forzudo ganó sin soltar la rosquilla. Luego te dio la mitad.
+Sostenerle el sombrero
+Dentro del sombrero había una pesa de repuesto. El público se moría de risa, y tú también.
+El equipaje subió a la rejilla y tú te sentaste junto a la ventanilla. Después, solo campos.
+El dueño del equipaje duerme a pierna suelta. Las maletas viajan sentadas; tú, de pie.
+Sentarse en la maleta
+En el pasillo había buena compañía y huevos duros. El viaje se hizo corto.
+Se llenaron once sacos. Al ponerse el sol, la orilla volvió a ser orilla.
+Aceptaron los sacos encantados. Resultaron cómodos para sentarse.
+Limpiar alrededor de tu sitio
+El trozo limpio era del tamaño de una manta. Los de al lado empezaron con el suyo.
+Leíste la zorra con voz de bajo. La sala rio donde debía y en otros dos sitios.
+La moraleja se te fue de la cabeza. La sala propuso cuatro.
+Leer del libro a dos voces
+A ti te tocó el lobo; a tu vecino, el cordero. Al cordero lo aplaudieron más.
+El trípode se pliega en tres gestos. El fotógrafo pagó y salió corriendo a una boda.
+El trípode se plegó solo al oír «sonrían». La cámara la atraparon a tiempo.
+Poner la cámara en un barril
+El barril no tembló. En la foto todos miran un poco hacia abajo y están muy contentos.
+El toldo quedó tenso como un tambor. Los vendedores le dan palmadas a él, y a ti en el hombro.
+Sujetaste tres esquinas. La cuarta saludó a todo el mercado hasta la noche.
+Plegarlo y esperar a que amaine
+Los vendedores se sentaron en el toldo plegado y sacaron empanadas. Te hicieron sitio.
+Por un saco de retales te dieron dos cuencos con tapa. Ya regateas mejor.
+El trapero quiere percal, y lo tuyo es todo forro. Se despidieron con respeto.
+Coser un agarrador con retales
+Salió de mil colores y algo torcido. Da gusto levantar con él la olla caliente.
+Las aves volvieron con las aves y los poetas con los poetas. La sala de lectura te lo agradece.
+El libro de cocina acabó tres veces en química. El bibliotecario lo considera discutible.
+Preguntar por el estante
+El bibliotecario se sabe los estantes sin fichas. El libro apareció en un minuto.
+El impreso está relleno y el paquete va hacia su dueño. En la comisaría tomaron nota de tu rectitud.
+El impreso exige la firma del remitente. En Correos aconsejan pedírsela por carta.
+Llevar el paquete a su dirección
+Vivían dos casas más allá. En el paquete había calcetines de punto, y se los pusieron al momento.
+Te lavaron y vendaron los talones. Las botas ya se comportan.
+En la puerta de la enfermería hay una nota: «Vuelvo pronto». La tinta ya perdió el color.
+Forrar las botas con un trapo suave
+El trapo quedó como debía. Hasta el primer descanso no te acordaste de los talones.
+Dos villanos, una viuda y un perro. Adivinaste la obra a la primera.
+Por los actores parecía una tragedia. Resultó ser un cartel del circo.
+Preguntar a la taquillera
+La taquillera representó la obra entera, final incluido. Aplaudiste.
+El perro olvidó a la gente y pasó delante con su palo, la cola en alto.
+La que quiso jugar fue la gente. El perro se sentó aparte y miraba.
+Dar un rodeo con él por otra calle
+Allí había calma y olía a pan. El perro te acompañó hasta tu casa.
+Las galletas salieron secas y firmes. Hay para una semana de camino.
+Las galletas se deshicieron y volvieron a ser salvado. El saco está lleno otra vez.
+Hacer gachas de salvado
+Las gachas salieron grises, pero honradas. El molinero pidió repetir.
+Cada fardo encontró a su dueño. Te pagaron y te regalaron una funda de almohada sin reclamar.
+Las etiquetas cuadraron; la ropa, no. Alguien se fue con calzones ajenos.
+Llamar a las dueñas de la ropa
+Cada una reconoció sus sábanas por los remiendos. Antes del mediodía estaba todo hecho.
+Primero pasó el que callaba. El cirujano dijo que el orden era correcto.
+Tú dijiste un orden y el cirujano otro. Por la mañana los tres pedían de comer.
+Llamar al médico jefe
+El médico jefe vino en zapatillas y en un minuto los repartió a todos. Volvió la calma.
+Entre las visitas hay veinte años: son padre e hijo. Aprendiste la lección: primero, la fecha.
+Las fechas coinciden, y la letra también. Hubo que buscar una tercera ficha.
+Preguntar en admisión
+En admisión conocen a los dos de vista. Enseguida apuntaron los nombres en las fichas.
+El enfermo hizo nueve preguntas y se durmió al contar cuatro.
+Tras tu explicación se asustó hasta el celador. La operación pasó a mañana.
+Pedir que lo acompañe una enfermera
+La enfermera le habló de su huerto. Al llegar a las coles, el enfermo dejó de temblar.
+Las sábanas huelen a naftalina, pero hay muchas. El turno de noche te lo agradece.
+En el almacén de reserva solo había banderas. Nadie se atrevió a hacer camas con ellas.
+Pedir ropa de cama en el pasillo
+La sala de al lado dio dos pilas de sábanas y unas galletas. La noche fue más llevadera.
+En el hielo fundido solo mentía uno. Ya sabes pillar a un termómetro en falta.
+Para comprobarlo trajeron un tercer termómetro. Marcó una tercera cosa.
+Preguntar a la enfermera jefe
+La enfermera jefe sabe hace tiempo cuál miente. Le suma medio grado y ya está.
+En la tercera sala las notas ya cuadraban. Por una vez los aprendices discutieron de medicina.
+Los aprendices lo apuntaron todo, hasta tu broma. Ahora figura entre las recetas.
+Darles una nota de muestra
+Clavaron la muestra sobre la mesa. Hay menos líos, y menos preguntas.
+La ficha siguió en el armario, bajo llave. Los médicos lo valoraron.
+Tú hablabas del secreto; el pariente, de la herencia. Se despidieron sin entenderse.
+Mandarlo al director médico
+El director habló bajo y poco rato. El pariente salió y pidió perdón.
+Hubo un día libre para cada uno, también para ti. En la sala de guardia ya duerme alguien.
+Con el horario nuevo todos descansan el mismo día. Volvieron al viejo.
+Dormir una hora por turnos
+Una hora en el diván bajo una bata ajena. El resto del turno fue más fácil.
+En la foto vieja el letrero está en su sitio. La unieron al expediente.
+Fotos de esa calle hay muchas, pero el fotógrafo sacaba en todas a su novia.
+Preguntar a un colega de esa calle
+Tu colega compraba de niño caramelos bajo ese letrero. La búsqueda se hizo más fácil.
+Habrá otra vista. Desde ahora miras las firmas antes que los apellidos.
+La firma estaba al dorso. Todos la tomaban por la marca de una taza.
+Preguntar al secretario judicial
+El secretario se acordó: el intérprete había firmado el expediente de al lado. Cambiaron la hoja de sitio.
+Junto a su madre, el niño habló. Recordó hasta el remiendo de la manga.
+Habló sobre todo la madre. Entretanto, el niño se comió todas las galletas.
+Darle al niño papel y lápiz
+Dibujó al ladrón con un perro. Al perro lo reconoció la comisaría entera.
+El nudo es el mismo, de pescador. En la ciudad se habla de tu intuición.
+Los nudos son distintos: uno es marinero y el otro, un simple enredo.
+Enseñar el nudo a un veterano
+Tu colega hizo otro igual a ciegas y te contó dónde se aprende. Siguieron la pista entre dos.
+La multitud escuchó hasta el final y se fue a casa. En el ayuntamiento te lo agradecen.
+Hasta el tercer punto solo aguantó un viejo. A los demás los dispersó la lluvia.
+Llamar al juez decano
+El juez salió a la escalinata, se puso las gafas y esperó. Al minuto había silencio.
+Las hojas de turnos llegaron a mediodía. Los propios obreros mostraron dónde faltaban horas.
+Mandaron una carpeta gruesa. Contiene tres años de menús del comedor.
+Preguntar a los obreros
+Los obreros recuerdan sus turnos mejor que cualquier hoja. Quedó todo escrito en una tarde.
+Los recibos formaron la lista. Faltaba un samovar: estaba en la sala de guardia.
+Según los recibos, entre los objetos incautados estaba el propio registro.
+Buscarlo con todo el turno
+El registro apareció debajo de la tetera. Ahora lleva en la tapa un cerco redondo.
+La mitad izquierda para unos, la derecha para otros, la puerta común. Te fuiste a casa a tu hora.
+Casi firman la paz, pero discutieron por quién iba primero.
+Ver el cobertizo con ellos
+Allí estaba el trineo en que los dos montaban de niños. Empezaron a hablar más bajo.
+El problema de los engranajes lo resolvieron todos. No se durmió nadie, ni con las fracciones.
+El ejemplo del torno acabó en discusión sobre el torno. Se demostró que el capataz tenía razón.
+Empezar la clase con té caliente
+Las tazas calentaron las manos y la charla despertó lo demás. La clase fue ligera.
+El cuaderno tenía versos, y nada malos. Aprendiste a preguntar a solas.
+Después de clase solo quedaron en el aula el pupitre y tú. El pupitre calla.
+Consultar a un colega
+Tu colega escondía uno igual en la escuela. Se rieron y acordaron no presionar.
+Los padres se sentaron en los pupitres y resolvieron hasta el timbre. En el mercado se habla de la clase.
+Los padres resolvieron el problema a la antigua y más rápido que tú.
+Dejar que hojeen el manual
+Leyeron en voz alta el capítulo de las abejas. Quedan dos objeciones, ambas sobre los dibujos.
+Una redacción es auténtica; la otra la escribirán de nuevo. Tus colegas lo aprobaron.
+También respondieron igual, palabra por palabra. Hasta tosían a la vez.
+Que los dos la repitan
+Ahora no coincide nada, ni el tema. Corregir se volvió más divertido.
+Los martes, baile; los jueves, contabilidad. Por las molestias te pagan un poco.
+El baile y los contables cayeron la misma noche. Devolvieron el horario para corregirlo.
+Preguntar al conserje por las noches
+El conserje sabe cuándo está libre el aula y dónde no hay corriente. Se arregló en el pasillo.
+De seis mesas viejas salieron cuatro firmes. Los carpinteros te elogian.
+Aparecieron mesas, pero todas sin patas. La última fila, de momento, se sienta en el suelo.
+Juntar los pupitres y apretarse
+Tres por pupitre es más cálido y más alegre. Eso sí, el dictado salió colectivo.
+Con una tarea común empezaron a reírse juntos. Aprendiste a quién sentar con quién.
+En cada pareja uno escribía y otro sacaba punta al lápiz. Sacaban punta los mayores.
+Pedir a los mayores que ayuden
+El más burlón enseñó el comedor a los nuevos. Volvieron hechos una pandilla.
+Votaron en un minuto. Cuando saliste a la calle todavía era de día.
+Hubo empate. Empezó la quinta hora.
+Proponer un descanso
+Abrieron la ventana y acabaron las rosquillas. Después nadie tuvo ganas de discutir.
+Pararon la máquina y le quitaron la tapa. Los obreros dicen que ya era hora.
+Ante el inspector, la máquina se detuvo con suavidad, como una señorita.
+Contarle los tirones al capataz
+El capataz escuchó la máquina y colgó un cartel: «Sin prisa». Ahora trabajas con más calma.
+La viga nueva entró a presión y el banco se enderezó. De suelos ya entiendes.
+Reforzaron las vigas. El suelo se combó hacia el otro lado.
+Arrimar el banco a la pared
+Lo movió toda la cuadrilla a la de tres. Junto a la pared hay mejor suelo y mejor luz.
+A ellos les faltaban pernos; a ustedes, piezas. Hicieron un trueque, y zumban los dos talleres.
+El taller de al lado también está parado. Intercambiaron condolencias.
+Ordenar el taller en la calma
+Tras un estante apareció la llave que buscaban desde el año pasado. Fue un día tranquilo.
+Repartieron la cuota entre todos. El nuevo comió sentado por primera vez.
+Rehicieron el reparto tres veces. La suma salía siempre igual.
+Mostrarle un modo más fácil
+Por la tarde el nuevo ya silbaba mientras trabajaba. Tú le seguiste la melodía.
+De un cubo de recortes salió una caja de pernos. El almacén te pagó cada uno.
+Los pernos salieron bonitos, pero cada uno pide su propia tuerca.
+Dar los recortes a los aprendices
+Los aprendices tornearon un candelabro y un gallo torcido. El gallo vive en tu máquina.
+Por la tarde la cuchilla pierde el filo: nadie se acordaba de cambiarla. Ya conoces las señales.
+Los registros probaron una cosa: por la tarde también empeora la letra.
+Preguntar al turno de tarde
+El turno de tarde sospecha hace tiempo de la lámpara. La movieron y los ojos descansaron.
+El cuaderno llegó a cuarenta páginas. En la última pone: «Golpear con cariño, pero con ganas».
+A todas las preguntas el maestro respondía «a ojo». El ojo se lo llevó consigo.
+Invitar al maestro a un té
+A la tercera taza prometió pasarse los jueves. Porque sí.
+En el extractor vivía un nido viejo. Sin él vuelve a verse la pared del fondo.
+El extractor zumba más fuerte. El polvo gira con más gracia.
+Ventilar con todo el turno
+Abrieron los portones de los dos lados. Durante diez minutos todos se dedicaron a respirar.
+El tesorero cotejó las sumas y enmudeció en la tercera línea. La noticia fue a la imprenta.
+El tesorero salió a comer el miércoles y el viernes no había vuelto. La noticia espera.
+Mostrar la nómina al redactor jefe
+El redactor jefe se puso otras gafas sobre las que llevaba y se quedó la nómina.
+Llegaron a parar la tirada. El inocente vino a darte la mano y se olvidó el sombrero.
+Rehiciste la página, pero la vieja ya estaba en la calle. La corrección sale mañana, en letra pequeña.
+Despertar al redactor de guardia
+Vino con el abrigo sobre el pijama y quitó el titular con su propia mano.
+Levantaron la prohibición. La mitad tachada trataba de pepinos.
+Te devolvieron la queja. También con la mitad tachada.
+Consultar al cajista
+Lleva cuarenta años componiendo espacios en blanco y dice que es lo que se lee con más atención.
+Movieron el marco un pelo y la letra volvió. Ese pelo ya lo notas con los dedos.
+La última letra volvió. Ahora se pierde la primera.
+Llamar al impresor más viejo
+Dio un puñetazo a la prensa, escuchó y le dio otro. Imprime perfectamente.
+Discutieron dos horas por una coma. El poeta la dejó ir en paz y dio su permiso.
+El poeta aceptó todos los cambios y se llevó los versos.
+Pedir al poeta que lea en voz alta
+Leyó hasta el anochecer. No dio permiso para publicar, pero te invitó a volver.
+El suplemento llegó a tiempo a todos los ejemplares. El anunciante pagó un extra por la rapidez.
+El suplemento salió precioso y un dedo más ancho que el periódico.
+Llenar el hueco con una receta
+Una empanada de col tapó el hueco. Todas las cartas de la semana hablaban de ella.
+Del incendio supiste poco; de la cómoda salvada, todo. De la cómoda salió el artículo.
+Te dieron sopa y no te contaron nada. Quizá sea pronto.
+Ayudarles a ordenar sus cosas
+Hasta la noche cargaste sillas salvadas. Nadie mencionó el periódico, y con razón.
+Abrió la puerta el difunto. Desde ahora compruebas los nombres dos veces.
+La familia creyó que era una broma y pidió que no hubiera más antes de la cena.
+Preguntar al viejo corrector
+En su vida pilló once casos así. Dos vinieron después a dar las gracias.
+El convoy fue por el prado. Los carreteros se quitaron el gorro; el dueño del carro le quitó la rueda.
+El desvío llevó al mismo carro, pero por el otro lado.
+Esperar con el carretero
+Sacó pan y tocino. Cuando llegó el herrero, ya lo sabías todo de su caballo.
+Cada partida está en su rincón. Ya lees de corrido la letra de tres almaceneros.
+Según los albaranes, todo cuadra. Dentro de las cajas había otra cosa.
+Llamar al almacenero
+Reconoce las cajas por el olor. Clavos a la izquierda, té a la derecha, listo.
+A la media hora apareció un enlace. No hubo que devolver dinero, y te dieron una prima.
+El otro servicio se retrasó aún más. Los pasajeros se hicieron amigos, contra ti.
+Repartir agua caliente
+Uno tenía té; otro, rosquillas. La queja se quedó sin terminar.
+El montacargas estrenó cable. Por primera vez los cargadores pasaron debajo sin agacharse.
+La revisión mostró que todo colgaba de un solo cable. De ese.
+Esperar a que venga el mecánico
+La cuadrilla se sentó en las cajas y sacó empanadas. El mecánico llegó a la última.
+Un precinto era de miga de pan. La policía se lo llevó en un sobre y dio las gracias.
+Los precintos están intactos. La balanza, en cambio, lleva años mintiendo.
+Pesar la carga otra vez entre dos
+Ahora cuadra. La primera vez el almacenero estaba subido a la balanza.
+Todos llegaron a la caseta agarrados a una cuerda. Esa noche se habló de ti en cada comedor.
+Diste una vuelta entera y saliste a tus propias huellas. Por suerte venía de frente un guardabosques.
+Encender fuego y esperar ayuda
+Cantaron todo lo que sabían. A la tercera ronda llegaron los trineos, siguiendo las voces.
+Dos postes y una raya blanca. Ahora entras a la primera.
+Trazaste una raya perfectamente recta. Lo torcido era el portón.
+Pedir a un colega que te guíe
+Tu colega agitó la mano con tanto afán que los transeúntes devolvían el saludo. Entraste sin un roce.
+Los faroles van en hilera hasta la curva. El camino vuelve a tener bordes.
+El viento apagó los faroles uno tras otro, por orden y sin prisa.
+Ir detrás de un colega experto
+Conoce cada bache y te avisó de todos. No pisaste ninguno.
+El acreedor aceptó otro plazo. La viuda dio cuerda al reloj por primera vez en un mes.
+Los números cuadraron; el acreedor, no. Pidió volver dentro de una semana.
+Enseñar los papeles al superior
+Recordó una prórroga para viudas. La habían olvidado hasta quienes la inventaron.
+El cero era el cerco de una taza. Ahora empiezas siempre por los asientos originales.
+Por la tarde habías revisado todos los asientos. Ya sobran dos ceros.
+Cotejar las cifras entre dos
+Una voz leía y un lápiz marcaba. El cero se entregó en la segunda página.
+Quedaron en tres partes. El cliente contó la primera dos veces y siguió siendo cliente.
+El cliente se sentó junto a la caja y dijo que esperaría. La silla la trajo de casa.
+Llamar al cajero jefe
+El cajero le enseñó la puerta de la cámara. El cliente dio unos golpecitos y se calmó.
+El trato está parado. El detective arde en deseos de saber con qué mano escribía el difunto.
+Mientras buscabas el impreso, el comprador recogió los papeles y se fue sin despedirse.
+Enseñar el papel a la jefatura
+El jefe miró la fecha, guardó el papel en la caja fuerte y te mandó a comer.
+Dos contratos se volvieron uno y el almacén ni se enteró. Te pagaron parte de lo ahorrado.
+Las oficinas se sentaron a unirse y partieron el almacén por la mitad con tiza.
+Presentar a los dos contables
+Llevaban años saludándose en la escalera. Lo demás lo resolvieron sin ti.
+El cajero visitó a todos con su cofrecillo antes de la sirena. Ya no queda quien haga cola.
+El cajero fue a los obreros y los obreros a la caja. Se cruzaron en el portón.
+Pedir al cajero que se quede
+Se quedó media hora y terminó su partida de damas con el vigilante. Llegaron todos.
+Por la tarde calculaba intereses más rápido que tú. Se llevó el ábaco a casa bajo el brazo.
+Las cuentas del ábaco las movía bien. La respuesta que daba era la suya, la favorita.
+Sentarlo junto a un veterano
+El veterano señala el error con el lápiz, sin hablar. Cada día señala menos.
+En la primera dirección hay un solar; en la segunda, unos baños. Por la tercera, el ayuntamiento te dio las gracias.
+El registro confirmó las tres direcciones y añadió la cuarta.
+Preguntar al archivero
+Recuerda cada mudanza de esa oficina y el ficus que no sobrevivió a la segunda.
+El pueblo volvió a la lista. Resulta que sí cabía entre dos líneas.
+Aceptaron la solicitud. En la casilla «pueblo» volvieron a poner una raya.
+Llevarla al [1950:escribiente mayor|secretario jefe]
+Escribió el pueblo en letra grande, de margen a margen, y pasó dos veces el secante.
+Los números viejos quedaron junto a los nuevos. Ya orientas hasta a los carteros.
+La tabla salió exacta. A la mañana siguiente volvieron a numerar la calle.
+Ordenar las cartas con el cartero
+Reconoce las casas por los perros. Acabaron en una hora; los fieros quedaron para el final.
+El ejemplo iba de tres gansos. Ahora te paran por la calle y te preguntan por el cuarto.
+El ejemplo gustó a todos. Luego preguntaron qué tenía que ver con la tasa.
+Responder tras el almuerzo
+Con el estómago lleno, la sala hizo solo dos preguntas, y las dos sobre la cantina.
+Faltaba una firma. La pusieron, y el viejo se fue por primera vez sin su carpeta.
+Los diez rechazos los escribieron diez personas, y cada una citaba a la anterior.
+Ofrecerle asiento y escucharlo
+La queja ocupó un minuto; el resto de la hora, su jardín. Se fue más animado de lo que vino.
+El segundo sello lo hicieron con un botón. La policía se llevó el pase, y el botón también.
+Los dos sellos son auténticos. Uno se puso por la mañana y el otro después de comer.
+Llamar al jefe de guardia
+Miró el pase al trasluz, soltó un gruñido y se hizo cargo de la conversación.
+La queja ya tiene nombre, mesa y fecha. Los empleados respiraron con alivio.
+Lo primero que hizo el responsable fue nombrar un suplente. La queja la tiene el suplente.
+Sentar juntos a los dos departamentos
+Resulta que los separa una pared. Lo arreglaron antes de acabarse los bocadillos.
+El presupuesto por fin se parece a la verdad. Los proveedores ya no suspiran al ver tus impresos.
+Mientras recalculabas, cambiaron los precios. El presupuesto vuelve a ser el de ayer.
+Repartir las cuentas con un colega
+A ti te tocaron los clavos; a tu colega, las cuerdas. Por la tarde estaba todo hecho.
+La cola se partió en dos y a mediodía se había deshecho. Acabaste el té aún caliente.
+La otra ventanilla se abrió y ya no se cierra. Ahora la cola espera en plena corriente.
+Repartir números
+Con su número, cada cual se buscó un banco. En el pasillo volvió a oírse el reloj.
+La tetera, junto a las tazas; la pala, junto a las botas. La gente empezó a pararse.
+La gente se paró, se arregló el sombrero en el reflejo y siguió su camino.
+Pedir consejo a los clientes
+Una viejecita mandó quitar el maniquí. La verdad es que sin él se está mejor.
+El mínimo son cinco ovillos, ni uno menos. Ya haces estas cuentas en el papel de envolver.
+El mínimo salió tan alto que nadie consiguió saltarlo.
+Calcularlo con el dueño
+El dueño sumó la columna, soltó un gruñido y quitó el cartel del descuento con su propia mano.
+La moneda estaba en un pliegue del monedero. El cliente pidió perdón y el aprendiz respiró.
+Los testigos contaron en voz alta, y a cada cual le salió una suma.
+Mandar al aprendiz a descansar
+Un veterano ocupó el mostrador y bajaron las voces. El aprendiz volvió con la cabeza despejada.
+El grabado de la tapa coincidía con la lista de objetos perdidos. La policía te apuntó entre sus ayudantes.
+La pista llevó a un relojero, de él a un tío, y al tío le gusta viajar.
+Mostrarlo al maestro relojero
+Lo auscultó como un médico y dijo que los de esta clase se hacían sin número.
+Ahora la cola rodea el puesto y compra de paso. El vecino te dio una parte.
+Separaste las dos colas. En la puerta de la panadería se encontraron y se abrazaron.
+Pedir a la cola que se mueva
+La cola entera dio dos pasos a la izquierda, a una, como un coro. Allí estaba el puesto.
+A la muestra vino toda la calle. Ahora se te conoce por el percal de rayas.
+Palparon las muestras hasta la noche y las elogiaron. La tela sigue allí, algo arrugada.
+Llevar la tela a la ventana
+A la luz resultó ser azul, no gris. Enseguida se acercaron dos.
+Una vez le envolvieron el pescado de otro. Tras las disculpas, vuelve todos los martes.
+Aseguró que todo iba de maravilla. Con tanta cortesía que quedó claro que no.
+Preguntar al dependiente mayor
+El cliente está de visita en casa de sus nietos. El dependiente ya sabe cuántos dientes tienen.
+El albarán estaba en la bota del carretero. El inspector te puso como ejemplo.
+El proveedor se registró los bolsillos. Bolsillos había muchos; albarán, en ninguno.
+Apartar el género de momento
+Las cajas pasaron la noche en un rincón. Al abrir llegaron los papeles y no hubo que discutir.
+Empezaron por el postre y lo llamaron moda de la capital. Los invitados pidieron repetir.
+La sopa alcanzó al pastel a medio camino. Los invitados comieron con interés y cautela.
+Poner a todos a cortar pan
+Cortaron hasta los músicos. La hora perdida apareció en la tercera hogaza.
+Los camareros se encargaron de ensaladas y huevos fritos. El cocinero se sentó por primera vez en la noche.
+Cada cual eligió lo más fácil. Salieron seis platos de huevos revueltos y ninguna sopa.
+Dejar la carta en tres platos
+A toda la sala le fue más fácil elegir. En la cocina alguien empezó a silbar.
+Una cucharada de harina, fuego lento, y la salsa espesó. La receta se te quedó en la cabeza.
+La salsa salió líquida. En la carta la pusieron como sopa.
+Contarle el apuro al chef
+El chef tachó la salsa e hizo natillas. Tú removías, y eso calmaba.
+A los postres los propios invitados juntaron las mesas. De tu cena se habla en toda la comarca.
+Las dos familias se sentaron al lado y enseguida se dieron la espalda.
+Pedir al dueño que decida
+El dueño lanzó una cuchara al aire. A los que perdieron les tocó la mesa de la ventana, y no se quejaron.
+El pienso se secó y vuelve a oler a campo. Por el trabajo te dieron grano.
+La tarima salió lisa y cómoda. Las gallinas fueron las primeras en apreciarlo.
+Dar la vuelta a los sacos en grupo
+Con la charla se dio la vuelta también a los secos. No les hará daño.
+El torno gira ligero y sin chirriar. El casquillo viejo te lo quedaste para estudiarlo.
+El casquillo nuevo encaja a la perfección. En otro torno.
+Empujar el torno entre cuatro
+A la de tres crujió y se rindió. De quién fue el mérito se discutió hasta el almuerzo.
+La cooperativa se lo llevó todo, hasta el último pepino, y pagó en el acto.
+La cooperativa aceptó encantada. Tendrá barriles libres dentro de un mes.
+Cambiar sobras con los vecinos
+El pescado se cambió por manzanas; las manzanas, por col. No hubo que tirar nada.
+Pusieron la olla al borde del campo. La cuadrilla te cedió por unanimidad el primer plato.
+La hoguera ahumaba y las gachas se quemaron. Comieron en silencio y dijeron que son cosas que pasan.
+Juntar lo que trajo cada cual
+Pan, cebolla, cuatro huevos y el pan de jengibre de alguien. Hubo para todos y algo para los pájaros.
+Te vendieron tu propio sombrero y te dieron bien el cambio. También tú aprendiste a explicar.
+A los cinco minutos la tienda cerró para comer y ese día ya no abrió.
+Contar botones entre dos
+Cuarenta y uno. El último te lo metió la criatura en el bolsillo, para que dé suerte.
+La puerta de la despensa hizo de pizarra. Al final había tiza y risas por todas partes.
+En casa la criatura respondía con soltura. Al oír «escuela» volvió a callarse.
+Contar el miedo que pasabas tú
+Resulta que una vez, ante la pizarra, olvidaste tu nombre. La criatura escuchaba sin respirar.
+El tramo se unió por el centro. Hay cola en la mesa, en los codos y en el empapelado, y caras radiantes.
+El puente se plegó antes de dormir, en silencio y con dignidad. Mañana se empieza otra vez.
+Dibujar un puente entre dos
+Bajo el puente nada una ballena. La criatura explicó que, si no, para qué hacer un puente.
+El dueño escuchó y no se enojó. La criatura volvió a casa de tu mano.
+El dueño no estaba. El discurso ensayado por el camino volvió con ustedes a casa.
+Buscar el libro entre dos
+Bajo la cama había una pelota, una manopla y tres lápices. El libro no, pero fue una buena búsqueda.
+A la tercera nota la criatura reconoció tu nana. Y te la tocó hasta el final.
+La melodía solo la reconociste tú, y por cortesía. Volvieron las lágrimas.
+Escuchar sin corregir
+Dos fallos, un suspiro y, de pronto: «¿Puedo otra vez?». Te quedaste, claro.
+El médico miró cada garganta y mandó abrir las ventanas. En casa también dejaron de estornudar.
+La revisión era el martes. El médico no vino: tenía catarro.
+Leer bajo la misma manta
+Cayeron dos capítulos. La criatura tiene la nariz roja y un humor excelente.
+Movieron la clase una hora. Ahora vas a recoger a la criatura andando, no corriendo.
+La nueva hora venía bien a todos menos al maestro, a la escuela y a tu turno.
+Preguntar por la clase en la cena
+Hubo función completa de la clase. De maestro hizo una cuchara, y el parecido era enorme.
+El árbol se quejó un minuto entero de un pájaro carpintero. La sala aplaudió; el lobo tuvo envidia.
+El maestro tachó el monólogo. El árbol calló, pero con mucha expresión.
+Recortar hojas de papel
+Salieron cuarenta hojas y una bellota. La bellota te la prendió la criatura en el pecho.
+La calderilla se fue en un caramelo para el pequeño de al lado. El gasto se aprobó por unanimidad.
+Cuadró todo menos tres monedas. Al preguntarle por ellas, la criatura estudiaba el techo.
+Contar dónde escondías lo tuyo
+La criatura escuchó con respeto y te enseñó su escondite, bajo una tabla del suelo. Ahí estaban las monedas.
+El pan y la leche llegaron para todos a la vez. A ti te tocó la avena que sobraba.
+Los padres debatieron qué queso pedir hasta que oscureció. El pedido no llegó a escribirse.
+Preparar el desayuno la víspera
+La criatura envolvió dos trozos de pan. El segundo, resulta, era para ti.
+De noche resoplaba un erizo junto a la tienda. La criatura creyó que era un oso y fue feliz.
+La tienda se tumbó antes de que oscureciera. La expedición se replegó a la cocina.
+Mirar estrellas desde el porche
+Contaron diecisiete y descubrieron la constelación de la Cacerola.
+El plan era sencillo: una pelota y la palabra «perdón». Por la noche la criatura vino a abrazarte.
+La disculpa salió de dos páginas. La criatura la guardó para tiempos mejores.
+Escuchar y nada más
+Culpa tenían todos un poco, y más que nadie el gorro de alguien. Después fue más fácil.
+El eje se hizo con un clavo. De paso entendiste por qué el tren se iba siempre a la izquierda.
+Lo explicaste con cucharas y botones. De momento el tren anda como un trineo.
+Construirle una cochera
+El tren está en una caja, en reparación. A ti te dieron la jefatura de la estación.
+Corrigieron y sellaron el dato. La criatura tiene un año menos y se ofendió un poco.
+Corrigieron el año. Ahora en la lista está mal el apellido.
+Celebrar el cumpleaños de más
+Ya que la escuela insiste, hubo pastel. La criatura pidió un deseo para dos.
+Le ganaron a la leña un rincón del patio. Los vecinos hicieron una portería con tablas viejas.
+Les dieron sitio. Allí se secaba la ropa, y ganó la ropa.
+Llevar a los niños al solar
+Te pusieron en la portería. Te metieron nueve goles y paraste el décimo.
+La criatura hizo la masa y se comió tres tortitas. Queda un cuenco entero para mañana.
+Cocinaron con todo el empeño. Salieron gachas.
+Preguntar qué tienen de malo
+Eran los grumos. Acuerdo: no más de tres por plato.
+El abecedario va de la A de abacería a la Z de zapatos. La maestra pide una copia para la clase.
+Con la Ñ no hay ningún rótulo. La criatura propone abrir esa tienda.
+Leer en voz alta, por papeles
+A ti te tocaron los villanos; a la criatura, los caballos. Nadie bostezó hasta el fin del capítulo.
+Dos columnas: «tengo» y «me falta un poquito». Tú también empezaste una libreta igual.
+En la libreta hay nueve dibujos de patines y ni una cifra.
+Soñar con la pista de hielo
+La primera vuelta será de la mano. Caerse también será cosa de dos.
+La criatura llegó sin ti hasta la esquina. Luego volvió para que lo vieras otra vez.
+La bicicleta guardaba muy bien el equilibrio mientras no se montaba nadie.
+Darle un paseo por el patio
+Tres vueltas al patio. La criatura tocaba el timbre y tú pedías perdón a los vecinos.
+En la clase de prueba la criatura no te buscó con la mirada ni una vez. Asunto resuelto.
+La clase gustó. Ahora la criatura quiere ir a tres talleres a la vez.
+Preguntar qué dejó de gustarle
+A la criatura la sentaban siempre en la silla que chirría. La charla duró hasta la noche.
+La familia entró con una empanada justo a la hora de la cena. Tu pareja abrazó a los suyos, luego a ti y luego a todos a la vez.
+La familia también quiso dar la sorpresa y llegó un día antes. En casa no había nadie.
+Preguntar por su casa natal
+Supiste de una verja que chirría y de un ganso malo. Tu pareja sonrió hasta la hora de dormir.
+Al final de la semana quedaba dinero en el sobre. Lo contaron dos veces y no se lo creían.
+En el sobre hay dos notas: «Mañana pongo lo mío». La letra es distinta.
+Preguntar para qué ahorra
+Para un bote. No tenías ni idea. Esa noche no se discutió más de dinero.
+El estribillo salió más fuerte de lo que querías. Tras la pared alguien se unió.
+Con «amor» solo rimaba «tambor». La canción quedó aparcada.
+Recordar cómo se conocieron
+Las versiones difieren desde el primer minuto. En lo único que coinciden es en que llovía.
+Por fin un día libre a la vez. Hasta el mediodía nadie miró el reloj.
+El próximo día libre común es dentro de siete semanas. En el calendario tiene dos círculos.
+Dejar notas en la mesa
+La de hoy: «Hay sopa en el fuego, te extraño». La respuesta la escribiste al dorso.
+En una hora estabas en casa. Tu pareja reconoció que los amigos son buenos en dosis pequeñas.
+La visita corta llegó a la tercera tetera. La calma de casa fue toda para el reloj.
+Quedarse en casa en pareja
+Tú leías y tu pareja dormitaba a tu lado. En toda la noche, unas diez palabras, todas buenas.
+Al tercer intento tu pareja cerró los ojos y dijo: «Es este». Se acabó directamente de la olla.
+Sabía a infancia, pero a la de otro. Tu pareja comía y lo elogiaba con cortesía.
+Oír hablar de aquella cocina
+El relato tardó en llegar al plato. Antes pasaron un patio, una abuela y una puerta azul.
+El tabique quedó recto. Ahora cada cual tiene su mesa y media ventana.
+El tabique separó la mesa de la puerta. A la hora de cenar ya estaba desmontado.
+Compartir la mesa
+Papeles a cada lado, la luz en medio. Los codos se encuentran a veces y nadie protesta.
+La nota estaba en el forro: «Llego a las seis». Aquel día llegaron a las cinco, tu pareja y tú.
+Salieron dos botones, semillas y una lista de la compra. También es de ustedes, pero no es la nota.
+Escribirla otra vez entre dos
+Recordaron las palabras por turnos. La nueva salió más larga y lleva dos firmas.
+Una vuelta entera sin rozar la cómoda. En el bis la rozaron.
+Entre dos resultaron tres pies izquierdos. La cuenta se perdió en el primer giro.
+Mecerse en un abrazo en la cocina
+Este baile tiene dos pasos, y te sabías los dos. La cena esperó un poco.
+Alguien ofreció algo mejor. Tu pareja repartió contigo la diferencia.
+Contraofertas solo hubo una: una cabra. Tu pareja pidió que no buscaras más.
+Pensar el trueque entre dos
+Por la noche quedó claro que tu pareja le tiene cariño a la cosa. Volvió a su estante.
+La ley dio la razón a la pareja. La familia la leyó en voz alta y se sentó a cenar.
+Expusiste los derechos punto por punto. Las tías presentaron los suyos, y tienen más puntos.
+Dejar hablar a todos
+El abuelo habló el último y confundió los dos apellidos. Se rieron todos y la disputa se marchitó.
+Los boletos se secan en hilos y los níscalos están en la tina. El invierno puede venir cuando quiera.
+Duró hasta la noche. La mayor parte la habían encontrado antes los gusanos.
+Limpiar setas y charlar
+En el fondo de la cesta aparecieron los secretos de la infancia. Dedos negros, buena noche.
+Después de cenar, ni palabra del trabajo. La primera noche lo callaron con mucho esmero.
+Los límites se debatieron hasta medianoche. Por la mañana llegaste al trabajo bostezando.
+Contar tu trabajo con detalle
+A la segunda historia tu pareja se durmió en tu hombro. No había de qué tener celos.
+Los suelos, tú; los platos, tu pareja; el polvo, por turnos. Esa noche se sentaron a la vez.
+La lista salió justa. Durante la limpieza la tiraron.
+Fregar los platos entre dos
+Tú fregabas; tu pareja secaba y cantaba. Los platos se acabaron antes que la canción.
+El bastidor sujeta el hilo y no cojea. Ya distingues la urdimbre de la trama.
+El bastidor salió torcido. Tu pareja colgó en él las toallas y te dio las gracias.
+Dibujar el telar en papel
+El dibujo a dos manos duró hasta la noche. Al telar le salió un balcón, y tu pareja sonríe.
+Treinta caras ya tienen nombre. El señor del bigote resultó ser una tía vestida para el teatro.
+La familia reconoció a todos, pero cada cual a su manera. Una cara tiene ahora cuatro nombres.
+Hojear el álbum en familia
+Nombres no hubo más, pero ya se sabe de quién sacaste la nariz.
+El médico recetó dormir, pasear y menos heroísmo. A ti te mandó lo mismo.
+En la consulta el cansancio desapareció. El médico elogió el buen color y dio por acabada la visita.
+Sentarse cerca y sin prisa
+Primero, silencio; luego, charla de cosas pequeñas. La manta alcanzó para dos.
+La copia salió con tres sellos. En el ayuntamiento comentaron lo bien escrita que estaba la solicitud.
+El archivo mandó los papeles de un pantano ajeno y pide firmar el recibí.
+Revisar el viejo baúl familiar
+El título no está. Hay encajes, una receta de kvas y una velada llena de recuerdos.
+Al oír «pavo» se rieron los dos bandos. La sal vuelve a pasar de mano en mano.
+La historia resultó ser de ese mismo tío. Las cucharas sonaron más fuerte.
+Sentarse entre los dos bandos
+Primero se pasaban por encima de ti los reproches. Al llegar la empanada, ya solo la mostaza.
+Seis hogazas y una empanada sin relleno, por olvido. Hay pan para una semana.
+La masa subió, esperó un poco y cambió de idea. Las tortas crujían en todas las bocas.
+Ayudar a repartir la harina
+Todos acabaron blancos, incluido el gato. Corrieron tantas noticias como harina.
+La esquina subió dos ladrillos. La pelota ya no rueda porche abajo.
+Levantaste la esquina. Ahora el porche hace la reverencia hacia el otro lado.
+Sentarse todos en los escalones
+Allí siguieron hasta que oscureció. Cuesta abajo se estiran muy bien las piernas.
+Un maestro de música se llevó el piano. A ti te dieron una parte por encontrarlo.
+Vino un violinista, tocó una escala y le pidió largas disculpas al piano.
+Pedir una última pieza
+Cantaron todo lo que recordaban. Dos teclas se atascaban, y el coro las esperaba con cortesía.
+La hoja con los días cuelga junto a la puerta. Tu primer martes libre en un mes.
+Todos elogiaron el horario y se marcharon. Las casillas quedaron vacías.
+Tomar el té con los viejos
+Los viejos recordaron una inundación y una boda sin novio. Te pidieron que volvieras.
+Te escucharon hasta el final. Luego preguntaron qué mandarte de casa.
+Tú hablabas de tus planes y te respondían hablando de tu vieja cama.
+Preguntar cómo va todo en casa
+El techo aguanta, el perro envejeció, el manzano vive. Se olvidaron de insistirte.
+Por la tarde la familia leyó el editorial y se indignó. O sea, que lo entendió.
+Pudieron con el titular y con el tiempo. Al llegar al editorial, todos tenían algo que hacer.
+Leerles el periódico
+Llegaron hasta los anuncios. La cabra perdida se discutió más que los ministros.
+En la séptima línea entendiste en qué se diferencian la mora y el interés. Tu familiar también.
+La cláusula cinco remite a la nueve, y la nueve a la cinco. Se declaró un descanso.
+Escuchar con calma sus temores
+No asustaba el préstamo, sino la palabra «penalización». En voz alta casi da risa.
+Invitaron a seis y vinieron seis. La tarta se acabó antes que la conversación.
+Los homenajeados se escondieron toda la tarde en la cocina. Eso sí, los platos están limpios.
+Mirar fotos viejas en familia
+En las fotos todos salen serios: el fotógrafo mandó no respirar. Hubo risas hasta la cena.
+El carretero volvía vacío de todos modos. El armario está en su sitio, y los carreteros ya te conocen.
+El carro iba de camino, pero a otra aldea. El armario, de momento, sigue en casa.
+Vaciar la cómoda en familia
+En el cajón de abajo había cartas y una manopla de niño. Lo demás se empaquetó sin prisa.
+La válvula encajó. El suelo está seco, la toalla blanca y el lavamanos calla.
+La válvula nueva gotea menos, pero más fuerte.
+Poner una palangana y charlar
+Al son de las gotas te contaron todas las noticias de la familia. La palangana se vació dos veces.
+Guisantes, remolacha y frijoles. Los frijoles de sobra se cocieron esa misma noche.
+Todas las semillas son redondas y marrones. Eso pusiste en la etiqueta: «redondas, marrones».
+Preguntar por carta
+La respuesta llegó en tres páginas. De las semillas, una línea; lo demás, sobre ti.
+Con la historia de las gachas quemadas rieron todos, y en la mesa de los novios hubo una lágrima furtiva.
+En la segunda frase olvidaste la tercera. Te salvó un grito: «¡Que se besen!».
+Decir a solas algo cariñoso
+Salió sin copa y sin público. Te pidió que lo repitieras más despacio.
+El plan cupo en una hoja. Se la guardó en el bolsillo como un billete de vuelta a casa.
+Cuadró todo menos el calendario: el último pago caía en el año pasado.
+Escuchar y no dar consejos
+Al cabo de una hora reconoció en voz alta que el armario nuevo no hacía tanta falta.
+Cuatro faltas por página. Para Correos, pasable; para empezar, estupendo.
+Dictabas tan rápido que media página la ocupa la palabra «espera».
+Dar ánimos antes del examen
+Le recordaste quién entiende en toda la calle la letra del médico. Se fue de mejor humor.
+Hasta la sopa hubo silencio en la mesa. Después de la sopa se pasaba el pan y se hablaba.
+Los invitados elogiaron la sal, el mantel y la vista. A conversar no se llegó.
+Pasear por la calle mayor
+Hasta la esquina y vuelta. Tres personas saludaron primero.
+Seis cajones, una tabla. Los mozos de la calle ya apoyaron el codo y dieron su aprobación.
+El mostrador duró hasta la primera pesa. Los cajones decidieron seguir siendo cajones.
+Ayudar a colocar el género
+El jabón quedó lejos del queso. Por fin cesaron las vueltas nerviosas por la tienda.
+El caricaturista hace la «d» con rabito; tu amistad, sin él. La acusación se vino abajo.
+Las firmas se parecen como dos borrones. Las dos resultaron ser borrones.
+Decirle que le crees
+Calló un rato y te acercó una silla. Luego admitió que el dibujo tiene gracia.
+Una mesa, dos tartas, un acordeonista para todos. Brindaron de punta a punta de la sala.
+Los dos festejos podían unirse, pero cada cual quería que fuera en su casa.
+Escuchar y no tomar partido
+Cada cual temía que a su fiesta no fuera nadie. Al saberlo, se echaron a reír.
+La prensa dio una copia limpia. Ahora lees de corrido de derecha a izquierda.
+Las tarjetas salieron al revés. Ya solo las reparte cerca de los espejos.
+Pensar el texto entre dos
+De seis títulos quedaron el nombre y la dirección. Cada tachón fue una carcajada.
+Tras el turno se regateaba en torno a la bicicleta. Los vendedores de al lado tomaban nota.
+Los obreros la probaron por turnos, dieron las gracias y se fueron a casa a pie.
+Dar una vuelta en bicicleta
+Cuesta abajo, gritos; cuesta arriba, a empujar. La venta ya no corre tanta prisa.
+Las muescas llevaron derecho al arroyo. A la vuelta ya no hizo falta que guiaras tú.
+La tercera muesca era obra de un pájaro carpintero. Salieron por donde habían entrado.
+Sentarse al borde del bosque
+Pusieron nombre a cada ruido: una rama, un pájaro, tu bota. El bosque ya no parecía tan ajeno.
+Respondió poco y al grano. El secretario del juzgado preguntó quién había ayudado.
+En el ensayo, a la pregunta del nombre pidió tiempo para pensar.
+Acompañar hasta la puerta
+En el pasillo contaron las baldosas. A la cuarenta se habían ido los nervios.
+Sopa, patatas, manzana asada. Los invitados creyeron que era a propósito.
+Los tres platos salieron de col. La reconocieron hasta en el postre.
+Pelar patatas entre dos
+Mientras pelaban, repasaron a todos los invitados. Cuando llegaron, ya no quedaban nervios.
+Vinieron cinco y un carpintero. La cómoda bajó deprisa, pero sobrevivió.
+Los voluntarios vinieron, miraron el armario de roble y recordaron otros asuntos.
+Sentarse sobre los bultos
+Comieron pan sobre la tapa de una maleta y recordaron el día de la llegada.
+El paseo llegó hasta el puente. A la vuelta bostezaban por turnos.
+Tras el paseo le sobran fuerzas y te propone otra vuelta. El sueño lo tienes tú.
+Escuchar los temores nocturnos
+Eran nueve. Al séptimo ya hablaba despacio y se frotaba los ojos.
+Del capítulo salieron los bisabuelos y el tiempo. En la redacción lo leyeron y pidieron el segundo.
+Tachaste dos páginas. En los márgenes aparecieron otras cuatro.
+Pedir que lo lea en voz alta
+En la tercera página se rio; en la quinta calló. Tú estabas a su lado.
+Asiento de ventanilla, la maleta arriba. Te saludó con la mano hasta que se acabó el andén.
+El asiento lo encontraste enseguida. Eso sí, en el tren de al lado.
+Ver trenes desde el puente
+Dejaron pasar cuatro trenes. Al quinto ya lo saludó con la mano.
+Entró en el club. Y a ti te preguntaron toda la noche dónde te habías metido hasta ahora.
+La comisión escuchó y pidió un aval para el aval.
+Sentarse en un banco
+Fundaron un club de dos. Los estatutos se debatieron hasta la noche y no se aprobaron.
+El médico vino con su maletín y lo miró todo. En el puesto médico te recuerdan.
+El médico vino a su hora, pero al mismo número de otra calle.
+Pasar a hacer compañía
+Contaste las noticias del mercado. Te exigió detalles.
+Los miércoles, cuentas; los viernes, nudos. Tu primer nudo ya sujeta la verja.
+El plan llevó tres noches. A los conocimientos aún no se ha llegado.
+Leer en compañía
+Cada cual con su libro. Cada media hora alguien decía: «Escucha esto».
+Se ofreció a repararte un estante. En él está ahora el jarrón, con la grieta hacia la pared.
+Tú pedías menos y te ofrecía más. El regateo murió de cortesía.
+Pegar el jarrón entre dos
+Sobró un trozo. Será de otra historia.
+El sello era de una farmacia cerrada hace mucho. En la comisaría valoraron tu deducción.
+Estudiaste el papel, la tinta y el lacre. Una cosa es segura: la carta la enviaron.
+Releer la carta entre dos
+En voz alta no daba miedo, sino sueño. Fue su primera sonrisa del día.
+Para ti, las paredes; para tu amistad, el tejado. La señal se repartió en el mismo alféizar.
+Cada cual se apuntó lo más fácil. Lo pesado sigue en las cuentas, sin dueño.
+Hablarlo todo con un té
+La contrata esperó. Al menos está claro que los techos no le gustan a nadie.
+Los libros llenan el rincón hasta el techo. Te prestaron una novela con la marca en la mejor página.
+El rincón no estaba a escuadra. Los estantes aguantan, los libros resbalan.
+Ayudar a escoger los libros
+En toda la tarde apartaron tres libros y devolvieron dos. Eso sí, hablaron de todos.
+Aplaudiste más fuerte que nadie. A la segunda salida, las reverencias ya eran de puro gusto.
+Saludaste con tantas ganas que desde el escenario te devolvieron el saludo y olvidaron el principio.
+Esperar a su lado entre bastidores
+Respiraron contando hasta cuatro. A escena no llegaron, pero miraron por la rendija del telón.
+El pescado se cambió por zanahorias, cebollas y una col. La sopa se hizo casi sin ti.
+El hortelano también traía pescado. Se quedaron un rato, compararon y cada cual a su casa.
+Ayudar a limpiar el pescado
+Aparecieron escamas hasta detrás de la oreja. Con las manos te mostraron el que se escapó.
+Para cada «por qué» hay respuesta. Los maestros de la sala escucharon con el lápiz en la mano.
+Bordaste el papel de oyente con mal genio. Hubo que traer un vaso de agua.
+Elogiar los pasajes logrados
+Salieron cinco. Al releerlos en voz alta apareció el sexto.
+Unos jugaban a las damas, otros dormitaban en el sillón. Se fueron de mala gana.
+Todos callaron un rato y luego propusieron redactar un programa.
+Preguntar qué cansa a cada uno
+Todos iban por no ofender a los demás. En cuanto se supo, qué alivio.
+Dos párrafos y ni una exclamación. Los obreros ya lo copian como modelo.
+La oficina aceptó la reclamación y pidió que se presentara otra vez, en otro impreso.
+Despotricar a dúo de la oficina
+Empezaron por el cajero y llegaron hasta el pomo de la puerta. Fue un gran desahogo.
+Bordes más altos, ruedas engrasadas. La mercancía llegó y te tocó una parte de la venta.
+La carreta lleva toda la carga, pero solo gira a la izquierda.
+Ayudar a atar los fardos
+Los nudos salieron a conciencia. Para desatarlos también tendrán que llamarte.
+Se hizo el silencio. Luego la parte ofendida te arrimó una silla a la suya.
+Para mayor claridad hubo que repetir la broma. La compañía se rio por segunda vez.
+Hablar a solas
+No dolió la broma, sino que se rieran todos a la vez. Se despidieron con cariño.
+Los cubos corrieron por la cadena sin una pausa. Calados hasta los huesos, solo dos.
+Los cubos llenos iban, los vacíos volvían. Se encontraron a medio camino.
+Ayudar a colocar los cubos
+Los cubos están junto al pozo, por estatura. Los vecinos van a verlos y los elogian.
+Tu crónica sobre la disputa por el banco salió entera, comas incluidas.
+El redactor devolvió la crónica con una nota: «Está bien, pero ¿y el patio?».
+Recoger noticias del vecindario
+Te contaron para tres números. La mitad, con el ruego de no decírselo a nadie.
+Vinieron ocho personas. La de más edad se sentó en primera fila y se puso las gafas.
+La clase empezó por la letra A y en ella acabó: se deshizo la tiza.
+Leer en voz alta a quien quiera
+Lo dejaste en lo más interesante. Te acompañaron hasta la esquina haciendo preguntas.
+Las cestas se repartieron casa por casa. A ti te dejaron una col y un manojo de zanahorias.
+Mientras buscabas cestas, volaron las verduras. Quedó un rábano torcido.
+Llevar la verdura a los ancianos
+La col pesaba más de lo que parecía. En la verja te dieron las gracias un buen rato.
+El escenario no cruje ni cuando saltan los niños. Te reconocen por la calle.
+El escenario quedó en cuesta. Se acordó que para tragedias sirve.
+Ayudar a quitar las piedras
+Se juntó un buen montón. Los niños lo declararon montaña y tomaron la cumbre.
+La lista se clavó en la puerta. La cola se sentó en los bancos y se calmó.
+Para tener derecho a apuntarse en la lista se formó en el acto otra cola.
+Dejar pasar a un recién llegado
+Hubo que esperar un poco más, pero con buena conversación.
+Apareció un siete que parecía un uno. En el ayuntamiento aceptaron tu cálculo a la primera.
+Tras la revisión, la caja descuadra hacia el otro lado.
+Animar al tesorero
+El tesorero llevaba tres noches sin dormir por esas cifras. Tu «son cosas que pasan» ayudó.
+La olla quedó vacía hasta el fondo. El último voluntario la rebañó con pan.
+El guiso se quemó. Se lo comieron con el mismo valor con que limpiaron el camino.
+Echarles agua tibia en las manos
+Se fue el barro y salieron las sonrisas. Dicen que el camino está como nuevo.
+Hubo historias hasta la hora de dormir. La mejor la contó la cuidadora: la del ganso y el cartero.
+El primer narrador empezó por la infancia. A la hora de dormir iba por la escuela.
+Visitar a los ancianos
+Te mostraron una medalla, una foto y un botón. Del botón se habló más que de nada.
+La muela estaba donde el mapa prometía un meandro. Te citarán en el informe.
+El mapa es correcto y la orilla también. Pero el río, desde entonces, cambió de idea.
+Preguntar a los más viejos
+Tres de ellos señalaron tres sitios distintos. El paseo fue espléndido.
+Los visitantes vieron la exposición, el puente y la panadería. Por la panadería dieron propina.
+La ruta salió circular. Los visitantes admiraron tres veces la misma fuente.
+Indicar el camino a la visita
+Dos esquinas y un arco. Desde la misma puerta te saludaron con el sombrero.
+Se apuntaron doce personas. Los domingos habrá luz en la sala de lectura.
+Todos quieren vigilar las novelas y nadie la puerta.
+Dar las gracias al bibliotecario
+Te dieron un libro que se guarda para los de la casa. Sin prisa por devolverlo.
+Recogida, lunes y jueves. Por primera vez se ve el suelo.
+Los patios están de acuerdo en todo. Cada uno espera que empiece el otro.
+Barrer el rincón de la basura
+Al minuto salió del patio vecino otra escoba. Barrieron hasta encontrarse.
+En la palabra «retenciones» pidieron ir más despacio. Ahora la entienden todos.
+Explicaste el punto seis con tanto detalle que ya no lo entiende nadie.
+Leerlo en voz alta y sin prisa
+Llegaron hasta el sello. La cuadrilla suspiró y te convidó a pipas de girasol.
+Vendaste al entrenador, un banco y una pelota. Con tanto ejercicio se te enderezó la espalda.
+El vendaje quedó precioso. Para quitarlo hizo falta el curso entero.
+Dar toallas a los atletas
+Las toallas se acabaron antes que los atletas. Aun así, te invitaron a volver.
+Se puede tocar hasta las nueve y lejos de las ventanas del ayuntamiento. El sello está derecho.
+Dieron permiso para actuar. Pero sin música.
+Invitar a la banda a tu patio
+Tocaron a media voz. Desde una ventana le bajaron al trompetista una cestita de empanadas.
+Las marcas del bastón llevaron a un banco junto al río. Toda la ciudad habla de la búsqueda.
+Las huellas eran tuyas. Mientras tanto, el excursionista volvió a la hora de comer.
+Esperar en el sendero
+A la media hora apareció con el bolsillo lleno de piñas. Volvieron charlando.
+El marco gira con un dedo. Ya sabes para qué quiere tantos dientes un engranaje.
+El marco gira de maravilla. Y con él, el farol, el poste y tú.
+Ayudar a limpiar los cristales
+El cristal azul resultó ser verde. La fiesta ganó un color.
+Dos asaltos y un apretón de manos. Los obreros de la valla dieron fe: todo según las reglas.
+Te tumbaron limpiamente en cuatro segundos. Las reglas se siguen discutiendo.
+Dejar que hable cada uno
+Los dos repetían la misma regla con palabras distintas. Se rieron e hicieron las paces.
+Antes del mediodía ya faltaban cinco. Al más lanudo se lo llevó el guarda de la iglesia.
+Los cachorros gustaron a todos. Todos pensaban llevárselos mañana.
+Jugar con los cachorros
+Te tomaron por un árbol, luego por un cojín, luego por alguien de la familia.
+Gorra rojiza, bolsillo izquierdo roto. En la comisaría lo anotaron palabra por palabra.
+Memorizaste la gorra. Entre la multitud había once iguales.
+Llamar al policía de turno
+El policía recorrió los puestos y la gente se volvió más honrada. A ti te saludó militarmente.
+El inspector la leyó dos veces y la guardó en la carpeta. En el ayuntamiento se levantan al verte.
+Tomaron la nota por una solicitud de vacaciones y la mandaron a otro despacho.
+Negarse y avisar a la policía
+Tu firma no está; la anotación del oficial de guardia, sí. No volvieron a pedírtelo.
+Se acercaron siete de los puestos vecinos. El extorsionista recordó que tenía prisa.
+Lo vieron todo y todos, pero en ese instante cada cual se ataba un zapato.
+Acompañarla a la comisaría
+Tomaron la denuncia en un cuarto de hora. Ahora un guardia ronda los puestos.
+Le preguntaste al ladrón, bien alto, por una calle. Mientras pensaba, el mensajero escapó.
+Gritaste: «¡Fuego!». Acudieron los curiosos y el ladrón se perdió entre ellos.
+Llamar a gritos a la policía
+A la vuelta de la esquina contestó un silbato. El ladrón soltó la bolsa; elogiaron tu buen ojo.
+De cada diez billetes, tres son dibujados, y uno hasta con alma. Los tenderos te lo agradecen.
+El banco cerró para hacer recuento. El cajero se encogió de hombros tras el cristal.
+Mostrar un billete al guardia
+El guardia lo miró al trasluz y silbó. Revisaron los puestos ese mismo día.
+El duplicado estaba debajo del tintero. El periódico publica las dos listas juntas.
+Aparecieron cuatro duplicados, todos distintos.
+Denunciar el cambio
+Precintaron el bombo de la lotería y llamaron a la policía. Tus palabras constan en el expediente.
+Le contaste cómo te perdías de pequeñ<o|a>. El niño lo pensó y dijo una calle.
+El niño te confió el nombre de un caballo y un gran secreto. La dirección, no.
+Llevar al niño a la comisaría
+El oficial de guardia le dejó probarse la gorra. Una hora después vinieron por el niño.
+La noche se fue en charlas junto a un barril de agua. El almacén sigue en su sitio.
+Los vigilantes se vigilaron unos a otros. Al amanecer sospechaban de todos.
+Llevar los rumores a la policía
+El oficial anotó quién había oído qué. En la puerta del almacén pusieron un guardia.
+[1920:El gendarme|El guardia] llegó con el atestado. Los jueces recordaron que el mercado seguía abierto.
+[1920:El gendarme|El guardia] quedó atascado en la misma multitud y pedía que no empujaran.
+Llevar al ladrón a la oficina
+El encargado cerró con llave y mandó aviso a la comisaría. Allí elogian tu calma.
+No había número, así que tampoco hubo pago. En la comisaría te pidieron disculpas.
+El policía buscó el número hasta el final del turno. Tú esperaste con él.
+Preguntar al comisario
+El comisario no sabía nada de esa tarifa. A ti te dio la mano; a su subordinado, no.
+Arañazos a la izquierda, virutas en el suelo. Ya distingues una ganzúa de una llave.
+Rodeaste las huellas con tiza. Ahora lo que mejor se ve es la tiza.
+No dejar entrar a nadie
+Pasaste media hora de pie junto a la caja. La policía elogió el polvo intacto.
+Lo alcanzaste en el embarcadero. El baúl volvió a través de la comisaría, con recibo.
+Alcanzaste el coche. Solo que era otro coche.
+Dar a la policía el número
+Al anochecer el baúl estaba en la comisaría. Recordaste bien todas las cifras.
+La biblioteca lo echaba en falta desde el último inventario. El conservador lo llevó con las dos manos.
+Diste con la biblioteca. Aseguran que a ellos también les robaron el sello.
+Avisar de la venta a la policía
+El manuscrito quedó bajo custodia y el vendedor, bajo preguntas. Te lo agradeció toda la comisaría.
+El relato duró un minuto y el público bostezó. El chantajista ya no tiene qué vender.
+A todos les aburrió la verdad. El rumor gusta más.
+Denunciar el chantaje
+El oficial escuchó el rumor, no sonrió y abrió expediente. El chantajista no ha vuelto a chistar.
+Uno solo había firmado tres veces, con tintas distintas. Los obreros recuperaron sus raciones.
+Según las listas, todo cuadraba. Lo único que no cuadraba eran los estantes.
+Informar al ayuntamiento
+Mandaron al almacén a un policía con un lápiz. Tus notas le vinieron bien.
+La caja llegó a su destino y la paga, a tu manga. Qué había dentro, no lo preguntaste.
+Fuiste en secreto, pero sobre la caja dormía el vigilante. No era cuestión de despertarlo.
+Mostrar la caja a la policía
+Abrieron la caja y se la llevaron con escolta. En la comisaría hablaron bien de ti.
+Firmaste por dinero ajeno y recibiste tu parte. El negociante se fue sin despedirse.
+Te preguntaron: «¿Es usted quien recibe?». Contestaste: «Según qué». El giro no se pagó.
+Negarse y avisar a la policía
+Te pidieron que describieras al negociante. Recordaste el bigote pelo por pelo.
+El sobre está en tu bolsillo. Por alguna razón pesa más de lo que debería.
+Lo insinuaste con tanta finura que el ladrón no entendió nada y se llevó el sobre.
+Contar el robo a la policía
+El relato ocupó una página. El oficial te ofreció la mejor silla de la comisaría.
+Los relojes volaron en una tarde y el dinero es tuyo. Cada uno marcaba una hora distinta.
+El primer comprador leyó en voz alta la dedicatoria grabada a otro. La venta no remontó.
+Negarse y describir al perista
+Las señas del perista llegaron a todos los puestos. La policía te manda las gracias.
+Al anochecer no quedaba sitio en las mesas. Te pagaron por cabeza.
+Pregonaste con tanta honradez que el público pasó de largo.
+Denunciar el club
+La policía contó la baraja y encontró cinco ases. A ti te creen bajo palabra.
+La carga callaba y tú también. Al llegar pagaron sin preguntas y sin luz.
+El caballo giró dos veces hacia casa. La carga se la dieron a otro carretero.
+Avisar de la carga al guardia
+Registraron el carro antes de que saliera. Ahora el guardia te saluda primero.
+Por la puerta lateral pasaron veinte personas. La recaudación se repartió en el guardarropa.
+Por la puerta lateral solo entró el director. Se había olvidado la llave.
+Negarse y llamar a un inspector
+El inspector se plantó en la puerta lateral. A la policía le escribió bien de ti.
+Bostezaste, levantaste un dedo y doblaste el precio. Te pagaron detrás de un biombo.
+Hiciste de gente rica con tanta modestia que te ofrecieron sitio junto a la salida.
+Avisar a la policía
+En primera fila se sentó un hombre de uniforme. Los precios se volvieron de verdad al instante.
+La firma está puesta, la paga cobrada. La grieta de la pared ya la tapan con un cartel.
+Firmaste en la casilla «Infracciones». El contratista recogió el papel sin decir nada.
+Negarse y mostrarlo al inspector
+El inspector midió la pared y se sentó. La policía tomó nota de tu honradez.
+Tomaron el paquete y contaron la recompensa. La cinta de las cartas te la quedaste tú.
+En el paquete había recetas de mermelada. Por eso no dan recompensa.
+Dar las cartas a la policía
+Las cartas volvieron a su dueño sin leer. La policía busca al que pagaba.
+Plancharon el rollo y le cosieron una etiqueta nueva. Tu parte la contaron bajo el mostrador.
+Una clienta frotó el borde con un dedo y se fue callada. La sociedad se disolvió antes de comer.
+Llevar un retal a la policía
+El retal se unió al expediente. El oficial te dio la mano y te dejó pasar por allí sin motivo.
+Reconociste en él a tu querido primo. El primo pagó al momento y dobló la esquina.
+Se te olvidó cómo se llama ahora. A él, por desgracia, también.
+Avisar al notario
+El notario llamó a la policía. Te dieron las gracias y anotaron el nombre, esta vez el de verdad.
+Silbaste más fuerte que nadie. La subasta se aplazó y el perista pagó cada silbido.
+La multitud llegó, vio los buenos precios y se puso en cola para comprar.
+Contárselo al encargado
+Pusieron un guardia en la entrada. La subasta fue tranquila, y él te saludó militarmente.
+Te pagaron un viaje que no hiciste. Dicen que te fue muy bien.
+El contable te apuntó dos veces, se asustó y tachó las dos.
+Avisar al auditor de la nómina
+El auditor comparó las firmas y llevó la carpeta a la policía. Allí elogiaron tu atención.
+Todo el día guardaste sitio a desconocidos. Por la tarde el intermediario repartió la ganancia.
+De pronto la cola empezó a avanzar. Ya nadie necesitaba sitio en ella.
+Llamar a un guardia a la cola
+El guardia repartió números gratis. Te tocaron el número uno y su respeto.
+Enumeraste a todos los que no tienen dónde lavarse. El alcalde pidió una copia del discurso.
+Te escucharon con atención hasta el mismo descanso. Después del descanso se habló de farolas.
+Defender los baños en la prensa
+La nota salió junto a un anuncio de jabón. El redactor pide más.
+Admitieron la enmienda. En la galería los jornaleros aplaudieron tanto que el secretario perdió el hilo.
+El secretario perdió tu hoja. Apareció debajo de la tetera, con una mancha redonda.
+Escribir al periódico
+Tu carta salió junto a la de un jornalero, en la misma letra. Así lo quiso el redactor.
+Los comerciantes pesaron un carro, luego se pesaron entre ellos y lo admitieron: la escala es justa.
+Se discutió si había que pesar al carretero con el carro. Al puente no se llegó.
+Explicar el peaje en la prensa
+Metiste toda la disputa en una columna. El redactor la recortó para tenerla de modelo.
+El acta estaba en la carpeta «Varios». El redactor la leyó de pie.
+El archivero te mostró tres armarios y se fue a comer. Dentro había impresos en blanco.
+Denunciar la falta en la prensa
+El periódico preguntó en portada adónde fue a parar el discurso. Te mandaron un ejemplar con las gracias.
+Vino el arrabal entero, con sus propios taburetes. Eligieron delegados antes de que oscureciera.
+Medio arrabal buscaba el camino y el otro medio encontró otra reunión.
+Hablar del arrabal en la prensa
+Un reportero llegó por primera vez al final de tu calle. La crónica ocupó media página.
+El ayuntamiento estudió tu mapa y reconoció que la vista al cementerio no anima a todo el mundo.
+Tu sitio gustó a todos. Luego resultó que era un estanque.
+Mandar una sátira al periódico
+Salió con el título «Verdura fresca, descanso eterno». El redactor lloró de risa.
+Las firmas llenaron cuatro hojas. Los médicos leyeron hasta las más ilegibles.
+Cada paciente contaba primero dónde le dolía. A la firma llegaron pocos.
+Contar las apreturas en la prensa
+Un reportero pasó una hora en el pasillo del puesto médico y escribió el triple que de costumbre.
+El inspector permitió hacer la prueba. La maestra trajo tiza de más ese mismo día.
+Devolvieron la solicitud por una coma. Miraste un buen rato el lugar donde no estaba.
+Dar al periódico dibujos de niños
+Publicaron el dibujo de una escuela con una puerta enorme. La redacción mandó lápices a los niños.
+Cotejaron las listas con el libro del cementerio. En la comisaría elogian tu esmero.
+Mandaron tu consulta a la firma. El que tiene que firmarla figura en esa misma lista.
+Preguntar por la lista en la prensa
+El periódico quiso saber a qué hora empiezan a votar los difuntos. Al redactor le encantó la pregunta.
+Un candidato no sabía cuánto cuesta el pan. La sala se lo dijo a coro, y a ti te recordarán.
+Los candidatos tardaron tres horas en decidir quién hablaba primero. Para los precios no quedó noche.
+Mandar la pregunta al periódico
+Publicaron la pregunta y debajo dejaron un hueco para las respuestas. El hueco gustó a todos.
+El tesorero hizo la cuenta tres veces y te pidió que te sentaras más cerca.
+La llave se perdió hace años, y nadie quiso alquilar una casa por la ventana.
+Describir la casa en la prensa
+Enumeraste a todos los inquilinos: dos ratones y un vigilante. Los lectores piden continuación.
+Escuchaste hasta la noche sin interrumpir ni una vez. Los obreros se dieron cuenta.
+Las dos partes hablaban a la vez. Solo se entendió la palabra «nunca».
+Exponer las dos posturas
+Exigencias y respuestas salieron lado a lado. Se vio que discutían de cosas distintas.
+Con el té, los ancianos recordaron qué abuelo prometió qué. El cura sonrió por primera vez en un mes.
+Los ancianos recordaron otro pleito, más antiguo, y se pusieron con ese.
+Contar la historia del terreno
+Salió una nota serena con un plano del terreno. La recortaron los unos y los otros.
+El verdulero calculó la ganancia en una hoja de col y te apretó la mano con fuerza.
+Los vendedores no coincidieron en cuándo empieza la temporada. El del helado tiene una; el de la leña, otra.
+Defender los puestos en la prensa
+El redactor leyó hasta las empanadas y salió a comprar una. La nota va en este número.
+En la lista había un solo participante. El ayuntamiento te dio las gracias y convocó otra subasta.
+La lista te la dieron. Ponía «Lista».
+Preguntar en la prensa
+El periódico dibujó el árbol genealógico de la contrata. A mediodía no quedaba un ejemplar.
+Al archivo le tocó el sótano; a los lectores, las ventanas. El bibliotecario pasó el plan a limpio.
+Elogiaron tu plan y lo mandaron al archivo. De momento es lo único que hay allí.
+Defender los libros en la prensa
+Los lectores mandaron a la redacción un saco de cartas. La tuya salió la primera.
+Leíste subid<o|a> a un cajón y la plaza escuchó. Los reporteros, en primera fila, tomaban nota.
+En la segunda página el viento se llevó los papeles. Solo salvaste una queja sobre las palomas.
+Escribir sobre la prohibición
+El redactor llamó artículo a tu carta. De artículos la prohibición no dice nada.
+Anularon la prohibición: olvidaron poner qué prohibía. Los vecinos vuelven con las sillas.
+La queja se verá en asamblea general. Las asambleas, como recordarás, están prohibidas.
+Contar aquella noche en la prensa
+Escribiste quién salió a la escalera y qué llevaba puesto. Lo publicaron todo menos las zapatillas.
+El segundo proyecto daba la misma luz por menos dinero. El ayuntamiento se quedó con tu tabla.
+Confundieron los planos y toda la tarde compararon el primer proyecto consigo mismo.
+Analizar el proyecto en la prensa
+El artículo de las farolas lo acabaron hasta los que se acuestan temprano. El redactor, atónito y contento.
+Los primeros en hacer las paces: los dueños de un gallo y los amigos del silencio. El oficial tomó el té caliente.
+Mientras explicabas lo de la conciliación, en la cola se pelearon otros dos.
+Escribir sobre riñas pequeñas
+Salió una nota sobre un pleito por un cubo. Dos se reconocieron y retiraron las denuncias.
+El relevo acabó el informe en una noche y ordenó las carpetas. En el ayuntamiento respiraron.
+El relevo llegó, vio las carpetas y pidió tiempo para pensarlo. El informe lo acabaste tú.
+Anunciar la marcha con franqueza
+Lo contaste todo antes de que corrieran rumores. El reportero te agradeció la noche libre.
+El consejo aceptó bajar por pasos. Los tenderos apuntaron las fechas en el marco de la puerta.
+Mientras explicabas la segunda fase, el consejo se iba marchando por fases.
+Publicar las cuentas
+Las cifras salieron en una columna sencilla, sin un solo «no obstante». La redacción lo agradeció.
+Los reporteros esperaban secretos y hallaron un debate sobre escobas. Escribieron: aburrido, pero abierto.
+La sala era pequeña y los reporteros escucharon tras la puerta. Quedó aún más misterioso.
+Dar a la prensa la lista de compras
+La lista salió entera. Lo que más asombró a los lectores fue la cantidad de clips.
+Hablaste sin papeles y contestaste a todo. Luego te dio la mano el turno entero.
+La sirena sonó en la segunda frase. Los obreros solo vieron <al alcalde|a la alcaldesa> abrir la boca.
+Responder por el periódico
+La respuesta salió sin un solo «lo estudiaremos». Colgaron el periódico en la entrada de la fábrica.
+Una entrada, dos directores, una cola común. No hubo que dividir la parcela.
+Los directores médicos acordaron todo menos qué letrero va más alto. Se fueron sin nada.
+Explicar la elección en la prensa
+El periódico publicó las razones de los dos hospitales y las tuyas. El cajista solo entendió tu letra.
+En el cálculo sobraba un tejado. El banco corrigió las cifras y te pagó la revisión.
+Revisaste las cifras hasta que parecieron un dibujo de ganchillo.
+Preguntar a un contable jubilado
+Preguntó qué se guarda en ese almacén. No lo sabías, y esa era la respuesta.
+El martillo cayó a tu favor. El bibliotecario llevó la primera caja sin confiársela a nadie.
+El archivo fue para otro comprador. Resulta que colecciona cajas.
+Solo mirar la subasta
+Esa tarde lo entendiste: lo más caro de una subasta es una mano levantada.
+Los carpinteros marcaron las habitaciones con tiza. Los futuros vecinos ya eligen las ventanas al este.
+El presupuesto crecía más rápido que las paredes. La obra queda aplazada.
+Mostrar el pabellón a un albañil
+El albañil golpeó la pared, escuchó y dijo: «Primero el tejado». Así lo apuntaste.
+Entraron una camilla, un armarito y una báscula. El médico, de pura alegría, pesó el armarito.
+Los médicos no coincidieron en dónde va la puerta del consultorio. De momento no hay ninguna.
+Preguntar al médico qué urge más
+Lo que más falta hacía era un estante y silencio. Lección: primero preguntar, luego pagar.
+Empezaste con un chiste y acabaste con tu propio donativo. Los reporteros anotaron ambas cosas.
+Saliste a escena en el minuto exacto en que servían la cena. La sala eligió la cena.
+Esperar a que empiece otro
+Empezó una viejecita de la última fila. Tras ella, las carteras se abrieron como a una orden.
+La plaza en el internado se mantuvo. Primera pregunta: hasta qué hora abre la biblioteca.
+Los patronos no acordaron cómo llamar a la beca. La sesión continuará.
+Preguntar al director por ayudas
+En el reglamento había una exención olvidada para los mejores alumnos. Nadie tuvo que pagar.
+Resulta que el terreno es de la ciudad. El ayuntamiento agradece mucho el hallazgo.
+El revisor se perdió entre tres apellidos idénticos y pidió más tiempo.
+Juntar a los dos corredores
+Los corredores se convencieron el uno al otro durante una hora; tú tomabas té. Se te pasaron las ganas.
+La prensa funciona. El maestro cuenta ahora a cada cliente quién creyó en él.
+La prensa suspiró, aplastó su propia placa y se paró. La prueba se aplazó.
+Mostrar el plano a un mecánico
+El mecánico calló un buen rato y luego rodeó una tuerca. Decidiste no tener prisa.
+El fondo está abierto y de cajero va el más desconfiado. La cooperativa trabaja de nuevo.
+Todos elogiaban el fondo. Y todos pedían que los apuntaran los últimos.
+Repasar sus cuentas
+La mitad del dinero estaba en encargos sin cobrar. La cooperativa salió a recordarlo.
+El experto vino con una lupa y detrás, los curiosos. La ciudad habla del cuadro y de ti.
+El experto afirmó con seguridad que el cuadro o es antiguo o es nuevo.
+Preguntar a un viejo restaurador
+Te dijo que compraras lo que te gusta, no lo que cuesta. A ti solo te gustaba el marco.
+Hubo suscriptores para toda la tirada. Los libreros piden ver tu lista.
+Se suscribieron tres, y dos creían que era una rifa.
+Leer antes un ejemplar
+Hacia la página cien quedó claro por qué ceden toda la tirada. Pero la tarde fue tranquila.
+Un tonelero, una encajera y un herrero fueron jueces severos. Ningún artesano se ofendió.
+Todos los artesanos aceptaron ser jurado a condición de ganar.
+Preguntar a un viejo ebanista
+Dijo que un artesano aprecia sobre todo el elogio delante de los vecinos. Que además es gratis.
+La sala estaba llena y los violines entraron a tiempo. En el cartel figuras como amig<o|a> de la orquesta.
+Esa noche la sala ya era de los apicultores. El estreno se aplazó.
+Oír un ensayo en el patio
+Al lado escuchaba el dueño de una sala vecina. Tras el final abrió las puertas a la orquesta, gratis.
+El tasador te enseñó a distinguir la plata del brillo. El asegurador se puso visiblemente triste.
+El asegurador no aceptó la tasación: el sello es redondo y hace falta uno ovalado.
+Releer el contrato con calma
+En la cuarta página estaba el derecho a pensarlo un mes. Lo estás ejerciendo.
+Había tanto silencio que se oía enfriarse el té. Volviste a casa de un humor excelente.
+Los cornetas eligieron la misma semana tranquila. También querían paz, pero después del ensayo.
+Preguntar a quienes ya fueron
+Lo más elogiado era el banco de la entrada. Y en él te sentaste, completamente gratis.
+La leña llegó hasta el tejado. Al anochecer salió humo de la chimenea y, detrás, olor a gachas.
+El vendedor te mostró una leña de muestra. La muestra goteaba, y te despediste con cortesía.
+Preguntar al guardabosques
+Resulta que la leña caída se puede recoger gratis. El guardabosques creía que lo sabía todo el mundo.
+El abogado escribió tres líneas y la falsa colecta se acabó. La policía pide una copia de modelo.
+El abogado pidió antes que demostraras que tú eres tú. Se fue el día entero.
+Consultar a un viejo juez
+El juez mandó colgar un papel junto al mercado: «No tengo nada que ver». Al anochecer no hubo más preguntas.
+Con los ojos vendados te comiste tres cenas y pediste la cuarta, para comparar.
+Los cocineros entendieron que la venda era para ellos. La sopa tardó en aparecer.
+Averiguar dónde comen los cocineros
+Todos comen en casa de la misma señora, a la vuelta de la esquina. Ya sabes qué opinión vale.
+A los actores les alcanzó para el viaje. El apuntador te dejó una comedia con sus notas.
+Se canceló la función: el primer actor ya se había despedido y no pudo repetirlo con igual sentimiento.
+Buscarles quien los lleve
+Unos vendedores de sal volvían con los sacos vacíos. Les hicieron sitio y cobraron en vodevil.
+El proyecto cuelga a la entrada del parque. Tu nombre, abajo, se lee hasta desde la avenida.
+El arquitecto dibujó un cenador con torre y fuente. El parque no cabía dentro.
+Preguntar al jardinero
+El jardinero mostró dos tablas podridas. Al resto, según él, solo le faltaba pintura.
+La tierra es buena y la vista también. Pasaste la tarde sentad<o|a> en el lindero.
+La pala tintineó a la primera. El vendedor dijo que las piedras traen riqueza.
+Preguntar a los vecinos
+Los vecinos te mostraron hasta dónde llega la sombra de su cobertizo. Hasta la valla del fondo.
+Las ballestas mecían suavemente y la gente se quitaba el sombrero. Saludaste hasta la curva.
+El carruaje llegó hasta la verja y decidió que ese era el paseo.
+Preguntar al cochero sin rodeos
+El cochero susurró cuáles son los dos carruajes que no crujen. Ninguno está en venta.
+Regatearon hasta la noche. Te subieron la parte y te dieron la señal en el acto.
+Pediste una parte de los beneficios. Los comerciantes ofrecieron una parte de las molestias.
+Esperar la caravana anterior
+Volvió con dos alfombras y un largo relato. El relato valía más que las alfombras.
+El socio gruñó, firmó y pidió otra copia. Los comerciantes respetan esas cosas.
+El notario halló siete puntos dudosos, y el socio halló algo más importante que hacer.
+Pedir una semana para pensarlo
+En una semana las condiciones de palabra cambiaron tres veces. Las apuntaste por pura curiosidad.
+Elegiste un plazo y explicaste por qué. El tesorero te pidió repetirlo ante todo el ayuntamiento.
+Cuadraron todos los plazos menos el año bisiesto. Hubo que empezar la tabla de nuevo.
+Preguntar al maestro de aritmética
+El maestro dibujó dos jarras y en una fue echando intereses. Por fin se entendió.
+El equipo salió con dos baúles y volvió con una cesta de huevos de los enfermos agradecidos.
+En el mapa había dos aldeas con el mismo nombre. El viaje se aplazó hasta aclararlo.
+Preguntar al alcalde de la aldea
+Resulta que la aldea manda un carro por el médico y además le da de comer. No hace falta gastar.
+El nombre del mecenas se puso en la pizarra, más grande que las reglas. Jugaron hasta medianoche.
+Los jugadores pensaron tanto la primera jugada que hubo que aplazar el torneo.
+Preguntar qué necesitan
+Necesitan silencio y té. De los premios solo se acordó uno, y ese iba perdiendo.
+La caldera entró en su sitio y empezó a zumbar. Las lavanderas te saludaron con una sábana.
+La caldera nueva no pasó por la puerta. La acariciaron y se la llevaron de vuelta.
+Mostrar la vieja a un fogonero
+El fogonero sacó la costra, dio unos golpecitos y dijo que esa caldera nos entierra a todos.
+La primera entrevista salió sin erratas. Ahora el redactor te saluda primero.
+El primer entrevistado contestó a todo: «Según se mire». La serie se aplazó.
+Mostrar el borrador a los vecinos
+Uno llegó al final y preguntó a quién le hacía falta eso. Decidiste que la columna puede esperar.
+Al anochecer, desde el paseo se veía otra vez el agua. A las piedras les pasaron la escoba.
+La cuadrilla trasladó con cuidado todos los escombros al otro extremo del paseo.
+Averiguar de quién son
+Por contrato, debe llevárselos el contratista. Nadie antes que tú había leído hasta ahí.
+Mendrugos, una cebolla, una pizca de sal. Alcanzó para todos, y a ti te sirvieron de lo espeso.
+La sopa espesó tanto que volvieron a cortarla en rebanadas.
+Pedir verdura a la parroquia
+Dieron un saco de zanahorias y media col. La cena salió naranja y caliente.
+Una docena de cajas vuelve a tener esquinas. El tendero pagó y trajo más tablas.
+La caja quedó firme, pero con los clavos hacia dentro. Las manzanas no estaban de acuerdo.
+Pedir comida al tendero
+Envolvió en silencio pan y un trozo de queso. Luego lo pensó y añadió una cebolla.
+En el fondo se juntaron dos cubos de menudo. El patio te recibió como a un barco de vapor.
+El carbón se acabó tres puestos antes del tuyo. El carretero mostró la pala vacía.
+Decir que en casa no hay nada
+La vecina de cola te partió la mitad de su empanada. La espera se hizo más cálida.
+El granjero dio permiso. Al anochecer tenías un saquito de grano y la costumbre de mirar al suelo.
+El granjero dio permiso, pero los gansos lo habían pedido antes.
+Pedir cena en la granja
+Te sentaron en la punta de la mesa y te llenaron el plato hasta el borde.
+Aceptaron la queja, le dieron número y a ti una silla. En el ayuntamiento te recuerdan.
+Devolvieron la queja: no indica el motivo de la negativa. Justo por eso preguntabas.
+Preguntar por un comedor
+[1950:El escribiente|El secretario] te dio un vale de comida sin un solo impreso. La sopa llevaba frijoles.
+La misma harina estaba apuntada dos veces. Tacharon lo sobrante y se duerme mejor.
+Perdiste la cuenta en la tercera página; el tendero, en la segunda. El recuento se aplazó.
+Pedir al tendero que espere
+El tendero cerró el libro y te sirvió un poco de grano. Dijo que las cifras no se escapan.
+Tres cuartos aprendidos, un cuarto comido. Luego hubo cena de verdad.
+El alumno se comió las dos mitades y demostró que el resto es cero. Fin de la clase.
+Confesar que tienes hambre
+Primero te dieron de comer y de las cuentas se acordaron con el té. Las fracciones esperaron.
+Un día de trabajo y el abrigo es tuyo: limpio, con todos los botones. El viejo acabó en trapos.
+Había un solo abrigo, y en él cabían dos como tú. No hubo cambio.
+Pedir abrigo en la parroquia
+Hubo una chaqueta de lana y un plato de gachas. Mandaron empezar por las gachas.
+El cobre a una caja, el latón a otra. El capataz pesó y pagó sin discutir.
+El imán se pegó a todo, hasta al banco de trabajo. En el montón no había cobre.
+Pedir sitio en la comida
+Los obreros se apretaron en el banco. Pan, tocino, un pepino y ninguna pregunta.
+El voluntario charló todo el camino; no hubo tiempo para la vergüenza. La comida caliente sentó bien.
+En la misma puerta el voluntario dijo tu nombre en voz alta. Recordaste asuntos urgentes.
+Pedir la comida para llevar
+La cocinera llenó la fiambrera sin decir palabra. En casa la sopa no sabía nada peor.
+El mecanismo anda. Atrasa una hora, pero sabes por qué.
+Lo montaste todo y sobró un muelle. Era el principal.
+Pedir un té al vigilante
+El vigilante sacó la tetera y patatas cocidas. No tiene reloj: come según el apetito.
+El capataz contrató a todos de una vez. Compartieron las herramientas y también la comida.
+La cuadrilla era excelente, pero tenía seis capataces.
+Pedir sitio junto a la olla
+Los jornaleros se apretaron y te sirvieron del centro, donde está más espeso.
+Se te oía hasta en el atrio. El cura te invitó a leer otra vez, pero antes, a la mesa.
+Leíste el aviso del mes pasado. Los feligreses escucharon con paciencia hasta el final.
+Pedir sin más un plato de sopa
+No hubo que leer. Dieron sopa, luego más sopa, luego una empanada para el bolsillo.
+El caballo sabía el camino y te llevó. La paga, sin embargo, te la dieron a ti.
+El caballo se paró en la primera hierba y no cambió de idea. El carretero volvió por él.
+Pedir un bocado al carretero
+Partió una torta en tres: para ti, para él y para el caballo.
+A la sopa volvieron los frijoles y las raíces. La cuchara encuentra ahora resistencia.
+El menú quedó magnífico. De todo lo que pedía, en la despensa solo había sal.
+Pedir un poco más
+El cocinero llegó con el cazo hasta el fondo, donde viven las patatas.
+Ya no se ven las estrellas por el tejado, pero no hay goteras. Dormiste hasta que cantó el gallo.
+El parche quedó liso, pero al lado del agujero. Se supo de noche, gota a gota.
+Pedir de comer a los dueños
+Sacaron una jarra de leche y un buen trozo de pan. Del tejado se habló por la mañana.
+El cobertizo aguanta y la camisa huele a viento. Vuelves a tener un aspecto decente.
+El cobertizo se plegó limpiamente, como un paraguas. La ropa se acabó de secar puesta.
+Secarse en casa de los vecinos
+Tendieron tus cosas sobre la cocina y a ti te sentaron ante un té con pan.
+Media noche guardaste el sueño ajeno; la otra media, viste el tuyo.
+Para la guardia ya se habían apuntado tres, y todos por la litera.
+Pedir cama en la parroquia
+Te hicieron la cama en un banco del refectorio, junto a una olla. Dieron permiso para acabar la olla.
+Firmaron todos, y quien no sabe escribir puso una cruz. La hoja quedó imponente.
+Juntaste firmas hasta el alba, y al alba echaron a todos. La hoja se quedó dentro.
+Pedir calor en la panadería
+El panadero se levanta aún más temprano. Te dio un bollo caliente y sitio junto a la pared tibia.
+La cola avanzó y los abrigos fueron hallando dueño. En la parroquia te lo agradecen mucho.
+Dividiste a la gente en dos colas. Las dos se pusieron ante la misma ventanilla.
+Preguntar dónde dan de comer
+Te señalaron la puerta de atrás. Detrás había té, pan y huevos cocidos.
+Aprendiste a leer las letras más desesperadas y dormiste bien entre bultos ajenos.
+La mitad de las etiquetas se soltó mientras las leías. Los bultos son aún más misteriosos.
+Pedir ayuda al de guardia
+El de guardia te dio la mitad de su cena y un banco lejos de la puerta.
+Dieron el certificado al momento. En la casilla «Dirección» pone: «Tiene».
+Para darte el certificado te pidieron la dirección.
+Pedir una dirección al cura
+Ahora constas en la cocina de la parroquia. De paso, te dieron de comer.
+Te dieron un rincón detrás del armario. La noche fue tranquila, y el vecino también se calmó.
+Había un rincón tranquilo, pero en él ya roncaban.
+Pedir en la cocina té para dos
+Dieron dos tazas y pan. Acompañaste un rato al vecino, y hasta la mañana durmió en silencio.
+Grano, guisantes, galletas secas. Nada alegre, pero hasta el fin de semana.
+Todo lo que dura se lo llevaron antes. Quedaba requesón, y encima de ayer.
+Contar tu apuro a los cargadores
+Los cargadores hicieron colecta, a patata por cabeza. Salió un bolsillo lleno de cena.
+Anunciabas con tanta solemnidad que aplaudían hasta las pausas. El sombrero se repartió a medias.
+Anunciaste a un malabarista, pero el artista traía una canción. El público esperó las bolas hasta el final.
+Pedir cena al artista
+Partió en dos el pan y el salchichón. Sin trucos, solo una cena.
+Vida diaria
+En el trabajo
+Entre la gente
+Al margen de la ley
+Asuntos públicos
+Mucho dinero
+Tiempos difíciles
+Falta efectivo.
+Cuesta 6 de energía.
+Cercanía +
+Secreto nuevo
+Cercanía
+Sin cambios
+ · Policía -5
+ · estrés +3
+Continúa en {1} sem.
+Estrés -2
+ · 6 de energía
+El plazo pasó.
+Baja
+Alta
+Frecuencia de sucesos
+Primero hace falta mostrar bondad u honradez.
+Ayer, en la mesa de al lado
+Tu colega dirige ahora el departamento. Primer encargo: revisar las viejas hojas de horas. En una de tu colega falta un día.
+Informar tal cual
+La jefatura aprecia tu exactitud.
+Añadir el turno
+Las cifras no cuadraron. La confianza se resintió.
+Cotejar con el médico
+Era una baja por enfermedad. El sueldo se mantuvo.
+A {1} le van bien las cosas.
+A {1} se le acabaron los ahorros.
+Tu antiguo amor tiene nueva familia. {1}.
+Boda entre conocidos. {1}.
+La familia de {1} creció: hay una criatura más.
+Ascenso en el trabajo para {1}.
+{1} comparte la cena. Comida +2.
+Hermana
+Hermano
+Meta: carrera
+Meta: familia
+Meta: bienestar
+ · bienestar
+/100 · rango
+ · en matrimonio, hijos
+Pleito por la herencia
+La familia cree injusto el reparto. Pide la décima parte de tu efectivo.
+Compartir
+La familia aceptó el reparto.
+No hay efectivo.
+Quedártelo todo
+La familia te guarda rencor.
+Abrir las cuentas familiares
+Las viejas facturas explicaron la diferencia.
+cónyuges
+Riesgo familiar de corazón
+Riesgo familiar de diabetes
+ sube con estrés de 60 o más, o saciedad menor de 30.
+La maestría familiar dio +5 al oficio.
+ · negocios de familia
+Recientes
+Fija hasta dos acciones en la pantalla principal. Tocar otra vez quita el botón.
+Quita antes uno de los botones.
+Hace falta tratamiento
+Agotamiento. Bajar el ritmo
+Poca comida. Reponer
+Falta dónde dormir
+Estrés alto
+Esperan decisión
+Seguir el plan
+Préstamo atrasado
+Falta personal. Trabajo cualificado: +
+Árbol familiar
+Ajustes del plan
+Memoria y versión
+Últimos periodos del plan
+Días
+Salud {1} · ánimo {2} · oficio {3} · estrés {4}
+Memoria Lua
+Pico al cambiar
+Liberar datos temporales
+La cesta
+{i} está en la puerta con una cesta de manzanas. «En {y} {w}. Entonces no dije nada. Ahora lo digo».
+Tomar las manzanas y poner la mesa
+Las manzanas eran ácidas. Te las comiste todas y elogiaste cada una.
+Decir que ya ni te acordabas
+«Pues yo sí», dijo {i}, y dejó la cesta.
+{i} pone un cuaderno en la mesa. Hay una sola anotación: «{y}: {w}». La casilla «devuelto» está vacía. Te pide ayuda para rellenarla.
+Apuntar «té, sin plazo»
+Desde entonces, los jueves hay dos tazas en la mesa.
+«Devuélveselo a otra persona»
+Un mes después alguien desconocido te dio las gracias y no explicó por qué.
+Decir una suma
+{i} contó {s}, lo anotó y respiró hondo. El cuaderno está cerrado.
+Una buena palabra
+«Hablé de ti donde hacía falta», dice {i}. «Conté que en {y} {w}. Lo apuntaron. Ahora te esperan, aunque no saben para qué».
+Dar las gracias
+Llevas en el bolsillo una recomendación. La letra es solemne; las faltas, tres.
+Pedir por otra persona
+El puesto fue para el hijo de una viuda. Todavía te saluda con las dos manos.
+El bautizo
+En la familia de {i} nació una criatura y le pusieron tu nombre. «Por lo de {y}», explica {i}. La criatura te mira con severidad: con un nombre así algo habrá que hacer.
+Regalar una cuchara de plata · $6
+La cuchara fue derecha a la boca. El nombre prendió.
+Tenerla en brazos y devolverla
+Sostuviste un minuto a quien lleva tu nombre. Ambas partes procuraban no respirar.
+La cola
+En la tienda te dieron mal el cambio y aseguraron que estaba bien. De la cola sale {i}: «Esta persona, en {y}… No, me callo. Denle el cambio y ya está».
+Ir a tomar té en compañía
+El cambio se gastó esa misma tarde, entero, en pasteles.
+Preguntar cómo seguía la frase
+{i} contó lo de {y} hasta la puerta de tu casa. Quedó mejor de lo que fue.
+No se sienta
+Viene {i} y no se sienta. «En {y} {w}. Esperaba que lo recordaras sin ayuda. Esperé mucho».
+Pedir perdón
+{i} se sentó. Hablaron hasta que oscureció; de {y}, solo los primeros cinco minutos.
+«Está bien que lo digas», contestó {i} y se fue. Cerró la puerta sin ruido.
+Preguntar cómo arreglarlo · $8
+Resultó que tenía arreglo. La sorpresa fue mutua.
+Decir que hiciste lo correcto
+«Ya me lo figuraba», dijo {i}, y se puso el gorro.
+El banco junto a la verja
+{i} cuenta a los vecinos que en {y} {w}. Llegas justo para tu entrada en escena. Todos miran: ¿tu papel es con texto o sin él?
+Contar tu mitad
+Las mitades encajaron y la historia se acortó. Los vecinos se llevaron un disgusto.
+Te escucharon con educación. {i} aplaudía en los momentos menos oportunos.
+Escuchar y corregir una fecha
+«Es verdad, fue un jueves», reconoció {i}. Seguir con el enojo ya resultaba incómodo.
+A tu espalda empezaron desde el principio, con detalles.
+La carta sin firma
+Llegó una carta sin firma: «Recuerdo {y}». Reconociste la letra. {i} escribe la k como quien aplasta un escarabajo.
+Contestar por extenso, en tres hojas
+La segunda carta vino ya con firma y con el ruego de mandar una receta.
+Devolverla con las faltas corregidas
+La tercera carta no traía ni una falta. Algo se ganó.
+Quemarla
+Ardía mal. El papel resultó ser del caro.
+Una partida
+{i} trajo un tablero de damas. «Quien pierda pide perdón primero por lo de {y}. Si no, nos vamos a morir así, cada cual con su razón».
+Jugar en serio
+Ganaste. {i} pidió perdón y exigió la revancha.
+Perdiste y pediste perdón. Resultó que son dos palabras.
+Dejarse ganar
+{i} se dio cuenta y no dijo nada. Eso era el perdón.
+{i} jugó contra sí {mismo|misma} bajo tu ventana. Y ganó.
+Una calle estrecha
+Por lo común {i}, al verte, cruza a la otra acera. Hoy la otra acera está levantada. Viene hacia ti sujetando el gorro con las dos manos.
+Saludar y preguntar por su salud
+{i} contestó a todas las preguntas en posición de firmes. A la cuarta se le escapó una sonrisa.
+Ceder el paso
+Te quedaste con el barro hasta los tobillos. Lo contarán durante mucho tiempo.
+Toser
+El gorro cayó al suelo. No lo recogieron.
+La ofrenda
+{i} trajo un ganso. Vivo. «Porque sí», dice, y retrocede hacia la puerta. El ganso también te tiene un poco de miedo.
+Devolver el ganso y acompañarlos
+Por el camino se soltó la conversación. El ganso iba delante.
+Quedarse con el ganso de huésped
+El ganso guarda la casa y solo teme a {i}.
+Aceptarlo para la cena
+Riquísimo. El martes trajeron un pato.
+El arbitraje
+{i} trajo a dos hombres con una sola valla y dos opiniones. «Díselo tú. A ti te harán caso los dos; si no, la convertirán en tablas».
+Salir y medirla a pasos
+La valla estaba derecha. Los torcidos eran los vecinos.
+Concederles una puerta en común
+Pintaron la puerta juntos y luego pasaron dos semanas secándose juntos.
+Pusieron la puerta. Con dos candados.
+Un discurso ajeno
+Mañana {i} habla en público y lleva dos horas ensayando ante ti. De momento suena a confesión de robo.
+Tachar todo menos el final
+El discurso duró un minuto. Los aplausos, dos.
+Sentarse mañana en primera fila
+Habló solo para ti. Los demás dedujeron que eres alguien importante.
+Ver cómo trabajas
+{i} pide permiso para sentarse en un rincón y ver cómo haces lo tuyo. Promete no respirar ni preguntar. Ya preguntó dos veces.
+Mostrarlo todo, hasta los errores
+Al explicarlo entendiste por qué lo haces justamente así.
+Dejarle probar
+Salió mal y muy parecido a tu primer trabajo.
+La presidencia
+Los vecinos de tres casas eligen quien mande. {i} dijo tu nombre, y todos levantaron la mano al instante, no fueran a levantarla por ellos.
+Aceptar por un año
+Se arreglaron un tejado, dos peleas y una bomba de agua.
+Proponer a {i}
+Nadie bajó la mano. {i} todavía te lo recuerda, con el sello en el bolsillo.
+La llave
+{i} se va una semana y te deja la llave. Regar el ficus, no mirar en la cómoda. En la cómoda ni habrías pensado.
+Regar y no mirar
+El ficus creció. Sobre la cómoda había una nota: «Gracias por no abrirla».
+Mirar
+En la cómoda había un regalo para ti, de cumpleaños. Ahora tocará poner cara de sorpresa.
+En el cajón había un papelito doblado: «Ay». Letra de {i}.
+El seudónimo
+{i} confiesa: los versos del periódico de los que se ríe toda la ciudad son obra suya. No lo sabe nadie. Ayer tu risa fue la más sonora.
+Leer uno en voz alta, en serio
+En voz alta resultó bueno. Hubo silencio hasta que se acabó el té.
+Proponer una rima mejor
+Lo publicaron. La ciudad se rio, pero ahora la burla se repartía entre dos.
+El testigo
+{i} hizo testamento y te pide que firmes como testigo. Los bienes ocupan media página; los deseos, cuatro.
+Firmar sin leer
+«Por eso te lo pido a ti», dijo {i}, y guardó el papel.
+Leer y discutir el punto seis
+La orquesta se quedó, el elefante se tachó.
+Silencio a dúo
+Viene {i}, se sienta y calla. El té se enfrió. A la tercera taza está claro que no había intención de hablar.
+Callar a su lado
+Al irse, {i} dijo: «Qué buena charla».
+Preguntar qué pasó
+Había pasado mucho, pero contado en voz alta ocupó cuatro minutos.
+«Nada». Serviste la cuarta.
+La escalera
+{i} devuelve una escalera. Nunca se la prestaste. Jura que era tuya y te da muchísimas gracias.
+Aceptar la escalera
+A la semana vino el dueño. Se la devolviste también a él, y también con las gracias.
+Buscar al dueño en compañía
+Recorrieron nueve casas. En todas faltaba algo, pero no una escalera.
+El gatito
+{i} se saca un gatito del abrigo. «El último. Los demás ya tienen casa». El gatito mira como si fuera él quien elige.
+Duerme sobre tus papeles, y solo sobre los importantes.
+Colocarlo con los vecinos
+Los vecinos se negaron hasta el primer ronroneo.
+La mermelada
+{i} trajo un tarro de mermelada sin etiqueta. «Adivina de qué es». La probaste. Adivinarlo no pudiste; olvidarla, tampoco.
+Decir que es una maravilla
+Ahora tienes doce tarros de esos.
+«Por fin», dijo {i}. «Era una prueba. Y calabacín».
+Una entrada de más
+A {i} le sobra una entrada para esta noche. No se sabe qué dan: la esquina con el título está arrancada.
+Dieron una conferencia sobre los musgos. Te reíste tanto que te pidieron que salieras, y luego que volvieras.
+Dar la entrada a quien se aburre
+Vinieron a verte en pareja, a hablarte de los musgos.
+Una presentación
+«Tienen que conocerse», dice {i}. «Discuten igual». Detrás hay alguien que ya no está de acuerdo.
+Dar la mano
+Discutieron hasta medianoche y cada cual se fue con su opinión y muy buen humor.
+Estar de acuerdo en todo
+Aquella persona se desconcertó y se fue a buscar a alguien mejor.
+El periódico de hoy
+{i} irrumpe con un periódico: «¿Leíste esto?». Sí, lo leíste. Ahora te lo leen en voz alta, con sentimiento y con enmiendas propias.
+Discutir
+Al mediodía habías convencido a {i}. A la hora de cenar te había convencido {él|ella} de lo contrario.
+El periódico se partió en dos. Cada cual se llevó la mitad con la que está de acuerdo.
+Pasar a los anuncios
+Apareció uno: «Vendo piano, motivo en el sótano». Hubo conjeturas para toda la noche.
+El sombrero
+{i} estrena sombrero. Está en la puerta y espera. El sombrero también espera. En él se podría hacer sopa para cuatro.
+Elogiarlo
+{i} lo lleva ya tres años. También eso pesa sobre tu conciencia.
+Probártelo
+A ti te quedaba aún peor, y {i} se tranquilizó.
+La foto de grupo
+El fotógrafo pide que nadie se mueva. {i} quiso tenerte al lado: «Para poder señalar a alguien después». Te pica la nariz.
+Aguantar
+En la foto todos salen borrosos menos tú. Pareces un monumento a la paciencia.
+Estornudaste. Es la mejor foto de su vida.
+Ponerse detrás del fotógrafo
+En la foto {i} mira a un lado y se ríe. Te mira a ti.
+Un rumor sobre ti
+«Te lo digo por amistad», susurra {i}. «Dicen que aprendes a tocar la trompeta en secreto». No aprendes. Pero suena tentador.
+Desmentirlo
+Ahora dicen que lo ocultas. La trompeta creció hasta ser una orquesta.
+Confirmarlo
+Los vecinos elogian tus progresos. Dicen que ahora hay mucho más silencio.
+La sandía
+{i} lleva una sandía rodando por la calle y pide ayuda: pesa para cargarla, da pena dejarla, y una sola persona no puede con ella en ninguno de los dos sentidos.
+Empujar a dúo
+Llegó a casa. Todavía aparecen pepitas por todo el barrio.
+Comerla allí mismo
+Hubo que sentarse en el bordillo. Ayudaron otros seis.
+Se paró el reloj
+A {i} se le paró el reloj y vino a preguntar la hora. Luego otra vez, una hora después. Parece que no es cosa del reloj.
+Invitar a cenar
+Durante la cena nadie preguntó la hora.
+Arreglar el reloj
+El reloj anda. Ahora {i} viene a las seis en punto.
+Sobraron tres piezas. El reloj anda hacia atrás, y {i} no se queja: rejuvenece.
+Por la mañana temprano
+Las seis de la mañana. {i} tira piedrecitas a tu ventana: «¡Hay niebla! ¡Baja antes de que se acabe!».
+Bajar
+La ciudad había desaparecido; quedaban ustedes dos y el gallo de alguien.
+Saludar y volver a la cama
+La niebla te la contaron a la hora de comer. Fue breve: «Blanca».
+Hasta el final de la línea
+{i} propone subir al primer tren que venga y bajar donde apetezca. «Volvemos por la noche. O no».
+Ir · $4
+Bajaron en una estación que no tenía nombre. Volvieron por la noche. Casi.
+Acompañar a la estación
+{i} mandó una postal ese mismo día. Tenía dibujada una silla.
+Sin motivo
+{i} trajo un regalo. Ni fiesta ni fecha. «Lo vi y pensé: es para ti». Es una tetera de cobre con una abolladura.
+Ponerla enseguida al fuego
+Silba desafinado. No la cambiarías por nada.
+Preguntar por la abolladura
+La historia de la abolladura duró toda la tarde. La tetera también escuchaba.
+Dicho sin rodeos
+«Has cambiado», dice {i}. «Antes llegabas tarde y te reías. Ahora llegas a la hora». El té se enfría. Lo dijo por amistad, y por eso se oyó.
+Pensarlo
+A la siguiente cita llegaste con una hora de retraso. Te esperaban con flores.
+El enojo duró dos días. Al tercero fuiste a hacer las paces, a la hora.
+La hoguera
+{i} quema papeles viejos en las afueras y te llama: «Sin compañía es aburrido, y a dúo ya es una fiesta». Las chispas vuelan más alto de lo que recordabas.
+Llevar también tus papeles
+Ardieron facturas, borradores y una carta que nunca llegaste a mandar.
+Asar patatas
+Las patatas salieron negras por fuera y las mejores del mundo por dentro.
+Un abrigo en venta
+{i} no tiene trabajo y te ofrece un abrigo en venta. El mismo que lleva puesto. Para la noche anuncian frío.
+Dar dinero y dejarle el abrigo · $8
+El abrigo se fue con {i}, de vuelta por la plaza. El andar ya era otro.
+Ir a pedir trabajo en compañía
+En la sexta puerta dijeron: «Mañana a las siete». Cruzaron una mirada de conspiración.
+Once puertas. Pero ahora {i} sabe adónde no hay que ir.
+Decir que no es tu talla
+{i} asintió y se abrochó todos los botones.
+Un taller en la cocina
+{i} no tiene puesto, pero sí qué hacer: arregla paraguas en la cocina. Te pide que te lleves uno bajo palabra y que lo cuentes si te gusta.
+Llevártelo y contarlo a todos
+Al mes {i} tenía un letrero, y luego un puesto de verdad.
+Encargar tres de golpe · $5
+No llovió hasta el otoño. Los paraguas están en el rincón, como tres invitados.
+Memorias
+{i} escribe sus memorias y ya va por ti. «¿Cómo te describo? ¿<Alto|Alta> u <honrado|honrada>?». Escribe con tinta: no se podrá corregir.
+<Honrado|Honrada>
+Dice: «<Honrado|Honrada>. De estatura mediana». Nadie te describió nunca con más exactitud.
+<Alto|Alta>
+Ahora no todos te reconocen, pero los que sí, con respeto.
+El huerto
+{i} planta un manzano. «Dará manzanas dentro de unos diez años». Calló un momento. «Sujétalo, yo echo la tierra».
+Sujetarlo derecho
+El manzano prendió. {i} va a verlo por las tardes y le cuenta las novedades.
+Plantar otro al lado · $2
+Al segundo le pusieron tu nombre. Crece más rápido, y a {i} le da rabia.
+Lectura en voz alta
+Los ojos de {i} se cansaron antes que {él|ella}. El libro está abierto en la página ciento doce, y hay muchas ganas de saber quién mató al jardinero.
+Leer hasta el final
+El jardinero estaba vivo. El alivio fue mutuo.
+Inventar el final
+En el tuyo el culpable es el cartero. {i} ya lo sabía, pero a todos les cuenta tu versión.
+Despedida de una silla
+{i} se muda a una habitación más pequeña y reparte los muebles. A ti te tocó el sillón en el que escuchó la lluvia durante treinta años.
+Aceptarlo e invitar a {i} a usarlo
+Los días de lluvia el sillón está ocupado. Tú te sientas al lado.
+Ayudar con la mudanza
+El sillón cupo también en la habitación nueva, si no se cierra la puerta.
+Cómo vivir
+{i} pregunta cómo hay que vivir. Así, sin más, entre el pan y el té. Espera la respuesta con un lápiz.
+«Sin prisas»
+Lo anotó. Acto seguido perdió el tren.
+«No lo sé»
+{i} cerró el cuaderno con alivio: «O sea que tú tampoco».
+«Ponte bufanda»
+Es el único consejo que {i} sigue hasta hoy.
+La cita
+{i} tiene hoy una cita, y sus botas se ríen por la punta. Te pide las tuyas hasta medianoche. La talla es casi la misma, si no se piensa en ello.
+Dar el mejor par
+Las botas volvieron de madrugada, felices y sin un tacón.
+Dar dinero para unas nuevas · $4
+Compró flores. En las botas, según dijo, no se fijó nadie.
+{i} se va a buscar fortuna y vino a despedirse. La maleta está atada con una cuerda, y en los ojos ya tiene la estación.
+Dar tu dirección y prometer responder
+La primera carta llegó antes de que volvieras de la estación. La echó en el andén.
+Quitarle la idea
+La maleta se desató. {i} guarda la cuerda por si acaso.
+«Tú también te irías», dijo {i}. Ayudaste a llevar la maleta.
+Carta desde el camino
+Llegó una carta de {c}. {i} escribe que allí todo es distinto: el pan, los tranvías, el silencio. «Solo faltas tú. Y el pan».
+Mandar una hogaza · $1
+Llegó a la semana, hecha una piedra. {i} la tiene en un estante, como un retrato.
+Contestar por extenso
+Describiste solo tu calle. Salieron nueve páginas.
+El paquete
+Un paquete de {i} desde {c}: unas botas, un bulbo de tulipán y una cuchara. Carta no hay. Pasas medio día buscándole el sentido.
+Plantar el bulbo
+Brotó en primavera. Amarillo. Esa, por lo visto, era la carta.
+Mandar a cambio un sombrero y una herradura
+{i} contestó: «Totalmente de acuerdo».
+La postal en blanco
+Una postal de {c}. Tu dirección, la firma «{i}» y ni una palabra en medio. Se nota que el lápiz tocó el papel varias veces.
+Escribir: «Lo entiendo»
+La respuesta llegó enseguida: seis páginas.
+Mandar otra igual
+La correspondencia va por el tercer año. El cartero la sigue con emoción.
+El regreso
+{i} escribe desde {c}: «Basta. Vuelvo. Ven a buscarme, si recuerdas qué cara tengo».
+Ir a la estación
+Reconociste el andar al instante. La maleta era la misma; la cuerda, nueva.
+Escribir que esto tampoco es el paraíso
+{i} se quedó allí. En las cartas hay ahora más puntos.
+En un sobre de {c} viene un recorte de periódico: alguien con tu apellido ganó la lotería. De puño y letra de {i}: «¿No serás tú?».
+Contestar: «Ay, no»
+{i} mandó un dólar, de consuelo.
+Contestar: «Todavía no»
+Desde entonces te mandan un billete cada año. Ninguno ha ganado, pero la espera es agradable.
+La comida a medias
+En el trabajo {i} desenvuelve la comida y sin hablar empuja la mitad hacia ti. La tuya se la comió hoy un perro; lo saben el taller, la oficina y el perro.
+Al día siguiente llevaste para dos. El perro también vino.
+Proponer un juicio al perro
+El juicio se celebró en el descanso. Absolvieron al perro y mordieron al fiscal.
+Te cubren
+Se te pegaron las sábanas. En tu sitio ya está {i}, con tu gorra, y responde a tu apellido.
+Cambiarse sin ruido
+El jefe dijo que hoy trabajaste mejor que de costumbre.
+Confesárselo al jefe
+Hubo perdón para ambas partes. {i} no quería devolver la gorra.
+El té secreto
+{i} te muestra un sitio detrás de la caldera donde siempre hace calor y nunca entra la jefatura. Allí ya hay dos cajones. Uno, por lo visto, es tuyo.
+Al mes apareció detrás de la caldera un tercer cajón. En él estaba sentado el jefe.
+Llevar cortina y tetera · $2
+Ahora es el mejor sitio de toda la ciudad. Hay lista de espera.
+Aquella misma esquina
+Unos chiquillos juegan a {y}. Uno de ellos eres tú. No tiene miedo; lleva al cuello tu bufanda, hecha de arpillera. Otro hace de peligro y pierde a propósito.
+Corregirles cómo fue
+Cómo fue no les gustó. Siguen jugando a su manera, y hacen bien.
+Darles tu bufanda de verdad
+Ahora todos quieren ser tú, por turnos.
+El cuento crece
+Un desconocido cuenta en [1950:la taberna|el bar] tu valentía de {y}. En su relato ya son tres como tú, y el peligro tiene el tamaño de una iglesia.
+Escuchar hasta el final
+Al final moriste. El narrador se quitó el gorro, y tú también.
+Decir que eras tú
+Te invitaron hasta la hora de cierre.
+«No se parece», dijo el narrador. «<Aquel era más alto|Aquella era más alta>».
+Piden que repitas
+Vienen corriendo a buscarte: en el tejado hay un gato; debajo, una multitud. «¡Usted es <el|la> de {y}!». El gato está tranquilo. La única nerviosa es la multitud.
+Trepar
+Lo bajaste. El gato volvió a subir por otro lado.
+Ahora hubo que bajarte a ti. El gato ayudó.
+Poner abajo un platito de leche
+El gato bajó solo. La multitud se dispersó, decepcionada.
+La taza junto a la puerta
+En la panadería hay una taza de hojalata que dice «Como entonces». En ella se deja calderilla para quienes no pueden pagar. El panadero dice que empezó contigo, en {y}.
+Dejar algo también hoy · $2
+La taza tintineó. A tu espalda, alguien no tuvo que llevarse el pan fiado.
+Hacer como si nada
+El panadero guiñó un ojo y te envolvió un panecillo de más.
+La lista
+En la ciudad hicieron una lista de personas a las que se puede acudir cuando todo va muy mal. Vas en tercer lugar. Las dos primeras, dicen, ya se mudaron.
+Seguir en la lista · $5
+Vinieron dos. El segundo vino a devolver.
+Pedir que añadan más nombres
+Al anochecer la lista ocupaba dos hojas. Cada cual creía ser el único.
+El banco con placa
+En un banco apareció una placa: «Aquí, en {y}, alguien obró con bondad». No hay nombre. Los que pasan discuten quién fue. Tienes la placa justo a la espalda.
+Callar y seguir allí
+Decidieron que fue el doctor. El doctor también se calló.
+Decir quién eres
+Te pidieron que te corrieras y les dejaras sitio.
+El cambio, en bondad
+Se te abrió el saco en medio de la plaza y las patatas echaron a rodar. Las recogió el mercado entero. «Esto es por {y}», dijo una mujer a la que no recuerdas.
+Repartir las patatas
+Volviste a casa con el saco vacío y muy ligero.
+Preguntar qué pasó en {y}
+Lo contó. Para ti fue un minuto; para ella, el año entero.
+Te ponen de ejemplo
+En la calle una madre le dice a su criatura: «Tienes que ser como esta persona». La criatura te miró de pies a cabeza y preguntó si las orejas son obligatorias.
+Mostrar cómo se mueven

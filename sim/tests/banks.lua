@@ -9,12 +9,12 @@ function p:read(name)
   if name:find('%d+%.txt$') then
     if fail then fail=false; error('not enough memory',0) end
     maxBytes=math.max(maxBytes,#data)
-    assert(#data<=56*1024,name)
+    assert(#data<=128*1024,name)
   end
   return data
 end
-function p:open_text(name)
-  local f=open(self,name)
+function p:open_text(name,opts)
+  local f=open(self,name,opts)
   local line=f.read_line
   function f:read_line()
     local s=line(self)
@@ -27,10 +27,13 @@ dofile(pkg..'/index.lua')
 on_load(fake)
 local S=Sim
 -- with no life begun the year is 1900: of the words of an age ('[1935:old|new]') the first one is shown
-local function shown(raw) return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
+-- and a man stands for the hero where the language forks by the sex
+local function shown(raw)
+  if S.how[5] then raw=raw:gsub('<([^<>|]*)|[^<>|]*>','%1') end
+  return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local ok,err=pcall(S.L,-1)
 assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
-for _,lang in ipairs{'ru','en','zh','ru'} do
+for _,lang in ipairs{'ru','en','zh','es','ru'} do
   S.setLang(lang)
   local i,block=0,0
   while true do

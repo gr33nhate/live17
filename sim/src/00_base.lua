@@ -1,15 +1,20 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.51.0' }
+Sim = { ver = '0.52.0' }
 local S = Sim
 
--- The language of the texts: S.lang is 'ru', 'en' or 'zh'. S.ru and S.zh are for the rules of one language only (cases,
--- the breaking of lines); S.tongueNo is a number that tells what was drawn or written in which language
-local TONGUES = { en = 0, ru = 1, zh = 2 }
+-- THE LANGUAGES (docs/arch/101-more-languages.md). S.lang is the code of the one in use, S.how its record here:
+--   its number (what was drawn in which language), its own name, a sign its font must have, the key of its words in a
+--   text written out for a book, 1 if what is said of the hero depends on the sex, letters for a typed name beside a-z
+-- S.ru and S.zh are for the rules of these two only (cases, the breaking of lines)
+local TONGUES = { en = { 0, 'English' }, ru = { 1, 'Русский' }, zh = { 2, '中文', '中', 'z' },
+  es = { 3, 'Español', 'ñ', 'es', 1, 'ñáéíóúü' } }
+S.TONGUES = TONGUES
 function S.tongue(lang)
   if not TONGUES[lang] then lang = 'en' end
-  S.lang, S.ru, S.zh, S.tongueNo = lang, lang == 'ru', lang == 'zh', TONGUES[lang]
+  local how = TONGUES[lang]
+  S.lang, S.how, S.ru, S.zh, S.tongueNo = lang, how, lang == 'ru', lang == 'zh', how[1]
 end
 S.tongue('ru')
 -- a text in another language than the one of the screen; nil if it could not be read
@@ -74,7 +79,8 @@ local function bounds(idx, n)
   for k = i, stop - 1, 2 do off = off + digits[idx:byte(k)] * 64 + digits[idx:byte(k + 1)] end
   return off, off + signs(idx,stop,2)
 end
--- Texts are split into files of 512 records, data (its lines are longer) into files of 256. Offsets in the index are global.
+-- Texts are split into files of up to 128 KB; the index ends with '|' and the first record of every file (three signs each,
+-- in eights). Offsets in the index are global. A line over 512 bytes is read only when it is asked for: LONG.
 -- A failed open or short read must never promote the whole language to a Lua string.
 local function closeBlock(b)
   if b.rd then pcall(b.rd.close, b.rd) end
@@ -84,23 +90,27 @@ local function bankOpen(name)
   S.room()
   local idx = ctx.package:read(name .. 'idx.txt')
   if type(idx) ~= 'string' then error('no index: ' .. name, 0) end
-  return {name=name, idx=idx, cache={}, n=0, per=name=='decks' and 256 or 512}
+  local first = {}
+  for i = idx:find('|', 1, true) + 1, #idx - 3, 3 do first[#first + 1] = signs(idx, i, 3) * 8 end
+  return {name=name, idx=idx, cache={}, n=0, first=first}
 end
+local LONG = { max_line_bytes = 4096 }
 local function readLine(rd, off)
   if rd:seek(off) == false then return end
   return rd:read_line()
 end
 local function record(b, n)
-  local block = n // b.per
+  local first, block = b.first, 0
+  while first[block + 2] and first[block + 2] <= n do block = block + 1 end
   local off, stop = bounds(b.idx, n)
   if b.block ~= block then
     closeBlock(b)
-    b.start = bounds(b.idx, block * b.per)
+    b.start = bounds(b.idx, first[block + 1])
     b.file = b.name .. block .. '.txt'
     S.room()
     local p = ctx.package
     if p.open_text then
-      local ok, rd = pcall(p.open_text, p, b.file)
+      local ok, rd = pcall(p.open_text, p, b.file, LONG)
       if ok and rd then b.rd = rd end
     end
     b.block = block
@@ -226,6 +236,11 @@ local function bankMark(code) return bankGet(signs(code, 1, 3)) end
 -- Words of an age: '[1935:телега|грузовик]' in a text is the first word before the year 1935 and the second from it on.
 -- So a page written for 1900 can still be read in 1980
 local function aged(y, a, b) return S.now < tonumber(y) and a or b end
+-- '<cansado|cansada>': of the hero, a man first. Russian and English leave it to the pages that have such words
+local function ofHero(s)
+  local h = S.st and S.st.hero
+  return (s:gsub('<([^<>|]*)|([^<>|]*)>', h and h.sex == 2 and '%2' or '%1'))
+end
 function S.L(a, b)
   local s
   if S.ru then s = a or b else s = b or a end
@@ -242,12 +257,14 @@ function S.L(a, b)
     S.now = st and st.y0 and st.day and st.y0 + st.day // 336 or 1900
     s = s:gsub('%[(1%d%d%d):([^|%]]*)|([^%]]*)%]', aged)
   end
+  if S.how[5] and s and s:find('<', 1, true) then s = ofHero(s) end
   return s
 end
 -- a pair {'рус', 'eng'} kept in a table
 function S.T(p)
   if type(p) ~= 'table' then return p end
-  if p.z and S.zh then return p.z end -- a text written out for a book that outlives the life: { рус, eng, z = 中文 }
+  local own = S.how[4]
+  if own and p[own] then return p[own] end -- a text written out for a book that outlives the life: { рус, eng, z = 中文, es = }
   return S.L(p[1], p[2])
 end
 -- a text with {1}, {2}... filled in
@@ -364,13 +381,14 @@ function S.note(text) S.said = text end
 function S.cap(s)
   local c = utf8.codepoint(s, 1)
   local n = utf8.offset(s, 2) or #s + 1
-  if c >= 0x430 and c <= 0x44F or c >= 97 and c <= 122 then c = c - 32 elseif c == 0x451 then c = 0x401 end
+  if c >= 0x430 and c <= 0x44F or c >= 97 and c <= 122 then c = c - 32 elseif c == 0x451 then c = 0x401 elseif c >= 0xE0 and c <= 0xFE and c ~= 0xF7 then c = c - 32
+  elseif (c == 0xBF or c == 0xA1) and n <= #s then return utf8.char(c) .. S.cap(s:sub(n)) end -- ¿ ¡
   return utf8.char(c) .. s:sub(n)
 end
 function S.lower(s)
   local c = utf8.codepoint(s, 1)
   local n = utf8.offset(s, 2) or #s + 1
-  if c >= 0x410 and c <= 0x42F or c >= 65 and c <= 90 then c = c + 32 elseif c == 0x401 then c = 0x451 end
+  if c >= 0x410 and c <= 0x42F or c >= 65 and c <= 90 then c = c + 32 elseif c == 0x401 then c = 0x451 elseif c >= 0xC0 and c <= 0xDE and c ~= 0xD7 then c = c + 32 end
   return utf8.char(c) .. s:sub(n)
 end
 

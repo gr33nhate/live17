@@ -56,7 +56,7 @@ local MILE=S.data({
   mayor={5,{'Город выбрал вас мэром: {1}.','The town elected you mayor: {1}.'}},
   opus={5,{'Дело жизни закончено: {1}.','The work of your life was finished: {1}.'}},
 })
--- a text written out in every language: { рус, eng, z = 中文 }. Another language is read only when the bank goes by line, otherwise the text of the screen stands for both
+-- a text written out: { рус, eng, z = 中文 } and the language of the screen under the key of S.how[4]. Another language is read only when the bank goes by line, otherwise the text of the screen stands for both
 local function plain(p)
   if type(p)~='table' then return {p or '',p or ''} end
   local here,out=S.T(p),{}
@@ -65,6 +65,8 @@ local function plain(p)
     if l~=S.lang and S.bankMode=='line' then s=S.within(l,S.T,p) or here end
     if i<3 then out[i]=s else out.z=s end
   end
+  local own=S.how[4]
+  if own then out[own]=here end
   return out
 end
 function M.mile(kind,name)
@@ -87,6 +89,8 @@ function M.miles(top)
     local e=h.miles[q[1]]
     local x=plain(MILE:get(e[2])[2])
     out[i]={S.st.y0+e[1]//336,S.F(x[1],e[3][1]),S.F(x[2],e[3][2]),z=S.F(x.z,e[3].z or e[3][2])}
+    local own=S.how[4]
+    if own then out[i][own]=S.F(x[own],e[3][own] or e[3][2]) end
   end
   return out
 end

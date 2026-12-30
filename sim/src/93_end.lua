@@ -282,7 +282,11 @@ local function marks(top)
     if e[2]=="life" and not e[4] then
     local ru, en, zh = S.Press.line(e, 'ru'), S.Press.line(e, 'en'), S.Press.line(e, 'zh')
     -- a language that could not be read keeps an empty line: it is left out there
-    if #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then table.insert(out, 1, { S.st.y0 + e[1] // 336, ru, en, z = zh ~= '' and zh or nil }) end
+    if #ru < 170 and not ru:find('^Новый год') and not en:find('^New year') then
+      local r, own = { S.st.y0 + e[1] // 336, ru, en, z = zh ~= '' and zh or nil }, S.how[4]
+      if own then r[own] = S.Press.line(e) end
+      table.insert(out, 1, r)
+    end
     end
   end
   for i = #out, 1, -1 do table.insert(best, out[i]) end
@@ -424,7 +428,7 @@ scr.obit = function()
     end
     for _, q in ipairs(type(a) == 'table' and type(a[1]) == 'table' and a or { a, b }) do py = para(T(q), 16, py, 448, 18, 3) + 4 end
     for _, e in ipairs(marks(4)) do
-      if py < y + 500 then U.bold(16, py, e[1] .. '', 16); py = para(S.zh and e.z or S.L(e[2], e[3]), 74, py, 390, 16, 2) + 3 end
+      if py < y + 500 then U.bold(16, py, e[1] .. '', 16); py = para(S.how[4] and e[S.how[4]] or S.L(e[2], e[3]), 74, py, 390, 16, 2) + 3 end
     end
     -- what was left undone: a debt to a friend, and what other modules add
     local u, owe = {}, 0
@@ -786,7 +790,7 @@ scr.bio = function(i)
   if not e then return { { 'h', L('Подробности не сохранились.', 'No details are left.') } } end
   local b = { { 'h', L('Прожитая жизнь', 'A finished life') }, { 't', T(e.n) .. ' (' .. e.b .. ' — ' .. e.d .. '), ' .. T(D:get(23 + e.k)[4]) .. '. ' .. lifeLine(e) .. '.' },
     { 't', verdict(e.sc) .. ': ' .. e.sc .. '/100.' }, { 't', e.w and '«' .. T(e.w) .. '»' or '' } }
-  for _, m in ipairs(e.x) do local s = S.zh and m.z or S.L(m[2], m[3]); if s ~= '' then b[#b + 1] = { 's', m[1] .. ' · ' .. s } end end
+  for _, m in ipairs(e.x) do local s = S.how[4] and m[S.how[4]] or S.L(m[2], m[3]); if s ~= '' then b[#b + 1] = { 's', m[1] .. ' · ' .. s } end end
   return b
 end
 
@@ -853,8 +857,8 @@ end
 -- every language is called by its own name, so that whoever cannot read the screen finds the way out
 scr.lang = function()
   local b = { { 'h', L('Язык', 'Language') } }
-  for _, l in ipairs{ { 'en', 'English' }, { 'ru', 'Русский' }, { 'zh', '中文' } } do
-    b[#b + 1] = { 'b', l[2], function() if l[1] ~= S.lang then S.setLang(l[1]) end; U.back() end, S.lang == l[1] and L('выбран', 'chosen') or nil }
+  for l in ('en es ru zh'):gmatch('%a+') do
+    b[#b + 1] = { 'b', S.TONGUES[l][2], function() if l ~= S.lang then S.setLang(l) end; U.back() end, S.lang == l and L('выбран', 'chosen') or nil }
   end
   return b
 end
@@ -862,7 +866,7 @@ local start0 = scr.start
 scr.start = function()
   local b = start0()
   table.insert(b, { 'g', { L('Сохранения', 'Saves'), go('slots') }, { L('Картотека', 'Library'), library(2) },
-    { L('Как играть', 'How to play'), go('help') }, { S.ru and 'English · 中文' or S.zh and 'English · Русский' or '中文 · Русский', go('lang') }, { L('Выход', 'Leave'), function() if S.st and S.st.hero and not S.st.hero.dead and not S.save() then return end; S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
+    { L('Как играть', 'How to play'), go('help') }, { S.lang == 'en' and 'Language' or L('Язык', 'Language') .. ' · Language', go('lang') }, { L('Выход', 'Leave'), function() if S.st and S.st.hero and not S.st.hero.dead and not S.save() then return end; S.note(L('Всё записано. Если игра не закрылась, нажмите клавишу под экраном.', 'All saved. If the game is still open, press the pad under the screen.')); pcall(ctx.quit, ctx) end } })
   return b
 end
 local n = #U.dealsMore

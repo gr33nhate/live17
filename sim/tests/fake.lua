@@ -35,7 +35,7 @@ return function(opt)
   local function font(n, sample)
     return { n = n, measure = function(_, s)
       local sum = 0
-      for _, c in utf8.codes(tostring(s)) do sum = sum + (c >= 0x2E80 and 1000 or sample and HANW[c] or WIDTHS[1][c] or 600) end
+      for _, c in utf8.codes(tostring(s)) do sum = sum + (c >= 0x2E80 and 1000 or sample == '中' and HANW[c] or WIDTHS[1][c] or 600) end
       return math.ceil(sum * n * WIDER / 1000)
     end }
   end
@@ -89,7 +89,7 @@ return function(opt)
   local clock = 1000
   local ctx = {
     storage = storage, files = files,
-    package = dofile('tests/pkg.lua')(os.getenv('SIM_PKG') or 'sim/pkg'),
+    package = dofile('tests/pkg.lua')(os.getenv('SIM_PKG') or 'sim/pkg', 512),
     -- with no TTF, or no memory for one, a reader has three system fonts of 20, 24 and 30 and gives the nearest
     -- (docs, section 7; so it is on the player's reader, 0.39.0). FONTS=system: all tests on them
     fonts = { size = function(_, n, sample) return os.getenv('FONTS') == 'system' and SYSTEM[n < 22 and 1 or n < 27 and 2 or 3] or font(n, sample) end, small = font(20) },

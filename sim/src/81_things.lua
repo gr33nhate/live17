@@ -969,7 +969,7 @@ scr.cars = function()
         end)
       end
       U.btn(352, y + 80, 112, 46, L('Купить', 'Buy'), function()
-        U.ask(table.unpack({ L('Купить: ', 'Buy: ') .. S.T(c[1]) .. '?',
+        U.ask(table.unpack({ L('Купить: ', 'Buy: ') .. S.T(c[1]),
           S.F(L('Цена {1}, состояние {2}/10{3}. У вас {4}.', 'Price {1}, condition {2}/10{3}. You have {4}.'), S.money(o.price), known and o.cond or o.said, known and '' or L(' со слов хозяина', ' by the owner\'s word'), S.money(h.cash)),
           L('Купить', 'Buy'), function() local no = buyCar(t, o); if g.cs[key] == 2 then U.go('garage') end; return no end }))
       end, true)

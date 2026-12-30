@@ -1,5 +1,7 @@
 00_base.lua	MONTHS	c18b0dca 0f393a5a 8a4a14a2 bf73adea 85f3bc63 d6b19d13 cf15cd75 83fe610d 1d4a524c 8811c616 2c50adf3 fbed2842
 00_base.lua	WEEKDAYS	605785d6 4d392bf2 dbb60bf4 dce3f066 291c775b c2742384 f525b551
+00_base.lua	es	77de68da 80f258cc 44f8a4ab 41bd83e1 356a192b 6070d838
+00_base.lua	zh	da4b9237 09f81f2f ecc1a8b8 21e0aca5
 10_catalog.lua	edu	eb8b0f35 2955fb20 825ff4dc 2a90ce8a
 10_catalog.lua	house	5ece86f1 9d980f5b 3c98e75b 9e6e7478
 10_catalog.lua	hut	d2df6025 78ec35af 566c41d4 c8499fce 54e9e066

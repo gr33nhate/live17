@@ -37,7 +37,7 @@ end
 local function free(p) local s = p.stats; return Hero.POINTS - (s[1] + s[2] + s[3] + s[4] + s[5] + s[6]) end
 local function years(n)
   if S.zh then return n .. '岁' end
-  if not S.ru then return n .. (n == 1 and ' year' or ' years') end
+  if not S.ru then return n .. (n == 1 and L(' год', ' year') or L(' лет', ' years')) end
   local d, dd = n % 10, n % 100
   return n .. ((d == 1 and dd ~= 11) and ' год' or (d >= 2 and d <= 4 and (dd < 12 or dd > 14)) and ' года' or ' лет')
 end
@@ -97,16 +97,15 @@ scr.letter = function()
     head(L('Имя персонажа', 'Character name'))
     card(10, 74, 460, 66)
     U.mid(10, 460, 94, C.edit .. '_', 24, true)
-    local lo = C.lat and 'abcdefghijklmnopqrstuvwxyz' or 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
-    local up = C.lat and 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' or 'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ'
-    local alpha = C.cap and up or lo
-    local step = C.lat and 1 or 2
+    local alpha = C.lat and 'abcdefghijklmnopqrstuvwxyz' .. (S.how[6] or '') or 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя'
     local function add(ch)
       local _, len = C.edit:gsub('[^\128-\191]', '')
       if len < 24 then C.edit = C.edit .. ch; C.cap = (ch == ' ' or ch == '-') end
     end
-    for j = 1, #alpha // step do
-      local ch = alpha:sub(1 + (j - 1) * step, j * step)
+    local j = 0
+    for low in alpha:gmatch('[%z\1-\127\194-\244][\128-\191]*') do
+      j = j + 1
+      local ch = C.cap and S.cap(low) or low
       btn(6 + ((j - 1) % 7) * 67, 156 + (j - 1) // 7 * 68, 66, 66, ch, function() add(ch) end)
     end
     if S.zh then -- the keyboard of the reader itself has pinyin

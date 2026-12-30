@@ -13,7 +13,7 @@ for _, SCALE in ipairs({ 1, 1.15, 1.3 }) do
   dofile((os.getenv('SIM_PKG') or 'sim/pkg') .. '/index.lua')
   on_load(fake)
   local S = Sim
-  for _, ru in ipairs({ 'ru', 'en', 'zh' }) do
+  for _, ru in ipairs({ 'ru', 'en', 'zh', 'es' }) do
     S.setLang(ru); S.Create.reroll(); S.U.home('creator'); on_draw(fake, g)
     local boxes = {}
     for _, op in ipairs(g:ops()) do if op[1] == 'R' and op[6] == 0 and op[4] > 14 then boxes[#boxes + 1] = op end end

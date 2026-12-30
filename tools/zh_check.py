@@ -18,6 +18,8 @@ def bare(s):
 
 def check(n, ru, en, zh):
     bad, eye = [], []
+    if '=1;' in en:  # the words by which a line of the diary finds its rubric, not a text
+        return bad, eye
     if not zh.strip():
         return (['empty'], []) if en.strip() else ([], [])
     if collections.Counter(MARK.findall(bare(zh))) != collections.Counter(MARK.findall(bare(en))):

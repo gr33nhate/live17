@@ -16589,3 +16589,4 @@ N先生
 虚伪
 懒惰
 靠不住
+cash=发工钱=1;cash=这周进账=1;home=城里付着房租=1;body=快断粮了=1;body=露天=1;life=新年了;life=十七岁;life=学历;life=故事;life=父母;life=父亲;life=母亲;cash=债;body=病;body=你好了;body=挨饿;body=受伤;body=街头;work=工作;work=工伤;work=辞;home=房;home=赶;home=柴;home=肥皂;home=住;
