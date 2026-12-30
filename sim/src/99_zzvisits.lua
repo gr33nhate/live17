@@ -498,7 +498,7 @@ function V.come(h)
   -- the pages of a group not seen in this life
   local function left(groups, k, seen, from)
     local l, i = {}, from
-    for g in groups:gmatch('%a+') do i = i + 1; if g == k and not seen[i] then l[#l + 1] = i end end
+    for g in groups:gmatch('%a+') do i = i + 1; if g == k and not seen[i] and (i ~= 29 or S.month() > 6 and S.month() < 10) then l[#l + 1] = i end end -- 29: the watermelon
     return l
   end
   local function visit(h)

@@ -80,7 +80,9 @@ end
 local jobs={'hospital','police','school','factory','paper','station','bank','townhall','shop','tavern','farm'}
 local function prep(id)
   if id==30 or id==106 then st.day=st.day//336*336+336 end
-  if id==24 or id==43 or id==329 then st.day=st.day//336*336+336+196 end
+  if id==43 or id==329 then st.day=st.day//336*336+336+196 end
+  if id==139 then st.day=st.day//336*336+196 end
+  if id==24 then st.day=st.day//336*336+336+224 end -- the first frosts: September and October
   if id==44 and S.winter() then st.day=st.day+120 end
   if id>=61 and id<=140 then
     local f=id>=137 and 11 or 1+(id-61)//8

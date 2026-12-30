@@ -367,8 +367,8 @@ scr.map = function()
       local pop = Town.pop(t)
       M.pic(g, pop < 200 and 'hut' or 'place', 42, 640)
       g:rect(76, 592, 1, 98, { fill = true })
-      U.bold(88, 590, Town.name(t), 22)
-      U.text(88, 620, S.F(L('{1}, жителей {2}', '{1}, {2} people'), Town.class(t), pop), 17)
+      U.bold(88, 590, U.clip(Town.name(t), 22, 222), 22)
+      U.text(88, 620, U.pick(222, 17, S.F(L('{1}, жителей {2}', '{1}, {2} people'), Town.class(t), pop), Town.class(t) .. ' · ' .. pop), 17)
       if id == here.id then
         local d=Town.wardAt(t,sel)
         U.text(88,644,L('Вы здесь','You are here'),17)
@@ -376,9 +376,9 @@ scr.map = function()
         push(g,316,596,146,90,L('В город','Into town'),function() U.openWard(d) end,true)
       else
         local mins = W.reach(here.id)[id]
-        U.text(88, 644, mins and S.F(L('Дорога: {1}', 'The way: {1}'), S.span(mins)) or L('Дороги нет', 'No road'), 17)
+        U.text(88, 644, U.clip(mins and S.F(L('Дорога: {1}', 'The way: {1}'), S.span(mins)) or L('Дороги нет', 'No road'), 17, 222), 17)
         local label=S.Civic.ward(t,Town.wardAt(t,sel))
-        U.text(88,666,label..(Town.rail(t) and L(' · ж/д',' · rail') or ''),16)
+        U.text(88,666,U.pick(222,16,label..(Town.rail(t) and L(' · ж/д',' · rail') or ''),label),16)
         push(g, 316, 596, 146, 90, L('В путь', 'Set out'), function() U.go('trip', id) end, true)
       end
     else

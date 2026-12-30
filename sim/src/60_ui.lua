@@ -465,8 +465,16 @@ local function frame()
   local line1 = S.Hero.post(h) or L('Без работы', 'No work')
   line1 = S.cap(line1)
   local line2 = S.Town.name(S.Hero.town())
-  if width(line1, 17) > 138 then line1 = wrap(line1, 17, 138)[1] end
-  bold(208, 39, line1, 17); text(208, 58, line2, 16)
+  local n1, n2 = width(line1, 17) > 138 and 15 or 17, width(line2, 16) > 138 and 14 or 16
+  if width(line1, n1) > 138 then
+    line1 = wrap(line1, n1, 138)[1]
+    -- no "at" or "of" is left hanging where the rest is cut off
+    while not S.zh do
+      local a, b = line1:match('^(.+)%s(%S+)$')
+      if b and utf8.len(b) <= 2 then line1 = a else break end
+    end
+  end
+  bold(208, 39, line1, n1); text(208, 58, U.clip(line2, n2, 138), n2)
   hit(200, 36, 150, 44, function() U.home('deals'); U.go('work') end)
   for i = 1, 2 do
     local bx = 352 + (i - 1) * 64

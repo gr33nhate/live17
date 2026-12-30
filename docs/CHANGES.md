@@ -4,6 +4,31 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 1.0.0
+
+The release version. A test lived thirty lives in five languages, up to eight years each; everything it found is mended.
+
+**Life**
+- In prison and in the army the pages of free people wait: business offers, disasters, park works, town alarms, blackmail in the street. A share in a friend's business does not end behind the hero's back.
+- Mother and father have the hero's surname.
+- The first frosts come in September and October, the harvest and the watermelon in summer and early autumn.
+- Health never stands above its limit on the day after a birthday.
+- "Grumbler" can only be given from thirty on; a young worker no longer finds a mistake "ten years old".
+- Sums said in words ("three dollars") that did not match what was paid are gone.
+
+**Words**
+- Ages and terms in Russian: "1 год", "22 года", not "1 лет". No double point after "3 мес.".
+- Town and business names in Russian stand in the right case; women are "подруга" and "знакомая".
+- The diary no longer shows `{m}` instead of a sum, nor "the year nil".
+
+**Screen**
+- On the way: the headline does not run onto the squares left, a bicycle, cart, motorcycle or boat is drawn as itself and not as a lorry.
+- On the map: town names keep clear of the buttons at the side and fit their plates.
+- Head of every screen: a long town or post no longer touches "Day".
+- Signs on the town plan do not lie on each other. "Legacy" and "Will" stand once on the family page.
+- The student in glasses wears glasses, and one opponent has one face in all three kinds of fights.
+- With the reader's own large letters: house, prison and shop cards fit, and a description may take two lines.
+
 ## New in 0.36.2
 
 - The "5 km" scale label is gone from the map.

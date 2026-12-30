@@ -278,7 +278,7 @@ local D = S.data({
     { {'Половину','Half of it'}, { buy = 50, qa = 5, yes = true } },
     { {'Отказать, но съесть пирог','Refuse, but eat the pie'}, { food = 20, s = {'Пирог был с грибами. Отказ от этого стал мягче.','It was a mushroom pie. It made the refusal softer.'} } } } },
   -- 54 ve_bust
-  { t = {'Всё, что осталось','All that is left'}, x = {'«{w}» больше нет. {n} молча ставит на стол коробку: печать, вывеска и чашка. Ваших денег в коробке нет.','{w} is no more. {n} silently puts a box on the table: a stamp, a sign and a cup. Your money is not in the box.'}, o = {
+  { t = {'Всё, что осталось','All that is left'}, x = {'Дела «{w}» больше нет. {n} молча ставит на стол коробку: печать, вывеска и чашка. Ваших денег в коробке нет.','{w} is no more. {n} silently puts a box on the table: a stamp, a sign and a cup. Your money is not in the box.'}, o = {
     { {'Налить чаю в эту чашку','Pour tea into the cup'}, { rel = 20, mood = -4, skill = 1, s = {'Чашка целая. Дружба тоже. Вы поняли, где была ошибка, и это дороже денег. Почти.','The cup is whole. So is the friendship. You saw where the mistake was, and that is worth more than money. Nearly.'} } },
     { {'Подать в суд','Go to court'}, { rel = -100, mood = -8, try = { 4, 15 }, ok = { get = 35, of = 'a', s = {'Вернули часть: {s}. И потеряли друга.','You got a part back: {s}. And lost a friend.'} }, bad = { s = {'Суд присудил вам вывеску. Она висит в кухне.','The court awarded you the sign. It hangs in the kitchen.'} } } } } },
   -- 55 ve_big
@@ -287,7 +287,7 @@ local D = S.data({
     { {'Открыть ещё три таких же','Open three more'}, { try = { 4, 25 }, ok = { qv = 125, qq = 6, s = {'Все три пошли. В четвёртом городе вас встречали с оркестром.','All three took off. In the fourth town you were met by a band.'} }, bad = { qv = 80, qq = -12, s = {'Одно открыли напротив другого. Они разорили друг друга, но очень вежливо.','One was opened opposite the other. They ruined each other, but very politely.'} } } },
     { {'Ничего не менять','Change nothing'}, { mood = 16, s = {'Вы постояли в очереди сами. Приятно, когда выгоняют за то, что не там стоите.','You stood in the queue yourself. It is pleasant to be told off for standing in the wrong place.'} } } } },
   -- 56 ve_more
-  { t = {'Нужно ещё чуть-чуть','Just a little more'}, x = {'{n} говорит «чуть-чуть», а пальцами показывает много. Для «{w}» нужен новый станок: {m}.','{n} says "just a little" while the fingers show a lot. {w} needs a new machine: {m}.'}, o = {
+  { t = {'Нужно ещё чуть-чуть','Just a little more'}, x = {'{n} говорит «чуть-чуть», а пальцами показывает много. В дело «{w}» нужен новый станок: {m}.','{n} says "just a little" while the fingers show a lot. {w} needs a new machine: {m}.'}, o = {
     { {'Добавить денег','Add the money'}, { addm = true, s = {'Станок назвали вашим именем. Он гудит, но дружелюбно.','The machine was named after you. It hums, but in a friendly way.'} } },
     { {'Приехать и обойтись старым','Come and make the old one do'}, { energy = -15, try = { 3, 25 }, ok = { qq = 5, s = {'Вы починили его молотком и словом. Словом больше.','You mended it with a hammer and a word. Mostly the word.'} }, bad = { qq = -3, s = {'Теперь у них два станка, и оба не работают.','Now they have two machines, and neither works.'} } } },
     { {'Отказать','Refuse'}, { qq = -6, s = {'Станок не купили. Старый работает и жалуется.','The machine was not bought. The old one works and complains.'} } } } },
@@ -296,7 +296,7 @@ local D = S.data({
     { {'Поехать в порт','Go to the port'}, { energy = -12, try = { 6, 25 }, ok = { qq = 6, s = {'{n} {сидел|сидела} на чемодане и не {смог|смогла} уплыть. Вернулись вместе, кассу пересчитали вслух.','{n} was sitting on a suitcase, unable to sail away. You came back together and counted the till aloud.'} }, bad = { qv = 50, s = {'Пароход уже гудел. Половина кассы помахала вам платком.','The steamer was already hooting. Half of the till waved you a handkerchief.'} } } },
     { {'Взять дело в свои руки','Take the firm into your own hands'}, { qv = 75, pct = 100, mood = -8, s = {'Вы доели грушу и сели за стол. Теперь всё дело ваше, вместе с дырой в кассе.','You finished the pear and sat down at the desk. Now the whole firm is yours, hole in the till included.'}, try = { 4, 25 }, ok = { qq = 12 }, bad = { qq = -10 } } } } },
   -- 58 ve_buy
-  { t = {'Человек с портфелем','A man with a briefcase'}, x = {'Человек с портфелем хочет купить вашу долю в «{w}» за {m}. Он не моргает. Вообще.','A man with a briefcase wants to buy your share in {w} for {m}. He does not blink. At all.'}, o = {
+  { t = {'Человек с портфелем','A man with a briefcase'}, x = {'Человек с портфелем хочет купить вашу долю в деле «{w}» за {m}. Он не моргает. Вообще.','A man with a briefcase wants to buy your share in {w} for {m}. He does not blink. At all.'}, o = {
     { {'Продать','Sell'}, { sellq = 100, mood = 12, s = {'Он моргнул, когда отдавал. На руках {s}.','He blinked as he paid. In hand: {s}.'} } },
     { {'Торговаться, не моргая','Bargain without blinking'}, { try = { 5, 20 }, ok = { sellq = 130, s = {'Он сдался на девятой минуте. На руках {s}.','He gave in at the ninth minute. In hand: {s}.'} }, bad = { s = {'У вас потекли слёзы. Он ушёл и даже не оглянулся.','Your eyes watered. He left without looking back.'} } } },
     { {'Не продавать','Do not sell'}, { mood = 5, s = {'«Мы ещё встретимся», сказал он и застрял в двери с портфелем.','"We shall meet again," he said, and got stuck in the door with the briefcase.'} } } } },
@@ -633,7 +633,8 @@ push = function(k, a, urgent)
   local s = st()
   -- the everyday ones (12..21) are told once and return after years
   local calm = k > 11 and k < 22
-  if not urgent and (today() < s.nx or Scene.waiting() > 0 or calm and not S.fresh('bz' .. k, 4)) then return end
+  local h = S.st.hero
+  if not urgent and (h.jail or h.army or today() < s.nx or Scene.waiting() > 0 or calm and not S.fresh('bz' .. k, 4)) then return end
   a.k = k
   if Scene.push('bz', a) then
     if calm then S.fresh('bz' .. k, 0, true) end
@@ -737,11 +738,12 @@ local function bizWeek(key, f, t, i, k)
   if pg and day - (s.mg or -99) >= 70 and S.rnd(5) == 1 and push(pg + S.rnd(3), { b = key, p = S.rnd(900), v = cap * 12 // 100 }) then s.mg = day end
 end
 local function shareWeek(s, h, day)
+  local away = h.jail or h.army -- the pages wait till the hero is free
   for n, q in ipairs(s.sk) do
     if day >= q.t then
       q.t = q.t + 168
       local w, r = D:get(59)[q.x][1], S.rnd(100) + (q.q - 50) * 12 // 100
-      if S.rnd(1000) <= clamp(28 - (q.q - 50) * 7 // 10, 8, 60) then
+      if S.rnd(1000) <= clamp(28 - (q.q - 50) * 7 // 10, 8, 60) and not away then -- it does not end behind his back
         table.remove(s.sk, n)
         S.news({ '{1}: закрыто, вложено {2}.', '{1}: closed, invested {2}.' }, 0, w, money(q.p))
         return push(54, { fr = q.fr, x = q.x, v = q.p }, true)
@@ -751,10 +753,11 @@ local function shareWeek(s, h, day)
       q.dv = q.dv + d
       if d > 0 then S.news({ '{1}: ваша доля прибыли {2}.', '{1}: your part of the profit {2}.' }, 0, w, money(d)) end
       q.v = min(50000000, q.v * (r <= 85 and 103 or r <= 97 and 120 or 180) // 100)
-      return r > 97 and push(55, { fr = q.fr, x = q.x, i = q.id, v = q.v }, true)
+      return r > 97 and not away and push(55, { fr = q.fr, x = q.x, i = q.id, v = q.v }, true)
     end
   end
   local a = s.ask
+  if away then return end
   if a and day >= a.d then s.ask = nil; a.k = nil; return push(53, a, true) end
   if day < (s.snx or 90) or S.rnd(3) > 1 then return end
   local q, k, v = s.sk[S.rnd(max(1, #s.sk))]

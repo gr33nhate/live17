@@ -117,7 +117,7 @@ end
 function P.family(h, t)
   local r = S.hash(S.st.seed, t.id, 77)
   local home = somePlot(t, r, true)
-  local fam = r // 7 % #FAMILY + 1
+  local fam = h.s or r // 7 % #FAMILY + 1 -- one surname for the whole family
   h.fam = fam
   -- both are as many years older as parents are; those of a hero in years may be gone already
   local own = math.max(17, h.age0 or 17)

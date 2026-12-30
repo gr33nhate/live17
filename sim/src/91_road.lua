@@ -53,7 +53,7 @@ local EV = S.data({
     { {'Старушка несёт две корзины и делает вид, что ей легко.','An old woman carries two baskets and pretends they are light.'}, { {'Понести','Carry them'}, { t = 25, e = -6, s = 25, m = 8 }, {'В корзинах были кирпичи. Накормила пирогом, тоже увесистым.','There were bricks in the baskets. She gave you a pie, just as weighty.'} }, { {'Поздороваться','Say hello'}, {}, {'«Здоровья вам», сказала она с упрёком.','"Good health to you," she said with reproach.'} } },
     { {'Следы на дороге свежие и с когтями. Кусты впереди притихли.','Fresh tracks on the road, with claws. The bushes ahead went quiet.'}, { {'Громко петь','Sing loudly'}, { m = 5 }, {'Кусты ушли. Слух у них оказался хороший.','The bushes left. Their ear was good.'}, { 5, 64 }, { h = -10, st = 12, hurt = 1 }, {'Песня не понравилась. Отбились палкой.','The song was not liked. You fought it off with a stick.'} }, { {'Обойти полем','Go round by the field'}, { t = 35, e = -6 }, {'В поле было спокойно, и следов там было больше.','The field was calm, and had more tracks.'} } },
     { {'На камне сидит человек и чинит башмак. «Иду вокруг света, третий год до вашей области».','A man sits on a stone mending his shoe. "I am walking round the world, three years so far to this county."'}, { {'Поделиться едой','Share your food'}, { r = -1, m = 12, st = -8 }, {'Он отдал вам карту. На ней отмечены все колодцы и одна пекарня.','He gave you a map. It shows every well and one bakery.'} }, { {'Пожелать удачи','Wish him luck'}, { m = 3 }, {'Он записал пожелание. У него их целая тетрадь.','He wrote the wish down. He has a whole book of them.'} } },
-    { {'В канаве лежит кошелёк. Красивый. Подозрительно сухой.','A purse lies in the ditch. A fine one. Suspiciously dry.'}, { {'Поднять','Pick it up'}, { c = 4, m = 4 }, {'Внутри четыре доллара и записка «не трать на ерунду».','Four dollars inside and a note: "do not waste it".'}, { 6, 60 }, { c = -3, st = 6 }, {'Верёвочка, смех в кустах. Заплатили мальчишкам за науку.','A string, laughter in the bushes. You paid the boys for the lesson.'} }, { {'Не трогать','Leave it'}, { m = 2 }, {'Кусты разочарованно вздохнули.','The bushes sighed, disappointed.'} } },
+    { {'В канаве лежит кошелёк. Красивый. Подозрительно сухой.','A purse lies in the ditch. A fine one. Suspiciously dry.'}, { {'Поднять','Pick it up'}, { c = 4, m = 4 }, {'Внутри деньги и записка «не трать на ерунду».','Money inside and a note: "do not waste it".'}, { 6, 60 }, { c = -3, st = 6 }, {'Верёвочка, смех в кустах. Заплатили мальчишкам за науку.','A string, laughter in the bushes. You paid the boys for the lesson.'} }, { {'Не трогать','Leave it'}, { m = 2 }, {'Кусты разочарованно вздохнули.','The bushes sighed, disappointed.'} } },
     { {'Развилка. Указатель повернули, и видно, что недавно.','A fork. The signpost has been turned, and not long ago.'}, { {'Идти по солнцу','Go by the sun'}, { m = 4 }, {'Солнце не подвело. Указатель вы поставили прямо.','The sun did not let you down. You set the sign straight.'}, { 4, 66 }, { t = 50, e = -8 }, {'Солнце зашло за тучу, а вы зашли в болото.','The sun went behind a cloud and you went into a bog.'} }, { {'Ждать прохожего','Wait for somebody'}, { t = 35, e = 3 }, {'Прохожий показал дорогу и спросил, кто повернул указатель.','A passer-by showed the way and asked who had turned the sign.'} } },
     { {'Гвоздь. Один на всю дорогу, и вы его нашли.','A nail. One on the whole road, and you found it.'}, { {'Остановиться и менять колесо','Stop and change the wheel'}, { t = 5, fix = 'wheel' }, {'Гвоздь вы оставили себе, чтобы не достался другим.','You kept the nail so nobody else would get it.'} }, { {'Доехать так','Go on as it is'}, { k = -2 }, {'Доехали. Колесо теперь с характером.','You got there. The wheel now has a character.'} } },
     { {'Стадо переходит дорогу. Пастух спит на последней корове.','A herd is crossing. The herdsman sleeps on the last cow.'}, { {'Ждать','Wait'}, { t = 25, m = 2 }, {'Прошло шестьдесят две. Одна вернулась посмотреть ещё раз.','Sixty-two went by. One came back for another look.'} }, { {'Протиснуться','Squeeze through'}, { t = 5 }, {'Прошли. Корова облизала стекло.','You got through. A cow licked the glass.'}, { 3, 58 }, { k = -1, t = 15, m = -3 }, {'Рога оставили автограф на крыле.','Horns left an autograph on the side.'} } },
@@ -547,7 +547,7 @@ local function lift(to)
   local path = to and to ~= t.id and W.route(t.id, to, 'foot')
   local road = path and path.legs[1] or roads[r // 100 % #roads + 1]
   local dest = road[1] == t.id and road[2] or road[1]
-  return true, L('Остановился водитель до ', 'Driver offered a lift to ') .. Town.name(st.towns[dest]), road, chance
+  return true, L('Остановился водитель, ему по пути: ', 'Driver offered a lift to ') .. Town.name(st.towns[dest]), road, chance
 end
 function R.lift(to)
   local st, h = S.st, S.st.hero
@@ -675,7 +675,8 @@ local SEE = { {'За окном идут столбы, и все в обратн
   {'Берег отходит медленно, будто ему тоже жаль.','The shore moves off slowly, as if it were sorry, too.'}, {'Чайки проверяют билеты у всех, кто ест.','The gulls check the tickets of everyone who eats.'}, {'На палубе спорят, где север. Капитан не вмешивается.','On deck they argue where north is. The captain keeps out of it.'} }
 -- the hero's way of going in a plate over the map, its foot at the point
 local function plate(g, pic, x, y, top)
-  x = clamp(x, 34, 446)
+  x, top = clamp(x, 34, 446), min(top, max(22, y - 84))
+  y = max(y, 84 + top) -- not over the head of the screen
   U.paper(x - 30, y - top, 60, top + 16); g:rect(x - 30, y - top, 60, top + 16); g:rect(x - 29, y - top + 1, 58, top + 14)
   M.pic(g, pic, x, y - 2)
 end
@@ -684,7 +685,9 @@ local function filmPage(g, f)
   local st = S.st
   local at = min(f.at, f.n)
   local c = filmCell(f, at)
+  M.low = 556
   filmed(f, M.draw, g)
+  M.low = nil
   local xy, big = f.xy, f.shot.big
   local x, y = xy[at * 2 - 1], xy[at * 2]
   for k = 1, at do
@@ -692,7 +695,7 @@ local function filmPage(g, f)
     U.paper(xy[k * 2 - 1] - r - 1, xy[k * 2] - r - 1, r * 2 + 3, r * 2 + 3)
     U.fill(xy[k * 2 - 1] - r, xy[k * 2] - r, r * 2 + 1, r * 2 + 1)
   end
-  if big then plate(g, f.m, x, y < 140 and y + 28 or y - 22, 22) else plate(g, f.m, x, y, W.owner(c) and 46 or 22) end
+  if big then plate(g, f.m, x, y < 140 and y + 50 or y - 22, 22) else plate(g, f.m, x, y, W.owner(c) and 46 or 22) end
   U.paper(0, 556, 480, 149); U.fill(0, 556, 480, 3)
   local part = (at - 1) * 100 // (f.n - 1)
   local hr = (f.t0 + (f.t1 - f.t0) * part // 100) // 60 % 16 + 6
@@ -717,22 +720,25 @@ local function picture(g)
   local st, h, w = S.st, S.st.hero, S.st.way
   local c = cell(w)
   M.big, M.center, M.pin = false, c, c
-  M.quick = not M.layered()
+  M.quick, M.low = not M.layered(), 428
   local ok, err = pcall(M.draw, g)
-  M.quick = false
+  M.quick, M.low = false, nil
   if not ok then error(err, 0) end
   local v = w.m == 'ride' and ride()
-  local pic = v and (v.kind == 'car' and 'call' or 'lorry')
-  if pic then
+  if v then
     local x, y = M.spot(c, false, c)
-    plate(g, pic, x, y, W.owner(c) and 46 or 22)
+    y = min(y, 408) -- at the southern edge of the world the map cannot go up
+    if v.model then S.Things.sign(g, v.model, x, W.owner(c) and st.towns[W.owner(c)].cells[1] == c and y - 2 or y + 6) else plate(g, v.kind == 'car' and 'call' or 'lorry', x, y, W.owner(c) and 46 or 22) end
   end
   if wx(w) > 1 then paint(g, wx(w)) end
   U.paper(0, 428, 480, 277); U.fill(0, 428, 480, 3)
   local car = v and v.kind == 'car'
   local n = left(w)
-  U.bold(16, 434, (v and vname(v) .. ': ' or L('Пешком: ', 'On foot: ')) .. Town.name(st.towns[w.to]), 17)
-  local s = L('осталось клеток ', 'squares left ') .. n .. ' · ' .. n * W.KM .. L(' км', ' km')
+  local to, km = Town.name(st.towns[w.to]), n * W.KM .. L(' км', ' km')
+  local s = L('осталось клеток ', 'squares left ') .. n .. ' · ' .. km
+  local whole = (v and vname(v) .. ': ' or L('Пешком: ', 'On foot: ')) .. to
+  if U.width(whole, 17) + U.width(s, 15) > 440 then s = n .. ' · ' .. km end -- the squares are told by their number
+  U.bold(16, 434, U.pick(440 - U.width(s, 15), 17, whole, to), 17)
   U.text(464 - U.width(s, 15), 436, s, 15)
   U.text(16, 455, v and (car and L('Топливо', 'Fuel') .. ' ' .. (v.fuel or 0) .. '/' .. (v.tank or 20) .. ' · ' or '') .. L('Состояние', 'Condition') .. ' ' .. v.cond .. '/10'
     or L('Пайков: ', 'Rations: ') .. h.stock .. ' · ' .. (h.things and h.things[7] and L('Палатка с собой', 'You have a tent') or L('Палатки нет', 'No tent')), 15)
@@ -872,7 +878,7 @@ scr.trip = function(to)
     local ok, msg, road, chance = lift(to)
     b[#b + 1] = { 't', msg }
     if chance then b[#b + 1] = { 's', chance >= 55 and L('Дорога здесь бойкая, и вид у вас располагающий.', 'The road is busy here, and you look like good company.') or chance >= 35 and L('Ездят здесь нечасто. Как повезёт.', 'Not many drive here. As luck will have it.') or L('Дорога пустая. Ждать можно долго.', 'The road is empty. The wait may be long.') } end
-    if ok then b[#b + 1] = { 'b', L('Сесть в попутку до ','Take the ride to ') .. Town.name(st.towns[road[1] == t.id and road[2] or road[1]]), function() R.lift(to) end, S.span(road[3] * (S.year() < 1925 and 6 or 2) + 10) } end
+    if ok then b[#b + 1] = { 'b', L('Сесть в попутку: ','Take the ride to ') .. Town.name(st.towns[road[1] == t.id and road[2] or road[1]]), function() R.lift(to) end, S.span(road[3] * (S.year() < 1925 and 6 or 2) + 10) } end
     b[#b + 1] = { 'b', L('Ждать на обочине ещё час','Wait by the road for an hour'), function()
       if st.min + 60 >= S.DAY then return say(L('Ночью на трассе никого. Лучше найти ночлег.', 'Nobody drives at night. Find a place to sleep.')) end
       st.min = st.min + 60; h.energy = max(0, h.energy - 3)

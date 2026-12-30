@@ -601,8 +601,11 @@ scr.ring = function()
   for k = 1, 3 do
     local n = min(9, m.rr[k] + 1)
     local kd, foe, pay = D:get('kind')[k], D:get('foe')[n], prize(t, k, n)
-    local who = foes[n * 4 + k]
-    if not who then who = { n = n, s = k + 3, age = 22 + n * 2 }; foes[n * 4 + k] = who end
+    local who = foes[n]
+    if not who then
+      who = { look = S.Face.random(1, n * 977 + 524), age = 22 + n * 2 }; foes[n] = who
+      if n == 1 then local q = 0; who.look = who.look:gsub('%d+', function() q = q + 1; if q == 10 then return '2' end end) end -- the student wears glasses
+    end
     b[#b + 1] = { 'img', 96, function(g, x, y)
       S.Face.who(g, x, y, 0.72, who)
       U.bold(x + 88, y + 2, T(kd[1]) .. (m.rch[k] and L(' · вы чемпион', ' · champion') or L(' · ступень ', ' · rung ') .. n .. L(' из 9', ' of 9')), 20)

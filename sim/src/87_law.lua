@@ -451,7 +451,7 @@ end
 local function parole()
   local j, day = hero().jail, S.st.day
   local wait = board(j) - j.served
-  if wait > 0 then return S.note(j.kind == 'death' and L('Приговорённых к казни комиссия не слушает.', 'The board does not hear those sentenced to death.') or L('Просить можно через: ', 'You may ask in: ') .. span(wait) .. '.') end
+  if wait > 0 then return S.note(j.kind == 'death' and L('Приговорённых к казни комиссия не слушает.', 'The board does not hear those sentenced to death.') or S.dot(L('Просить можно через: ', 'You may ask in: ') .. span(wait))) end
   if day - j.asked < 14 then return S.note(L('Комиссия собирается раз в две недели.', 'The board meets every two weeks.')) end
   j.asked = day
   if S.rnd(100) <= paroleOdds(j) then
@@ -624,7 +624,7 @@ Scene.def('lawday', { t = {'День суда', 'The day of the trial'},
 local function said(a, more)
   local s = a.s == 'death' and L('Смертная казнь. Через три-четыре месяца приговор исполнят. До этого можно обжаловать его и просить о помиловании. Или уйти раньше.', 'Death. In three or four months it will be carried out. Before that you may appeal and ask for a pardon. Or leave earlier.')
     or a.s == 'life' and L('Пожизненное заключение. Комиссия впервые выслушает вас через много лет. Приговор можно обжаловать.', 'Prison for life. The board will hear you for the first time in many years. You may appeal.')
-    or L('Срок: ', 'The term: ') .. span(a.s) .. L('. Обжаловать можно в течение месяца.', '. You may appeal within a month.')
+    or S.dot(L('Срок: ', 'The term: ') .. span(a.s)) .. L(' Обжаловать можно в течение месяца.', ' You may appeal within a month.')
   return more and s .. L(' Повторили. Не изменилось.', ' They repeated it. It was the same.') or s
 end
 Scene.def('lawsaid', { t = {'Приговор', 'The sentence'},
@@ -853,17 +853,18 @@ scr.prison = function()
   local j = h.jail
   if not j then return { { 'h', L('Вы на свободе', 'You are free') }, { 'b', L('Выйти за ворота', 'Walk out of the gate'), function() U.home('place') end } } end
   local acts, terms = JAIL:get('acts'), state().terms
+  local row = not U.big() and 46 or S.zh and 56 or 50 -- the reader's own large letters want higher rows
   return { { 'h', L('Тюрьма города ', 'Prison of ') .. Town.name(Hero.town()) }, { 's', left(j) .. (terms > 1 and L(' · срок номер ', ' · sentence number ') .. terms or '') },
     { 'bar', L('Здоровье', 'Health'), h.health }, { 'bar', L('Нервы', 'Stress'), 100 - h.mood }, { 'bar', L('Уважение', 'Respect'), j.resp }, { 'bar', L('Охрана', 'Guards'), j.guard },
-    { 'img', 28 + #acts * 46, function(_, x, y, w)
+    { 'img', 28 + #acts * row, function(_, x, y, w)
       U.bold(x, y + 2, L('Чем заняты дни', 'How the days are spent'), 19)
       for i, a in ipairs(acts) do
-        local yy, on = y + 28 + (i - 1) * 46, j.act == i
-        U.round(x, yy, w, 42)
-        if on then U.round(x + 3, yy + 3, w - 6, 36, 6); U.fill(x + 10, yy + 9, 8, 8) end
+        local yy, on = y + 28 + (i - 1) * row, j.act == i
+        U.round(x, yy, w, row - 4)
+        if on then U.round(x + 3, yy + 3, w - 6, row - 10, 6); U.fill(x + 10, yy + 9, 8, 8) end
         U.bold(x + (on and 26 or 12), yy + 2, T(a[1]) .. (i == 6 and j.dig > 0 and ' · ' .. j.dig .. '%' or ''), 18)
-        U.text(x + 12, yy + 22, sums(T(a[2])), 15)
-        U.hit(x, yy, w, 42, function() j.act = i end)
+        U.text(x + 12, yy + (row - 2) // 2, U.clip(sums(T(a[2])), 15, w - 20), 15)
+        U.hit(x, yy, w, row - 4, function() j.act = i end)
       end
     end },
     { 'g', { L('Месяц', 'Month'), function() pass(28) end }, { (j.kind or j.left >= YEAR) and L('Год', 'Year') or L('До конца', 'To the end'), function() pass(min(YEAR, j.kind and YEAR or j.left)) end },

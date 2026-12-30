@@ -684,7 +684,7 @@ S.on('year', function()
       -- the yearly count of 55_people may have taken the person already
       if not p and (foe or not x.st) or a > 57 and rnd(1000) <= (a - 56) * (foe and 13 or 11) then
         if foe then
-          local feud = not x.st
+          local feud = not x.st and not h.jail and not h.army
           if p then tell({'Умер старый враг: {1} {2}.', 'The old enemy has died: {1} {2}.'}, p) end
           endE('dead')
           if feud then args.m = title(x); push(27, args) end

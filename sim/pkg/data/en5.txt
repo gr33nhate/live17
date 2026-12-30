@@ -1506,3 +1506,30 @@ cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no
 Press Week at the top. You are paid on Mondays; food and rent are charged by themselves.
 Top line: time, money, health (Hl), energy (Str), food (Fed), mood (Mood). The more the better.
 The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.
+The one who always went to {c} has married and no longer wants to. That leaves you.
+Close friend
+Friend
+Buddy
+Acquaintance
+Stranger
+Play for money · $2
+It was a brush. The painter apologised and paid for the fright.
+You found the mistake. The laughing took longer than the counting.
+ · in use
+Use it
+Age {1} · the most health {2}
+While explaining you found an old mistake of your own.
+{w} is no more. {n} silently puts a box on the table: a stamp, a sign and a cup. Your money is not in the box.
+{n} says "just a little" while the fingers show a lot. {w} needs a new machine: {m}.
+A man with a briefcase wants to buy your share in {w} for {m}. He does not blink. At all.
+ You may appeal within a month.
+thefts from the treasury
+donations
+schools and courses
+hospitals and shelters
+other
+Money inside and a note: "do not waste it".
+Driver offered a lift to 
+Take the ride to 
+A new baby for {1}.
+{1} earned a promotion.

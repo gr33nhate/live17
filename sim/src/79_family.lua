@@ -369,7 +369,7 @@ page('wedding', function() return {'Свадьба', 'The wedding'}, {'{n} ст�
   { {'Расписаться вдвоём · $5', 'Just the two of you · $5'}, wed(false), {'Чиновник дважды спросил, не передумали ли вы. Потом пожал обоим руки.', 'The clerk asked twice whether you had changed your minds. Then he shook both your hands.'}, cost = 5 * RATE, gov = true },
   { {'Ещё подождать', 'Wait a little longer'}, { love = -8 }, {'«Хорошо, — говорит {n}. — Я {умел|умела} ждать и раньше».', '"All right," says {n}. "I have always been able to wait."'} } }, { who = whoMate, quiet = true } end)
 page('quarrel_money', function() return {'Разговор о деньгах', 'A talk about money'}, {'На столе счета. {n} {считал|считала} два раза: «У нас опять не сходится. Ты хоть знаешь, сколько стоит хлеб?»', 'The bills are on the table. {n} counted them twice: "It does not add up again. Do you even know what bread costs?"'}, {
-  { {'Сесть и посчитать вместе', 'Sit down and count together'}, { love = 7, stress = 4, craft = {11, 1} }, {'Нашли ошибку и четыре доллара в старом пальто.', 'You found a mistake and four dollars in an old coat.'} },
+  { {'Сесть и посчитать вместе', 'Sit down and count together'}, { love = 7, stress = 4, craft = {11, 1} }, {'Ошибку нашли. Смеялись дольше, чем считали.', 'You found the mistake. The laughing took longer than the counting.'} },
   { {'Отдать $10 на хозяйство', 'Give $10 for the house'}, { cash = -10, love = 10 }, {'{n} молча достаёт масло, которое {прятал|прятала} до лучших времён.', '{n} silently takes out the butter hidden for better times.'} },
   { {'Хлопнуть дверью', 'Slam the door'}, { love = -14, stress = -4, mood = -8 }, {'Дверь отвалилась. Чинить пришлось вдвоём, но молча.', 'The door came off. You both had to mend it, in silence.'} } }, MATE end)
 page('quarrel_time', function() return {'Тебя не бывает дома', 'You are never home'}, {'Ужин остыл второй раз. {n} накрывает его тарелкой. «Я не про еду. Я про то, что разговариваю с твоим пальто».', 'Dinner is cold for the second time. {n} covers it with a plate. "It is not about the food. It is that I talk to your coat."'}, {
@@ -1014,7 +1014,6 @@ scr.family = function()
   local st, h, f = S.st, hero(), F()
   local q = mate()
   local b = scr.tree()
-  table.insert(b,2,{'g',{L('Наследие','Legacy'),U.link('legacy')},{L('Завещание','Will'),U.link('testament')}})
   b[1] = { 'h', L('Семья', 'Family') .. (f.gen > 1 and ' · ' .. L('поколение ', 'generation ') .. f.gen or '') }
   if q then
     b[#b + 1] = { 'bar', P.name(q) .. L(': близость', ': closeness'), q.love }

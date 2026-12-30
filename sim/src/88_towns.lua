@@ -112,7 +112,7 @@ function Town.build(t, kind, ...)
   return build0(t, kind, ...)
 end
 -- the hero lives here and has a page engine to hear of it
-local function mine(t) local h = S.st.hero; return S.Echo and h and not h.dead and h.town == t.id end
+local function mine(t) local h = S.st.hero; return S.Echo and h and not h.dead and not h.jail and not h.army and h.town == t.id end
 local function drain(t, r)
   local res = DECK:get('res')
   for _, key in ipairs{ 'm', 'w', 'f' } do
@@ -400,7 +400,10 @@ end
 local WHY = S.data({ project = {'взнос на благоустройство','town improvement donation'}, tax = {'налоги жителей и предприятий','taxes of residents and businesses'}, wages = {'жалованье служащим','pay of the town\'s staff'},
   upkeep = {'содержание зданий','upkeep of buildings'}, state = {'в казну страны','to the country\'s treasury'}, subsidy = {'помощь казны страны','help from the country'},
   remit = {'излишек в казну страны','surplus to the country'}, services = {'службы сверх обычного','services above the usual'}, land = {'продажа земли','land sold'},
-  fine = {'штрафы','fines'}, build = {'стройка','building'}, repair = {'ремонт','repairs'}, loan = {'долг','debt'}, rules = {'городские правила','town rules'}, event = {'События','Events'} })
+  fine = {'штрафы','fines'}, build = {'стройка','building'}, repair = {'ремонт','repairs'}, loan = {'долг','debt'}, rules = {'городские правила','town rules'}, event = {'События','Events'},
+  bribe = {'взятка','a bribe'}, theft = {'кражи из казны','thefts from the treasury'},
+  gift = {'пожертвования','donations'}, study = {'школы и курсы','schools and courses'}, care = {'больницы и приюты','hospitals and shelters'}, other = {'прочее','other'} })
+local SAME = { grant = 'subsidy', works = 'build' }
 function TL.ledger(b, t)
   watched(t.id)
   local r = LG[t.id]
@@ -411,8 +414,8 @@ function TL.ledger(b, t)
   for _, sign in ipairs{ '+', '-' } do
     for key, v in pairs(lw) do
       if key:sub(1, 1) == sign and not key:find('_c', 1, true) and v > 0 then
-        local w = WHY:get(key:sub(2))
-        b[#b + 1] = { 'r', (sign == '+' and '+ ' or '- ') .. (w and S.T(w) or key:sub(2)), S.money(v * 100) }
+        local w = WHY:get(SAME[key:sub(2)] or key:sub(2)) or WHY:get('other')
+        b[#b + 1] = { 'r', (sign == '+' and '+ ' or '- ') .. S.T(w), S.money(v * 100) }
         if sign == '+' then inn = inn + v else out = out + v end
       end
     end

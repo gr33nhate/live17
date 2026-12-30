@@ -646,6 +646,17 @@ function M.pic(g, name, x, y)
   end
 end
 
+-- the plate with the name of a town: under its picture and not under the buttons at the side
+local function nameSpot(name, x, y)
+  local w, by = S.U.width(name, 17) + 14, y + 18
+  return clamp(x - w // 2, 6, (by > 250 and 416 or 474) - w), by, w
+end
+-- the same on the overview, in small letters
+local function nameLow(name, x, y)
+  local w, by = S.U.width(name, 14) + 6, min(y + 8, YB - 16)
+  return clamp(x - w // 2, 2, (by > 258 and not M.shot and 418 or 478) - w), by, w
+end
+
 -- which woodcut a place gets: by its people, its works and its own turn of chance, the same every time
 local function townName(t, i, core)
   local pop, r = Town.pop(t), roll(i, 77, 6)
@@ -919,10 +930,9 @@ local function drawLocal(center, pin, trace)
   for k = 1, #cells do
     local x, y, i = cells[k][1], cells[k][2], cells[k][3]
     local id = Wd.owner(i)
-    if M.on[1] and id and S.st.towns[id].cells[1] == i and y >= 107 and y <= 530 and x >= x0 and x <= x1 then
+    if M.on[1] and id and S.st.towns[id].cells[1] == i and y >= 107 and y <= (M.low or 574) - 44 and x >= x0 and x <= x1 then
       local name = Town.name(S.st.towns[id])
-      local w = min(150, S.U.width(name, 17) + 14)
-      local by = y + 18; local bx = clamp(x - w // 2, 6, (by > 298 and 416 or 474) - w) -- not under the side buttons
+      local bx, by, w = nameSpot(name, x, y)
       V.cut(bx - 1, by - 1, w + 2, 26); V.box(bx, by, w, 24); V.box(bx + 1, by + 1, w - 2, 22)
       label(bx + 7, by + 2, name, 17)
     end
@@ -1053,8 +1063,7 @@ local function drawOverview(pin, trace, part)
     if M.on[1] and (Town.pop(t) >= 1200 or t.cells[1] == pin or M.shot and t.cells[1] == M.shot.from) then
       local x,y = center(t.cells[1])
       local name = Town.name(t)
-      local w = S.U.width(name, 14) + 6
-      local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
+      local bx, by, w = nameLow(name, x, y)
       V.cut(bx, by, w, 17); label(bx + 3, by, name, 14)
     end
   end
@@ -1479,14 +1488,12 @@ local function marks(g, big, center, pin, trace)
     if big then
       if Town.pop(t) >= 1200 or c == pin or M.shot and c == M.shot.from then
         local name = Town.name(t)
-        local w = S.U.width(name, 14) + 6
-        local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
+        local bx, by, w = nameLow(name, x, y)
         g:rect(bx, by, w, 17, WHITE); g:text(bx + 3, by, name, { font = S.U.font(14) })
       end
-    elseif x >= 0 and x <= 480 and y >= 107 and y <= 530 then
+    elseif x >= 0 and x <= 480 and y >= 107 and y <= (M.low or 574) - 44 then
       local name = Town.name(t)
-      local w = min(150, S.U.width(name, 17) + 14)
-      local by = y + 18; local bx = clamp(x - w // 2, 6, (by > 298 and 416 or 474) - w) -- not under the side buttons
+      local bx, by, w = nameSpot(name, x, y)
       g:rect(bx - 1, by - 1, w + 2, 26, WHITE); g:rect(bx, by, w, 24); g:rect(bx + 1, by + 1, w - 2, 22)
       g:text(bx + 7, by + 2, name, { font = S.U.font(17) })
     end
@@ -1588,16 +1595,16 @@ function M.able() return M.layered() or S.Raster.able() end
 -- Only the chosen hex has a visible outline: three rings over the map
 local offX, offY = 0, 0 -- where the picture on show stands now, moved from where it was made
 local function selRing(g)
-  local big, _, sel = look()
+  local big, _, sel, pin = look()
   if not sel then return end
   if big then
     local x, y = M.spot(sel, true)
     g:rect(x - 8, y - 8, 17, 17)
     local id = Wd.owner(sel)
-    if id and M.on[1] then
-      local name = Town.name(S.st.towns[id])
-      local w = S.U.width(name, 14) + 6
-      local bx, by = clamp(x - w // 2, 2, 478 - w), min(y + 8, YB - 16)
+    local t = id and S.st.towns[id]
+    if t and M.on[1] and Town.pop(t) < 1200 and t.cells[1] ~= pin then -- the others are named already (marks)
+      local name = Town.name(t)
+      local bx, by, w = nameLow(name, x, y)
       g:rect(bx, by, w, 17, WHITE); g:text(bx + 3, by, name, { font = S.U.font(14) })
     end
     return

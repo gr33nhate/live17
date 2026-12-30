@@ -185,7 +185,7 @@ function Sec.week()
       if s.w and not p then s.w = nil end
       if p then
         local f = S.Memory.feel(p)
-        if (f.rs >= 30 or f.tr < 20) and f.fe < 40 and S.rnd(6) == 1 and Scene.waiting() == 0 then Scene.push('secret', { i = i }); break end
+        if (f.rs >= 30 or f.tr < 20) and f.fe < 40 and not h.jail and not h.army and S.rnd(6) == 1 and Scene.waiting() == 0 then Scene.push('secret', { i = i }); break end
       else
         local odds = 80
         for _, q in ipairs(h.pp) do if q.town == s.t and q.rs and q.rs.rs >= 40 then odds = 40 end end

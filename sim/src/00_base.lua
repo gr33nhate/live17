@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.53.0' }
+Sim = { ver = '1.0.0' }
 local S = Sim
 
 -- THE LANGUAGES (docs/arch/101-more-languages.md). S.lang is the code of the one in use, S.how its record here:
@@ -272,8 +272,14 @@ function S.F(s, ...)
   local a = { ... }
   -- a person of one name: no point and no space is left where the surname would be
   s = s:gsub(S.zh and '·{(%d)}' or ' {(%d)}', function(d) if a[tonumber(d)] == '' then return '' end end)
-  return (s:gsub('{(%d)}', function(d) return tostring(a[tonumber(d)]) end))
+  -- a short word at the end of an argument brings its own point ("3 мес."): the sentence does not add a second
+  return (s:gsub('{(%d)}(%.?)', function(d, dot)
+    local v = tostring(a[tonumber(d)])
+    return v .. (dot ~= '' and v:find('[^.]%.$') and '' or dot)
+  end))
 end
+-- the same for a sentence put together from pieces
+function S.dot(s) if S.zh then return s .. '。' end return s:find('[^.]%.$') and s or s .. '.' end
 
 -- Chance -----------------------------------------------------------------------------------------------------
 -- A number 0..2^31-1 that depends only on its arguments: the same question always gets the same answer
@@ -360,7 +366,11 @@ function S.news(pair, town, ...)
 end
 function S.newsText(e)
   local a = {}
-  for k = 5, #e do a[k - 4] = S.T(e[k]) end
+  for k = 5, #e do
+    local v = S.T(e[k])
+    -- the words of a choice with a sum in it (95_echo) are kept without the sum
+    a[k - 4] = type(v) == 'string' and v:gsub('{%a+}.*', '…') or v
+  end
   return S.F(S.L(e[3], e[4]), table.unpack(a))
 end
 

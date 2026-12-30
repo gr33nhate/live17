@@ -2,3 +2,30 @@ cash=Wypłata=1;cash=przyniosły w tym tygodniu=1;home=Płacisz za mieszkanie=1;
 Naciśnij u góry «Tydzień». Płacą w poniedziałki, jedzenie i mieszkanie odliczą się same.
 Górny wiersz: czas, pieniądze, zdrowie (Zd), energia (En), sytość (Syt), nastrój (Nastr). Im więcej, tym lepiej.
 Zeszyt znalazł się za szafą. Plan jest przepisany na czysto, ciebie na liście nie ma. Stronę dalej, drobno: «Spytać, jak <on sam wyjeżdżał|ona sama wyjeżdżała> z domu». Podkreślone dwa razy.
+Ten, kto zawsze jeździł do miasta {c}, ożenił się i już nie chce. Zostajesz ty.
+Bliska przyjaźń
+Przyjaźń
+Koleżeństwo
+Znajomość
+Ktoś obcy
+Zagrać na pieniądze · $2
+To był pędzel. Malarz przeprosił i dopłacił za strach.
+Błąd się znalazł. Śmiechu było więcej niż liczenia.
+ · w użyciu
+Używać
+Wiek: {1} · limit zdrowia {2}
+Tłumacząc, znalazł<eś|aś> własny dawny błąd.
+«{w}» już nie istnieje. {n} bez słowa stawia na stole pudełko: pieczątka, szyld i filiżanka. Twoich pieniędzy w pudełku nie ma.
+{n} mówi «odrobinę», a palcami pokazuje dużo. «{w}» potrzebuje nowej maszyny: {m}.
+Człowiek z teczką chce kupić twój udział («{w}») za {m}. Nie mruga. Wcale.
+ Odwołać się można w ciągu miesiąca.
+kradzieże z kasy miasta
+darowizny
+szkoły i kursy
+szpitale i przytułki
+inne
+W środku pieniądze i karteczka «nie wydawaj na głupstwa».
+Zatrzymał się kierowca, jedzie do miasta 
+Wsiąść, do miasta 
+{1}: rodzina się powiększyła.
+{1}: awans w pracy.

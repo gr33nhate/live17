@@ -716,7 +716,7 @@ function Th.vehicle()
   local c = CARS:get(v.m)
   return setmetatable({}, {
     __index = function(_, k)
-      if k == 'cond' then return v.c elseif k == 'town' then return v.t elseif k == 'kind' then return c.k elseif k == 'name' then return c[1]
+      if k == 'cond' then return v.c elseif k == 'town' then return v.t elseif k == 'kind' then return c.k elseif k == 'name' then return c[1] elseif k == 'model' then return c
       elseif k == 'tank' then return c.k == 'car' and 20 or nil elseif k == 'fuel' then return c.k == 'car' and (v.fuel or 20) or nil end
     end,
     __newindex = function(_, k, x) if VIEW[k] then v[VIEW[k]] = x end end })
@@ -803,6 +803,17 @@ local function said(text) if text then S.note(text) end end
 local function plate(y, h) U.round(8, y, 464, h, 10) end
 local function right(y, s, n, heavy) local x = 464 - U.width(s, n); if heavy then U.bold(x, y, s, n) else U.text(x, y, s, n) end end
 local function small(x, y, s, w) local n = (S.zh or U.width(s, 16) > w) and 14 or 16; U.text(x, y, U.clip(s, n, w), n) end
+-- the reader's own large letters: what a thing is for may take a second line, and the card grows by it
+local function longer(id)
+  local s = GOODS:get(id)[2]
+  return s and U.big() and U.width(S.T(s), 16) > 446 and (S.zh and 24 or 20) or 0
+end
+local function about(e, y, more)
+  if not e[2] then return y end
+  if more == 0 then small(16, y + (U.big() and 23 or 27), S.T(e[2]), 446)
+  else for k, s in ipairs(U.wrap(S.T(e[2]), 16, 446)) do if k < 3 then U.text(16, y + 23 + (k - 1) * more, s, 16) end end end
+  return y + more
+end
 -- a card of the shop: the name, the weight, what it is for, how many are left, and what can be done
 local function shelfCard(t, id, y, closed)
   local e = GOODS:get(id)
@@ -810,24 +821,31 @@ local function shelfCard(t, id, y, closed)
   local _, _, _, _, _, _, kg, l, life, fl = ix(id)
   local qty, mine = left(t, id), has(id)
   local now, tier = fl:sub(1, 1) == 'n', fl:find('b%d')
-  plate(y, 88)
+  local more = longer(id)
+  plate(y, 88 + more)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, dec(kg) .. L(' кг · ', ' kg · ') .. dec(l) .. L(' л', ' L') .. (id >= 18 and (pr * 5 <= base * 4 and L(' · дёшево', ' · cheap') or pr * 4 >= base * 5 and L(' · дорого', ' · dear')) or ''), 16)
-  if e[2] then small(16, y + (U.big() and 23 or 27), S.T(e[2]), 446) end
+  y = about(e, y, more)
   local w = mine and life > 0 and gear().w[id]
-  U.text(16, y + 58, (qty > 0 and qty .. L(' шт.', ' left') or '') .. (w and L(' нед. ', ' wk ') .. w or mine and (worn(id) and L(' надето', ' worn') or L(' есть', ' owned')) or ''), 16)
-  if mine and (now or id == 2) then U.btn(138, y + 44, 100, 40, L('Применить', 'Use'), function() said(use(id)) end)
-  elseif qty > 0 and not tier and not now and id > 1 and not closed and homeHere(t) then U.btn(138, y + 44, 100, 40, L('На склад', 'Store it'), function() said(buy(t, id, true)) end) end
+  local count = qty > 0 and qty .. L(' шт.', ' left') or ''
+  local have = w and L(' нед. ', ' wk ') .. w or mine and (worn(id) and L(' надето', ' worn') or L(' есть', ' owned')) or ''
+  local apply = mine and (now or id == 2)
+  local store = not apply and qty > 0 and not tier and not now and id > 1 and not closed and homeHere(t)
+  local bare = have:gsub('^[ ·]+', '')
+  U.text(16, y + 58, U.pick((apply or store) and 118 or mine and not tier and not closed and 220 or 336, 16, count == '' and bare or count .. have, mine and bare or count), 16)
+  if apply then U.btn(138, y + 44, 100, 40, L('Применить', 'Use'), function() said(use(id)) end)
+  elseif store then U.btn(138, y + 44, 100, 40, L('На склад', 'Store it'), function() said(buy(t, id, true)) end) end
   if closed then return end
   if mine and not tier then U.btn(241, y + 44, 114, 40, L('Продать ', 'Sell ') .. S.money(payout(t, id)), function() said(sell(t, id)) end) end
   if qty > 0 then U.btn(358, y + 44, 112, 40, L('Купить ', 'Buy ') .. S.money(pr), function() said(buy(t, id)) end, true) end
 end
 local function usedCard(t, id, y, closed)
   local e = GOODS:get(id)
-  plate(y, 88)
+  local more = longer(id)
+  plate(y, 88 + more)
   U.bold(16, y + 5, S.T(e[1]), 20)
   right(y + 7, L('новая ', 'new ') .. S.money((price(t, id))), 16)
-  small(16, y + (U.big() and 23 or 27), S.T(e[2]), 446)
+  y = about(e, y, more)
   U.text(16, y + 58, L('подержанная, без гарантии', 'used, no promises'), 16)
   if not closed then U.btn(344, y + 44, 126, 40, L('Купить ', 'Buy ') .. S.money(usedPrice(t, id)), function() said(buyUsed(t, id)) end, true) end
 end
@@ -858,7 +876,7 @@ scr.shop = function()
     b[#b + 1] = { 't', L('В этом месяце здесь пусто. Новый привоз первого числа, а в другом городе полки другие.', 'Nothing here this month. New goods come on the first, and another town has other shelves.') }
   end
   for _, id in ipairs(list) do
-    b[#b + 1] = { 'img', 93, function(_, _, y) if dep == 8 then usedCard(t, id, y, closed) else shelfCard(t, id, y, closed) end end }
+    b[#b + 1] = { 'img', 93 + longer(id), function(_, _, y) if dep == 8 then usedCard(t, id, y, closed) else shelfCard(t, id, y, closed) end end }
   end
   return b
 end
@@ -942,6 +960,14 @@ local function icon(gr, c, x, y)
   end
   for k = 1, #i, 4 do U.fill(x + i[k], y + i[k + 1], i[k + 2], i[k + 3]) end
 end
+-- the same on a plate, for the map of the way
+function Th.sign(gr, c, x, y)
+  local top = 24
+  for _, s in ipairs(SHAPES:get(c.s)) do for k = 2, #s, 2 do top = max(top, -s[k]) end end
+  x = clamp(x, 46, 434)
+  U.paper(x - 42, y - top - 6, 84, top + 22); gr:rect(x - 42, y - top - 6, 84, top + 22); gr:rect(x - 41, y - top - 5, 82, top + 20)
+  icon(gr, c, x - 38, y)
+end
 scr.cars = function()
   local t, h = Hero.town(), S.st.hero
   local g, list = gear(), offers(t)
@@ -990,7 +1016,7 @@ scr.garage = function()
     b[#b + 1] = { 'img', at and 168 or 70, function(_, _, y)
       local c = CARS:get(v.m)
       plate(y, at and 162 or 64)
-      U.bold(16, y + 7, S.T(c[1]) .. (i == g.car and L(' · едете на ней', ' · in use') or ''), 20)
+      U.bold(16, y + 7, S.T(c[1]) .. (i == g.car and L(' · в ходу', ' · in use') or ''), 20)
       U.text(16, y + 33, L('состояние ', 'condition ') .. v.c .. '/10' .. L(' · груз +', ' · cargo +') .. c.kg .. L(' кг', ' kg') .. (at and '' or ' · ' .. Town.name(S.st.towns[v.t])), 17)
       if not at then return end
       local x, yy = 14, y + 56
@@ -1000,7 +1026,7 @@ scr.garage = function()
         if c.k ~= 'boat' then btn(L('Самому · 2 ч', 'Yourself · 2 h'), function() said(selfFix(v)) end)
         elseif own(9) > 0 then btn(L('Из деталей', 'From parts'), function() take(9); v.c = min(10, v.c + 3) end) end
       end
-      if i ~= g.car then btn(L('Ехать на ней', 'Use it'), function() g.car = i end) end
+      if i ~= g.car then btn(L('Выбрать', 'Use it'), function() g.car = i end) end
       btn(L('Продать ', 'Sell ') .. S.money(value(v)), function()
         U.ask(table.unpack({ L('Продать: ', 'Sell: ') .. S.T(c[1]) .. '?', S.F(L('Вы получите {1}.', 'You will get {1}.'), S.money(value(v))), L('Продать', 'Sell'), function() return sellCar(i) end }))
       end)

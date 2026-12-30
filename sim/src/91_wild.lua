@@ -442,9 +442,9 @@ end
 local function picture(g)
   local st, h, w = S.st, S.st.hero, here()
   M.big, M.center, M.pin, M.sel = false, w.at, w.at, w.to ~= w.at and w.to or nil
-  M.quick = not M.layered()
+  M.quick, M.low = not M.layered(), 428
   local ok, err = pcall(M.draw, g)
-  M.quick = false
+  M.quick, M.low = false, nil
   if not ok then error(err, 0) end
   if not w.ev then U.hit(0, 82, 480, 344, function(x, y) local i = M.hexAt(x, y); if i then V.aim(i) end end) end
   U.paper(0, 428, 480, 277); U.fill(0, 428, 480, 3)

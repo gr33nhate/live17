@@ -1176,7 +1176,7 @@ local function doom(c, h)
   local st = S.st
   for id, q in pairs(c.hits) do q.left = q.left - 1; if q.left <= 0 then c.hits[id] = nil; Town.touch(st.towns[id]) end end
   local q = c.hits[h.town]
-  if q and not q.met and q.left > 20 and q.day ~= st.day then q.met = true; Scene.push('come', { c = h.town }) end
+  if q and not q.met and q.left > 20 and q.day ~= st.day and not h.jail and not h.army then q.met = true; Scene.push('come', { c = h.town }) end
   if c.plan or st.day < 140 or S.rnd(64) > 1 then return end
   local id = S.rnd(7) == 1 and h.town or S.rnd(#st.towns)
   local t = st.towns[id]
@@ -1184,7 +1184,7 @@ local function doom(c, h)
   local k = S.rnd(KIND.n)
   if not fitsLand(t, KIND:get(k)[6]) then return end
   c.plan = { k = k, c = id, d = st.day + 7 + S.rnd(7) }
-  if id == h.town and S.rnd(3) > 1 then Scene.push('omen', { c = id }) end
+  if id == h.town and S.rnd(3) > 1 and not h.jail and not h.army then Scene.push('omen', { c = id }) end
 end
 -- the ruins of a town in words: "Tsunami, 1931", and what happened
 function C.ruin(t)
@@ -1230,7 +1230,7 @@ finish = function(g)
     note({ 'Достроено: {1}, {2}. На плите ваше имя.', 'Completed: {1}, {2}. Your name is on the plaque.' }, 0, w[1], Town.pair(t))
   end
   note({ 'Великая стройка: {1}, {2}: открыто. Теперь здесь {3}.', 'Great works: {1}, {2}: open. Now there is {3}.' }, 0, w[1], Town.pair(t), w[3])
-  if h.town == t.id then Scene.push('gwo', { c = t.id, w = g.k }) end
+  if h.town == t.id and not h.jail and not h.army then Scene.push('gwo', { c = t.id, w = g.k }) end
 end
 -- a finished work wants keeping: about a thirtieth of its price a year, from the country, or the town when the country
 -- cannot. Unpaid, it loses a step every six weeks and below 4/10 it gives nothing; paid again, it is mended a step a month
@@ -1428,7 +1428,7 @@ local function alive(c, h)
   elseif what == 3 and good and t.id == h.town and Town.pop(t) >= 600 and Scene.waiting() == 0 then
     local parks = Town.find(t, 'walk')
     local k = S.rnd(cls(t) >= 3 and 2 or 1)
-    if #parks > 1 and S.fresh('gr' .. k, 8) and Scene.push('green', { c = t.id, i = parks[#parks], k = k }) then S.fresh('gr' .. k, 0, true) end
+    if #parks > 1 and not h.jail and not h.army and S.fresh('gr' .. k, 8) and Scene.push('green', { c = t.id, i = parks[#parks], k = k }) then S.fresh('gr' .. k, 0, true) end
   end
 end
 
@@ -1439,7 +1439,7 @@ S.on('night', function()
   if not c or h.dead then return end
   local day, cp = S.st.day, c.camp
   if cp then
-    if day >= cp.deb and not cp.done and h.town == cp.c then cp.done = true; Scene.push('debate', { c = cp.c }) end
+    if day >= cp.deb and not cp.done and h.town == cp.c and not h.jail then cp.done = true; Scene.push('debate', { c = cp.c }) end
     if day >= cp.day then vote(c, cp) end
   end
   local e = c.plan

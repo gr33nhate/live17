@@ -31,7 +31,8 @@ local YOUNG={[141]=11,[157]=9}
 local function fits(id,h,a)
   if HORSES[id] and S.year()>=1955 or NEEDJOB[id] and not h.job then return end
   if (id==30 or id==106) and not S.winter() then return end
-  if (id==24 or id==43 or id==329) and (S.month()<7 or S.month()>10) then return end
+  if id==24 and (S.month()<9 or S.month()>10) then return end
+  if (id==43 or id==329 or id==139) and (S.month()<7 or S.month()>10) then return end
   if id==44 and S.winter() then return end
   if id<=30 then return home(h) end
   if id<=60 then return true end

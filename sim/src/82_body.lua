@@ -527,7 +527,7 @@ local function ripe(s)
   for _, k in ipairs(TRAITS) do
     local d = KIND:get(k)
     local got = s.c[d.need[1]] or 0
-    if not s.have[k] and not s.no[k] and got >= d.need[2] and not (d.op and s.have[d.op] and got * 10 < (s.c[KIND:get(d.op).need[1]] or 0) * 13) then l[#l + 1] = k end
+    if not s.have[k] and not s.no[k] and (k ~= 'grump' or Hero.age() >= 30) and got >= d.need[2] and not (d.op and s.have[d.op] and got * 10 < (s.c[KIND:get(d.op).need[1]] or 0) * 13) then l[#l + 1] = k end
   end
   return l[1] and l[rnd(#l)]
 end
@@ -923,7 +923,7 @@ end
 scr.body = function()
   local h = hero()
   local word, why = risk()
-  local b = { { 'h', L('Здоровье', 'Health') }, htabs('body'), { 's', F(L('{1} лет · предел здоровья {2}', 'Age {1} · the most health {2}'), Hero.age(), Hero.top()) }, { 'bar', L('Здоровье', 'Health'), h.health },
+  local b = { { 'h', L('Здоровье', 'Health') }, htabs('body'), { 's', F(L('{1} · предел здоровья {2}', 'Age {1} · the most health {2}'), S.ru and S.years(Hero.age()) or Hero.age(), Hero.top()) }, { 'bar', L('Здоровье', 'Health'), h.health },
     { 't', L('Риск умереть за год: ', 'Risk to die within a year: ') .. word .. '.' }, { 's', L('Из чего складывается: ', 'It is made of: ') .. why .. '.' }, { 'gap', 6 } }
   local n = #b
   local function add(x) b[#b + 1] = x end

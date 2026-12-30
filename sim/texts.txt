@@ -16593,3 +16593,30 @@ cash=Получка=1;cash=принесли за неделю=1;home=Вы пла
 Нажмите «Неделя» вверху. Платят по понедельникам, еда и жильё спишутся сами.	Press Week at the top. You are paid on Mondays; food and rent are charged by themselves.
 Верхняя строка: время, деньги, здоровье (Зд), бодрость (Сил), сытость (Сыт), настроение (Настр). Чем больше, тем лучше.	Top line: time, money, health (Hl), energy (Str), food (Fed), mood (Mood). The more the better.
 Тетрадь нашлась за шкафом. План переписан начисто, вас в списке нет. Через страницу, мелко: «Спросить, как <он|она> сам<|а> уезжал<|а> из дома». Подчёркнуто дважды.	The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.
+Тот, кто всегда ездил в город {c}, женился и больше не хочет. Остались вы.	The one who always went to {c} has married and no longer wants to. That leaves you.
+Близкая подруга	Close friend
+Подруга	Friend
+Приятельница	Buddy
+Знакомая	Acquaintance
+Незнакомка	Stranger
+Сыграть на деньги · $2	Play for money · $2
+Это была кисть. Маляр извинился и доплатил за испуг.	It was a brush. The painter apologised and paid for the fright.
+Ошибку нашли. Смеялись дольше, чем считали.	You found the mistake. The laughing took longer than the counting.
+ · в ходу	 · in use
+Выбрать	Use it
+{1} · предел здоровья {2}	Age {1} · the most health {2}
+Объясняя, вы нашли собственную давнюю ошибку.	While explaining you found an old mistake of your own.
+Дела «{w}» больше нет. {n} молча ставит на стол коробку: печать, вывеска и чашка. Ваших денег в коробке нет.	{w} is no more. {n} silently puts a box on the table: a stamp, a sign and a cup. Your money is not in the box.
+{n} говорит «чуть-чуть», а пальцами показывает много. В дело «{w}» нужен новый станок: {m}.	{n} says "just a little" while the fingers show a lot. {w} needs a new machine: {m}.
+Человек с портфелем хочет купить вашу долю в деле «{w}» за {m}. Он не моргает. Вообще.	A man with a briefcase wants to buy your share in {w} for {m}. He does not blink. At all.
+ Обжаловать можно в течение месяца.	 You may appeal within a month.
+кражи из казны	thefts from the treasury
+пожертвования	donations
+школы и курсы	schools and courses
+больницы и приюты	hospitals and shelters
+прочее	other
+Внутри деньги и записка «не трать на ерунду».	Money inside and a note: "do not waste it".
+Остановился водитель, ему по пути: 	Driver offered a lift to 
+Сесть в попутку: 	Take the ride to 
+{1}: прибавление в семье.	A new baby for {1}.
+{1}: повышение на службе.	{1} earned a promotion.

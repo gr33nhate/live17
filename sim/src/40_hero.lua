@@ -394,6 +394,7 @@ function Hero.night(where)
   -- the day turns
   st.day, st.min = st.day + 1, 0
   h.lostDay = health0 - h.health
+  if h.health > Hero.top() then h.health = Hero.top() end -- a birthday may have lowered it
   local day = st.day
   if day % 7 == 6 then weekEnd(h) end      -- the night after Saturday
   if day % 7 == 0 then weekStart(h) end    -- Monday morning

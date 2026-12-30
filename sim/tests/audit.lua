@@ -201,6 +201,27 @@ do
     end
   end
 end
+-- 1.0.0: the finds of thirty lives
+do
+  check(S.F('Term: {1}. Next', '3 mo.') == 'Term: 3 mo. Next', 'no double point', S.F('Term: {1}. Next', '3 mo.'))
+  check(S.F('Term: {1}. Next', '3') == 'Term: 3. Next', 'the point stays')
+  check(S.F('{1}...', 'So.') == 'So...', 'three points', S.F('{1}...', 'So.'))
+  for k = 1, 6 do
+    local h = life('plain', 18 + k)
+    for _, p in ipairs(h.pp) do if p.kin then check(p.s == h.s, 'parents have the surname of the hero', p.s, h.s) end end
+  end
+  local h, t = life('plain', 30)
+  local free = { come = 1, omen = 1, gwo = 1, green = 1, secret = 1, tl_warn = 1, tl_sick = 1, tl_tax = 1, tl_empty = 1, bz = 1 }
+  S.Law.jail(nil, 2000)
+  local seen = {}
+  for _ = 1, 500 do
+    if not h.jail or h.dead then break end
+    S.st.day = S.st.day + 1; S.st.scenes = {}; h.health, h.energy, h.food = 80, 80, 80
+    S.fire('night', 'home'); if S.st.day % 7 == 0 then S.fire('week') end
+    for _, e in ipairs(S.st.scenes) do seen[e.id] = 1 end
+  end
+  for k in pairs(free) do check(not seen[k], 'a page of free people in prison', k) end
+end
 check(not S.err, S.err)
 print('checks', n, 'bad', bad)
 if bad > 0 then os.exit(1) end

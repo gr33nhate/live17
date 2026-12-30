@@ -55,7 +55,7 @@ end
 local function face(b, q, l1, l2, l3)
   b[#b + 1] = { 'img', 104, function(g, x, y)
     S.Face.who(g, x, y, 0.85, q)
-    U.bold(x + 104, y + 6, F(L('{1} лет', '{1} years old'), q.age), 19); U.text(x + 104, y + 34, U.pick(354, 17, l1, (l1:gsub('^[^:]*: ', ''))), 17)
+    U.bold(x + 104, y + 6, S.ru and S.years(q.age) or F(L('{1} лет', '{1} years old'), q.age), 19); U.text(x + 104, y + 34, U.pick(354, 17, l1, (l1:gsub('^[^:]*: ', ''))), 17)
     if l2 then U.text(x + 104, y + 58, l2, 16) end
     if l3 then U.text(x + 104, y + 80, l3, 16) end
   end }
@@ -821,7 +821,7 @@ scr.loan = function(a)
   end
   b[#b + 1] = { 't', L('Срок', 'Years') }
   local g = { 'g' }
-  for y, v in ipairs(YEARS[kind]) do g[#g + 1] = { F(L('{1} лет', '{1} yrs'), v), function() a.y = y end, a.y == y } end
+  for y, v in ipairs(YEARS[kind]) do g[#g + 1] = { (S.ru or S.lang == 'pl') and S.years(v) or F(L('{1} лет', '{1} yrs'), v), function() a.y = y end, a.y == y } end
   b[#b + 1] = g
   if not plain then b[#b + 1] = { 'r', L('Своих сейчас', 'Your own now'), money(own) } end
   b[#b + 1] = { 'r', L('Банк даёт', 'The bank lends'), money(n) }

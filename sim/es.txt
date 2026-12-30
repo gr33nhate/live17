@@ -16593,3 +16593,30 @@ cash=Día de paga=1;cash=dejaron esta semana=1;home=Pagas alojamiento=1;body=Cas
 Pulsa «Semana» arriba. Se cobra los lunes; la comida y la vivienda se descuentan solas.
 Línea de arriba: hora, dinero, salud (Sal), energía (Ener), comida (Com), ánimo (Ánim). Cuanto más, mejor.
 El cuaderno apareció detrás del armario. El plan está pasado a limpio y no figuras en la lista. Una página después, en letra pequeña: «Preguntarle cómo se fue de casa en su día». Subrayado dos veces.
+El que siempre viajaba a {c} se casó y ya no quiere. Quedas tú.
+Gran amistad
+Amistad
+Buen trato
+De vista
+Sin trato
+Jugar por dinero · $2
+Era la brocha. El pintor se disculpó y pagó por el susto.
+Encontraron el error. Tardaron más en reírse que en contar.
+ · en uso
+Usar
+Edad {1} · salud máxima {2}
+Al explicar encontraste un viejo error tuyo.
+«{w}» ya no existe. {n} pone en silencio una caja sobre la mesa: un sello, un letrero y una taza. Tu dinero no está en la caja.
+{n} dice «un poquito», pero con los dedos enseña mucho. «{w}» necesita una máquina nueva: {m}.
+Un hombre con cartera quiere comprar tu parte de «{w}» por {m}. No parpadea. Nunca.
+ Puedes recurrir durante un mes.
+robos a las arcas
+donativos
+escuelas y cursos
+hospitales y asilos
+otros
+Dentro, dinero y una nota: «no lo gastes en tonterías».
+Paró un conductor que va a 
+Subir con quien va a 
+La familia de {1} creció: hay una criatura más.
+Ascenso en el trabajo para {1}.

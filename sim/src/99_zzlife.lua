@@ -67,7 +67,7 @@ local function advance(p,h,month)
     S.news(p.ex and {'У вашей прежней любви новая семья. {1}.','Your ex has remarried. {1}.'} or {'Свадьба у знакомых. {1}.','Wedding news. {1}.'},0,P.full(p))
   elseif p.wed and month-p.wed>=10 and p.age<45 and (p.children or 0)<3 and roll//1000%100<(aim==2 and 4 or 2) then
     p.children=(p.children or 0)+1; p.wed=month
-    S.news({'У {1} прибавление в семье.','A new baby for {1}.'},0,P.full(p))
+    S.news({'{1}: прибавление в семье.','A new baby for {1}.'},0,P.full(p))
   end
   if working and rank<3 and roll//100000%100<(aim==1 and 8 or 3) then
     rank=rank+1
@@ -75,7 +75,7 @@ local function advance(p,h,month)
       local team=h.job.team
       team[1],team[2]=uid,team[1]
       h.job.chiefDay=st.day
-    else S.news({'Повышение на службе у {1}.','{1} earned a promotion.'},0,P.full(p)) end
+    else S.news({'{1}: повышение на службе.','{1} earned a promotion.'},0,P.full(p)) end
   end
   p.grade=math.max(1,rank)
   if p.town==h.town and p.rel+X.trait(1)+X.trait(3)>=65 and p.means>=55 and h.stock<3 and roll%4==0 then
@@ -153,7 +153,7 @@ function X.tree(b,h)
     b[#b+1]={'t',(r.person and P.name(r.person) or r.who)..(r.heir and ' → '..S.T(branch[r.heir]) or '')
       ..((r.firms or 0)>0 and L(' · семейных дел',' · family firms')..' '..r.firms or '')}
   end
-  b[#b+1]={'g',{L('Наследие','Legacy'),U.link('legacy')},{L('Завещание','Will'),U.link('testament')}}
+  table.insert(b,2,{'g',{L('Наследие','Legacy'),U.link('legacy')},{L('Завещание','Will'),U.link('testament')}})
 end
 -- Only actions safe to repeat without an object, person or amount are pinnable.
 local ids=' shift read walk stroll wash buy_food meal pray sport doctor medicine sleep_home '

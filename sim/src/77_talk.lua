@@ -248,7 +248,11 @@ local STEP = { 0, 18, 32, 46, 60 }
 local ID = { work = 2, town = 3, gossip = 4, complain = 5, praise = 6, life = 7 }
 
 -- ---------------------------------------------------------------- who the person is
-function Tk.tier(rel)
+function Tk.tier(rel, f)
+  if f and S.ru then
+    return rel >= 80 and L('Близкая подруга','Close friend') or rel >= 55 and L('Подруга','Friend') or rel >= 30 and L('Приятельница','Buddy')
+      or rel >= 12 and L('Знакомая','Acquaintance') or L('Незнакомка','Stranger')
+  end
   if rel >= 80 then return L('Близкий друг','Close friend')
   elseif rel >= 55 then return L('Друг','Friend')
   elseif rel >= 30 then return L('Приятель','Buddy')
@@ -552,7 +556,7 @@ local function card(p)
     local cx, cw = x + 118, 330
     local name = P.name(p)
     if U.width(name, 22) <= cw then U.bold(cx, y - 2, name, 22) else U.bold(cx, y, U.wrap(name, 18, cw)[1], 18) end
-    U.text(cx, y + 28, Tk.tier(p.rel), 18)
+    U.text(cx, y + 28, Tk.tier(p.rel, p.f), 18)
     local n = p.rel .. '/100'
     U.text(cx + cw - U.width(n, 17), y + 29, n, 17)
     g:rect(cx, y + 54, cw, 12)
@@ -582,7 +586,7 @@ scr.people = function()
   local b = { { 'h', L('Люди', 'People') } }
   if #h.pp == 0 then b[#b + 1] = { 't', L('Вы пока никого не знаете. Знакомства заводят на работе, в [1950:трактир|бар]е, на танцах, в церкви.', 'You know nobody yet. People are met at work, in the [1950:tavern|bar], at dances, in church.') } end
   for _, p in ipairs(h.pp) do
-    b[#b + 1] = { 'b', P.name(p), function() U.go('person', p) end, (p.town ~= t.id and Town.name(S.st.towns[p.town]) .. ' · ' or '') .. Tk.tier(p.rel) .. ' · ' .. p.rel }
+    b[#b + 1] = { 'b', P.name(p), function() U.go('person', p) end, (p.town ~= t.id and Town.name(S.st.towns[p.town]) .. ' · ' or '') .. Tk.tier(p.rel, p.f) .. ' · ' .. p.rel }
   end
   local m = S.st.talk
   if m and #m.owed > 0 then
@@ -807,7 +811,7 @@ Scene.def('tk_req', { t = {'Просьба друга', 'A friend asks'}, who = 
     local p = find(a)
     if not p then return L('Тот, кто хотел вас о чём-то попросить, уехал, не дождавшись.', 'The one who meant to ask you for something has left without waiting.') end
     local r = D:get('req' .. a.tpl)
-    return Tk.tier(p.rel) .. ', ' .. p.rel .. '/100. ' .. reqText(r[5][a.v or 0] or r[1], a)
+    return Tk.tier(p.rel, p.f) .. ', ' .. p.rel .. '/100. ' .. reqText(r[5][a.v or 0] or r[1], a)
   end,
   o = three(function(a, i)
     if i == 3 then return S.F(L('Отказать (-{1} дружбы)', 'Refuse (-{1} trust)'), a.tpl == 6 and 20 or 18) end

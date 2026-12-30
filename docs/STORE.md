@@ -18,7 +18,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 | Поле | Что поставить |
 |---|---|
 | App name | Life17 |
-| Version | как в файле, сейчас 0.53.0 |
+| Version | как в файле, сейчас 1.0.0 |
 | Author | имя, которое увидят игроки |
 | Description | текст «Description» ниже |
 | Category | Simulation |
@@ -138,28 +138,28 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > 游戏自动存档。菜单的“存档”里还有五个位置。语言在开始画面和菜单里都能换。
 
-**Release notes** (до 1000), 0.53.0. Испанский тоже новый для магазина: там пока 0.51.0.
+**Release notes** (до 1000), 1.0.0. Испанский и польский новые для магазина: там пока 0.51.0.
 
-> 0.53.0
+> 1.0.0
 > - New languages: Spanish and Polish. Choose them on the start screen or in the menu.
 > - The game opens in the language of your reader if it has it.
-> - Your lives from 0.51.0 go on.
+> - Over thirty fixes in events, texts and layout. Your lives go on.
 >
 > - Nuevos idiomas: español y polaco. Se eligen en la pantalla de inicio o en el menú.
 > - El juego se abre en el idioma de tu lector, si lo tiene.
-> - Tus vidas de la 0.51.0 continúan.
+> - Más de treinta correcciones. Tus vidas continúan.
 >
 > - Nowe języki: hiszpański i polski. Wybiera się je na ekranie startowym albo w menu.
 > - Gra otwiera się w języku czytnika, jeśli go zna.
-> - Życia z wersji 0.51.0 trwają dalej.
+> - Ponad trzydzieści poprawek. Twoje życia trwają dalej.
 >
 > - 新增西班牙文和波兰文：在开始画面或菜单里选择。
 > - 游戏支持阅读器的系统语言时，会自动用该语言打开。
-> - 0.51.0 的存档可以接着玩。
+> - 修正三十多处问题。原有存档可以接着玩。
 >
 > - Новые языки: испанский и польский. Выбираются на стартовом экране или в меню.
 > - Игра открывается на языке читалки, если он в ней есть.
-> - Жизни из 0.51.0 продолжаются.
+> - Больше тридцати исправлений. Ваши жизни продолжаются.
 
 **Для проверяющих:**
 

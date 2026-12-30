@@ -781,7 +781,7 @@ local function apply(f, a, r)
   if f.votes and st.civ and st.civ.camp then st.civ.camp.pts = st.civ.camp.pts + f.votes end
   if f.susp and of then of.susp = min(100, of.susp + f.susp) end
   if f.hard and not S.Body.has('hard') then S.Body.give('hard') end
-  if f.ec then z.due[#z.due + 1] = { k = f.ec2 and rnd(2) == 1 and f.ec2 or f.ec, d = st.day + f.ey * 336 + rnd(650), n = a.n, s = a.s, f = a.f } end
+  if f.ec then z.due[#z.due + 1] = { k = f.ec2 and rnd(2) == 1 and f.ec2 or f.ec, d = st.day + f.ey * 336 + rnd(650), y = S.year(), n = a.n, s = a.s, f = a.f } end
   if f.quit and h.job then Hero.lose(type(f.quit) == 'table' and f.quit or { 'Вас уволили за отказ подписать бумагу.', 'You were dismissed for refusing to sign a paper.' }) end
   if f.pens then h.pens = max(h.pens or 0, f.pens * RATE); r.t[#r.t + 1] = L('Пенсия в неделю: ', 'A pension a week: ') .. S.money(h.pens) end
   if f.write or f.rew then
@@ -976,7 +976,7 @@ S.on('week', function()
       if push(x.k, a) then
         table.remove(z.due, i); z.sown[x.k] = 1
         local t = get(x.k).t
-        if not fork then S.Press.note('life', { '{1}: вернулся {2} год.', '{1}: back came the year {2}.' }, 0, { t[1], t[2] }, x.y) end
+        if not fork and x.y then S.Press.note('life', { '{1}: вернулся {2} год.', '{1}: back came the year {2}.' }, 0, { t[1], t[2] }, x.y) end
       end
       return
     end

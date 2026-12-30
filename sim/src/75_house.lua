@@ -1210,9 +1210,16 @@ local ui = {}
 local function cell(g, x, y, w, h, top, sub, fn, on)
   g:rect(x, y, w, h)
   if on then g:rect(x + 1, y + 1, w - 2, h - 2); g:rect(x + 2, y + 2, w - 4, h - 4) end
-  local up, n = U.big() and 3 or 0, U.width(top, 16) > w - 10 and 13 or 16
-  U.bold(x + 5, y + 3 - up, U.clip(top, n, w - 9), n)
-  if sub then U.text(x + 5, y + 22 - up, U.clip(sub, 14, w - 8), 14) end
+  local large, n = U.big(), U.width(top, 16) > w - 10 and 13 or 16
+  if large and S.zh then -- letters of 24: one line has room
+    local r = sub and U.width(sub, 14) or 0
+    if r > w - 60 then sub, r = nil, 0 end
+    U.bold(x + 5, y + (h - 24) // 2, U.clip(top, n, w - 10 - r), n)
+    if sub then U.text(x + w - 4 - r, y + (h - 24) // 2, sub, 14) end
+  else
+    U.bold(x + 5, y + (large and 0 or 3), U.clip(top, n, w - 9), n)
+    if sub then U.text(x + 5, large and y + h - 22 or y + 22, U.clip(sub, 14, w - 8), 14) end
+  end
   if fn then U.hit(x, y, w, h, fn) end
 end
 local function lines(s, y, n)
@@ -1384,7 +1391,7 @@ local function page(g, a)
     if d and can then
       -- the quality of the room, from plain to fine
       for n = 1, 3 do
-        cell(g, 8 + (n - 1) * 156, y + 24, 152, 36, S.cap(S.T(QUAL[n])), n > q and S.money(d[3] * RATE * (QCOST[n] - QCOST[q]) // 100) or nil,
+        cell(g, 8 + (n - 1) * 156, y + (U.big() and 21 or 24), 152, U.big() and 40 or 36, S.cap(S.T(QUAL[n])), n > q and S.money(d[3] * RATE * (QCOST[n] - QCOST[q]) // 100) or nil,
           function() setQ(t, i, ui.f, ui.c, n) end, n == q)
       end
       lines(S.cap(S.T(d[4])) .. '.', y + 62, 1)

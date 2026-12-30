@@ -517,7 +517,9 @@ function Art.ready(t, d)
 end
 -- a picture on the layer takes no memory of ours: only its heights are kept
 function Art.forget() making, laying = nil, nil; if Art.cache and not Art.cache.img then Art.cache = nil end end
+local signs = {} -- the name plates of this frame
 function Art.draw(g, t, d)
+  signs = {}
   local c = Art.ready(t, d)
   if c.img then g:image(c.img, 0, TOP, { src = { x = 0, y = 0, w = 480, h = LOW + 1 } }) else Iso.show(g, c.out) end
   return c
@@ -560,6 +562,16 @@ function Art.label(g, n, s, own)
   local lx, ly = clamp(x - w // 2, 2, 478 - w), y + HY - 15
   local high = clamp(S.Fit.back(S.U.font(16).line_height or 16) + 2, 19, 22)
   if ly + high >= BOT then ly = BOT - high - 1 end
+  local function free(a)
+    for _, q in ipairs(signs) do if lx < q[1] + q[3] and q[1] < lx + w and a < q[2] + high and q[2] < a + high then return end end
+    return a >= TOP and a + high < BOT
+  end
+  if not free(ly) then
+    local a = free(ly - high - 1) and ly - high - 1 or free(ly + high + 1) and ly + high + 1
+    if not a and not own then return end
+    ly = a or ly
+  end
+  signs[#signs + 1] = { lx, ly, w }
   g:rect(lx, ly, w, high, { fill = true, color = 0 }); g:rect(lx, ly, w, high)
   if own then g:rect(lx, ly, 4, high, { fill = true }) end
   g:text(lx + (own and 9 or 5), ly, s, { font = S.U.font(16) })

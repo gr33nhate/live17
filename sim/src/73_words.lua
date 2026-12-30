@@ -156,7 +156,7 @@ local WORDS = S.data({
   },
   wk_tof = {
     {'На столе у начальника билет. Билет на ваше имя, город {c}. «Сюрприз», — говорит начальник.', 'There is a ticket on the boss\'s desk. It is in your name, to {c}. "Surprise," says the boss.'},
-    {'Тот, кто всегда ездил в {c}, женился и больше не хочет. Остались вы.', 'The one who always went to {c} has married and no longer wants to. That leaves you.'},
+    {'Тот, кто всегда ездил в город {c}, женился и больше не хочет. Остались вы.', 'The one who always went to {c} has married and no longer wants to. That leaves you.'},
     {'Из города {c} пришла телеграмма в три слова: «Приезжайте. Сами увидите». Начальник смотрит на вас.', 'A telegram of three words came from {c}: "Come. You\'ll see." The boss is looking at you.'},
     {'Карту разложили на столе. Город {c} оказался под чернильницей, поэтому про него и забыли. Надо съездить.', 'The map was spread on the desk. {c} turned out to be under the inkwell, which is why it had been forgotten. Somebody must go.'},
     {'«Дело пустяковое, — говорит начальник. — Город {c}. Прошлый, правда, ещё не вернулся».', '"It is a trifle," says the boss. "The town of {c}. True, the last one has not come back yet."'},

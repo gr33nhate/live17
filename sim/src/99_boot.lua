@@ -8,7 +8,7 @@ function S.setLang(lang)
   U.retongue()
   if S.Map then S.Map.forget() end -- the names over the kept picture are in the other language
   if ctx and ctx.storage then pcall(function() ctx.storage:write(LANG, S.lang) end) end
-  U.page = 1
+  U.page, S.said = 1, nil -- what was said was said in the other language
 end
 -- eleven seconds more from this moment, thirty at most for one call (docs, section 2); it takes no number
 local function alive() local b = ctx and ctx.budget; if b and b.extend then pcall(b.extend, b) end end
