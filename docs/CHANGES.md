@@ -20,6 +20,7 @@ The release version. A test lived thirty lives in five languages, up to eight ye
 - Ages and terms in Russian: "1 год", "22 года", not "1 лет". No double point after "3 мес.".
 - Town and business names in Russian stand in the right case; women are "подруга" and "знакомая".
 - The diary no longer shows `{m}` instead of a sum, nor "the year nil".
+- The town treasury's book names every line: thefts, gifts, schools and courses, hospitals and shelters.
 
 **Screen**
 - On the way: the headline does not run onto the squares left, a bicycle, cart, motorcycle or boat is drawn as itself and not as a lorry.
