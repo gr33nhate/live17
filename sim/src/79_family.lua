@@ -170,8 +170,8 @@ local function say(v, a)
     :gsub('{m}', raw(a.v and S.money(a.v) or a.m))
   -- {r} the son or the daughter whose child this is
   if a.r then local k = F().kids[a.r]; s = s:gsub('{r}', raw(k and kidName(k) or '')) end
-  if a.kin and (S.ru or S.lang == 'pl') then
-    for _, k in ipairs(S.ru and { 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' } or { 'Ojciec', 'Ojca', 'Mama', 'Mamę', 'Mamy' }) do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. S.lower(k) end) end
+  if a.kin and (S.ru or S.lang == 'pl' or S.lang == 'vi') then
+    for _, k in ipairs(S.lang == 'vi' and { 'Bố', 'Mẹ' } or S.ru and { 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' } or { 'Ojciec', 'Ojca', 'Mama', 'Mamę', 'Mamy' }) do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. S.lower(k) end) end
   end
   s = s:gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   return (s:gsub('<([^<>|]*)|([^<>|]*)>', hero().sex == 2 and '%2' or '%1'))

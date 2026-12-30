@@ -1,16 +1,16 @@
 local zOo={}
 do
-local E,G,I,Ie,M,N,R,S,Z,_,a,aB,ah,au,bE,bi,bx,cG,d,d5,dK,e1,ef,gH,j7,jF,jt,kX,lM,rh,s,wM,y,y7,yw,yx,zb=Sim.coldEnv[4644]()
+local E,G,I,Ie,M,N,R,S,Z,_,a,aB,ah,au,bE,bi,bx,cG,d,d5,dK,e2,ef,gJ,j7,jF,jt,kX,lM,rh,s,wM,y,y7,yw,yx,zb=Sim.coldEnv[4644]()
 zOo[1]=function()local c=E.town()if a.year()>=1998 then return 3 end
 if y.has(c,'bank')then return y.pop(c)>=1500 and 10 or 25 end
 if a.year()>=1905 and y.has(c,'mail')then return 25 end
 end
-zOo[2]=function(k)local A,b,x=dK(),S(),e1()local p=A.a and A.a[k or 0]if not p then return{{'h',d(-6013)}}end
+zOo[2]=function(k)local A,b,x=dK(),S(),e2()local p=A.a and A.a[k or 0]if not p then return{{'h',d(-6013)}}end
 local D=A.own[k]local e={{'h',jF(p)},{'s',lM(p)},{'img',150,function(t,h,m,r)
 s.bold(h,m,au(p.p),26);s.text(h+200,m+8,d(-6038)..yw(p),18)s.round(h-2,m+40,r+4,104);yx(t,p,h+4,m+48,r-8,88)end},{'t',D and ah(d(-6039),D.n,au(wM(p,D.n)),au(D.b))or d(-6040)},
 {'s',x and d(-6041)..d5(x)or d(-6042)}}if p.k==2 and not p.dead then
 e[#e+1]={'t',bx(p)}e[#e+1]={'b',d(-6043),function()
-if not gH(120)then return end
+if not gJ(120)then return end
 p.s,p.r=a.st.day,p.x and 0 or p.v*100//p.p
 E.fx({energy=-8})end,nil,b.town~=p.c and d(-6044)..y.name(a.st.towns[p.c])..'.'or nil}if p.x and p.r==0 and p.s and a.st.day-p.s<=120 then
 e[#e+1]={'b',d(-6045),function()
@@ -42,7 +42,7 @@ or d(-6154)}e[#e+1]={'s',(C.hush or 0)>aa and d(-6155)or(C.paid or 0)>aa and d(-
 or C.r<=-25 and d(-6158)or d(-6159)}if C.last and aa-C.last[1]<7 then e[#e+1]={'s',d(-6160)..ah(G(j7:get(C.last[3]and'pro'or'con')[C.last[2]]),E.name())}end
 local ap=(25+(y.pop(c)>=3000 and 60 or 40))*R
 local function aJ(aW,aG,aZ,ev,dF)e[#e+1]={'b',aW,function()if C.day==aa then return a.note(d(-6161))end
-if not gH(aG)then return end
+if not gJ(aG)then return end
 C.day=aa
 dK().j[c.id]=C
 a.note(aZ())end,ev,dF}end
@@ -87,10 +87,10 @@ end
 end
 do
 local E,X,_,a,ba,d,gc,gk,hf,jF,jT,s,y=Sim.coldEnv[4637]()
-zOo[6]=function(g1,x)if x and a.ru then
-return g1>=80 and d(-16597)or g1>=55 and d(-16598)or g1>=30 and d(-16599)
-or g1>=12 and d(-16600)or d(-16601)end
-if g1>=80 then return d(-2750)elseif g1>=55 then return d(-2751)elseif g1>=30 then return d(-2752)elseif g1>=12 then return d(-2753)end
+zOo[6]=function(g2,x)if x and a.ru then
+return g2>=80 and d(-16597)or g2>=55 and d(-16598)or g2>=30 and d(-16599)
+or g2>=12 and d(-16600)or d(-16601)end
+if g2>=80 then return d(-2750)elseif g2>=55 then return d(-2751)elseif g2>=30 then return d(-2752)elseif g2>=12 then return d(-2753)end
 return d(-2754)end
 zOo[7]=function()local b,c=a.st.hero,E.town()local e={{'h',d(-999)}}if#b.pp==0 then e[#e+1]={'t',d(-2786)}end
 for B,f in ipairs(b.pp)do
@@ -119,24 +119,24 @@ end
 do
 local ds,jk,nu,q3,rk,t9,y=Sim.coldEnv[4635]()
 zOo[8]=function(c,k)return y.at(c,k)and nu(c,k)//25 or 0 end
-zOo[39]=function(c,g,bQ,r)return rk(ds(bQ,g,r and q3:get(r)[2])+(g.cap>0 and t9(((jk:get(g.id)or jk:get('hut'))[1]).up)or 0),c)end
+zOo[39]=function(c,g,bR,r)return rk(ds(bR,g,r and q3:get(r)[2])+(g.cap>0 and t9(((jk:get(g.id)or jk:get('hut'))[1]).up)or 0),c)end
 zOo[40]=function(g)return(jk:get(g.id)or jk:get('hut'))[1]end
 end
 do
-local A0,Ar,C8,CZ,Cj,Dm,E,Ef,En,G,K,N,R,S,X,Z,_,a,ag,bK,c3,cG,cV,d,dL,dv,ek,fi,gG,gj,j1,kX,kp,nH,nQ,o4,oq,ot,p2,rs,s,sf,tR,tj,ue,w0,xt,y,zW,zZ,zZz=Sim.coldEnv[4636]()
+local A0,Ar,C8,CZ,Cj,Dm,E,Ef,En,G,K,N,R,S,X,Z,_,a,ag,bK,c3,cG,cV,d,dL,dv,ek,fj,gH,gj,j1,kX,kp,nH,nQ,o4,oq,ot,p2,rs,s,sf,tR,tj,ue,w0,xt,y,zW,zZ,zZz=Sim.coldEnv[4636]()
 zOo[9]=function(z)local C=S().job;return C and C.town==z and C or nil end
 zOo[10]=function()local q,a1,b=a.st,dL(),S()local z=b.town
-if fi(100)<=30 then z=fi(#q.towns)end
+if fj(100)<=30 then z=fj(#q.towns)end
 local c=q.towns[z]local eu={'epidemic','building','fair','fair','harvest'}
 if a.hash(q.seed,q.day,z)%3==0 then
 local Q=CZ[a.hash(q.seed,q.day,112)%#CZ+1]if c3.wave(Q)and(not a1.waves or(a1.waves[Q]or 0)<=q.day)then eu[#eu+1]=Q;eu[#eu+1]=Q end
 end
 if zZ(z)and y.pop(c)>=150 then eu[#eu+1]='strike'end
 if K.around(c,'w')>0 then eu[#eu+1]='flood'end
-if fi(12)==1 and q.day>=3*336 and not(a1.war and q.day-a1.war<15*336)then eu={'war'}end
-if#eu>1 and fi(4)==1 then eu[#eu+1]='crisis';eu[#eu+1]='boom'end
+if fj(12)==1 and q.day>=3*336 and not(a1.war and q.day-a1.war<15*336)then eu={'war'}end
+if#eu>1 and fj(4)==1 then eu[#eu+1]='crisis';eu[#eu+1]='boom'end
 for B=1,4 do
-local Q=eu[fi(#eu)]
+local Q=eu[fj(#eu)]
 local mF=Q==a1.last
 for B,be in ipairs(a1.ev)do if kp(be,z)and(be.k==Q or j1:get(Q).land and j1:get(be.k).land)then mF=true end end
 if not mF then a1.last=Q;c3.spawn(Q,z);return end
@@ -149,27 +149,27 @@ zOo[23]=function(c)local v=a.st.day
 local j=oq(v)if y.has(c,'ads')then return j end
 if y.has(c,'mail')then return v%28>=(y.pop(c)<150 and 4 or 1)and j or j-1 end
 end
-zOo[24]=function(j)for B,e2 in ipairs(dL().iss)do if e2.n==j then return e2 end end end
-zOo[25]=function(jb,j,bO,F)local W,dF={},xt[jb]local m=(j-1)//12
+zOo[24]=function(j)for B,e3 in ipairs(dL().iss)do if e3.n==j then return e3 end end end
+zOo[25]=function(jb,j,bP,F)local W,dF={},xt[jb]local m=(j-1)//12
 for k=1,w0[jb]do
 local eJ=Ef[dF+k]if not eJ or m>=eJ//10000 and m<=eJ%10000 then W[#W+1]=k end
 end
 local co,vx=a.st.seed,#a.st.towns
-for C=1,bO do
+for C=1,bP do
 local k=W[(a.hash(co,jb*91,17)%#W+j*3+C)%#W+1]local i=a.hash(co,j*11+jb*5+C,3)%vx+1
 local e=a.hash(co,j*13+jb*7+C,9)%vx+1
 if e==i then e=e%vx+1 end
 F[#F+1]={jb,'T',k,i,e,2+a.hash(co,j*5+C,jb)%8}
 end
 end
-zOo[26]=function(j,c)local q,a1,b=a.st,dL(),S()local i={}local fh=0
+zOo[26]=function(j,c)local q,a1,b=a.st,dL(),S()local i={}local fi=0
 for B,be in ipairs(a1.ev)do
-if fh<2 then i[#i+1]={1,'E',be.k,be.town,be.left,be.nat};fh=fh+1 end
+if fi<2 then i[#i+1]={1,'E',be.k,be.town,be.left,be.nat};fi=fi+1 end
 end
 local fy=a1.plan
-if fy and fy.day>q.day and fh<2 then i[#i+1]={1,'F',fy.k,fy.town};fh=fh+1 end
-local C9=C8((j-1)//12)if C9 and fh<3 then i[#i+1]={1,'Y',C9};fh=fh+1 end
-bK(1,j,3-fh,i)local x=b.fame and b.fame[c.id]or 0
+if fy and fy.day>q.day and fi<2 then i[#i+1]={1,'F',fy.k,fy.town};fi=fi+1 end
+local C9=C8((j-1)//12)if C9 and fi<3 then i[#i+1]={1,'Y',C9};fi=fi+1 end
+bK(1,j,3-fi,i)local x=b.fame and b.fame[c.id]or 0
 if x>=40 then i[#i+1]={3,'H',c.id,x}else
 local o=y.scan(c)local r,B,C=y.labour(c)i[#i+1]={3,'M',c.id,Z(58-(o.shut*2+o.ruins*3)*40//N(1,#c.plots)+(c.gov>0 and 6 or-10)+(C>=r and 6 or-6),15,88)}
 end
@@ -186,10 +186,10 @@ zOo[28]=function(u)local q=a.st
 local function ip(z)local c=q.towns[z or 0];return c and y.name(c)or'?'end
 local Q=u[2]if Q=='local'then
 local n=u[3]return a.Legacy.article(n)elseif Q=='T'then
-local e2=u[3]<=w0[u[1]]and En:get(xt[u[1]]+u[3])
-if not e2 then return'?',''end
+local e3=u[3]<=w0[u[1]]and En:get(xt[u[1]]+u[3])
+if not e3 then return'?',''end
 local sQ,Co=q.towns[u[4]],q.towns[u[5]]local gE,cb=sQ and a.W.natOf(sQ)or sf(),Co and a.W.natOf(Co)local qm={a=ip(u[4]),b=ip(u[5]),m=sQ and Ar(sQ)or'?',n=tostring(u[6]),l=G(ot(gE)),k=G(cb and cb~=gE and(a.st.nn or 1)>1 and ot(cb)or nH(u[4]+u[6],gE))}
-local av=G(e2[2]):gsub('{n ([^|}]*)|([^}]*)}',function(FZ,p1)return u[6]..' '..(u[6]<5 and FZ or p1)end)return(G(e2[1]):gsub('{(%a)}',qm)),(av:gsub('{(%a)}',qm))elseif Q=='E'or Q=='F'then
+local av=G(e3[2]):gsub('{n ([^|}]*)|([^}]*)}',function(FZ,p1)return u[6]..' '..(u[6]<5 and FZ or p1)end)return(G(e3[1]):gsub('{(%a)}',qm)),(av:gsub('{(%a)}',qm))elseif Q=='E'or Q=='F'then
 local g=j1:get(u[3])if not g then return'?',''end
 local aI=(u[4]or 0)>0 and u[4]or nil
 local b8=aI and ip(aI)or G(ot(u[6]or sf()))if Q=='E'then return G(g.t)..' · '..b8,G(g.e)..a.F(d(-2147),u[5]),aI end
@@ -214,7 +214,7 @@ else l=d(-2170)end
 return d(-2166),l
 end
 return'?',''end
-zOo[29]=function()local q,a1,b,c=a.st,dL(),S(),E.town()local j=ue(c)local e2=zW(c3.view or j or 0)if not e2 then
+zOo[29]=function()local q,a1,b,c=a.st,dL(),S(),E.town()local j=ue(c)local e3=zW(c3.view or j or 0)if not e3 then
 c3.view=nil
 local e={{'h',A0(c)},{'s',d(-2256)}}if j then
 if zZz.fV5.n~=j or zZz.fV5.t~=c.id or zZz.fV5.st~=q or zZz.fV5.ru~=a.tongueNo then zZz.fV5={n=j,t=c.id,st=q,ru=a.tongueNo,s=(kX(rs(j,c)[1]))}end
@@ -227,28 +227,28 @@ if#a1.iss>0 then
 e[#e+1]={'b',d(-2261),function()c3.view=a1.iss[#a1.iss].n;zZz.na4=1 end}end
 return e
 end
-local e={{'h',A0(q.towns[e2.c]or c)..' · '..p2(e2.n)},Cj({d(-2262),d(-2263),d(-2264),d(-2265)},zZz.na4,function(v)zZz.na4=v end)}
+local e={{'h',A0(q.towns[e3.c]or c)..' · '..p2(e3.n)},Cj({d(-2262),d(-2263),d(-2264),d(-2265)},zZz.na4,function(v)zZz.na4=v end)}
 local c8
-for B,u in ipairs(e2.a)do
+for B,u in ipairs(e3.a)do
 if u[1]==zZz.na4 then
 local b4,fD,cN=kX(u)c8=true
 e[#e+1]=dv(b4)e[#e+1]={'t',fD}if cN and cN~=c.id and q.towns[cN]then e[#e+1]={'b',d(-2254)..': '..y.name(q.towns[cN]),function()s.go('trip',cN)end}end
-e[#e+1]=gG()end
+e[#e+1]=gH()end
 end
 if zZz.na4==4 then
-local f9=o4:get(e2.ad)or o4:get(1)e[#e+1]=dv(d(-1803))e[#e+1]={'t',G(f9[1])}if e2.done then e[#e+1]={'s',d(-2266)}elseif e2.n~=j or e2.c~=c.id then e[#e+1]={'s',d(-2267)}
+local f9=o4:get(e3.ad)or o4:get(1)e[#e+1]=dv(d(-1803))e[#e+1]={'t',G(f9[1])}if e3.done then e[#e+1]={'s',d(-2266)}elseif e3.n~=j or e3.c~=c.id then e[#e+1]={'s',d(-2267)}
 else
-e[#e+1]={'b',cG(G(f9[2])),function()q.min=q.min+f9[3]b.energy=N(0,b.energy-E.tire(f9[4]))e2.done=true
-local Al=not f9[7]or fi(100)<=60
+e[#e+1]={'b',cG(G(f9[2])),function()q.min=q.min+f9[3]b.energy=N(0,b.energy-E.tire(f9[4]))e3.done=true
+local Al=not f9[7]or fj(100)<=60
 local as=Al and f9[5]or{cash=(f9[5].cash or 0)<0 and f9[5].cash or nil}a.note(cV('ad',b.town,{f9[1],f9[6]and(Al and f9[6]or f9[7])or Dm},tR(as,c)))
 a.save()end,nil,b.energy<E.tire(f9[4])+5 and d(-1924)or(f9[5].cash or 0)<0 and b.cash<-f9[5].cash*R and d(-226)or q.min+f9[3]>a.DAY and d(-466)or nil}
 end
 elseif zZz.na4==2 and not c8 then e[#e+1]={'t',d(-2268)}end
 e[#e+1]={'gap',8}local V=1
-for k,h in ipairs(a1.iss)do if h==e2 then V=k end end
+for k,h in ipairs(a1.iss)do if h==e3 then V=k end end
 local t={'g'}local function aq(A,aW)t[#t+1]={aW or p2(A),function()c3.view=A;s.page=1 end}end
 if V>1 then aq(a1.iss[V-1].n)end
-if V<#a1.iss then aq(a1.iss[V+1].n)elseif j and e2.n<j then aq(j,d(-2269))end
+if V<#a1.iss then aq(a1.iss[V+1].n)elseif j and e3.n<j then aq(j,d(-2269))end
 if#t>1 then e[#e+1]=t end
 return e
 end
@@ -262,7 +262,7 @@ local n=a.hash(a.st.seed,c.id,77)return _.name({f=false,n=n%12+1,s=n//12%16+1})e
 end
 do
 local a=Sim.coldEnv[4646]()
-zOo[11]=function(bP,aI,...)if a.Press then a.Press.note('town',bP,aI,...)else a.news(bP,aI,...)end end
+zOo[11]=function(bQ,aI,...)if a.Press then a.Press.note('town',bQ,aI,...)else a.news(bQ,aI,...)end end
 end
 do
 local G,a,aY=Sim.coldEnv[4663]()
@@ -280,29 +280,29 @@ end
 end
 do
 local _,a,d,dZ,s=Sim.coldEnv[4684]()
-zOo[14]=function(f,b,gW)if not f.age or f.age<18 or f.mate or f.kin or not f.work then return end
+zOo[14]=function(f,b,gY)if not f.age or f.age<18 or f.mate or f.kin or not f.work then return end
 local q=a.st
-local lA=a.Memory.id(f)local fm=a.hash(q.seed,lA,gW,731)local jn=f.aim or a.hash(q.seed,lA,77)%3+1
+local lA=a.Memory.id(f)local fn=a.hash(q.seed,lA,gY,731)local jn=f.aim or a.hash(q.seed,lA,77)%3+1
 f.aim=jn
 local qK=f.work>0
-local g0=qK and(f.grade or 1)or 0
+local g1=qK and(f.grade or 1)or 0
 local aH=f.means or 45
-f.means=a.clamp(aH+(qK and g0+1 or-4)+(jn==3 and 1 or 0)+fm%9-5-(f.children or 0),0,100)if aH<80 and f.means>=80 or aH>15 and f.means<=15 then
+f.means=a.clamp(aH+(qK and g1+1 or-4)+(jn==3 and 1 or 0)+fn%9-5-(f.children or 0),0,100)if aH<80 and f.means>=80 or aH>15 and f.means<=15 then
 a.news(f.means>=80 and{'3sq','3sq'}or{'3sr','3sr'},0,_.full(f))
 end
-if not f.wed and fm//10%100<(jn==2 and 5 or 2)then
-f.wed=gW
-a.news(f.ex and{'3ss','3ss'}or{'3st','3st'},0,_.full(f))elseif f.wed and gW-f.wed>=10 and f.age<45 and(f.children or 0)<3 and fm//1000%100<(jn==2 and 4 or 2)then
-f.children=(f.children or 0)+1;f.wed=gW
+if not f.wed and fn//10%100<(jn==2 and 5 or 2)then
+f.wed=gY
+a.news(f.ex and{'3ss','3ss'}or{'3st','3st'},0,_.full(f))elseif f.wed and gY-f.wed>=10 and f.age<45 and(f.children or 0)<3 and fn//1000%100<(jn==2 and 4 or 2)then
+f.children=(f.children or 0)+1;f.wed=gY
 a.news({'43j','43j'},0,_.full(f))end
-if qK and g0<3 and fm//100000%100<(jn==1 and 8 or 3)then
-g0=g0+1
-if g0==3 and a.Career.member(b,2)==f and not b.job.chiefDay and a.Scene.push('newchief',{uid=lA})then
+if qK and g1<3 and fn//100000%100<(jn==1 and 8 or 3)then
+g1=g1+1
+if g1==3 and a.Career.member(b,2)==f and not b.job.chiefDay and a.Scene.push('newchief',{uid=lA})then
 local wi=b.job.team
 wi[1],wi[2]=lA,wi[1]b.job.chiefDay=q.day
 else a.news({'43k','43k'},0,_.full(f))end
 end
-f.grade=math.max(1,g0)if f.town==b.town and f.rel+dZ.trait(1)+dZ.trait(3)>=65 and f.means>=55 and b.stock<3 and fm%4==0 then
+f.grade=math.max(1,g1)if f.town==b.town and f.rel+dZ.trait(1)+dZ.trait(3)>=65 and f.means>=55 and b.stock<3 and fn%4==0 then
 f.means=f.means-6;b.stock=b.stock+2
 a.news({'3sw','3sw'},0,_.full(f))end
 end
@@ -314,11 +314,11 @@ do
 local Bl,DB,E,a,aV,bs,d,s=Sim.coldEnv[4676]()
 zOo[16]=function()local b=a.st.hero
 local e={{'h',d(-13451)},{'t',d(-13454)}}
-local cd,fP={},{}for k=1,a.Perks.LIST.n do
-local u=a.Perks.LIST:get(k)if b.perks and b.perks[u[1]]then cd[#cd+1]=u else fP[#fP+1]=u end
+local ce,fP={},{}for k=1,a.Perks.LIST.n do
+local u=a.Perks.LIST:get(k)if b.perks and b.perks[u[1]]then ce[#ce+1]=u else fP[#fP+1]=u end
 end
-if#cd==0 then e[#e+1]={'s',d(-13455)}end
-for B,u in ipairs(cd)do e[#e+1]={'r',a.T(u[2]),u[7]and d(-13456)or''};e[#e+1]={'s',a.T(u[4])}end
+if#ce==0 then e[#e+1]={'s',d(-13455)}end
+for B,u in ipairs(ce)do e[#e+1]={'r',a.T(u[2]),u[7]and d(-13456)or''};e[#e+1]={'s',a.T(u[4])}end
 e[#e+1]={'s',d(-13457)}for B,u in ipairs(fP)do if not u[7]then e[#e+1]={'t',a.T(u[2])..': '..a.T(u[3])..'.'}end end
 return e
 end
@@ -343,7 +343,7 @@ e[#e+1]={'b',d(-13453),s.link('rep')}e[#e+1]={'b',d(-12753),s.link('deeds')}retu
 end
 end
 do
-local A1,A2,E,EP,EX,G,M,S,a,b4,bc,bp,cG,d,dL,e1,eJ,ek,m6,mH,nF,s,x0,x9,y,yf=Sim.coldEnv[4647]()
+local A1,A2,E,EP,EX,G,M,S,a,b4,bc,bp,cG,d,dL,e2,eJ,ek,m6,mH,nF,s,x0,x9,y,yf=Sim.coldEnv[4647]()
 zOo[19]=function()local b,aa=S(),a.st.day
 local C=b.jail
 if not C then return{{'h',d(-8018)}}end
@@ -352,7 +352,7 @@ local e={{'h',d(-8019)},{'s',bp(C)},{'t',d(-8020)..mH(C.ch)..'. '..(C.kind=='dea
 b4(e,d(-8023))e[#e+1]={'s',C.app and d(-8024)or cI and d(-8025)
 or d(-8026)}if not C.app and not cI then
 for gu=1,2 do
-local j=e1(C.total,60,15,gu==2)
+local j=e2(C.total,60,15,gu==2)
 e[#e+1]={'b',(gu==2 and d(-8027)or d(-8028))..bc(x0(C,gu==2)),function()EP(C,gu==2)end,a.money(j),b.cash<j and d(-7977)..a.money(j)..'.'or nil}end
 end
 b4(e,d(-8029))local ep=C.beg and 168-(aa-C.beg)or 0
@@ -487,7 +487,7 @@ local j=M(9,A.rr[g]+1)local eD,dQ,aB=al:get('kind')[g],al:get('foe')[j],Bi(c,g,j
 az={look=a.Face.random(1,j*977+524),age=22+j*2};zl[j]=az
 if j==1 then local p=0;az.look=az.look:gsub('%d+',function()p=p+1;if p==10 then return'2'end end)end
 end
-e[#e+1]={'img',96,function(t,h,m)a.Face.who(t,h,m,0.72,az)s.bold(h+88,m+2,G(eD[1])..(A.rch[g]and d(-8484)or d(-8485)..j..d(-8486)),20)for k,aF in ipairs(s.wrap(G(eD[2]),16,356))do if k<3 then s.text(h+88,m+8+k*20,aF,16)end end
+e[#e+1]={'img',96,function(t,h,m)a.Face.who(t,h,m,0.72,az)s.bold(h+88,m+2,G(eD[1])..(A.rch[g]and d(-8484)or d(-8485)..j..d(-8486)),20)for k,aF in ipairs(s.wrap(G(eD[2]),16,356))do if k<3 then s.text(h+88,m+28+(k-1)*s.step(20,2,42),aF,16)end end
 s.text(h+88,m+70,s.pick(370,16,G(dQ[1])..d(-8487).. 2+j..d(-8488)..a.money(aB),G(dQ[1])..', '.. 2+j..' · '..a.money(aB)),16)end}local am=Ij(c,g)if am then e[#e+1]={'s',am}else
 e[#e+1]={'s',a.cap(G(dQ[2]))..'. '..d(-8489)..bc(BD(g,j))..'.'}
 local aL={'g',{d(-8490),function()ze(c,g,0)end}}local oP=M(b.cash,aB*2)if oP>=2*R then aL[3]={d(-8491)..a.money(oP),function()ze(c,g,oP)end}end
@@ -535,13 +535,13 @@ local a=Sim.coldEnv[4618]()
 zOo[62]=function(z)local f=a.st and a.st.hero and a.st.hero.perks;return f and f[z]~=nil end
 end
 do
-local Z,a,bn,c6,d,fb,gB,la,t2,y=Sim.coldEnv[4650]()
+local Z,a,bn,c6,d,fc,gB,la,t2,y=Sim.coldEnv[4650]()
 zOo[65]=function()local q,b=a.st,a.st.hero
 local Y=q.civ and q.civ.of
 local c=Y and q.towns[Y.c]local e={{'h',d(-8645)}}
 if not c or b.town~=c.id then e[2]={'t',d(-8646)};return e end
 e[#e+1]={'t',d(-8647)}e[#e+1]={'s',a.F(d(-8648),Y.appr,a.money(c.gov))}
-for B,u in ipairs(fb)do
+for B,u in ipairs(fc)do
 if gB(u)then
 local z,r=u[1],c6:get(u[1])local aa=bn(c,z)e[#e+1]={'h',a.T(r[1])}e[#e+1]={'s',a.T(r[2])}e[#e+1]={'s',d(-8649)..a.T(r[3])}e[#e+1]={'s',d(-8650)..a.T(r[4])}local ap=y.pop(c)*u[10]//100
 if ap~=0 then e[#e+1]={'r',ap>0 and d(-8651)or d(-8652),a.money(ap<0 and-ap or ap)..d(-1733)}end
@@ -594,7 +594,7 @@ return e
 end
 end
 do
-local a,ak,bR,d,nq,s=Sim.coldEnv[4632]()
+local a,ak,bS,d,nq,s=Sim.coldEnv[4632]()
 zOo[68]=function(w,i)if type(w)=='function'then return w(i)end return a.T(w)end
 zOo[69]=function()local p=a.st.scenes
 local u=p and p[1]local v=u and ak.defs[u.id]if not v then return{{'h',d(-1069)},{'b',d(-1070),function()s.back()end}}end
@@ -604,8 +604,8 @@ if u.out then
 if u.ol==a.tongueNo then e[#e+1]={'t',u.out}end
 e[#e+1]={'gap',10}
 local bp=ak.left and ak.left()or 0
-if bp>0 then e[#e+1]={'b',d(-1071),function()ak.halt();bR()end,d(-1072)..bp}end
-e[#e+1]={'b',d(-1070),bR}return e
+if bp>0 then e[#e+1]={'b',d(-1071),function()ak.halt();bS()end,d(-1072)..bp}end
+e[#e+1]={'b',d(-1070),bS}return e
 end
 e[#e+1]={'t',nq(v.x,i)}
 e[#e+1]={'gap',10}for B,D in ipairs(v.o or{{{'0Gk','0Gk'}}})do
@@ -613,7 +613,7 @@ local am=D.can and D.can(i)local aW=nq(D[1],i)e[#e+1]={'b',aW,function()if u.out
 local F=D[2]and D[2](i)if a.st.hero.dead then a.forget();s.home('dead');return end
 if F==false then return end
 if a.Self then a.Self.deed(D.mark)end
-if type(F)=='string'and F~=''then u.out,u.ol=F,a.tongueNo else bR()end
+if type(F)=='string'and F~=''then u.out,u.ol=F,a.tongueNo else bS()end
 end,nil,am}end
 return e
 end
@@ -690,9 +690,9 @@ local o,H=0,dC()for l in r:gmatch('[^/]+')do
 o=o+1
 local m=l~='-'and tonumber(EA:match(' '..l..'(%d+)'))local g='ec_'..l
 if o==k and m and not H.sown[g]and#H.due<24 then
-local e4,fj,p0=m//1000,m//10%100,m%10
+local e5,fk,p0=m//1000,m//10%100,m%10
 local f=p0==0 and type(i.n)=='number'and type(i.s)=='number'and i or lP(p0>0)for h=#H.due,1,-1 do if H.due[h].k==g then table.remove(H.due,h)end end
-H.due[#H.due+1]={k=g,d=a.st.day+(e4+aj(fj-e4+1)-1)*336+aj(280),y=a.year(),n=f.n,s=f.s,f=f.f and true or false,j=p0==2 or nil}
+H.due[#H.due+1]={k=g,d=a.st.day+(e5+aj(fk-e5+1)-1)*336+aj(280),y=a.year(),n=f.n,s=f.s,f=f.f and true or false,j=p0==2 or nil}
 end
 end
 end

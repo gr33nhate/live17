@@ -16620,3 +16620,5 @@ cash=Получка=1;cash=принесли за неделю=1;home=Вы пла
 Сесть в попутку: 	Take the ride to 
 {1}: прибавление в семье.	A new baby for {1}.
 {1}: повышение на службе.	{1} earned a promotion.
+у каждой страны свои власти и свой закон	each country has its own rulers and laws
+Наутро весь его бывший класс пришёл к вам. Выпуск тридцатилетней давности.	Next morning his whole old class came to you. The class of thirty years ago.

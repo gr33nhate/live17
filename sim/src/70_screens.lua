@@ -358,7 +358,7 @@ scr.map = function()
     card(g, 582, 118)
     if S.said then
       local lines = U.wrap(S.said, 17, 440)
-      for k = 1, math.min(#lines, 5) do U.text(20, 588 + (k - 1) * 21, lines[k], 17) end
+      for k = 1, math.min(#lines, 5) do U.text(20, 588 + (k - 1) * U.step(21, math.min(#lines, 5), 110), lines[k], 17) end
       U.hit(8, 582, 464, 118, function() end)
       return
     end
@@ -543,7 +543,7 @@ scr.place = function()
     if S.said then
       card(g, 534, 166)
       local lines = U.wrap(S.said, 17, 440)
-      for k = 1, math.min(#lines, 7) do U.text(20, 542 + (k - 1) * 21, lines[k], 17) end
+      for k = 1, math.min(#lines, 7) do U.text(20, 542 + (k - 1) * U.step(21, math.min(#lines, 7), 156), lines[k], 17) end
       U.hit(8, 534, 464, 166, function() end)
       return
     end
@@ -551,7 +551,7 @@ scr.place = function()
       local name, line = plotLine(t, sel)
       U.bold(16, 536, name, 22)
       local lines = U.wrap(line, 17, 448)
-      for k = 1, math.min(#lines, 3) do U.text(16, 566 + (k - 1) * 21, lines[k], 17) end
+      for k = 1, math.min(#lines, 3) do U.text(16, 566 + (k - 1) * U.step(21, math.min(#lines, 3), 68), lines[k], 17) end
       local k, p = Town.at(t, sel)
       local at = sel -- the buttons keep the plot they were drawn for
       local open = k and Town.isOpen(t, sel)

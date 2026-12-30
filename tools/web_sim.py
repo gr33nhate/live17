@@ -91,7 +91,7 @@ def render_ops_to_image(ops) -> Image.Image:
 def write_font_widths():
     """Real glyph widths for the Lua host, so that wrapping in the emulator matches what is drawn."""
     path = ROOT / "tools" / "font_widths.lua"
-    chars = [chr(c) for c in list(range(32, 127)) + list(range(0xA1, 0x180)) + list(range(0x400, 0x460))] + list("«»—–·›‹…№°→−×▲▼●○≡é")
+    chars = [chr(c) for c in list(range(32, 127)) + list(range(0xA1, 0x180)) + [0x1A0, 0x1A1, 0x1AF, 0x1B0] + list(range(0x1EA0, 0x1EFA)) + list(range(0x400, 0x460))] + list("«»—–·›‹…№°→−×▲▼●○≡é")
     rows = []
     for bold in (False, True):
         f = get_font(200, bold)

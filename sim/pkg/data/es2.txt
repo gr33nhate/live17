@@ -129,7 +129,7 @@ el director se fue sin dejar dirección
 devolvieron una partida entera
 los obreros pararon las máquinas
 carácter avaro: le gustan las cifras
-carácter terco: es la casa de su abuelo
+no cede: es la casa de su abuelo
 buen carácter: escucha
 carácter tímido: teme la oscuridad
 «¿Otra vez vienen a comprar? Siéntese. Contaremos en voz alta».
@@ -232,7 +232,7 @@ Bono del Estado
 Fondo de todo el mercado
 Moneda digital
 divisa
-4% al año, el precio casi no se mueve
+4% al año, precio casi fijo
 un poco de cada fábrica
 se sostiene con una palabra de honor
 Desde aquí no hay corredor que te oiga.

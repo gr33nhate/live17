@@ -609,7 +609,7 @@ scr.ring = function()
     b[#b + 1] = { 'img', 96, function(g, x, y)
       S.Face.who(g, x, y, 0.72, who)
       U.bold(x + 88, y + 2, T(kd[1]) .. (m.rch[k] and L(' · вы чемпион', ' · champion') or L(' · ступень ', ' · rung ') .. n .. L(' из 9', ' of 9')), 20)
-      for i, line in ipairs(U.wrap(T(kd[2]), 16, 356)) do if i < 3 then U.text(x + 88, y + 8 + i * 20, line, 16) end end
+      for i, line in ipairs(U.wrap(T(kd[2]), 16, 356)) do if i < 3 then U.text(x + 88, y + 28 + (i - 1) * U.step(20, 2, 42), line, 16) end end
       U.text(x + 88, y + 70, U.pick(370, 16, T(foe[1]) .. L(', мощь ', ', power ') .. 2 + n .. L(' · приз ', ' · prize ') .. S.money(pay), T(foe[1]) .. ', ' .. 2 + n .. ' · ' .. S.money(pay)), 16)
     end }
     local no = ringCant(t, k)

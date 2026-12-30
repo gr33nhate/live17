@@ -6,6 +6,7 @@
 **Следующая версия: 1.0.0** (испанский и польский языки, язык по читалке, исправления после тридцати жизней). 30 декабря 2026 года сохранена
 в проекте Studio (498db2cb), карточка заполнена текстами ниже. Отправлена на проверку в 22:48,
 после одобрения выйдет сама. Галочка согласия внизу страницы для отправки не нужна.
+**После неё: 1.1.0** (вьетнамский язык). Собрана 31 декабря 2026 года, лежит только в репозитории. В основной проект Studio не загружать, пока 1.0.0 не одобрена.
 Держите открытой одну вкладку Studio: две вкладки хранят разные копии проекта и затирают настройки друг друга.
 
 ## 1. Соглашение и профиль (делаете вы)
@@ -48,7 +49,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 Сохранять только после сообщения «Overwrote “Life17”: 77 files»: раньше в облако уходит смесь старых и новых файлов. Номер сборки
 смотреть на странице выпуска, поле «This build».
 
-## 3. Карточка (языки English, Español, Polski, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
+## 3. Карточка (языки English, Español, Polski, Tiếng Việt, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
 
 Заполнять на странице выпуска: https://inkapp.xteink.com/merchant?project=498db2cb-1505-43bb-8b5f-fe747dbe9013. Там есть все четыре читалки и
 русский язык. Инструмент плагина `xtapp_store_listing` знает только X4 Pro, Classic, Neo и X6 и языки zh-CN и en, русский через него потеряется.
@@ -59,15 +60,13 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 **Description** (до 3000):
 
-С 0.53.0 языков пять, поэтому из каждого текста убраны фразы о пустеющих городах и об экранах: читалки и так видны на карточке.
+С 1.1.0 языков шесть, а поле одно на всех, поэтому тексты короткие (вместе с разделителями `---` должно быть до 3000 знаков): без списка языков и читалок, карточка показывает их сама.
 
-> Live a life in an invented world of the last century. Choose who you are and how old you are, from 17 to 65. Take one of seventeen fates, each with a story of its own, or the plain life and see where it leads.
+> Live a life in an invented world of the last century. Choose who you are and how old you are, from 17 to 65. Take one of seventeen fates, each with a story of its own, or the plain life.
 >
 > Work in a mine or an office. Rent a room, build a house, open a business, run for mayor. Marry, raise children, keep friends and make enemies. People remember kindness and grudges, rumours reach the neighbours, and the paper writes about the town.
 >
 > When the life ends, an heir can go on in the same world, with your name and what you left.
->
-> Every world is made anew. English, Spanish, Polish, Chinese and Russian.
 
 По-китайски:
 
@@ -76,38 +75,38 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 > 下矿井，或者坐办公室。租一间房，盖一栋楼，开一家店，竞选市长。结婚，养孩子，交朋友，也结仇人。人们记得恩情，也记得仇怨；闲话会传到邻居耳朵里，报纸写着城里的事。
 >
 > 一生结束，继承人可以在同一个世界里接着活，带着你的姓，和你留下的一切。
->
-> 每个世界都是新的。中文、英文、西班牙文、波兰文、俄文。
 
 По-испански:
 
-> Vive una vida en un mundo inventado del siglo pasado. Elige quién eres y cuántos años tienes, de 17 a 65. Toma uno de los diecisiete destinos, cada uno con su propia historia, o la vida corriente, y mira adónde te lleva.
+> Vive una vida en un mundo inventado del siglo pasado. Elige quién eres y cuántos años tienes, de 17 a 65. Toma uno de los diecisiete destinos, cada uno con su propia historia, o la vida corriente.
 >
 > Trabaja en una mina o en una oficina. Alquila un cuarto, construye una casa, abre un negocio, aspira a la alcaldía. Cásate, cría hijos, cuida las amistades y gánate enemigos. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad.
 >
 > Cuando la vida termina, quien herede puede seguir en el mismo mundo, con tu apellido y lo que dejaste.
->
-> Cada mundo se crea de nuevo. Español, inglés, polaco, chino y ruso.
 
 По-польски:
 
-> Przeżyj życie w zmyślonym świecie ubiegłego wieku. Wybierz, kim jesteś i ile masz lat, od 17 do 65. Weź jeden z siedemnastu losów, każdy z własną historią, albo zwykłe życie i zobacz, dokąd cię zaprowadzi.
+> Przeżyj życie w zmyślonym świecie ubiegłego wieku. Wybierz, kim jesteś i ile masz lat, od 17 do 65. Weź jeden z siedemnastu losów, każdy z własną historią, albo zwykłe życie.
 >
 > Pracuj w kopalni albo w biurze. Wynajmij pokój, postaw dom, otwórz własny interes, kandyduj na burmistrza. Weź ślub, wychowaj dzieci, dbaj o przyjaźnie i rób sobie wrogów. Ludzie pamiętają dobro i urazy, plotki docierają do sąsiadów, a gazeta pisze o mieście.
 >
 > Kiedy życie się skończy, w tym samym świecie może je prowadzić dalej dziedzic, z twoim nazwiskiem i tym, co po tobie zostało.
+
+По-вьетнамски:
+
+> Sống trọn một đời trong thế giới hư cấu của thế kỷ trước. Chọn bạn là ai, bao nhiêu tuổi, từ 17 đến 65. Nhận một trong mười bảy số phận, mỗi số phận một câu chuyện, hoặc một đời thường.
 >
-> Każdy świat powstaje od nowa. Polski, angielski, hiszpański, chiński i rosyjski.
+> Làm ở mỏ hay ở bàn giấy. Thuê phòng, xây nhà, mở tiệm, tranh chức thị trưởng. Cưới xin, nuôi con, giữ bạn và gây thù. Người ta nhớ cả ơn lẫn oán, lời đồn sang đến nhà hàng xóm, còn báo thì viết về thành phố.
+>
+> Đời này hết, người thừa kế sống tiếp trong chính thế giới ấy, mang họ của bạn và những gì bạn để lại.
 
 Ниже в том же поле, по-русски:
 
-> Проживите жизнь в выдуманном мире прошлого века. Выберите, кто вы и сколько вам лет, от 17 до 65. Возьмите одну из семнадцати судеб, у каждой своя история, или обычную жизнь и посмотрите, куда она приведёт.
+> Проживите жизнь в выдуманном мире прошлого века. Выберите, кто вы и сколько вам лет, от 17 до 65. Возьмите одну из семнадцати судеб, у каждой своя история, или обычную жизнь.
 >
 > Работайте на шахте или в конторе. Снимайте комнату, стройте дом, открывайте дело, идите в мэры. Женитесь, растите детей, храните дружбу и наживайте врагов. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе.
 >
 > Когда жизнь кончится, в том же мире её может продолжить наследник, с вашей фамилией и тем, что вы оставили.
->
-> Каждый мир создаётся заново. Русский, английский, испанский, польский и китайский.
 
 **Gameplay** (до 3000):
 
@@ -117,7 +116,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > The game saves by itself. Five more slots are in Menu, Saves. The language is on the start screen and in the menu.
 
-По-испански, по-польски, по-китайски и по-русски там же, через `---`. Испанский текст:
+По-испански, по-польски, по-вьетнамски, по-китайски и по-русски там же, через `---`. Испанский текст:
 
 > Todo se maneja tocando la pantalla. La barra de abajo abre el mapa, la ciudad, tu personaje y tus asuntos. Toca un edificio para ver qué se puede hacer allí; un botón gris te dice qué falta.
 >
@@ -132,6 +131,14 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 > Dwa przyciski, Dzień i Tydzień, przesuwają czas. Najpierw jedz, śpij i zarabiaj: głód i zimno to prawdziwi wrogowie pierwszego roku. W ciągu życia pojawiają się strony z wyborem, a twoja odpowiedź wraca po latach.
 >
 > Gra zapisuje się sama. Pięć dodatkowych miejsc jest w Menu, Zapisy. Język zmienia się na ekranie startowym i w menu.
+
+Вьетнамский текст:
+
+> Mọi việc đều làm bằng ngón tay. Thanh dưới cùng mở bản đồ, thành phố, nhân vật và việc của bạn. Chạm vào một ngôi nhà để xem ở đó làm được gì; nút xám cho biết còn thiếu gì.
+>
+> Hai nút Ngày và Tuần đẩy thời gian đi. Trước hết hãy ăn, ngủ và kiếm tiền: đói và rét mới là kẻ thù thật sự của năm đầu. Trong đời sẽ có những trang phải chọn; câu trả lời của bạn nhiều năm sau còn quay lại.
+>
+> Trò chơi tự lưu. Còn năm chỗ nữa trong Menu, mục Bản lưu. Ngôn ngữ đổi ở màn hình đầu và trong menu.
 
 Китайский текст:
 
@@ -163,6 +170,23 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 > - Новые языки: испанский и польский. Выбираются на стартовом экране или в меню.
 > - Игра открывается на языке читалки, если он в ней есть.
 > - Больше тридцати исправлений. Ваши жизни продолжаются.
+
+**Release notes** 1.1.0 (ставить вместо текста 1.0.0, когда 1.0.0 одобрят):
+
+> 1.1.0
+> - New language: Vietnamese. Choose it on the start screen or in the menu.
+> - A few long labels in English and Spanish now fit the screen.
+>
+> - Ngôn ngữ mới: tiếng Việt. Chọn ở màn hình đầu hoặc trong menu.
+> - Tên có dấu gõ bằng bàn phím của máy: nút «Hệ thống».
+>
+> - Nuevo idioma: vietnamita. Algunos rótulos largos ya caben en la pantalla.
+>
+> - Nowy język: wietnamski.
+>
+> - 新增越南文。
+>
+> - Новый язык: вьетнамский. Длинные надписи на английском и испанском теперь помещаются на экран.
 
 **Для проверяющих:**
 

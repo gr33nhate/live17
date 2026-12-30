@@ -35,10 +35,10 @@ if ae and ae.flat then
 local c=q.towns[ae.town]if y.at(c,ae.plot)then a.pay('hero',{c.id,'biz'},math.min(b.cash,a.A.flatFee(c,ae.plot,ae.flat)),'rent')else b.home=nil end
 end
 if ae and ae.rent then
-local c=q.towns[ae.town]local g2=y.rentAt(c,ae.plot)
-if b.cash>=g2 then
-a.pay('hero',{c.id,'biz'},g2,'rent');ae.owe=0
-if ae.town~=b.town then a.news({'02V','02V'},0,y.pair(c),a.money(g2))end
+local c=q.towns[ae.town]local g3=y.rentAt(c,ae.plot)
+if b.cash>=g3 then
+a.pay('hero',{c.id,'biz'},g3,'rent');ae.owe=0
+if ae.town~=b.town then a.news({'02V','02V'},0,y.pair(c),a.money(g3))end
 else
 ae.owe=(ae.owe or 0)+1
 if ae.owe>=2 then
@@ -92,21 +92,21 @@ if h.stress and a.Mind then a.Mind.change(b,h.stress)end
 local dy=(h.mood or 0)-(h.stress or 0)
 for B,g in ipairs({'health','energy','food','mood','clean'})do
 local v=g=='mood'and dy or h[g]if v and v~=0 then
-local ce=b[g]if v<0 and(g=='health'or g=='food')then v=-M(-v,N(0,ce-(D.floor or 15)))end
+local cf=b[g]if v<0 and(g=='health'or g=='food')then v=-M(-v,N(0,cf-(D.floor or 15)))end
 if v~=0 then E.fx({[g]=v},D.why)end
-ad(g,b[g]-ce)end
+ad(g,b[g]-cf)end
 end
 if h.skill and h.skill~=0 then
 local j=Z(b.skill+h.skill,0,N(b.skill,D.top or 100))-b.skill
 b.skill=b.skill+j;ad('skill',j)end
 local n=(h.stock or 0)+(h.rations or 0)*2
 if n~=0 then local j=N(0,b.stock+n)-b.stock;b.stock=b.stock+j;ad('stock',j)end
-if h.fame and h.fame~=0 then local ce=b.fame and b.fame[c.id]or 0;ad('fame',aV.fame(c.id,h.fame)-ce)end
+if h.fame and h.fame~=0 then local cf=b.fame and b.fame[c.id]or 0;ad('fame',aV.fame(c.id,h.fame)-cf)end
 if h.rec then b.hasRec=true;a5[#a5+1]={xm.rec,''}end
 if h.trust and h.trust~=0 then
 local az=D.who
 if not az then for B,f in ipairs(b.pp)do if f.town==c.id and not f.kin and(not az or f.rel>az.rel)then az=f end end end
-if az then local ce=az.rel;az.rel=Z(ce+h.trust,0,100);az.last=q.day;ad('trust',az.rel-ce)end
+if az then local cf=az.rel;az.rel=Z(cf+h.trust,0,100);az.last=q.day;ad('trust',az.rel-cf)end
 end
 if h.meds then E.medicate(b,D.meds or 3)end
 local pQ=h.cond and h.cond~=0 and b.home
@@ -170,7 +170,7 @@ end
 end
 end
 do
-local E,M,R,a,ag,bO,cd,cy,d3,dN,i1,iR,iY,rT,sG,y=Sim.coldEnv[2331]()
+local E,M,R,a,ag,bP,ce,cy,d3,dN,i1,iR,iY,rT,sG,y=Sim.coldEnv[2331]()
 zOo[10]=function()local q,b=a.st,a.st.hero
 if not b or b.dead then return end
 local g9=q.day//7
@@ -178,7 +178,7 @@ local hn=q.towns[b.town]for k=1,#hn.plots do
 local f=hn.plots[k]if f>>16&3==2 and f>>6&3==0 and ag.list[f&63]and ag.list[f&63].cap>0 and not d3(hn,k)then iR(hn,k)end
 end
 local qf=0
-for B,L in ipairs(cd())do
+for B,L in ipairs(ce())do
 local ac=q.houses[L]local c,k=q.towns[L//1000],L%1000
 local f=c and c.plots[k]or 0
 local aD=f>>16&3==2
@@ -198,7 +198,7 @@ if a.hash(q.seed,g9,L,78)%100<bc then
 sG(c,k,r)a.news({'0Qw','0Qw'},0,y.pair(c))end
 end
 if ac.m~=1 and y.numOf(c.plots[k])>0 then
-ac.w=(ac.w or 0)+(bO(ac.r,'d')>0 and 3 or 2)
+ac.w=(ac.w or 0)+(bP(ac.r,'d')>0 and 3 or 2)
 if ac.w>=288 then
 ac.w=0
 if bl>1 then
@@ -218,16 +218,16 @@ end
 end
 end
 local ac,c=rT()if ac and c.id==b.town then
-local A=a.month()local BT=bO(ac.r,'o')if BT>0 and b.skill<70 then b.skill=M(70,b.skill+M(2,BT))end
-local zJ=(bO(ac.r,'g')>0 and 1 or 0)+(cy(ac,'s')and(A>=11 or A<=3)and 1 or 0)+(cy(ac,'w')and 2 or 0)+(cy(ac,'y')and 1 or 0)
+local A=a.month()local BT=bP(ac.r,'o')if BT>0 and b.skill<70 then b.skill=M(70,b.skill+M(2,BT))end
+local zJ=(bP(ac.r,'g')>0 and 1 or 0)+(cy(ac,'s')and(A>=11 or A<=3)and 1 or 0)+(cy(ac,'w')and 2 or 0)+(cy(ac,'y')and 1 or 0)
 if zJ>0 then E.fx({health=zJ})end
 if cy(ac,'g')and A>=5 and A<=10 and b.stock<12 then b.stock=b.stock+2 end
 end
 end
 end
 do
-local Dt,Io,R,S,a,ag,ak,c3,dL,fi,j1,kp,uO,wI,y=Sim.coldEnv[2332]()
-zOo[11]=function(b)b.ill={sev=1,days=0,len=4+fi(4)}end
+local Dt,Io,R,S,a,ag,ak,c3,dL,fj,j1,kp,uO,wI,y=Sim.coldEnv[2332]()
+zOo[11]=function(b)b.ill={sev=1,days=0,len=4+fj(4)}end
 zOo[12]=function(Q)local u=a.Echo.era()if Q=='grid'then return a.year()>=1880 and u.i<=3 end
 if Q=='motors'then return a.year()>=1900 and u.i<=4 end
 if Q=='air'then return u.i>=2 and u.i<=5 end
@@ -270,7 +270,7 @@ local kf
 for B,be in ipairs(a1.ev)do if be.k==fy.k and kp(be,fy.town)then kf=true end end
 if not kf and q.towns[fy.town]then c3.spawn(fy.k,fy.town)end
 elseif q.day>=a1.next then
-a1.next=q.day+18+fi(24)
+a1.next=q.day+18+fj(24)
 Io()end
 end
 zOo[15]=function(b,c,b8,a1)local l={tire=not(b.ill and b.ill.sev>=2)}for j=1,6 do if b.cash>=j*R then l['c'..j]=true end end
@@ -485,17 +485,17 @@ end
 end
 end
 do
-local E,K,M,N,Z,a,aD,bw,db,ex,fc,gW,h8,iX,ij,j8,j_,lZ,lb=Sim.coldEnv[2337]()
+local E,K,M,N,Z,a,aD,bw,db,ex,fd,gY,h8,iX,ij,j8,j_,lZ,lb=Sim.coldEnv[2337]()
 zOo[23]=function()local q=a.st
 local b=q.hero
 if not b or b.dead then return end
-local t,e,c=db(),j8(),E.town()local dK=gW()if t.mon~=dK then t.mon,t.b,t.used=dK,{},{}end
+local t,e,c=db(),j8(),E.town()local dK=gY()if t.mon~=dK then t.mon,t.b,t.used=dK,{},{}end
 if t.cb~=q.day//14 then t.cb,t.cs=q.day//14,{}end
 local ah,ae=lb(c),iX(c)local O={mood=0,stress=0,health=0,energy=0,cash=0,food=0}local fW,A=0,a.month()
 local function d0(z,Fc)local u=j_:get(z)local bn=not(u.hot and(A<6 or A>8))and not(u.cold and not a.winter())and not(u.hands and not(b.job and b.job.tier==1))and not(u.water and not(ah.sea or K.around(c,'w')>0))and not(lZ(z,'H')and not ae)if bn then
 for g,w in pairs(u.wk or O)do if u.wk then O[g]=O[g]+w end end
 if u.craft and(q.day//7)%u.craft==0 then fW=fW+1 end
-if u.bad and a.rnd(100)<=u.bad[1]then fc.fx(u.bad[2],c);bw(u.bad[3])end
+if u.bad and a.rnd(100)<=u.bad[1]then fd.fx(u.bad[2],c);bw(u.bad[3])end
 end
 if not Fc then return end
 local hU=u.lose
@@ -512,7 +512,7 @@ if ae then
 dw={}for L,j in pairs(t.loc)do if L//100==c.id and j>0 and L%100>=18 and lZ(L%100,'H')and aD(L%100)==0 then dw[#dw+1]=L%100 end end
 table.sort(dw)for B,z in ipairs(dw)do d0(z)end
 end
-fc.fx({mood=Z(O.mood,-5,7),stress=Z(O.stress,-7,5),health=O.health>0 and M(2,O.health)or nil,energy=Z(O.energy,-8,8),food=Z(O.food,0,14),cash=O.cash~=0 and O.cash or nil},c)
+fd.fx({mood=Z(O.mood,-5,7),stress=Z(O.stress,-7,5),health=O.health>0 and M(2,O.health)or nil,energy=Z(O.energy,-8,8),food=Z(O.food,0,14),cash=O.cash~=0 and O.cash or nil},c)
 if fW>0 and b.skill<45 then b.skill=b.skill+M(2,fW)end
 if h8(4)then b.dress=100 end
 for B,w in ipairs(t.cars)do
@@ -524,7 +524,7 @@ end
 end
 end
 do
-local E,G,Ik,JW,Je,R,S,Z,a,aB,aC,aK,aM,aj,ak,as,bO,bi,cF,cV,e9,ed,hV,kU,og,s,tb,xZ,y,zZz=Sim.coldEnv[2338]()
+local E,G,Ik,JW,Je,R,S,Z,a,aB,aC,aK,aM,aj,ak,as,bP,bi,cF,cV,ed,fa,hV,kU,og,s,tb,xZ,y,zZz=Sim.coldEnv[2338]()
 zOo[24]=function(j,az,aP)local b=S()local c=a.st.towns[b.town]local bz={c.id,az or(j>0 and'folk'or'biz')}if j>0 then
 j=math.max(0,math.min(j,c[bz[2]]))
 a.pay(bz,'hero',j,aP or'luck')else
@@ -568,7 +568,7 @@ for B,w in pairs(b.crafts or{})do if w>ai then ai=w end end
 l.c.towns,l.c.craft=j,ai//100
 l.was={h=b.health,c=jX,s=b.shifts}end
 zOo[29]=function(b)local l,aa=aC.temper(),a.st.day
-bO(b)for B,g in ipairs(kU)do local r=l.have[g]and aM:get(g).w;if r then E.fx(r,'gloom')end end
+bP(b)for B,g in ipairs(kU)do local r=l.have[g]and aM:get(g).w;if r then E.fx(r,'gloom')end end
 if l.have.thrift and aj(4)==1 and b.stock<20 then b.stock=b.stock+1 end
 if not b.jail and not b.army then
 if l.have.hands then aB((2+aj(5))*R,'folk','wages')end
@@ -596,7 +596,7 @@ if p.w<=0 then
 b.inj=nil
 local j=p.k=='leg'and 2 or p.k=='arm'and 3
 if not p.c and j and aj(100)<=30 then
-b.stats[j]=math.max(1,b.stats[j]-1)cV({'1B4','1B4'},e9:get(p.k).n,E.STATS[j][1])else cV({'1B5','1B5'},e9:get(p.k).n)end
+b.stats[j]=math.max(1,b.stats[j]-1)cV({'1B4','1B4'},fa:get(p.k).n,E.STATS[j][1])else cV({'1B5','1B5'},fa:get(p.k).n)end
 end
 end
 if aj(48000)<=a.risk(xZ())then
@@ -609,10 +609,10 @@ local fG=JW(b,g)if b.pred==g and((b.stress or 0)>=60 or b.food<30)then fG=fG+fG/
 if aj(480000)<=a.risk(fG)then aC.catch(g)end
 elseif og(u)then
 elseif u.s==3 then
-local v=e9:get(g)
+local v=fa:get(g)
 E.fx({health=-1},g)if aj(1000)<=a.risk(v.d)then return aC.kill(g,{'1B8','1B8'})end
 elseif aj(1000)<=(g=='tumor'and 40 or 13)then
-local v=e9:get(g)u.s,u.v=u.s+1,true
+local v=fa:get(g)u.s,u.v=u.s+1,true
 cV({'{1}: {2}. {3}','{1}: {2}. {3}'},v.n,v.s,u.s==3 and{'1B9','1B9'}or{'1BA','1BA'})
 end
 end
@@ -734,7 +734,7 @@ for B,f in ipairs(b.pp)do if(f.rel or 0)>=36 and not f.dead and f.n~=l.lastn the
 local f,r=J[1]and J[a.rnd(#J)],11
 if not f then return end
 for B=1,40 do
-local h=a.rnd(16)local e2=al:get(59)[h]if h>1 and a.year()>=e2[2]and a.year()<=e2[3]then r=h;break end
+local h=a.rnd(16)local e3=al:get(59)[h]if h>1 and a.year()>=e3[2]and a.year()<=e3[3]then r=h;break end
 end
 p=aS(52,{fr={f=f.f,n=f.n,s=f.s,name=f.name},x=r,v=Z(b.cash//5,1200,1600000),q=22+a.rnd(52)+f.rel//10})if p then l.lastn=f.n end
 end
@@ -742,12 +742,12 @@ if p then l.snx=aa+100+a.rnd(90)end
 end
 end
 do
-local E,M,N,R,a,ak,bi,bw,cB,fU,fr,gQ,iO,lo,rq=Sim.coldEnv[2342]()
+local E,M,N,R,a,ak,bi,bw,cB,fU,fr,gS,iO,lo,rq=Sim.coldEnv[2342]()
 zOo[35]=function(c,j)local w,l=(j<0 and-j or j)*lo(c)//100,1
 while w//l>=100 do l=l*10 end
 return(w+l//2)//l*l*(j<0 and-1 or 1)end
 zOo[36]=function(t,j)
-t.p=N(0,t.p+j)if t.p>=fU:get(t.k)[2]*10 and not t.e then gQ(t)end
+t.p=N(0,t.p+j)if t.p>=fU:get(t.k)[2]*10 and not t.e then gS(t)end
 end
 zOo[37]=function(o,b)local Y,C=o.of,rq()if not Y and not C then o.dirt,o.honor=N(0,o.dirt-1),0;return end
 local c=a.st.towns[Y and Y.c or C.town]if o.st==3 then

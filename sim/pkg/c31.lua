@@ -329,15 +329,15 @@ local I,P,U,a,aY,ap,d=Sim.coldEnv[8002]()
 zOo[54]=function(b)I.change(b,-16,-5);aY.fx({mood=5,energy=10})return d(-13216)
 end
 zOo[55]=function(b,c,k,j)local u=P[j]if ap(u)>0 then a.pay('hero',{c.id,'biz'},ap(u),'hobby')end
-b.hobbies=b.hobbies or{}local bO=(b.hobbies[j]or 0)+1
-b.hobbies[j]=bO
+b.hobbies=b.hobbies or{}local bP=(b.hobbies[j]or 0)+1
+b.hobbies[j]=bP
 if j==11 then
 b.visited=b.visited or{};b.visited[c.id]=true
 a.Archive.keep(6)local f=a.Memory.meet(c,20+a.rnd(35))if f then f.rel=math.max(20,f.rel)end
 end
 I.change(b,-u[4],-1)aY.fx({mood=4})
 local iU=U.learn(u[2],2)local dU=a.T(u[1])..' · '..a.T(U.SK[U.SKBY[u[2]]][2])..' +'..iU
-if bO%5==0 then
+if bP%5==0 then
 local n,bc,a5=U.roll({s={u[5],6},sk=u[2],d=5},'hobby'..j)if n>=0 then
 if j==1 or j==2 or j==9 then
 b.stock=b.stock+3;dU=dU..d(-13234)

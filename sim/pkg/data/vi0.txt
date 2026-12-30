@@ -1,0 +1,2488 @@
+OK17
+thg 1
+thg 2
+thg 3
+thg 4
+thg 5
+thg 6
+thg 7
+thg 8
+thg 9
+thg 10
+thg 11
+thg 12
+T2
+T3
+T4
+T5
+T6
+T7
+CN
+Nhà gỗ
+Nhà
+Nhà liền kề
+Chung cư
+Nhà lắp ghép
+Trang trại
+Phường chài
+Xưởng cưa
+Mỏ
+Xưởng
+Nhà máy
+Khu liên hợp
+Chợ
+Cửa hàng
+Bách hóa
+[1950:Quán rượu|Quán bar]
+Quán cà phê
+Nhà hàng
+[1950:Quán trọ|Khách sạn]
+Ngân hàng
+Nhà tắm
+Nhà thờ
+Câu lạc bộ
+Rạp phim
+Nhà hát
+Thư viện
+Sân vận động
+Công viên
+Trường học
+Trường nghề
+Đại học
+Trạm xá
+Bệnh viện
+Hiệu thuốc
+Tòa thị chính
+Bưu điện
+Đồn cảnh sát
+Trạm cứu hỏa
+Tòa án
+Tòa báo
+Ga tàu
+Bến xe
+Bến tàu
+Tòa văn phòng
+lao công
+thợ lành nghề
+chuyên viên
+quản lý
+thất học
+phổ thông
+trường nghề
+đại học
+Nhà có vườn
+Nhà có kho
+Nhà nhỏ
+Nhà có hiên
+Nhà gạch
+Nhà gác mái
+Nhà hai hộ
+Nhà hai tầng
+Lán thợ
+Nhà gạch hai tầng
+Nhà trên cửa hàng
+Chung cư gạch
+Nhà có sân trong
+Nhà cho thuê cũ
+Nhà cao tầng
+Dãy nhà dài
+Arfeld
+Klenova
+Mshary
+Bến Quạ
+Zalesye
+Bến Lặng
+Kamenka
+Mũi Cáo
+Đồi Trắng
+Sosnovka
+Olkhovets
+Giếng Đồng
+Cối Gió
+Sân Cũ
+Rakitnoe
+Gremyachy
+Góc Xa
+Yasnopole
+Lau Sậy
+Cầu Cháy
+Nước Trong
+Polyn
+Đàn Sếu
+Bờ Đỏ
+đi bộ
+đi nhờ xe ngựa
+đi xe khách
+đi tàu hỏa
+Biên Bắc
+Duyên Hải
+Thượng Du
+Núi Cũ
+Bờ Nam
+thủ đô
+làng
+thị trấn
+thành phố
+Nhà bạn đã xây xong. Dọn vào được rồi.
+{1}: vừa khánh thành — {2}.
+{1}: đóng cửa — {2}. Ít người quá.
+{1}: khởi công — {2}. Sắp có việc làm.
+{1}: ngừng hoạt động — {2}. Người làm mất việc.
+đói
+lạnh: những đêm ngoài phố
+bệnh tật
+tuổi già
+tai nạn lao động
+sầu muộn
+kiệt quệ
+Sức mạnh
+việc nặng, đường xa
+Bền bỉ
+làm gì cũng đỡ mệt
+Khéo léo
+tay nghề lên nhanh
+Trí óc
+học nhanh hơn
+Duyên
+giao thiệp, kết bạn
+May mắn
+ốm đau, gặp gỡ
+Bạn
+Thị trưởng, {1}
+Cần học vấn: {1}, hoặc tám năm ở chỗ này và tay nghề 50.
+Cần học vấn: {1}.
+Cần tay nghề {1}, bạn mới có {2}.
+Chỗ làm của bạn đóng cửa. Bạn thất nghiệp.
+Bạn ốm rồi. Nằm nhà hoặc đi khám bác sĩ.
+Ngày lĩnh lương: {1} cầm tay, thuế {2}.
+Bạn bị đuổi vì bỏ việc.
+Tuần này nhà đất của bạn đem về {1}.
+Bạn đang trả tiền thuê ở nơi khác: {1}, {2}. Muốn trả nhà, vào mục «Nhà và chỗ ngủ».
+Bạn bị đuổi khỏi nhà vì không trả tiền thuê.
+Không có tiền trả tiền nhà. Nợ thêm một tuần nữa là ra đường.
+Không có tiền mua củi. Trong nhà lạnh ngắt.
+Không có tiền mua xà phòng và dầu hỏa.
+Bạn đang chết đói. Sức khỏe cạn dần.
+Gần hết cái ăn. Hãy mua thức ăn hoặc vào [1950:quán rượu|quán bar] ăn một bữa.
+Đêm đông ngoài phố. Cứ thế này không trụ được lâu.
+Một đêm màn trời chiếu đất.
+Bạn đã khỏi bệnh.
+Bệnh trở nặng. Phải vào bệnh viện.
+Cơn sốt đã lui. Bệnh đỡ, nhưng chưa dứt.
+Năm mới: {1}. Bạn {2} tuổi.
+Mắt
+nhìn rõ
+nhìn kém
+còn một mắt
+mù
+kính
+Tai
+nghe rõ
+nghễnh ngãng
+điếc
+máy trợ thính
+Tay
+lành lặn
+một tay khó cử động
+mất một tay
+tay giả
+Chân
+khập khiễng
+mất một chân
+chân giả
+Lưng
+tốt
+đau lưng
+Phổi
+yếu
+bệnh phổi mạn tính
+Tim
+tốt
+yếu
+Dạ dày
+tốt
+yếu
+Ruột thừa
+còn nguyên
+đã cắt
+Phải có mắt tốt.
+Phải nghe được.
+Phải có đủ hai tay.
+Phải có đôi chân lành.
+Đau lưng thì không vác nặng được.
+Phổi không chịu nổi.
+Tim không chịu nổi.
+lái ô tô
+xe đạp
+việc nặng
+đi lính
+võ đài
+việc cần đến mắt
+Chữ bắt đầu nhòe: mắt kém đi rồi. Đeo kính sẽ đỡ, bác sĩ đo cho.
+Bạn bắt đầu hay hỏi lại: tai không còn như xưa.
+Khó thở mãi không dứt: bác sĩ bảo là bệnh phổi mạn tính. Bệnh này ở lại lâu.
+Viêm phổi: sốt, ho, thở cũng đau. Phải gọi bác sĩ.
+Đo kính
+Máy trợ thính
+Không đủ tiền.
+Thế giới lại rõ nét. Giờ bạn đi tìm kính, còn kính nằm trên trán.
+Máy cứ đến gần bếp lò là rít, nhưng lại nghe được người ta nói gì.
+tiền
+địa vị
+học vấn
+tiếng tăm trong vùng
+tiền án, đã lâu hoặc ở xa
+tiền án
+người lạ
+vẻ ngoài
+duyên
+tàn tật
+tiếng thật thà
+người mình: mười năm ở đây
+việc tốt
+khinh bỉ|lạnh nhạt|dè dặt|bình thường|niềm nở|nhã nhặn|kính cẩn
+Ở đây chẳng ai thèm nói chuyện với bạn.
+Cái này không hợp với bạn.
+sức khỏe
+sức lực
+độ no
+tâm trạng
+tiếng tăm
+tay nghề
+lương thực
+thân thiết
+nhà
+sạch sẽ
+có thư giới thiệu
+Không đủ tiền: cần {1}.
+Bạn đã thôi việc.
+Đàm phán
+Buôn bán
+Lãnh đạo
+Y thuật
+Sinh tồn
+Tự vệ
+Bắn súng
+Lén lút
+Điều tra
+Hùng biện
+Tài chính
+Quản người
+Xây dựng
+Nấu ăn
+Lái xe
+Dạy học
+Tâm lý
+Luật
+Kỹ thuật
+mới vào nghề
+học việc
+thợ cả
+chuyên gia
+bậc thầy
+Ý chí
+Điềm tĩnh
+Tinh mắt
+Kỷ luật
+Uy tín
+Kinh nghiệm
+Vững vàng
+mệt mỏi
+chấn thương
+lòng nặng trĩu
+thạo nghề
+từng trải
+việc khó
+việc dễ
+cơ thể yếu
+nét riêng
+thái độ người đời
+người quen giúp
+Việc đã làm
+Căng thẳng
+Kiệt sức
+Sở trường
+gần như chắc chắn
+nhiều khả năng
+may rủi
+khó lắm
+gần như vô vọng
+Xuất sắc
+Thành công
+Thành công, nhưng trả giá đắt
+Hỏng việc
+Tệ hết chỗ nói
+cơ may khi ấy: 
+Nhờ có: 
+Cản trở: 
+Thần kinh thép
+sống sót qua vài phen nguy hiểm
+gặp nguy hiểm thì bình tĩnh hơn
+Bàn tay vàng
+thành thợ cả về xây dựng hoặc kỹ thuật
+làm thợ, xây nhà đều khéo, nhưng ai cũng đến nhờ không công
+Người mình
+mười năm ở một nơi và làm việc tốt
+người trong vùng sẵn lòng giúp bạn hơn
+Đầu óc làm ăn
+thành chuyên viên tài chính và khấm khá
+buôn bán lời hơn; họ hàng hay vay tiền hơn
+Con cưng công chúng
+tiếng tăm lớn và có duyên
+người ta đứng về phía bạn, nhưng chuyện gì của bạn cũng lên báo
+Trường đời
+sống ngoài đường hai tháng
+bạn sống được ở nơi người khác bỏ mạng
+Người thầy
+dạy nghề cho ba người
+học trò nhớ bạn
+Vì gia đình
+nhiều năm vợ chồng, con cái
+ở nhà mau lại sức, nhưng xa nhà thì khổ hơn
+Cựu binh
+đi lính cho hết hạn
+điềm tĩnh khi nguy hiểm
+Người giữ lời
+giữ trọn năm lời hứa
+người ta tin bạn; nói dối thì ngượng miệng
+Tự học
+thành chuyên viên mà không qua trường lớp
+tự học nhanh hơn
+Cơ hội thứ hai
+gượng dậy sau khi phá sản
+khủng hoảng đến cũng dễ thở hơn
+Lực sĩ
+sức mạnh lớn và việc nặng
+việc nặng, việc nguy hiểm đều kham được, việc tỉ mỉ thì kém
+Lương y
+thành chuyên viên y thuật
+chữa bệnh, cứu người giỏi hơn; nửa đêm có người gọi
+Thám tử
+thành chuyên viên điều tra
+bạn thấy cái người ta giấu
+Nhà hùng biện
+thành chuyên viên hùng biện
+thuyết phục được từng người lẫn đám đông
+Số đỏ
+ba lần thành công xuất sắc
+việc gì cũng may hơn một chút
+Cứu tinh
+cứu một mạng người
+được kính trọng; có chuyện là gọi bạn trước tiên
+Tốt bụng
+làm nhiều việc tốt
+người ta tin bạn; bọn lừa đảo cũng biết thế
+Nghiện việc
+làm việc thật nhiều
+thăng tiến nhanh hơn, nhưng mệt và về nhà hay cãi nhau
+Cái đầu lạnh
+gan dạ và tỉnh táo
+gặp nguy không rối, nhưng với người thì lạnh
+Ưa mạo hiểm
+liều nhiều lần
+tìm được lối ra lạ đời, và cả rắc rối
+Tằn tiện
+biết giữ tiền
+tiêu ít hơn; người nhà hờn dỗi
+Nguyên tắc
+ngay thẳng và gan dạ
+người ngay đứng về phía bạn, còn nhân nhượng thì khó
+Ham thăng tiến
+thăng chức hai lần
+lên nhanh hơn; đồng nghiệp ghen tị
+Kiên cường
+vượt qua ba phen khốn khó
+gặp họa đỡ quỵ hơn
+Mọt sách
+đọc hết mười cuốn sách
+sáng dạ, hiểu nhiều, nhưng đánh nhau thì kém
+Người cầm trịch
+quản người lâu năm
+nói có người nghe; cấp dưới hơi sợ
+Già gân
+sống đến bảy mươi mà vẫn khỏe
+tuổi tác ít cản trở hơn
+Tai tiếng
+lừa dối nhiều
+giới ngầm coi là người nhà, người lương thiện thì tránh xa
+Hung bạo
+những việc tàn nhẫn
+người ta sợ bạn, nhưng không ưa
+Hèn nhát
+những việc hèn nhát
+gặp việc nguy hiểm thì kém hơn
+Keo kiệt
+tham lam
+tiền đầy lên, người vắng đi
+Lười nhác
+lười lúc làm việc
+làm việc kém hơn
+Khó tin cậy
+phản bội người quen
+chẳng ai tin bạn
+Rệu rã
+thất bại liên tiếp nhiều lần
+việc gì cũng khó hơn, cho đến khi vận may quay lại
+Nhiễm một nết xấu: «{1}». {2}.
+Có thêm nét riêng: «{1}». {2}.
+Bạn đã bỏ được nết «{1}».
+Công nhân
+Giới buôn
+Cảnh sát
+Giới ngầm
+Quan chức
+Trí thức
+Quân đội
+Thầy thuốc
+Giáo sĩ
+Báo chí
+giúp xin việc, bênh vực khi tranh chấp
+hợp đồng và chuyện làm ăn
+tòa nương nhẹ, được tin cậy
+che chở và quen biết mờ ám
+chức vụ, giấy phép, tòa án
+học hành, quen người có học
+đồng đội giúp đỡ
+tư vấn, chữa bệnh
+giáo dân đùm bọc
+danh tiếng và ảnh hưởng
+hết lòng vì bạn
+kính trọng
+có thiện cảm
+dửng dưng
+không ưa
+không tin
+thù địch
+Ăn uống
+Giải trí
+Sức khỏe
+Học hành
+Việc được nhờ
+Đời đã hết.
+Ở đây không có chỗ nào như thế.
+Bạn không có nhà ở đây.
+Bạn không có việc làm ở đây.
+Chủ nhật đóng cửa.
+Hôm nay đóng cửa rồi (mở đến {1}).
+Hôm nay không kịp nữa rồi.
+Hết sức rồi.
+Hôm nay làm rồi.
+Bạn vừa làm quen: {1}.
+Mua thức ăn cho một tuần
+Tủ thức ăn đã đầy sẵn.
+Đã mua 14 suất cho bảy ngày.
+Ăn trưa
+Một bữa trưa nóng.
+Ăn tối ở nhà hàng
+Người gác cửa chặn lại: «Chỗ chúng tôi chỉ tiếp khách lịch sự».
+Một bữa tối ngon.
+Uống cà phê
+Cà phê làm bạn tỉnh hẳn.
+Ăn đồ dự trữ
+Hết đồ dự trữ.
+Bạn đang no.
+Đã ăn lót dạ.
+Ngồi [1950:quán rượu|quán bar]
+Một tối ở [1950:quán rượu|quán bar].
+Đi xem phim
+Phim hay.
+Đi xem kịch
+Vở kịch này sẽ nhớ lâu.
+Đi nhảy
+Nhảy đến rã chân.
+Đọc sách ở thư viện
+Một giờ yên tĩnh bên cuốn sách.
+Tập ở sân vận động
+Một buổi tập.
+Dạo công viên
+Một vòng dạo công viên.
+Vào nhà thờ
+Trong nhà thờ thật yên.
+Dạo phố
+Đi một vòng, hít thở một chút.
+Đi tắm ở nhà tắm
+Sạch sẽ và nhẹ người.
+Đi khám bác sĩ
+Bác sĩ lắc đầu chịu thua: chỉ còn cách vào bệnh viện.
+Bạn khỏe mạnh.
+Bác sĩ chữa khỏi: bệnh đã lui.
+Bác sĩ kê đơn. Đã đỡ hơn.
+Nằm viện năm ngày
+Bệnh viện không nhận: bạn chưa ốm đến mức ấy.
+Năm ngày nằm viện. Bạn đã đi lại được.
+Bạn có ốm đâu.
+Dược sĩ bảo: ca này phải vào bệnh viện.
+Uống thêm liều nữa cũng không khỏi nhanh hơn.
+Mua thuốc
+Có thuốc sẽ mau khỏi hơn.
+Học một buổi ở trường tối
+Học một buổi ở trường nghề
+Nghe giảng ở đại học
+Gửi tiền vào ngân hàng
+Bạn không có từng ấy tiền.
+Trong ngân hàng giờ có {1}.
+Rút tiền ở ngân hàng
+Tài khoản không có từng ấy tiền.
+Trong ngân hàng còn {1}.
+Mua báo có rao vặt
+Báo đăng chỗ làm ở khắp các nơi quanh vùng. Xem mục «Việc làm».
+Mua một bộ vét tử tế
+Bộ vét của bạn còn tốt chán.
+Mặc bộ vét đẹp thì xin việc dễ hơn.
+Viết thư
+Chẳng có ai để viết.
+Người này đang ở ngay đây.
+Chỗ người ấy ở không có bưu điện.
+Hôm nay bạn viết thư rồi.
+Thư đã gửi: {1}.
+Làm một ca
+Ca làm bắt đầu trước 9 giờ sáng. Hôm nay bạn đến muộn rồi.
+Chủ nhật là ngày nghỉ.
+Bạn đang ốm. Ốm thì không tính là bỏ việc.
+Bộ dạng này không ai cho vào làm. Đi tắm đã.
+Tai nạn lao động. Bạn bị thương.
+Tai nạn lao động! Bạn bị thương.
+Đã xong ca. Đến kỳ lương được: {1}.
+Gieo hạt vụ xuân
+Đất lạnh, ngửi như mùi sắt. Đến chiều, cái lưng nhớ mặt từng luống cày.
+Thả gỗ mùa nước lớn
+Gỗ trôi về như bức tường. Bạn bám vào cây sào và câu hò của đốc công.
+Bán nhựa bạch dương
+Nhựa cây ngọt, khách mua ngái ngủ, nắng đã ấm rồi.
+Đánh cá với phường chài
+Bạn cùng một ông lão kéo lưới lên, và ông lão thôi không dạy bạn nữa.
+Cắt cỏ khô
+Dậy trước cả sương. Trưa ăn dưới đống cỏ, một bình sữa chuyền tay cả vòng.
+Hái quả rừng xa
+Giỏ đầy, miệng tím. Con gấu chừa lại cho bạn nửa bãi.
+Lợp lại mái trước mùa mưa
+Từ trên nhìn xuống, phố xá bé tí và rất dễ hiểu.
+Dỡ khoai tây
+Họ trả một phần bằng khoai. Đồng tiền ngay thẳng: ăn được.
+Hái nấm đem bán
+Lặng im, rêu, cái giỏ. Có một cây nấm bạn không nhận ra, đành để lại cho rừng.
+Phụ việc ở cối xay
+Chủ cối xay điếc vì tiếng đá nghiền, nên lời tử tế nào cũng phải hét.
+Xẻ băng trên sông
+Những tảng băng trong suốt, bên trong thấy cả ngọn cỏ. Mùa hè người ta ướp bơ bằng chúng.
+Chở củi và than đến từng sân
+Sân nào cũng rót trà mời. Đến sân thứ chín bạn đành xin tha.
+Câu cá dưới băng
+Một con cá vược, nhưng có cá tính.
+Khâu vá bên đèn
+Ngoài cửa sổ bão tuyết, cây kim tự nó đi. Bà chủ đọc to một cuốn tiểu thuyết, bắt đầu từ đoạn cuối.
+Xúc tuyết ở quảng trường
+Dọn xong lối thứ nhất thì đầu lối tuyết lại phủ.
+Ai cần gì làm nấy
+Bạn khuân, bạn giữ, bạn đưa đồ. Đến chiều người ta đã gọi bạn bằng tên.
+Việc thời vụ
+Mùa đông ở đây không có việc.
+Hôm nay đủ người rồi.
+Kiếm được {1}.
+ Thêm lương thực: +{1}.
+ Cũng có thâm tím vài chỗ.
+Lô riêng ở nhà hát opera
+Nhân vật chính chết mất bốn mươi phút. Hàng ghế thứ ba kịp ngủ một giấc rồi dậy.
+Giọng nam cao lấy được một nốt rồi giữ rịt. Khán giả vỗ tay để ông ta nhả ra.
+Một ngày ở trường đua
+Con ngựa của bạn hoảng vì một cái mũ và về nhất. Thắng {1}.
+Con ngựa của bạn chạy rất đẹp, đầu nghĩ chuyện riêng. Có về đích, nhưng sau.
+Một ngày ở suối khoáng
+Nước có mùi trứng, người bên cạnh có mùi tướng tá. Cả ngày chẳng ai cần gì ở bạn.
+Chân dung sơn dầu
+Bức trước còn chưa khô sơn: năm năm mới vẽ một lần.
+Họa sĩ bỏ cái cằm thứ hai và thêm con ngựa. Bạn không có ngựa, nhưng chẳng ai hỏi.
+Bay khinh khí cầu
+Hạ xuống đúng cái ao của thị trưởng. Thị trưởng cũng ngồi đấy, tay cầm cần câu. Được cái làm quen.
+Từ trên nhìn xuống, phố xá bé tí, còn nợ nần thì không thấy đâu.
+Mở dạ hội tại nhà
+Dạ hội phải mở ở nhà của mình, không ai mở trong phòng trọ.
+Sàn gỗ còn chưa tha thứ cho lần dạ hội trước.
+Nhảy đến sáng. Mất hai cái thìa và một bá tước, bá tước thì tìm lại được. Người quen quanh đây ai cũng thân hơn.
+Đài phun nước mang tên bạn
+Đài phun nước của bạn đã có ở đây rồi. Lũ bồ câu hài lòng.
+Khánh thành đài phun nước mang tên {1}.
+Dàn nhạc, dải băng, diễn văn. Đến lần thứ ba nước mới phun, trúng ngay thị trưởng.
+Đi chơi tàu thủy
+Có thấy núi băng, nhưng ở xa. Thuyền trưởng cho bạn cầm lái một lúc, rồi hối hận.
+Thuê nhà nghỉ hè
+Nhà nghỉ hè phải thuê vào tháng 5, tháng 6.
+Hè này bạn đã thuê một căn nhà nghỉ hè.
+Hiên nhà, ấm samovar, cái võng giữa hai cây bạch dương. Từ tháng 6 đến tháng 8, tuần nào cũng nhẹ hơn.
+Xin vào làm
+Chỗ ấy có người rồi.
+Thị trưởng chỉ làm việc cho dân: không được nhận chức khác, việc làm ăn riêng thì được.
+Bạn đang làm chính chỗ này.
+Người ta từ chối bạn rồi. Tuần sau hãy quay lại.
+Bị từ chối: họ nhận người khác.
+Bạn đã thôi chỗ làm cũ.
+Bạn được nhận: {1}, {2}. Lương {3} một tuần. Ca bắt đầu từ 6 đến 9 giờ sáng, tuần sáu ngày.
+Xin thăng chức
+Ở đây không còn chỗ nào cao hơn.
+Bạn vừa mới xin. Đợi một tháng đã.
+Chưa được: «Cứ làm thêm ít lâu nữa đã».
+Thăng chức! Giờ bạn là {1}, lương {2} một tuần.
+Thôi việc
+Bạn đã thôi việc.
+Thuê chỗ ở
+Không có nhà nào như thế.
+Nhà này hết chỗ.
+Bạn đang ở chính nhà này.
+Tiền tuần đầu là {1}.
+Bạn đã thuê: {1}. Trả {2} vào mỗi Thứ Hai.
+Mua nhà
+Nhà loại này không bán cả tòa.
+Nhà đang có người ở.
+Nhà này vốn của bạn rồi.
+Nhà giá {1}.
+Giờ nhà này là của bạn: {1}. Không phải trả tiền thuê nữa.
+Bán nhà
+Nhà này không phải của bạn.
+Đã bán nhà được {1}.
+Dọn đi
+Bạn không có chỗ ở.
+Nhà của mình thì chỉ có bán.
+Bạn đã dọn đi.
+Xây nhà riêng
+Muốn xây nhà, vào mục «Nhà và chỗ ngủ».
+Mua tòa nhà
+Ở đây chẳng có gì để mua.
+Cái này vốn của bạn rồi.
+Nhà này của chính quyền: không bán.
+Đây là đống đổ nát: chỉ còn cách phá đi.
+Nhà còn đang xây.
+Người ta đòi {1}.
+Đã mua: {1}. Thứ Hai có tiền về, còn nhà cửa ra sao thì bạn tự trông.
+Bán tòa nhà
+Không phải của bạn.
+Bạn đang ở đây: muốn bán, vào mục «Nhà và chỗ ngủ».
+Đã bán được {1}.
+Dọn vào nhà mình
+Bạn không có nhà riêng ở đây.
+Nhà còn đang xây.
+Bạn đã về nhà. Nhà của mình!
+Về nhà ngủ
+Sáng rồi.
+Thuê phòng qua đêm
+Buổi sáng trong phòng trọ: ga giường sạch và tiếng ai ho bên kia tường.
+Ngủ ngoài phố
+Sáng rồi. Qua một đêm ngoài phố, người ê ẩm.
+Lên đường
+Không có đường đến đó.
+Đi kiểu này không đến được đó.
+Hôm nay không kịp nữa. Sáng mai hãy đi.
+Không còn sức đi xa như thế.
+Bạn đã đến: {1}. Đi đường mất {2}.
+Ivan
+Pyotr
+Fyodor
+Stepan
+Grigory
+Zakhar
+Nikolai
+Matvei
+Osip
+Savva
+Timofei
+Yakov
+Anna
+Maria
+Vera
+Olga
+Darya
+Zoya
+Nina
+Tatyana
+Glafira
+Ksenia
+Raisa
+Sofya
+Koval
+Melnik
+Bondar
+Gonchar
+Lesnik
+Rybak
+Shevchuk
+Soroka
+Zayats
+Drozd
+Kravets
+Stolyar
+Zhuk
+Chaika
+Skripnik
+Pasechnik
+Mẹ bạn. 
+Bố bạn. 
+{1} tuổi. {2}.
+Làm ở: {1}.
+Thất nghiệp.
+Nhà ở: {1}.
+Không nhà không cửa.
+Bạn đang nợ: {1}.
+Nhà của bố mẹ giờ là của bạn.
+Bố mẹ không còn nữa. Từ nay bạn trả tiền nhà.
+{1} {2} giờ thất nghiệp: chỗ làm đóng cửa rồi.
+Một người quen của bạn đã mất: {1} {2}.
+Một người quen của bạn đã đi tìm việc: {1}. Đó là {2} {3}.
+Người này đang ở nơi khác.
+Ghé nói chuyện
+Hôm nay hai người gặp nhau rồi.
+Đã trò chuyện: {1}.
+Rủ ra [1950:quán rượu|quán bar]
+Một buổi tối vui: {1}.
+Xin ngủ nhờ
+Chính người ấy cũng không có chỗ ở.
+Hai người chưa thân đến thế.
+Bạn được cho ngủ nhờ một đêm: {1}.
+Hỏi về việc làm
+Chính người ấy cũng đang thất nghiệp.
+«Chỗ chúng tôi đang tìm người: {1}, {2}. Cứ bảo là tôi giới thiệu».
+«Chỗ chúng tôi giờ không thiếu người». ({1})
+Vay $2
+Trả nợ cũ đã.
+Chỉ bạn thân mới cho vay tiền.
+Chính người ấy cũng chẳng có gì mà sống.
+{1} cho bạn vay $2.
+Trả nợ
+Bạn không nợ gì.
+Đã trả nợ.
+Mặt
+Kiểu tóc
+Màu tóc
+Lông mày
+Mũi
+Miệng
+Râu
+Quần áo
+Đồ vật
+Tỷ lệ
+Nét riêng
+Xóa
+Tất cả
+Một nửa
+Một phần mười
+Xóa hết
+Nhập số tiền.
+Bản đồ
+Nơi này
+Nhân vật
+Việc
+Nhật ký
+Quay lại
+Tâm
+No
+Sức
+Khỏe
+Tm
+No
+Sc
+Chưa có việc
+Ngày
+Tuần
+Ng
+Tu
+Trước
+Tiếp
+Chưa lưu được. Hãy kiểm tra bộ nhớ trống.
+Về đầu
+Nhật ký lỗi
+Tệp simlog.txt nằm cạnh các bản lưu. Nếu trò chơi bị sập, hãy gửi tệp này hoặc ảnh chụp màn hình này.
+lúc 
+Có
+Trong tay 
+Tài khoản 
+Trong tay hết tiền.
+Tài khoản trống rỗng.
+Chỉ còn một đời thường
+Số phận đã sống: {1} trên 17
+Mười bảy số phận và một đời thường
+Tiếp tục: 
+Sống tiếp
+Không đọc được bản lưu.
+Đời mới
+Số phận ngẫu nhiên
+Đang tạo thế giới
+Đang dựng phố dựng làng. Còn: {1}.
+Những thứ ở đây không có:
+gần nhất là {1}, đi mất {2}
+cả vùng này không đâu có
+Bản đồ
+Không
+Nhà và chỗ ngủ
+Bạn ở với bố mẹ và không phải trả tiền nhà.
+Đây là nhà của bạn.
+Căn hộ của bạn, số phòng: {1}. Tiền bảo trì nhà {2} một tuần.
+Trả {1} vào mỗi Thứ Hai.
+Bạn không có chỗ ở.
+Nhà tôi: phòng và người thuê
+Mọi thứ tôi có
+Đêm khép lại một ngày. Trước khi ngủ bạn ăn tối bằng đồ dự trữ, nếu còn.
+Ở đây không ai cho thuê phòng qua đêm: không có [1950:quán trọ|khách sạn], cũng chẳng có [1950:quán rượu|quán bar].
+Ngủ nhờ: {1}
+Dọn vào nhà mình: {1}
+Chỗ ở cho thuê:
+ một tuần
+Căn hộ đang bán:
+{1} phòng {2}
+Bán căn hộ
+Bán căn hộ này?
+Bán
+Đã bán căn hộ: {1}.
+Tuần này ở đây không ai cho thuê nhà. Tuần sau hỏi lại.
+Trả nhà thuê: {1}
+Thêm một căn nhà: để ở hoặc cho thuê
+Nhà riêng:
+Xây nhà
+từ 
+Ở đây không còn đất trống.
+Biển
+Hồ
+Đồng cỏ
+Đồng ruộng
+Rừng
+Đồi
+Đồi rừng
+Núi
+Tên các nơi
+Đường bộ
+Đường sắt
+Đồi núi và rừng
+Hiện gì trên bản đồ
+So sánh các nơi
+Vẽ kiểu cũ
+Chậm hơn. Hãy bật nếu bản đồ trắng trơn.
+Chỗ của tôi
+Bạn ở đây: 
+Nhà: 
+Việc làm: 
+Tài sản của tôi
+Chỉ xem gần được nơi bạn đang ở. Nơi này thì phải đi đến đã.
+Chỉ xem gần được các thành phố và làng: hãy chạm vào một nơi trước.
+{1}, {2} dân
+Bạn ở đây
+Vào xem
+Đường đi: {1}
+Không có đường
+ · tàu hỏa
+Lên đường
+Ở đây không ai sống.
+Không ai ở
+Đường chim bay {1} km
+Khám phá
+Chạm vào một nơi để biết đường đi.
+Chạm vào một nơi.
+đổ nát
+nát bét
+ọp ẹp
+bỏ bê
+tạm được
+tốt
+như mới
+Tình trạng {1}/10, {2}.
+Nhà này do gia đình {3} dựng năm {1}. Cả họ xúm vào xây, cứ Chủ nhật là làm.
+{2} {3} xây nhà này năm {1} cho một gia đình đông: tám đứa con và bà mẹ vợ.
+Năm {1}, {2} {3} đưa người vợ trẻ về đây và dựng ngôi nhà có khung cửa sổ chạm trổ. Mấy cái khung cửa sống lâu hơn tất cả.
+Năm {1}, {2} {3} lập nghiệp ở đây: {4}. Cả phố sống nhờ vào đó.
+{2} {3} lập nghiệp ở đây năm {1}: {4}. Năm đầu làm một mình, năm thứ hai thuê hai người, năm thứ ba mua một cái mũ.
+Năm {1}, {2} {3} mở tiệm riêng ở đây: {4}. Tự tay viết biển hiệu, sai chính tả.
+Từ năm {1}, {2} {3} buôn bán ở đây: {4}, nhất phố này, theo lời chính chủ.
+Chính quyền dựng tòa nhà này năm {1}: {4}. Hôm khánh thành có dàn nhạc chơi, còn bài diễn văn của thị trưởng thì đến chiều đã chẳng ai nhớ.
+Thương gia {2} {3} bỏ tiền, và năm {1} nơi đây mọc lên một tòa nhà cho mọi người: {4}.
+Năm {5}, một đêm mái nhà bốc cháy. Thùng nước cứu hỏa rỗng không: người ta mượn đi làm đám cưới.
+{2} {3} mất năm {5}. Ba người thừa kế kiện nhau mười một năm, cho đến khi cái mái phân xử thay họ.
+Năm {5}, chủ nhà lên thủ đô tìm cuộc sống khá hơn. Chìa khóa gửi hàng xóm, hàng xóm đánh mất.
+Năm {5}, nhà {3} bán được gì thì bán rồi ra nước ngoài. Có một lá thư gửi về, không ghi địa chỉ người gửi.
+Mùa đông nhiều tuyết năm {5}, mái nhà sập. Lúc đầu không có tiền sửa, về sau không có người sửa.
+Mùa hè năm {5}, sét đánh vào ống khói. Nghe nói hai lần.
+Năm dịch tả {5} mang chủ nhà đi, và mang luôn cả ý muốn ở lại đây.
+Mùa xuân năm {5}, nước lớn tràn về. Nước rút, còn tường thì mãi không khô.
+Năm {5}, có kẻ châm lửa đốt nhà. Không tìm ra ai, dù cả vùng đều biết.
+Năm {5}, chính quyền tịch thu nhà để trừ nợ, rồi quên mất là đã tịch thu.
+Năm {5}, việc làm ăn sụp đổ. Ngân hàng lấy hết những gì khuân được, chừa lại bốn bức tường: tường thì không khuân được.
+Năm {5}, {2} {3} thua bạc mất sạch. Người thắng đến xem, nhổ một bãi rồi đi.
+Giờ có cây bạch dương mọc xuyên qua sàn, chắc cũng hai chục tuổi rồi.
+Trên lối vào còn sót một mẩu biển hiệu: «…{3} và các con trai».
+Bọn trẻ con tìm kho báu dưới hầm. Đến giờ mới tìm được một con mèo.
+Hàng xóm lặng lẽ gỡ gạch về xây bếp nhà mình.
+Nghe nói đêm đêm có ai thắp nến ở đây.
+Mùa hè có con dê gặm cỏ ở đây. Nó cũng không có chủ.
+Tầm ma mọc ngang lưng, mà trên bậc thềm vẫn còn đôi giày cao su của ai đó.
+Người già còn nhớ nơi này ồn ào thế nào vào những tối Thứ Bảy.
+Trên mảng tường còn đứng vững có dòng chữ than: «{2} + Glafira». Glafira là ai, cả vùng cãi nhau đến tận bây giờ.
+Lũ bồ câu coi chỗ này là của chúng, và chúng đúng.
+Tòa nhà không qua nổi tai họa: {1}.
+Lô đất của bạn
+Đất trống, của bạn. Xây được ngay, không phải trả tiền đất.
+Lô đất trống
+Đất chưa có chủ. Giá lô đất {1}.
+Đổ nát: 
+Tường không mái. Chỉ còn cách phá đi rồi xây cái mới vào chỗ này.
+Đang xây, chính tay bạn làm.
+Đang xây, số tuần còn lại: {1}.
+Bỏ hoang, cửa đóng đinh kín. 
+Có {1} trên {2} người ở. 
+Có {1} trên {2} người làm. 
+ Của bạn.
+ Của công.
+ Bạn sống ở đây.
+ Chỗ làm của bạn.
+Danh sách
+Nhà
+Việc làm
+Vào
+Xem thêm
+Việc ở đây
+Nhà ở
+Xây ở đây
+, thủ đô
+. {1} dân.
+Chạm vào một tòa nhà hoặc lô đất.
+Đang vẽ phố xá…
+Đang vẽ bản đồ…
+Xây nhà ở đây
+Bạn không ở nơi này.
+Giá đã gồm tiền phá thứ đang đứng ở đây: {1}.
+Mở việc làm ăn ở đây
+Bán đất cho chính quyền
+Bán đất cho chính quyền?
+Ngân khố không có tiền mua lại.
+Đã bán đất: {1}.
+Thu nhập
+chính bạn đang ở
+Giá
+Giá phụ thuộc vào: {1}.
+Thuê chỗ ở đây
+Mua và dọn vào
+Xin vào làm: 
+Lúc này bạn chẳng có việc gì ở đây.
+Xem trên sơ đồ
+Sản xuất
+Vui chơi
+Học hành và sức khỏe
+Địa phương
+Bỏ hoang và đổ nát
+Lô đất trống
+Dân số
+{1}, nhà còn {2} chỗ trống
+{1} chỗ làm, {2} người làm
+Thất nghiệp
+Đất nước
+Ngân khố
+Những gì có ở đây. Chạm để xem từng tòa nhà:
+Lịch sử nơi này
+Có đường sắt chạy qua đây.
+của bạn
+của công
+Không có nhà
+Nhà ở nơi khác
+Nhà riêng
+Ở với bố mẹ
+Căn hộ riêng
+Đang thuê nhà
+/tuần
+Bây giờ
+Kỹ năng
+Gia đình
+Số phận
+Học vấn
+Tay nghề
+Nhân vật: tố chất, kỹ năng, danh tiếng
+Ngoại hình
+Việc đã làm, tính nết
+Một đời không cốt truyện.
+Hằng ngày
+Nhà, gia đình, mọi người
+Tiền và việc làm ăn
+Chính quyền địa phương
+Đường phố, quân ngũ, rủi ro
+Mọi người
+Chuyện khác
+Nghe nói nơi bên cạnh đang cần người: {1}.
+Đời đã hết
+Bạn sống được {1} năm. Nguyên nhân qua đời: {2}. Nơi mất: {3}.
+Số ca đã làm
+Tiền còn lại
+Căn hộ
+Ở đây hết căn hộ trống rồi.
+Không đủ tiền.
+Căn hộ là của bạn. Chìa khóa đã nằm trong túi.
+Căn hộ, số phòng: {1}
+. Tình trạng nhà {1}/10.
+Tiền bảo trì nhà
+Không phải trả tiền thuê nữa. Khi bạn dọn sang chỗ khác, căn hộ sẽ được bán với giá bốn phần năm.
+{1} phòng
+Bạn đã có nhà riêng.
+Mua bằng tiền túi · {1}
+Nam
+Nữ
+Tên
+Ngẫu nhiên
+Giới
+-1 năm
++1 năm
+Hết điểm rồi: bớt chỗ nào đó trước đã.
+Mới sinh không ai có quá 7: phần còn lại do đời cho.
+Điểm còn lại: 
+từ 1 đến 7, 24 điểm cho sáu tố chất
+Tiếp: thế giới
+Vẫn còn điểm chưa dùng. Nếu cố ý thì bấm lần nữa.
+Tên nhân vật
+Cách
+Xóa hết
+Xóa
+Hủy
+Xong
+Ngoại hình
+Về già
+Ngựa, đầu máy hơi nước, dầu hỏa. Lá thư đi mất một tuần.
+Ô tô, radio, những chiếc máy bay đầu tiên.
+Đường nhựa, tủ lạnh, ti vi bên nhà hàng xóm.
+Nhà nào cũng có ti vi, viện nghiên cứu có máy tính.
+50 km
+Thế giới
+Số thành phố và làng: {1}, {2} × {3} km
+Số nơi: {1}, {2} × {3} km
+Xong trong nửa phút
+Xong trong gần một phút
+Xong trong một phút
+Năm bắt đầu
+Số nước
+mỗi nước có chính quyền và luật lệ riêng
+Mã thế giới
+ngẫu nhiên
+cùng một mã luôn cho cùng một thế giới
+nhỏ
+vừa
+lớn
+Cỡ thế giới
+Cốt truyện
+Mô phỏng
+Hiện thực
+Độ khó
+Ít ốm, ít chấn thương. Chữa bệnh rẻ hơn 25%.
+Rủi ro cao hơn. Tiền chữa bệnh đắt hơn 50%.
+Rủi ro và tiền chữa bệnh bình thường.
+Tiếp: số phận
+Có thể chép mã lại đưa cho bạn bè: họ sẽ có đúng bản đồ này. Để trống là thế giới ngẫu nhiên.
+Xóa hết
+Chẳng có chuyện gì
+Tiếp
+Hôm nay dừng ở đây
+số ngày còn lại: 
+Bạn được giao mảnh xa nhất, mà mặt trời đã khuất sau ống khói. Chỉ kịp đi một vòng, không kịp hai.
+Người làm chung không đến. Phần của người ấy để lại cho bạn, kèm cả cái mũ.
+Người ta báo chiều có mưa rào. Phải đi hết trước giọt đầu tiên, không chỗ nào giẫm lại hai lần.
+Có người đến kiểm tra, ngồi trên gò với cái ống nhòm. Ông ta xem bạn đi đứng thế nào.
+Sếp cá với hàng xóm rằng bạn sẽ làm xong trước bữa trưa. Còn bạn thì vừa mới được báo.
+Hôm qua làm qua quýt, hôm nay phải làm lại, trước khi có ai nhìn thấy.
+Cái xe đẩy kêu cót két, bánh xe còn dính vào chỉ vì nể nhau. Đi vòng thêm một lượt là nó không chịu nổi.
+Có bản vẽ đấy, nhưng trên đó in một vòng đáy cốc, đúng vào chỗ ghi kích thước chính.
+Hỏng một chi tiết mà hai mươi năm nay không ai làm nữa. Người thợ từng làm ra nó đứng ngay bên cạnh và không tin ở bạn.
+Hàng đặt cho tháp đồng hồ. Sai một ly là cả phố trễ giờ.
+Sếp mang đến một mảnh vỡ gói trong khăn tay và thì thào hỏi: «Làm được cái y hệt không?»
+Lưỡi dao tiện tốt cuối cùng. Mấy cái kia cho mượn rồi, chẳng ai nhớ là cho ai.
+Hai người đã làm hỏng mỗi người một cái, giờ đứng ngay sau lưng bạn. Thở.
+Bút chì gãy, giấy hết, chỉ có người nhờ là chưa hết. Đành phải nhớ tất cả trong đầu.
+Cả một đám cưới kéo đến, người nào cũng muốn khác người bên cạnh.
+Người ca bên ốm, để lại mẩu giấy ghi ai cần gì. Nét chữ cũng ốm.
+Một ông lão điếc, ba đứa trẻ và một bà cứ đổi ý luôn. Tất cả cùng một lúc.
+Lẫn thứ tự là hai người trong hàng sẽ đánh nhau. Họ đang khởi động rồi.
+Ông chủ dẫn bạn bè đến và khoe rằng ở chỗ bạn chẳng bao giờ nhầm thứ gì.
+Mai là ngày lễ, và cả phố nhớ ra chuyện ấy lúc năm giờ chiều nay.
+Tiền lẻ hết, kiên nhẫn của mọi người cũng hết. Chỉ còn bạn.
+Một người khách trả bằng cả bao xu đồng và xin đừng đếm vội trước mặt mình.
+Hôm qua sổ lệch một đô la, nên hôm nay ông chủ ngồi ghế đẩu ngay bên cạnh. Có cả sổ tay.
+Trong hàng người ta cãi nhau xem ai đứng sau ai. Chỉ có nhanh tay mới giảng hòa được.
+Đoàn kiểm tra đến, sáu người. Hai người đang giận nhau, một người nghễnh ngãng, còn chỗ cạnh cửa sổ thì có một.
+Phải xếp chỗ thi sao cho không ai chép được của ai. Học trò cũng đã chuẩn bị rồi.
+Chụp ảnh chung. Ai cũng biết mình nhất định không đứng cạnh ai.
+Họp phụ huynh: sáu cái ghế và bốn mối hiềm khích cũ.
+Theo ghi chép cũ, chỗ cần tìm nằm «đối diện cây sồi». Cây sồi người ta đốn rồi.
+Mất một thứ mà hôm qua chắc chắn còn. Mọi người đều đã tìm, giờ đến lượt bạn.
+Trên bản đồ có dấu thập, nhưng bản đồ gập đi gập lại nhiều quá, dấu thập rơi đúng nếp gấp.
+Chỉ đủ giờ cho ba lần thử. Người trước tìm hai tuần và khuyên nên bắt đầu từ góc.
+Ban đêm có người được chở đến bằng [1940:xe ngựa. Người đánh xe|xe tải. Người tài xế] vò cái mũ và chỉ nhìn mỗi mình bạn.
+Ca này hiếm, sách chỉ viết nửa trang. Nửa trang kia ai đó đã xé mất.
+Đèn chập chờn, mà tay thì phải vững. Cô y tá đã cầm sẵn một ngọn đèn.
+Người bệnh pha trò để bạn khỏi lo. Vậy là trông bạn lo thật.
+Người bệnh đau khắp nơi, nhưng đau lần lượt. Hôm nay đến lượt cái lưng.
+Ba người chữa ba bệnh khác nhau, mà ốm thì giống hệt nhau.
+Người bệnh bảo mình khỏe. Vợ ông ta đưa đến, và bà ấy không đồng ý.
+Đứa bé im lặng, chỉ vào bụng con gấu bông. Con gấu cũng im lặng.
+Đơn thuốc này bác sĩ viết trên tàu hỏa. Xem ra tàu xóc.
+Cần thêm đúng một hạt nữa, không phải hai. Cái cân đã già và thích được người ta chiều.
+Một người mẹ đợi bên ô cửa, tay cầm sẵn cái lọ. Bột thuốc trong tủ chỉ còn đủ một lần.
+Hai cái lọ không nhãn. Một lọ chữa bệnh, lọ kia để cọ bồn rửa.
+Dưới hầm có nước, trên các căn hộ thì không. Người ở đây cho rằng phải ngược lại mới đúng.
+Người thợ trước nối mọi thứ với mọi thứ rồi đi mất. Không để lại địa chỉ.
+Áp suất đang tụt, cái kim run. Sếp cũng run, nhưng sếp không phải đồng hồ đo.
+Có tiếng gõ ở đâu đó. Nhà thì cũ, ống thì nhiều, tiếng gõ thì có một.
+Bản báo cáo thừa một số không. Ai cũng nhìn thấy, và ai cũng nghĩ là phải thế.
+Kiểm toán viên đã cởi áo khoác. Chênh lệch giữa hai cột thì nhỏ và rất bướng.
+Người kế toán cũ viết số bảy giống số một. Hay là ngược lại, giờ chẳng còn ai mà hỏi.
+Ba người cùng giữ một quyển sổ, mỗi người làm tròn theo một kiểu.
+Bốn người tự đến và kể hết. Khổ nỗi mỗi người kể một đằng.
+Tất cả cùng ở trong một phòng, mà không ai thấy ai đã mở cửa sổ.
+Một người nói dối vì sợ, một người vì quen miệng, hai người nói thật và đang tự ái.
+Các nhân chứng ngồi thành hàng và chữa lời cho nhau. Đến lúc phải làm cho ra nhẽ.
+Ca sĩ chính khản giọng, mà khán giả đã ngồi cả rồi. Trong tờ chương trình có tên bạn, viết tay.
+Giai điệu được ngân theo trí nhớ, một lần, và nhanh. Bảo ngân lại thì họ ngượng.
+Một người khách già xin đúng bài hát đã chơi trong đám cưới mình. Tên bài thì không nhớ.
+Nhạc trưởng ở trong khán phòng. Ông ngồi hàng cuối và tưởng không ai thấy.
+Hôm nay bạn cãi nhau với cánh cửa lần thứ hai. Cánh cửa đúng.
+Ai đó đánh rơi cái vung, bạn nghĩ ra ba câu đáp, câu nào cũng cay. Người đánh rơi là bạn.
+Đêm bạn nằm soạn thư cho một người chưa từng làm gì bạn. Được bốn trang.
+Người quen bắt đầu nói với bạn khẽ hơn và ngắn hơn. Người ta nói thế với con chó mà mình chưa hiểu tính.
+Bạn đếm bậc thang, rồi đếm đèn đường, rồi đếm hơi thở của mình. Chẳng cái nào khớp.
+Có người hỏi mấy giờ rồi, và bạn suýt khóc. Lúc ấy là kém mười lăm.
+Bụng bạn cử một bài hành khúc. Người qua đường ngả mũ chào.
+Bạn mơ thấy món canh. Rõ từng chi tiết, có cả rau mùi tây.
+Bạn đứng bên này phố ngửi tiệm bánh mì bên kia, cho đến khi người ta mời đi chỗ khác.
+Bạn ngủ đứng. Chẳng ai để ý, vì bên cạnh cũng có một người đứng y như thế.
+Bạn bỏ muối vào trà rồi uống hết. Một tiếng sau mới thấy có gì khác.
+Cầu thang hôm nay dài hơn hôm qua. Bạn ngồi nghỉ ở giữa chừng, như ngồi ngoài ga.
+Người ta nói gì đó, bạn cứ gật. Giờ thì hình như bạn đã hứa chuyện gì rồi.
+Cái áo khoác thành ra rộng. Áo thì có thay đổi gì đâu.
+Bà hàng xóm nhìn bạn rồi lẳng lặng mang sang một lọ mứt. Bà chỉ nhìn người ốm như thế.
+Trong gương có ai xanh xao đang đợi bạn đi cho khuất mắt.
+Khách đặt hàng đứng ở cửa, nhất định không về. Sếp hứa {1} cho ai ở lại làm tối nay.
+Đã hứa mai giao, hóa ra «mai» là hôm nay. Làm buổi tối được {1}.
+Người mới, ngay ngày đầu đã đeo tạp dề ngược ra sau và lấy thế làm hãnh diện. Phải có ai để mắt đến.
+Người ta dẫn đến cho bạn đứa cháu của sếp. «Cháu nó có năng khiếu», sếp nói rồi đi thật nhanh.
+Hàng làm xong người ta đang gói lại, mà bạn thấy bên trong có chỗ không ổn. Ngoài bạn chẳng ai thấy. Lỗi này bị trừ {3}.
+Ai đó ở ca đêm làm vội rồi về ngủ. Sáng ra có kiểm tra, và cùng với nó là khoản trừ {3}.
+Cùng một món đồ mà người ta khuân qua cả sân rồi lại khuân về. Bạn đi theo sau đúng một lần là hiểu hết.
+Bạn xê dịch hai cái thùng, và việc chạy nhanh hơn. Giờ thì hoặc ghi chuyện này lại, hoặc trả hai cái thùng về chỗ cũ.
+Đúng ngày lĩnh lương, thu ngân treo lên ô cửa tờ giấy «Về ngay» rồi đi lối sân sau.
+Thay cho tiền, người ta phát một tờ giấy có đóng dấu: «Cam kết trả». Những người điềm tĩnh nhất đã đội mũ ra về.
+Ông chủ bảo tiền đang trên đường đến. Trên đường đã mấy ngày thì không ai nhớ.
+Người làm cùng ca tái mặt, ngồi bệt xuống sàn. Bảo là ngồi một phút thôi. Cái phút ấy sắp dài đến hết ca.
+Một đồng nghiệp đang sốt vẫn đi làm, vì ở nhà có bốn miệng ăn. Cầm gì rơi nấy.
+Chỗ bên cạnh bỏ trống, trên móc treo cái áo khoác của người ta. Định mức cho hai người thì không ai bỏ.
+Một người xách cặp hỏi, nếu cháy thì lối ra ở đâu. Sếp chỉ vào bạn.
+Thanh tra ghi vào sổ, chẳng hỏi gì cả. Rồi ông ta hỏi, và hỏi ngay bạn.
+Người thì cưới, người thì về hưu, dồn cả vào một tối. Mỗi người góp $3 và một bài hát.
+Phòng kế toán mang bánh nướng đến, rồi mọi chuyện tự nó diễn ra. Góp mỗi người $3, mà mai phải dậy sớm.
+Trong thùng là cái máy mới và lá thư của nhà máy: «Xin chúc mừng». Ngoài ra thư không viết gì thêm.
+Từ nay mọi việc phải làm theo lối mới. Lối mới ra sao thì sẽ nói sau, còn làm thì làm từ sáng nay.
+Trên bàn sếp có một tấm vé. Vé ghi tên bạn, đi {c}. «Bất ngờ chưa», sếp nói.
+Người vẫn hay đi {c} đã lấy vợ và không muốn đi nữa. Còn lại bạn.
+Từ {c} có bức điện ba chữ: «Đến sẽ thấy». Sếp nhìn bạn.
+Người ta trải bản đồ ra bàn. Hóa ra {c} nằm dưới lọ mực, thế nên mới bị quên. Phải có người đi.
+«Chuyện vặt ấy mà», sếp nói. «Đi {c}. Có điều người đi lần trước vẫn chưa về».
+Phòng kế toán tìm được tiền cho chuyến đi. Nơi đến là {c}. Phải đi cho nhanh, trước khi họ tìm ra chỗ khác để tiêu.
+Ở {c} người ta nhớ bạn. Ai nhớ và nhớ vì chuyện gì thì không viết, nhưng họ xin cử đúng bạn đến.
+Sếp đi vắng ba ngày và bảo: «Ở đây <anh|chị> thay tôi». Sếp nói trước mặt mọi người, và mọi người đều nhớ.
+Trên bàn sếp có mẩu giấy: «Tự quyết đi». Giấy viết cho ai thì không ghi, nhưng cái bàn đã được kê sang chỗ bạn.
+Người mới cái gì cũng hỏi, cả những việc xưa nay bạn vẫn làm mà chẳng nghĩ. Giờ thì bạn phải nghĩ.
+Bạn được giao một người học việc. Người ấy đến trước cả bạn, ngồi xuống và đợi cuộc đời bắt đầu.
+Theo bản vẽ thì cánh cửa mở vào tường. Bản vẽ đẹp, có lồng khung, do em trai giám đốc làm.
+Giấy tờ lẫn lộn mét với xăng-ti-mét. Thành ra một cái tủ rất to hoặc một cái kho rất nhỏ.
+Hãng lâu đời đến nỗi không ai nhớ là bao nhiêu năm. Trên bánh kem người ta cắm dấu hỏi.
+Giám đốc bảo: «Không bày vẽ gì nhé». Bài phát biểu của ông dài sáu tờ.
+Cả ca trang trí hội trường, và dây hoa rơi trúng kế toán. Ông bảo thế là phải.
+Con sông ở {c} đi dạo và không về nữa. Một cái bậc thềm trôi dọc phố chính, trên thềm có con mèo.
+Đêm qua chuông ở {c} đổ hồi. Đến sáng nước ngập đầu gối, dưới hầm thì ngập đến cổ.
+Con đập ở {c} đứng vững bốn mươi năm và đã mệt. Người ta khuân lên gác xép nào ghế, nào con, nào bột mì.
+Mưa chín ngày liền. Sang ngày thứ mười, hàng rào ở {c} trôi đi, rồi đến chủ hàng rào.
+Mưa đá dập nát lúa mì trong hai mươi phút. Các cụ già đi trên đồng, không nói gì.
+Mùa hè khô hạn, bông lúa lép kẹp. Trước lò bánh người ta xếp hàng từ sáu giờ sáng, cái bánh giờ bé hơn nắm tay.
+Châu chấu ăn sạch mọi thứ rồi bay tiếp, no nê. Báo khuyên nên ăn ít hơn và vui vẻ hơn.
+Chuông ở {c} đổ sang ngày thứ hai. Trường học đóng cửa, bọn trẻ thoạt đầu mừng lắm.
+Ở {c} người ta chào nhau từ xa. Cửa sổ treo rèm trắng, bác sĩ ngủ trên [1930:xe ngựa|ô tô] giữa hai ca bệnh.
+Bắt đầu từ một con phố. Giờ thì cả {c} đều ho, kể cả những người không tin.
+Sáng nay {c} lặng ngắt: không một tiếng còi nhà máy. Người ta đứng trước cổng, tay đút túi.
+Tiền công bị cắt, và {c} không đi làm. Chỗ của bạn trong hàng người vẫn còn trống, họ đang giữ.
+Bên ngoài {c} người ta đóng cái cọc đầu tiên. Đến chiều quanh nó đã có lán thợ, nhà ăn và một ông thợ ảnh.
+Ba ngày nay xe chở đá cứ chạy qua {c}. Ai có hai tay và ít nhất một chiếc găng là họ nhận.
+Sau một đêm, quảng trường ở {c} mọc đầy lều. Có mùi bánh gừng, mùi ngựa và mùi tiền của người khác.
+Đu quay khổng lồ đã về đến {c}. Từ trên cao thấy được làng bên và quần áo của chính mình trên dây phơi.
+Ở {c} có hội chợ. Lực sĩ bẻ cong móng ngựa, bên cạnh bác thợ rèn nắn thẳng lại rồi đem bán.
+Sàn chứng khoán sập hôm Thứ Ba. Sang Thứ Tư, người ta đuổi việc những ai không biết sàn chứng khoán là gì.
+Các cửa hàng viết lên kính «Bán hạ giá», rồi «Bán hết», rồi chỉ còn «Cho thuê».
+Trên hàng rào dán giấy «Cần người», tờ nọ chồng lên tờ kia. Thợ mộc bắt đầu chọn xem xây cho ai.
+Người ta mua mũ. Tờ báo coi đó là dấu hiệu tốt nhất.
+Trong gói có cái bánh nướng, bọc bốn lớp báo. {n} viết lên mẩu giấy: «Ăn ngay đi, còn báo thì đọc sau».
+Cái hộp buộc bằng sợi dây bạn nhớ từ hồi bé. Bên trong là táo khô, tất và cái khăn cũ của bạn: {n} tìm thấy nó sau tủ.
+{n} gửi một lọ nấm và đôi tất. Trên lọ ghi năm, trên tất có miếng vá hình trái tim, tình cờ thôi.
+Gói hàng đến nơi thì méo mó: mật ong, tất và lá thư lấm tấm mật. Cái chính, {n} viết, là không đổ giọt nào.
+{n} viết về thời tiết liền hai trang. Đến trang thứ ba mới vỡ lẽ: thời tiết giờ vào cả trong phòng.
+«Đừng lo», thư của {n} mở đầu như thế. Tiếp theo là cái mái, cái thang, và chuyện chỉ còn một tí nữa là tới mái.
+{n} gửi một bức vẽ mái nhà có các dấu chấm. Có mười một chấm. Bên dưới ghi: «Những chỗ khác khô ráo».
+Rạng sáng, {c} nhận tin từ [1930:một kỵ mã, ngựa sùi bọt mép|một người phóng mô tô, bụi phủ kín mình]: đêm qua giặc đã vượt biên giới. Hàng người mua muối xếp xong từ trước khi [1950:viên thư lại|phát thanh viên] đọc hết tin.
+Ba kẻ chắn ngang đường. Tên lớn tuổi nhất lịch sự nhấc mũ lên, cho thấy dưới mũ chẳng có gì tử tế.
+«Có điếu thuốc nào không?» Bạn bảo không. «Thế cùng nhau tìm nhé?» Bọn chúng ba đứa.
+Ngọn đèn đường tắt đúng ngay trên đầu bạn. Bên cạnh có ai thở dài, ai đó nữa ho một tiếng, kẻ thứ ba bảo: «Ví đâu».
+Khóa còn nguyên, mà tủ thì rỗng. Trên bàn có mẩu giấy: «Xin lỗi, chúng tôi vội quá».
+Chúng ra lối cửa sổ, để lại dấu giày trên bệ. Cỡ bốn mươi ba, đế mòn vào phía trong. Chậu hoa được nhấc sang bên, rất cẩn thận.
+Nhà của dì bạn giờ là của người khác. Câu chuyện dừng lại ở đó.
+Việc mới. Mười hai tuần tính lại từ đầu.
+Đời thường
+Quê nhà, một ít tiền, không bí mật nào
+Làng heo hút
+Không bệnh viện, không việc làm, trong túi có $6
+Thành phố đổ nát
+Một nửa số nhà đã sập. Nhà bạn còn đứng
+Phố giàu, chân què
+Tiền thì có, nhưng bước nào cũng nặng hơn
+Phố giàu, mặt bỏng
+Ra đường ai cũng ngoái nhìn, văn phòng không ai gọi
+Phổi yếu
+Bác sĩ bảo phải rời xa khói nhà máy
+Điếc
+Đôi tay thợ giỏi và bốn bề im lặng
+thợ đồng hồ, biết nói bằng tay
+Món nợ gia đình
+Bố để lại cái tên và $180 tiền nợ
+Ra tù
+Tự do, $11 và cái tiền án ai cũng thấy
+bạn tù cũ
+Thừa kế
+Nơi xa lạ và căn nhà sắp sập
+Người tị nạn
+Đất khách, không họ hàng, không người quen
+Trẻ mồ côi tìm chị
+Hai người bị chia cắt ở trại mồ côi nhiều năm trước
+Người lính sau chiến tranh
+Ba lô, chấn động não và lá thư của người khác
+Thủy thủ trên bờ
+Tàu bị thải, còn đi trên đất thì bạn quên rồi
+cùng tàu với bạn
+Bị truất thừa kế
+Nhà giàu, cửa đóng, một bộ vét
+Họa sĩ không xu dính túi
+Có một bức vẽ thành công, mà chủ nợ đang giữ
+Người đi đày
+Bị đày vì một bài báo. Thứ Sáu nào cũng phải trình diện
+Đất cầm cố
+Căn nhà, thửa ruộng, con bò và $140 nợ ngân hàng
+Què chân
+Đi lại tốn sức gấp rưỡi, sức mang giảm 4 kg. Có gậy, có xe hoặc được ngồi làm việc thì đỡ.
+Bỏng mặt
+Văn phòng ngại nhận, cho đến khi bạn có nửa năm thâm niên. Có bộ vét thì đỡ.
+Sức khỏe không quá 90, hay ốm hơn. Ở nơi không khói, có áo ấm và một mái nhà thì đỡ.
+Nói chuyện mãi mới thân, văn phòng ít nhận hơn. Có máy trợ thính thì đỡ (từ năm 1930).
+Chấn động não
+Căng thẳng mỗi ngày tự tăng, tệ nhất là khi im ắng. Có người bên cạnh, được nghỉ ngơi và đi trọn một câu chuyện thì đỡ.
+Tiền án
+Khó xin việc hơn, cho đến khi bạn làm đủ 26 tuần.
+Người lạ
+26 tuần làm việc đầu tiên, người ta tin bạn chậm hơn.
+Tờ giấy nợ cũ
+Dọn ngăn kéo của bố, bạn thấy một tờ giấy nợ: hai mươi năm trước, một người tên Yevsey ở {c} vay tiền và không trả. Giấy đã ố vàng, nhưng chữ ký còn rõ.
+Có dịp thì ghé
+Đi đến {c}
+Yevsey hóa ra là một ông lão tay lấm bột đến khuỷu: ông có một lò bánh nhỏ. Ông đọc tờ giấy, ngồi xuống và im lặng hồi lâu. «Ngày ấy bố <anh|chị> đã cứu cả nhà tôi», ông nói.
+Lấy $30, tất cả những gì ông có
+Xóa nợ
+thợ bánh
+Xin ông dạy nghề
+Sống cuộc đời của mình thêm hai tháng
+Có thư từ {c}. Yevsey viết chữ to: lò bánh đã mở rộng, trên biển hiệu giờ có cả họ của bạn. Trong phong bì có tiền.
+Có thư từ {c}. Yevsey viết chữ to: cả mùa đông lò bánh đóng cửa, sang xuân lò lại ấm. Ông không để bụng. Trong phong bì là tiền lãi của món nợ, đủ đến từng xu.
+Có thư từ {c}. Yevsey viết chữ to: ông đã nhận người học việc mới, nhưng bột trong tay người ấy không biết hát như trong tay bạn. Trên biển hiệu giờ có cả họ của bạn. Trong phong bì có tiền.
+Giữ lá thư
+Con đường rời làng
+Bà bảo: người ta chỉ rời nơi này một lần. Làng không có bác sĩ, không có tiệm bánh, đến nơi gần nhất là {c} phải đi mất một ngày. Tiền đường và tuần đầu tiên cần ít nhất $25.
+Dành dụm $25: làm ở trang trại, hái quả rừng, ai thuê gì làm nấy
+Tiền đã đủ. Buổi tối, một người hàng xóm sang: làng định đào giếng, còn thiếu $20 và người làm. «Có đi thì cả làng cũng hiểu», người ấy nói.
+Góp $20 đào giếng
+Giếng
+Giữ tiền và đi
+Đến được {c}
+{c}. Tiếng chuông tàu điện, biển hiệu, chẳng ai chào ai. Ở đây không ai biết bạn con nhà ai, từ đâu đến. Muốn thành người thế nào cũng được, nhưng phải bắt đầu từ một góc có mái che.
+Thuê chỗ ở và làm việc bốn tuần
+Có thư từ làng. Bà dặn đừng gửi tiền, hãy về ăn lễ. Bên dưới có nét chữ của ai khác: «Bọn trẻ hỏi, làm cách nào mà được như thế».
+Có thư từ làng, kèm một lọ nước giếng nhỏ gắn xi. Bà dặn đừng gửi tiền, hãy về ăn lễ. Bên dưới có nét chữ của ai khác: «Bọn trẻ hỏi, làm cách nào mà được như thế».
+Mời bọn trẻ lên với mình
+theo chân bạn đến đây
+Gửi về nhà $15
+Vực thành phố dậy
+Nửa số phố chỉ còn là gạch vụn. Giếng bị lấp, bác sĩ đã đi, ban đêm chỉ có một ngọn đèn sáng: đèn nhà bạn. Người ta ngủ dưới hầm và nhìn sang nhà bạn: nó còn đứng, tức là đứng được.
+Cùng mọi người dọn gạch vụn
+Làm việc ở đây 3 tuần hoặc sửa nhà mình lên 4/10
+Người ta tụ tập ở quảng trường. Tiền chỉ đủ cho một việc, và họ cãi nhau đến khản tiếng. Rồi tất cả im bặt và quay về phía bạn.
+Giếng nước và dọn rác ($15 tiền túi)
+Mở trạm xá ($15 tiền túi)
+Đội tuần đêm ($5 tiền túi)
+Sống ở đây nửa năm
+Ở góc phố mới mở một cửa hàng. Không phải kho cứu tế, mà là cửa hàng, có bảng giá và ông chủ hay càu nhàu. Người ta mời bạn đến tòa thị chính: «Phải có người dẫn dắt nơi này. Chúng tôi sẽ ký tên ủng hộ <anh|chị>».
+Nhận lời và chuẩn bị tranh cử
+Từ chối: lo nhà mình đã đủ
+Theo cách của mình
+Bạn quen rồi: người ta thấy cái tật trước, thấy bạn sau. Trên báo có mẩu tin nhỏ: ở {c}, những người thợ và viên chức tàn tật lập chung một tổ hợp. Họ cần thêm tay và cần thêm đầu.
+Ghi nhớ địa chỉ
+Tổ hợp ồn ào. Chẳng ai thương hại, cũng chẳng ai nhìn đi chỗ khác. Tổ trưởng Vera chỉ lên các giá hàng: «Muốn gì nào? Một cái nghề, một món đồ cho ngày đỡ nhọc, hay những con người để tìm đến?»
+Nghề: học các bác thợ
+Món đồ ($10 tiền vật liệu)
+Họ làm cho bạn: {1}.
+Con người
+tổ trưởng
+Làm đủ 12 tuần, việc gì cũng được
+Ngoài phố, một cậu chừng mười sáu tuổi chặn bạn lại. Cậu cũng mang cái tật ấy, và nhìn bạn như thể bạn biết câu trả lời. «Người ta nhận <anh|chị> vào làm. Làm thế nào ạ?»
+Kể thật hết và giúp cậu ấy
+học trò của bạn
+Cho địa chỉ tổ hợp
+Khuôn mặt
+Bạn chỉ soi gương khi có việc. Ngoài phố, một người phụ nữ cầm máy ảnh chặn bạn lại: «Rosa, chuyên chụp chân dung. Người đẹp tôi chụp chán rồi, ai cũng giống ai. <Anh|Chị> ngồi cho tôi chụp nhé?»
+Ngồi trước ống kính
+Xin học chụp ảnh
+Làm đủ sáu tuần, việc gì cũng được
+Bạn đã chụp cả con phố nhà mình. Trong ảnh ai cũng nhìn thẳng: trước mặt bạn, chẳng ai sợ mình lên ảnh xấu. Rosa lật từng tấm và không nói gì. Với cô, thế là khen.
+Bức chân dung treo trong tủ kính. Người ta nhìn vết sẹo trước, rồi quay lại để nhìn đôi mắt. Rosa đếm những người quay lại: «Bốn mươi mốt. Thị trưởng được có hai».
+Mở triển lãm ($15)
+Xin thư giới thiệu
+Kết bạn thật lòng với một người
+Rosa mang đến một phong bì. Trong đó có mọi tấm ảnh chụp bạn, từ tấm đầu tiên đến tấm hôm qua. «Thấy chưa», cô nói, «vết sẹo vẫn là một. Còn gương mặt thì mỗi lần một khác».
+Treo tấm hôm qua lên tường
+thợ ảnh
+Giữ lấy tấm đầu tiên
+Không khí trong lành
+Bác sĩ nghe phổi bạn, rồi nghe cái ống khói nhà máy ngoài cửa sổ. «Một trong hai phải đi. Ống khói thì nó không đi đâu». Trên đơn thuốc chỉ có một từ: {c}.
+Cất đơn thuốc vào túi
+Hỏi mình còn bao lâu
+«Lâu hơn cái ống khói», bác sĩ đáp, rồi kê thêm cả đi dạo.
+{c}. Không khí có mùi cỏ khô, ngoài ra không mùi gì nữa. Bà Marta hàng xóm đếm to từng hơi thở của bạn và pha thứ gì đó đắng nghét. «Đến mùa thu là thở khỏe như bò», bà hứa. Đấy là lời khen.
+Ngày nào cũng uống thứ đắng ấy
+Sáng nào cũng leo đồi
+Sống ở đây mười hai tuần
+Bạn leo lên đồi, đến đỉnh mới nhận ra mình chưa dừng lại lần nào. Dưới kia, bà Marta cầm thìa chỉ bạn cho hàng xóm xem: «Công tôi đấy».
+Xuống ôm bà Marta
+chữa bệnh cho bạn bằng lá thuốc
+Đứng trên đồi hét một câu thật dài
+Lặng im
+Bác thợ Akim nói chuyện với bạn bằng tay. Hôm nay bác mang đến cái đồng hồ mà ba người đã chịu thua: «Nó gõ, mà họ không hiểu gõ ở đâu. Tai làm vướng họ».
+Tháo ra, nghe bằng ngón tay
+Xin bác chỉ lại lần nữa
+Nâng tay nghề lên 40
+Đồng hồ chạy. Người ta bàn tán về bạn, bạn đọc được trên môi họ. Có hai người tìm đến: một ông chủ mời vào chỗ làm tốt, và mẹ của một cô bé điếc xin bạn dạy con mình lấy một thứ gì đó.
+Dạy cô bé
+Xin ông chủ thư giới thiệu
+Làm đủ mười tuần, việc gì cũng được
+Bác Akim trao cho bạn bộ đồ nghề và mẩu giấy: «Lặng im thì không sửa được. Người ta làm việc trong đó». Bác ngồi ngay bên cạnh, đợi bạn đọc xong.
+Ôm bác thợ già
+Đáp bằng tay: «Vậy thì làm thôi»
+Món nợ của bố
+Bố để lại cái họ, cái mũ thủng và $180 tiền nợ. Chủ nợ Lazar không phải người ác, ông ta chỉ biết tính. «Mỗi tuần năm đô la», ông ta nói, «rồi tôi với <anh|chị> còn thân nhau nữa».
+Giảm nợ xuống $90 (trang «Số phận»)
+Lazar tự tìm đến. «Được một nửa rồi. Tôi nể đấy. Có cách xóa phần còn lại trong một buổi tối: mang giúp cái va li, và đừng hỏi bên trong có gì».
+Mang va li đi (có thể ra tòa)
+Ở nhà ga, một toán tuần tra chặn bạn lại. Tòa đã định ngày xử.
+Nợ đã xóa. Trong va li có gì, bạn không bao giờ biết.
+Từ chối và trả như trước giờ
+Trả hết nợ
+Lazar trả lại tờ giấy nợ. Mặt sau là nét chữ của bố: «Vay không phải để đánh bạc. Vay mua thuốc cho đứa nhỏ. Lớn lên nó sẽ hiểu». Đứa nhỏ ấy là bạn.
+Giữ tờ giấy nợ
+chủ nợ cũ
+Lá thư của đồng đội
+Trong lớp lót ba lô có một lá thư. Andrei đưa nó cho bạn vào đêm cuối cùng: «Có chuyện gì thì cậu tự tay mang đến. Đừng tin bưu điện». Trên phong bì đề {c}, không tên phố, không số nhà.
+Mang đến
+Đọc trước đã
+«Con trai, xây cầu khó hơn phá cầu. Vì thế con hãy xây». Bạn không đọc tiếp nữa và dán phong bì lại.
+Người đưa thư chỉ cho địa chỉ. Một người phụ nữ tay dính bột mở cửa, và nhìn cái áo lính của bạn là hiểu hết. Sau váy chị có một thằng bé nấp, mắt giống hệt Andrei. Hai năm nay thư không về nữa.
+Đưa thư và kể sự thật
+nướng bánh mì
+Nói rằng anh ấy hy sinh như một anh hùng
+Để lại lá thư và $15
+Trở lại đời thường: làm việc 8 tuần
+Đêm qua, lần đầu tiên bạn không choàng dậy vì im lặng. Sáng ra có bưu kiện: một ổ bánh mì và một tờ giấy kẻ ô ly. Thằng bé viết rằng nó sẽ làm người xây cầu, và hỏi bạn với bố nó đã bao giờ đứng trên một cây cầu chưa.
+Viết cho nó tất cả những gì bạn nhớ
+Gửi bộ đồ vẽ kỹ thuật · $8
+Bờ
+Đất không chòng chành, và vì thế mà buồn nôn. Thủy thủ trưởng bảo: «Thế là đến bến rồi. Giờ thì học mà sống ở chỗ cái nhà đứng im». Hãng tàu thanh toán lương và cho địa chỉ nhà ngủ trọ.
+Thuê chỗ ở và làm việc 4 tuần
+Thủy thủ trưởng mang đến một tin sặc mùi hắc ín: con tàu «Hải Âu» của bạn đang nằm ở {c}. Chưa bị đem rã lấy sắt vụn! Người ta neo nó lại và đang tìm người hiểu máy.
+Đến xem
+Đừng khơi lại
+Bạn ở lại trên bờ. «Hải Âu» thỉnh thoảng về trong mơ, thường là khi trời sắp mưa.
+«Hải Âu» nằm đó, han gỉ, vừa lạ vừa thân. Chủ tàu đưa ra hai đường: cho nó ra khơi lại, hoặc neo hẳn ở bến sông và mở quán ăn trên tàu. «<Anh|Chị> quyết đi. <Anh|Chị> nghe được nó».
+Ra khơi: nhận phần hùn và để nó đi
+Về bến: quán ăn «Hải Âu»
+đầu bếp quán ăn «Hải Âu»
+Cánh cửa đóng
+Bố nói câu ấy trước mặt khách, không hề cao giọng. Giờ bạn có một bộ vét, một nền giáo dục và không có chìa khóa. Ông quản gia già dúi vào túi bạn gói bánh mì: «Rồi <cậu|cô> sẽ làm họ phải ngạc nhiên cho mà xem, <cậu|cô> chủ ạ».
+Tự kiếm sống: làm đủ 10 tuần
+Ông quản gia đợi ở cổng chỗ bạn làm. Bố ốm và không cho ai đến gần. «Ông nhà sẽ không mở lời đâu. Nhưng cái ghế bên cửa sổ, ông đã xoay ra phía cổng».
+Đến
+Không đến
+Sống thêm hai tháng
+Công chứng viên bỏ mũ và lau kính. Di chúc được viết lại một ngày trước lúc cuối. Căn nhà được hiến làm bệnh viện, còn bạn được một phong bì: «Bố có thấy con ở cổng chỗ làm. Lưng con vẫn thẳng. Tha lỗi cho bố. Bố không biết cách nào khác».
+Công chứng viên bỏ mũ và lau kính. Di chúc được viết lại đúng buổi tối bạn đến. Căn nhà được hiến làm bệnh viện, còn bạn được một phong bì: «Con ngồi bên cửa sổ và im lặng. Bố con mình chưa bao giờ nói chuyện được như thế. Tha lỗi cho bố. Bố không biết cách nào khác».
+Công chứng viên bỏ mũ và lau kính. Người ta tìm thấy thư của bạn dưới gối bố, đọc đến rách cả nếp gấp. Căn nhà được hiến làm bệnh viện, còn bạn được một phong bì: «Bố trả lời theo cách bố biết. Tha lỗi cho bố».
+Nhận $150 và ghi nhớ
+Tặng tiền cho bệnh viện
+Bức tranh
+Bạn đã vẽ cả trăm tấm toan và được một bức tranh. Chủ nợ lấy nó để trừ món nợ $12, và giờ người ta kể rằng nó treo trong một phòng khách ở {c}, khách khứa đứng trước nó đều nín lặng.
+Nhìn nó thêm một lần
+Bà chủ phòng khách không biết tên người vẽ. Bà đề nghị ba điều: đặt một bức chân dung, một chỗ dạy vẽ, hoặc chính bức tranh ấy, nhưng phải trả $30.
+Vẽ chân dung
+Dạy trẻ con vẽ
+Chuộc bức tranh · $30
+Sống nửa năm mà không bỏ cọ vẽ
+Bức thứ hai tự đến, lúc gần sáng. Bạn lùi ra cửa, nhìn và hiểu rằng mình không còn hỏi nó có đẹp không nữa. Bảo tàng thủ đô cử đến một người cầm thước dây.
+Sau bức chân dung là các đơn đặt hàng, còn bức thứ hai tự đến, lúc gần sáng, giữa hai ông nhà buôn và một con chó. Bạn lùi ra cửa và hiểu rằng mình không còn hỏi nó có đẹp không nữa. Bảo tàng thủ đô cử đến một người cầm thước dây.
+Học trò hỏi vì sao bạn dạy mà không vẽ. Đêm ấy bạn ngồi vào vẽ. Đến sáng thì bức thứ hai đã đứng đó. Bảo tàng thủ đô cử đến một người cầm thước dây, học trò ra mở cửa.
+Bức thứ nhất treo trên đầu giường bạn và im lặng nửa năm. Rồi bên cạnh có bức thứ hai, và chúng bắt đầu trò chuyện. Bảo tàng thủ đô cử đến một người cầm thước dây.
+Bán cho bảo tàng
+Treo ở bệnh viện trong vùng
+Thứ Sáu xứ người
+Một bài báo đổi được một cái va li và một đường biên giới xa lạ. Thứ Sáu nào cũng phải đến chỗ viên cảnh sát ký tên. Ông ta ngáp, nhưng cuốn sổ thì vẫn mở sẵn.
+Ký tên
+Ký, và viết sai tên ông ta
+Làm việc 12 tuần, không thêm vụ nào ra tòa
+Viên cảnh sát đặt bút xuống. «Bên ấy nhờ chúng tôi đăng rằng <anh|chị> đã hối cải. Thế thì được về nhà. Còn báo của chúng tôi thì xin đăng vì sao không hối cải. Thế thì ở lại luôn».
+Viết sự thật
+Ký tờ hối cải
+Im lặng
+Sống ở đây thêm nửa năm
+Thứ Sáu bạn đến theo thói quen. Cuốn sổ đã gấp, bên trên là tách trà. «Ngồi đi, — viên cảnh sát nói. — Không phải trình diện nữa. Nhưng <anh|chị> cứ đến. Vắng <anh|chị>, ở đây chán lắm».
+Bài báo được dịch ra ba thứ tiếng, và viên cảnh sát đã đọc bằng tiếng của mình. Thứ Sáu, cuốn sổ đã gấp, bên trên là tách trà. «Ngồi đi, — ông nói. — Không phải trình diện nữa. Nhưng <anh|chị> cứ đến. Vắng <anh|chị>, ở đây chán lắm».
+Tờ hối cải đã đăng: lời của người khác, họ tên của bạn. Giấy tờ từ quê nhà đi mất nửa năm rồi cũng đến. Viên cảnh sát đặt chúng lên cuốn sổ đã gấp, để tách trà bên cạnh: «Đi được rồi đấy. Mà uống nốt cũng được».
+Ở lại: đây là nhà rồi
+chơi cờ vua
+Nhận giấy tờ: muốn đi thì đi
+Đất
+Ngân hàng gửi tờ giấy có quốc huy: $140, nếu không thửa ruộng sẽ đem đấu giá. Con bò nhìn như thể nó đã đọc rồi. Ông nội vẫn bảo: «Đất không phải để bán. Đất để mà đứng».
+Giảm nợ xuống $70 (trang «Số phận»)
+Có người đến, ủng sạch bóng. Đường cái sẽ chạy qua ruộng, và người ấy trả tiền ngay. Hàng xóm đứng im bên hàng rào: bạn mà nhượng thì ai cũng nhượng.
+Bán một dải lấy $60
+Gọi hàng xóm cùng mặc cả
+Từ chối
+Tờ giấy có quốc huy, bạn đốt rồi. Mùa xuân, từ dưới đất mọc lên đúng hàng lối thẳng tắp như thời ông nội. Trên bờ ruộng có thằng bé nhà bên đứng nhìn: «Dạy cháu với được không ạ?»
+Tờ giấy có quốc huy, bạn đốt rồi. Trên dải đất đã bán, đường cái chạy ù ù, còn bên cạnh mọc lên những hàng thẳng tắp, ít hơn thời ông nội đúng một hàng. Trên bờ ruộng có thằng bé nhà bên đứng nhìn: «Dạy cháu với được không ạ?»
+Giấy có quốc huy thì cả xóm đốt chung, nhà nào mang tờ nhà nấy. Đường cái phải đi vòng qua ruộng. Mùa xuân mọc lên đúng hàng lối thẳng tắp như thời ông nội. Trên bờ ruộng có thằng bé nhà bên đứng nhìn: «Dạy cháu với được không ạ?»
+Dạy nó
+Lập tổ hợp với hàng xóm
+Cái tên trên cửa
+Trong ngăn kéo mọi thứ vẫn như cũ: cặp kính, cái lược, cuốn vở kẻ ô. Trang đầu ghi tên và năm sinh của bạn, sau đó để trắng. Có vẻ cuốn vở vẫn đợi bạn viết tiếp.
+Ghi lại ngày đầu tiên
+Cất cuốn vở về chỗ cũ
+Tự đứng vững: làm việc 10 tuần
+Ngoài phố, một ông lão chặn bạn lại. «Giống như đúc. Cả dáng đi. Tôi còn nợ nhà <anh|chị> từ đời trước, lúc nào cũng định trả». Ông lục túi và nhìn bạn đầy hy vọng.
+Nhận tiền nợ
+Xin ông kể chuyện ngày xưa
+Sống nửa năm cuộc đời của mình
+Tấm biển trên cửa đã mờ. Bác thợ hỏi biển mới khắc tên nào: tên cũ, tên bạn hay cả hai. Chỗ thì đủ cho hai.
+Cả hai tên
+Chỉ tên mình
+Giữ tấm cũ
+Cái kệ thứ ba
+Trên gác xép có ba cái kệ. Kệ thứ nhất để đồ của người khởi đầu tất cả, kệ thứ hai để đồ của người bạn còn nhớ rõ. Kệ thứ ba trống không, mà bụi thì đã có ai lau.
+Đặt lên đó cái tách của mình
+Khóa gác xép lại
+Làm việc 12 tuần dưới tên của chính mình
+Ở tòa thị chính, [1950:thầy ký|viên thư ký] già ngước lên khỏi tờ giấy: «Lại là <anh|chị> à?» Rồi ông xin lỗi: ông đã ba lần làm giấy tờ cho nhà bạn, và lần nào cũng tưởng vẫn là một người.
+Hỏi người trước là người thế nào
+«Không, lần này là tôi»
+Sống một năm cuộc đời của mình
+Kệ thứ ba đã kha khá: tấm vé, cái cúc áo, đơn thuốc, chiếc chìa khóa không biết của ổ nào. Dưới nhà, một đứa nhỏ hỏi có làm thêm kệ thứ tư được không.
+Đóng kệ thứ tư
+«Dọn cái thứ ba trước đã»
+Cái tách thứ hai
+Buổi sáng bạn dọn ra bàn hai cái tách. Cái thứ hai bạn không cất đi. Hàng xóm sang, ngồi phía bên kia bàn và nói chuyện thời tiết.
+Kể họ nghe hai người đã gặp nhau thế nào
+Cùng ngồi im
+Sống qua hai tháng
+Trong túi chiếc áo khoác cũ có tờ giấy ghi việc cần làm, không phải chữ của bạn. Chín việc đã gạch được sáu. Việc thứ bảy: «Sửa cái cổng, lần này sửa thật».
+Sửa cái cổng
+Để tờ giấy về chỗ cũ
+Sống tiếp nửa năm
+Cái tách thứ hai vẫn để trên kệ. Hôm nay có khách, và bạn đã rót trà vào đó trước khi kịp nghĩ. Chẳng có gì xảy ra. Trà ngon.
+Cái cổng hết kêu cọt kẹt, và bạn bắt đầu nghe được ai đang đến. Hôm nay có khách, và bạn đã rót trà vào cái tách thứ hai trước khi kịp nghĩ. Chẳng có gì xảy ra. Trà ngon.
+Rót cho cả mình
+Không phải người họ đợi
+Công chứng viên soát họ tên đến hai lần. Bạn là họ hàng xa đến nỗi nhìn bức chân dung ở tiền sảnh không thấy nét nào quen. Chìa khóa tra đến lần thứ ba mới vừa.
+Chào bức chân dung
+Chuyển nó ra hành lang
+Làm việc ở đây 10 tuần
+Bà hàng xóm bưng sang món ăn mà bà «vẫn mang sang đây». Bà kể về một người bạn không hề biết, và vuốt lại cái khăn ăn như thể bà đang ở nhà mình.
+Hỏi cặn kẽ mọi chuyện
+Trả lại đĩa, đầy thức ăn
+Ngoài phố có người gọi bạn bằng họ của người trong tranh, và bạn quay lại. Về nhà, bạn nhìn bức chân dung rất lâu. Cái mũi thì đúng là của bạn.
+Treo ảnh mình bên cạnh
+Lau bụi khung tranh
+Lần thứ hai
+Cánh cổng đóng lại sau lưng. Trong túi có $11 và một tờ giấy ra tù. Viên quản ngục dặn lúc chia tay: «Tháng đầu quyết định tất cả». Grisha, bạn tù của bạn, đã đợi sẵn bên kia đường.
+Gật đầu chào rồi đi tìm việc
+Làm việc 4 tuần
+Nửa đêm Grisha đến, ôm một cái gói. «Cất hộ một tuần, cậu được $30. Cậu biết đấy, tớ còn biết tìm ai nữa». Cậu ta không nhìn vào mắt bạn.
+Nhận gói và $30
+Hai hôm sau người ta đến khám nhà. Tòa đã định ngày xử.
+Rủ cậu ta về làm cùng chỗ
+làm ăn lương thiện
+Có đủ 26 tuần làm việc lương thiện
+Tòa thị chính cấp cho bạn tờ giấy mới. Trong đó có tên, nghề và thâm niên. Dòng về án tù không còn. Viên chức thậm chí không ngẩng đầu: với ông, đó là một Thứ Ba như mọi Thứ Ba.
+Gấp tờ giấy và bước ra phố
+Nhà của dì họ
+Bạn chưa gặp dì ấy lần nào. Dì để lại cho bạn ngôi nhà: mái võng xuống, giữa phòng lớn mọc một cây bạch dương, hàng xóm thì cá cược xem nó trụ được đến mùa đông nào.
+Sửa nhà lên 4/10 (Nơi này → Nhà ở)
+Dưới tấm ván sàn có cái hộp sắt đựng thư. Cả đời dì trao đổi thư với một người chỉ ký bằng một chữ cái. Người buôn đồ cổ trả $35. Trên phong bì có địa chỉ người gửi.
+Bán những lá thư
+Viết đến địa chỉ ấy
+Đưa ngôi nhà lên 8/10
+Ngôi nhà đứng thẳng, cửa sổ sáng đèn. Trước hiên có một ông lão mặc áo khoác đi đường, tay cầm mũ. Ông nói ông đến muộn bốn mươi năm, và xin được ngồi trong phòng lớn năm phút.
+Đặt ấm nước lên bếp
+bạn của dì
+Tiếng nước người
+Bạn qua biên giới với một cái tay nải. Ở đây người ta chào nhau kiểu khác và im lặng cũng kiểu khác. Bà chủ nhà ngủ trọ ghi sai tên bạn, mà bạn không đủ chữ để sửa.
+Thuê chỗ ở và tìm việc
+Ở chợ bạn nghe thấy tiếng nước mình. Một người phụ nữ dắt con đang đếm tiền lẻ mà đếm mãi không xong: tay run. Một tháng trước, người ấy là bạn.
+Cho $10 và chỉ chỗ ngủ trọ
+đồng hương
+Chỉ đường cho chị ấy
+Đi lướt qua
+Làm việc 26 tuần
+Viên chức đọc to họ của bạn, không sai chữ nào, rồi chìa ra cuốn hộ chiếu. Ngoài cửa, bà hàng xóm hỏi mấy giờ rồi mà không nhận ra bạn nói lơ lớ. Bạn trả lời, và sau đó mới hiểu là mình vừa trả lời mà không cần nghĩ.
+Ở lại
+Người chị
+Người ta dắt hai chị em đi theo hai hành lang khác nhau khi bạn bảy tuổi. Về chị, bạn chỉ còn nửa tấm bưu thiếp có cái cối xay gió. Hồ sơ trại mồ côi lưu ở {c}.
+Đến chỗ lưu hồ sơ: {c}
+Ông giữ hồ sơ lắc đầu: theo quy định thì không được đưa ra. Trên bàn ông là tách trà nguội và chồng hồ sơ cao đến trần.
+Đưa $10
+Xếp hồ sơ giúp ông một ngày
+Kể về tấm bưu thiếp
+Ông im lặng rất lâu. Rồi cuối cùng cũng mở tủ.
+Đã có địa chỉ: {c}
+Người phụ nữ ra mở cửa có đôi lông mày của bạn. Bạn lặng lẽ chìa tấm bưu thiếp. Chị vào trong phòng, lục ngăn kéo loảng xoảng hồi lâu, rồi mang ra nửa kia của cái cối xay gió.
+Ở lại bên chị
+chị của bạn
+Nhà chị có một phòng cho bạn: từ nay ở đây bạn không mất tiền nhà.
+Viết thư cho nhau
+Cả mười bảy số phận đã sống xong. Còn lại một cuộc đời thường.
+Số phận đã sống: {1} trên {2}.
+{1}: chuyện đã kết thúc.
+Chuyện đã kết thúc.
+Đợi bạn quyết định
+ ca
+ ngày
+Cơ thể không cho phép
+Thái độ với bạn ở đây: {1}
+Vì sao như thế: 
+Ở đây bạn cũng như mọi người.
+nhà riêng|nhà khác|lô đất|việc làm ăn|xe cộ|giấy tờ có giá
+Toàn bộ tài sản: {1}
+Tính cả tiền mặt và tiền gửi; chưa trừ nợ.
+thật thà|gian dối|tốt bụng|tàn nhẫn|gan dạ|hèn nhát|hào phóng|keo kiệt
+Người ta nói gì về bạn
+Khởi đầu: {1}. {2}.
+Không có gì để trả.
+Món nợ gia đình đã trả xong.
+Đã sống {1} trên {2}
+Đời này bắt đầu từ đâu? Chọn một dòng.
+Bắt đầu sống
+Câu chuyện
+chương 
+ / 
+Sạch sẽ {1}/10 · y tế {2}/10 · trật tự {3}/10
+Còn lại
+Còn thiếu
+Sống không theo chuyện
+Gác chuyện lại
+Chuyện và mục tiêu
+Bây giờ: 
+Quay lại chuyện
+Mở chương này
+Xem trên bản đồ
+Gác chuyện lại
+Quay lại chuyện trước: {1}
+Nợ gia đình
+Trả {1} vào món nợ
+Không có tiền.
+Đồ vật
+Phòng ngủ
+một là đủ: không có phòng ngủ thì sáng dậy ít sức hơn
+Bếp
+một là đủ: độ no +5 một ngày
+Phòng khách
+một là đủ: tâm trạng +2 một ngày
+mỗi phòng thêm tay nghề +1 một tuần, tối đa hai phòng
+buổi tối làm thêm bằng nghề của bạn
+Phòng trẻ
+thân thiết với các con +1 một tuần
+Phòng tập
+sức khỏe +1 một tuần, tâm trạng +1 một ngày
+Phòng làm việc
+việc làm ăn của bạn ở nơi này sinh lời thêm một phần hai mươi
+Phòng cho thuê
+người thuê trả tiền hằng tuần, yên ổn và lặng lẽ
+Giường tầng
+bốn giường: thu nhập gấp rưỡi, nhà mau hỏng hơn
+Cửa hàng
+cho thuê làm cửa hàng, chỉ ở tầng một; thành phố lớn trả nhiều hơn
+Xưởng
+cho thuê làm xưởng, chỉ ở tầng một; ồn: tâm trạng -2
+tâm trạng +3 mỗi tối, lúc nào cũng sạch; chỉ ở tầng một
+Nhà để xe
+xe không gỉ, sửa rẻ bằng nửa; chỉ ở tầng một
+Nồi hơi đời mới
+mùa đông khỏe hơn: sức khỏe +1 một tuần
+Nồi hơi
+Cửa sổ xịn
+yên và ấm: tâm trạng +1 một ngày
+Cửa sổ
+Ốp mặt ngoài
+tiền thuê thu được +20%, nhà có giá hơn
+Mặt tiền
+Bộ lọc nước
+sức khỏe +1 một tuần
+Lọc nước
+thường
+tốt
+sang
+Gian lớn
+Những dãy ghế dài dưới chùm đèn.
+Bàn thờ
+Bàn thờ Chúa, cây thánh giá và nến dưới ô cửa sổ cao.
+Tháp chuông
+Một quả chuông và sợi dây thừng thả xuống tận đất.
+Lớp học
+Bảng đen, bàn học và học trò.
+Phòng bệnh
+Giường bệnh và cây thánh giá trên tường.
+Phòng mổ
+Cái bàn dưới ngọn đèn sáng, và bác sĩ mổ.
+Buồng giam
+Tấm phản sau song sắt.
+Quầy
+Ô cửa có chấn song: thu ngân, tiếp dân, trực ban.
+Kho
+Hòm xếp đến tận trần.
+Kho tiền
+Tủ sắt chống cháy, khóa có bánh xoay.
+Sân khấu
+Tấm màn, và ai đó đang diễn.
+Phòng thí nghiệm
+Bình cầu, lọ và một cái bàn dài.
+Buồng nồi hơi
+Nồi hơi, đồng hồ áp suất và ống khói.
+Nhà kho
+Những bó cỏ khô và gia súc.
+Xưởng đúc
+Lò, gầu rót và hơi nóng bốc đến trần: thiết bị đắt nhất đời.
+Xưởng lắp ráp
+Bàn thợ, máy móc và băng chuyền chở linh kiện.
+Khoa sản
+Những chiếc nôi xếp hàng và bà đỡ.
+Phòng X-quang
+Một cỗ máy nặng sau tấm chắn chì.
+Vườn hoa
+Luống hoa: xuân có tulip, hè có hoa hồng.
+Đài phun nước
+Bể nước, tia nước và những đồng xu dưới đáy.
+Bức tượng
+Một thị dân bằng đồng đứng trên bệ đá hoa cương.
+Hàng rào cây
+Bụi cây xén phẳng, cao bằng đầu người.
+Lối dạo
+Hàng cây đoan, ngọn đèn và ghế dài.
+Dãy sạp
+Mái che, quầy hàng và bà bán hàng tay cầm cân.
+Khán đài
+Ghế xếp bậc và người hâm mộ.
+Sân bóng
+Cỏ, vạch vôi và khung thành.
+Gỗ
+Gạch
+Đá
+Bê tông
+Phải sửa đã: tình trạng nhà dưới 4.
+Còn thiếu 
+Trong căn hộ không xây được cái này: phải có nhà riêng.
+Thứ này chưa ai nghĩ ra. Đợi đến năm 
+.
+Cái này chỉ làm được ở tầng một.
+Đây là phòng cuối cùng còn lại cho chính bạn.
+Có phòng mới trên gác, tổng số phòng: 
+Đã xây xong phần nới thêm, tổng số phòng: 
+Lò sưởi mới
+Lò sưởi hơi nước
+Nhà gỗ thì không làm phòng sang.
+: xong.
+Hôm nay bàn thợ thế là đủ rồi: nghỉ thôi.
+Không đủ sức.
+Hôm nay không ai đặt hàng: túi hàng xóm trống trơn.
+Một tối bên bàn thợ: +
+, tay nghề +1
+Nhà này giờ không ở được.
+Phòng nào cũng cho thuê, chủ nhà không có chỗ ngả lưng. Hãy chừa lại ít nhất một phòng.
+Phải sửa đã: ít nhất 3/10.
+Đã cho thuê. Giờ chính bạn cần một góc: «Nhà và chỗ ngủ».
+Đang tìm một gia đình đến thuê.
+Đang tìm người thuê từng phòng.
+Người ở trọ
+Người ở trọ nhà bạn ít lời, trả tiền đúng hạn, rồi bỗng xin một điều: có được đặt cây đàn piano trong phòng không?
+Được
+Giờ người đi đường hay dừng lại dưới cửa sổ nhà bạn. Có người cầm sẵn chiếc dép.
+Được, thêm $6
+Người ấy trả tiền ngay và chơi một bản gì đó nghe rất mỉa mai.
+Không
+Cây đàn đã chở đi. Tối tối người ở trọ gõ ngón tay lên mặt bàn.
+{1}: người thuê đã dọn khỏi nhà bạn. Nhà cần sửa.
+{1}: đã có người dọn vào thuê nhà bạn.
+{1}: người thuê làm nhà bạn xuống cấp. Tình trạng {2} trên 10.
+Người thuê nhà bạn đã trả {1}.
+Phòng trống
+Bốn bức tường trơ và một xô sơn. Ở đây sẽ là gì, bạn quyết.
+Còn đang xây
+Đóng ván kín: cần sửa
+Bạn đang ở đây; người thuê trả 
+Bạn đang ở đây
+Không có người thuê: cần sửa
+Thu nhập 
+ một tuần
+Chưa có người thuê: đang tìm
+Bỏ trống
+Bạn chẳng có gì. Muốn mua hay xây nhà, muốn mua đất thì vào mục «Nhà và chỗ ngủ».
+{1}
+Lô đất ở nơi khác.
+Tòa nhà ở nơi khác.
+Trên bản đồ
+Việc làm ăn
+Đổ nát.
+Tình trạng {1}/10.
+Của cải
+Ngôi nhà: phòng và người thuê
+Ngó vào nhà
+Ngôi nhà không còn nữa.
+ · tình trạng 
+/10 · ô đất 
+/10 · phòng 
+ / 25
+ / 12
+Tầng mới
+Xây nới sang bên
+Thêm gian ở tầng 
+Tường và sàn; tầng một đắt hơn vì phải làm móng. Bên trong sẽ là gì, sau này hãy tính.
+Xây thêm · 
+ · tầng 
+Ở đây sẽ là gì?
+có
+Việc nhà
+Thêm phòng ở tầng 
+Nhà sẽ thêm một phòng, tối đa 12. Trong phòng sẽ là gì, sau này hãy tính.
+Xây phòng · 
+Tự ở
+Cho gia đình
+/tuần
+Từng phòng
+hết phòng
+Trước hết hãy dành phòng để cho thuê: chạm vào một phòng trong hình.
+Nhà to thì chính quyền xếp người vào ở: hiện có {1} trên {2}.
+Đầu bếp
+Người hầu
+đang làm · 
+thuê · 
+Đã thuê. Tiền công trả hằng tuần.
+Đã cho nghỉ.
+Nhà đang bị phá: còn khoảng {1} tuần.
+Sửa chữa
+Chẳng có gì để sửa.
+Phá bỏ
+Tòa nhà này bây giờ chưa phá được.
+Bán · 
+Bán ngôi nhà này?
+. Có từ năm 
+
+Đã có rồi.
+Lắp · 
+Đổi công dụng
+Một tối làm việc · 3 giờ
+Nhà không phải của bạn: chỉ được nhìn thôi.
+Bạn không ở đây: chỉ được nhìn thôi.
+Ngôi nhà đem về 
+ một tuần.
+Dấu + trong hình: xây thêm phòng.
+Nhà này không nới được: sau tường là hàng xóm.
+Đang vẽ nhà…
+Người làm đã đi: bạn không còn nhà riêng nữa.
+Không có tiền trả người làm: họ đi rồi.
+Địa phương
+Sự kiện
+Chuyện lạ
+Rao vặt
+Cuộc đời
+Tiền
+lương thực
+thuốc
+tin cậy
+tiếng thơm
+Pomorye
+Zarechye
+Cao Nguyên
+Polesye
+tháng 1
+tháng 2
+tháng 3
+tháng 4
+tháng 5
+tháng 6
+tháng 7
+tháng 8
+tháng 9
+tháng 10
+tháng 11
+tháng 12
+Tin Sáng
+Tiếng Nói Đất Đai
+Lời Tự Do
+Thời Mới
+Báo Đường
+Hàng Xóm Thật Thà
+Dân đổ xô rút tiền
+Trước quầy đã có hàng người từ lúc tờ mờ sáng. Ủy ban tín dụng họp sau cánh cửa đóng kín.
+Hạn mức vay mới giảm một nửa. Doanh thu các hãng đi xuống. Tiền gửi vẫn còn nguyên.
+Soát sổ sách
+Để yên tiền gửi
+Điện về
+Thợ điện đang kéo dây về {c}. Người ta dắt cả lớp học đến xem bóng đèn đầu tiên.
+Nhà máy làm việc lâu hơn. Lương tăng trong tám tuần, tiền mắc điện do chính quyền trả.
+Nhận việc mắc dây
+Đi xem thắp đèn
+Ô tô trên phố
+Những chiếc xe tải đầu tiên đã về {c}. Cánh đánh xe ngựa đòi có chỗ đỗ.
+Năm tuần đi lại rẻ hơn. Cửa hàng nhận được nhiều hàng hơn.
+Lái chuyến chạy thử
+Bênh cánh xe ngựa
+Đứng xem
+Lên sóng
+Trên quảng trường có cái loa. Đài đang tìm giọng người trong vùng.
+Quảng cáo trên đài làm doanh thu các hãng tăng trong một tháng.
+Kể về nơi này
+Ở nhà nghe
+Truyền hình trực tiếp
+Đoàn quay phim đã đến làm chương trình về tiền công ở đây.
+Các hãng nhận thêm đơn hàng. Lương tăng trong một tháng.
+Khoe nghề của mình
+Tố chuyện sai phạm
+Từ chối
+Triển lãm khoa học
+Ở {c}, các bác sĩ trình diễn cách khử trùng nước. Họ cần người phụ.
+Làm cùng bác sĩ thì thêm kinh nghiệm. Chính quyền chi tiền cho phòng thí nghiệm trong bảy tuần.
+Làm trong phòng thí nghiệm
+Dẫn học trò đến
+Đọc áp phích
+Hàng xóm mới
+Trên quảng trường ở {c}, những gia đình đi tìm việc đang ngủ lại qua đêm.
+Sáu tuần chỗ làm ít đi, tiền cho thuê nhà cao lên.
+Giúp một nhà ổn định
+Thuê người bốc vác
+Đổi chính quyền
+Trên nóc tòa thị chính là lá cờ mới. Ngoài quảng trường, người ta cãi nhau về số phận những hợp đồng cũ.
+Lương và doanh thu các hãng đi xuống. Một phần ngân khố dành để cứu trợ dân.
+Đại diện cho công nhân
+Bảo vệ các hợp đồng
+Ở nhà chờ cho qua
+Dịch bệnh
+Ở {c}, cả nhà này đến cả nhà kia đổ bệnh. Bác sĩ làm không xuể, cửa tiệm treo khóa. Nghe nói sẽ kéo dài một tháng.
+Nguy cơ mắc bệnh cao hơn nhiều. Ăn no, ở sạch và cẩn thận thì đỡ.
+Giữ mình: trữ thuốc ($6)
+Chăm người bệnh (25 sức)
+Cả phố cảm ơn bạn.
+Cả phố cảm ơn bạn. Một ngày sau, chính bạn nằm liệt giường.
+Sống như trước giờ
+Mất mùa
+Cả nước mất mùa. Mỗi phiên chợ bánh mì lại đắt thêm, ở các làng người ta đang giết bớt gia súc.
+Đồ ăn ở cửa hàng đắt gấp rưỡi, bữa ăn ở [1950:quán rượu|quán bar] đắt thêm một phần tư.
+Tích trữ: 3 suất ăn giá $6
+Cố chịu
+Đình công
+Công nhân {c} đã ra quảng trường. Họ đòi tăng lương. Đồng nghiệp đứng ở cổng và nhìn xem bạn đi về phía nào.
+Bạn chọn bên nào thì cả hàng xóm lẫn ông chủ đều nhớ. Mấy ngày này không nơi nào nhận người mới.
+Cùng đình công (một tuần không lương)
+Làm việc bằng hai (+$8)
+Cáo ốm
+Công trình lớn
+Ở {c} đã bắt đầu xây: rải đường ray, chở gạch, người mộ phu gặp ai cũng ghi tên.
+Tiền công khá hơn, mà công trường lúc nào cũng có việc làm theo ngày.
+Làm một ngày ở công trường (+$9, 25 sức)
+Biết rồi
+Hội chợ
+Hội chợ đã về {c}. Đu quay, mùi mật ong, người bán hàng thi nhau rao.
+Trong một tuần hàng hóa rẻ hơn, còn việc làm ăn của bạn bán được nhiều hơn.
+Chơi cho đã ($4)
+Đứng bán hộ một quầy (+$7, 18 sức)
+Nước lũ
+Nước dâng lên trong một đêm. Ở các khu thấp của {c}, ghế băng và hàng rào trôi lềnh bềnh.
+Nước bẩn, sẽ có nhiều người ốm hơn.
+Vác bao cát (22 sức)
+Cứu đồ đạc nhà mình
+Khủng hoảng
+Các ngân hàng đóng cửa một ngày, rồi một tuần. Báo chí viết rất hăng hái, nhưng trước sở lao động người ta xếp hàng dài.
+Cả nước ít chỗ làm hơn, lương thấp hơn, chừng năm tháng.
+Hiểu rồi
+Thời làm ăn được
+Các nhà máy đã có đơn hàng cho cả năm tới. Đến mấy người hay càu nhàu cũng phải công nhận: dễ thở hơn rồi.
+Cả nước lương cao hơn, việc làm ăn đi lên.
+Chiến tranh
+Buổi sáng, loa trên quảng trường ở {c} không phát nhạc mà cất lên một giọng nói đều đều. Rạng sáng, biên giới đã bị vượt qua. Hàng người mua muối xếp xong trước khi giọng ấy nói hết.
+Đồ ăn đắt hơn, việc làm ít hơn. Đàn ông từ 18 đến 40 tuổi bị gọi nhập ngũ. Ai thắng thì nhiều tháng nữa mới rõ.
+Đợi giấy gọi
+Xung phong đi lính
+Góp quà gửi ra mặt trận ($5)
+Hôm nay công trường không có gì để trả công.
+Không đủ sức.
+Ông chủ nhượng bộ: +$3 một tuần.
+Ông chủ không nhượng bộ.
+Người ta bảo: «Cảm ơn mẹ. Mẹ cứ để chúng con lo».
+Người ta bảo: «Cảm ơn bố. Bố cứ để chúng con lo».
+Người đưa thư đi ngang qua cửa nhà bạn. Giấy gọi là của người khác.
+Ở điểm tuyển quân, hàng người đứng đến tối. Họ ghi tên bạn rồi cho về: «Khi nào cần sẽ gọi».
+Đình công: các văn phòng không có ai. Khi nào yên hãy đến.
+{1}: mọi chuyện đã qua.
+Ở Pháp người ta chụp bức ảnh đầu tiên bằng ánh sáng. Phải phơi sáng mấy tiếng đồng hồ.
+Morse gửi bức điện tín đầu tiên giữa hai thành phố.
+Lần đầu tiên bác sĩ cho người bệnh ngủ bằng ete trước khi mổ.
+London khánh thành đường sắt chạy dưới lòng đất.
+Mendeleev xếp các nguyên tố vào một cái bảng và chừa lại những ô trống. Rồi sẽ có thứ để điền.
+Bell được cấp bằng sáng chế điện thoại.
+Edison cho xem ngọn đèn cháy suốt đêm.
+Pasteur lần đầu tiên tiêm phòng dại cho người.
+Benz được cấp bằng sáng chế cỗ xe không ngựa.
+Roentgen nhìn thấy xương qua lớp da. Anh em nhà Lumiere chiếu phim.
+Trao những giải Nobel đầu tiên.
+Anh em nhà Wright bay được mười hai giây.
+Amundsen đến được Nam Cực.
+Tàu «Titanic» không đến được New York.
+Insulin cứu sống người bệnh tiểu đường đầu tiên.
+Lindbergh một mình bay qua đại dương. Phim bắt đầu biết nói.
+Fleming quên rửa bát và tìm ra penicillin.
+Tìm thấy sao Diêm Vương. Người đặt tên là một nữ sinh.
+Khánh thành cầu Cổng Vàng. Nhiều thợ xây được một tấm lưới cứu mạng.
+Ở Hungary, bút bi được cấp bằng sáng chế.
+Phát minh ra bóng bán dẫn. Nó nhỏ hơn que diêm.
+Con người lên đến đỉnh Everest và đọc được phân tử sự sống xoắn thế nào.
+Vệ tinh đầu tiên kêu tít tít trên đầu. Bật đài là nghe thấy.
+Gagarin bay một vòng quanh Trái Đất trong 108 phút.
+Ở Cape Town, lần đầu tiên người ta ghép tim.
+Con người đặt chân lên Mặt Trăng. Dấu chân sẽ còn hàng triệu năm.
+Bức thư điện tử đầu tiên được gửi qua mạng. Trong thư viết gì thì chẳng ai nhớ.
+Cuộc gọi đầu tiên bằng điện thoại di động. Gọi cho đối thủ.
+Trái Đất không còn bệnh đậu mùa: thầy thuốc cả thế giới tuyên bố.
+Sao chổi Halley quay lại, đúng như đã hứa.
+Bức tường ở Berlin sụp đổ trong một đêm.
+Kính viễn vọng «Hubble» được đưa lên quỹ đạo. Nó bị cận, rồi sẽ được cắt kính.
+Trang web đầu tiên ra đời. Trong đó viết trang web là gì.
+Máy tính thắng nhà vô địch cờ vua thế giới.
+Một cuốn bách khoa thư do tất cả mọi người cùng viết đã mở.
+Hai xe tự hành trên sao Hỏa được làm để chạy chín mươi ngày. Một chiếc sẽ chạy mười bốn năm.
+Tìm thấy cái hạt mà người ta đi tìm gần nửa thế kỷ.
+Lần đầu tiên nghe thấy sóng hấp dẫn: hai hố đen đâm vào nhau từ một tỷ năm trước.
+Công bố bức ảnh đầu tiên chụp hố đen. Trông giống cái bánh vòng.
+Bạch tuộc có ba quả tim và máu màu xanh.
+Mật ong không hỏng: trong mộ cổ người ta tìm thấy mật vẫn ăn được.
+Theo các nhà thực vật học, chuối là quả mọng, còn dâu tây thì không.
+Một ngày trên sao Kim dài hơn một năm của nó.
+Tia sét nóng gấp mấy lần bề mặt Mặt Trời.
+Mùa hè tháp Eiffel cao hơn mùa đông: sắt nở ra.
+Tim con tôm nằm ở đầu.
+Gấu túi wombat thải phân hình khối vuông.
+Hươu cao cổ có số đốt sống cổ bằng con người: bảy.
+Quạ nhận được mặt người và nhớ thù hàng năm trời.
+Rái cá biển nắm tay nhau khi ngủ để khỏi trôi xa nhau.
+Cây trên Trái Đất nhiều hơn sao trong Dải Ngân Hà.
+Cuộc chiến ngắn nhất lịch sử kéo dài chưa đến một giờ: Zanzibar, năm 1896.
+Đại học Oxford lâu đời hơn đế chế Aztec.
+Cleopatra sống gần thời chúng ta hơn là gần thời xây kim tự tháp Kheops.
+Diêm ra đời sau bật lửa: năm 1826, còn bật lửa là 1823.
+Đồ hộp được phát minh trước cái mở hộp nửa thế kỷ.
+Cột đèn giao thông đầu tiên dựng ở London năm 1868. Nó chạy bằng khí đốt và đã nổ.
+Dấu vân tay của gấu koala gần như không phân biệt được với của người.
+Ong nghệ vỗ cánh chừng hai trăm lần mỗi giây.
+Một đám mây cỡ vừa nặng hàng trăm tấn.
+Nước nóng đôi khi đóng băng nhanh hơn nước lạnh. Vì sao thì đến giờ vẫn còn cãi.
+Gấu trúc ăn mười hai tiếng một ngày.
+Bướm nếm thức ăn bằng chân.
+Buổi sáng con người cao hơn buổi tối một chút.
+Số ván cờ vua có thể chơi nhiều hơn số nguyên tử trong Vũ Trụ nhìn thấy được.
+Ốc sên sa mạc có thể ngủ liền mấy năm.
+Tháp Pisa bắt đầu nghiêng ngay từ lúc đang xây.
+Mèo ngủ hết hai phần ba cuộc đời.
+Ốc sên có hàng nghìn cái răng, tất cả nằm trên lưỡi.
+Nước biển có vàng, nhưng lấy ra thì tốn hơn giá vàng.
+Giấy thì gấp đôi mãi được, nhưng kỷ lục chỉ có mười hai lần.
+Cá voi biết hát, và bài hát thay đổi theo thời gian, như thời trang.
+Gấu nước sống sót cả trong nước sôi lẫn băng giá.
+Nam Cực có một thác nước màu đỏ: trong nước nhiều sắt.
+Con lười nín thở được lâu hơn cá heo.
+Trong tiếng Anh, từ «lương» và từ «muối» là họ hàng: di sản của người La Mã.
+Sao Thổ nhẹ hơn nước: có cái bồn tắm đủ to thì nó sẽ nổi.
+Châu lục nào cũng có kiến, trừ Nam Cực.
+Vỏ bạch dương dù ướt vẫn cháy.
+Hồng hạc sinh ra màu xám.
+Cuốn tiểu thuyết đầu tiên trên thế giới do một phụ nữ Nhật viết, một nghìn năm trước.
+Mỗi năm Mặt Trăng lùi xa Trái Đất gần bốn phân.
+Mùi hương gợi ký ức mạnh hơn hình ảnh.
+{l} và {k} tranh cãi về biên giới
+Ủy ban đo con suối bằng bước chân đã {n} ngày. Mỗi bên có con suối của mình và bước chân của mình.
+Đã ký hiệp ước buôn bán
+{l} và {k} giảm thuế ngũ cốc và đinh. Hai bộ trưởng bắt tay nhau rồi cầm nhầm cặp của nhau.
+Khánh thành cây cầu ở {a}
+Xây mất {n} năm, cắt băng hai lần: lần đầu hóa ra kéo cùn.
+Lũ lụt ở phía nam
+{k}: nước đã rút, nhưng {n} làng mất cối xay. Đang quyên góp quần áo và bát đĩa.
+Đoàn thám hiểm trở về
+Các nhà khoa học ở {a} đi tìm một ngôi đền cổ, và tìm được {n} cái giếng cùng một ẩn sĩ.
+Bay qua dãy núi
+Nữ phi công cất cánh ở {a} và hạ cánh ở {b}. Cô kể từ trên cao nhìn xuống, mọi thứ nằm gọn trong lòng bàn tay.
+Đài đã phủ đến vùng xa
+{l}: giờ thời tiết biết được ngay, không phải đợi một tuần. Các cụ già không tin kiểu cũ, cũng không tin kiểu mới.
+Câu lạc bộ nào cũng có tivi
+{l}: đến buổi chiếu đầu tiên ở {a}, người ta mang theo ghế, gối và bà nội bà ngoại.
+Vệ tinh trên đầu
+Một chấm sáng được nhìn thấy trên bầu trời {a} và {b}. Nhà thiên văn xin mọi người đừng gọi điện cho ông ban đêm nữa.
+Máy tính nhanh hơn người
+Một văn phòng ở {a} vừa đặt máy tính. Kế toán thắng nó, nhưng chỉ đến giờ ăn trưa.
+Cả thế giới chung một mạng
+{l} nối internet cho các trường học. Bức thư đầu tiên của học sinh là xin được nghỉ học.
+Mùa màng không kỷ lục
+{k} đang thu hoạch lúa mì. Người ta bảo «cũng được», mà từ miệng nông dân thì đó là lời khen cao nhất.
+Tìm thấy con thuyền cổ
+Gần bờ người ta trục lên một con thuyền {n} thế kỷ tuổi. Dưới đáy có ổ khóa không chìa.
+Người tị nạn đi qua {a}
+{k}: phía bắc đang bất ổn. Dân địa phương mở trường học làm chỗ ngủ và thay phiên nhau nấu súp.
+Thuốc đã thử xong
+Bác sĩ ở {a} chữa ho nhanh gấp đôi. Các dược sĩ xin mọi người đừng mua hết cùng một lúc.
+Cháy kho hàng
+{b}: cháy {n} kho len. Mọi người đã được đưa ra, người gác bế ra con mèo và két tiền.
+Nhật thực
+{l}: trời tối trong {n} phút. Gà trống ở {a} gáy hai lần rồi giận.
+Tuyến đường sắt mới
+Các kỹ sư đang làm đường ray về phía {b}. Họ hứa {n} năm, thợ thì cười.
+Bộ trưởng từ chức
+{l}: lý do được đưa ra là sức khỏe. Cả quảng trường nhìn thấy đôi má hồng hào của bộ trưởng.
+Quốc hội cãi nhau đến sáng
+Bàn về thuế cửa sổ. Thông qua {n} điều sửa đổi, còn dự luật thì đánh mất.
+Thị trưởng {a} hứa xây đài phun nước
+{m} hứa năm nay là năm thứ {n} liên tiếp. Ống nước đã chở về, nước thì chưa.
+Thanh tra tòa thị chính
+{a}: ngân khố thiếu tiền và thiếu {n} cái ghế. {m} bảo ghế thì sẽ tìm ra.
+Trường học sắp có tiền
+{l}: tiền sách giáo khoa được cấp gấp ba. Giáo viên xin thêm phấn.
+Cãi nhau về giá bánh mì
+Người thì muốn giá cố định, người thì muốn giá tự do. Thợ bánh ở {a} muốn được ngủ.
+Bầu cử không bất ngờ
+{b}: người thắng là người đã sửa đường. Đối thủ thì hứa sẽ sửa lâu hơn.
+Phụ nữ vào hội đồng
+{a}: lần đầu tiên có {n} nữ ủy viên hội đồng. Ngay phiên họp đầu họ đã tìm ra khoản tiền mất tích của nhà tắm.
+Đồng phục cảnh sát mới
+{l}: số cúc áo tăng gấp đôi. Bọn lừa đảo ở {b} rất hài lòng: giờ nghe thấy từ xa.
+Cắt giảm viên chức
+Vì việc này, người ta lập ủy ban gồm {n} phòng. Các phòng đã xin thêm trợ lý.
+Luật yên lặng
+{a}: sau mười giờ tối không được hát. Dàn hợp xướng tập bằng giọng thì thầm.
+Trao đổi đại sứ
+{l} và {k} lại nói chuyện với nhau. Hai đại sứ đã chơi {n} ván cờ đam, tỷ số hòa.
+Nổi loạn vì nhà tắm
+{b}: giá vé tăng gấp đôi. Dân kéo đến tòa thị chính tắm, giá trở lại như cũ.
+Tượng đài không tên
+{a} dựng tượng kỵ sĩ bằng đồng. Đó là ai thì {n} tháng nữa ủy ban sẽ quyết.
+Dê đắc cử trưởng làng
+Một làng gần {a}: con dê được nhiều phiếu hơn cả hai đối thủ. Đến giờ chưa ai kêu ca.
+Đồng hồ tháp chạy ngược
+{a} trẻ lại {n} giờ. Thợ đồng hồ đòi trả tiền từng giờ một.
+Con cá đeo nhẫn
+Một người câu cá tìm thấy chiếc nhẫn cưới trong bụng cá chó. Bà vợ nhận ra nhẫn của mình, ông chồng sắp phải nói chuyện.
+Con ma hóa ra là người gác
+{b}: một bóng trắng dọa người qua đường suốt {n} tuần. Người gác bị lạnh nên quấn ga giường đi tuần.
+Quả bí to hơn xe ngựa
+Người ta chở nó đến hội chợ ở {a} mà không tới nơi: nhím đã dọn vào ở.
+Ngôi nhà bị dời trong đêm
+{b}: chủ nhà ngủ ở phố này, thức dậy ở phố khác. Hàng xóm im lặng và mỉm cười.
+Con vẹt ra làm chứng
+Tòa án ở {a} đã nghe con chim khai. Nó nêu tên kẻ trộm, tên thẩm phán và {n} từ tục tĩu.
+Đám cưới dài nhất
+Ăn mừng {n} ngày. Chú rể người {b} chỉ nhớ ngày đầu.
+Đèn lạ trên cánh đồng
+Người chăn cừu thấy {n} đốm sáng đứng yên một chỗ. Cỏ ở đó bị rạp xuống, còn đàn cừu thì trầm ngâm.
+Bức thư đi bốn mươi năm
+{a}: người đưa thư trao một lá thư tỏ tình. Người nhận nhờ chuyển lời đáp: «Đồng ý».
+Mất trộm bậc thềm
+{b}: sáng ra chủ nhà bước ra lấy báo thì ngã. Cần tìm: một bậc thềm ba cấp.
+Mèo ăn lương
+Cối xay ở {a} nhận mèo vào biên chế. Một tháng {n} tá chuột và không đi muộn lần nào.
+Ai già nhất vùng?
+Hai ông cụ ở {b} mỗi tuần tự cộng thêm một tuổi. Hiện cả hai đều đã ngoài một trăm hai mươi.
+Mưa ếch
+Mưa {n} phút. Giáo sư bảo là tại gió, dược sĩ nhặt ếch bỏ đầy một lọ.
+Ăn ủng vì cá cược
+Một người ở {a} ăn xong trong {n} giờ. Chiếc ủng còn lại xin tặng không.
+Cái giếng biết nói
+Cái giếng trả lời câu hỏi suốt {n} ngày, cho đến khi người ta kéo lên một thằng bé với cái xô.
+Kẻ trộm trả lại ví
+Trong mẩu giấy viết: «Xấu hổ quá, trong ví toàn giấy nợ». Khổ chủ cảm động.
+Tủ lạnh ngoài ban công
+{b}: lũ bồ câu đã học được cách mở tủ. Mất {n} miếng chả.
+Tử vi: tháng của đổi thay
+Các vì sao khuyên đừng cãi sếp, đừng vay tiền và hãy ăn hết bát súp.
+Tử vi: sắp có khách
+Có thể đi xa, có thể có tiền. Nếu cả hai đều không đến thì đi ngủ sớm.
+Cần người dỡ một xe bột mì. Trả tiền ngay.
+Giúp: 2 giờ, 14 sức, $5
+Lạc con chó lông hung. Gọi «xúc xích» là đến. Ai tìm được có thưởng.
+Đi tìm: 3 giờ, 10 sức
+Con chó tự tìm đến bạn. Bà chủ khóc và cứ dúi tiền vào tay.
+Không thấy chó, bù lại đã đi hết mọi ngóc ngách.
+Giáo viên về hưu tìm người để kể về cơ học. Miễn phí, có trà.
+Ngồi nghe: 2 giờ, 6 sức
+Đổi đồ ăn nóng lấy củi đã bổ. Bà già, tầng một.
+Bổ củi: 2 giờ, 12 sức
+Đội kịch nghiệp dư cần một cái cây. Vai không lời.
+Đóng vai cây: 3 giờ, 8 sức
+Tòa báo cần người chép lại danh sách người thuê nhà. Chữ phải đẹp.
+Chép: 3 giờ, 8 sức, $4
+Bán nước thần chữa bách bệnh. Hầu như không đục.
+Mua với giá $2
+Vị như trà ngâm đinh, nhưng thấy đỡ.
+Nước lã. Người bán đã biến mất.
+Tìm bạn chơi cờ đam. Người trước đã đầu hàng.
+Chơi: 2 giờ, 3 sức
+Xong.
+Mua số báo mới
+Mua báo ở bưu điện
+Báo không về đến đây.
+Số mới chưa về.
+Số này bạn có rồi.
+Số mới đã nằm trong tay bạn. Đọc ở «Việc», mục «Báo».
+ Số tuần còn kéo dài: {1}.
+Sắp có: 
+Người của chúng tôi tại chỗ quả quyết: vài tuần nữa sẽ bắt đầu. 
+Tin từ thế giới rộng lớn
+{1}, {2}. Tổng số chỗ: {3}, đường đi {4}.
+{1}, {2}. Tổng số chỗ: {3}, cách đây chừng {4} km.
+ đang mất việc làm
+Các xưởng đứng máy, lương bị cắt. Tốt nhất đừng đến đó tìm việc.
+Đại học đang đợi
+Đại học gần nhất: {1}, đường đi {2}.
+Thị trưởng: 
+: hài lòng chừng 
+ trên 10 người. 
+Khó mà hạ được.
+Kỳ bầu tới có thể có người tranh ghế.
+Dân chúng đang đợi ai đó ra đối đầu.
+Người được nhắc đến nhiều
+ ngày càng hay được nhắc đến. 
+: người ta đoán xem người này có ra tranh chức thị trưởng không.
+Bạn có biết?
+Nơi lớn nhất trên bản đồ: {1}, {2} dân.
+{1}: ở đây chỉ có {2} người, và ai cũng biết con chó kia của nhà nào.
+Cả vùng này có {1} người. Bạn là một trong số đó.
+Người già bảo: điềm báo đúng nhất là in trên báo, nhưng là báo ngày hôm sau.
+Một đồng xu lóe lên trên mặt đường. Không ai ngoái lại.
+Túi thủng, tiền lẻ rơi đâu đó ngoài phố.
+Bà hàng xóm bưng sang đĩa bánh nướng: lỡ tay làm nhiều quá.
+Suốt đêm lũ mèo gào ngoài sân. Sáng ra mặt ai cũng giống nhau.
+Một ông lão trên ghế băng kể cả tiếng chuyện hồi đi tàu làm chân chạy việc. Chẳng muốn đứng dậy.
+Có người nhận nhầm và ôm chặt. Vừa ngượng vừa thích.
+Xếp hàng bị mắng oan. Cả ngày ngồi nghĩ câu đáp lại.
+Vớ được việc làm một tiếng: khiêng hộ cái tủ.
+Một con chó hoang tiễn đến tận cửa rồi bỏ đi, như thể đã xong nhiệm vụ.
+Ra chợ nếm thử phô mai, rồi nếm thêm phô mai. Quên mua.
+Nhạc công đường phố chơi đúng bài hát ấy. Đành phải cho một đồng.
+Miếng chả bị ôi. Chi tiết thì cuốn nhật ký này không chịu nổi.
+Bà thầy bói hứa có đường xa và có tiền. Tiền thì bà cầm luôn.
+Bị móc ví giữa đám đông. May mà ví lép.
+Lạc trong mấy con hẻm và gặp một khu vườn bé tí có đài phun nước.
+Người ta phát tạp chí số thử và súp. Tạp chí thì thường thôi.
+{c}: một con bò nằm chắn đường. Xe cộ đứng im đến tối.
+Được gọi đi đào khoai. Trả công bằng khoai.
+Trên mái nhà nhiều sao đến nỗi quên cả đi ngủ.
+{w}: sếp bỗng khen trước mặt mọi người. Tai nóng đến tận trưa.
+{w}: ai đó ăn mất bữa trưa của bạn và để lại mẩu giấy «cảm ơn».
+{w}: bạn giúp một người mới, người ấy trả ơn bằng cái bánh nướng.
+{w}: dụng cụ hỏng, trừ vào quỹ chung.
+{w}: cả ngày cười mãi một chuyện đùa. Sáng hôm sau nó hết buồn cười.
+Người gác đêm cho vào sưởi nhờ và rót trà mời.
+Một người qua đường lặng lẽ để lại bên cạnh gói bánh mì.
+Gần sáng mưa như trút. Không còn thứ gì khô.
+Dưới ván sàn có cái hộp sắt đựng tiền xu và một chiếc răng của ai đó.
+Mái nhà dột. Nước nhỏ đúng vào cái nồi, nghe lại thấy yên lòng.
+Kê lại đồ đạc: giường giờ nằm cạnh cửa sổ. Ngủ ngon hơn.
+{f} ghé chơi chẳng vì cớ gì. Ngồi với nhau đến tối mịt.
+Bạn và {f} cãi nhau vì chuyện vớ vẩn. Đến chiều thì cả hai đều đúng.
+{f} mang sang một lọ mứt: «Nhà không còn chỗ để».
+{f} biết bạn ốm và để thuốc trước cửa.
+Người khách đầu tiên buổi sáng mua mà không thèm nhìn, rồi huýt sáo đi ra.
+Ai đó viết thêm một chữ cái lên biển hiệu. Nghĩa khác hẳn.
+Người đến xin xỏ ngồi kín bậc thềm từ tờ mờ sáng. Có một người chỉ đến để chào.
+Người bán bánh nhìn cái ví rỗng rồi gói cho ổ bánh hôm qua.
+Có người họ hàng xa tìm đến. Rất xa, và nợ rất nhiều.
+Ông thợ may nhận ra mặt và tự tay mở cửa. Chuyện nhỏ mà vui.
+Sương giá vẽ lên cửa kính cả một khu rừng. Nhóm lò mà thấy tiếc.
+Trượt ngã ở góc phố. Người qua đường chấm tám trên mười.
+Băng trên sông vỡ, cả vùng đứng trên bờ và lặng im.
+Bơi đến tối. Con dê tha mất quần áo, sau rồi trả lại.
+Hái được một giỏ nấm. Cây nào cũng ăn được, đã kiểm chứng.
+Người bạn đường chia cho mẩu bánh mì và im lặng. Người trò chuyện hay nhất trong năm.
+Chân cọ rớm máu. Quãng còn lại đi như vịt.
+Bên đường có cây sồi khắc đầy tên người. Đã khắc thêm một cái.
+Bạn tù nặn bộ cờ vua bằng ruột bánh mì. Quân hậu thua lũ chuột.
+Giờ đi dạo, trên bức tường hiện ra một cánh diều. Cả nhà tù bàn về nó đến lúc tắt đèn.
+Trong bát cháo có cái cúc áo. Cả dãy buồng đi tìm chủ nhân.
+Mất nước. Mọi người tắm bằng nước mưa, lần lượt, bên cửa sổ.
+Một người cùng buồng ngáy to đến nỗi được tặng cái góc xa nhất.
+Trên tường còn những vạch khắc của người ở trước. Ông ta đếm đến bốn mươi thì lạc.
+Đầu bếp nấu súp quá mặn và xin lỗi. Ở đây chưa ai từng thấy chuyện như thế.
+Một con sẻ bay vào xưởng và làm được nửa ca.
+Cả nhà mất nước nóng. Cái ấm đun làm thêm giờ.
+Thang máy kẹt giữa tầng ba và tầng bốn. Cả năm người đã quen nhau.
+Tủ lạnh ù ù suốt đêm một bài gì giống quốc ca.
+Nhà tầng trên mua đàn piano. Bảy giờ sáng bắt đầu chạy gam.
+Lò sưởi nóng đến nỗi trời băng giá mà cửa sổ phải để mở.
+Xe buýt chạy mất ngay trước mũi. Chuyến sau đến, vắng và ấm.
+Ở rạp, phim bị đứt. Khán giả tự nghĩ nốt đoạn kết, nói to lên.
+Đèn giao thông nháy vàng cả ngày. Lần đầu tiên các bác tài chào nhau.
+Cả cầu thang xem trận đấu trên một cái tivi. Hét rất đều.
+Thợ đến sửa tivi và ở lại thêm hai bộ phim.
+Máy tính ở văn phòng bị treo. Nửa tiếng đồng hồ ai nấy nói chuyện với nhau.
+Có thư của một hoàng tử nhờ chuyển tiền. Không ai trả lời.
+Lò cứ tỏa khói, cho đến khi đuổi được con bồ câu ra khỏi ống khói.
+Con ngựa của người giao sữa tự nhớ hết các địa chỉ. Người giao sữa thì ngủ.
+Có lá thư không ký tên: «Cố lên».
+Suốt đêm bên kia tường người ta hát. Lính gác hát theo.
+Một người quen
+Bạn ốm rồi: dịch đang lan trong vùng. Nằm nhà hoặc đi khám bác sĩ.
+Đến giờ chưa có chuyện gì.
+Bạn chưa mua tờ báo nào. Mỗi tháng ra một số mới: «Việc», mục «Báo».
+Báo
+Thời sự
+Các số báo
+Sự kiện
+Còn {1} tuần.
+Chuyện này không đụng đến bạn: bạn đang ở nơi khác.
+Một ngày ở công trường. Trả tiền ngay.
+Đường đi
+Bây giờ mọi thứ yên ắng.
+Mỗi tháng ra một số
+Trên trang nhất: 
+Bên trong có tin thế giới, việc làm quanh vùng, chính trị và đủ thứ linh tinh. Mẩu rao vặt cuối trang chót đôi khi ra tiền.
+Mua số này giá $1
+Ở đây không bán báo: không có tòa báo, cũng chẳng có bưu điện.
+Đọc lại số trước
+Thế giới
+Việc làm
+Chính trị
+Linh tinh
+Bạn đã trả lời rồi.
+Mẩu rao này hết hạn rồi.
+Hiện không ai tìm người.
+Số mới
+Đọc báo
+«{h} à? Có nghe tên. Ở {c}, người ta nhận ra mặt mới còn nhanh hơn vũng nước mới».
+«<Anh|Chị> có việc hay ghé chơi? Ghé chơi thì ngồi xuống, ở đây chỉ cãi nhau mới đứng».
+Gật đầu, nhưng chưa đưa tay ra ngay: còn phải lau đã.
+«Không phải người ở đây, nhìn giày là biết. Giày của người ở đây thì ướt từ lâu rồi».
+«À, {h}! Vừa nhắc đến <anh|chị> xong. Đừng lo, toàn chuyện tốt».
+«{h}, vào đi! Cái ấm vừa đổi ý, chưa chịu nguội».
+Vẫy tay từ xa, suýt hất bay mũ của người đi đường.
+«Ngồi đi, {h}. Không nói gì cũng được. Ngồi cạnh nhau, im lặng cũng vui».
+«Lại đến nữa rồi! À, ý tôi là tôi mừng lắm. Buột miệng thôi».
+«Chào <anh|chị>. Hôm nay là ngày tốt lành, trừ khi có ai chứng minh ngược lại».
+«Đến đúng lúc lắm. Một phút trước tôi bận, một phút nữa tôi lại bận».
+«Mời ngồi. Cái ghế này hầu như không lung lay».
+«Chào, chào. Dạo này thế nào? Nói ngắn thôi, tôi đang nghỉ trưa».
+«Đóng cửa vào, hơi ấm chạy mất! Củi bây giờ khôn hơn người: nó biết giá của nó».
+«Nóng quá. Bóng râm trên quảng trường có người chiếm từ sáu giờ sáng».
+«<Anh|Chị> đến sớm thế. Phố xá còn đang giả vờ ngủ».
+«Chào buổi tối. Ngày đã dài rồi, đừng kéo nó dài thêm bằng công chuyện».
+«<Anh|Chị> xanh xao quá. Về nằm nghỉ, chữa bệnh đi. Còn cái ghế này lát nữa tôi lau, đừng giận».
+«Trông mặt <anh|chị> kìa. Lần cuối ngủ là bao giờ? Hôm qua thì không tính».
+«Ngài thị trưởng đến chơi. Tôi phải đứng dậy, hay thế này là được?»
+«Ồ, sếp đấy à! Người của <anh|chị> bảo <anh|chị> đi đâu cũng đếm. Đã đếm đến chúng tôi chưa?»
+«Chưa xin được việc à? Rồi sẽ được. Nơi nào mà chẳng có cái lỗ để nhét một người vào».
+«Hết ca rồi mà mình vẫn ngồi đây. Có lẽ tình bạn chính là thế này».
+«Bọn trẻ sao rồi? Lũ nhà tôi tầm ấy từng ăn cả xà phòng. Chẳng sao, lớn lên đứa nào cũng sạch».
+«Tuyết rơi sang ngày thứ ba rồi. Sắp đến lúc nó rơi ngược lên».
+«Xuân rồi. Từ dưới tuyết ló ra hai cái xẻng và một chiếc giày cao su của ai đó».
+«{r}: nghe thì đơn giản, cứ thử là biết. Năm đầu tôi làm hỏng nhiều hơn làm được».
+«Có đồ nghề tốt là đã được nửa người thợ. Nửa kia thì phải đi tìm cả đời».
+«Sếp bảo cứ làm như làm cho mình. Tôi làm đúng thế. Giờ sếp lại muốn như làm cho người ta».
+«Làm nghề cốt nhất là đừng vội. Ở đây chỉ có bữa trưa là vội thôi».
+«Việc không phải con sói, nó chẳng chạy vào rừng đâu, đúng thế. Con sói thỉnh thoảng còn nghỉ».
+«{p}: nghe nói đang nhận người. Đến buổi sáng nhé: về chiều ông trưởng nhân sự hiền đi, nhưng không còn nhớ hiền để làm gì».
+«Thư giới thiệu nặng hơn hai tấm bằng. Đã kiểm chứng: tôi đặt lên cân rồi».
+«Không có việc thì khổ nhất là buổi sáng: ai cũng đi đâu đó, còn mình chỉ mặc xong quần áo».
+«Đừng thúc anh em quá. Người mệt làm một việc hai lần: một lần hỏng, một lần làm lại».
+«Ông đốc công lại cầm bàn tính đi tới đi lui. Thế nào đến Thứ Sáu cũng cắt cái gì đó».
+«Ca bên kia cá nhau xem ai mệt ít hơn. Người thắng ngủ đứng luôn».
+«Lúc khủng hoảng, người ta bám lấy chỗ làm như bám tay vịn. Xóc thì ai cũng xóc, nhưng chỉ người đứng một chân mới ngã».
+«Giờ nhiều đơn hàng đến nỗi từ chối cũng sướng. Tiếc là chẳng được lâu».
+«Còn được trả lương thì học đi. Sau này học đắt hơn, mà tiền thì đằng nào cũng trả cho người biết làm».
+«Tôi cũng muốn sang {w}, bên đấy trả nhiều hơn. Nhưng bên đấy đòi hỏi cũng nhiều hơn».
+«Ba mươi năm trong nghề. Tay nhớ hết mọi thứ, đầu thì chỉ còn nhớ cái chính: kính để đâu».
+Chìa cục chai tay ra và kể tiểu sử của nó.
+«Thì làm. Thì được. Có gì mà kể».
+«Thị trưởng {m} hứa lát đường. Mấy con phố vẫn đợi, lịch sự, không hy vọng».
+«{c} bé lắm: hắt hơi ở chợ thì ngoài ga người ta chúc sức khỏe».
+«Ở thành phố lớn ai cũng vội. Có lần tôi đi chậm, người ta tưởng tôi là tượng đài».
+«Nhà máy hú còi lúc sáu giờ. Gà trống tự ái, chuyển sang bảy giờ».
+«Ở đây có đủ cả: trường học, nhà tắm và cuộc cãi nhau xem cái nào quan trọng hơn».
+«Cửa hàng cạnh quảng trường cân thiếu rất công bằng: ai cũng thiếu như ai».
+«Ngày xưa chỗ này là đầm lầy. Giờ là phố Đầm Lầy. Phát triển thấy rõ».
+«Tòa thị chính có cửa mới. Cái cũ kêu cọt kẹt, nghe là biết ai đi ra mà không hài lòng».
+«Muốn hiểu {c} thì sáng ra đứng xếp hàng mua bánh mì. Có điều đừng cãi».
+«{w} à? Có đến rồi. Ăn thì ngon, đường thì xấu, người thì ngược lại».
+«Cửa hàng mỗi tháng về một đợt hàng khác. Đồ tốt đến mùng mười là hết, phần còn lại nằm đó rất đường hoàng».
+«Bây giờ cái gì cũng đắt lên. Đến lời khuyên miễn phí cũng dài ra».
+«Nơi này lớn lên rồi. Hôm qua tôi lạc đường về nhà mà thấy tự hào».
+«Nói ngài thị trưởng đừng giận, chứ cái đèn đường trước nhà tôi chỉ sáng cho người nhà của nó».
+«Mùa hè ở đây thích lắm. Mùa đông cũng thích, nhưng phải biết cách».
+«Mùa thu ở đây có hai con đường: một con bị nước cuốn, và một con ai cũng đi để tránh con kia».
+«Chỗ này cũng được. Yên». Đó là một bài diễn văn dài.
+Vẽ bản đồ lên khăn giấy, một nửa số nhà trong đó là «chỗ này ngày xưa dì tôi ở».
+«Nghe nói {o} đang dành dụm cho chuyện gì to lắm. Hoặc mua nhà, hoặc bỏ trốn».
+«Hôm qua {o} nhắc đến <anh|chị>. Rất kính trọng. Tôi ngạc nhiên nên nhớ luôn».
+«Thị trưởng {m} có mũ mới. Tiền ở đâu ra thì hỏi không tiện, nên ai cũng hỏi».
+«Dược sĩ với thợ bánh không nhìn mặt nhau. Từ đó một bên xi-rô đắng, một bên bánh mì khô».
+«{o} hay nhận thư từ {w}. Dày cộp. Tình yêu hay hóa đơn thì cân cũng nặng như nhau».
+«Người gác nhìn thấy ma. Con ma xin điếu thuốc. Giờ người ta cãi nhau xem ma nhà ai».
+«Cô giáo dạy nhạc bán cây đàn piano rồi. Biết thế hàng xóm đã góp tiền từ sớm».
+«Tôi không thích ngồi lê đôi mách. Cho nên nghe một lần thôi, và nghe cho kỹ».
+«Người đưa thư biết hết nhưng không nói. Tôi biết ít hơn, bù lại tôi chia sẻ».
+«Người ta đồn <anh|chị> có tiền. Tôi bảo là nói láo. Khỏi cảm ơn».
+«Có lời đồn là <anh|chị> từng ngồi tù. Tôi bảo: ai ngồi chán rồi thì giờ người ta đi lại».
+«Lại sắp bầu cử. Nhìn là biết ngay ứng cử viên: giày sạch và bỗng dưng yêu trẻ con».
+«{o} bán con bò, con bò lại tự về. Giờ thì phải hỏi luật sư».
+«Nhà máy hụt mất hai xô sơn. Bù lại, hàng rào nhà giám đốc giờ màu xanh lá».
+«Tôi hiểu. Giá mà tôi được lo như <anh|chị>. À khoan, nỗi lo của tôi thì ít ra tôi còn quen mặt».
+Ngồi nghe, không ngắt lời. Cuối cùng lặng lẽ đẩy hũ đường về phía bạn.
+«Thế này đã là gì. Năm kia còn tệ hơn, mà lúc ấy ta vẫn ăn trưa đấy thôi».
+«Cố lên. Chưa ai nghĩ ra thứ gì tệ hơn Thứ Hai, mà mình đã sống qua bao nhiêu Thứ Hai rồi».
+«Biết cái gì đỡ không? Ngủ cho đẫy, và ba ngày liền đừng chứng minh gì với ai».
+«Tiền rồi sẽ đến. Nó thích người thiếu nó mà không khóc trước mặt người lạ».
+«Giờ thì <anh|chị> là người ở đây rồi. Khách đến thì khen, người nhà thì kêu ca».
+Bạn than thở hai mươi phút. Rồi người ta than thở với bạn hai mươi phút. Hòa.
+«Rồi sẽ nhẹ đi. Không phải ngay, mà nhân lúc nào đó mình quên không kiểm tra».
+«Phải chữa bệnh chứ không phải kể bệnh. Khỏi rồi hãy kể».
+«Thôi đi», miệng nói thế mà tay sửa lại cổ áo.
+«Thật à? Nhắc lại trước mặt sếp tôi đi».
+«Cảm ơn. Từ hồi tôi nhổ răng mà không kêu tiếng nào đến giờ, chưa ai khen tôi như thế».
+Đỏ mặt, đánh rơi cái thìa, nhặt lên, lại đánh rơi.
+«<Anh|Chị> nói thế với tất cả mọi người, hay hôm nay tôi là đầu tiên?» Nhưng trông là biết đang vui.
+«Tay thì như tay thôi». Nhưng giờ đã chìa ra cho xem cả hai mặt.
+«Cuối cùng cũng gặp một người có mắt!»
+«Tôi sẽ nhớ. Những lời như thế tôi có chừng sáu câu, đủ dùng qua mùa đông».
+«Đừng nói chuyện công việc. Tôi vừa mới tắm cho nó trôi hết đấy».
+Ngáp dễ lây đến nỗi cả hai cùng ngáp.
+«Chỗ nào chẳng thế. Hay <anh|chị> hỏi luôn chuyện thời tiết đi».
+«Có gì mà bàn? Cửa sổ kia, nhìn đi».
+«Tôi không nói sau lưng người khác. Khuyên <anh|chị> cũng đừng: lưng người ta rộng lắm».
+Nhìn bạn một cái, và bạn sực nhớ ra có việc gấp.
+«Ôi thôi. Tôi đến đây để vui, chứ có phải đi viếng tâm trạng của <anh|chị> đâu».
+«Ai chẳng sống thế». Câu chuyện đóng lại như cửa hàng lúc nghỉ trưa.
+«<Anh|Chị> cần gì?» Lời khen chỉ làm mọi chuyện tệ hơn.
+Nheo mắt: «Hôm qua <anh|chị> cũng nói y như thế với con ngựa».
+«Chuyện ấy <anh|chị> biết bây giờ thì còn sớm. Mà cũng muộn rồi: tôi phải đi».
+«Sinh ra, rồi đi làm. Chi tiết thì để dành cho người nhà».
+Bạn kể chuyện một bác sửa đồng hồ, lắp xong còn thừa ra ít thời gian.
+Bạn kể chuyện con ngựa kiện người đánh xe ra tòa và thắng được mớ yến mạch.
+Bạn diễn cảnh thị trưởng khánh thành cầu bằng kéo cắt móng tay.
+Bạn kể chuyện một người câu cá có con cá lớn nhanh hơn cả hàng xóm nói phét.
+Bạn kể chuyện bác sĩ kê đơn cho người bệnh nghỉ ngơi, mà nghỉ ngơi thì đã có người lấy mất.
+Bạn kể chuyện người thợ bánh tiết kiệm bằng cái lỗ của bánh vòng.
+Bạn kể chuyện hai người điếc mặc cả với nhau, và cả hai đều hài lòng.
+Bạn kể chuyện người gác kho im lặng đến nỗi bị khiêng đi cùng cái ghế.
+Bạn kể chuyện anh lính mới giơ tay chào ấm samovar. Cái ấm cấp cao hơn.
+Bạn kể chuyện ông kế toán đếm cừu cho dễ ngủ, đến sáng thì phát hiện thiếu hụt.
+Bạn kể chuyện ông thợ may cắt bộ vét trừ hao cho khách lớn, mà khách lại lớn ra phía khác.
+Bạn kể chuyện con tàu trễ một ngày đêm và đến đúng giờ từng phút.
+Cười chảy nước mắt và xin bạn kể lại cho hàng xóm nghe.
+Cười to đến nỗi trong bếp rơi cái vung.
+«Phải ghi lại mới được! Bút chì đâu? Đấy, quên mất rồi. Kể lại đi».
+Hừ một tiếng. Với người như thế, đó là cả tràng pháo tay.
+Một phút sau mới cười, bù lại cười bằng cả người.
+Im phăng phắc. Nghe rõ nồi súp nhà bên đang sôi.
+«Rồi sao nữa?» Chẳng sao nữa. Hết chuyện rồi.
+«Biết rồi. Ông nội tôi từng kể. Ông cũng không biết kể».
+Mỉm cười lịch sự bằng nửa khuôn mặt.
+«Chú tôi cũng chết đúng kiểu ấy». Ngượng thật.
+«Tôi sinh ở đây, ngay sau nhà tắm. Chưa bao giờ đi xa quá hai ngày đường, mà tầm nhìn vẫn rộng: nhà tôi ở trên đồi».
+«Tôi người {w}. Đến đây chơi một tuần, chừng mười năm trước».
+«Mẹ tôi có bảy đứa con. Bà cứ gọi lần lượt từng tên, trúng tên tôi thì thôi».
+«Bố muốn tôi thành nhạc công. Hàng xóm thì có dự định khác».
+«Hồi trẻ tôi nuôi bồ câu. Bay hết, còn đúng một con. Con ấy chắc cũng ngại ra khỏi nhà».
+«Tôi sưu tầm cúc áo. Đừng cười: tôi có một cái của đô đốc đấy».
+«Chủ nhật tôi ra sông. Cá biết mặt tôi, chúng không lo lắng gì».
+«Tôi hát trong dàn hợp xướng. Ở hàng cuối, theo yêu cầu của hàng đầu».
+«Có lần tôi suýt ra nước ngoài. Vé trong túi, va li trong tay. Rồi trời mưa. Đến giờ tôi vẫn không biết mình hèn hay mình khôn».
+«Tôi từng có một người bạn, vay tiền rồi biến mất. Tiền thì tôi không tiếc. Tôi chỉ tiếc là người ấy nghĩ tôi tiếc».
+«Có một năm nhà tôi chỉ ăn củ cải. Từ đó tôi kính trọng củ cải, nhưng từ xa».
+«Tôi từng cháy nhà, từng suýt chết đuối và một lần phát biểu ở cuộc họp. Cuộc họp đáng sợ hơn».
+«Có một người đến giờ tôi vẫn viết thư. Không gửi. Chữ tôi đẹp hẳn lên».
+«Anh trai tôi không nói chuyện với tôi chín năm rồi. Vì một cái thang. Cái thang mục từ lâu».
+«Tôi chỉ sợ một điều: mọi thứ đã xảy ra rồi mà tôi ngủ quên mất».
+«Bác sĩ bảo tôi phải giữ mình. Tôi giữ mình: không đến chỗ ông ấy nữa».
+«Tôi muốn có một khu vườn. Nho nhỏ thôi, để táo rụng mà không ai đếm».
+«Tôi đang dành tiền mua nhà bên sông. Đủ tiền mua cái hiên rồi. Trong lúc chờ, tôi ngồi ngoài hiên».
+«Lỡ tôi có mệnh hệ gì, nuôi giúp con mèo được không? Nó cũng hỏi thăm trước rồi đấy».
+«Là bạn thì tôi mới nói: tôi đang hạnh phúc. Khẽ thôi, kẻo trời nghe thấy».
+«Nói thật đi: tiền hay yên thân?»
+Tiền. Có tiền tôi mua yên thân
+«Yên thân không ai bán. Nhưng có cho thuê theo ngày».
+Yên thân
+«Tôi cũng từng nghĩ thế. Rồi mái nhà dột».
+Còn người hỏi thì sao?
+«Tôi à? Thường chẳng ai hỏi tôi». Rồi kể đến tối.
+«{o} rủ tôi góp vốn nuôi vịt. Có nên nhận lời không?»
+Nhận đi, vịt không phụ ai đâu
+Một tuần sau có hai con vịt sống ở tiền sảnh. Người ta gửi cho bạn quả trứng.
+Tính tiền thức ăn trước đã
+Tính. Tái mặt. Cảm ơn.
+Đừng dây vào chuyện góp vốn
+«<Anh|Chị> sống buồn thật. Nhưng chắc là no».
+«Cho mượn cái ô nhé? Hết mưa tôi trả. Hoặc hết ô».
+Cầm lấy
+Ba ngày sau cái ô quay về, khô hơn cả lúc đi.
+Để tôi đưa về
+Cả hai ướt sũng, bù lại nói xong câu chuyện.
+Tôi cũng đang cần
+«Có lý». Bước ra mưa rất đẹp và đầy trách móc.
+«Theo <anh|chị> thì {m} có phải thị trưởng thật thà không?»
+Thật thà trong khuôn khổ ngân sách
+Cười rồi ngoái nhìn quanh.
+Ăn cắp, như mọi người
+«Suỵt! Ở đây tường thì mỏng mà tai thì dày».
+Tôi không bàn chính trị
+«Khôn. Chán, nhưng khôn».
+«Tôi thừa một vé xem kịch. Vở thì buồn, nhưng quầy giải khát thì ngon».
+Đi chứ!
+Cả hai cùng khóc: bạn khóc vì vở kịch, {anh ấy|cô ấy} khóc vì giá cả.
+Tôi chỉ ra quầy giải khát rồi về
+Thế là làm đúng như vậy. Đoạn kết thì chị bán quầy biết.
+Tôi không thích kịch
+«Chắc kịch cũng không thích <anh|chị>».
+«Con trai tôi muốn bỏ học đi làm xưởng. Biết nói gì với nó đây?»
+Cho học xong đã, xưởng còn đó
+Một tháng sau thằng bé giải toán thành tiếng, và cả nhà đều biết phân số.
+Cứ để nó thử, tay khôn hơn đầu
+{Anh ấy|Cô ấy} trầm ngâm: «Bố tôi ngày xưa cũng nói thế. Có điều ông nói sai».
+Không phải việc của tôi
+«Đúng. Tôi có hỏi về việc đâu».
+«Tôi vừa làm bài thơ. Bốn câu. Đọc nhé?»
+Đọc đi!
+Vần thì chỉ có một, nhưng chân thành.
+Đưa đây tôi đọc bằng mắt thì hơn
+Nét chữ đã cứu bài thơ: không đọc được chữ nào, nhưng đẹp.
+Gì cũng được, trừ thơ
+Tờ giấy gấp làm tư và biến mất vĩnh viễn.
+«Tôi mất cái ví. Có ai nhặt được không? Màu nâu, bị thủng».
+Tìm giúp
+Cái ví nằm trong hộp bánh mì. Vì sao thì không bàn.
+Cho $2 mua bánh mì
+Cầm lấy, đỏ mặt và ghi món nợ lên tường.
+Không thấy
+«Đã bảo là nó thủng mà. Có khi nó tự đi mất».
+«Nói tôi nghe xem, làm tất cả những thứ ấy để làm gì? Dậy, chạy, đếm».
+Tôi muốn để lại một cái gì đó
+Im lặng hồi lâu. «Câu trả lời hay. Tôi sẽ ăn cắp nó».
+Thói quen
+«Đấy! Trái tim cũng thế».
+Tôi cũng đôi khi tự hỏi
+Từ đó hai người cùng tự hỏi. Không nhẹ hơn, nhưng vui hơn.
+«Khiêng giúp tôi cái tủ nhé? Nó bé thôi. Lên đến tầng hai thì nó thành to».
+Khiêng nào
+Cái tủ đã lên đến nơi. Cầu thang bị tổn thương tinh thần.
+Thuê người bốc vác, $3
+Người bốc vác nhấc cái tủ bằng một tay và nhìn cả hai người.
+Tôi đau lưng

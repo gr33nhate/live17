@@ -459,7 +459,7 @@ local function picture(g)
     local e = EV:get(w.ev)
     if S.said then lines(out, S.said, 2) end
     lines(out, T(e[2]), 6)
-    for k = 1, #out do U.text(16, 481 + (k - 1) * 20, out[k], 16) end
+    for k = 1, #out do U.text(16, 481 + (k - 1) * U.step(20, #out, 120), out[k], 16) end
     for k = 1, 2 do U.btn(8, 700 - (3 - k) * 48, 464, 42, T(e[k + 2][1]), function() V.answer(k) end) end
     return
   end

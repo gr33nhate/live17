@@ -4,9 +4,9 @@
 
 Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on.
 
-A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 and Ultra (XTOS Licorice, black and white). It also runs right in the browser. English, Spanish, Polish, Chinese and Russian.
+A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 and Ultra (XTOS Licorice, black and white). It also runs right in the browser. English, Spanish, Polish, Vietnamese, Chinese and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-1.0.0.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-1.1.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -17,6 +17,8 @@ A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 a
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
 
 ## What is new
+
+In **1.1.0** the game speaks Vietnamese: all the texts, people who call each other by age and kinship, small lines set wider so that the marks over capitals do not touch the line above, and ă â đ ê ô ơ ư on the name keyboard. A name with tones is typed with the reader's own keyboard. A few English and Spanish labels that ran off the screen in the reader's own letters are shorter.
 
 **1.0.0** is the release version. Thirty lives were played through by a test in all five languages, and everything it found is mended: pages of free people no longer come to a hero in prison or in the army, parents have the hero's surname, seasons fit the calendar, health never stands above its limit. Town names, vehicle signs, buttons and shop cards no longer run onto each other, also with the reader's own large letters.
 
@@ -85,7 +87,7 @@ You need the usual XTOS Licorice firmware, with no changes to it.
 
 The game is in the XTApp store as Life17. To install it from a file (older files are in [archive](archive/README.md)):
 
-1. Download [LifeSim-1.0.0.xtapp](LifeSim-1.0.0.xtapp).
+1. Download [LifeSim-1.1.0.xtapp](LifeSim-1.1.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

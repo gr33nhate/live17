@@ -5,7 +5,7 @@
   -q                                                 errors only
 
 Errors break the game or show a foreign word, and the exit code is 1; warnings are for the eye."""
-import collections, pathlib, re, sys
+import collections, pathlib, re, sys, unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MARK = re.compile(r'\{\$?[^{}|]+\}|%[a-z](?![a-z])')
@@ -17,10 +17,13 @@ HERO = re.compile(r'<([^<>|]*)\|([^<>|]*)>')
 NEVER = {'es': [(r'\b(vosotros|vosotras|vuestr[oa]s?)\b', 'vosotros'), (r'(?!\w*s[ée]is\b)\b\w+[áé]is\b', 'vosotros'), (r'\b[Cc]og(er|e|en|í|ió|ieron|es|emos|iendo|ido)\b', 'coger'),
                 (r'\b(a el|de el)\b(?! \w*[A-Z])', 'al, del'), (r'\bo/a\b|\w@|\b[Éé]l/ella', 'a sex shown with a stroke')],
          'pl': [(r'\b[Oo]na?/ona?\b|\w/[aey]\b|\w\([aey]\)', 'a sex shown with a stroke'), (r'\b(posiada|dokona|odnośnie)', 'officialese'),
-                (r'(?i)\w*(szed|ą)ła[śm]?\b|\b\w*(sz|ę)łe[śm]\b|\b\w*ó\w?łe[śm]\b|\bszłeś\b', 'the stem of the other sex')]}
+                (r'(?i)\w*(szed|ą)ła[śm]?\b|\b\w*(sz|ę)łe[śm]\b|\b\w*ó\w?łe[śm]\b|\bszłeś\b', 'the stem of the other sex')],
+         'vi': [(r'(?i)\b(anh|ông|bố|chú|cậu) ?/ ?(chị|bà|mẹ|cô)\b|\banh chị\b', 'a sex shown with a stroke'),
+                (r'(?i)\w*(o[àáảãạèéẻẽẹ]|(?<!q)u[ỳýỷỹỵ])\b', 'the tone stands on the first vowel: hòa, thủy')]}
 LOOK = {'es': [(r'\b(estás|eres|estabas|fuiste|quedas|quedaste|sientes|sentiste) (?:muy |tan |más |ya |casi )?\w+[ao]\b', 'the hero without a fork?')],
         'pl': [(r'\w(łeś|łaś)\b', 'the hero without a fork?'), (r'\bbędzie(sz|my|cie)? \w+(ł|ła|li|ły)\b', 'będziesz + infinitive'), (r'«[^»]*\b[Pp]an(i|ie|u|a|em|ią)?\b', 'pan or pani said to the hero?'),
-               (r'(?i)\b(jesteś|byłeś|byłaś|czujesz się) (?:już |bardzo |tak |zbyt |jeszcze )?\w+[ya]\b', 'the hero without a fork?')]}
+               (r'(?i)\b(jesteś|byłeś|byłaś|czujesz się) (?:już |bardzo |tak |zbyt |jeszcze )?\w+[ya]\b', 'the hero without a fork?')],
+        'vi': [(r'(?i)\bmột cách\b|\bcủa \S+ của\b|\b(sự|việc) \S+ (của|sự|việc)\b', 'translationese?'), (r'\d,\d', 'a decimal comma?'), (r'(?i)\b(má|heo|trái cây|xe lửa|xe hơi|muỗng|chén cơm)\b', 'a word of one region?')]}
 
 CASES = ('pl',)
 
@@ -78,6 +81,14 @@ def check(lang, n, ru, en, to):
                 bad.append('a woman first: ' + a)
         if re.search('[^\x00-\x7fąćęłńóśźżĄĆĘŁŃÓŚŹŻ«»…—–·×−→←↑↓№°½‹›é]', to):
             eye.append('not a Polish letter')
+    if lang == 'vi':
+        if unicodedata.normalize('NFC', to) != to:
+            bad.append('a mark apart from its letter (NFC)')
+        if re.search('[^\x00-\x7fàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ«»…—–·×−→←↑↓№°½‹›]', to.lower()):
+            eye.append('not a Vietnamese letter')
+        said = ' '.join(re.findall('«([^»]*)', to))
+        if re.search(r'(?i)«[^»]*\b(вы|вас|вам|вами|ваш\w*)\b', ru) and re.search(r'(?i)\b(anh|chị|ông|bà|bạn)\b', HERO.sub('', said)):
+            eye.append('said to the hero without a fork?')
     if lang == 'es':
         for a, b in ('¿?', '¡!'):
             if rest.count(a) != rest.count(b) and not (to.strip() == b):

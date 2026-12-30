@@ -25,9 +25,9 @@ local bw=zCc(4111);
 local nh=zCc(4917);
 local T=zCc(4918);
 local eV=zCc(4919);
-local la=zCc(7484);
-local fd=zCc(2569);
-local AU=zCc(7485);
+local la=zCc(7485);
+local fe=zCc(2569);
+local AU=zCc(7486);
 local ed=E.boss
 local nW=zCc(3655);
 local po=a.People.cases
@@ -36,17 +36,17 @@ local bc=zCc(3651);
 local c7=zCc(4920);
 local b6=zCc(4921);
 local sP=zCc(3656);
-local dW=zCc(7486);
+local dW=zCc(7487);
 local function bi(j)a.Self.fame(S().town,j)end
-local zH=zCc(7487);
+local zH=zCc(7488);
 local bW=zCc(4922);
 local rb,A4,rB,rC
 local dn=zCc(4923);
 local mB=zCc(3657);
 rb=zCc(4924);
-A4=zCc(7488);
-rB=zCc(7489);
-rC=zCc(7490);
+A4=zCc(7489);
+rB=zCc(7490);
+rC=zCc(7491);
 pf.act=zCc(4925);
 local function a8(i)return al:get(i.key)end
 local D,pG={},nil
@@ -58,8 +58,8 @@ can=function(i)local p=a8(i).o[k];local l=p.pay and sP(p,i);if l and S().cash<l 
 local eR={t=function(i)return G(a8(i).t)end,x=function(i)return aK(a8(i).x,i)end,o=D,who=zCc(4926)}
 ak.def('tie3',eR)ak.def('tie2',setmetatable({o={D[1],D[2]}},{__index=eR}))local aS=zCc(2570);
 pf.push=aS
-local ad=zCc(7491);
-local HH=zCc(7492);
+local ad=zCc(7492);
+local HH=zCc(7493);
 local JJ=zCc(2571);
 local JM=zCc(2572);
 a.on('week',function()local q=a.st
@@ -68,24 +68,24 @@ if not b or b.dead or b.army or q.way or ak.waiting()>0 then return end
 local c=mk()c.pf,c.pn,c.pm=b.sex==2,b.n,b.name
 local x,f=fC(c.f),g6('f')if not b.jail then if not JJ(c,b)then JM(c,b)end
 elseif x and f and f.rel>=25 and(x.jail or-999)<q.day-300 and aj(3)==1 then x.jail=q.day;bw(x,al:get(35).t);aS(35,mB(x,f))end
-end)a.on('year',zCc(7493))a.on('begin',zCc(3879))local kL=y.yield
-y.yield=zCc(7494);
+end)a.on('year',zCc(7494))a.on('begin',zCc(3879))local kL=y.yield
+y.yield=zCc(7495);
 local HF=a.Law.open
-a.Law.open=zCc(7495);
+a.Law.open=zCc(7496);
 local dy=zCc(3658);
-local k7=zCc(7496);
+local k7=zCc(7497);
 local AX=zCc(3652);
 at.foe=function()return AX('e')end
 at.friend=function()return AX('f')end
-s.dealsMore[#s.dealsMore+1]={{'0g-','0g-'},'friend',function()return a.st.ties and a.st.ties.f end}s.dealsMore[#s.dealsMore+1]={{'2MQ','2MQ'},'foe',function()return a.st.ties and a.st.ties.e end}s.personMore[#s.personMore+1]=zCc(7497)
-pf.words=zCc(7498);
+s.dealsMore[#s.dealsMore+1]={{'0g-','0g-'},'friend',function()return a.st.ties and a.st.ties.f end}s.dealsMore[#s.dealsMore+1]={{'2MQ','2MQ'},'foe',function()return a.st.ties and a.st.ties.e end}s.personMore[#s.personMore+1]=zCc(7498)
+pf.words=zCc(7499);
 
-Sim.coldEnv[2605]=function()return E,HH,K,M,R,Z,_,a,aS,aa,ad,ag,aj,ak,al,b4,bw,eV,fC,fd,g6,mB,nW,q5,rC,rb end
+Sim.coldEnv[2605]=function()return E,HH,K,M,R,Z,_,a,aS,aa,ad,ag,aj,ak,al,b4,bw,eV,fC,fe,g6,mB,nW,q5,rC,rb end
 Sim.coldEnv[3629]=function()return E,G,M,N,R,S,Z,_,a,aK,aa,al,b4,bc,d,dW,dy,ed,g6,k7,mB,nW,po,q5,s,sP,y end
 Sim.coldEnv[3885]=function()return _,a,aj,fC,g6,nW,q5 end
 Sim.coldEnv[4141]=function()return a end
-Sim.coldEnv[4909]=function()return A4,AU,E,G,M,N,R,S,T,Z,_,a,aK,aa,aj,al,b4,b6,bW,bc,bi,bw,c7,cV,d,dW,eV,ed,fC,fd,g6,mk,nh,pf,rB,rC,rb,sP,y,zH end
-Sim.coldEnv[7469]=function()return AU,E,G,HF,N,S,T,Z,a,aK,aS,aa,ad,ag,aj,al,b4,bw,cV,d,dn,dy,fC,fd,g6,kL,la,mB,mk,q5,rB,rC,s end
+Sim.coldEnv[4909]=function()return A4,AU,E,G,M,N,R,S,T,Z,_,a,aK,aa,aj,al,b4,b6,bW,bc,bi,bw,c7,cV,d,dW,eV,ed,fC,fe,g6,mk,nh,pf,rB,rC,rb,sP,y,zH end
+Sim.coldEnv[7469]=function()return AU,E,G,HF,N,S,T,Z,a,aK,aS,aa,ad,ag,aj,al,b4,bw,cV,d,dn,dy,fC,fe,g6,kL,la,mB,mk,q5,rB,rC,s end
 end
 do local zCc,zZz=Sim.cold,{}
 
@@ -98,7 +98,7 @@ local function cG(l)return(l:gsub('%$(%d+)',function(j)return a.money(j*R)end))e
 local nA={left={}}a.End=nA
 local function S()return a.st.hero end
 local function cN(ab,cL)return function()s.go(ab,cL)end end
-local bw=zCc(7499);
+local bw=zCc(7500);
 local function dC()local q=a.st
 local H=q.fin
 if not H then H={m={},heads={},hon=0,used={},al={},ad={}};q.fin=H end
@@ -116,58 +116,58 @@ end
 local ol=zCc(5176);
 local rQ=zCc(3338);
 local p5=zCc(5171);
-local vs=zCc(7500);
+local vs=zCc(7501);
 local function Fx(l)return a.dmy(l.day,l.y0)end
 local r8=zCc(5172);
 function nA.mark(g,w)dC().m[g]=w end
-local bO=zCc(3618);
+local bP=zCc(3618);
 local function c4(l,d8,r)return s.wrap(l,d8,r)[1]or''end
-local g_=zCc(7501);
+local g0=zCc(7502);
 local Ei={0,-100,25,-34,95,-31,40,13,59,81,0,42,-59,81,-40,13,-95,-31,-25,-34,0,-100}
 local gu=zCc(3619);
 local function gz(b4,av,aW,aZ,cL)return function()s.ask(b4,av,aW,aZ,cL,true)end end
 local hY=zCc(3920);
 for g in('end_ask slots roster bio help obit '):gmatch('%S+')do s.bare[g]=true end
 local function uE(b)local e=0;for B,w in pairs(b.fame or{})do e=N(e,w)end return e end
-local Q=zCc(7502);
-local bI=zCc(7503);
-local sX=zCc(7504);
-local uz=zCc(7505);
-local kv=zCc(7506);
-local E7=zCc(7507);
+local Q=zCc(7503);
+local bI=zCc(7504);
+local sX=zCc(7505);
+local uz=zCc(7506);
+local kv=zCc(7507);
+local E7=zCc(7508);
 local FA=E.die
 function E.die()FA();pcall(E7)end
-local As=zCc(7508);
+local As=zCc(7509);
 local yO=zCc(3620);
-local Fv=zCc(7509);
-local Fw=zCc(7510);
+local Fv=zCc(7510);
+local Fw=zCc(7511);
 at.dares=zCc(3621)
 local function tO(i)local h=i[1]=='cap'and a.money(i[6])..'.'or'';return{i[3][1]..h,i[3][2]..h}end
 local function zt(i)return'+1 '..a.lower(G(E.STATS[i[4]][1]))end
-local nS=zCc(7511);
-local tN=zCc(7512);
-local EK=zCc(7513);
+local nS=zCc(7512);
+local tN=zCc(7513);
+local EK=zCc(7514);
 at.aims=zCc(3133)
 at.obit=zCc(4400)
 local oH=2 zZz.oH0=oH;
 local r3=zCc(5382);
 local pt=at.dead
-at.dead=zCc(7514)
-local a4=zCc(7515);
-local aK=zCc(7516);
-local as=zCc(7517);
-local t7=zCc(7518);
+at.dead=zCc(7515)
+local a4=zCc(7516);
+local aK=zCc(7517);
+local as=zCc(7518);
+local t7=zCc(7519);
 local j4='wo_street wo_bust wo_book wo_chest wo_ghost wo_debt wo_old wo_thief wo_work wo_seer dy_will dy_relic dy_done dy_fail dy_cousin dy_tree dy_photo dy_sausage dy_rumble '
-local qY=setmetatable({t=function(i)return aK(al:get(i.i).t,i)end,x=function(i)return aK(al:get(i.i).x,i)end},{__index=zCc(7519)})for z in j4:gmatch('%S+')do ak.def(z,qY)end
-local aS=zCc(7520);
+local qY=setmetatable({t=function(i)return aK(al:get(i.i).t,i)end,x=function(i)return aK(al:get(i.i).x,i)end},{__index=zCc(7520)})for z in j4:gmatch('%S+')do ak.def(z,qY)end
+local aS=zCc(7521);
 local Eo={'wo_street wo_bust wo_book ','wo_street wo_work wo_book ','wo_bust wo_chest wo_book ','wo_thief wo_book ','wo_street wo_book ','wo_debt ','wo_debt '}
 local Fj=zCc(2573);
 a.on('week',zCc(2574))local uW zZz.uW1=uW;
 a.on('begin',zCc(3880))local GY=K.make
-K.make=zCc(7521);
+K.make=zCc(7522);
 local Ew={14,16,8,-18,8,0,3}local f8=a.Family
 local bn=f8 and f8.continueAs
-if bn then f8.continueAs=zCc(7522); end
+if bn then f8.continueAs=zCc(7523); end
 at.clan=zCc(3588)
 local sK=zCc(5177);
 local bD=zCc(5173);
@@ -177,15 +177,15 @@ local q=a.st
 local A=ag().slots[0]if not A or A.day//28~=q.day//28 or A.y0~=q.y0 or A.seed~=q.seed then
 cA.slots[0]=r8()ol()end
 end)a.on('forgot',function()ag().slots[0]=nil
-ol()end)local Ag=zCc(7523);
-local Jz=zCc(7681);
+ol()end)local Ag=zCc(7681);
+local Jz=zCc(7682);
 at.roster=zCc(4668)
 at.bio=zCc(3339)
-local I1=zCc(7682);
+local I1=zCc(7683);
 local function fA(j)return function()s.stack[#s.stack][2]=j;s.page=1 end end
 at.help=zCc(3921)
 at.menu=zCc(4395)
-at.lang=zCc(7683)
+at.lang=zCc(7684)
 local IY=at.start
 at.start=zCc(5383)
 local j=#s.dealsMore
@@ -193,14 +193,14 @@ s.dealsMore[j+1]={{'2S5','2S5'},'aims'}s.dealsMore[j+2]={{'2Rx','2Rx'},'dare
 Sim.coldEnv[2606]=function()return E,Eo,Fj,Fv,G,M,N,R,a,a4,aS,ag,ak,al,bw,d,dC,nS,ol,p5,tN,uE end
 Sim.coldEnv[3118]=function()return EK,G,S,al,d,dC,gz,hY,nS,tN,tO,zt end
 Sim.coldEnv[3374]=function()return Ag,G,a,al,d,iq,rQ,sX end
-Sim.coldEnv[3630]=function()return E,Ei,Fw,G,S,_,a,ag,al,bO,c4,cG,cN,d,dC,g_,gz,hY,s,yO end
+Sim.coldEnv[3630]=function()return E,Ei,Fw,G,S,_,a,ag,al,bP,c4,cG,cN,d,dC,g0,gz,hY,s,yO end
 Sim.coldEnv[3886]=function()return G,I1,M,a,ag,al,c4,cG,d,dC,fA,gu,ol,p5,rQ,s,y,zZz end
-Sim.coldEnv[4398]=function()return E,G,_,a,al,c4,cN,d,dC,g_,gu,kv,nA,r3,s,sX,uz,vs,y end
+Sim.coldEnv[4398]=function()return E,G,_,a,al,c4,cN,d,dC,g0,gu,kv,nA,r3,s,sX,uz,vs,y end
 Sim.coldEnv[4654]=function()return Ag,G,Jz,ag,cN,d,gz,hY,r3,rQ,s,zZz end
 Sim.coldEnv[5166]=function()return E,Fx,G,S,_,a,ag,bD,d,gz,ol,p5,r8,s,sK,y end
 Sim.coldEnv[5422]=function()return IY,a,cN,d,r3,s,zZz end
-Sim.coldEnv[7470]=function()return As,E,Ew,G,GY,K,M,N,Q,R,S,Z,a,a4,aK,ak,al,as,bI,bO,bn,bw,cG,cN,d,dC,j4,kv,nA,nS,p5,pt,r3,rQ,s,t7,tN,tO,uE,uz,vs,y,yO,zZz end
-Sim.coldEnv[7726]=function()return R,a,d,dC,nA,s end
+Sim.coldEnv[7470]=function()return As,E,Ew,G,GY,K,M,N,Q,R,S,Z,a,a4,aK,ak,al,as,bI,bP,bn,bw,cG,cN,d,dC,j4,kv,nA,nS,p5,pt,r3,rQ,s,t7,tN,tO,uE,uz,vs,y,yO,zZz end
+Sim.coldEnv[7726]=function()return R,a,d,dC,nA,s,uz end
 end
 do local zCc,zZz=Sim.cold,{}
 
@@ -216,12 +216,12 @@ return H
 end
 local bw=zCc(3125);
 local aK=zCc(4927);
-local gI=zCc(7684);
-local a4=zCc(7685);
+local gK=zCc(7685);
+local a4=zCc(7686);
 local bE=zCc(3126);
-local cM=zCc(7686);
+local cM=zCc(7687);
 local h4=zCc(4404);
-local bc=zCc(7687);
+local bc=zCc(7688);
 local aS,aJ
 local as=zCc(4928);
 local jj={}for k=1,3 do
@@ -229,25 +229,25 @@ jj[k]={function(i)return aK(al:get(i.key).o[k][1],i)end,function(i)
 local D,H=al:get(i.key).o[k],dC()local n,v=D[2],H.d
 if n then
 if not v or v.st then return''end
-local W=n[1]==0 or gI(n[1],n[2])v.q=Z(v.q+(W and n[3]or n[4]),0,100)n=as(W and n[5]or n[6],i)return aK((W or not D[4])and D[3]or D[4],i)..(n~=''and' '..n or'')..' '..aJ(12)
+local W=n[1]==0 or gK(n[1],n[2])v.q=Z(v.q+(W and n[3]or n[4]),0,100)n=as(W and n[5]or n[6],i)return aK((W or not D[4])and D[3]or D[4],i)..(n~=''and' '..n or'')..' '..aJ(12)
 end
 n=D.c
-n=as((not n or gI(n[1],n[2])and(not n[3]or H.z.q>=55))and D.y or D.n or D.y,i,i.key>=59 and 2 or i.key>=49 and 1)if not D.y.ask then return n end
+n=as((not n or gK(n[1],n[2])and(not n[3]or H.z.q>=55))and D.y or D.n or D.y,i,i.key>=59 and 2 or i.key>=49 and 1)if not D.y.ask then return n end
 table.remove(a.st.scenes,1)s.back();s.go('dream')a.note(n)return false
 end}end
 local DS={[59]=1,[60]=1,[63]=1,[64]=1,[67]=1,[69]=1,[71]=1}
 local qQ={o=jj,who=zCc(4929),t=zCc(4930),x=zCc(4931)}ak.def('dr3',qQ)ak.def('dr2',setmetatable({o={jj[1],jj[2]}},{__index=qQ}))
 aS=zCc(4112);
-local yF=zCc(7688);
-aJ=zCc(7689);
-a.on('week',zCc(2575))a.on('begin',zCc(3881))if a.End then table.insert(a.End.left,zCc(7690))end
+local yF=zCc(7689);
+aJ=zCc(7690);
+a.on('week',zCc(2575))a.on('begin',zCc(3881))if a.End then table.insert(a.End.left,zCc(7691))end
 local function cW(cE,h,m)return function()local n=aJ(cE,h,m);if type(n)=='string'and n~=''then a.note(n)end end end
-local yj=zCc(7691);
-local h5=zCc(7692);
+local yj=zCc(7692);
+local h5=zCc(7693);
 s.screens.dream=zCc(3623)
 s.screens.opus=zCc(4405)
 local eE=s.dealsMore
-eE[#eE+1]={{'2d8','2d8'},'dream'}eE[#eE+1]={{'2d9','2d9'},'opus'}s.personMore[#s.personMore+1]=zCc(7693)
+eE[#eE+1]={{'2d8','2d8'},'dream'}eE[#eE+1]={{'2d9','2d9'},'opus'}s.personMore[#s.personMore+1]=zCc(7694)
 
 Sim.coldEnv[2607]=function()return E,M,N,a,a4,aJ,aS,aj,ak,al,bE,bw,dC,h4 end
 Sim.coldEnv[3119]=function()return E,N,a,aj,al end
@@ -284,21 +284,21 @@ if not H.due then H.due,H.sown,H.did,H.done,H.nx,H.last={},{},{},H.done or{},q.d
 return H
 end
 local aK=zCc(4932);
-local a4=zCc(7694);
+local a4=zCc(7695);
 local jG=zCc(4933);
 local ap=zCc(4934);
 local ys=zCc(4935);
 local lP=zCc(2576);
 local oN=zCc(4936);
 local dn=zCc(4937);
-local B4=zCc(7695);
-local eZ=zCc(4938);
+local B4=zCc(7696);
+local e_=zCc(4938);
 local dA=zCc(4939);
 ak.def('echo',setmetatable({t=function(i)return aK(d3(i.k).t,i)end,x=function(i)return aK(d3(i.k).x,i)end},{__index=zCc(4940)}))local aS=zCc(2577);
 local v5=at.scene
 at.scene=zCc(4685)
 a.on('week',zCc(2578))a.on('begin',zCc(3882))
-a.End.left[#a.End.left+1]=zCc(7696)
+a.End.left[#a.End.left+1]=zCc(7697)
 for z in('buy_food meal dine clothes'):gmatch('%S+')do
 local h=a.A.by[z]local aN=h and h.cost
 if aN and(type(aN)=='function'or aN>0)then
@@ -309,11 +309,11 @@ end
 end
 local o0,kL,HX=y.wage,y.yield,a.Body.points
 function y.wage(c,aN)local w=o0(c,aN);return a.st and w*(100+hO()[3])//100 or w end
-y.yield=zCc(7697);
-a.Body.points=zCc(7698);
+y.yield=zCc(7698);
+a.Body.points=zCc(7699);
 at.era=zCc(3628)
 s.dealsMore[#s.dealsMore+1]={{'2yE','2yE'},'era'}
-a.Echo={era=hO,push=aS,get=d3,state=dC}a.Echo.luxury=zCc(7699);
+a.Echo={era=hO,push=aS,get=d3,state=dC}a.Echo.luxury=zCc(7700);
 a.on('week',zCc(2579))a.on('week',function()local q=a.st
 local b=q and q.hero
 if not b or b.dead or b.jail or b.army or ak.waiting()>0 or E.age()<20 or b.cash<400*R then return end
@@ -335,63 +335,63 @@ Sim.coldEnv[3120]=function()return w6 end
 Sim.coldEnv[3632]=function()return G,a,al,d,d3,hO,lH,s,w6 end
 Sim.coldEnv[3888]=function()return a end
 Sim.coldEnv[4656]=function()return EA,S,a,aj,ak,dC,lP,mm,v5 end
-Sim.coldEnv[4912]=function()return B4,E,G,M,N,R,S,_,a,a4,aK,aj,ap,d,d3,dA,dC,dn,eZ,jG,lP,oN,y,ys end
+Sim.coldEnv[4912]=function()return B4,E,G,M,N,R,S,_,a,a4,aK,aj,ap,d,d3,dA,dC,dn,e_,jG,lP,oN,y,ys end
 Sim.coldEnv[7728]=function()return HX,R,S,Z,a,aS,aj,d,hO,kL,y end
 end
 do local zCc,zZz=Sim.cold,{}
 
 local a=Sim
-local d,s,E,y,ak,bN=a.L,a.U,a.Hero,a.Town,a.Scene,a.Story
-local aO,ag=bN.STORIES,bN.kit
+local d,s,E,y,ak,bO=a.L,a.U,a.Hero,a.Town,a.Scene,a.Story
+local aO,ag=bO.STORIES,bO.kit
 local V,aB,aw,bi,ea,cx,cM,un,bW,eL=ag.at,ag.pay,ag.calm,ag.fame,ag.train,ag.effect,ag.befriend,ag.depart,ag.near,ag.worked
 local M,N,Z=math.min,math.max,a.clamp
 local function S()return a.st.hero end
-local hs=zCc(7700);
+local hs=zCc(7701);
 local function ba(l,aQ)l.cid=aQ end
-local bM=zCc(7701);
-local dR=zCc(7702);
-local iV=zCc(7703);
-local fg=zCc(7704);
-local g5=zCc(7705);
-local da=zCc(7706);
-local k5=zCc(7707);
-local zS=zCc(7708);
-local Ab=zCc(7709);
-local y9=zCc(7710);
-local Db=zCc(7711);
-local yP=zCc(7712);
-local GV=zCc(7713);
-local JX=zCc(7714);
-local Ae=zCc(7715);
-aO.other=zCc(7716)
-aO.grown=zCc(7717)
-aO.bench=zCc(7718)
-aO.roof=zCc(7719)
-aO.loan=zCc(7720)
-aO.past=zCc(7721)
-aO.pupil=zCc(7722)
-aO.chair=zCc(7723)
-aO.oppo=zCc(7724)
-aO.pulse=zCc(7725)
-aO.voyage=zCc(7726)
-aO.memo=zCc(7727)
-aO.apple=zCc(7728)
-aO.share=zCc(7729)
-aO.summer=zCc(7730)
-local q2={35,43,50,58,65,73}local HN=zCc(7731);
+local bM=zCc(7702);
+local dR=zCc(7703);
+local iV=zCc(7704);
+local fh=zCc(7705);
+local gI=zCc(7706);
+local da=zCc(7707);
+local k5=zCc(7708);
+local zS=zCc(7709);
+local Ab=zCc(7710);
+local y9=zCc(7711);
+local Db=zCc(7712);
+local yP=zCc(7713);
+local GV=zCc(7714);
+local JX=zCc(7715);
+local Ae=zCc(7716);
+aO.other=zCc(7717)
+aO.grown=zCc(7718)
+aO.bench=zCc(7719)
+aO.roof=zCc(7720)
+aO.loan=zCc(7721)
+aO.past=zCc(7722)
+aO.pupil=zCc(7723)
+aO.chair=zCc(7724)
+aO.oppo=zCc(7725)
+aO.pulse=zCc(7726)
+aO.voyage=zCc(7727)
+aO.memo=zCc(7728)
+aO.apple=zCc(7729)
+aO.share=zCc(7730)
+aO.summer=zCc(7731)
+local q2={35,43,50,58,65,73}local HN=zCc(7732);
 local function nT()return true end
-local DX={{{'other',nT},{'loan',nT},{'grown',fg,2},{'bench',function(b)return b.job end,2},{'roof',function(b)return not(b.home and b.home.own)end,1}},{{'pulse',nT},{'pupil',function(b)return b.skill>=50 end,2},{'oppo',function()return HN('biz')end,3},
-{'chair',zCc(7732),1}},{{'voyage',nT},{'memo',nT},{'apple',nT},{'summer',g5,4},{'share',zCc(7733),1}},
-}bN.turn=zCc(7734);
-local ly=zCc(7735);
-local bK=zCc(7736);
-bN.later=zCc(7737);
+local DX={{{'other',nT},{'loan',nT},{'grown',fh,2},{'bench',function(b)return b.job end,2},{'roof',function(b)return not(b.home and b.home.own)end,1}},{{'pulse',nT},{'pupil',function(b)return b.skill>=50 end,2},{'oppo',function()return HN('biz')end,3},
+{'chair',zCc(7733),1}},{{'voyage',nT},{'memo',nT},{'apple',nT},{'summer',gI,4},{'share',zCc(7734),1}},
+}bO.turn=zCc(7735);
+local ly=zCc(7736);
+local bK=zCc(7737);
+bO.later=zCc(7738);
 local kR=10
 local a8=zCc(2580);
 a.on('week',zCc(2581))a.on('begin',function()a.st.tale=nil end)
 
-Sim.coldEnv[2609]=function()return E,S,a,a8,ak,bN,kR,q2 end
-Sim.coldEnv[7729]=function()return Ab,Ae,DX,Db,E,GV,JX,M,S,V,Z,a,aB,aw,bK,bM,bN,bW,ba,bi,cM,cx,d,dR,da,eL,ea,fg,g5,hs,iV,k5,ly,q2,un,y9,yP,zS end
+Sim.coldEnv[2609]=function()return E,S,a,a8,ak,bO,kR,q2 end
+Sim.coldEnv[7729]=function()return Ab,Ae,DX,Db,E,GV,JX,M,S,V,Z,a,aB,aw,bK,bM,bO,bW,ba,bi,cM,cx,d,dR,da,eL,ea,fh,gI,hs,iV,k5,ly,q2,un,y9,yP,zS end
 end
 do local zCc,zZz=Sim.cold,{}
 
@@ -405,32 +405,32 @@ if not l then l={r=0,ht={},g={},tf={},dd={},k=0,rk=0,en=0,nb=0};a.st.sw=l end
 return l
 end
 local hF=a.data(1846,16,16,nil)local xj=a.data(1862,3,3,nil)local iF=a.data(1865,10,10,nil)local l4=zCc(5399);
-local ru=zCc(7738);
-local p9=zCc(7739);
-local fr=zCc(7740);
-local ex=zCc(7741);
+local ru=zCc(7739);
+local p9=zCc(7740);
+local fr=zCc(7741);
+local ex=zCc(7742);
 local b6=zCc(2582);
-local pv=zCc(7742);
-local n2=zCc(7743);
-local jx=zCc(7744);
-local hj=zCc(7745);
-local ax=zCc(7746);
-local Em={20,10,45,15,60}local dA=zCc(7747);
+local pv=zCc(7743);
+local n2=zCc(7744);
+local jx=zCc(7745);
+local hj=zCc(7746);
+local ax=zCc(7747);
+local Em={20,10,45,15,60}local dA=zCc(7748);
 do
-local f4=zCc(7748);
+local f4=zCc(7749);
 local mu={}for g=1,5 do mu[g]={function(i)return a.Story.sums(G(f4(i,g)[1]))end,function(i)return dA(f4(i,g)[2],i)end,can=function(i)
 local D=f4(i,g)[2]local j=((type(D.lose)=='number'and D.lose or 0)+(D.buy or 0))*R
 if j>0 and a.st.hero.cash<j then return ah(d(-4297),au(j))end
 end}end
-for B,j in ipairs({2,3,5})do ak.def('sw'..j,{t=function(i)return G(iF:get(i.k).t)end,x=zCc(7749),o=table.move(mu,1,j,1,{})})end
+for B,j in ipairs({2,3,5})do ak.def('sw'..j,{t=function(i)return G(iF:get(i.k).t)end,x=zCc(7750),o=table.move(mu,1,j,1,{})})end
 end
 local function uS(A)return G(hF:get(3)[A.n])end
-local ed=zCc(7750);
-local iY=zCc(7751);
+local ed=zCc(7751);
+local iY=zCc(7752);
 local aJ
 local function cW(g,i)return function()local n=aJ(g,i)if a.st.hero.dead then a.forget();s.home('dead')elseif n then a.note(n)end
 end end
-aJ=zCc(7752)
+aJ=zCc(7753)
 local function aC(aW,g,i,ev,dF)return{'b',aW,cW(g,i),ev,dF}end
 local cT=zCc(5400);
 a.on('night',function(b8)local b,l,v,c=a.st.hero,a.st.sw or{},a.st.day,E.town()if b.dead or b.jail or b.army or ak.waiting()>0 then return end
@@ -443,7 +443,7 @@ q().hd=v+25;ak.push('sw5',{k=6,m=M(120*R,N(3*R,b.cash*(15+aj(20))//100))})
 elseif b.home and b.home.town==c.id and b.cash>=10*R and v>(l.lk or 0)and aj(1000)<=ga then
 q().hd=v+25;ak.push('sw3',{k=7,m=M(90*R,N(3*R,b.cash//5))})end
 end)a.on('week',zCc(2583))local jf=zCc(5435);
-local aL=zCc(7753);
+local aL=zCc(7754);
 s.screens.street=zCc(5401)
 s.screens.under=zCc(5436)
 s.dealsMore[#s.dealsMore+1]={{'32x','32x'},'street'}s.dealsMore[#s.dealsMore+1]={{'33S','33S'},'under'}s.dealsMore[#s.dealsMore+1]={{'33m','33m'},'under',function()return a.st.sw and a.st.sw.ms~=nil end}
@@ -481,7 +481,7 @@ return{b1.id,'state'},b1
 end
 function bk.canLend(c,O)local B,b1=bk.stateAcc(c)return b1 and b1.state-O>=-bk.people(b1)*400
 end
-bk.taxes=zCc(7754);
+bk.taxes=zCc(7755);
 local vI=a.pay
 function a.pay(aR,aq,O,aP)vI(aR,aq,O,aP)local nm=a.st and a.st.towns
 if type(aq)=='table'and aq[2]=='state'then local n=ac(ky(nm[aq[1]]));n.i=n.i+O//100 end
@@ -513,14 +513,14 @@ local H7=zCc(5674);
 local Hi=zCc(5675);
 local vr=zCc(5676);
 function nN.next(j,n)return vr(j,n)end
-local Hj=zCc(7755);
+local Hj=zCc(7756);
 local function qC(c,u)return(u[3]+y.scan(c).res*u[4])*100,u[5]end
 local Cz=zCc(5677);
-local Cy=zCc(7756);
-local Jm=zCc(7757);
-local cA=zCc(7758);
+local Cy=zCc(7757);
+local Jm=zCc(7758);
+local cA=zCc(7759);
 a.on('week',zCc(2585))
-a.on('year',zCc(7759))local function au(o)return a.money(o)end
+a.on('year',zCc(7760))local function au(o)return a.money(o)end
 s.screens.works=zCc(5678)
 local vz=s.screens.office
 s.screens.office=zCc(4403)

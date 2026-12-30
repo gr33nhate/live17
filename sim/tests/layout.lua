@@ -30,7 +30,7 @@ return function(at)
   end
   -- a Chinese screen has no foreign words but the names of the languages and of the program, and no Latin points after a sign
   if Sim.zh then for _, t in ipairs(texts) do
-    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Language', ''):gsub('Русский', ''):gsub('Español', ''):gsub('Polski', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
+    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Language', ''):gsub('Русский', ''):gsub('Español', ''):gsub('Polski', ''):gsub('Tiếng Việt', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
     s = s:gsub('LIFE17', '')
     if at:find(' log', 1, true) or at:find(' performance', 1, true) or at:find(' letter', 1, true) then s = '' end
     if s:find('%a%a') or s:find('[\208\209]') then fail(at, 'foreign word: ' .. t.s) end

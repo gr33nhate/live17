@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '1.0.0' }
+Sim = { ver = '1.1.0' }
 local S = Sim
 
 -- THE LANGUAGES (docs/arch/101-more-languages.md). S.lang is the code of the one in use, S.how its record here:
@@ -9,7 +9,8 @@ local S = Sim
 --   text written out for a book, 1 if what is said of the hero depends on the sex, letters for a typed name beside a-z
 -- S.ru and S.zh are for the rules of these two only (cases, the breaking of lines)
 local TONGUES = { en = { 0, 'English' }, ru = { 1, 'Русский' }, zh = { 2, '中文', '中', 'z' },
-  es = { 3, 'Español', 'ñ', 'es', 1, 'ñáéíóúü' }, pl = { 4, 'Polski', 'ł', 'pl', 1, 'ąćęłńóśźż' } }
+  es = { 3, 'Español', 'ñ', 'es', 1, 'ñáéíóúü' }, pl = { 4, 'Polski', 'ł', 'pl', 1, 'ąćęłńóśźż' },
+  vi = { 5, 'Tiếng Việt', 'ệ', 'vi', 1, 'ăâđêôơư' } }
 S.TONGUES = TONGUES
 function S.tongue(lang)
   if not TONGUES[lang] then lang = 'en' end
@@ -388,8 +389,12 @@ function S.fire(ev, ...) local l = hooks[ev]; if l then for k = 1, #l do l[k](..
 -- What the last thing done came to: the screen shows it once
 function S.note(text) S.said = text end
 -- the first letter made a capital; the letters are not all of one byte. In the pairs of ą ć ł ż the capital stands one
--- place before the small letter, on an even place or, in two stretches, on an odd one
-local function paired(c) return c >= 0x100 and c <= 0x17E and (c % 2 == 1) == (c >= 0x139 and c <= 0x148 or c >= 0x179) and 1 or c >= 0x100 and c <= 0x17E and 2 end
+-- place before the small letter, on an even place or, in two stretches, on an odd one; so do the Vietnamese ơ ư and ạ to ỹ
+local function paired(c)
+  if c == 0x1A0 or c == 0x1AF then return 1 elseif c == 0x1A1 or c == 0x1B0 then return 2 end
+  if c >= 0x1EA0 and c <= 0x1EF9 then return c % 2 + 1 end
+  return c >= 0x100 and c <= 0x17E and (c % 2 == 1) == (c >= 0x139 and c <= 0x148 or c >= 0x179) and 1 or c >= 0x100 and c <= 0x17E and 2
+end
 function S.cap(s)
   local c = utf8.codepoint(s, 1)
   local n = utf8.offset(s, 2) or #s + 1

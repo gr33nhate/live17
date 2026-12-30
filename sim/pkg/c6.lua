@@ -6,27 +6,27 @@ local d,G,y,s,ag,E=a.L,a.T,a.Town,a.U,a.K,a.Hero
 local Z,N=a.clamp,math.max
 local b9={}a.Hall=b9
 local aM=a.data(1896,3,3,nil)b9.KIND=aM
-local D6=a.data(1899,3,3,nil)local hJ=zCc(7760);
+local D6=a.data(1899,3,3,nil)local hJ=zCc(7761);
 b9.crews=hJ
-b9.crewName=zCc(7761);
-b9.fame=zCc(7762);
-b9.price=zCc(7763);
-b9.done=zCc(7764);
-b9.late=zCc(7765);
-b9.skimp=zCc(7766);
+b9.crewName=zCc(7762);
+b9.fame=zCc(7763);
+b9.price=zCc(7764);
+b9.done=zCc(7765);
+b9.late=zCc(7766);
+b9.skimp=zCc(7767);
 local op=zCc(5197);
 local ll=zCc(5198);
 b9.payer=ll
 b9.mayorHere=op
-local lm=zCc(7767);
+local lm=zCc(7768);
 b9.purse=lm
-local bz=zCc(7768);
+local bz=zCc(7769);
 b9.acc=bz
 local ql=zCc(5218);
 b9.razeCost=ql
-b9.canRaze=zCc(7769);
-a.on('week',zCc(2586))local vT=zCc(7770);
-local sv=zCc(7771);
+b9.canRaze=zCc(7770);
+a.on('week',zCc(2586))local vT=zCc(7771);
+local sv=zCc(7772);
 b9.razing=zCc(5199);
 a.on('week',function()local q=a.st
 if not q or not q.towns then return end
@@ -44,7 +44,7 @@ if not next(c.rz)then c.rz=nil end
 end
 end
 end)b9.panel=zCc(4188);
-b9.crewRows=zCc(7772);
+b9.crewRows=zCc(7773);
 s.screens.crew=zCc(3614)
 local bK={} zZz.bK0=bK;
 local function gc()return{{'h',d(-12657)}}end
@@ -75,7 +75,7 @@ local i=ut()local v=q.px*i//48000
 if v==0 and i>0 and bj(q.seed,q.day,9801)%48000<q.px*i%48000 then v=1 end
 q.px=Z(q.px+v,5000,90000)local d2=q.px-q.wx
 q.wx=q.wx+(d2>0 and(d2+11)//12 or d2<0 and d2//24 or 0)end
-a.on('week',g9)a.on('year',zCc(7773))ji.pct=zCc(3630);
+a.on('week',g9)a.on('year',zCc(7774))ji.pct=zCc(3630);
 local o0=y.wage
 function y.wage(c,aN)return a.wx(o0(c,aN))end
 local Eu=4
@@ -149,13 +149,13 @@ local a=Sim
 local d,s,X,aY,_,U=a.L,a.U,a.A,a.Hero,a.People,a.Check
 local I={}a.Archive=I
 local b3={{'36Q','36Q'},{'36R','36R'},{'36S','36S'},{'36T','36T'},{'36U','36U'},{'36V','36V'}}
-local ml={75,350,270,180,20,10}local dL={{'36W','36W'},{'36X','36X'},{'36Y','36Y'},{'36Z','36Z'}}I.keep=zCc(7774);
-I.inherit=zCc(7775);
-local pj=zCc(7776);
-local bE=zCc(7777);
+local ml={75,350,270,180,20,10}local dL={{'36W','36W'},{'36X','36X'},{'36Y','36Y'},{'36Z','36Z'}}I.keep=zCc(7775);
+I.inherit=zCc(7776);
+local pj=zCc(7777);
+local bE=zCc(7778);
 local function c5(k)return a.px(ml[k])end
 X.register('souvenir','archive',{'36b','36b'},{mins=20,
-test=zCc(7778),run=zCc(7937)})local yG=zCc(7938);
+test=zCc(7779),run=zCc(7937)})local yG=zCc(7938);
 s.screens.keeps=zCc(4354)
 s.screens.keepsake=zCc(4355)
 a.Scene.def('bundle',{t={'36m','36m'},x=zCc(7939),
@@ -240,7 +240,7 @@ end
 do
 local a=Sim
 local s,K,E,y,d=a.U,a.W,a.Hero,a.Town,a.L
-local xg='simlang.txt'function a.setLang(gT)a.tongue(gT==true and'ru'or gT or'en')s.retongue()if a.Map then a.Map.forget()end
+local xg='simlang.txt'function a.setLang(gV)a.tongue(gV==true and'ru'or gV or'en')s.retongue()if a.Map then a.Map.forget()end
 if ctx and ctx.storage then pcall(function()ctx.storage:write(xg,a.lang)end)end
 s.page,a.said=1,nil
 end
@@ -298,7 +298,7 @@ if not on(cN)then cN()end
 end
 function a.begin(de,so,az,AS,cP,p6)local co=(ctx and ctx.clock and ctx.clock.millis and math.tointeger(ctx.clock:millis()//1)or 1)%1000000+de
 if cP and cP~=''then co=tonumber(cP)+de*1000000 end
-K.size(a.Create and a.Create.size)a.prepareSave()local bS=K.make(co,de,p6)s.home('gen',20)local function gQ()local q=a.st
+K.size(a.Create and a.Create.size)a.prepareSave()local bN=K.make(co,de,p6)s.home('gen',20)local function gS()local q=a.st
 q.level=a.Create.level or 2
 local gg={}for z,c in ipairs(q.towns)do gg[#gg+1]={z,y.pop(c)}end
 table.sort(gg,function(i,e)return i[2]<e[2]end)local z=so==3 and 1 or so==2 and gg[#gg*3//4][1]or gg[#gg//4][1]if AS and a.Story then a.Story.begin(AS,az);a.Create.p=nil
@@ -314,14 +314,14 @@ local o1,zj=false,a.memKB()local cN
 local function qA()if not o1 or a.genTap~=qA then return end
 o1=false
 local W,a3=a.Log.call('generation',cN)if not W then
-o1,bS,a.genTap,a.st=false,nil,nil,nil
+o1,bN,a.genTap,a.st=false,nil,nil,nil
 a.err=a3
 s.home('start')a.note(tostring(a3))s.redraw()end
 end
-cN=function()while bS do
-fC()local bp=bS()if bp==0 then
-bS,a.genTap=nil,nil
-a.collect()gQ()break
+cN=function()while bN do
+fC()local bp=bN()if bp==0 then
+bN,a.genTap=nil,nil
+a.collect()gS()break
 end
 if a.memKB()>zj+96 then
 a.collect()zj=a.memKB()end
@@ -348,10 +348,10 @@ a.Fit.close(zA)a.Log.frame(V and V[1]or'-',ew)end
 local n5,py
 function on_input(o,u)
 if not u then u=o else ctx=o or ctx end
-a.Log.counted()fC()local bR=true
+a.Log.counted()fC()local bS=true
 local W,a3=a.Log.call('input',function()if u.type=='key'then
 if u.phase and u.phase~=(u.key=='back'and'up'or'down')then return end
-bR=s.key(u.key)if bR==false and u.key=='back'then return end
+bS=s.key(u.key)if bS==false and u.key=='back'then return end
 elseif u.type=='pointer'and u.phase=='down'then n5,py=a.Fit.touch(u.x or 0,u.y or 0);return
 elseif u.type=='pointer'and u.phase=='up'or u.type=='touch'then
 local h,m=a.Fit.touch(u.x or 0,u.y or 0)if not n5 and u.down_x then n5,py=a.Fit.touch(u.down_x,u.down_y or u.y or 0)end
@@ -363,7 +363,7 @@ return
 end
 if a.Story and a.st and a.st.hero then a.Story.tick();if a.Scene then a.Scene.tick()end end
 s.prepare()s.redraw()end)if not W then a.err=a3;a.note(tostring(a3));s.redraw()end
-return bR
+return bS
 end
 function on_tick()end
 function on_resume()s.redraw()end
@@ -432,7 +432,7 @@ I.list=a.data(1921,15,15,nil)local bE=zCc(4942);
 local s8=zCc(2588);
 local Js=zCc(2589);
 local CQ=zCc(2590);
-local gQ=zCc(4943);
+local gS=zCc(4943);
 I.tick=zCc(2591);
 a.on('week',I.tick)local pp=zCc(4944);
 local uv=zCc(4945);
@@ -442,9 +442,9 @@ local aW=ja==1 and a.T(u[5+i.stage*2])or d(-13008)return aW..' · '..U.word((U.o
 ak.def('chapter',{t=zCc(4947),
 who=function(i)return bE(i.uid)end,x=zCc(4948),o={f4(1),f4(2),{{'3BK','3BK'},function(i)return I.answer(i,3)end}}})s.screens.chapters=zCc(3384)
 s.dealsMore[#s.dealsMore+1]={{'37I','37I'},'chapters'}
-Sim.coldEnv[2619]=function()return CQ,G,I,Js,U,a,ak,bE,gQ,s8 end
+Sim.coldEnv[2619]=function()return CQ,G,I,Js,U,a,ak,bE,gS,s8 end
 Sim.coldEnv[3387]=function()return G,I,a,d end
-Sim.coldEnv[4923]=function()return CQ,G,I,U,a,bE,d,gQ,pp,uv end
+Sim.coldEnv[4923]=function()return CQ,G,I,U,a,bE,d,gS,pp,uv end
 end
 do local zCc,zZz=Sim.cold,{}
 
@@ -524,14 +524,14 @@ s.screens.deeds=zCc(3622)
 local gl=zCc(4398);
 function I.loss(b,g,j)b.damage=b.damage or{}b.damage[g]=(b.damage[g]or 0)+j
 end
-local function bO(b,g)b.exposure=b.exposure or{}b.exposure[g]=(b.exposure[g]or 0)+1
+local function bP(b,g)b.exposure=b.exposure or{}b.exposure[g]=(b.exposure[g]or 0)+1
 end
 a.on('night',function(b8)
 local b=a.st.hero
-if b8=='street'then bO(b,'street')end
-if b.food==0 then bO(b,'hungry')end
-if b.ill then bO(b,'ill')end
-if b.mood<15 then bO(b,'low')end
+if b8=='street'then bP(b,'street')end
+if b.food==0 then bP(b,'hungry')end
+if b.ill then bP(b,'ill')end
+if b.mood<15 then bP(b,'low')end
 end)local vb={{'0GZ','0GZ'},{'0Ga','0Ga'},{'0Gb','0Gb'}}s.bare.mortality=true
 s.screens.mortality=zCc(4399)
 local sL=zCc(4392);

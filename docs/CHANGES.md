@@ -4,6 +4,15 @@
 
 Changes by version, from 0.28.0 on. Developer notes are in [arch/95-simulator.md](arch/95-simulator.md).
 
+## New in 1.1.0
+
+- The game speaks Vietnamese. Choose it on the start screen or in the menu; a reader set to Vietnamese opens the game in it.
+- People in Vietnamese call the hero by age and kinship: anh or chị, con, bác, cụ. The story itself says bạn.
+- The small lines of Vietnamese stand wider: capitals there carry two marks one above the other.
+- A name with Vietnamese tones is typed with the reader's own keyboard, button Hệ thống.
+- English and Spanish: five labels no longer run off the screen in the reader's own letters.
+- A business page no longer speaks of "the class of 1890" in later decades.
+
 ## New in 1.0.0
 
 The release version. A test lived thirty lives in five languages, up to eight years each; everything it found is mended.

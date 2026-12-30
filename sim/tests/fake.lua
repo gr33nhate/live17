@@ -2,7 +2,7 @@
 -- storage in a table (or in a folder) and the data section of sim/pkg. Used by the screen test and the emulator.
 return function(opt)
   opt = opt or {}
-  local WIDTHS = dofile('tools/font_widths.lua')
+  local WIDTHS, REAL = dofile('tools/font_widths.lua'), os.getenv('FONTS') == 'system' and dofile('tools/system_widths.lua') or nil
   -- SCREEN=758x1024: another reader (docs/arch/99-screens.md); what is drawn is written down in points of that screen
   local SW, SH = (opt.screen or os.getenv('SCREEN') or '480x800'):match('^(%d+)x(%d+)$')
   SW, SH = math.tointeger(tonumber(SW)), math.tointeger(tonumber(SH))
@@ -40,14 +40,16 @@ return function(opt)
     end }
   end
   local files = opt.files or {}
-  local SYSTEM = {} -- the widths measured on the reader: 61, 74 and 94 for one word
+  local SYSTEM = {} -- letter by letter as Studio measures them; 'Проба' is 61, 74 and 94, as on the reader
   for k, v in ipairs{ { 20, 61 }, { 24, 74 }, { 30, 94 } } do
-    local f = font(v[1]); local whole = f.measure(f, 'Проба')
+    local own = REAL and REAL[k]
     SYSTEM[k] = { n = v[1], line_height = v[1], measure = function(_, t)
       t = tostring(t)
       -- the small system face has no Chinese: the whole line is set in the middle one, of 24
       if t:find('[\227-\239]') then return font(math.max(24, v[1]), true).measure(nil, t) end
-      return math.ceil(f.measure(f, t) * v[2] / whole)
+      local sum = 0
+      for _, c in utf8.codes(t) do sum = sum + (own[c] or v[1] * 12) end
+      return math.ceil(sum / 20)
     end }
   end
   local dir = opt.dir

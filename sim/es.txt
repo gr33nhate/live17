@@ -1044,7 +1044,7 @@ Mundo
 Ciudades y aldeas: {1}, {2} × {3} km
 Lugares: {1}, {2} × {3} km
 Listo en medio minuto
-Listo en menos de un minuto
+Listo en un minuto
 Listo en un minuto
 Año inicial
 Países
@@ -1061,7 +1061,7 @@ Simulación
 Realismo
 Dificultad
 Menos enfermedades. Curas: -25%.
-Más riesgos. El tratamiento cuesta un 50% más.
+Más riesgos. Curarse cuesta un 50% más.
 Riesgos y precios médicos normales.
 Seguir: el destino
 El código se puede apuntar o dar a un amigo: tendrá el mismo mapa. Una línea vacía es un mundo al azar.
@@ -5888,7 +5888,7 @@ el director se fue sin dejar dirección
 devolvieron una partida entera
 los obreros pararon las máquinas
 carácter avaro: le gustan las cifras
-carácter terco: es la casa de su abuelo
+no cede: es la casa de su abuelo
 buen carácter: escucha
 carácter tímido: teme la oscuridad
 «¿Otra vez vienen a comprar? Siéntese. Contaremos en voz alta».
@@ -5991,7 +5991,7 @@ Bono del Estado
 Fondo de todo el mercado
 Moneda digital
 divisa
-4% al año, el precio casi no se mueve
+4% al año, precio casi fijo
 un poco de cada fábrica
 se sostiene con una palabra de honor
 Desde aquí no hay corredor que te oiga.
@@ -16620,3 +16620,5 @@ Paró un conductor que va a
 Subir con quien va a 
 La familia de {1} creció: hay una criatura más.
 Ascenso en el trabajo para {1}.
+cada país tiene su gobierno y su ley
+A la mañana siguiente vino toda su antigua clase. La promoción de hacía treinta años.

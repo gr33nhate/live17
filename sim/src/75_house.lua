@@ -1223,7 +1223,7 @@ local function cell(g, x, y, w, h, top, sub, fn, on)
   if fn then U.hit(x, y, w, h, fn) end
 end
 local function lines(s, y, n)
-  for q, line in ipairs(U.wrap(s, 17, 444)) do if q <= n then U.text(16, y + (q - 1) * 21, line, 17) end end
+  for q, line in ipairs(U.wrap(s, 17, 444)) do if q <= n then U.text(16, y + (q - 1) * U.step(21, n, n * 24), line, 17) end end
 end
 local function page(g, a)
   local st, h = S.st, S.st.hero

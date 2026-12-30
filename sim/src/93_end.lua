@@ -857,7 +857,7 @@ end
 -- every language is called by its own name, so that whoever cannot read the screen finds the way out
 scr.lang = function()
   local b = { { 'h', L('Язык', 'Language') } }
-  for l in ('en es pl ru zh'):gmatch('%a+') do
+  for l in ('en es pl vi ru zh'):gmatch('%a+') do
     b[#b + 1] = { 'b', S.TONGUES[l][2], function() if l ~= S.lang then S.setLang(l) end; U.back() end, S.lang == l and L('выбран', 'chosen') or nil }
   end
   return b

@@ -710,7 +710,7 @@ local function filmPage(g, f)
   if nat > 0 and nat ~= f.nat then s = S.F(L('Граница: {1}. Бумаги посмотрели и вернули.', 'The border: {1}. The papers were looked at and given back.'), W.natName(nat)) end
   local out = {}
   lines(out, s, 2)
-  for n = 1, #out do U.text(16, 609 + (n - 1) * 20, out[n], 16) end
+  for n = 1, #out do U.text(16, 609 + (n - 1) * U.step(20, #out, 44), out[n], 16) end
   turn(f)
   if f.hand then U.btn(8, 654, 228, 44, L('Дальше', 'Further'), R.tick) end
   U.btn(f.hand and 244 or 8, 654, f.hand and 228 or 464, 44, L('Сразу прибыть', 'Arrive at once'), land)
@@ -760,7 +760,7 @@ local function picture(g)
       opt[#opt + 1] = { L('Повернуть назад', 'Turn back'), 3 }
     end
     lines(out, s, #opt == 2 and 6 or 4)
-    for k = 1, #out do U.text(16, 479 + (k - 1) * 20, out[k], 16) end
+    for k = 1, #out do U.text(16, 479 + (k - 1) * U.step(20, #out, 218 - #opt * 48), out[k], 16) end
     for k, o in ipairs(opt) do U.btn(8, 700 - (#opt - k + 1) * 48, 464, 42, o[1], function() R.answer(o[2]) end) end
     return
   end

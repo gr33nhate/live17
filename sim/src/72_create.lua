@@ -107,7 +107,7 @@ scr.letter = function()
       local ch = C.cap and S.cap(low) or low
       btn(6 + ((j - 1) % 7) * 67, 156 + (j - 1) // 7 * 68, 66, 66, ch, function() add(ch) end)
     end
-    if S.zh then -- the keyboard of the reader itself has pinyin
+    if S.zh or S.lang == 'vi' then -- the keyboard of the reader itself has pinyin; the tones have no room here
       btn(8, 510, 102, 60, L('Система', 'System'), function()
         local ok, r = pcall(function()
           return ctx.input:text({ title = L('Имя персонажа', 'Character name'), text = #C.edit <= 36 and C.edit or '', max_bytes = 36 }, function(_, s)
@@ -224,7 +224,7 @@ scr.world = function()
     btn(412, 226, 60, 50, '+1', function() C.year = math.min(HI, C.year + 1) end)
     U.text(14, 300, L('Стран', 'Countries'), 19); U.bold(168, 299, tostring(C.nations), 20)
     scale(26, 330, 428, C.nations, 6, '1', '6', function(k) C.nations = k end)
-    U.text(14, 388, L('у каждой страны свои власти и свой закон', 'every country has its own masters and its own law'), 16)
+    U.text(14, 388, L('у каждой страны свои власти и свой закон', 'each country has its own rulers and laws'), 16)
     card(8, 420, 464, 62, U.link('code'))
     U.text(22, 309 + 120, L('Код мира', 'World code'), 19); U.bold(168, 428, C.code == '' and L('случайный', 'random') or C.code, 20)
     U.text(22, 454, L('один код всегда даёт один и тот же мир', 'the same code always gives the same world'), 16)

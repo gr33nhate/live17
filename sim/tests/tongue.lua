@@ -10,7 +10,7 @@ local function start(locale, chosen)
 end
 local bad = 0
 local function is(got, want, what) if got ~= want then bad = bad + 1; print('BAD', what, 'got ' .. tostring(got), 'want ' .. want) end end
-for locale, want in pairs { ru = 'ru', es = 'es', pl = 'pl', zh = 'zh', ['zh-TW'] = 'zh', en = 'en', de = 'en', ar = 'en', [''] = 'en' } do
+for locale, want in pairs { ru = 'ru', es = 'es', pl = 'pl', vi = 'vi', zh = 'zh', ['zh-TW'] = 'zh', en = 'en', de = 'en', ar = 'en', [''] = 'en' } do
   is(start(locale), want, 'reader ' .. locale)
 end
 is(start(nil), 'en', 'no language told')

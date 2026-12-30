@@ -197,9 +197,9 @@ function Hall.panel(t, i, k, p, y)
   -- what it is worth here: cells and rooms, less the wear, with the land (75_house Town.price)
   local w = S.House.wallOf(t, i)
   local rz = Hall.razing(t, i)
-  if rz then for q, ln in ipairs(U.wrap(S.F(L('Здание сносят: осталось около {1} нед.', 'Being pulled down: about {1} weeks left.'), rz[1]), 16, 448)) do U.text(16, y + (q - 1) * 20, ln, 16) end; return end
+  if rz then for q, ln in ipairs(U.wrap(S.F(L('Здание сносят: осталось около {1} нед.', 'Being pulled down: about {1} weeks left.'), rz[1]), 16, 448)) do U.text(16, y + (q - 1) * U.step(20, 2, 42), ln, 16) end; return end
   s = S.F(L('Стоит {1} с землёй. ', 'Worth {1} with the land. '), S.money(Town.price(t, i))) .. (w and S.F(L('Стены: {1}. ', 'Walls: {1}. '), S.lower(T(S.House.walls():get(w)[1]))) or '') .. s
-  for q, ln in ipairs(U.wrap(s, 16, 448)) do if q <= 2 then U.text(16, y + (q - 1) * 20, ln, 16) end end
+  for q, ln in ipairs(U.wrap(s, 16, 448)) do if q <= 2 then U.text(16, y + (q - 1) * U.step(20, 2, 42), ln, 16) end end
   local r = t.rp and t.rp[i]
   if r then U.text(16, y + 42, S.F(L('Идёт ремонт до {1}/10.', 'Repair under way to {1}/10.'), r[1]), 16) end
   -- the owner's orders, and the mayor's on the town's buildings: on the building's own page, nowhere else

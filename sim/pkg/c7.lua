@@ -55,8 +55,8 @@ if b.food<25 then v=v+3 end
 if b8=='street'then v=v+4 end
 if b.jail then v=v+6 end
 if v>1 then v=math.max(1,v-a.clamp(U.q(13),-2,2))end
-local fk=(b.stress or 0)>=65
-I.change(b,v,not eL and-5 or fk and 3 or-1)if b.burnout>=60 then b.energy=math.max(0,b.energy-8)end
+local fl=(b.stress or 0)>=65
+I.change(b,v,not eL and-5 or fl and 3 or-1)if b.burnout>=60 then b.energy=math.max(0,b.energy-8)end
 if b.stress>=80 then aY.fx({mood=-2})end
 end
 a.on('night',I.night)X.register('quiet','leisure',{'3EV','3EV'},{mins=120,once=true,run=zCc(7990)})local P={{{'0gJ','0gJ'},'surv',2,9,9},{{'3EX','3EX'},'shoot',9,6,3},{{'3EY','3EY'},'mind',0,6,4},{{'3EZ','3EZ'},'fight',0,7,2},{{'1Ih','1Ih'},'speech',4,10,5},{{'3Ea','3Ea'},'probe',6,10,9},{{'3Eb','3Eb'},'probe',8,8,3},{{'3Ec','3Ec'},'trade',10,7,6},
@@ -104,12 +104,12 @@ local O=(b.cash-math.max(500,f.floor))//2
 if O>0 then W=X.run(X.by.put,nil,O)end
 end
 elseif A==4 then
-local x,fg=a.st.fam
+local x,fh=a.st.fam
 for B,g in ipairs(x and x.kids or{})do
-if not g.away and(not fg or g.bond<fg.bond)then fg=g end
+if not g.away and(not fh or g.bond<fh.bond)then fh=g end
 end
-if fg and b.home and b.home.town==b.town and uN(b,75)then
-fg.bond=math.min(100,fg.bond+3)E.fx({mood=4});W=true
+if fh and b.home and b.home.town==b.town and uN(b,75)then
+fh.bond=math.min(100,fh.bond+3)E.fx({mood=4});W=true
 else
 for B,p in ipairs(b.pp)do
 if(p.kin or p.mate)and X.run(X.by.talk,nil,p)then W=true;break end
@@ -343,9 +343,9 @@ local GI={{'3sL','3sL'},{'3sM','3sM'},{'0FQ','0FQ'},{'3sN','3sN'},{'3sO
 local ux={60,140,190,240,270,295,325,350}function I.category(z)for k,dc in ipairs(ux)do if z<=dc then return k end end
 end
 local bE=zCc(5129);
-local fg=zCc(5130);
+local fh=zCc(5130);
 local ae=zCc(2597);
-local e1=zCc(5131);
+local e2=zCc(5131);
 local Dx={[31]=1,[33]=1,[101]=1,[188]=1,[249]=1,[252]=1,[261]=1,[317]=1}
 local o9={[162]=1,[164]=1,[167]=1,[171]=1,[174]=1}local DO={[147]=1,[164]=1,[173]=1}local tk={[184]=1,[190]=1}local Ez={[141]=11,[157]=9}local function gB(z,b,i)if Dx[z]and a.year()>=1955 or DO[z]and not b.job then return end
 if(z==30 or z==106)and not a.winter()then return end
@@ -365,7 +365,7 @@ return true
 end
 if z<=160 then
 for k,g in ipairs(a.st.fam and a.st.fam.kids or{})do
-if not g.away and a.Family.age(g)>=7 and a.Family.age(g)<=(Ez[z]or 17)and(not i or fg(i)==g)then return k end
+if not g.away and a.Family.age(g)>=7 and a.Family.age(g)<=(Ez[z]or 17)and(not i or fh(i)==g)then return k end
 end
 return
 end
@@ -382,7 +382,7 @@ if z<=255 then return true end
 if z<=270 then return a.Self.is('record')or a.Self.trail('crook')>0 or a.Rep.get('crime')>=8 or a.Self.class(b)<=2 end
 if z<=290 then return aY.age()>=18 end
 if z<=295 then return b.mayor==b.town end
-if z<=325 then return a.Self.class(b)>=4 and b.cash>=e1(z)end
+if z<=325 then return a.Self.class(b)>=4 and b.cash>=e2(z)end
 if z<=340 then return a.Self.class(b)<=2 end
 return not b.home and a.Self.class(b)<=2
 end
@@ -393,10 +393,10 @@ end
 local IV={56,42,35,56,112,84,84,35}local function Fa(t,b,w,aa)
 local mz=aa-(w.rep or 0)>=168
 local fo=(ux[t-1]or 0)+1
-local bO=ux[t]-fo+1
-local m5=a.hash(a.st.seed,aa,t,33)%bO
-for j=0,bO-1 do
-local z=fo+(m5+17*j)%bO
+local bP=ux[t]-fo+1
+local m5=a.hash(a.st.seed,aa,t,33)%bP
+for j=0,bP-1 do
+local z=fo+(m5+17*j)%bP
 if j==0 and t==6 and b.mayor==b.town and m5%2==0 then
 local jG=291+m5%5
 if not w.seen[jG]or mz and aa-w.seen[jG]>=6720 then return jG end
@@ -421,7 +421,7 @@ if not b.inc or b.dead then return end
 local ep=b.inc.wait
 for k=#ep,1,-1 do
 local i=ep[k]if aa>=i.due then
-table.remove(ep,k)if(not i.uid or bE(i))and(not i.kid or fg(i))then
+table.remove(ep,k)if(not i.uid or bE(i))and(not i.kid or fh(i))then
 local u=I.deck:get(i.id)local Ff=cx(i,u[7],true)
 a.Press.tell('life',0,{u[3],u[6]},Ff)U.cnt('followed')end
 end
@@ -442,7 +442,7 @@ s.screens.menu=zCc(4396)
 
 Sim.coldEnv[2635]=function()return Fa,I,IV,a,aY,dL,gB end
 Sim.coldEnv[4427]=function()return Hc,a,d,ox,s end
-Sim.coldEnv[5195]=function()return CI,I,IZ,U,a,aY,bE,cx,d,dL,e1,fg,gB,iU,pp,uj,vX end
+Sim.coldEnv[5195]=function()return CI,I,IZ,U,a,aY,bE,cx,d,dL,e2,fh,gB,iU,pp,uj,vX end
 Sim.coldEnv[8011]=function()return I,U,a,cx,d,vX end
 end
 do local zCc,zZz=Sim.cold,{}

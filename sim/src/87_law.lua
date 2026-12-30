@@ -268,7 +268,8 @@ local function span(d)
   if d < 60 then return d .. L(' дн.', ' days') end
   local y, s = d // YEAR, ''
   local m, a, b = (d - y * YEAR) // 28, y % 10, y % 100
-  if y > 0 then
+  if y > 0 and S.lang == 'vi' then s = S.F(L('{1} лет', '{1} yrs'), y) -- a term is năm, an age tuổi
+  elseif y > 0 then
     s = y .. (y == 1 and L(' год', ' year') or a == 1 and b ~= 11 and L(' год', ' years') or a >= 2 and a <= 4 and (b < 12 or b > 14) and L(' года', ' years') or L(' лет', ' years'))
   end
   if m > 0 and y < 10 then s = s .. (s ~= '' and ' ' or '') .. m .. (m == 1 and L(' мес.', ' month') or L(' мес.', ' months')) end

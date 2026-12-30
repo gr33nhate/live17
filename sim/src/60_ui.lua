@@ -270,8 +270,14 @@ function U.redraw() if ctx and ctx.invalidate then pcall(ctx.invalidate, ctx) en
 local function hit(x, y, w, h, fn) U.hits[#U.hits + 1] = { x, y, w, h, fn } end
 U.hit = hit
 
--- the step of the small lines: a reader without a Chinese font of its own has signs of 24 only
-local function small() return S.zh and (U.big() and 27 or 22) or 21 end
+-- the step of the small lines: a reader without a Chinese font of its own has signs of 24 only; a Vietnamese capital
+-- carries two marks one above the other
+local function small() return S.zh and (U.big() and 27 or 22) or S.lang == 'vi' and (U.big() and 24 or 22) or 21 end
+-- the step of n small lines drawn in a place of its own: step, or the Vietnamese one if they still fit into room
+function U.step(step, n, room)
+  if S.lang ~= 'vi' or n < 2 then return step end
+  return S.clamp((room - 20) // (n - 1), step, small())
+end
 -- how tall a block is; the wrapped lines are kept in the block for the drawing
 local function tall(b)
   local kind = b[1]
@@ -434,7 +440,7 @@ local function frame()
   local function whole() local n, v = 3 * gap, { h.mood, h.food, h.energy, h.health }; for i, s in ipairs(names) do n = n + width(s .. ' ' .. v[i], 17) end return n end
   if whole() > x - purse then
     gap = 7
-    if whole() > x - purse then names = S.zh and { '心', '饱', '力', '健' } or { L('На', 'Md'), L('Сы', 'Fd'), L('Си', 'St'), L('Зд', 'Hl') } end
+    if whole() > x - purse then names = S.zh and { '心', '饱', '力', '健' } or S.lang == 'vi' and { 'Tm', 'No', 'Sc', 'SK' } or { L('На', 'Md'), L('Сы', 'Fd'), L('Си', 'St'), L('Зд', 'Hl') } end
   end
   -- a figure that has gone bad is framed and bold; a tap on the figures opens the body and what to do about it
   local x1 = x
@@ -469,7 +475,7 @@ local function frame()
   if width(line1, n1) > 138 then
     line1 = wrap(line1, n1, 138)[1]
     -- no "at" or "of" is left hanging where the rest is cut off
-    while not S.zh do
+    while not S.zh and S.lang ~= 'vi' do
       local a, b = line1:match('^(.+)%s(%S+)$')
       if b and utf8.len(b) <= 2 then line1 = a else break end
     end
