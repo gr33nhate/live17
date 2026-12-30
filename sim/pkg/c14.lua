@@ -2,7 +2,7 @@ local zOo={}
 do
 local K,a,zZz=Sim.coldEnv[3588]()
 zOo[1]=function(aR)
-if zZz.Bl0==aR and zZz.Bk1==a.st.day and zZz.df2 then return zZz.df2 end
+if zZz.Bl1==aR and zZz.Bk2==a.st.day and zZz.df0 then return zZz.df0 end
 local an,bQ={[aR]=0},{}while true do
 local V
 for z,v in pairs(an)do if not bQ[z]and(not V or v<an[V]or v==an[V]and z<V)then V=z end end
@@ -16,7 +16,7 @@ end
 if A and(not an[cb]or an[V]+A<an[cb])then an[cb]=an[V]+A end
 end
 end
-zZz.Bl0,zZz.Bk1,zZz.df2=aR,a.st.day,an
+zZz.Bl1,zZz.Bk2,zZz.df0=aR,a.st.day,an
 return an
 end
 end

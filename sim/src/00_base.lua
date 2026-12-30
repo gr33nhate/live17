@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.52.0' }
+Sim = { ver = '0.52.1' }
 local S = Sim
 
 -- THE LANGUAGES (docs/arch/101-more-languages.md). S.lang is the code of the one in use, S.how its record here:

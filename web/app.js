@@ -31,6 +31,8 @@ const TEXT = {
 };
 const $ = id => document.getElementById(id);
 const russian = /^(ru|uk|be|kk)/i.test(navigator.language || '');
+// The first visit: the language of the browser if the game has it, else English
+const first = russian ? 'ru' : (SIM && /^(es|zh)/i.exec(navigator.language || '')?.[0].toLowerCase()) || 'en';
 let t;
 // The words around the screen follow the language chosen in the game
 function label(lang) {
@@ -132,7 +134,7 @@ const storage = {
     catch { return []; }
   },
   saved(k, v) {
-    if (k === LANG) label(v.startsWith('en') ? 'en' : 'ru');
+    if (k === LANG) label(v.startsWith('ru') ? 'ru' : 'en');
     try { localStorage.setItem(SAVE + k, v); return true; }
     catch { if (!warned) { warned = true; setTimeout(() => alert(t.nosave)); } return false; }
   },
@@ -162,7 +164,7 @@ async function boot() {
   const factory = new wasmoon.LuaFactory(WASM);
   for (const [n, body] of files) await factory.mountFile('/' + n, body);
   await factory.mountFile('/sd/.keep', '');
-  if (!storage.all().some(([k]) => k === LANG)) await factory.mountFile('/sd/' + LANG, russian ? 'ru' : 'en');
+  if (!storage.all().some(([k]) => k === LANG)) await factory.mountFile('/sd/' + LANG, first);
   for (const [k, v] of storage.all()) await factory.mountFile('/sd/' + k, unpack(v));
   const lua = await factory.createEngine();
   lua.global.set('L17WEB', { saved: storage.saved, removed: storage.removed });

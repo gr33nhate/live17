@@ -1,6 +1,6 @@
 return{function(...)
 do
-Sim={ver='0.52.0'}local a=Sim
+Sim={ver='0.52.1'}local a=Sim
 local tF={en={0,'English'},ru={1,'Русский'},zh={2,'中文','中','z'},es={3,'Español','ñ','es',1,'ñáéíóúü'}}a.TONGUES=tF
 function a.tongue(gT)if not tF[gT]then gT='en'end
 local fV=tF[gT]a.lang,a.how,a.ru,a.zh,a.tongueNo=gT,fV,gT=='ru',gT=='zh',fV[1]
@@ -446,7 +446,7 @@ K.graph=t
 end
 return t[z]or{}end
 K.route=zCc(5430);
-local Bl,Bk,df zZz.Bl0=Bl;zZz.Bk1=Bk;zZz.df2=df;
+local Bl,Bk,df zZz.df0=df;zZz.Bl1=Bl;zZz.Bk2=Bk;
 K.reach=zCc(3585);
 K.nearest=zCc(3909);
 K.NATIONS={{'01q','01q'},{'01S','01S'},{'01r','01r'},{'01s','01s'},{'01t','01t'},{'01u','01u'}}

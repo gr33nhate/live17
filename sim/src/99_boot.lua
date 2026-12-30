@@ -180,10 +180,9 @@ function on_load(c)
   S.Fit.start()
   local ok, s = pcall(function() return ctx.storage:read(LANG) end)
   s = ok and type(s) == 'string' and s:match('^%a%a')
-  if not s then -- the first start: the language of the reader if the game has it; Russian only when the player asks for it
+  if not s then -- the player has not chosen: the language of the reader if the game has it, else English
     local there, l = pcall(function() return ctx.i18n.locale end)
     s = there and type(l) == 'string' and l:match('^%a%a')
-    if s == 'ru' then s = nil end
   end
   S.tongue(s or 'en')
   S.Log.start()   -- before the first screen: the file of the last session is read before anything is written

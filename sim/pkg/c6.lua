@@ -335,11 +335,10 @@ end
 function on_load(o)ctx=o or ctx
 local ev=a.Log.clock()a.measure()a.Fit.start()local W,l=pcall(function()return ctx.storage:read(xb)end)
 l=W and type(l)=='string'and l:match('^%a%a')if not l then
-local I9,J=pcall(function()return ctx.i18n.locale end)l=I9 and type(J)=='string'and J:match('^%a%a')if l=='ru'then l=nil end
-end
-a.tongue(l or'en')a.Log.start()s.home('start')a.Log.took('open',ev)
-end
-function on_draw(i,e)local zu=e or i
+local I9,J=pcall(function()return ctx.i18n.locale end)l=I9 and type(J)=='string'and J:match('^%a%a')end
+a.tongue(l or'en')a.Log.start()s.home('start')a.Log.took('open',ev)end
+function on_draw(i,e)
+local zu=e or i
 local t=a.Fit.on(zu)local ev,V=a.Log.clock(),s.stack[#s.stack]a.Log.counted()fy()local function A4()if not s.busy then s.prepare()end end
 n1=true
 local W,a3=a.again('prepare',A4)if W then W,a3=a.again('draw',function()A4();s.draw(t)end)end

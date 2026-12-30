@@ -651,7 +651,7 @@ K.w,K.h,K.TOWNS,K.n=mr[j][1],mr[j][2],mr[j][3],j
 return j
 end
 zOo[54]=function(co,dd,p0)local q={v=a.FORMAT,sz=K.n or 3,seed=co,y0=dd,day=0,min=0,rng=co%2147483646+1,news={},book={},world=0,worldBig=0,outside=1000000,towns={},born=0,gone=0,riv={},roads={}}
-a.st,K.own,K.graph,K.riv,K.nets,zZz.df2=q,nil,nil,nil,nil,nil
+a.st,K.own,K.graph,K.riv,K.nets,zZz.df0=q,nil,nil,nil,nil,nil
 local cp,z,ii,bH,bm=0,0,{},0,{}return function()if cp==0 then
 local km,a4,vd=GS(q)GV(q,km)km=nil
 a.collect()local V=sG(q,a4,vd)local dC={}for k=1,#q.land do dC[k]=q.land:sub(k,k)end
