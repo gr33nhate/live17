@@ -15,8 +15,14 @@ OTHER = re.compile(r'\{([^{}|]*)\|([^{}|]*)\}')
 HERO = re.compile(r'<([^<>|]*)\|([^<>|]*)>')
 # what must not be met in a language, and why; what is only worth a look
 NEVER = {'es': [(r'\b(vosotros|vosotras|vuestr[oa]s?)\b', 'vosotros'), (r'(?!\w*s[ée]is\b)\b\w+[áé]is\b', 'vosotros'), (r'\b[Cc]og(er|e|en|í|ió|ieron|es|emos|iendo|ido)\b', 'coger'),
-                (r'\b(a el|de el)\b(?! \w*[A-Z])', 'al, del'), (r'\bo/a\b|\w@|\b[Éé]l/ella', 'a sex shown with a stroke')]}
-LOOK = {'es': [(r'\b(estás|eres|estabas|fuiste|quedas|quedaste|sientes|sentiste) (?:muy |tan |más |ya |casi )?\w+[ao]\b', 'the hero without a fork?')]}
+                (r'\b(a el|de el)\b(?! \w*[A-Z])', 'al, del'), (r'\bo/a\b|\w@|\b[Éé]l/ella', 'a sex shown with a stroke')],
+         'pl': [(r'\b[Oo]na?/ona?\b|\w/[aey]\b|\w\([aey]\)', 'a sex shown with a stroke'), (r'\b(posiada|dokona|odnośnie)', 'officialese'),
+                (r'(?i)\w*(szed|ą)ła[śm]?\b|\b\w*(sz|ę)łe[śm]\b|\b\w*ó\w?łe[śm]\b|\bszłeś\b', 'the stem of the other sex')]}
+LOOK = {'es': [(r'\b(estás|eres|estabas|fuiste|quedas|quedaste|sientes|sentiste) (?:muy |tan |más |ya |casi )?\w+[ao]\b', 'the hero without a fork?')],
+        'pl': [(r'\w(łeś|łaś)\b', 'the hero without a fork?'), (r'\bbędzie(sz|my|cie)? \w+(ł|ła|li|ły)\b', 'będziesz + infinitive'), (r'«[^»]*\b[Pp]an(i|ie|u|a|em|ią)?\b', 'pan or pani said to the hero?'),
+               (r'(?i)\b(jesteś|byłeś|byłaś|czujesz się) (?:już |bardzo |tak |zbyt |jeszcze )?\w+[ya]\b', 'the hero without a fork?')]}
+
+CASES = ('pl',)
 
 
 def bare(s):
@@ -39,7 +45,8 @@ def check(lang, n, ru, en, to):
     for form in (0, 1):  # a mark may stand inside a fork: then it must stand in both halves
         flat = lambda s: YEAR.sub(lambda m: m.group(2 + form), HERO.sub(lambda m: m.group(1 + form), OTHER.sub(lambda m: m.group(1 + form) if sexes(m.group(0)) else m.group(0), s)))
         one, two = collections.Counter(MARK.findall(flat(to))), collections.Counter(MARK.findall(flat(en)))
-        if one != two:
+        # a language with cases may take the marks of the Russian line: {g} {v} {j} {u} are forms of a name
+        if one != two and not (lang in CASES and one == collections.Counter(MARK.findall(flat(ru)))):
             bad.append('marks %s, not %s' % (sorted(one.elements()), sorted(two.elements())))
             break
     if set(MONEY.findall(to)) != set(MONEY.findall(en)):
@@ -50,7 +57,7 @@ def check(lang, n, ru, en, to):
         bad.append('a year that the source has not')
     if re.search(r'\[\d{4}:[^\]]*[<{][^\]]*\|', to) or re.search(r'[<{][^<>{}]*\[\d{4}:', to):
         bad.append('a fork and a year mark inside each other')
-    if OTHER.search(to) and not (sexes(ru) or sexes(en) or HERO.search(ru)):
+    if sexes(to) and not (sexes(ru) or sexes(en) or HERO.search(ru)):
         bad.append('a fork {|} where the game fills none')
     if re.search(r'[{}<>\[\]]', re.sub(MARK, '', bare(to))):
         bad.append('a broken bracket')
@@ -65,16 +72,22 @@ def check(lang, n, ru, en, to):
         bad.append('quotes: « » only')
     if rest.count('«') != rest.count('»') and en.count('"') % 2 == 0 and ru.count('«') == ru.count('»'):
         bad.append('« » not in pairs')
+    if lang == 'pl':
+        for a, b in HERO.findall(to) + OTHER.findall(to):
+            if re.search(r'(łaś|łam|ła)$', a) and not re.search(r'(łaś|łam|ła)$', b):
+                bad.append('a woman first: ' + a)
+        if re.search('[^\x00-\x7fąćęłńóśźżĄĆĘŁŃÓŚŹŻ«»…—–·×−→←↑↓№°½‹›é]', to):
+            eye.append('not a Polish letter')
     if lang == 'es':
         for a, b in ('¿?', '¡!'):
             if rest.count(a) != rest.count(b) and not (to.strip() == b):
                 eye.append(a + b + ' not in pairs')
     for rule, why in NEVER.get(lang, []):
-        m = re.search(rule, HERO.sub(' ', to))
+        m = re.search(rule, HERO.sub(' ', to)) or lang == 'pl' and (re.search(rule, HERO.sub(r'\1', OTHER.sub(r'\1', to))) or re.search(rule, HERO.sub(r'\2', OTHER.sub(r'\2', to))))
         if m:
             bad.append(why + ': ' + m.group())
     for rule, why in LOOK.get(lang, []):
-        m = re.search(rule, to)
+        m = re.search(rule, HERO.sub('', to) if lang == 'pl' else to)
         if m:
             eye.append(why + ' ' + m.group())
     if to == en and len(re.findall('[A-Za-z]{3,}', rest)) > 1:

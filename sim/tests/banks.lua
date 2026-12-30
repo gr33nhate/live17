@@ -33,7 +33,7 @@ local function shown(raw)
   return (raw:gsub('\1','\n'):gsub('%[1%d%d%d:([^|%]]*)|[^%]]*%]','%1')) end
 local ok,err=pcall(S.L,-1)
 assert(not ok and tostring(err):find('not enough memory',1,true),tostring(err))
-for _,lang in ipairs{'ru','en','zh','es','ru'} do
+for _,lang in ipairs{'ru','en','zh','es','pl','ru'} do
   S.setLang(lang)
   local i,block=0,0
   while true do

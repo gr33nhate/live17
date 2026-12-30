@@ -30,11 +30,15 @@ return function(at)
   end
   -- a Chinese screen has no foreign words but the names of the languages and of the program, and no Latin points after a sign
   if Sim.zh then for _, t in ipairs(texts) do
-    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Language', ''):gsub('Русский', ''):gsub('Español', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
+    local s = t.s:gsub('Life17', ''):gsub('English', ''):gsub('Language', ''):gsub('Русский', ''):gsub('Español', ''):gsub('Polski', ''):gsub('%f[%a]KB%f[%A]', ''):gsub('ABC', ''):gsub('abc', '')
     s = s:gsub('LIFE17', '')
     if at:find(' log', 1, true) or at:find(' performance', 1, true) or at:find(' letter', 1, true) then s = '' end
     if s:find('%a%a') or s:find('[\208\209]') then fail(at, 'foreign word: ' .. t.s) end
     if s:find('[\227-\239][\128-\191][\128-\191][,:;!?]') or s:find('[\227-\239][\128-\191][\128-\191] +[\227-\239]') or s:find('{%a') or s:find('\11', 1, true) then fail(at, 'pieces badly joined: ' .. t.s) end
+  end end
+  -- a Russian word on a screen in Latin letters: a name declined by a table of one language (the dreams till 0.53.0)
+  if not Sim.zh and not Sim.ru and not at:find(' letter', 1, true) then for _, t in ipairs(texts) do
+    if t.s:gsub('Русский', ''):find('[\208\209]') then fail(at, 'a Russian word: ' .. t.s) end
   end end
   -- a fork by the sex of the hero or of another person that nobody has filled in
   if Sim.how[5] then for _, t in ipairs(texts) do

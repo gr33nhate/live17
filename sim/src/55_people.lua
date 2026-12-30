@@ -31,8 +31,17 @@ function P.pairs(p) if p.name then return p.name, {'', ''} end return (p.f and W
 function P.MAX() return 12 end
 
 local ODD = { ['Отец'] = 'Отца', ['Лев'] = 'Льва', ['Пётр'] = 'Петра', ['Павел'] = 'Павла' }
+-- the same in Polish, and with whom: Anny, Annę, z Anną; Olgi; Marii; Iwana, Iwana, z Iwanem
+local function polish(n, fem)
+  local s = n:match('^(.*)a$')
+  if s then return s:match('j$') and s:sub(1, -2) .. 'i' or s .. (s:match('[iklg]$') and 'i' or 'y'), s .. 'ę', s .. 'ą' end
+  if fem or n:match('[eiouy]$') then return n, n, n end
+  s = n == 'Lew' and 'Lw' or n:gsub('ek$', 'k'):gsub('ciec$', 'c'):gsub('iec$', 'c'):gsub('eł$', 'ł') -- Marka, Ojca, Pawła
+  return s .. 'a', s .. 'a', s .. (s:match('[kg]$') and 'iem' or 'em')
+end
 function P.cases(n, fem)
-  if not S.ru then return n, n end
+  if S.lang == 'pl' then return polish(n, fem) end
+  if not S.ru then return n, n, n end
   if ODD[n] then return ODD[n], ODD[n] end
   local s = n:match('^(.*)а$')
   if s then

@@ -1,7 +1,7 @@
 -- Life17 Sim: the base. One global table, Sim; every module is a block of its own and reaches the others through it.
 -- The reader has Lua 5.5 with 32-bit integers and single-precision floats (docs/arch/00-platform-build.md):
 -- everything here is counted in integers. Money is in cents.
-Sim = { ver = '0.52.1' }
+Sim = { ver = '0.53.0' }
 local S = Sim
 
 -- THE LANGUAGES (docs/arch/101-more-languages.md). S.lang is the code of the one in use, S.how its record here:
@@ -9,7 +9,7 @@ local S = Sim
 --   text written out for a book, 1 if what is said of the hero depends on the sex, letters for a typed name beside a-z
 -- S.ru and S.zh are for the rules of these two only (cases, the breaking of lines)
 local TONGUES = { en = { 0, 'English' }, ru = { 1, 'Русский' }, zh = { 2, '中文', '中', 'z' },
-  es = { 3, 'Español', 'ñ', 'es', 1, 'ñáéíóúü' } }
+  es = { 3, 'Español', 'ñ', 'es', 1, 'ñáéíóúü' }, pl = { 4, 'Polski', 'ł', 'pl', 1, 'ąćęłńóśźż' } }
 S.TONGUES = TONGUES
 function S.tongue(lang)
   if not TONGUES[lang] then lang = 'en' end
@@ -270,8 +270,8 @@ end
 -- a text with {1}, {2}... filled in
 function S.F(s, ...)
   local a = { ... }
-  -- a person of one name: no point is left where the surname would be
-  if S.zh then s = s:gsub('·{(%d)}', function(d) if a[tonumber(d)] == '' then return '' end end) end
+  -- a person of one name: no point and no space is left where the surname would be
+  s = s:gsub(S.zh and '·{(%d)}' or ' {(%d)}', function(d) if a[tonumber(d)] == '' then return '' end end)
   return (s:gsub('{(%d)}', function(d) return tostring(a[tonumber(d)]) end))
 end
 
@@ -377,18 +377,20 @@ function S.fire(ev, ...) local l = hooks[ev]; if l then for k = 1, #l do l[k](..
 
 -- What the last thing done came to: the screen shows it once
 function S.note(text) S.said = text end
--- the first letter made a capital; the letters are not all of one byte
+-- the first letter made a capital; the letters are not all of one byte. In the pairs of ą ć ł ż the capital stands one
+-- place before the small letter, on an even place or, in two stretches, on an odd one
+local function paired(c) return c >= 0x100 and c <= 0x17E and (c % 2 == 1) == (c >= 0x139 and c <= 0x148 or c >= 0x179) and 1 or c >= 0x100 and c <= 0x17E and 2 end
 function S.cap(s)
   local c = utf8.codepoint(s, 1)
   local n = utf8.offset(s, 2) or #s + 1
-  if c >= 0x430 and c <= 0x44F or c >= 97 and c <= 122 then c = c - 32 elseif c == 0x451 then c = 0x401 elseif c >= 0xE0 and c <= 0xFE and c ~= 0xF7 then c = c - 32
+  if c >= 0x430 and c <= 0x44F or c >= 97 and c <= 122 then c = c - 32 elseif c == 0x451 then c = 0x401 elseif c >= 0xE0 and c <= 0xFE and c ~= 0xF7 then c = c - 32 elseif paired(c) == 2 then c = c - 1
   elseif (c == 0xBF or c == 0xA1) and n <= #s then return utf8.char(c) .. S.cap(s:sub(n)) end -- ¿ ¡
   return utf8.char(c) .. s:sub(n)
 end
 function S.lower(s)
   local c = utf8.codepoint(s, 1)
   local n = utf8.offset(s, 2) or #s + 1
-  if c >= 0x410 and c <= 0x42F or c >= 65 and c <= 90 then c = c + 32 elseif c == 0x401 then c = 0x451 elseif c >= 0xC0 and c <= 0xDE and c ~= 0xD7 then c = c + 32 end
+  if c >= 0x410 and c <= 0x42F or c >= 65 and c <= 90 then c = c + 32 elseif c == 0x401 then c = 0x451 elseif c >= 0xC0 and c <= 0xDE and c ~= 0xD7 then c = c + 32 elseif paired(c) == 1 then c = c + 1 end
   return utf8.char(c) .. s:sub(n)
 end
 

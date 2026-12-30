@@ -8,7 +8,7 @@ local heap, limit = dofile('sim/tests/heap.lua')
 _G.__cg, collectgarbage = collectgarbage, nil -- the reader has no collectgarbage, only ctx.gc: the game must do without it
 local fails = 0
 local function check(ok, text) if not ok then fails = fails + 1; if fails < 3000 then print('FAIL ' .. text) end end end
-for _, lang in ipairs{ 'ru', 'en', 'zh', 'es' } do
+for _, lang in ipairs{ 'ru', 'en', 'zh', 'es', 'pl' } do
   for _, bank in ipairs{ 'line', 'whole' } do if (os.getenv('ONLY') or lang .. '_' .. bank) == lang .. '_' .. bank then
     local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, scratch = true, seed = SEED * 7 + #lang })
     if bank == 'whole' then fake.package.open_text = nil end

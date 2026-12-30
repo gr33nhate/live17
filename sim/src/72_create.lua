@@ -37,9 +37,8 @@ end
 local function free(p) local s = p.stats; return Hero.POINTS - (s[1] + s[2] + s[3] + s[4] + s[5] + s[6]) end
 local function years(n)
   if S.zh then return n .. '岁' end
-  if not S.ru then return n .. (n == 1 and L(' год', ' year') or L(' лет', ' years')) end
   local d, dd = n % 10, n % 100
-  return n .. ((d == 1 and dd ~= 11) and ' год' or (d >= 2 and d <= 4 and (dd < 12 or dd > 14)) and ' года' or ' лет')
+  return n .. (n == 1 and L(' год', ' year') or d == 1 and dd ~= 11 and L(' год', ' years') or d >= 2 and d <= 4 and (dd < 12 or dd > 14) and L(' года', ' years') or L(' лет', ' years'))
 end
 S.years = years
 
@@ -219,7 +218,7 @@ scr.world = function()
     local z = S.W.sizeOf(C.size)
     U.text(204, 150, U.pick(268, 16, S.F(L('Городов и сёл: {1}, {2} × {3} км', 'Towns and villages: {1}, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM), S.F(L('Мест: {1}, {2} × {3} км', 'Towns: {1}, {2} × {3} km'), z[3], z[1] * S.W.KM, z[2] * S.W.KM)), 16)
     U.text(204, 172, ({ L('Создаётся за полминуты', 'Ready in half a minute'), L('Создаётся меньше минуты', 'Ready in under a minute'), L('Создаётся около минуты', 'Ready in about a minute') })[C.size], 16)
-    U.text(14, 206, L('Год начала', 'First year'), 19); U.bold(168, 205, tostring(C.year), 20)
+    U.text(14, 200, L('Год начала', 'First year'), 19); U.bold(168, 199, tostring(C.year), 20)
     scale(92, 236, 296, C.year - LO + 1, HI - LO + 1, tostring(LO), tostring(HI), function(k) C.year = LO + k - 1 end)
     btn(8, 226, 60, 50, '-1', function() C.year = math.max(LO, C.year - 1) end)
     btn(412, 226, 60, 50, '+1', function() C.year = math.min(HI, C.year + 1) end)

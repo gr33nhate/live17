@@ -1,0 +1,4 @@
+cash=Wypłata=1;cash=przyniosły w tym tygodniu=1;home=Płacisz za mieszkanie=1;body=Jedzenia prawie nie ma=1;body=Noc pod gołym=1;life=Nowy rok;life=siedemna;life=ykształceni;life=histor;life=odzic;cash=długu;cash=długów;cash=adłuż;body=horob;body=horow;body=zdrów;body=zdrow;body=łodu;body=głód;body=cierpia;body=na ulicy;work=prac;work=wolnion;home=mieszkani;home=yrzuc;home=drew;home=mydł;home=domu;
+Naciśnij u góry «Tydzień». Płacą w poniedziałki, jedzenie i mieszkanie odliczą się same.
+Górny wiersz: czas, pieniądze, zdrowie (Zd), energia (En), sytość (Syt), nastrój (Nastr). Im więcej, tym lepiej.
+Zeszyt znalazł się za szafą. Plan jest przepisany na czysto, ciebie na liście nie ma. Stronę dalej, drobno: «Spytać, jak <on sam wyjeżdżał|ona sama wyjeżdżała> z domu». Podkreślone dwa razy.

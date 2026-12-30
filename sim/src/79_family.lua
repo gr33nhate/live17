@@ -170,8 +170,8 @@ local function say(v, a)
     :gsub('{m}', raw(a.v and S.money(a.v) or a.m))
   -- {r} the son or the daughter whose child this is
   if a.r then local k = F().kids[a.r]; s = s:gsub('{r}', raw(k and kidName(k) or '')) end
-  if S.ru and a.kin then
-    for _, k in ipairs{ 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' } do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. S.lower(k) end) end
+  if a.kin and (S.ru or S.lang == 'pl') then
+    for _, k in ipairs(S.ru and { 'Отец', 'Мама', 'Отца', 'Маму', 'Мамы' } or { 'Ojciec', 'Ojca', 'Mama', 'Mamę', 'Mamy' }) do s = s:gsub('([%a\128-\255,] )' .. k .. '%f[^%w\128-\255]', function(b) return b .. S.lower(k) end) end
   end
   s = s:gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   return (s:gsub('<([^<>|]*)|([^<>|]*)>', hero().sex == 2 and '%2' or '%1'))
@@ -840,6 +840,9 @@ local function surname(name, fem)
     if base:match('ов$') or base:match('ев$') or base:match('ёв$') or base:match('ин$') then s = fem and base .. 'а' or base end
     local adj = s:match('^(.*)ский$') or s:match('^(.*)ская$')
     if adj then s = adj .. (fem and 'ская' or 'ский') end
+  elseif S.lang == 'pl' then
+    local adj = s:match('^(.*[sc]k)[ia]$')
+    if adj then s = adj .. (fem and 'a' or 'i') end
   end
   return s
 end

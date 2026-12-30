@@ -1503,3 +1503,6 @@ Dishonesty
 Idleness
 Unreliability
 cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;
+Press Week at the top. You are paid on Mondays; food and rent are charged by themselves.
+Top line: time, money, health (Hl), energy (Str), food (Fed), mood (Mood). The more the better.
+The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.

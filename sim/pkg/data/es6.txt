@@ -367,3 +367,6 @@ Falsedad
 Pereza
 Informalidad
 cash=Día de paga=1;cash=dejaron esta semana=1;home=Pagas alojamiento=1;body=Casi no queda comida=1;body=Una noche al raso=1;life=Año nuevo;life=diecisiete;life=estudios;life=historia;life=padres;life=padre;life=madre;cash=deuda;body=enferm;body=recuper;body=hambre;body=herid;body=en la calle;work=trabaj;work=despid;home=vivienda;home=desaloj;home=leña;home=jabón;home=casa;
+Pulsa «Semana» arriba. Se cobra los lunes; la comida y la vivienda se descuentan solas.
+Línea de arriba: hora, dinero, salud (Sal), energía (Ener), comida (Com), ánimo (Ánim). Cuanto más, mejor.
+El cuaderno apareció detrás del armario. El plan está pasado a limpio y no figuras en la lista. Una página después, en letra pequeña: «Preguntarle cómo se fue de casa en su día». Subrayado dos veces.

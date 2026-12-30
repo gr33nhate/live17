@@ -712,7 +712,7 @@ local function say(v, a, sum)
       elseif k == 'v' then   -- «с Иваном», «с Анной»
         local n = S.People.first(name)
         local x = n:match('^(.*)а$')
-        if not S.ru then return n elseif x then return x .. ((x:find('ж$') or x:find('ш$') or x:find('ч$') or x:find('щ$') or x:find('ц$')) and 'ей' or 'ой') end
+        if S.lang == 'pl' then return (select(3, P.cases(n, a.f))) elseif not S.ru then return n elseif x then return x .. ((x:find('ж$') or x:find('ш$') or x:find('ч$') or x:find('щ$') or x:find('ц$')) and 'ей' or 'ой') end
         x = n:match('^(.*)я$')
         if x then return x .. 'ей' end
         x = n:match('^(.*)й$') or n:match('^(.*)ь$')

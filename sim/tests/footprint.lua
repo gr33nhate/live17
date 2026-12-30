@@ -14,7 +14,7 @@ local function shown(raw)
 local open=fake.package.open_text
 for _,mode in ipairs{'line','whole'} do
   fake.package.open_text=mode=='line' and open or nil
-  for _,name in ipairs{'ru','en','zh','es'} do
+  for _,name in ipairs{'ru','en','zh','es','pl'} do
     S.setLang(name)
     local n=0
     local block=0

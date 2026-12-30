@@ -16590,3 +16590,6 @@ $40 · 30 мин	$40 · 30 min
 Лень	Idleness
 Ненадёжность	Unreliability
 cash=Получка=1;cash=принесли за неделю=1;home=Вы платите за жильё=1;body=Еды почти нет=1;body=Ночь под открытым=1;life=Новый год;life=семнадцать;life=образовани;life=истори;life=Родител;cash=долг;body=забол;body=поправ;body=Болезнь;body=голод;body=пострада;body=на улице;work=работ;work=уволи;home=жиль;home=высел;home=дров;home=мыла;home=дом;	cash=Pay day=1;cash=brought in=1;home=You are paying for a room=1;body=Almost no food=1;body=A night in the open=1;life=New year;life=seventeen;life=chool;life=histor;
+Нажмите «Неделя» вверху. Платят по понедельникам, еда и жильё спишутся сами.	Press Week at the top. You are paid on Mondays; food and rent are charged by themselves.
+Верхняя строка: время, деньги, здоровье (Зд), бодрость (Сил), сытость (Сыт), настроение (Настр). Чем больше, тем лучше.	Top line: time, money, health (Hl), energy (Str), food (Fed), mood (Mood). The more the better.
+Тетрадь нашлась за шкафом. План переписан начисто, вас в списке нет. Через страницу, мелко: «Спросить, как <он|она> сам<|а> уезжал<|а> из дома». Подчёркнуто дважды.	The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.

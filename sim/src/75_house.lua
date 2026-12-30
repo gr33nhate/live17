@@ -1321,7 +1321,7 @@ local function page(g, a)
     local x = 8 + (n - 1) * step
     local got = has(rec, u[1])
     cell(g, x, 454, step - 3, 40, S.T(u[6]), not got and S.money(u[3] * RATE) or nil, function() ui.up, ui.add, ui.sell = u[1], nil, nil end, ui.up == u[1])
-    if got then U.fill(x + 6, 481, 30, 4); U.text(x + 42, 474, L('есть', 'in'), 14) end
+    if got then U.fill(x + 6, 481, 30, 4); U.text(x + 42, 472, L('есть', 'in'), 14) end
   end
   -- the owner's cell: how the house is used, what it brings, repair and sale (one page for one house)
   if own then cell(g, 8 + #list * step, 454, step - 3, 40, L('Хозяйство', 'Affairs'), nil, function() ui.up, ui.add, ui.sell = 'own', nil, nil end, ui.up == 'own') end

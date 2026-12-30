@@ -71,7 +71,7 @@ R.grown = function() return { t = {'Закрытая комната', 'The shut 
     aim = {'Прожить ещё полгода под одной крышей', 'Live half a year more under one roof'}, days = 168, done = passed(168) },
   { x = {'План лежит на вашем столе. Все пункты зачёркнуты, кроме последнего, он дописан другими чернилами: «Приезжать домой». Без даты и без числа раз.',
          'The plan lies on your desk. Every point is crossed out except the last, added in another ink: "Come home." No date, and it does not say how many times.'},
-    xs = { [3] = {'Тетрадь нашлась за шкафом. План переписан начисто, вас в списке нет. Через страницу, мелко: «Спросить, как {он|она} сам{|а} уезжал{|а} из дома». Подчёркнуто дважды.',
+    xs = { [3] = {'Тетрадь нашлась за шкафом. План переписан начисто, вас в списке нет. Через страницу, мелко: «Спросить, как <он|она> сам<|а> уезжал<|а> из дома». Подчёркнуто дважды.',
            'The notebook turned up behind the wardrobe. The plan has been copied out clean, and you are not on the list. A page later, in small letters: "Ask how they left home themselves." Underlined twice.'} },
     o = { { {'Рассказать, как уезжали вы', 'Tell how you left home'}, function(p, s) bond(kids()[s.k], 16); calm(p, 24) end },
           { {'Дописать пункт своей рукой', 'Add a point in your own hand'}, function(p, s) bond(kids()[s.k], 12); calm(p, 20) end } } } } end

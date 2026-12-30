@@ -32,7 +32,8 @@ DESCRIPTION = (
     "Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on. "
     "十七种命运，一种平常人生，发生在上个世纪一个虚构的国度。矿井还是办公室，婚礼还是法庭，自己的房子还是租来的房间。人们记得恩情，也记得仇怨；闲话会传到邻居耳朵里，报纸写着城里的事。一生结束，还有继承人接着活下去。 "
     "Семнадцать судеб и одна обычная жизнь в выдуманном мире прошлого века. Шахта или контора, свадьба или суд, свой дом или комната внаём. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. А когда жизнь кончится, её может продолжить наследник. "
-    "Diecisiete destinos y una vida corriente en un mundo inventado del siglo pasado. Mina u oficina, boda o juzgado, casa propia o cuarto alquilado. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad. Y cuando la vida termina, puede seguirla quien herede. EN / ES / 中文 / RU")
+    "Diecisiete destinos y una vida corriente en un mundo inventado del siglo pasado. Mina u oficina, boda o juzgado, casa propia o cuarto alquilado. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad. Y cuando la vida termina, puede seguirla quien herede. "
+    "Siedemnaście losów i jedno zwykłe życie w zmyślonym świecie ubiegłego wieku. Kopalnia czy biuro, ślub czy sąd, własny dom czy wynajęty pokój. Ludzie pamiętają dobro i urazy, plotki docierają do sąsiadów, gazeta pisze o mieście. A kiedy życie się skończy, dalej może je prowadzić dziedzic. EN / ES / PL / 中文 / RU")
 
 
 class NotData(Exception):
@@ -160,7 +161,7 @@ def shelve_data(code, base):
 # The most bytes in a file of texts. The larger, the fewer files; but a reader without a working open_text takes a whole
 # file into memory. 128 KB leave room for twelve languages (docs/arch/101-more-languages.md)
 BLOCK = 128 * 1024
-LANGS = ("zh", "es")  # beside Russian and English: sim/<code>.txt, line n = text n
+LANGS = ("zh", "es", "pl")  # beside Russian and English: sim/<code>.txt, line n = text n
 
 
 def split_banks(files):
@@ -486,7 +487,7 @@ def main():
     # SIM_PKG builds above may deliberately omit modules for profiling.
     if banks:
         env = dict(os.environ, SIM_PKG=str(PKG))
-        for test in ("release", "pulse", "districts", "consistency", "reader", "banks", "raster", "create", "tongue"):
+        for test in ("release", "pulse", "districts", "consistency", "reader", "banks", "raster", "create", "tongue", "polish"):
             result = subprocess.run(["lua5.4", f"sim/tests/{test}.lua"], env=env, cwd=ROOT,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
             if result.returncode:

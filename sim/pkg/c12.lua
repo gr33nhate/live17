@@ -1,43 +1,43 @@
 local zOo={}
 do
-local AX,B6,DD,E,K,a,aS,cx,d,gh,s,y,zZz=Sim.coldEnv[3094]()
+local AY,B7,DE,E,K,a,aS,cx,d,gh,s,y,zZz=Sim.coldEnv[3094]()
 zOo[1]=function(v,bt)local c=E.town()if not c.cells[v]then return end
-zZz.dS2,zZz.hB0,zZz.qa1=bt,v,c.id
+zZz.dU2,zZz.hB1,zZz.qb0=bt,v,c.id
 s.home('place')end
 zOo[2]=function()local q,b,c=a.st,a.st.hero,E.town()
-local p1=#c.cells
-B6(c)if zZz.dS2 and y.wardOf(zZz.dS2)~=zZz.hB0 then zZz.dS2=nil end
-local function hV(t)local j,h=p1+1,8
-local b2,fj,dV={},0,false
+local p2=#c.cells
+B7(c)if zZz.dU2 and y.wardOf(zZz.dU2)~=zZz.hB1 then zZz.dU2=nil end
+local function hV(t)local j,h=p2+1,8
+local b2,fj,dX={},0,false
 for v=1,j do
-b2[v]=v<=p1 and a.Civic.ward(c,v)or d(-930)local r=s.width(b2[v],16)fj=fj+r
-if r>(p1==4 and(v==1 and 68 or v==j and 78 or 98)or(464-(j-1)*6)//j)-6 then dV=true end
+b2[v]=v<=p2 and a.Civic.ward(c,v)or d(-930)local r=s.width(b2[v],16)fj=fj+r
+if r>(p2==4 and(v==1 and 68 or v==j and 78 or 98)or(464-(j-1)*6)//j)-6 then dX=true end
 end
 for v=1,j do
 local el=(464-(j-1)*6)//j
-if p1==4 then el=v==1 and 68 or v==j and 78 or 98 end
-local aY=b2[v]if dV then el=s.width(aY,16)+(464-(j-1)*6-fj)//j end
-s.btn(h,88,el,33,aY,v<=p1 and function()zZz.hB0=v;zZz.dS2=nil end or s.link('city'),false,v==zZz.hB0)
+if p2==4 then el=v==1 and 68 or v==j and 78 or 98 end
+local aY=b2[v]if dX then el=s.width(aY,16)+(464-(j-1)*6-fj)//j end
+s.btn(h,88,el,33,aY,v<=p2 and function()zZz.hB1=v;zZz.dU2=nil end or s.link('city'),false,v==zZz.hB1)
 h=h+el+6
 end
-local o=cx.draw(t,c,zZz.hB0)s.hit(0,126,480,404,function(h,m)local p=cx.touch(h,m)zZz.dS2=p and(zZz.hB0-1)*36+p or nil
+local o=cx.draw(t,c,zZz.hB1)s.hit(0,126,480,404,function(h,m)local p=cx.touch(h,m)zZz.dU2=p and(zZz.hB1-1)*36+p or nil
 end)local bx={}for p=1,36 do
-local k=(zZz.hB0-1)*36+p
+local k=(zZz.hB1-1)*36+p
 local g=y.at(c,k)if g and y.isOpen(c,k)then
 local cl=b.home and b.home.town==c.id and b.home.plot==k and d(-931)or b.job and b.job.town==c.id and b.job.plot==k and d(-932)
-if cl then cx.label(t,p,cl,true)elseif DD[g.id]and not bx[g.id]and k~=zZz.dS2 then bx[g.id]=true;cx.label(t,p,a.T(g.name))end
+if cl then cx.label(t,p,cl,true)elseif DE[g.id]and not bx[g.id]and k~=zZz.dU2 then bx[g.id]=true;cx.label(t,p,a.T(g.name))end
 end
 end
-if zZz.dS2 then cx.pick(t,zZz.dS2-(zZz.hB0-1)*36)end
+if zZz.dU2 then cx.pick(t,zZz.dU2-(zZz.hB1-1)*36)end
 s.paper(0,528,480,177)if a.said then
 gh(t,534,166)local cg=s.wrap(a.said,17,440)
 for g=1,math.min(#cg,7)do s.text(20,542+(g-1)*21,cg[g],17)end
 s.hit(8,534,464,166,function()end)return
 end
-if zZz.dS2 then
-local ab,aF=AX(c,zZz.dS2)s.bold(16,536,ab,22)local cg=s.wrap(aF,17,448)for g=1,math.min(#cg,3)do s.text(16,566+(g-1)*21,cg[g],17)end
-local g,f=y.at(c,zZz.dS2)local V=zZz.dS2
-local cs=g and y.isOpen(c,zZz.dS2)aS(t,12,644,224,52,cs and d(-933)or d(-934),function()s.go('spot',V)end,true)if cs and g.jobs>0 then aS(t,244,644,224,52,d(-935),s.link('work'))
+if zZz.dU2 then
+local ab,aF=AY(c,zZz.dU2)s.bold(16,536,ab,22)local cg=s.wrap(aF,17,448)for g=1,math.min(#cg,3)do s.text(16,566+(g-1)*21,cg[g],17)end
+local g,f=y.at(c,zZz.dU2)local V=zZz.dU2
+local cs=g and y.isOpen(c,zZz.dU2)aS(t,12,644,224,52,cs and d(-933)or d(-934),function()s.go('spot',V)end,true)if cs and g.jobs>0 then aS(t,244,644,224,52,d(-935),s.link('work'))
 elseif cs and g.cap>0 then aS(t,244,644,224,52,d(-936),s.link('home'))elseif not g or y.condOf(f)==0 then aS(t,244,644,224,52,d(-937),function()s.go('spot',V)end)end
 else
 s.bold(16,536,y.name(c)..', '..y.class(c),22)
@@ -50,10 +50,10 @@ return{{'h',i[1]},{'t',i[2]or''},{'gap',8},{'b',i[3],function()s.back();local l=
 {'b',d(-811),function()s.back()end}}end
 end
 do
-local _,af,dQ,zZz=Sim.coldEnv[3090]()
-zOo[3]=function(ay,w,n,GZ)local h,m=_(ay,w,0)
+local _,af,dS,zZz=Sim.coldEnv[3090]()
+zOo[3]=function(ay,w,n,G_)local h,m=_(ay,w,0)
 local f={}for p=0,12 do local i=math.pi*p/6;f[#f+1]=h+n*math.cos(i);f[#f+1]=m+n*zZz.jx9/zZz.eQ6*math.sin(i)end
-af(f);if GZ then dQ(f)end
+af(f);if G_ then dS(f)end
 end
 zOo[4]=function(ay,w,H,l)
 local h,m=_(ay,w,H)local f={}for p=0,3 do
@@ -63,24 +63,24 @@ end
 af(f)end
 end
 do
-local Fg,M,N,_,a,a7,aF,aq,by,cx,dh,dl,e3,eN,fR,fo,gR,hD,hi,iR,jg,jt,m6,mI,nQ,nl,pr,qt,tS=Sim.coldEnv[3091]()
+local Fh,M,N,_,a,a7,aF,aq,by,cx,dh,dl,e3,eN,fR,fo,gR,hD,hi,iR,jg,jt,m6,mI,nQ,nl,ps,qu,tT=Sim.coldEnv[3091]()
 zOo[5]=function(bf,bg,aT,gr,ex,j)local c={}for g=0,j-1 do
 local ay=bf+(aT-bf)*(g+0.5)/j
 local h,m=_(ay,bg,0)for p=0,2 do local i,e=m-gr,m-ex;if p%2==1 then i,e=e,i end;c[#c+1]=h-1+p;c[#c+1]=i;c[#c+1]=h-1+p;c[#c+1]=e end
 if g<j-1 then local dp,dq=_(bf+(aT-bf)*(g+1.5)/j,bg,0);c[#c+1]=h+1;c[#c+1]=m-ex;c[#c+1]=dp-1;c[#c+1]=dq-ex;c[#c+1]=dp-1;c[#c+1]=dq-gr end
 end
 aq.path(c)end
-zOo[6]=function(bf,b7,aT,bg,b,n,j)iR(bf,b7,aT,bg,b,n,'v',3)Fg(bf+0.02,bg,aT-0.02,1,b-1,j)dh(bf,b7,aT,bg,0,b,{})aF({bf-0.04,bg+0.05,0,aT+0.04,bg+0.05,0,aT+0.04,b7,0})end
+zOo[6]=function(bf,b7,aT,bg,b,n,j)iR(bf,b7,aT,bg,b,n,'v',3)Fh(bf+0.02,bg,aT-0.02,1,b-1,j)dh(bf,b7,aT,bg,0,b,{})aF({bf-0.04,bg+0.05,0,aT+0.04,bg+0.05,0,aT+0.04,b7,0})end
 zOo[7]=function(bf,b7,aT,bg)local c={}
-local function dU(i,e,o,v,j)for g=0,j do local p=g/j;local ay,w=i+(o-i)*p,e+(v-e)*p;for B,H in ipairs({3,5,0,3})do c[#c+1]=ay;c[#c+1]=w;c[#c+1]=H end end end
-dU(bf,bg,aT,bg,7);dU(aT,bg,aT,b7,7)aF(c)end
+local function dW(i,e,o,v,j)for g=0,j do local p=g/j;local ay,w=i+(o-i)*p,e+(v-e)*p;for B,H in ipairs({3,5,0,3})do c[#c+1]=ay;c[#c+1]=w;c[#c+1]=H end end end
+dW(bf,bg,aT,bg,7);dW(aT,bg,aT,b7,7)aF(c)end
 zOo[8]=function(bf,b7,aT,bg,j)local c={}for g=0,j do local ay=bf+(aT-bf)*g/j;local i,e=b7,bg;if g%2==1 then i,e=e,i end;for B,r in ipairs({ay,i,0,ay,e,0})do c[#c+1]=r end end
 aF(c)end
 zOo[9]=function(w)local c={}for g=0,10 do local ay=g/10;for B,r in ipairs({ay,w-0.03,0,ay,w+0.07,0,ay,w+0.04,0,M(1,ay+0.1),w+0.04,0,M(1,ay+0.1),w,0,ay,w,0,ay,w-0.03,0})do c[#c+1]=r end end
 aF(c)end
 zOo[10]=function(bf,aT,w,b,gK)jt(bf,w-0.05,aT,w+0.05,b,0);dh(bf,w-0.05,aT,w+0.05,1,b,{nl=gK,wh=3,dark=2})end
 zOo[11]=function()aq.flag(0.42,0.42,40,10);fo(0.42,0.42,9,9,20,29,'dome')
-qt(0.3,0.5,0.56,0.8,15,7,4)e3(0.1,0.16,0.88,0.6,18,2,8);by(0.85,0.85,13);by(0.1,0.9,12);return 46
+qu(0.3,0.5,0.56,0.8,15,7,4)e3(0.1,0.16,0.88,0.6,18,2,8);by(0.85,0.85,13);by(0.1,0.9,12);return 46
 end
 zOo[12]=function()aq.redcross(0.42,0.34,46,13)e3(0.52,0.54,0.88,0.84,13,1,3);e3(0.14,0.16,0.74,0.54,36,4,6);aq.car(0.3,0.8,true);by(0.12,0.78,11);return 56
 end
@@ -98,7 +98,7 @@ zOo[17]=function(l,dd)local b=dd>=1950 and 52 or 34;e3(0.24,0.22,0.68,0.64,b,a7(
 zOo[18]=function()gR(0.66,0.24,0.84,0.42,42,9);dh(0.66,0.24,0.84,0.42,0,42,{nl=1,fl=5})jt(0.12,0.26,0.64,0.68,17);for g=0,2 do local bf,aT=0.16+g*0.16,0.27+g*0.16;aF({bf,0.68,0,bf,0.68,11,aT,0.68,11,aT,0.68,0,bf,0.68,4,aT,0.68,4,aT,0.68,8,bf,0.68,8})end
 dh(0.12,0.26,0.64,0.68,0,17,{});aq.car(0.46,0.88,true);return 54
 end
-zOo[19]=function()qt(0.2,0.14,0.8,0.7,19,12,6);by(0.12,0.88,11);by(0.9,0.82,12);return 38 end
+zOo[19]=function()qu(0.2,0.14,0.8,0.7,19,12,6);by(0.12,0.88,11);by(0.9,0.82,12);return 38 end
 zOo[20]=function(l,B,B,cF)if not cF then aq.smoke(0.2,0.2,60,8);aq.smoke(0.4,0.2,50,7)end
 fo(0.86,0.72,6,6,0,12,'dome')for g=3,0,-1 do
 local bf,aT=0.08+g*0.17,0.25+g*0.17
@@ -107,16 +107,16 @@ end
 dh(0.08,0.38,0.76,0.84,0,14,{nl=8,wh=6});fo(0.2,0.2,4,3,0,60);fo(0.4,0.2,4,3,0,50);mI(0.04,0.04,0.96,0.95);return 62
 end
 zOo[21]=function(l)local b=l%3==0 and 24 or 15
-tS(0.18,0.68,0.64,11)if b>20 then jt(0.16,0.22,0.7,0.64,b)else gR(0.16,0.22,0.7,0.64,b,8)end
+tT(0.18,0.68,0.64,11)if b>20 then jt(0.16,0.22,0.7,0.64,b)else gR(0.16,0.22,0.7,0.64,b,8)end
 if b>20 then dh(0.16,0.22,0.7,0.64,12,b,{nl=5,wh=5})end
 dh(0.16,0.22,0.7,0.64,0,M(b,12),{nl=3,w=5,wh=4});if b<=20 then dh(0.16,0.22,0.7,0.64,12,b,{})end
 by(0.86,0.5,12);by(0.5,0.9,10);return b+10
 end
 zOo[22]=function(l)aq.flag(0.46,0.5,70,12);gR(0.37,0.42,0.57,0.62,46,24,2)local h,m=_(0.47,0.62,38);aq.path({h-3,m-3,h+3,m,h+3,m+5,h-3,m+2,h-3,m-3,h,m+1,h+1,m-2})dh(0.37,0.42,0.57,0.62,10,46,{});gR(0.1,0.2,0.88,0.6,20,9)dh(0.1,0.2,0.88,0.6,0,20,{nl=8,fl=2,wh=5});by(0.14,0.86,11);by(0.86,0.84,12);return 82
 end
-zOo[23]=function()qt(0.22,0.2,0.78,0.72,22,10,5);aq.car(0.5,0.92,true);return 40 end
+zOo[23]=function()qu(0.22,0.2,0.78,0.72,22,10,5);aq.car(0.5,0.92,true);return 40 end
 zOo[24]=function(l)local i,e={_(0.2,0.62,22)},{_(0.66,0.62,22)}aq.path({i[1],i[2],e[1],e[2],e[1],e[2]-9,i[1],i[2]-9,i[1],i[2],i[1]+3,i[2]-3,i[1]+6,i[2]-4,e[1]-5,e[2]-7,e[1]-3,e[2]-3});aq.mark({i[1],i[2],e[1],e[2],e[1],e[2]-9,i[1],i[2]-9})
-e3(0.14,0.2,0.74,0.64,18,1,0);pr(0.42,0.64,9);by(0.88,0.7,13);return 34
+e3(0.14,0.2,0.74,0.64,18,1,0);ps(0.42,0.64,9);by(0.88,0.7,13);return 34
 end
 zOo[25]=function(l)for B,o in ipairs({{0.88,0.88,16},{0.6,0.9,15},{0.9,0.56,17},{0.26,0.9,14}})do by(o[1],o[2],o[3])end
 local h,m=_(0.52,0.56,0);aq.path({h-6,m-2,h-1,m-2,h+4,m,h+9,m});aq.path({h-10,m+2,h-4,m+3})aq.disc(0.52,0.56,15,true);aq.disc(0.52,0.56,18)for B,o in ipairs({{0.88,0.2,17},{0.14,0.6,17},{0.5,0.16,16},{0.18,0.24,18}})do by(o[1],o[2],o[3])end
@@ -145,16 +145,16 @@ zOo[30]=function(l)by(0.86,0.2,13);nQ(0.5,0.5,0.92,0.92,7);eN(0.1,0.56,0.3,0.3,8
 zOo[31]=function(l)for g=0,2 do local i,e={_(0.56,0.6+g*0.1,3)},{_(0.92,0.6+g*0.1,3)};aq.path({i[1],i[2],e[1],e[2],e[1],e[2]-3,i[1],i[2]-3,i[1],i[2]})end
 aq.smoke(0.2,0.2,30,6);fo(0.2,0.2,3,2,0,30);iR(0.1,0.28,0.76,0.52,12,9,'u',4);dh(0.1,0.28,0.76,0.52,0,12,{nl=0});by(0.2,0.86,13,true);return 34
 end
-zOo[32]=function(l)tS(0.18,0.7,0.66,10);jt(0.16,0.22,0.72,0.64,14);dh(0.16,0.22,0.72,0.64,0,14,{nl=4,w=4,wh=5});for g=0,2 do aq.disc(0.3+g*0.2,0.86,4)end;by(0.88,0.5,12);return 24 end
+zOo[32]=function(l)tT(0.18,0.7,0.66,10);jt(0.16,0.22,0.72,0.64,14);dh(0.16,0.22,0.72,0.64,0,14,{nl=4,w=4,wh=5});for g=0,2 do aq.disc(0.3+g*0.2,0.86,4)end;by(0.88,0.5,12);return 24 end
 zOo[33]=function(l)eN(0.56,0.5,0.32,0.34,11,9,'u',2);gR(0.12,0.16,0.6,0.46,22,9);dh(0.12,0.16,0.6,0.46,0,22,{nl=4,fl=2,wh=4});mI(0.08,0.08,0.94,0.94);return 34 end
 zOo[34]=function(l)aq.smoke(0.72,0.3,30,7);fo(0.72,0.3,3,2,0,30);eN(0.14,0.24,0.5,0.42,11,9,'u',2);fo(0.8,0.74,7,7,0,8);by(0.2,0.86,12);return 34 end
-zOo[35]=function(l)aq.flag(0.4,0.4,22,12);gR(0.14,0.2,0.78,0.62,16,9);pr(0.46,0.62,8);dh(0.14,0.2,0.78,0.62,0,16,{nl=6,wh=5});by(0.88,0.8,13);return 34 end
-zOo[36]=function()qt(0.3,0.5,0.62,0.74,13,6,3);e3(0.16,0.18,0.8,0.52,18,2,6);by(0.86,0.84,13);by(0.14,0.86,12);return 30 end
+zOo[35]=function(l)aq.flag(0.4,0.4,22,12);gR(0.14,0.2,0.78,0.62,16,9);ps(0.46,0.62,8);dh(0.14,0.2,0.78,0.62,0,16,{nl=6,wh=5});by(0.88,0.8,13);return 34 end
+zOo[36]=function()qu(0.3,0.5,0.62,0.74,13,6,3);e3(0.16,0.18,0.8,0.52,18,2,6);by(0.86,0.84,13);by(0.14,0.86,12);return 30 end
 zOo[37]=function()aq.disc(0.5,0.5,34);aq.disc(0.5,0.5,26);aq.disc(0.5,0.5,16)
 aF({0.5,0.26,0,0.5,0.74,0});aq.flag(0.14,0.14,0,16);aq.flag(0.86,0.14,0,16);return 18
 end
-zOo[38]=function(l)aq.smoke(0.8,0.26,34,6);fo(0.8,0.26,3,2,0,34);jt(0.12,0.2,0.7,0.6,24);pr(0.42,0.6,8);dh(0.12,0.2,0.7,0.6,0,24,{nl=6,fl=3,wh=4});by(0.84,0.8,13);return 40 end
-zOo[39]=function()aq.flag(0.5,0.44,30,12);qt(0.16,0.16,0.84,0.72,22,12,7);return 44 end
+zOo[38]=function(l)aq.smoke(0.8,0.26,34,6);fo(0.8,0.26,3,2,0,34);jt(0.12,0.2,0.7,0.6,24);ps(0.42,0.6,8);dh(0.12,0.2,0.7,0.6,0,24,{nl=6,fl=3,wh=4});by(0.84,0.8,13);return 40 end
+zOo[39]=function()aq.flag(0.5,0.44,30,12);qu(0.16,0.16,0.84,0.72,22,12,7);return 44 end
 zOo[40]=function(l)local i,e={_(0.2,0.64,26)},{_(0.7,0.64,26)};aq.path({i[1],i[2],e[1],e[2],e[1],e[2]-8,i[1],i[2]-8,i[1],i[2]});aq.mark({i[1],i[2],e[1],e[2],e[1],e[2]-8,i[1],i[2]-8});e3(0.16,0.2,0.74,0.64,24,3,6);by(0.88,0.76,12);return 36 end
 zOo[41]=function(c,v)return'art'..c.id..'_'..v..'.txt'end
 zOo[42]=function(c,v,o)if not(ctx and ctx.storage)then return end
@@ -190,11 +190,11 @@ and d(-6731)or a.Towns and a.Towns.dry(c,g.id)and d(-6732)or nil
 end
 end
 do
-local w1=Sim.coldEnv[3120]()
-zOo[46]=function(dK)local k=0
-for n in w1:gmatch('[^|]+')do
+local w2=Sim.coldEnv[3120]()
+zOo[46]=function(dM)local k=0
+for n in w2:gmatch('[^|]+')do
 k=k+1
-local u={n:match('^(%a+) (%d+) (%S+) (%d+) (%d+) (%d+) (%d+) (%d+) (%S+) (.*)$')}if k==dK or u[1]==dK then for g=2,9 do u[g]=math.tointeger(tonumber(u[g]))end;u.i=k;return u end
+local u={n:match('^(%a+) (%d+) (%S+) (%d+) (%d+) (%d+) (%d+) (%d+) (%S+) (.*)$')}if k==dM or u[1]==dM then for g=2,9 do u[g]=math.tointeger(tonumber(u[g]))end;u.i=k;return u end
 end
 end
 end
@@ -220,16 +220,16 @@ return bL
 end
 end
 do
-local Ag,K,a,bj,c5,nF,p0,y=Sim.coldEnv[3112]()
+local Ag,K,a,bj,c5,nF,p1,y=Sim.coldEnv[3112]()
 zOo[49]=function()local q=a.st
 if not q or q.past then return end
-local co,a9,bq,F=q.seed,q.y0,p0(),{}local m=a9-50
+local co,a9,bq,F=q.seed,q.y0,p1(),{}local m=a9-50
 while m<a9-1 do
 local n=bj(co,m,7101)local Q=({'w','s','c','h','f','w','s'})[n%7+1]local i,e=bq[n//7%#bq+1],bq[n//70%#bq+1]if i==e then e=bq[(n//70+1)%#bq+1]end
-local IG,aP=c5:get('sick'),n//700%5+1
+local II,aP=c5:get('sick'),n//700%5+1
 if Q=='s'then
 aP=nil
-for g,u in ipairs(IG)do if u[4]<=m and m<=u[5]and(not aP or n%2==0)then aP=g end end
+for g,u in ipairs(II)do if u[4]<=m and m<=u[5]and(not aP or n%2==0)then aP=g end end
 if not aP then Q='h'end
 end
 if Q=='f'then e=bj(co,m,7102)%#q.towns+1 end
@@ -248,43 +248,43 @@ e[#e+1]={'s',m..'. '..l}end
 end
 end
 do
-local G,a,c2,d,dI,gf,kW,om,pX,s,zZz=Sim.coldEnv[3100]()
+local G,a,c2,d,dK,gf,kW,om,pY,s,zZz=Sim.coldEnv[3100]()
 zOo[51]=function(e)local v=a.st.diary or{}if#v==0 then e[#e+1]={'t',d(-2245)};return end
 local ld,V={},1
 for k=#v,1,-1 do
 local A=v[k][1]//28
-if ld[#ld]~=A then ld[#ld+1]=A;if A==zZz.u13 then V=#ld end end
+if ld[#ld]~=A then ld[#ld+1]=A;if A==zZz.u23 then V=#ld end end
 end
 local A=ld[V]e[#e+1]={'img',46,function(t,h,m,r)if ld[V+1]then
-t:rect(h,m,64,38);s.chevron(h+32,m+19,true)s.hit(h,m,64,38,function()zZz.u13=ld[V+1];s.page=1 end)end
-s.mid(h,r,m+6,pX(om(A*28)),22,true)if V>1 then
+t:rect(h,m,64,38);s.chevron(h+32,m+19,true)s.hit(h,m,64,38,function()zZz.u23=ld[V+1];s.page=1 end)end
+s.mid(h,r,m+6,pY(om(A*28)),22,true)if V>1 then
 t:rect(h+r-64,m,64,38);s.chevron(h+r-32,m+19)
-s.hit(h+r-64,m,64,38,function()zZz.u13=ld[V-1];s.page=1 end)end
+s.hit(h+r-64,m,64,38,function()zZz.u23=ld[V-1];s.page=1 end)end
 end}local ja=gf('rub')for k=#v,1,-1 do
 local u=v[k]if u[1]//28==A then
-local aa=u[1]local JH=a.dmy(aa):gsub('^0','')..' · '..G(ja[u[2]]or ja.life)local cg=s.wrap(c2.line(u),20,446)
+local aa=u[1]local JJ=a.dmy(aa):gsub('^0','')..' · '..G(ja[u[2]]or ja.life)local cg=s.wrap(c2.line(u),20,446)
 local e4=24+#cg*26
-e[#e+1]={'img',e4+12,function(t,h,m,r)s.text(h,m,JH,16)for g,J in ipairs(cg)do s.text(h,m+22+(g-1)*26,J,20)end
+e[#e+1]={'img',e4+12,function(t,h,m,r)s.text(h,m,JJ,16)for g,J in ipairs(cg)do s.text(h,m+22+(g-1)*26,J,20)end
 t:line(h-2,m+e4+5,h+r+2,m+e4+5)end}elseif u[1]//28<A then break end
 end
 end
-zOo[52]=function(e)local l2=dI().iss
+zOo[52]=function(e)local l2=dK().iss
 if#l2==0 then e[#e+1]={'t',d(-2246)}end
 for k=#l2,1,-1 do
 local j=l2[k].n
-e[#e+1]={'b',pX(j),function()c2.view=j;s.go('press')end}
+e[#e+1]={'b',pY(j),function()c2.view=j;s.go('press')end}
 e[#e+1]={'s',(kW(l2[k].a[1]))}e[#e+1]={'gap',6}end
 e[#e+1]={'b',d(-2247),function()c2.view=nil;s.go('press')end}end
 end
 do
-local E,N,a,ai,ak=Sim.coldEnv[3119]()
-zOo[53]=function(k,c)local f=ak:get(76)[k];a.Press.note('life',{f[1],f[2]},0,{c[1],c[2]})end
-zOo[54]=function(x,vv)return{f=x,n=ai(12),s=ai(16),age=N(18,E.age()+(vv and vv+(vv>0 and ai(10)or 0)or ai(21)-9))}end
+local E,N,a,ai,al=Sim.coldEnv[3119]()
+zOo[53]=function(k,c)local f=al:get(76)[k];a.Press.note('life',{f[1],f[2]},0,{c[1],c[2]})end
+zOo[54]=function(x,vw)return{f=x,n=ai(12),s=ai(16),age=N(18,E.age()+(vw and vw+(vw>0 and ai(10)or 0)or ai(21)-9))}end
 end
 do
-local no,qb,y=Sim.coldEnv[3099]()
+local no,qc,y=Sim.coldEnv[3099]()
 zOo[55]=function(c,k)local g,f=y.at(c,k)local w
-if not g or y.condOf(f)==0 then w=qb(c,k)else
+if not g or y.condOf(f)==0 then w=qc(c,k)else
 w=no(c,k)//100*(30+y.condOf(f)*7)
 if y.stageOf(f)==2 then w=w//5*3 end
 w=w+y.land(c)end
@@ -292,11 +292,11 @@ local f1=y.spot(c,k)return w//100*f1+w%100*f1//100
 end
 end
 do
-local E,G,a,ag,au,bj,d,f5,qb,s,y=Sim.coldEnv[3108]()
+local E,G,a,ag,au,bj,d,f5,qc,s,y=Sim.coldEnv[3108]()
 zOo[56]=function(c,k,f)local g=ag.list[f&63]
 return f>>6&3==2 or g.cap>0 and g.cap<=8 and f>>8&255==0 or bj(a.st.seed,c.id*1000+k,954+a.st.day//56)%5==0
 end
-zOo[57]=function(c,k)local w=qb(c,k)local A=a.st.mon
+zOo[57]=function(c,k)local w=qc(c,k)local A=a.st.mon
 local v=A and A.o[c.id*1000+k]if v then
 local aE=(c.plots[k]or 0)>>16&3
 if v.a and aE==0 then return v.a end
@@ -317,20 +317,20 @@ return e
 end
 end
 do
-local CM,M,N,Y,ag,fn,jM,y=Sim.coldEnv[3110]()
-zOo[59]=function(c,v)local O,j,qj,mf,uT,A_,sC=0,0,0,0,0,0,0
+local CN,M,N,Y,ag,fn,jM,y=Sim.coldEnv[3110]()
+zOo[59]=function(c,v)local O,j,qk,mf,uU,A0,sD=0,0,0,0,0,0,0
 for k=(v-1)*36+1,M(#c.plots,v*36)do
 local f=c.plots[k]
 local g=ag.list[f&63]if g then
-local bl=y.condOf(f)if bl==0 then qj=qj+1 else O,j=O+bl,j+1 end
+local bl=y.condOf(f)if bl==0 then qk=qk+1 else O,j=O+bl,j+1 end
 if bl>0 and y.stageOf(f)==0 then
-if ag.retail(g)or g.id=='school'or g.id=='hospital'or g.id=='clinic'or g.id=='bank'or g.id=='post'then sC=sC+1 end
-if g.cat=='prod'and g.jobs>=8 then mf=mf+1 elseif g.id=='park'then uT=1 elseif g.id=='police'then A_=1 end
+if ag.retail(g)or g.id=='school'or g.id=='hospital'or g.id=='clinic'or g.id=='bank'or g.id=='post'then sD=sD+1 end
+if g.cat=='prod'and g.jobs>=8 then mf=mf+1 elseif g.id=='park'then uU=1 elseif g.id=='police'then A0=1 end
 end
 end
 end
-local cC=jM(c)local jW=Y(3+fn(c)+M(3,c.folk//N(y.pop(c),1)//400)-cC.un//3+CM(c,v)*3+uT-(mf>=3 and 1 or 0)-(qj>=8 and 2 or qj>=4 and 1 or 0),1,10)
-local k3=Y(cC.clean+uT*2-mf-qj//3,1,10)local jb=Y(cC.safe+(jW-5)//2+A_,1,10)return{clean=k3,services=sC,prestige=Y((jW+k3+jb+M(10,sC*2))//4,1,10),wealth=jW,cond=j>0 and O//j or 1,safe=jb}
+local cC=jM(c)local jW=Y(3+fn(c)+M(3,c.folk//N(y.pop(c),1)//400)-cC.un//3+CN(c,v)*3+uU-(mf>=3 and 1 or 0)-(qk>=8 and 2 or qk>=4 and 1 or 0),1,10)
+local k3=Y(cC.clean+uU*2-mf-qk//3,1,10)local jb=Y(cC.safe+(jW-5)//2+A0,1,10)return{clean=k3,services=sD,prestige=Y((jW+k3+jb+M(10,sD*2))//4,1,10),wealth=jW,cond=j>0 and O//j or 1,safe=jb}
 end
 end
 do
@@ -343,26 +343,26 @@ return w
 end
 end
 do
-local EB,G,S,ak,d,dA,gv,hW,nN,tL,tM,zn=Sim.coldEnv[3118]()
-zOo[61]=function()local H,b=dA(),S()local e,cd={{'h',d(-9989)},{'s',d(-9990)..#H.al..d(-8443)}},{}
+local EC,G,S,al,d,dB,gv,hW,nN,tM,tN,zn=Sim.coldEnv[3118]()
+zOo[61]=function()local H,b=dB(),S()local e,cd={{'h',d(-9989)},{'s',d(-9990)..#H.al..d(-8443)}},{}
 for B,z in ipairs(H.al)do
 local i,v=nN(z),H.ad[z]cd[z]=true
-e[#e+1]={'s',G(i[2])..': '..G(tM(i))..' '..zn(i)}local w=tL(i,H,b)e[#e+1]={'bar',v and d(-9991)..v or'',v and 100 or w,v and''or i[1]=='clean'and H.dirty and d(-9992)or w..'%'}
+e[#e+1]={'s',G(i[2])..': '..G(tN(i))..' '..zn(i)}local w=tM(i,H,b)e[#e+1]={'bar',v and d(-9991)..v or'',v and 100 or w,v and''or i[1]=='clean'and H.dirty and d(-9992)or w..'%'}
 end
 if#H.al>=3 or b.dead then
 e[#e+1]={'t',d(-9993)}
 return e
 end
-e[#e+1]={'t',d(-9994)..(3-#H.al)..d(-9995)}for B,i in ipairs(ak:get(23))do
+e[#e+1]={'t',d(-9994)..(3-#H.al)..d(-9995)}for B,i in ipairs(al:get(23))do
 if not cd[i[1]]then
-local ab,bW=G(i[2]),G(tM(i))
-e[#e+1]=hW(ab..' · '..zn(i),bW,gv(ab..'?',bW..d(-9996),d(-5987),EB,i))end
+local ab,bW=G(i[2]),G(tN(i))
+e[#e+1]=hW(ab..' · '..zn(i),bW,gv(ab..'?',bW..d(-9996),d(-5987),EC,i))end
 end
 return e
 end
 end
 do
-local Dt,E,FD,a,aE,aF,cc,d,da,f_,fh,g9,h6,h9,hW,iV,ih,iw,j7,kN,kd,lX,la,lt,nX,s=Sim.coldEnv[3105]()
+local Du,E,FE,a,aE,aF,cc,d,da,f_,fh,g9,h6,h9,hW,iV,ih,iw,j7,kN,kd,lX,la,lt,nX,s=Sim.coldEnv[3105]()
 zOo[63]=function()local fY,J=0,0
 for z in pairs(j7())do
 local j=aE(z)if h9[z]and j>0 then
@@ -373,18 +373,18 @@ end
 return fY,J
 end
 zOo[64]=function()local t,b=da(),a.st.hero;local w=t.cars[t.car or 0];if w and w.t==b.town then return w end end
-zOo[65]=function()local b,t=a.st.hero,da()local fY=80+20*(b.stats and b.stats[1]or 4)-(b.body and a.BodyParts.works(b,'legs')>=1 and 40 or 0)local J=40+Dt[t.bag]*10
+zOo[65]=function()local b,t=a.st.hero,da()local fY=80+20*(b.stats and b.stats[1]or 4)-(b.body and a.BodyParts.works(b,'legs')>=1 and 40 or 0)local J=40+Du[t.bag]*10
 local w=nX()if w then local o=g9:get(w.m);fY,J=fY+o.kg*10,J+o.l*10 end
 return fY,J
 end
-zOo[66]=function()local c=E.town()local t,wf,ah=da(),j7(),la(c)local fY,J=f_()local eS,l7=fh()
-local e={{'h',aF(16+t.bag)},{'bar',d(-4335)..kd(eS)..d(-4336),fY*100//eS,kd(fY)},{'bar',d(-4337)..kd(l7)..d(-4338),J*100//l7,kd(J)},{'gap',6}}a.Archive.rows(e)local du={}for z in pairs(wf)do if h9[z]and aE(z)>0 then du[#du+1]=z end end
-table.sort(du,function(h,m)local f,p=h6(h),h6(m);if f~=p then return f end;return h<m end)if#du==0 then e[#e+1]={'t',d(-4339)}end
-for B,z in ipairs(du)do
+zOo[66]=function()local c=E.town()local t,wg,ah=da(),j7(),la(c)local fY,J=f_()local eS,l7=fh()
+local e={{'h',aF(16+t.bag)},{'bar',d(-4335)..kd(eS)..d(-4336),fY*100//eS,kd(fY)},{'bar',d(-4337)..kd(l7)..d(-4338),J*100//l7,kd(J)},{'gap',6}}a.Archive.rows(e)local dv={}for z in pairs(wg)do if h9[z]and aE(z)>0 then dv[#dv+1]=z end end
+table.sort(dv,function(h,m)local f,p=h6(h),h6(m);if f~=p then return f end;return h<m end)if#dv==0 then e[#e+1]={'t',d(-4339)}end
+for B,z in ipairs(dv)do
 e[#e+1]={'img',72,function(B,B,m)
 local u,bn,p=kN:get(z),h6(z),aE(z)local r=t.w[z]local aJ=(lX(z,'n')or z==2)and d(-4323)or lt(z)and(bn and d(-4340)or d(-4341))hW(m,66)s.bold(18,m+6,(bn and d(-4342)or'')..a.T(u[1])..(p>1 and' x'..p or''),20)
 local l=(r and d(-4343)..r..(u[2]and' · 'or'')or'')..(u[2]and a.T(u[2])or'')for g,aO in ipairs(s.wrap(l,14,aJ and 312 or 440))do if g<=2 then s.text(18,m+14+g*16,aO,14)end end
-if aJ then s.btn(338,m+9,128,48,aJ,function()if lt(z)then cc(FD(z))else cc(iw(z))end end)end
+if aJ then s.btn(338,m+9,128,48,aJ,function()if lt(z)then cc(FE(z))else cc(iw(z))end end)end
 end}end
 e[#e+1]={'gap',6}if ah.food or ah.goods then e[#e+1]={'b',ah.goods and d(-4329)or d(-4330),s.link('shop')}end
 e[#e+1]={'b',d(-4344),s.link('th_store'),nil,not iV(c)and d(-462)or nil}
@@ -397,13 +397,13 @@ zOo[67]=function(e)
 e[#e+1]={'g',{d(-12715),s.link('keeps')},{d(-45),s.link('shelf')}}end
 end
 do
-local D0,DL,DP,G7,M,a,bJ,bP,b_,cr,dL,ds,eh,eo,fE,iL,jq,k5,kk,ls,w7,zZz=Sim.coldEnv[3087]()
-zOo[68]=function(x,a6,dw)local eY=zZz.bv1 and 1 or 0
-local g3=(a6>=58 and x[3]==1)and 3 or a6>=66 and 3 or x[3]local a1=DP[x[11]]if a6<15 then a1={12.6,55,1,1};x[8],x[9],x[10],x[1]=1,x[9]%2==1 and 3 or 1,1,x[1]%2==1 and 2 or 3;if x[4]==3 then x[4]=2 end;if x[5]==3 then x[5]=5 end end
-local gP,bT,Hg,bb=a1[1],a1[2],64+a1[3],75+a1[4]
-local eU=D0:get(x[1])local r=eU[7]local eB,e=x[10],x[8]local fq=w7:get(x[2])or nil
-if fq and fq[2]and(eB==4 or eB==5 or eB==10 or eB==11)and not fq[1]and not fq.two then fq=w7:get(2)end
-local function i0(f,IX,hz)local q={}for g,p in ipairs(IX or{})do q[g]=bJ(p,true)end
+local D1,DM,DQ,G8,M,a,bJ,bP,b_,cr,dN,ds,eh,eo,fE,iL,jq,k5,kk,ls,w8,zZz=Sim.coldEnv[3087]()
+zOo[68]=function(x,a6,dx)local eY=zZz.bv1 and 1 or 0
+local g3=(a6>=58 and x[3]==1)and 3 or a6>=66 and 3 or x[3]local a1=DQ[x[11]]if a6<15 then a1={12.6,55,1,1};x[8],x[9],x[10],x[1]=1,x[9]%2==1 and 3 or 1,1,x[1]%2==1 and 2 or 3;if x[4]==3 then x[4]=2 end;if x[5]==3 then x[5]=5 end end
+local gP,bT,Hh,bb=a1[1],a1[2],64+a1[3],75+a1[4]
+local eU=D1:get(x[1])local r=eU[7]local eB,e=x[10],x[8]local fq=w8:get(x[2])or nil
+if fq and fq[2]and(eB==4 or eB==5 or eB==10 or eB==11)and not fq[1]and not fq.two then fq=w8:get(2)end
+local function i0(f,IZ,hz)local q={}for g,p in ipairs(IZ or{})do q[g]=bJ(p,true)end
 if g3==1 then eh(f,zZz.bv1 and q or nil)else fE(f);if g3==2 then if zZz.bv1 then bP(f,2,q,1.2)else bP(f,2,nil,1.2)end else for B,p in ipairs(q)do b_(p,0)end end;b_(f,eY)end
 end
 if fq and fq[1]then i0(bJ(fq[1]),fq[4])end
@@ -412,22 +412,22 @@ if gx then fE({38,74,62,74,63,100,37,100,38,74})end
 eo({bJ({39,78,38.5,90,34,96},true),bJ({61,78,61.5,90,66,96},true)},eY)bP({40,80,60,80,61,92,54,94,40,87,40,80},zZz.bv1 and 2 or 3)local o=x[9]local fz=bJ({0,113,5,102,20,96,36,92,50,99,64,92,80,96,95,102,100,113},true)
 local cF={table.unpack(fz)};cF[#cF+1],cF[#cF+2]=0,113
 if gx or o~=2 and o~=6 and o~=7 then fE(cF,not gx and 96)end
-local Jc={48,100,52,100,54,113,46,113,48,100}if o==1 then eo({{36,92,42,104,50,99,58,104,64,92},{50,100,50,113}},eY);jq(52.5,107,1);kk({70,96,95,102,100,113,76,113,70,96})
-elseif o==2 then eh(cF);fE({37,91,50,114,63,91,50,98,37,91});eo({{37,91,43,103,50,99,57,103,63,91}},0);eh(Jc);ds(24,103,8,1);ds(30,96,1,9);ds(69,96,1,9)elseif o==3 then eo({bJ({36,91,42,98,50,100,58,98,64,91},true),bJ({33,94,40,102,50,104,60,102,67,94},true)},eY);for g=0,5 do local h=8+g*14;b_({h,111,h+4,105,h+8,111,h+12,105},0)end
+local Je={48,100,52,100,54,113,46,113,48,100}if o==1 then eo({{36,92,42,104,50,99,58,104,64,92},{50,100,50,113}},eY);jq(52.5,107,1);kk({70,96,95,102,100,113,76,113,70,96})
+elseif o==2 then eh(cF);fE({37,91,50,114,63,91,50,98,37,91});eo({{37,91,43,103,50,99,57,103,63,91}},0);eh(Je);ds(24,103,8,1);ds(30,96,1,9);ds(69,96,1,9)elseif o==3 then eo({bJ({36,91,42,98,50,100,58,98,64,91},true),bJ({33,94,40,102,50,104,60,102,67,94},true)},eY);for g=0,5 do local h=8+g*14;b_({h,111,h+4,105,h+8,111,h+12,105},0)end
 elseif o==4 then bP(cF,3,{bJ({34,93,41,106,50,110,59,106,66,93},true)},-0.6);fE(bJ({36,90,42,104,50,108,58,104,64,90,50,98}));b_(bJ({35,92,41,105,50,109,59,105,65,92},true),eY);for g=0,6 do local i=0.5+g*0.357;jq(50+k5(i)*12,91+ls(i)*9,1.3)end
 elseif o==5 then bP(cF,2,nil,0.5);fE({37,91,50,114,63,91,50,98,37,91});eo({{36,91,30,101,38,103,49,113},{64,91,70,101,62,103,51,113},{38,92,44,102,50,99,56,102,62,92}},eY)elseif o==6 then eh(cF);eh({37,84,63,84,65,97,35,97,37,84});ds(38,90,24,1);ds(38,94,24,1)
 elseif o==7 then eh(cF);fE({41,92,50,99,59,92,57,97,50,101,43,97,41,92});for g=0,2 do ds(49,103+g*4,2.4,2.4)end;for B,p in ipairs({8,78})do ds(p,100,14,1);ds(p,103,14,1)end;ds(34,97,1,8);ds(65,97,1,8)elseif o==8 then eo({{37,92,43,102,50,99,57,102,63,92}},eY);eh({30,94,35,92,38,105,62,105,65,92,70,94,70,113,30,113,30,94});ds(33,101,3,3);ds(64,101,3,3);ds(43,109,14,1)
 else eo({{37,92,40,106,50,113,60,106,63,92},{43,95,50,102,57,95}},eY);kk({43,95,50,101,57,95,57,106,50,111,43,106,43,95},0.2);b_(bJ({33,94,34,106,42,110,44,107},true),2);b_(bJ({67,94,68,103,66,108},true),2);jq(66,109,2.4)end
 b_(fz,eY)for B,p in ipairs({-1,1})do local u=bJ({50+p*(r-2),46,50+p*(r+3),43,50+p*(r+5.5),48,50+p*(r+3.5),56,50+p*(r-1),61});if gx then fE(u)end;b_(u,eY);if zZz.bv1 then b_(bJ({50+p*(r+3),47,50+p*(r+0.5),51,50+p*(r+2.5),55},true),0)end end
-local BQ=bJ(G7(eU));fE(BQ,not gx and 74)local IA={50+eU[5]+0.5,eU[6],50+eU[7],eU[8],50+eU[9],eU[10],50+eU[11],eU[12],50+eU[13],eU[14],50+eU[13]-4,eU[14]-2,50+eU[11]-6,eU[12]-3,50+eU[9]-9,eU[10],50+eU[7]-5,eU[8]+3,50+eU[5]-3,eU[6]+2}
-kk(bJ(IA),0.85);b_(BQ,eY)local u=x[4]for B,p in ipairs({-1,1})do
+local BR=bJ(G8(eU));fE(BR,not gx and 74)local IC={50+eU[5]+0.5,eU[6],50+eU[7],eU[8],50+eU[9],eU[10],50+eU[11],eU[12],50+eU[13],eU[14],50+eU[13]-4,eU[14]-2,50+eU[11]-6,eU[12]-3,50+eU[9]-9,eU[10],50+eU[7]-5,eU[8]+3,50+eU[5]-3,eU[6]+2}
+kk(bJ(IC),0.85);b_(BR,eY)local u=x[4]for B,p in ipairs({-1,1})do
 local h=50+p*gP
 local function _(...)local c={...};for k=1,#c,2 do c[k]=h+p*c[k];c[k+1]=bT+c[k+1]end;return c end
 local b=u==2 and 4.2 or u==3 and 2 or u==5 and 2.6 or 3.3
 local cw=u==6 and bJ(_(-6.5,1.5,-2,-2.6,3,-b-0.4,7.5,-2.2),true)or u==5 and bJ(_(-6.5,-0.6,-2,-b,3,-b+0.4,7,1.4),true)or bJ(_(-6.5,0.8,-2.5,-b+0.3,2.5,-b,7,-0.2),true)
 local cJ=bJ(_(-6.5,0.8,-2,b*0.75,3,b*0.7,7,u==6 and-2 or u==5 and 1.4 or-0.2),true)local zO=u==2 and 2.7 or 2.4
 eh(iL(h,bT-(u==3 and 0.2 or 0.5),zO,10,M(zO,b-0.4)))if zZz.bv1 then ds(h-1.3,bT-1.9,1.1,1.1)end
-b_(cw,zZz.bv1 and 2 or dL.coarse and 0 or 1);if not dL.coarse then b_(cJ,0)end
+b_(cw,zZz.bv1 and 2 or dN.coarse and 0 or 1);if not dN.coarse then b_(cJ,0)end
 if zZz.bv1 and u~=3 then b_(bJ(_(-5,-b-1.2,1,-b-2.6,7,-b+0.2),true),0)end
 if u==4 then eo({_(6.5,-0.4,10,-3),_(4.5,-2.4,7.5,-5.6),_(2,-3.2,3.6,-6.4)},0)end
 if u==5 or a6>=50 then b_(bJ(_(-5,b+1.8,1,b+3.6,6,b+1.4),true),0)end
@@ -438,17 +438,17 @@ if n==2 then i,A,H=-8.5,-12.5,-8 elseif n==4 then i,A,H=-11.5,-10.5,-6 elseif n=
 eh(bJ(_(-8,i,0,A,8.5,H,1,A+c,-7.5,i+c)))
 end
 local j=x[6]local lf=j==4 and 7 or j==5 and 5 or j==1 and 4.2 or 5.2
-local cZ=Hg+(j==2 and 2 or j==3 and 2.5 or j==1 and-1 or 0)local bd=j==3 and 4.5 or j==6 and 4.5 or 2.6
-local Ia=j==5 and bJ({52.5,cZ-8,53,cZ-5},true)or bJ({53.5,bT-2,50+bd-(j==2 and 0.6 or 0),(bT+cZ)/2-1,j==6 and 51 or 52.5,cZ-5,54,cZ-2},true)
-b_(Ia,j==3 and eY or 0)if j==5 then b_(iL(50,cZ-2.5,4,12,3.6),0)end
+local cZ=Hh+(j==2 and 2 or j==3 and 2.5 or j==1 and-1 or 0)local bd=j==3 and 4.5 or j==6 and 4.5 or 2.6
+local Ic=j==5 and bJ({52.5,cZ-8,53,cZ-5},true)or bJ({53.5,bT-2,50+bd-(j==2 and 0.6 or 0),(bT+cZ)/2-1,j==6 and 51 or 52.5,cZ-5,54,cZ-2},true)
+b_(Ic,j==3 and eY or 0)if j==5 then b_(iL(50,cZ-2.5,4,12,3.6),0)end
 b_(bJ({50-lf,cZ-3,50-lf-0.6,cZ,50-lf+2,cZ+1.2,47.5,cZ+0.4,50,cZ+2,52.5,cZ+0.4,50+lf-2,cZ+1.2,50+lf+0.6,cZ,50+lf,cZ-3},true),0)eh(iL(50-lf*0.52,cZ+0.4,1.5,8,0.9));eh(iL(50+lf*0.52,cZ+0.4,1.5,8,0.9))
 kk({53,bT+4,56,cZ-6,50+lf+2,cZ-2,53.5,cZ-3,53,bT+4},0.6,2)if zZz.bv1 then eo({{49,cZ+4,48.6,bb-4},{51,cZ+4,51.4,bb-4}},0)end
-local A=dw==1 and(x[7]==6 and 6 or 2)or dw==2 and 5 or x[7]local J,n,cu=-1,-1,0
+local A=dx==1 and(x[7]==6 and 6 or 2)or dx==2 and 5 or x[7]local J,n,cu=-1,-1,0
 if A==2 or A==6 then J,n,cu=-2.6,-2.6,1.2 elseif A==4 then J,n=0.6,-3 elseif A==5 then J,n,cu=2,2,-0.6 end
 if A==6 then
 local D=bJ({39,bb+J,50,bb-0.5,61,bb+n,57,bb+5,50,bb+7,43,bb+5});eh(D);ds(42.5,bb+0.6,15,2)else
-local wr=A==3 and 3.6 or 2
-eh(bJ({40,bb+J,46,bb-wr,50,bb-wr+1,54,bb-wr,60,bb+n,55,bb+cu+0.7,50,bb+cu+1,45,bb+cu+0.7}))
+local ws=A==3 and 3.6 or 2
+eh(bJ({40,bb+J,46,bb-ws,50,bb-ws+1,54,bb-ws,60,bb+n,55,bb+cu+0.7,50,bb+cu+1,45,bb+cu+0.7}))
 b_(bJ({39,bb+J,45,bb+cu+0.6,50,bb+cu+0.8,55,bb+cu+0.6,61,bb+n},true),eY)b_(bJ({43.5,bb+cu+(A==3 and 4 or 3),50,bb+cu+(A==3 and 6 or 4.6),56.5,bb+cu+(A==3 and 4 or 3)},true),0)end
 if zZz.bv1 and e~=4 and e~=5 and e~=8 then kk({45,bb+7,55,bb+7,53,bb+9.5,47,bb+9.5,45,bb+7},0,2)end
 if A==2 and zZz.bv1 then eo({bJ({37,bb-5,35,bb-2,36,bb+1},true),bJ({63,bb-5,65,bb-2,64,bb+1},true)},0)end
@@ -473,7 +473,7 @@ local f={}for p=0,14 do local i=3.35+p*0.253;local v=p%2==0 and 38 or 32;f[#f+1]
 for p=7,0,-1 do local i=3.4+p*0.5;f[#f+1]=50+k5(i)*25;f[#f+1]=43+ls(i)*(p%2==0 and 17 or 22)end
 local q={};for p=0,6 do local i=3.6+p*0.4;local h,m=50+k5(i)*30,41+ls(i)*29;q[#q+1]={h-3,m+2,h-1,m-2,h+3,m-1,h+2,m+3}end
 i0(bJ(f),q)else
-local f=bJ(fq[2]=='parted'and DL or fq[2]);i0(f,fq[3]);if fq.two then i0(cr(f))end
+local f=bJ(fq[2]=='parted'and DM or fq[2]);i0(f,fq[3]);if fq.two then i0(cr(f))end
 end
 if fq.bun then i0(iL(50,1,10,16,8),{{43,1,50,-4,57,1},{45,5,50,1,55,5}})end
 if fq.crown then for p=0,8 do local i=3.5+p*0.348;i0(iL(50+k5(i)*31,36+ls(i)*31,5.6,10,4.4))end end
@@ -490,12 +490,12 @@ elseif eB==10 then local f=bJ({24,27,20,10,12,0,24,-10,38,-8,50,-14,62,-8,76,-10
 elseif eB==11 then eh(bJ({18,24,10,10,30,-1,50,-4,70,-1,90,10,82,24,50,18}));local f={20,20,50,15,80,20,80,28,50,23,20,28,20,20};fE(f);b_(f,eY);jq(50,10,3);ds(48.5,4,3,10);ds(46,7.5,8,2.4);eh(bJ({20,29,50,23,80,29,74,37,50,32,26,37}))
 elseif eB==13 then for B,p in ipairs({-1,1})do eh(iL(50+p*gP,bT,9,14,7.4))end;eo({{50-gP,bT-3,50+gP,bT-3},{50-gP-8,bT-2,50-r,bT-4},{50+gP+8,bT-2,50+r,bT-4}},1)elseif eB==12 then eh(bJ({58,bb+1,70,bb+6,72,bb+3,82,bb+3,81,bb+14,73,bb+14,71,bb+9,58,bb+3.5}));ds(74,bb+3.4,6,1);eo({bJ({77,bb,80,bb-6,76,bb-12,80,bb-18},true)},0)end
 end
-zOo[69]=function(t,h,m,jL,b,dw)
+zOo[69]=function(t,h,m,jL,b,dx)
 b=b or a.st.hero
-dL.draw(t,h,m,jL,b.look,b.age or a.Hero.age(),dw)end
+dN.draw(t,h,m,jL,b.look,b.age or a.Hero.age(),dx)end
 end
 do
-local a,lO,s,vx=Sim.coldEnv[3113]()
+local a,lO,s,vy=Sim.coldEnv[3113]()
 zOo[70]=function(t,h,m,r,b)local e=lO()local cu=h+r//2
 t:rect(h,m,r,b);s.fill(h,m,r,4)for u=-1,1,2 do
 local o=cu+u*(r//2)t:polyline({o,m+4,o-u*92,m+4,o-u*84,m+44,o-u*60,m+82,o-u*34,m+96,o-u*50,m+126,o,m+126})
@@ -511,7 +511,7 @@ if g==(j+1)//2 then a.Face.hero(t,bF,m+44,0.54)else a.Face.who(t,bF,m+44,0.54,e.
 end
 for g=0,12 do
 local i=h+20+g*34
-vx(t,i,m+b-16,9,8);t:polyline({i-14,m+b,i-12,m+b-5,i+12,m+b-5,i+14,m+b})
+vy(t,i,m+b-16,9,8);t:polyline({i-14,m+b,i-12,m+b-5,i+12,m+b-5,i+14,m+b})
 end
 end
 end

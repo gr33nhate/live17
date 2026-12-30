@@ -32,7 +32,7 @@ const TEXT = {
 const $ = id => document.getElementById(id);
 const russian = /^(ru|uk|be|kk)/i.test(navigator.language || '');
 // The first visit: the language of the browser if the game has it, else English
-const first = russian ? 'ru' : (SIM && /^(es|zh)/i.exec(navigator.language || '')?.[0].toLowerCase()) || 'en';
+const first = russian ? 'ru' : (SIM && /^(es|pl|zh)/i.exec(navigator.language || '')?.[0].toLowerCase()) || 'en';
 let t;
 // The words around the screen follow the language chosen in the game
 function label(lang) {

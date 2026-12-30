@@ -4,9 +4,9 @@
 
 Seventeen fates and one ordinary life in an invented world of the last century. Mine or office, wedding or courtroom, a house of your own or a rented room. People remember kindness and grudges, rumours reach the neighbours, the paper writes about the town. And when the life ends, an heir can go on.
 
-A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 and Ultra (XTOS Licorice, black and white). It also runs right in the browser. English, Spanish, Chinese and Russian.
+A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 and Ultra (XTOS Licorice, black and white). It also runs right in the browser. English, Spanish, Polish, Chinese and Russian.
 
-**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.52.1.xtapp)**
+**[Play in the browser](https://gr33nhate.github.io/live17/)** · **[Download for the reader](LifeSim-0.53.0.xtapp)**
 
 | Start | Hero | Town plan |
 |:---:|:---:|:---:|
@@ -17,6 +17,8 @@ A life simulator for Xteink e-ink readers with a touch screen: X4 Pro, Neo, X6 a
 | ![Health](docs/img/sim/en/body.png) | ![Newspaper](docs/img/sim/en/press.png) | ![Court and law](docs/img/sim/en/law.png) |
 
 ## What is new
+
+In 0.53.0 the game speaks Polish: all 16,595 texts, names declined where a sentence asks for it (Anna, Anny, z Anną), the hero spoken of as a man or a woman throughout, and ą ć ę ł ń ó ś ź ż on the name keyboard. The help named the labels of the top line wrongly in every language; now it is right.
 
 In 0.52.1 the game opens in the language of the reader if it has it: English, Spanish, Chinese and now Russian too. A language chosen in the game stays.
 
@@ -81,7 +83,7 @@ You need the usual XTOS Licorice firmware, with no changes to it.
 
 The game is in the XTApp store as Life17. To install it from a file (older files are in [archive](archive/README.md)):
 
-1. Download [LifeSim-0.52.1.xtapp](LifeSim-0.52.1.xtapp).
+1. Download [LifeSim-0.53.0.xtapp](LifeSim-0.53.0.xtapp).
 2. Copy the file to the root of the microSD card.
 3. Open it on the reader in All Files with the "All" filter. The game then appears among the apps.
 

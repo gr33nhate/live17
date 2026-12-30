@@ -3,8 +3,8 @@
 Порядок: соглашение → профиль → проект в Studio → карточка → проверка на читалке → отправка на модерацию.
 
 **Состояние на 30 декабря 2026 года.** Life17 0.51.0 одобрена и стоит в магазине (`listed`). Разделы ниже нужны для обновлений.
-**Следующая версия: 0.52.1** (испанский язык, язык по читалке). 30 декабря 2026 года сохранена в проекте Studio (498db2cb), черновик карточки
-заполнен текстами ниже, отмечен испанский язык. На проверку не отправлена.
+**Следующая версия: 0.53.0** (испанский и польский языки, язык по читалке). Собрана 30 декабря 2026 года, в проект Studio ещё не сохранена:
+там лежит 0.52.1 с черновиком карточки без польского. На проверку ничего не отправлено.
 Держите открытой одну вкладку Studio: две вкладки хранят разные копии проекта и затирают настройки друг друга.
 
 ## 1. Соглашение и профиль (делаете вы)
@@ -18,7 +18,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 | Поле | Что поставить |
 |---|---|
 | App name | Life17 |
-| Version | как в файле, сейчас 0.52.1 |
+| Version | как в файле, сейчас 0.53.0 |
 | Author | имя, которое увидят игроки |
 | Description | текст «Description» ниже |
 | Category | Simulation |
@@ -45,7 +45,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 **Номер версии.** Второе сохранение той же версии поднимает её само (0.49.0 → 0.49.1), а игра показывает прежнюю. Тогда вернуть номер
 в настройках проекта и сохранить ещё раз.
 
-## 3. Карточка (языки English, Español, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
+## 3. Карточка (языки English, Español, Polski, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
 
 Заполнять на странице выпуска: https://inkapp.xteink.com/merchant?project=498db2cb-1505-43bb-8b5f-fe747dbe9013. Там есть все четыре читалки и
 русский язык. Инструмент плагина `xtapp_store_listing` знает только X4 Pro, Classic, Neo и X6 и языки zh-CN и en, русский через него потеряется.
@@ -56,45 +56,55 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 
 **Description** (до 3000):
 
-По сравнению с 0.51.0 меняется только список языков в последнем абзаце; испанский текст новый.
+С 0.53.0 языков пять, поэтому из каждого текста убраны фразы о пустеющих городах и об экранах: читалки и так видны на карточке.
 
 > Live a life in an invented world of the last century. Choose who you are and how old you are, from 17 to 65. Take one of seventeen fates, each with a story of its own, or the plain life and see where it leads.
 >
-> Work in a mine or an office. Rent a room, build a house, open a business, run for mayor. Marry, raise children, keep friends and make enemies. People remember kindness and grudges, rumours reach the neighbours, and the paper writes about the town. Towns grow and decline by themselves: jobs exist only where a building stands.
+> Work in a mine or an office. Rent a room, build a house, open a business, run for mayor. Marry, raise children, keep friends and make enemies. People remember kindness and grudges, rumours reach the neighbours, and the paper writes about the town.
 >
 > When the life ends, an heir can go on in the same world, with your name and what you left.
 >
-> Every world is made anew. English, Spanish, Chinese and Russian. Fits the screens of X4 Pro, Neo, X6 and Ultra.
+> Every world is made anew. English, Spanish, Polish, Chinese and Russian.
 
 По-китайски:
 
 > 在上个世纪一个虚构的世界里，过完一生。选好你是谁，几岁开始，从17岁到65岁都行。十七种命运，各有各的故事；也可以选平常人生，看它把你带到哪儿。
 >
-> 下矿井，或者坐办公室。租一间房，盖一栋楼，开一家店，竞选市长。结婚，养孩子，交朋友，也结仇人。人们记得恩情，也记得仇怨；闲话会传到邻居耳朵里，报纸写着城里的事。城市自己兴旺，自己衰落：哪儿有房子立着，哪儿才有活干。
+> 下矿井，或者坐办公室。租一间房，盖一栋楼，开一家店，竞选市长。结婚，养孩子，交朋友，也结仇人。人们记得恩情，也记得仇怨；闲话会传到邻居耳朵里，报纸写着城里的事。
 >
 > 一生结束，继承人可以在同一个世界里接着活，带着你的姓，和你留下的一切。
 >
-> 每个世界都是新的。中文、英文、西班牙文、俄文。适配 X4 Pro、Neo、X6 和 Ultra 的屏幕。
+> 每个世界都是新的。中文、英文、西班牙文、波兰文、俄文。
 
 По-испански:
 
 > Vive una vida en un mundo inventado del siglo pasado. Elige quién eres y cuántos años tienes, de 17 a 65. Toma uno de los diecisiete destinos, cada uno con su propia historia, o la vida corriente, y mira adónde te lleva.
 >
-> Trabaja en una mina o en una oficina. Alquila un cuarto, construye una casa, abre un negocio, aspira a la alcaldía. Cásate, cría hijos, cuida las amistades y gánate enemigos. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad. Las ciudades crecen y se vacían solas: solo hay trabajo donde hay un edificio en pie.
+> Trabaja en una mina o en una oficina. Alquila un cuarto, construye una casa, abre un negocio, aspira a la alcaldía. Cásate, cría hijos, cuida las amistades y gánate enemigos. La gente recuerda el bien y los agravios, los rumores llegan a los vecinos y el periódico escribe sobre la ciudad.
 >
 > Cuando la vida termina, quien herede puede seguir en el mismo mundo, con tu apellido y lo que dejaste.
 >
-> Cada mundo se crea de nuevo. Español, inglés, chino y ruso. Se adapta a las pantallas de X4 Pro, Neo, X6 y Ultra.
+> Cada mundo se crea de nuevo. Español, inglés, polaco, chino y ruso.
+
+По-польски:
+
+> Przeżyj życie w zmyślonym świecie ubiegłego wieku. Wybierz, kim jesteś i ile masz lat, od 17 do 65. Weź jeden z siedemnastu losów, każdy z własną historią, albo zwykłe życie i zobacz, dokąd cię zaprowadzi.
+>
+> Pracuj w kopalni albo w biurze. Wynajmij pokój, postaw dom, otwórz własny interes, kandyduj na burmistrza. Weź ślub, wychowaj dzieci, dbaj o przyjaźnie i rób sobie wrogów. Ludzie pamiętają dobro i urazy, plotki docierają do sąsiadów, a gazeta pisze o mieście.
+>
+> Kiedy życie się skończy, w tym samym świecie może je prowadzić dalej dziedzic, z twoim nazwiskiem i tym, co po tobie zostało.
+>
+> Każdy świat powstaje od nowa. Polski, angielski, hiszpański, chiński i rosyjski.
 
 Ниже в том же поле, по-русски:
 
 > Проживите жизнь в выдуманном мире прошлого века. Выберите, кто вы и сколько вам лет, от 17 до 65. Возьмите одну из семнадцати судеб, у каждой своя история, или обычную жизнь и посмотрите, куда она приведёт.
 >
-> Работайте на шахте или в конторе. Снимайте комнату, стройте дом, открывайте дело, идите в мэры. Женитесь, растите детей, храните дружбу и наживайте врагов. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе. Города растут и пустеют сами: работа есть только там, где стоит здание.
+> Работайте на шахте или в конторе. Снимайте комнату, стройте дом, открывайте дело, идите в мэры. Женитесь, растите детей, храните дружбу и наживайте врагов. Люди помнят добро и обиды, слухи доходят до соседей, газета пишет о городе.
 >
 > Когда жизнь кончится, в том же мире её может продолжить наследник, с вашей фамилией и тем, что вы оставили.
 >
-> Каждый мир создаётся заново. Русский, английский, испанский и китайский. Подходит экранам X4 Pro, Neo, X6 и Ultra.
+> Каждый мир создаётся заново. Русский, английский, испанский, польский и китайский.
 
 **Gameplay** (до 3000):
 
@@ -104,13 +114,21 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > The game saves by itself. Five more slots are in Menu, Saves. The language is on the start screen and in the menu.
 
-По-испански, по-китайски и по-русски там же, через `---`. Испанский текст:
+По-испански, по-польски, по-китайски и по-русски там же, через `---`. Испанский текст:
 
 > Todo se maneja tocando la pantalla. La barra de abajo abre el mapa, la ciudad, tu personaje y tus asuntos. Toca un edificio para ver qué se puede hacer allí; un botón gris te dice qué falta.
 >
 > Dos botones, Día y Semana, mueven el tiempo. Primero come, duerme y gana dinero: el hambre y el frío son los verdaderos enemigos del primer año. A lo largo de la vida aparecen páginas con una elección, y lo que respondas volverá años después.
 >
 > El juego se guarda solo. Hay cinco espacios más en Menú, Partidas. El idioma se cambia en la pantalla de inicio y en el menú.
+
+Польский текст:
+
+> Wszystko robi się dotykiem. Pasek na dole otwiera mapę, miasto, twoją postać i sprawy. Dotknij budynku, żeby zobaczyć, co można w nim zrobić; szary przycisk mówi, czego brakuje.
+>
+> Dwa przyciski, Dzień i Tydzień, przesuwają czas. Najpierw jedz, śpij i zarabiaj: głód i zimno to prawdziwi wrogowie pierwszego roku. W ciągu życia pojawiają się strony z wyborem, a twoja odpowiedź wraca po latach.
+>
+> Gra zapisuje się sama. Pięć dodatkowych miejsc jest w Menu, Zapisy. Język zmienia się na ekranie startowym i w menu.
 
 Китайский текст:
 
@@ -120,22 +138,26 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > 游戏自动存档。菜单的“存档”里还有五个位置。语言在开始画面和菜单里都能换。
 
-**Release notes** (до 1000), 0.52.1:
+**Release notes** (до 1000), 0.53.0. Испанский тоже новый для магазина: там пока 0.51.0.
 
-> 0.52.1
-> - New language: Spanish. Choose it on the start screen or in the menu.
+> 0.53.0
+> - New languages: Spanish and Polish. Choose them on the start screen or in the menu.
 > - The game opens in the language of your reader if it has it.
 > - Your lives from 0.51.0 go on.
 >
-> - Nuevo idioma: español. Se elige en la pantalla de inicio o en el menú.
+> - Nuevos idiomas: español y polaco. Se eligen en la pantalla de inicio o en el menú.
 > - El juego se abre en el idioma de tu lector, si lo tiene.
 > - Tus vidas de la 0.51.0 continúan.
 >
-> - 新增西班牙文：在开始画面或菜单里选择。
+> - Nowe języki: hiszpański i polski. Wybiera się je na ekranie startowym albo w menu.
+> - Gra otwiera się w języku czytnika, jeśli go zna.
+> - Życia z wersji 0.51.0 trwają dalej.
+>
+> - 新增西班牙文和波兰文：在开始画面或菜单里选择。
 > - 游戏支持阅读器的系统语言时，会自动用该语言打开。
 > - 0.51.0 的存档可以接着玩。
 >
-> - Новый язык: испанский. Выбирается на стартовом экране или в меню.
+> - Новые языки: испанский и польский. Выбираются на стартовом экране или в меню.
 > - Игра открывается на языке читалки, если он в ней есть.
 > - Жизни из 0.51.0 продолжаются.
 

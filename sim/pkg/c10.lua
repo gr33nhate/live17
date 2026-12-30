@@ -1,8 +1,8 @@
 local zOo={}
 do
-local Ca,E,Fv,G2,Gs,Hh,K,N,S,U,_,a,aL,aS,ac,ag,aj,bv,bw,e7,fi,fm,fn,fy,gL,gy,h1,iM,kF,ln,oT,rw,xp,y,zC,zc=Sim.coldEnv[2598]()
+local Cb,E,Fw,G3,Gt,Hi,K,N,S,U,_,a,aL,aS,ac,ag,aj,bv,bw,e7,fi,fm,fn,fy,gL,gy,h1,iM,kF,ln,oT,rx,xq,y,zC,zc=Sim.coldEnv[2598]()
 zOo[1]=function(o,b)local q=a.st
-local c=q.towns[a.rnd(3)==1 and b.town or a.rnd(#q.towns)]if b.mayor==c.id or not y.has(c,'office')or c.gov<ln(c)*2 or not Ca(c)then return end
+local c=q.towns[a.rnd(3)==1 and b.town or a.rnd(#q.towns)]if b.mayor==c.id or not y.has(c,'office')or c.gov<ln(c)*2 or not Cb(c)then return end
 local as=zC(c)[1]if not as then return end
 local p=q.towns[as[1]]local B,aA=U.mayor(c)local i,e=_.pairs(aA)
 local j=c.gov//3+a.rnd(N(1,c.gov//3))a.pay({c.id,'gov'},{p.id,'folk'},j,'theft')oT(c)local B,oo=U.mayor(c)local h,m=_.pairs(oo)o.fled={n=aA.n,s=aA.s,c=c.id,to=p.id,sum=j,day=q.day}bw({'1pB',
@@ -17,10 +17,10 @@ o.plan={k=g,c=z,d=q.day+7+a.rnd(7)}
 if z==b.town and a.rnd(3)>1 then aj.push('omen',{c=z})end
 end
 zOo[3]=function(o,b)local q=a.st
-Gs(o)for B,t in ipairs(o.gw)do
+Gt(o)for B,t in ipairs(o.gw)do
 if not t.e then
-local c=q.towns[t.c]local bA=a.Towns.stateAcc and a.Towns.stateAcc(c)local a4=bv(c,100)//20
-if bA and a.st.towns[bA[1]].state>=a4 then a.pay(bA,'world',a4,'works')
+local c=q.towns[t.c]local bz=a.Towns.stateAcc and a.Towns.stateAcc(c)local a4=bv(c,100)//20
+if bz and a.st.towns[bz[1]].state>=a4 then a.pay(bz,'world',a4,'works')
 elseif c.gov>0 then a.pay({c.id,'gov'},'world',c.gov//20,'works')end
 aS(t,(5+fn(c)*2)*(o.hits[t.c]and 3 or 10)//10)end
 end
@@ -30,12 +30,12 @@ for B,t in ipairs(o.gw)do if not t.e then cs=cs+1 end end
 if cs>=3 or#o.gw>=24 then return end
 for B=1,6 do
 local c=q.towns[a.rnd(5)<=2 and b.town or a.rnd(#q.towns)]local j,g=a.rnd(16),nil
-for z in xp:gmatch('%S+')do j=j-1;if j==0 then g=z end end
+for z in xq:gmatch('%S+')do j=j-1;if j==0 then g=z end end
 if gy(c,g)then fi(c,g);return end
 end
 end
 zOo[4]=function(o,b)local q=a.st
-local c=q.towns[a.rnd(3)==1 and b.town or a.rnd(#q.towns)]local dZ=rw(c)<=2 and a.rnd(3)>1
+local c=q.towns[a.rnd(3)==1 and b.town or a.rnd(#q.towns)]local dZ=rx(c)<=2 and a.rnd(3)>1
 local n,ft=ac(c.id),a.rnd(#c.plots)local f=c.plots[ft]local g=ag.list[f&63]local bW=a.rnd(4)if bW==1 then
 if dZ and not n.mon and y.pop(c)>=300 and c.gov>bv(c,60)then
 n.mon=a.rnd(8)a.pay({c.id,'gov'},'world',bv(c,60),'build')bw({'1pt','1pt'},c.id,y.pair(c),e7:get('mon')[n.mon])elseif not dZ and n.mon and a.rnd(4)==1 then
@@ -51,19 +51,19 @@ y.close(c,ft,'empty')
 bw({'{1}: {2}','{1}: {2}'},c.id,y.pair(c),e7:get('alive')[2])end
 end
 elseif bW==3 and dZ and c.id==b.town and y.pop(c)>=600 and aj.waiting()==0 then
-local vB=y.find(c,'walk')local g=a.rnd(fn(c)>=3 and 2 or 1)if#vB>1 and a.fresh('gr'..g,8)and aj.push('green',{c=c.id,i=vB[#vB],k=g})then a.fresh('gr'..g,0,true)end
+local vC=y.find(c,'walk')local g=a.rnd(fn(c)>=3 and 2 or 1)if#vC>1 and a.fresh('gr'..g,8)and aj.push('green',{c=c.id,i=vC[#vC],k=g})then a.fresh('gr'..g,0,true)end
 end
 end
 zOo[5]=function()local b=S()if b.dead then return end
 local o=fm()local q=a.st
-if o.of then G2(o,o.of,b)end
+if o.of then G3(o,o.of,b)end
 h1(o,b)for g=#o.trail,1,-1 do
 local e=o.trail[g]e.w=e.w-1
 if a.rnd(1200)<=e.r*10 then
 table.remove(o.trail,g)local c=q.towns[e.c]oT(c)bw({'1pv','1pv'},0,y.pair(c))iM('bribe',e.c,e.s,{'1pw','1pw'})
 elseif e.w<=0 then table.remove(o.trail,g)end
 end
-Fv(o,b)gL(o,b)fy(o,b)if a.rnd(50)==1 then Hh(o,b)end
+Fw(o,b)gL(o,b)fy(o,b)if a.rnd(50)==1 then Hi(o,b)end
 local hm=o.hunt
 if hm and hm[2]>0 and not b.jail then
 local bq=K.natOf(E.town())if bq~=hm[1]then
@@ -86,7 +86,7 @@ local g=b.home and b.home.town==c.id and a.rnd(3)or(a.rnd(2)==1 and 1 or 3)local
 end
 end
 do
-local E,JA,K,M,N,R,a,aS,ai,aj,b5,cV,cz,de,fA,hQ,iM,kG,kP,tQ,tv,y=Sim.coldEnv[2601]()
+local E,JC,K,M,N,R,a,aS,ai,aj,b5,cV,cz,de,fA,hQ,iM,kG,kP,tR,tw,y=Sim.coldEnv[2601]()
 zOo[7]=function()local q=a.st
 local b=q.hero
 if not b or b.dead then return end
@@ -99,11 +99,11 @@ A.cat=true
 a.news({'260','260'},0)kP.give('blind')end
 local x=A.f
 if x then
-b5(fA(x.nat),y.wage(q.towns[x.town]or E.town(),tv[x.r]),'army')
+b5(fA(x.nat),y.wage(q.towns[x.town]or E.town(),tw[x.r]),'army')
 if not x.war and b.town~=x.town and K.natOf(E.town())~=x.nat then
 hQ()a.news({'261','261'},0)end
 end
-local r=tQ(x and x.nat or bq)if r then
+local r=tR(x and x.nat or bq)if r then
 if x then
 if not x.war and not x.call and aj.waiting()==0 then x.call=true;aS('army_call')end
 elseif r.run then
@@ -120,8 +120,8 @@ elseif not r.called and b.sex~=2 and not b.jail and not b.mayor and E.age()>=18 
 aj.push('draft',{})end
 elseif A.w and not kG()then
 r,A.w=A.w,nil
-local Ck=r.tilt+a.hash(q.seed,r.at,r.d0,7)%41-20
-local gK,hS=Ck>=0 and r.a or r.b,Ck>=0 and r.b or r.a
+local Cl=r.tilt+a.hash(q.seed,r.at,r.d0,7)%41-20
+local gK,hS=Cl>=0 and r.a or r.b,Cl>=0 and r.b or r.a
 if r.b>0 then
 local i,e=fA(hS),fA(gK)local O=N(0,q.towns[i[1]].gov)//20
 if O>0 and i[1]~=e[1]then a.pay(i,e,O,'war')end
@@ -132,7 +132,7 @@ if A.rw>=3 and aa-A.rlast<=40 and not b.army and not b.jail and aj.waiting()==0 
 local O=M((15+A.rw*4)*R,N(0,E.town().folk//4))if O>0 then aS('ring_fix',{c=O})end
 end
 local e=q.band
-if e then JA(b,e)end
+if e then JC(b,e)end
 end
 end
 do
@@ -142,34 +142,34 @@ if not q or not q.towns then return end
 local Z=q.civ and q.civ.of
 for B,c in ipairs(q.towns)do
 if c.rul then
-local ap,dw=0,0
+local ap,dx=0,0
 for z,aa in pairs(c.rul)do
 local u=e7[h7[z]]if u then
 ap=ap+u[10]local ej=(q.day-aa)//7
-dw=dw+(ej<12 and u[8]or ej<52 and u[8]//2 or 0)end
+dx=dx+(ej<12 and u[8]or ej<52 and u[8]//2 or 0)end
 end
 local O=y.pop(c)*(ap<0 and-ap or ap)//100
 if O>0 then
 if ap>0 then a.pay({c.id,'gov'},{c.id,'folk'},math.min(O,N(0,c.gov)),'rules')
 else a.pay({c.id,'biz'},{c.id,'gov'},math.min(O,N(0,c.biz)),'rules')end
 end
-if Z and Z.c==c.id and dw~=0 then Z.acc=(Z.acc or 0)+dw end
+if Z and Z.c==c.id and dx~=0 then Z.acc=(Z.acc or 0)+dx end
 end
 end
 end
 end
 do
-local E,HA,K,M,R,Y,_,a,aS,aa,ad,ag,ai,aj,ak,b3,bw,e8,eS,fy,g4,mx,nR,q0,q7,ry=Sim.coldEnv[2605]()
+local E,HB,K,M,R,Y,_,a,aS,aa,ad,ag,ai,aj,al,b3,bw,e8,eS,fy,g4,mx,nR,q1,q8,rz=Sim.coldEnv[2605]()
 zOo[9]=function()local c=E.town()for k=1,#c.plots do
 local f=c.plots[k]if f>>16&3==2 and f&63>0 and ag.list[f&63].cap==0 then return k,ag.list[f&63]end
 end
 end
-zOo[10]=function(L,i)i.key=L;return aj.push('tie'..#ak:get(L).o,i)end
+zOo[10]=function(L,i)i.key=L;return aj.push('tie'..#al:get(L).o,i)end
 zOo[11]=function(c,b)local u,f,v=c.e,g4('e'),aa()if c.eh and v>=c.eh[2]and not fy(u)then
 local h=c.eh
 local i={f=false,n=ai(12),s=h[3],age=26,c=b.town}
 c.eh=nil
-q7('e',i,{45,'blood',h[1]},2)i.m=b3(c.e)return aS(9,i)end
+q8('e',i,{45,'blood',h[1]},2)i.m=b3(c.e)return aS(9,i)end
 if not fy(u)then
 if u and u.st~='dead'and u.st~='shot'and f and v>=(c.ea or 0)and ai(4)==1 then c.ea=v+700+ai(500);return aS(25,mx(u,f))end
 local a6=E.age()if v<c.en or a6<18 or a6>=68 then return end
@@ -179,7 +179,7 @@ for B,p in ipairs(b.pp)do if p.mate then ax[#ax+1]=8 end end
 if aS(a.Self.choose(ax,'clash'),{f=ai(3)==1,n=ai(12),s=ai(16),age=Y(a6-4+ai(9),17,60),c=b.town})then c.en=v+260+ai(200)end
 return
 end
-if not f then f=eS(u,15,'e',u.p);f.age=q0(u)end
+if not f then f=eS(u,15,'e',u.p);f.age=q1(u)end
 if(u.away or 0)>v or(u.quiet or 0)>v then return end
 local i=mx(u,f)local eA=a.st.civ and a.st.civ.camp
 if eA and eA.c==b.town and u.p=='power'and u.voted~=eA.day then u.voted=eA.day;return aS(18,i)end
@@ -193,13 +193,13 @@ end
 if u.h<=18 then return aS(23,i)end
 if u.r==4 and u.h>=60 and v-u.b>=4000 and not u.fin then u.fin=1;u.used={};return aS(26,i)end
 if u.weak then u.weak=nil;i.v=nR(8,12);i.m=i.v;return aS(22,i)end
-local ax=HA(u,b)if not ax[1]then u.used={};u.nx=v+700+ai(400);return aS(u.h>=50 and 26 or 23,i)end
+local ax=HB(u,b)if not ax[1]then u.used={};u.nx=v+700+ai(400);return aS(u.h>=50 and 26 or 23,i)end
 local g=a.Self.choose(ax,'en')u.used[g]=(u.used[g]or 0)+1
-bw(u,ak:get(g).t)i.v=(g==13 or g==17)and nR(3,8)or g==15 and nR(5,20)or nil
+bw(u,al:get(g).t)i.v=(g==13 or g==17)and nR(3,8)or g==15 and nR(5,20)or nil
 i.m=i.v
 return aS(g,i)end
 zOo[12]=function(c,b)local x,f,v=c.f,g4('f'),aa()if c.fl then local i=c.fl;c.fl=nil;return aS(44,i)end
-if x and not x.st and not f then ry()end
+if x and not x.st and not f then rz()end
 if not x or x.st=='dead'then
 local a6=E.age()if v>=c.fn and a6>=17 and a6<(x and 45 or 62)and aS(({29,30,31})[ai(3)],{f=ai(2)==1,n=ai(12),s=ai(16),age=Y(a6-3+ai(5),16,70),c=b.town})then c.fn=v+200 end
 return
@@ -214,7 +214,7 @@ end
 if f.rel>=35 and v-(x.aid or-999)>420 then
 if b.cash<8*R and not x.me then L=36;i.v=(10+10*x.r)*R;i.m=i.v
 elseif b.health<35 and f.town==b.town then L=37 end
-if L then x.aid=v;bw(x,ak:get(L).t);return aS(L,i)end
+if L then x.aid=v;bw(x,al:get(L).t);return aS(L,i)end
 end
 if x.me and v>=(x.md or 0)then x.md,i.v,i.m=v+200,x.me,x.me;return aS(39,i)end
 if v<c.fn or f.town~=b.town then return end
@@ -225,11 +225,11 @@ for B,p in ipairs(b.pp)do if(p.mate or 0)>=2 and v-x.b>1400 then ad(ax,x,33,1,1)
 for k,eC in ipairs(a.st.fam and a.st.fam.kids or{})do if a.Family.kidAge(eC)<12 then ad(ax,x,34,4,1);i.k=i.k or k end end
 if fy(c.e)and c.e.h>=30 then ad(ax,x,38,3,1)end
 if E.age()>=58 then ad(ax,x,41,4,2)end
-L=ax[1]and ax[ai(#ax)]if L and aS(L,i)then x.used[L]=(x.used[L]or 0)+1;bw(x,ak:get(L).t)end
+L=ax[1]and ax[ai(#ax)]if L and aS(L,i)then x.used[L]=(x.used[L]or 0)+1;bw(x,al:get(L).t)end
 end
 end
 do
-local E,Ee,Fa,Fm,G,M,N,R,a,a4,aS,ag,aj,ak,bw,d,dA,nN,og,p_,tL,uC=Sim.coldEnv[2606]()
+local E,Ef,Fb,Fn,G,M,N,R,a,a4,aS,ag,aj,al,bw,d,dB,nN,og,p0,tM,uD=Sim.coldEnv[2606]()
 zOo[13]=function(H,b)local q=a.st
 local aa,m,x=q.day,a.year(),H.heads[#H.heads]if b.jail and H.will then H.will.bad=true end
 if b.jail or b.army or aj.waiting()>0 then return end
@@ -254,14 +254,14 @@ end
 if F[1]then
 z=F[a.rnd(#F)]i.v=a4({0,30,12,2500})if z=='dy_cousin'or z=='dy_rumble'then
 local n=a.rnd(384)
-i.f,i.n=n%2==0,p_({sex=n%2+1,n=n%12+1,s=n//12%16+1})end
+i.f,i.n=n%2==0,p0({sex=n%2+1,n=n%12+1,s=n//12%16+1})end
 if aS(z,i)then H.fd,H.used[z]=aa,1 end
 return
 end
 if aa-(H.wd or-999)<=420 then return end
 for k,u in ipairs(H.tr or{})do
 if(H.used['t'..k]or 0)<2 then
-for g in(m<u.b and'wo_seer'or m<u.d and''or Ee[u.k]..(m-u.d<55 and m-u.d>=3 and'wo_old 'or'')..'wo_ghost'):gmatch('%S+')do
+for g in(m<u.b and'wo_seer'or m<u.d and''or Ef[u.k]..(m-u.d<55 and m-u.d>=3 and'wo_old 'or'')..'wo_ghost'):gmatch('%S+')do
 if not H.used[g]and(g~='wo_work'or u.w)then F[#F+1]=g;F[#F+1]=k end
 end
 end
@@ -275,11 +275,11 @@ end
 zOo[14]=function()local q=a.st
 local b=q and q.hero
 if not b or b.dead then return end
-local H=dA()local A=H.m
-A.top,A.fame,A.cell,A.mayor=N(A.top or 0,b.cash+b.bank),N(A.fame or 0,uC(b)),(A.cell or 0)+(b.jail and 1 or 0),A.mayor or b.mayor and true
+local H=dB()local A=H.m
+A.top,A.fame,A.cell,A.mayor=N(A.top or 0,b.cash+b.bank),N(A.fame or 0,uD(b)),(A.cell or 0)+(b.jail and 1 or 0),A.mayor or b.mayor and true
 H.dirty=H.dirty or b.jail and true
-local n=H.dk and not H.ds and Fm(H,b)if n or n==false and not H.ds then
-local v,l=ak:get(22)[H.dk],ag().stars
+local n=H.dk and not H.ds and Fn(H,b)if n or n==false and not H.ds then
+local v,l=al:get(22)[H.dk],ag().stars
 H.ds=n and 2 or 1
 if n then
 l[v[1]]=(l[v[1]]or 0)+1
@@ -288,18 +288,18 @@ end
 a.note(n and d(-10016)..G(v[2])..d(-10017)or d(-10018)..'. '..G(v[2])..d(-10019))
 end
 for B,z in ipairs(H.al)do
-local i=not H.ad[z]and nN(z)if i and tL(i,H,b)>=100 then
+local i=not H.ad[z]and nN(z)if i and tM(i,H,b)>=100 then
 H.ad[z]=a.year()bw({'2Sa','2Sa'},i[2],E.STATS[i[4]][1])
 end
 end
-Fa(H,b)end
+Fb(H,b)end
 end
 do
-local E,M,N,a,a4,aJ,aS,ai,aj,ak,bE,bw,dA,h2=Sim.coldEnv[2607]()
+local E,M,N,a,a4,aJ,aS,ai,aj,al,bE,bw,dB,h2=Sim.coldEnv[2607]()
 zOo[15]=function()local q=a.st
 local b=q and q.hero
 if not b or b.dead then return end
-local H,bD=dA(),q.day
+local H,bD=dB(),q.day
 local v,D,h=H.d,H.o,H.z
 if(D.left or 0)>0 then D.left=D.left-1;a.pay('world','hero',D.inc,'royalty')end
 if b.jail or b.army or q.way then return end
@@ -309,12 +309,12 @@ local dm=aj.waiting()==0
 if not v then
 if dm and not H.d and not H.ask and E.age()>=17 and bD-b.day0>=60 then H.ask=true;aS(40,{})end
 else
-local r=ak:get(v.k)if v.auto and b.energy>=40 then aJ(4,1,true)end
+local r=al:get(v.k)if v.auto and b.energy>=40 then aJ(4,1,true)end
 if r.last and E.age()>r.last then v.q,v.ch=N(0,v.q-40),4;aJ(13)elseif bD-v.since>1680+(v.ch==1 and 336 or 0)then if dm then aS(41,{m=r.t})end
 else aJ(5)end
 end
 if D.k and not D.fin then
-local r=ak:get(42+D.k)
+local r=al:get(42+D.k)
 if D.auto and not D.turn and bD-(D.did or-99)>=7 and b.energy>=45 then E.fx({energy=-10});aJ(16,4+h2(r)//40,ai(3)==1 and 1 or 0)end
 if D.turn and bD>=D.turn and aj.waiting()==0 then
 local i,f={m=r.t,v=D.st==4 and a4(50,250,20000)or a4(5,15,1500)},bE(ai(2)==1)
@@ -330,7 +330,7 @@ if bD>=(h.w or 0)then
 local g,Af=ai(4),false
 for B,p in ipairs(b.pp)do if p.kin==1 then Af=true end end
 if g==1 and not Af or g==4 and not b.noKin then g=b.noKin and 4 or 1+ai(2)end
-h.k,h.n,h.q,h.p,h.nx=g,0,0,bE(g==1 or g==3 and b.sex==2,(g==1 or g==4)and 20 or 0),bD+250+ai(300)bw(11,ak:get(53+g).t)end
+h.k,h.n,h.q,h.p,h.nx=g,0,0,bE(g==1 or g==3 and b.sex==2,(g==1 or g==4)and 20 or 0),bD+250+ai(300)bw(11,al:get(53+g).t)end
 return
 end
 if h.n==4 then h.n=3 end
@@ -341,25 +341,25 @@ end
 end
 end
 do
-local BV,E,N,R,_,a,a4,aS,ai,aj,d3,dA,hM,lN,uy=Sim.coldEnv[2608]()
-zOo[16]=function(pV)local n=ai(100000);return{n=n%12+1,s=n//12%16+1,f=not pV and n//192%2==1}end
+local BW,E,N,R,_,a,a4,aS,ai,aj,d3,dB,hM,lN,uz=Sim.coldEnv[2608]()
+zOo[16]=function(pW)local n=ai(100000);return{n=n%12+1,s=n//12%16+1,f=not pW and n//192%2==1}end
 zOo[17]=function(g,i)local m=g=='ax_old'and 2 or(g:find('^[ar][xn]_')or g=='tl_tax'or g=='tl_warn'or g=='tl_sick')and 5
 if m and not a.fresh(g,m)then return false end
-i.k=BV(g)if not aj.push('echo',i)then return false end
+i.k=BW(g)if not aj.push('echo',i)then return false end
 if m then a.fresh(g,0,true)end
-dA().last=a.st.day
+dB().last=a.st.day
 return true
 end
 zOo[18]=function()local q=a.st
 local b=q and q.hero
 if not b or b.dead or b.jail or b.army or aj.waiting()>0 then return end
-local H,aa,m,a6=dA(),q.day,a.year(),E.age()local d2=aa-H.last
+local H,aa,m,a6=dB(),q.day,a.year(),E.age()local d2=aa-H.last
 local u=hM()if u[9]~=0 and ai(2)==1 then E.fx({mood=u[9]})end
 local J=H.lend
 if J and aa>=J.d then
-local o=uy(J.e)or u
-local CV=ai(100)<=o[7]local w=CV and J.v*o[8]//10 or J.v
-if aS(CV and'er_pay'or'er_lost',{v=w,m=a.money(w),e=J.e})then H.lend=nil end
+local o=uz(J.e)or u
+local CW=ai(100)<=o[7]local w=CW and J.v*o[8]//10 or J.v
+if aS(CW and'er_pay'or'er_lost',{v=w,m=a.money(w),e=J.e})then H.lend=nil end
 return
 end
 if H.e~=u.i then
@@ -433,13 +433,13 @@ zOo[19]=function()local q=a.st
 local b=q and q.hero
 if not b or b.dead then return end
 if b.pens then a.pay('world','hero',b.pens,'pension')end
-local C,H=b.job,dA()if not C or b.jail or b.army or q.way or C.town~=b.town or b.mayor or(C.wks or 0)<10 or q.day-(H.ax or 0)<150 or aj.waiting()>0 then return end
+local C,H=b.job,dB()if not C or b.jail or b.army or q.way or C.town~=b.town or b.mayor or(C.wks or 0)<10 or q.day-(H.ax or 0)<150 or aj.waiting()>0 then return end
 local n,a6=ai(1000),E.age()local r=a.Town.at(q.towns[C.town],C.plot)local aE,Ar=r and not r.pub,r and r.cat=='prod'local g=a6>=63 and not b.pens and n<=60 and'ax_old'or n<=6 and aE and'ax_rum'or n<=11 and aE and C.tier>=2 and'ax_son'or n<=16 and Ar and a.year()>=1880 and C.tier<=2 and'ax_mach'or n<=24 and b.skill>=40 and aE and'ax_poach'or n<=34 and Ar and b.skill<12*C.tier and'ax_weak'or n<=40 and'ax_cut'
 if g and aS(g,{})then H.ax=q.day end
 end
 end
 do
-local E,S,a,a8,aj,bN,kQ,qY=Sim.coldEnv[2609]()
+local E,S,a,a8,aj,bN,kQ,qZ=Sim.coldEnv[2609]()
 zOo[20]=function()local b,aa=S(),a.st.day
 if aa<(b.agn or 0)then return end
 local a6=E.age()
@@ -450,12 +450,12 @@ end
 zOo[21]=function()
 local q=a.st
 local b=q and q.hero
-if not b or b.dead or b.jail or b.army or q.way or aj.waiting()>0 or E.age()<qY[1]then return end
+if not b or b.dead or b.jail or b.army or q.way or aj.waiting()>0 or E.age()<qZ[1]then return end
 if not bN.later()and not(q.story and q.story.pend and not q.story.off)then a8()end
 end
 end
 do
-local E,M,N,R,a,aB,ai,aj,b5,ew,hE,iW,l1,pp=Sim.coldEnv[2610]()
+local E,M,N,R,a,aB,ai,aj,b5,ew,hE,iW,l1,pq=Sim.coldEnv[2610]()
 zOo[22]=function(j,Q,z)j=M(j,N(0,a.st.hero.cash))if j<=0 then return 0 end
 aB('hero',{z or E.town().id,Q or'folk'},j,'crime')return j
 end
@@ -472,18 +472,18 @@ j=b5(cQ)l.inc=O-cQ
 for g=#l.g,1,-1 do
 local A=l.g[g]A.l=M(100,A.l+(l.inc>0 and 1 or-2)-(jz and 1 or 0)-(j<cQ and 20 or 0))if A.l<=15 then
 table.remove(l.g,g)
-local Bi=ai(3)==1
-if Bi then a.Law.open(A.c or c.id,'tip',60*R,0,5)end
-pp(Bi and{'32u','32u'}or{'32v','32v'},hE:get(3)[A.n])
+local Bj=ai(3)==1
+if Bj then a.Law.open(A.c or c.id,'tip',60*R,0,5)end
+pq(Bj and{'32u','32u'}or{'32v','32v'},hE:get(3)[A.n])
 end
 end
 if not jz and l1()>=55 and ai(100)<=l1()-45 then
-a.Law.crime('banditry',c.id,0,true);l1(-30)pp({'32w','32w'})elseif not jz and l.r>=10 and ai(18)==1 then aj.push('sw2',{k=10})end
+a.Law.crime('banditry',c.id,0,true);l1(-30)pq({'32w','32w'})elseif not jz and l.r>=10 and ai(18)==1 then aj.push('sw2',{k=10})end
 if l.rk>=2 and not jz then ew(({12,30,70})[l.rk-1]*R,'biz',l.oc)end
 end
 end
 do
-local Hc,Je,a,ac,bk,cA,kx,mt,nE,ov,qx=Sim.coldEnv[2611]()
+local Hd,Jg,a,ac,bk,cA,kx,mt,nE,ov,qy=Sim.coldEnv[2611]()
 zOo[24]=function()local m=a.year();return(m>=1914 and 3 or 0)+(m>=1940 and 4 or 0)end
 zOo[25]=function()local q=a.st
 if not q or not q.towns then return end
@@ -491,7 +491,7 @@ for B,c in ipairs(q.towns)do
 local bS=q.day//7
 if c.big then
 c.bq=c.bq or{}for B,u in ipairs(mt)do
-local z=u[1]if c.big[z]then c.bq[z]=cA({c.id,'gov'},c.gov,qx(c,u)//1500,c,c.bq[z],bS)end
+local z=u[1]if c.big[z]then c.bq[z]=cA({c.id,'gov'},c.gov,qy(c,u)//1500,c,c.bq[z],bS)end
 end
 end
 local el=c.bw
@@ -499,27 +499,27 @@ if el then
 if c.gov>=el[3]then
 a.pay({c.id,'gov'},{c.id,'folk'},el[3],'works')
 el[2]=el[2]-1
-if el[2]<=0 then Je(c)end
+if el[2]<=0 then Jg(c)end
 end
 end
 if c.cap then
 local j=kx(c)local n=ac(j)local o=n.c
-local bA=bk.stateAcc(c)n.q=n.q or{}for B,u in ipairs(nE)do
-local z=u[1]if n.d[z]and u[3]>0 then n.q[z]=cA(bA,c.state,ov(j)*u[3]*100//1500,c,n.q[z],bS)end
+local bz=bk.stateAcc(c)n.q=n.q or{}for B,u in ipairs(nE)do
+local z=u[1]if n.d[z]and u[3]>0 then n.q[z]=cA(bz,c.state,ov(j)*u[3]*100//1500,c,n.q[z],bS)end
 end
 if o and c.state>=o[3]then
 local V=q.towns[o[4]or c.id]or c
-a.pay(bA,{V.id,'folk'},o[3],'works')o[2]=o[2]-1
-if o[2]<=0 then Hc(j,n)end
+a.pay(bz,{V.id,'folk'},o[3],'works')o[2]=o[2]-1
+if o[2]<=0 then Hd(j,n)end
 end
-local al=bk.people(c)*3000+30000000
-if c.state>al then a.pay(bA,'world',c.state-al,'reserve')end
+local ak=bk.people(c)*3000+30000000
+if c.state>ak then a.pay(bz,'world',c.state-ak,'reserve')end
 end
 end
 end
 end
 do
-local a,aL,b9,bA,hI,ll,y=Sim.coldEnv[2612]()
+local a,aL,b9,bz,hI,ll,y=Sim.coldEnv[2612]()
 zOo[26]=function()local q=a.st
 if not q or not q.towns then return end
 for B,c in ipairs(q.towns)do
@@ -530,16 +530,16 @@ local o=hI(c)[n[3]]or hI(c)[2]local x=aL:get(o.k)local aA=n[4]==1 and'hero'or'go
 else
 local aB=y.fix(c,k)*x[3]//100*(100-(n[5]or 0))//100//x[4]
 if ll(c,aA)>=aB then
-a.pay(bA(c,aA),{c.id,'folk'},aB,'repair')n[2]=n[2]+1
+a.pay(bz(c,aA),{c.id,'folk'},aB,'repair')n[2]=n[2]+1
 if n[2]==1 and not n[6]and b9.late(o)then n[2]=0;n[6]=1 end
 if n[2]>=x[4]then
 n[2]=0
 local bD=bl+1
 if bD>=n[1]then
 c.rp[k]=nil
-local sH=b9.skimp(o)local il=a.People.name(o)
-if sH then bD=bl;a.news({'35H','35H'},c.id,{il,il},g.name,bD)else a.news({'35I','35I'},c.id,g.name,bD)end
-b9.done(o,n[6],sH)end
+local sI=b9.skimp(o)local il=a.People.name(o)
+if sI then bD=bl;a.news({'35H','35H'},c.id,{il,il},g.name,bD)else a.news({'35I','35I'},c.id,g.name,bD)end
+b9.done(o,n[6],sI)end
 local p=y.setCond(c.plots[k],bD)if y.stageOf(p)==2 and bD>=3 then p=p&~(3<<6)&~(255<<8)end
 c.plots[k]=p
 y.touch(c)end
@@ -561,8 +561,8 @@ if n and n.sick and n.sick>=2 then
 for B,e in ipairs(q.towns)do
 local mb=q.tl and q.tl[e.id]if e~=i and not(mb and(mb.sick or mb.sy==m))and y.pop(e)>=30 then
 local v=K.dist(i.cells[1],e.cells[1])local i6=y.rail(i)and y.rail(e)if v*K.KM<=40 or i6 and v*K.KM<=120 then
-local cC=a.Civic and a.Civic.scales and a.Civic.scales(e)local F9=cC and(cC.care or 4)+(cC.clean or 5)or 9
-local bc=Y(130-F9*6,15,130)//(1+v//(i6 and 8 or 4))if bj(q.seed,q.day,i.id*97+e.id,9802)%1000<bc then a.Towns.outbreak(e,n.sk,i)end
+local cC=a.Civic and a.Civic.scales and a.Civic.scales(e)local Ga=cC and(cC.care or 4)+(cC.clean or 5)or 9
+local bc=Y(130-Ga*6,15,130)//(1+v//(i6 and 8 or 4))if bj(q.seed,q.day,i.id*97+e.id,9802)%1000<bc then a.Towns.outbreak(e,n.sk,i)end
 end
 end
 end
@@ -571,26 +571,26 @@ end
 end
 end
 do
-local CG,G,I,Jk,U,a,aj,bE,gQ,s6=Sim.coldEnv[2619]()
+local CH,G,I,Jm,U,a,aj,bE,gQ,s7=Sim.coldEnv[2619]()
 zOo[28]=function(b)
 local C=b.job
 if C and C.town==b.town and G.isOpen(a.Hero.town(),C.plot)then return C.plot end
 end
-zOo[29]=function(g,b)local c=a.Hero.town()local dO=a.st.fam and a.st.fam.kids or{}if g=='mill'then
-local k=s6(b)local z=k and G.at(c,k).id
+zOo[29]=function(g,b)local c=a.Hero.town()local dQ=a.st.fam and a.st.fam.kids or{}if g=='mill'then
+local k=s7(b)local z=k and G.at(c,k).id
 if z=='plant'or z=='workshop'or z=='factory'then return true,nil,k end
 elseif g=='family'or g=='kids'then
 local bX=0
-for B,fb in ipairs(dO)do if not fb.away and a.Family.age(fb)>=5 then bX=bX+1 end end
+for B,fb in ipairs(dQ)do if not fb.away and a.Family.age(fb)>=5 then bX=bX+1 end end
 return g=='kids'and bX>=2 or g=='family'and bX>0 and b.job~=nil
 elseif g=='bank'then return b.bank>0
 elseif g=='estate'then return a.st.fam and a.st.fam.gen>1
-elseif g=='charge'then return s6(b)and(a.Self.is('record')or#(b.sec or{})>0 or a.Rep.get('workers')<0)elseif g=='graft'then return a.Self.is('mayor')or U.sk('law')>=10 or a.Self.trail('honest')>=2
+elseif g=='charge'then return s7(b)and(a.Self.is('record')or#(b.sec or{})>0 or a.Rep.get('workers')<0)elseif g=='graft'then return a.Self.is('mayor')or U.sk('law')>=10 or a.Self.trail('honest')>=2
 elseif g=='lost'then return not b.noKin
 elseif g=='firm'then
 for k,f in ipairs(c.plots)do if G.ownerOf(f)==2 and G.isOpen(c,k)and G.at(c,k).jobs>0 then return true,nil,k end end
 elseif g=='fever'then return b.ill or U.sk('med')>0 or a.st.day>=336
-elseif g=='vet'then return a.Self.is('veteran')elseif g=='pupil'then return s6(b)and(b.skill>=20 or b.job.tier>=2)
+elseif g=='vet'then return a.Self.is('veteran')elseif g=='pupil'then return s7(b)and(b.skill>=20 or b.job.tier>=2)
 elseif g=='vote'then return a.Self.is('mayor')or(b.fame and b.fame[b.town]or 0)>=12 or U.sk('speech')>=10
 elseif g=='name'then return a.Self.is('notorious')or a.Rep.get('police')<0 or a.Self.trail('crook')>=2
 elseif g=='enemy'then
@@ -601,7 +601,7 @@ zOo[30]=function(i)local c=a.st.towns[i.town]if i.uid and not bE(i.uid)then retu
 if i.plot then
 if not G.isOpen(c,i.plot)or G.at(c,i.plot).id~=i.kind then return false end
 if i.firm then return G.ownerOf(c.plots[i.plot])==2 end
-return s6(a.st.hero)==i.plot and i.town==a.st.hero.town
+return s7(a.st.hero)==i.plot and i.town==a.st.hero.town
 end
 return true
 end
@@ -614,7 +614,7 @@ local fi=a.hash(a.st.seed,v,311)%I.list.n
 for bR=1,I.list.n do
 local k=(fi+bR-1)%I.list.n+1
 if not(b.chapters and b.chapters[k])then
-local u=I.list:get(k)local nq,f,bt=Jk(u[1],b)
+local u=I.list:get(k)local nq,f,bt=Jm(u[1],b)
 if nq then
 i={id=k,stage=1,score=0,due=v,town=b.town,uid=f and a.Memory.id(f),plot=bt,kind=bt and G.at(a.Hero.town(),bt).id,firm=u[1]=='firm'}b.arc=i
 break
@@ -624,20 +624,20 @@ end
 if not i then b.nextArc=v+84;return end
 end
 if v<i.due then return end
-if v>i.due+84 or not CG(i)then
+if v>i.due+84 or not CH(i)then
 a.news({'3BC','3BC'},i.town,I.list:get(i.id)[5])gQ(b,i,4);return
 end
 if i.town==b.town then aj.push('chapter',{id=i.id,stage=i.stage,score=i.score,uid=i.uid,route=i.route})end
 end
 end
 do
-local a,aX,c4,rV,uu=Sim.coldEnv[2624]()
+local a,aX,c4,rW,uv=Sim.coldEnv[2624]()
 zOo[32]=function()local b,v=a.st.hero,a.st.day
 if not b or b.dead or b.jail or b.army or a.st.way or not b.living or b.billed==v then return end
 b.billed,b.skipped,b.spent,b.unpaidLiving=v,0,0,nil
-for k in ipairs(rV)do
+for k in ipairs(rW)do
 local j=b.living[k]or 0
-if j>0 and uu(b,k)then
+if j>0 and uv(b,k)then
 local O=c4(k,j)if b.cash-O<(b.plan and b.plan.floor or 0)then
 b.skipped=b.skipped+1;b.unpaidLiving=true
 else
@@ -659,7 +659,7 @@ end
 end
 end
 do
-local G,He,I,M,_,a,aL,aY,bw=Sim.coldEnv[2625]()
+local G,Hf,I,M,_,a,aL,aY,bw=Sim.coldEnv[2625]()
 zOo[33]=function()local q,b=a.st,a.st.hero
 for B,f in ipairs(b.pp)do
 local A=I.last(f)if A and not A.u and q.day-A.d>=28 then
@@ -680,7 +680,7 @@ local c=q.towns[f.town]if x.gr>=35 and x.gr>x.rs and f.age>=18 then
 if not b.job and not b.hasRec and not b.mayor and not b.jail and not b.army and f.work>0 and G.isOpen(c,f.work)then
 A.u='ref';b.hasRec=true
 bw({'3EC','3EC'},0,_.full(f),f.f and'а'or'',aY(A.k),G.at(c,f.work).name)
-elseif He(b)and A.w>=60 and c.folk>=50 then
+elseif Hf(b)and A.w>=60 and c.folk>=50 then
 A.u=true
 local j=M(2000,(c.folk or 0)//50)if j>0 then a.pay({c.id,'folk'},'hero',j,'gift');bw({'3ED','3ED'},0,_.full(f),a.money(j))end
 elseif b.ill and f.town==b.town and f.work>0 and a.Rep.at(c,f.work)=='med'and a.Hero.medicate(b,5)then
@@ -701,19 +701,19 @@ end
 zOo[43]=function(...)a.Press.note('life',...)end
 end
 do
-local a,aj,em,u7,vK=Sim.coldEnv[2630]()
-zOo[35]=function()vK()local q,b=a.st,a.st.hero
+local a,aj,em,u8,vL=Sim.coldEnv[2630]()
+zOo[35]=function()vL()local q,b=a.st,a.st.hero
 if not b or b.dead then return end
 if q.day%28>=7 then return end
-local v1=b.sec or{}for k=#v1,1,-1 do
-local l=v1[k]if not l.pub then
+local v2=b.sec or{}for k=#v2,1,-1 do
+local l=v2[k]if not l.pub then
 local f=em(l.w)if l.w and not f then l.w=nil end
 if f then
 local x=a.Memory.feel(f)if(x.rs>=30 or x.tr<20)and x.fe<40 and a.rnd(6)==1 and aj.waiting()==0 then aj.push('secret',{i=k});break end
 else
 local bc=80
 for B,p in ipairs(b.pp)do if p.town==l.t and p.rs and p.rs.rs>=40 then bc=40 end end
-if a.rnd(bc)==1 then u7(l)elseif q.day-l.d>3360 then table.remove(v1,k)end
+if a.rnd(bc)==1 then u8(l)elseif q.day-l.d>3360 then table.remove(v2,k)end
 end
 end
 end
@@ -721,12 +721,12 @@ end
 end
 do
 local a,ah,aj=Sim.coldEnv[2632]()
-zOo[36]=function(Cg)
+zOo[36]=function(Ch)
 local b,q=a.st.hero,a.st
 if not q.fam or b.dead or b.army or b.jail or q.way or aj.waiting()>0 or(b.nextBills or 0)>q.day then return end
 local ap=a.px(450)if b.cash<ap or b.cash>=2*ap then return end
 for B,f in ipairs(b.pp)do
-if(f.kin==1 or f.kin==2)and(Cg==f or not Cg and f.sick)and f.town==b.town then
+if(f.kin==1 or f.kin==2)and(Ch==f or not Ch and f.sick)and f.town==b.town then
 for k,g in ipairs(q.fam.kids)do
 if not g.away and ah.age(g)>=7 and ah.age(g)<18 then
 if aj.push('twoBills',{uid=a.Memory.id(f),child=k,cost=ap})then
@@ -740,15 +740,15 @@ end
 end
 end
 do
-local E1,I,IN,a,aX,dI,gy=Sim.coldEnv[2635]()
+local E2,I,IP,a,aX,dK,gy=Sim.coldEnv[2635]()
 zOo[37]=function(b)return b.home and b.home.town==b.town and a.Town.isOpen(aX.town(),b.home.plot)end
-zOo[38]=function(b,aa)local w=dI(b)local an,al=nil,0
-for t,cj in ipairs(IN)do
+zOo[38]=function(b,aa)local w=dK(b)local an,ak=nil,0
+for t,cj in ipairs(IP)do
 local a6=aa-(w.last[t]or(b.day0-cj))if a6>=cj then
 local bI=math.min(300,a6*100//cj)+a.hash(a.st.seed,aa,t)%80
 if t==3 and(b.stress or 0)>50 or t==5 and a.Self.trail('crook')>=3 or t==6 and b.mayor then bI=bI+60 end
-if bI>al then
-local z=E1(t,b,w,aa)if z then an,al=z,bI end
+if bI>ak then
+local z=E2(t,b,w,aa)if z then an,ak=z,bI end
 end
 end
 end
@@ -756,10 +756,10 @@ return an
 end
 zOo[39]=function(z)local b,q=a.st.hero,a.st
 if not z or z<1 or z>I.deck.n or b.dead or b.army or b.jail or q.way or a.Scene.waiting()>0 then return end
-local qs=gy(z,b)
-if not qs then return end
-local w=dI(b)if#w.wait>=8 and I.deck:get(z)[5]then return end
-local i={id=z,town=b.town}if type(qs)=='table'then i.uid=a.Memory.id(qs)elseif z>=141 and z<=160 then i.kid,i.born=qs,q.fam.kids[qs].b end
+local qt=gy(z,b)
+if not qt then return end
+local w=dK(b)if#w.wait>=8 and I.deck:get(z)[5]then return end
+local i={id=z,town=b.town}if type(qt)=='table'then i.uid=a.Memory.id(qt)elseif z>=141 and z<=160 then i.kid,i.born=qt,q.fam.kids[qt].b end
 if not a.Scene.push('incident',i)then return end
 if w.seen[z]then w.rep=q.day end
 w.seen[z],w.last[I.category(z)]=q.day,q.day
@@ -768,7 +768,7 @@ end
 end
 do
 local E,a,aU,aj,y=Sim.coldEnv[2637]()
-zOo[40]=function()local function s0(b)local q=a.st
+zOo[40]=function()local function s1(b)local q=a.st
 b.tw=b.tw or{}local r=b.tw[b.town]if not r then r={0,q.day};b.tw[b.town]=r end
 if r[1]>=48 and q.day-r[2]>=336 then b.tback=b.town end
 r[1],r[2]=r[1]+1,q.day
@@ -786,13 +786,13 @@ end
 local q=a.st
 local b=q and q.hero
 if not b or b.dead or b.jail or b.army or q.way then return end
-s0(b)if q.day<(b.vn or b.day0+200)or aj.waiting()>0 then return end
+s1(b)if q.day<(b.vn or b.day0+200)or aj.waiting()>0 then return end
 if aU.come(b)then b.vt=not b.vt or nil;b.vn=q.day+(q.detail==1 and 200 or q.detail==3 and 90 or 130)+a.rnd(80)else b.vn=q.day+28 end
 end
 end
 do
-local a,cO,tu=Sim.coldEnv[2567]()
-zOo[41]=function(b)local F={}for B,f in ipairs(tu)do
+local a,cO,tv=Sim.coldEnv[2567]()
+zOo[41]=function(b)local F={}for B,f in ipairs(tv)do
 local z=f.id
 local w=cO.get(b,z)local r=a.T(f.lv[w+1])if w>0 and f.aid and b.aid and b.aid[z]then r=r..' ('..a.T(f.aid[2])..')'end
 F[#F+1]={a.T(f.n),r,w>0}end
@@ -800,7 +800,7 @@ return F
 end
 end
 do
-local G,X,a,d,dv,s=Sim.coldEnv[2620]()
+local G,X,a,d,dw,s=Sim.coldEnv[2620]()
 zOo[42]=function(e,b,c)local q,ae,is=a.st,b.home,a.st.story
 local ba=ae and ae.town==c.id
 local bl=ba and ae.own and G.condOf(c.plots[ae.plot])local f=a.Plan.get()if is and not is.off and not is.ended and a.Story.def()then
@@ -814,19 +814,19 @@ elseif f.target>0 then
 e[#e+1]={'b',d(-13018),s.link('budget'),a.money(b.cash+b.bank)..' / '..a.money(f.target)}
 else
 e[#e+1]={'b',d(-13019),s.link('legacy'),d(-13020)}end
-local d0={b.job and d(-932)or d(-5828),function()a.Work.resetTab();s.go('work')end}local lo=dv(ba and d(-13021)or d(-13022),'home')
+local d0={b.job and d(-932)or d(-5828),function()a.Work.resetTab();s.go('work')end}local lo=dw(ba and d(-13021)or d(-13022),'home')
 local bL,h_=d0,lo
-if b.ill or b.inj or b.health<40 then bL=dv(d(-4684),'clinic')elseif a.Law.case(a.W.natOf(c))then bL=dv(d(-13023),'law')elseif b.cash<20 and(not b.job or X.can(X.by.shift))then bL=dv(d(-13024),'gigs')
+if b.ill or b.inj or b.health<40 then bL=dw(d(-4684),'clinic')elseif a.Law.case(a.W.natOf(c))then bL=dw(d(-13023),'law')elseif b.cash<20 and(not b.job or X.can(X.by.shift))then bL=dw(d(-13024),'gigs')
 elseif not ba then bL,h_=lo,d0
-elseif b.job and not X.can(X.by.shift)then bL={d(-13025),s.action('shift')[3]}elseif b.stock<3 then bL=dv(d(-13026),'cat','food')elseif b.clean<20 then bL=dv(d(-13027),'cat','rest')end
-if bl and bl>0 and bl<10 then h_=dv(d(-13028),'repair',{t=c.id,i=ae.plot})end
-e[#e+1]={'g',bL,h_}e[#e+1]={'g',dv(d(-13029),'overview'),dv(d(-13030),'shortcuts')}for B,z in ipairs(b.favs or{})do e[#e+1]=s.action(z)end
+elseif b.job and not X.can(X.by.shift)then bL={d(-13025),s.action('shift')[3]}elseif b.stock<3 then bL=dw(d(-13026),'cat','food')elseif b.clean<20 then bL=dw(d(-13027),'cat','rest')end
+if bl and bl>0 and bl<10 then h_=dw(d(-13028),'repair',{t=c.id,i=ae.plot})end
+e[#e+1]={'g',bL,h_}e[#e+1]={'g',dw(d(-13029),'overview'),dw(d(-13030),'shortcuts')}for B,z in ipairs(b.favs or{})do e[#e+1]=s.action(z)end
 e[#e+1]={'bar',d(-457),b.health}e[#e+1]={'bar',d(-13031),b.energy}e[#e+1]={'bar',d(-13032),b.food}e[#e+1]={'bar',d(-13033),b.mood}e[#e+1]={'bar',d(-7197),b.clean}e[#e+1]={'t',a.F(d(-13034),b.stock//2,b.stock,a.money(b.bank))}
-e[#e+1]={'g',dv(d(-5779),'week_plan'),dv(d(-7271),'budget')}local IL=ba and not X.can(X.by.sleep_home)and{d(-11660),s.action('sleep_home')[3]}or dv(d(-13035),'home')local l6=dv(d(-13026),'cat','food')
-if bL[1]==l6[1]then l6=dv(d(-457),'body')end
-e[#e+1]={'g',l6,IL}local Gk=bL==lo or h_==lo
-local qF=bL==d0 or h_==d0
-e[#e+1]={'g',Gk and dv(d(-3953),'legacy')or dv(d(-13021),'home'),
-qF and dv(d(-852),'compare')or dv(d(-932),'work')}end
+e[#e+1]={'g',dw(d(-5779),'week_plan'),dw(d(-7271),'budget')}local IN=ba and not X.can(X.by.sleep_home)and{d(-11660),s.action('sleep_home')[3]}or dw(d(-13035),'home')local l6=dw(d(-13026),'cat','food')
+if bL[1]==l6[1]then l6=dw(d(-457),'body')end
+e[#e+1]={'g',l6,IN}local Gl=bL==lo or h_==lo
+local qG=bL==d0 or h_==d0
+e[#e+1]={'g',Gl and dw(d(-3953),'legacy')or dw(d(-13021),'home'),
+qG and dw(d(-852),'compare')or dw(d(-932),'work')}end
 end
 Sim.ov=zOo error('',0)

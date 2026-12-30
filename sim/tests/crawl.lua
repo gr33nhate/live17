@@ -1,7 +1,7 @@
 -- The crawler: every screen and every kind of building, every button on it pressed, and every screen a button opens
 -- crawled the same way. After each tap: no swallowed error (S.err), at most 1024 drawing commands, no call longer
 -- than the reader allows, no text out of its frame or on other text, and not a cent appeared or vanished.
---   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en|zh|es] [most taps]   (CRAWL_TIMERS=1: run the timers on every screen)
+--   SIM_PKG=sim/pkg lua5.4 sim/tests/crawl.lua [ru|en|zh|es|pl] [most taps]   (CRAWL_TIMERS=1: run the timers on every screen)
 local LANG, MOST = arg and arg[1] or 'ru', tonumber(arg and arg[2]) or 16000
 local files = {}
 local fake, canvas = dofile('sim/tests/fake.lua')({ timers = true, files = files, seed = 9 })

@@ -1,0 +1,3136 @@
+Dla biednych
+Darmowa zupa i węgiel na zimę. Dziękują nie wszyscy, pamiętają wszyscy.
+nazwisko na tabliczce
+honorowe obywatelstwo
+ulica twojego imienia
+Nocny pociąg, cudzy paszport
+Paszport na nazwisko człowieka z wąsami. Wąsy trzeba będzie zapuścić.
+Strażnik popatrzył na paszport, na ciebie i spytał, gdzie wąsy. Pieniądze zabrali.
+Łódź przemytników
+Pewnie, ale wezmą szóstą część wszystkiego, co masz przy sobie.
+Łódź osiadła na mieliźnie pod reflektorem. Pieniądze zabrali.
+Oficjalna wizyta
+Za darmo i z orkiestrą. Jeśli jeszcze o nic cię nie podejrzewają.
+Orkiestra grała, kiedy otwierali walizkę. Pieniądze zabrali.
+Pożyczka
+Pożyczka na naukę
+Pożyczka na interes
+Hipoteka
+Dług w szpitalu
+Dług w banku spłacony.
+Bank sprzedał za długi twój budynek: {1}.
+Zaległa rata pożyczki: {1}.
+Bank będzie potrącać ćwierć płacy.
+Wyrok sądu w sprawie długu
+Bankructwo. Odsetki zamrożone, raty niższe o połowę. Rok bez nowych pożyczek.
+.
+Bank
+Na koncie
+ · 2% rocznie
+Raty tygodniowo
+40% zarobku
+Bankructwo. Do końca zakazu pożyczek, dni
+Bank jest tylko w mieście.
+Wpłacić 
+ rocznie · 
+/tydz. · 
+Wpłacić na spłatę
+Zostało 
+ · przy sobie 
+Wpłacić
+Nie masz pożyczek.
+Bank da do {1} na 10.4% rocznie.
+Bez pracy, interesu albo domu bank daje tylko pożyczkę na naukę.
+Taką pożyczkę już masz. Najpierw ją spłać.
+Wziąć pożyczkę
+Pożyczka
+Ile wziąć? Okres i rata są na następnej stronie.
+Dalej:
+Pożyczka na naukę $120 · 7.5% · $8 tygodniowo
+Wziąć pożyczkę na naukę?
+$120 · 7.5% · $8 tygodniowo
+Wziąć
+Po bankructwie pożyczek nie dają.
+Do pożyczki na naukę trzeba poręczyciela (ktoś znajomy, zaufanie 60+) albo dochodu
+Pożyczka państwowa
+Fundusz całego rynku
+Moneta cyfrowa
+waluta
+4% rocznie, cena prawie stoi
+po trochu z każdej fabryki
+trzyma się na słowie honoru
+Stąd się do maklera nie dopukasz.
+Nie starcza nawet na jedną albo tylu ci nie sprzedadzą.
+Kupiono: {1} szt. za {2}.
+Teraz nie można sprzedać.
+Sprzedano za {1}, zysk {2}.
+Sprzedano za {1}, strata {2}.
+Akcje w gazecie to jedno, a fabryka to drugie. Pojedź i zobacz na własne oczy.
+Na miejscu: świeża brama, szyld, za nimi puste pole i stróż. Maszyny namalowano na płocie.
+Na miejscu: trzy zmiany, kolejka ciężarówek, w stołówce śmiech. Akcje są tańsze niż fabryka.
+Na miejscu: połowa hal pod kluczem, dyrektor z nowym autem. Akcje są za drogie.
+Na miejscu: zwykła fabryka, zwykły dym. Cena uczciwa.
+«{1}»: fabryka nie istniała. Były brama i szyld.
+Krach na giełdzie. Maklerzy liczą, ile kosztuje ołówek.
+Dywidendy i odsetki: {1}.
+: kurs ścięto dekretem, w piątek wieczorem.
+: fabryka nie istniała. Były brama i szyld.
+Giełda
+akcje, pożyczki, waluty
+Twoje papiery są warte 
+Obrót
+Moje
+Emisja
+wartość 
+ · cudzych akcji {1}%
+Akcjonariusze
+radzi
+czekają
+źli
+Giełda przyjmuje firmy od {1}. Twoja jest warta {2}.
+Więcej niż 80% sprzedać nie wolno.
+Sprzedać akcje: {1}%?
+Dostaniesz {1}. Ta część zysku będzie co tydzień szła do ludzi.
+Wypuścić
+{1}: sprzedano akcji {2}%.
+Odkupić
+Odkupić akcje?
+Odkupić
+Kiedy będziesz mieć fabrykę albo sklep, część możesz sprzedać ludziom. Pieniądze od razu, za to zyskiem trzeba się dzielić, a oddać więcej niż połowę jest niebezpiecznie: zwolnią cię.
+masz 
+pusto
+Papierów na razie brak. Najspokojniejsza jest pożyczka państwowa.
+przez miesiąc 
+Masz {1} szt. warte {2}, zapłacono {3}
+Takich nie masz
+Prowizja maklera 
+Giełda jest w dużych miastach. Stąd się nie handluje.
+Obejrzeć fabrykę · 2 h
+Fabryka w mieście 
+Opowiedzieć gazecie
+Gazeta wyszła ze zdjęciem płotu. Dostajesz $60, sława +10.
+Dzięki tobie wyszła na jaw fabryka, której nie było: «{1}».
+Kupić papiery
+Zostaw pieniądze na jedzenie i mieszkanie: sprzedać nie zawsze da się od razu.
+Kupić za
+Sprzedać połowę
+Sprzedać całość
+{1}: akcjonariusze zdjęli cię ze stanowiska. Wypłacili ci twoją część.
+Zebranie akcjonariuszy
+. Czterdzieści osób, każda ma pięć akcji i dziesięć pytań. Pierwsze: dlaczego na zebraniu nie ma kanapek.
+Podać kanapki · $10
+Potrzeba $10.
+Pozostałe pytania wycofano jednogłośnie.
+Pokazać uczciwe sprawozdanie
+Liczby czytano na głos. Pewna staruszka znalazła błąd na centa.
+Obiecać złote góry
+Oklaski na stojąco. Teraz trzeba skądś wziąć góry.
+Szept przy kasie
+Makler się nachyla: «{1}. Proszę nie pytać skąd. Ale jutro dowiedzą się wszyscy».
+Kupić za $30
+Potrzeba $30.
+Kupił<eś|aś>. Makler też: od ciebie.
+Podziękować i wyjść
+Pod wieczór szeptał to już całej sali.
+Drzwi zamknięte. Spróbuj za dni: 
+Nie masz tyle pieniędzy.
+Ręka wyciągnęła się, zanim padło ostatnie słowo. «Zgoda. Dziś. Teraz». Chyba można było taniej.
+Długie milczenie, westchnienie. «No dobrze. Sprzedam za {1}».
+Głośny śmiech. «Za to sprzedam <panu|pani> klamkę od drzwi. Jedną».
+«Mało. <Pan|Pani> się targuje czy wita?»
+Ręka sięgnęła po pióro i zatrzymała się. «Prawie. Jeszcze trochę».
+ Rozmowa skończona na dziesięć dni.
+ Pozostało prób: 
+Dziś namowy już były. Jutro.
+Dalej już nie ustąpią. Podaj sumę.
+«Wie <pan|pani>, w pojedynkę naprawdę mi tu ciężko». Teraz wystarczy i mniejsza suma.
+Tu już się ciebie boją. Podaj sumę.
+Gazetę składano długo, ręce drżały. «Dobrze. Proszę podać swoją cenę».
+«<Pan|Pani>? Przecież zna <pana|panią> cała ulica, to <pan|pani> zdejmuje koty z dachów. Proszę iść do domu».
+Ze ściany zdjęto strzelbę i kazano powtórzyć głośniej.
+«Precz». Drzwi się zamknęły, za nimi szczęknął telefon.
+Sąd: {1}. Grzywna {2}.
+Groźby i wymuszenie
+ Będzie proces.
+Ogłoszenia nie było. Zapytaj samego właściciela: przycisk «Właściciel» na stronie budynku.
+Wszystkie raty razem przekraczają 40% zarobku.
+W mieście nie ma banku.
+Hipotekę już masz: najpierw ją spłać.
+Najpierw spłać dawną pożyczkę na interes.
+Bank daje najwyżej {1}.
+Z kartoteką bank nie pożycza.
+Hipotekę dają tym, którzy mają pracę.
+Bank dał {1}: {2}, {3} tygodniowo.
+Na hipotekę…
+Na kredyt…
+wkład od {1}
+Suma
+Wkład własny
+Okres
+lat: {1}
+Własnych teraz
+Bank daje
+Procent
+ rocznie
+Rata
+Razem oddasz
+Bank odmawia. 
+Bank się zgadza.
+Brak wpłaty w poniedziałek to zaległość. Po trzech tygodniach bank zabiera gotówkę na poczet długu. Po czterech jest sąd: bank sprzedaje zastaw, a potem i inny twój budynek. Spłacić wcześniej można każdego dnia w dziale «Bank», bez kary.
+Podpisać umowę
+Umowa podpisana. Rata {1} tygodniowo, dług w dziale «Bank».
+Własnych potrzeba {1}.
+Prawdziwej ceny nie znasz: za mało książek za tobą.
+Twoim zdaniem można się dogadać gdzieś za {1}–{2}.
+Właściciel
+Tu nie ma już z kim rozmawiać.
+właściciel: 
+Umowa stoi: sprzeda ci za 
+Na sprzedaż z ogłoszenia: 
+Ze strachu czeka na twoją cenę
+Można już mówić o cenie
+Ogłoszenia nie było, ale spytać można
+Namowy: 
+. Groźba: 
+Kupić po tej cenie
+Teraz nie można kupić.
+Podać swoją cenę
+Namówić na ustępstwa · 1 h
+Po prostu pogadać
+Rozmowa była o pogodzie i o cenach. O cenach dłużej.
+Groźbą zmusić do sprzedaży
+Kupno
+Kupno: 
+Ile dasz za to miejsce? Zbyt mała suma obrazi, po trzech odmowach rozmowa się skończy.
+Dać {1} za to miejsce
+Ogłoszenia
+ · na planie to samo
+Działka pod budowę
+, zamknięte
+Dziś nikt nic nie sprzedaje. Pogadaj z właścicielami na planie miasta.
+Gazeta: {1}. Sława {2}.
+Dziennikarz
+W tym mieście nie ma gazety.
+pióro miejskiej gazety
+pisze, co widzi
+pisze, co zamówią
+«A, postać z mojej rubryki! Herbata gorąca, nowiny też».
+«<Pan|Pani>? Osobiście? Chwileczkę, wezmę notes».
+«Proszę usiąść na stosie gazet. Nie, na wczorajszej».
+Milczy i nic o tobie nie pisze.
+Kupione pióro: same pochwały.
+Pisze o tobie ciepło.
+Kopie pod tobą dołki.
+Przygląda ci się.
+Gazeta: 
+Na dziś dość rozmów.
+Wypić herbatę · 1 h
+Rozmowa zeszła na przecinki. Pożegnanie było prawie przyjacielskie.
+Udzielić wywiadu
+Jutro w druku: 
+Wywiadu udziela się raz w miesiącu.
+Przekupić
+Kopertę sfotografowano i zwrócono. 
+Koperta trafiła do szuflady z rękopisami. Szuflada zamknęła się sama.
+Zastraszyć
+Rubryka przez pół roku będzie o pogodzie.
+Groźbę wydrukowano. Z błędem w twoim nazwisku, celowo. 
+Dziennikarz
+Właściciel: 
+sprzedaje
+Pożyczki i lokaty
+Giełda: akcje, pożyczki, waluty
+Dziennikarz miejskiej gazety
+Naprzeciwko
+Naprzeciw twojej firmy zdjęto rusztowanie. Szyld jest dwa razy większy od twojego, na szyldzie: {n}. Na wystawie to samo co u ciebie i kot.
+Wejść i się przedstawić
+{n} {poczęstował|poczęstowała} herbatą i {spytał|spytała} o ceny. Opowiedział<eś|aś> o pogodzie. Pożegnanie wyszło prawie przyjacielskie.
+Spisać wszystkie ceny
+Ceny masz w kieszeni. Kot widział i nic nie powiedział.
+{n} {przyłapał|przyłapała} cię z ołówkiem i {podyktował|podyktowała} ceny, wszystkie fałszywe.
+Zamówić większy szyld
+Teraz twój jest większy. Słońce nie zagląda już w tamte okna. -{s}.
+Ceny w dół
+{n} {wywiesił|wywiesiła} plakat «Taniej niż naprzeciwko». Naprzeciwko to ty. W południe twoja sala jest pusta.
+Zejść z ceną jeszcze niżej
+Zaczęła się wojna cenowa, na osiem tygodni. Sprzedajesz prawie za darmo, ale {on|ona} też.
+Trzymać cenę i myć podłogi
+U ciebie jest czysto i nic nie skrzypi. Połowa tych, co odeszli, wróciła i przeprosiła.
+Podłogi umył<eś|aś>, a pod nimi dziury. Klient nie jest ślepy.
+Powiesić obok: «Za to u nas świeże»
+Miasto śmieje się przez tydzień. {n} {zdjął|zdjęła} plakat nocą, osobiście.
+Miasto zrozumiało, że nieświeże też bywa. I zaczęło u ciebie wąchać.
+Podkupują majstra
+Twój najlepszy pracownik mnie czapkę. {n} {zaproponował|zaproponowała} mu podwójną płacę i krzesło z oparciem.
+Zapłacić tyle samo i kupić krzesło
+Krzesło jest dębowe. On na nim nie siada, ale wszystkim pokazuje. Kosztowało cię to {s}.
+Przypomnieć wspólne początki
+Został i nazajutrz przyprowadził brata.
+Uronił łzę i odszedł. Sekret twojej farby odszedł z nim.
+Puścić go i podrzucić mu plotkę
+Opowiedział, że przechodzisz na tekturę. {n} pilnie {kupił|kupiła} tekturę. Wagon.
+Plotki po drodze zapomniał, a przepis sobie przypomniał.
+Herbata na dwie filiżanki
+{n} zaprasza na zaplecze i zamyka okiennice. «Dusimy się nawzajem. Trzymajmy jedną cenę, trochę wyższą. Nikt się nie dowie, oprócz kota».
+Dobić targu
+Ceny po obu stronach ulicy wzrosły tego samego dnia. Prawo nazywa to zmową, a ty nazywasz to herbatą.
+«Szkoda», {powiedział|powiedziała} {n} i {dopił|dopiła} także twoją herbatę.
+Zgodzić się i oszukać
+{n} {podniósł|podniosła} cenę, a ty nie. Przez tydzień stała do ciebie kolejka.
+Oszukały obie strony. Tego samego dnia, na jednakowych plakatach.
+Duże zamówienie
+Miasto potrzebuje dostawy na cały rok. Papiery złożyły dwie firmy: twoja i {n}. Koperty otworzą jutro, sekretarz jest dziś w bufecie.
+Podać uczciwą cenę
+Wygrana! Przez pół roku sprzedaż wyższa.
+{n} {dał|dała} o centa mniej. Dokładnie o centa.
+Ugościć sekretarza
+Zamówienie jest twoje. Sekretarz pierwszy raz zjadł dwa razy w ciągu dnia. Kosztowało cię to {s}.
+Sekretarz zjadł i zapisał, kto płacił. Będzie proces.
+Oddać zamówienie bez walki
+{n} {przysłał|przysłała} karteczkę «Dziękuję» i obwarzanek.
+Kontrola z donosu
+Przyszło dwóch inspektorów z listem bez podpisu. Pismo znasz: ta sama ręka pisze ceny naprzeciwko.
+Pokazać wszystko, jak jest
+Znaleźli jeden gwóźdź niezgodny z przepisami. Za to masz teraz papier z pieczęcią i wisi on na wystawie.
+Znaleźli dużo. Grzywna {s}.
+Napisać taki sam list
+Inspektorzy przeszli na drugą stronę ulicy i zostali tam do wieczora. Wyszli syci i surowi.
+Zapomniał<eś|aś> zmienić charakter pisma. Teraz z dwóch listów śmieją się obaj inspektorzy.
+Pójść i spytać wprost
+«Ja», {powiedział|powiedziała} {n}. «Wstyd mi. Zły rok». Więcej listów nie było.
+«Proszę udowodnić», {powiedział|powiedziała} {n} i {poprawił|poprawiła} cenę na kartce.
+Propozycja
+{n} kładzie na stole czek: {m}. «Za wszystko. Z szyldem i kotem. Zmęczenie widać po oczach».
+Sprzedać i odejść z klasą
+Dostał<eś|aś> {s}. Szyld zdjęto po godzinie, a ściana pod nim okazała się innego koloru.
+Podrzeć czek
+{n} {zebrał|zebrała} strzępki: papier czekowy jest dziś drogi. Twoi ludzie widzieli wszystko i roznieśli po mieście.
+Zostawić czek jako zakładkę
+Książka trafiła się ciekawa. O handlu.
+Ogień naprzeciwko
+W nocy u konkurencji zapalił się magazyn. {n} nosi wiadra {sam|sama}. Twoja pompa stoi pod twoją ścianą, sucha i nowa.
+Biec z pompą
+Magazyn uratowany. {n} długo {milczał|milczała}, a potem {podarował|podarowała} ci kota.
+Pilnować swojej ściany
+Twoja ściana jest cała. Połowa towaru naprzeciwko spłonęła i klienci przyszli do ciebie, patrząc w bok.
+Sprzedać {mu|jej} wodę
+Kasa +{s}. Miasto zapamięta to dłużej niż pożar.
+Klucze na stole
+{n} {przyszedł|przyszła} bez kapelusza i {położył|położyła} klucze. «Bank zabiera w piątek. Lepiej <pan|pani> niż bank».
+Przyjąć do siebie na zarządcę
+Teraz {n} prowadzi twoją firmę i zna wszystkie jej słabe miejsca. {On|Ona} je zresztą {znalazł|znalazła}.
+Odkupić maszyny za bezcen
+Twoja firma jest jak nowa za {s}. Na jednej półce wydrapano imię, zostawił<eś|aś> je.
+Pożyczyć do wiosny
+Pożyczył<eś|aś> {s}. Ulica uznała, że albo jesteś <święty|święta>, albo nie umiesz liczyć.
+Dług na wiosnę
+Termin minął. {n} stoi w progu twojej firmy.
+Otworzyć drzwi
+{n} {odliczył|odliczyła} {s}, z procentem, a na dokładkę ciasto. Kasa urosła.
+«Pieniędzy nie ma, ale mam nowy szyld! Ładny?» Ładny. Za twoje.
+Reklama w całym mieście
+Na każdym słupie twoje nazwisko. Słupy są zadowolone.
+Wojna cenowa na 8 tygodni
+Obniżył<eś|aś> ceny. Zysku prawie nie będzie, ale {n} też traci każdego dnia.
+Podkupić majstra
+Majster przeszedł przez ulicę ze swoim młotkiem. {n} {patrzył|patrzyła} z okna.
+Majster wziął zaliczkę i kupił za nią rower. Jeździ obok ciebie do pracy, tam.
+Puścić plotkę
+Wieczorem miasto wiedziało, że naprzeciwko w mące są myszy. Do rana myszy nosiły {jego|jej} nazwisko.
+Plotka obeszła miasto i wróciła z twoim nazwiskiem. Myszy są teraz u ciebie.
+Zaproponować wspólną cenę
+{n} {zamknął|zamknęła} okiennice i {uścisnął|uścisnęła} ci dłoń. Przez rok bierzesz drożej. Jeśli się wyda, będzie proces.
+«Zastanowię się», {powiedział|powiedziała} {n} i {zastanowił|zastanowiła} się na głos, przy klientach.
+«<Panu|Pani>? Prędzej spalę», {powiedział|powiedziała} {n} i {wyjął|wyjęła} zapałki. Zapałki zawilgły.
+{n} {podpisał|podpisała} i {zabrał|zabrała} kota. Ulica jest twoja: na jakieś trzy lata, póki nie przyjdzie ktoś nowy.
+{n} długo patrzy na liczbę. «Jeszcze trochę i zacznę się pakować».
+«To za wystawę? Wystawę sprzedaje się osobno».
+{n} śmieje się tak, że kot przychodzi popatrzeć.
+Wypadek w hali · Uraz przy maszynie!
+W firmie «{b}» wał tokarki wciągnął tokarzowi rękaw! Hala stoi, robotnicy czekają na twoją decyzję:
+Opłacić lekarza, zapomogę dla rodziny i osłony (-{c})
+Opłacono leczenie robotnika i osłony maszyn
+Zrzucić winę na robotnika (-{c}, ryzyko sądu!)
+Załoga oburzona, że rannemu nie pomożono!
+Skarga do inspekcji po urazie tokarza!
+Wypadek · Pożar w hali!
+W magazynie surowców («{b}») zapaliła się instalacja! Ogień podchodzi do maszyn:
+Wezwać ekipę i wymienić skrzynkę (-{c}, ocalić magazyn)
+Pożar szybko ugaszony, hala ocalona (-{s})
+Gasić na własną rękę ($0 · przepadnie surowiec, ucierpią maszyny)
+Spłonął magazyn surowców, maszyny osmalone (stan -3)!
+Spór · Groźba strajku robotników
+Załoga («{b}») żąda tygodniowego dodatku {c} za ciężkie zmiany, inaczej zatrzyma maszyny:
+Wypłacić premię załodze (-{c}, zbyt +20%)
+Premia wypłacona, załoga przekroczyła plan!
+Twardo odmówić (hala stanie na tydzień!)
+Hala stoi tydzień z powodu strajku!
+Gość z ogonem
+Pośrodku sali siedzi mysz i myje łapki. Publiczność udaje, że to twój pomysł.
+Dać jej imię i miejsce
+Ma na imię Klara. Przychodzą ją oglądać.
+Zawołać kota · $3
+Kot usiadł obok myszy. Teraz jest ich dwoje.
+Na kreskę
+Stary nauczyciel już trzeci miesiąc płaci «jutro». Wszystko zapisuje w zeszycie i ani razu się nie pomylił.
+Podrzeć rachunek
+Nazajutrz przyszła do ciebie cała jego dawna klasa. Rocznik sprzed trzydziestu lat.
+Poprosić o zapłatę
+Zapłacił monetami, w słupku, bez reszty.
+Kontrola
+Inspektor przejechał palcem po półce, popatrzył na palec, potem na ciebie. Palec czysty. Inspektor zmartwiony.
+Ugościć na koszt firmy
+W protokole pojawiło się słowo «wzorowo».
+Czekać do końca
+Znaleziono jeden zły przecinek na szyldzie. Poprawiono przy świadkach.
+Znakomitość
+Wstąpiła znana śpiewaczka, usiadła w kącie i poprosiła, żeby nikogo nie wpuszczać. Pod drzwiami już czterdzieści osób.
+Zamknąć drzwi
+Podpisała się na ścianie. Ściany już się nie myje.
+Wpuścić wszystkich po dolarze
+Wyszła przez kuchnię i zaśpiewała o tym piosenkę.
+Rura
+Pękła rura. Woda po kostki, goście podnieśli nogi i siedzą dalej.
+Wezwać majstra · $12
+Majster naprawił i został do zamknięcia.
+Naprawić bez majstra
+Znalazł się przeciek. Potem znalazł się drugi.
+Konkurent
+Naprzeciwko otwarto dokładnie taki sam lokal. Nawet firanki te same. Właściciel macha do ciebie.
+Odmachać i robić swoje lepiej
+Po miesiącu przyszedł do ciebie jako gość i wyszedł zadowolony.
+Zbić cenę
+On też. Miasto przez miesiąc żyło wspaniale.
+Proszą o wesele na sto osób. Na jutro. Panna młoda już wybrała, gdzie będzie płakać.
+Podjąć się
+Płakali wszyscy, łącznie z kucharzem. Chwalono cebulę.
+Odmówić z życzeniami
+Kartkę powiesili na widocznym miejscu.
+Kolejka do rogu
+Ktoś powiedział, że sejf jest pusty. Na otwarcie pod drzwiami stoi całe miasto z krzesłami. Żądają {m}, dziś.
+Płacić wszystkim, co do centa
+Wystawić w oknie worki złota
+Na wierzchu leżało złoto, pod spodem piasek. Kot zasnął na worku i to przekonało wszystkich. Kolejka się rozeszła.
+Worek pękł. Piasek okazał się z plaży.
+Zamknąć drzwi «na liczenie myszy»
+Przez trzy dni bank liczył myszy. Pieniądze ocalały, pamięć o myszach też.
+Porządny kasjer
+{n} przez dwadzieścia lat nie {spóźnił|spóźniła} się ani razu. Wczoraj {kupił|kupiła} jacht.
+Sprawdzić księgi nocą
+Na stronie 211 znalazł się jacht. Połowę zwrócono, druga połowa już pływa. Kasa +{s}.
+Księgi bez zarzutu. Rano nie było ani ksiąg, ani kasjera. Kasa -{s}.
+Poprosić o przejażdżkę
+Na morzu {n} {przyznał|przyznała}: jacht jest teściowej. Wypito za teściową.
+Pływała cała kasa, tylko tobie nikt nie powiedział. Brakuje {s}.
+Zmienić zamki i kasjera
+{n} {płakał|płakała} i {pokazywał|pokazywała} los na loterię. Prawdziwy. Za to zamki dobre. Poszło {s}.
+Minister prosi
+Minister {n} prosi o pożyczkę: {m}. Bez papierów, jak między porządnymi ludźmi. Patrzy przy tym na żyrandol.
+Dać
+Oddano co do dnia, o ćwierć więcej. O żyrandol też poprosili. Kapitał urósł.
+Po miesiącu {n} jest już na placówce, na dalekiej wyspie. Listy stamtąd idą rok i wszystkie są widokówkami. Pieniędzy nie ma.
+Poprosić o skrypt dłużny
+Skrypt dali. Za skryptem przyszły pieniądze, i to z procentem.
+Minister się obraził. Przysłano ci rewizję z dwóch ludzi i czajnika.
+Powołać się na przepisy
+Przepisy trzeba było napisać przez noc. Wyszły dobre, teraz żyje według nich cały bank.
+Dom za dług
+Pożyczki nikt nie spłaca od pół roku. W zastawie dom, w domu {n}, pięcioro dzieci i fortepian. Prawnik ostrzy ołówek.
+Zabrać dom
+Bank jest bogatszy o {s}. Fortepian nie zmieścił się w drzwiach i został grać na ulicy.
+Dać jeszcze rok
+{n} {oddał|oddała} wszystko w osiem miesięcy: fortepian zaczął dawać lekcje. Miasto pochwala.
+Rok minął. Teraz jest tam siedmioro dzieci i dwa fortepiany. Dług umorzono.
+Zatrudnić rodzinę do grania w sali banku
+Kolejka słucha teraz walców i zapomina, po co przyszła. Kosztowało to {s}.
+Pierwszy pociąg
+Linia {m} otwarta. Orkiestra gotowa, maszynista w bieli, minister trzyma nożyczki na odwrót.
+Jechać w kabinie i ciągnąć za gwizdek
+Gwizdał<eś|aś> całą drogę. Trzy wsie uznały, że to pożar, i wyszły ci na spotkanie z wiadrami.
+Darmowy dzień dla wszystkich
+Przyjechali nawet ci, którzy nie mają dokąd. Przez dwanaście tygodni pociągi są pełne: ludziom się spodobało.
+Od razu sprzedawać bilety
+Minister też kupił bilet. Nie znalazł nikogo, komu mógłby się poskarżyć. Kasa dnia: {s}.
+Góra nie odchodzi
+Na rysunku było pole. Na miejscu stoi góra. Z biura inżynierów ({n}) radzą uznać ją za literówkę.
+Przebić tunel
+Spotkali się w połowie, chybili o dłoń. Świętowano z obu stron. Poszło {s}.
+Obejść
+Droga zrobiła się dłuższa i ładniejsza. Malarze już siedzą na nasypie i przeszkadzają.
+Wysadzić od razu więcej
+Góry nie ma. Są dwa pagórki i bardzo zdziwiony kozioł. Prace poszły naprzód.
+Góra przeniosła się na szyny. Przez miesiąc wywożą ją z powrotem. Strata: {s}.
+Dom na linii
+Pośrodku nasypu stoi domek. {n} siedzi na ganku ze strzelbą i robótką. Szyny oparły się o grządkę.
+Dać dobre pieniądze
+{n} {wziął|wzięła} pieniądze i {zrobił|zrobiła} ci skarpety na drutach. Skarpety z parowozem. Poszło {s}.
+Puścić szyny dookoła
+Teraz pociągi tu zwalniają, a {n} sprzedaje przez okna pierożki. Miasto cię polubiło.
+Rozebrać z papierem z ratusza
+Dom rozebrano w godzinę. Twoja gazeta to przemilczała, cudza nie.
+Dom rozebrano w godzinę. Zdjęcie z robótką obiegło cały kraj.
+Palacze usiedli
+Palacze usiedli na szynach i śpiewają. Chcą podwyżki, ciepłego obiadu i żeby {n} z biura {przestał|przestała} gwizdać.
+Zgodzić się na wszystko
+Obiad ciepły, piosenki cichsze. {n} gwiżdże teraz w domu. Poszło {s}.
+Usiąść obok i śpiewać
+Przy trzeciej zwrotce stanęło na obiedzie i harmonii. Pociąg odjechał spóźniony o jedną piosenkę.
+Nie znał<eś|aś> słów i wszyscy się obrazili. Pociągi stoją dwa tygodnie.
+Nająć innych
+Nowi palacze są tańsi. Jeden z nich wkłada do pieca buty. Kolej się pogorszyła.
+Pociąg w śniegu
+Pociąg stanął w zaspie między stacjami. W środku dwieście osób, jedna gęś i {n} z kontrabasem.
+Jechać tam z łopatami
+Do rana ich odkopano. W środku trwały tańce, {n} nie {zauważył|zauważyła} końca podróży. Gęsi nikt nie zjadł, o tym w gazetach osobno.
+Wezwać wojsko
+Wojsko odkopało pociąg i jeszcze jeden, zeszłoroczny. Rachunek {s}.
+Czekać na słońce
+Słońce wyszło dziewiątego dnia. Pasażerowie też, i od razu do adwokata.
+Katastrofa
+W nocy na linii {m} pękła stara szyna. Wagony w wąwozie. Są ranni. Ruch stoi.
+Zapłacić za wszystko: lekarzy, rodziny, szyny
+Obsz<edłeś|łaś> wszystkie sale. Nikt nie krzyczał i to było najgorsze. Tor ułożono od nowa. Poszło {s}.
+Zrzucić na zwrotniczego
+Sąd uwierzył. Zwrotniczy co roku przysyła ci kartkę, bez słowa.
+Zwrotniczy przez trzy lata pisał do ciebie o tej szynie. Wszystkie listy przepisywał dla siebie.
+Kupić ciszę
+Nikt nic nie widział. Stara szyna została na miejscu. Poszło {s}.
+Ciszę sprzedano tobie i jeszcze jednemu kupcowi. Jest redaktorem.
+Pozew przeciw redakcji
+{n} żąda {m} za artykuł. Twierdzi, że nigdy nie {jadł|jadła} cudzej pelargonii.
+Iść do sądu
+Pelargonię wniesiono na salę. Znaleziono na niej ślady zębów. Wygrana.
+Pelargonia okazała się szmaciana. Zapłacił<eś|aś> {s}.
+Przeprosić drobnym drukiem
+Przeprosiny wydrukowano między pogodą a szachami. Znaleziono je i wycięto. Ugoda kosztowała {s}.
+Wydrukować sprostowanie z portretem pelargonii
+Pelargonię pokochano bardziej niż posłów. {n} {wycofał|wycofała} pozew i {poprosił|poprosiła} o szczepkę. Nakład urósł.
+Sędzia nie lubi kwiatów. Zapłacił<eś|aś> {s}.
+Teczka bez podpisu
+Pod drzwiami redakcji leżała teczka: burmistrz sprzedał miastu jego własną fontannę. Dwa razy.
+Drukować
+Burmistrz odszedł ze względu na zdrowie. Fontanna bije, teraz za darmo.
+Pokazać teczkę burmistrzowi
+Burmistrz przeczytał, westchnął i zaprenumerował gazetę. Od razu za {s}.
+Za zasłoną u burmistrza stał śledczy. Zaszedł akurat w sprawie fontanny.
+Spalić i zapomnieć
+Teczka paliła się źle. Po tygodniu taką samą wydrukowali inni.
+Czerwony ołówek
+Ze stolicy przysłano cenzurę. {n} wykreśla słowa «na razie». Mówi, że coś sugerują.
+Wyjść z białymi plamami
+Białe miejsca czytano najuważniej. Niektórzy znaleźli tam wiersze.
+Zaprzyjaźnić się przy obiedzie
+{n} potajemnie pisze powieść. Drukujesz ją rozdziałami i «na razie» jest tam na każdej stronie. Obiady kosztowały {s}.
+Obiad zjedzony, ołówek zatemperowany. Teraz wykreślają i «jeszcze». Poszło {s}.
+Drukować, jak każą
+Gazeta zrobiła się gładka i ciepła. Dobrze się w nią zawija. Ton teraz «jak każą».
+Najlepsze pióro
+{n} pisze felietony, dla których kupuje się gazetę. Dziś {przyszedł|przyszła} w nowym płaszczu i milczy. Płaszcz podarowała konkurencja.
+Kupić lepszy płaszcz
+Płaszcz z kołnierzem. {n} {napisał|napisała} o nim felieton, najlepszy w tym roku. Poszło {s}.
+Rozstać się w zgodzie
+{n} {napisał|napisała} o tobie dobre słowo, już tam. Część czytelników też tam poszła.
+Pisać felietony osobiście
+Pierwszy wyszedł śmieszny. Proszą, żeby nie przestawać, nawet zecerzy.
+Śmiał<eś|aś> się tylko ty. Zecer poprzestawiał litery, zrobiło się lepiej, ale za późno.
+Śledztwo
+Znalazł się most, który zbudowano dwa razy, za każdym razem na papierze. Numer czytano na głos.
+Most stał na miejscu. Wykonawca przyszedł z linijką i adwokatem.
+Sensacja z niczego
+«Ryba przepowiedziała pogodę». Wykupiono do dziewiątej rano. Rybę proszą o wywiad.
+Ryba się pomyliła i całe miasto wyszło bez parasoli.
+Portret właściciela na pierwszej stronie
+Poznają cię na ulicy. Portret udany: malarz malował kogoś innego. Sława wzrosła.
+Do wieczora na wszystkich portretach dorysowano wąsy, nawet tam, gdzie wąsy były.
+Utopić konkurencję
+Artykuł nosił tytuł «Kto myje podłogę u konkurencji: {n}». Nikt. Klienci przeszli na drugą stronę ulicy.
+Podłoga okazała się czysta. Zaproszono cię, żeby sprawdzić, i podano do sądu.
+Uspokoić klientów banku
+«Sejf obejrzany: pełny, suchy, bez myszy». Pieniądze poniesiono z powrotem. Zaufanie do banku +12.
+Miasto zastanowiło się, dlaczego gazeta nagle pisze o myszach. Zaufanie do banku -8.
+Pierogi i herbata
+Obiady dla robotników
+Kawa i ciastka
+Dzień ryby
+Krótkie strzyżenie
+Trwała
+Golenie i nowiny
+Jak na obrazku z pisma
+Tanio i czysto
+Pokoje rodzinne
+Pokoje z widokiem
+Dla gości w delegacji
+Komedia
+Dramat ze łzami
+O szpiegach
+Bajka dla dzieci
+Nowiny z miasta
+Powieść w odcinkach
+Ceny i ogłoszenia
+Felietony
+Kartofle i cebula
+Mleko i ser
+Jabłka i miód
+Kwiaty
+Menu morskie
+Dawna kuchnia
+Muzyka i tańce
+Obiady dla ludzi interesu
+Czarny chleb
+Bułki i drożdżówki
+Torty na zamówienie
+Pieróg z mięsem
+Chleb, sól, zapałki
+Ubrania i buty
+Wszystko dla domu
+Prezenty i słodycze
+Piwo i raki
+Harmonia w piątki
+Bilard
+Mecz przez radio
+Magazyn
+tańsze zakupy
+Biuro
+porządek w sprawach: można prowadzić więcej hal i działów
+Stołówka
+robota idzie, mniej wypadków i strajków
+Remontownia
+budynek niszczeje dwa razy wolniej
+Maszynownia
+własny prąd
+Konstruktorzy
+wyroby droższe
+Rampa
+więcej kupujących
+Witryna
+Chleb i kolonialne
+Mięso i ryby
+Warzywa i owoce
+Buty i torby
+Naczynia, gospodarcze
+Zabawki i książki
+Perfumy i galanteria
+Meble
+Radio i sprzęt
+Zegarki i złoto
+Bufet
+Obróbka metalu
+Żeliwo, stal i miedź
+Garnki i naczynia
+Kaloryfery
+Narzędzia i maszyny
+Palenisko i kowadło
+Tokarki
+Maszyny precyzyjne
+Linia tłoczenia
+Tkaniny i skóra
+Bawełna, wełna i skóra
+Pościel
+Odzież wierzchnia
+Skórzane buty i torby
+Krosna ręczne
+Krosna mechaniczne
+Krosna wzorzyste
+Linia tkacka
+Drewno i meble
+Kłody i deski
+Skrzynie i deski
+Meble domowe
+Papier i stolarka
+Stoły i piły
+Trak
+Maszyny stolarskie
+Linia rozkroju
+Zakład spożywczy
+Zboże, ryby i mięso
+Mąka, chleb i kasze
+Konserwy i kiełbasy
+Słodycze i napoje
+Piece i kadzie
+Kotły parowe
+Kadzie miedziane
+Linia rozlewu
+Elektryka i auta
+Ołów, kable i guma
+Akumulatory i baterie
+Przyrządy i pompy
+Części i silniki
+Stoły montażowe
+Nawijarki
+Montaż precyzyjny
+Taśma montażowa
+Lada
+Gabloty i kasa
+Samoobsługa
+Brygada «Świt»
+Bracia Kuzin
+Brygada «A nuż»
+Brygada wuja Paszy
+Dwaj z łomem i jeszcze jeden
+Biuro Lindberga
+Spółka «Poziomica»
+Budowniczy Gordiejew
+Biuro «Cegła»
+Majstrowie Webera
+Trust «Monolit»
+Kompania «Kolos»
+Dom Van Dycka
+Towarzystwo «Postęp»
+Biuro inżynierskie Orłowa
+Młodszy zarządca
+Kierownik produkcji
+Dyrektor handlowy
+Dumping (zbyt+)
+Cena rynkowa
+Premium (marża+)
+ostrożnie
+jak wszyscy
+chciwie
+uczciwie
+krzykliwie
+jak każą
+tanio
+zwykle
+drogo
+dotrzymuje słowa
+chytra głowa
+kocha pieniądze
+rwie się do bójki
+prowadzi jeden zakład bez strat, porządku niewiele
+prowadzi trzy hale albo działy, wypadków o połowę mniej
+prowadzi dużą firmę, zbyt wyraźnie wyższy, wypadków prawie brak
+{n} {przyszedł|przyszła} w krawacie. To zły znak albo bardzo dobry. «{w}! Potrzeba {m}. Połowa interesu twoja».
+Włożyć wszystko, o co prosi
+Połowę: ćwierć firmy
+Poczytać papiery nocą
+Wzi<ąłeś|ęłaś> teczkę do domu. W teczce są liczby, rysunki i zasuszony kwiatek. Rano dasz odpowiedź.
+«Wybacz, nie teraz»
+Krawat zdjęto i schowano do kieszeni. Z kieszeni patrzył na ciebie z wyrzutem.
+Ranek po papierach
+{h} {n} czeka pod drzwiami z ciastem. Prosi o {m}.
+Włożyć wszystko
+Połowę
+Odmówić, ale zjeść ciasto
+Ciasto było z grzybami. Odmowa zrobiła się od tego miększa.
+Wszystko, co zostało
+«{w}» już nie istnieje. {n} bez słowa stawia na stole pudełko: pieczątka, szyld i filiżanka. Twoich pieniędzy w pudełku nie ma.
+Nalać herbaty do tej filiżanki
+Filiżanka cała. Przyjaźń też. Wiesz już, gdzie był błąd, a to droższe niż pieniądze. Prawie.
+Podać do sądu
+Oddano część: {s}. A przyjaźń przepadła.
+Sąd przyznał ci szyld. Wisi w kuchni.
+Kolejka do rogu
+«{w}»: nagle potrzebują tego wszyscy. Kolejka do rogu, {n} nie śpi od trzech dni i się śmieje. Twój udział jest teraz wart {m}.
+Sprzedać udział na szczycie
+Kupiec targował się szeptem. Do ręki: {s}.
+Otworzyć jeszcze trzy takie
+Wszystkie trzy ruszyły. W czwartym mieście witano cię z orkiestrą.
+Jedno otwarto naprzeciw drugiego. Zrujnowały się nawzajem, ale bardzo uprzejmie.
+Niczego nie zmieniać
+Postał<eś|aś> w kolejce. Miło, kiedy wyganiają cię za to, że stoisz nie tam, gdzie trzeba.
+Potrzeba jeszcze odrobinę
+{n} mówi «odrobinę», a palcami pokazuje dużo. «{w}» potrzebuje nowej maszyny: {m}.
+Dołożyć pieniędzy
+Maszynę nazwano twoim imieniem. Buczy, ale przyjaźnie.
+Przyjechać i obejść się starą
+Naprawił<eś|aś> ją młotkiem i słowem. Więcej słowem.
+Teraz mają dwie maszyny i obie nie działają.
+Maszyny nie kupiono. Stara pracuje i narzeka.
+Pusty gabinet
+{n} nie odpowiada od wczoraj. W gabinecie («{w}») otwarte okno, na stole niedojedzona gruszka i bilet na parowiec. Podarty.
+Pojechać do portu
+{n} {siedział|siedziała} na walizce i nie {mógł|mogła} odpłynąć. Powrót był wspólny, kasę przeliczono na głos.
+Parowiec już buczał. Połowa kasy pomachała ci chusteczką.
+Wziąć firmę w swoje ręce
+Zjadł<eś|aś> gruszkę do końca i usiadł<eś|aś> za biurkiem. Teraz cała firma jest twoja, razem z dziurą w kasie.
+Człowiek z teczką
+Człowiek z teczką chce kupić twój udział («{w}») za {m}. Nie mruga. Wcale.
+Mrugnął, kiedy płacił. Do ręki: {s}.
+Targować się bez mrugania
+Poddał się w dziewiątej minucie. Do ręki: {s}.
+Tobie pociekły łzy. Odszedł i nawet się nie obejrzał.
+Nie sprzedawać
+«Jeszcze się spotkamy», powiedział i utknął w drzwiach z teczką.
+Zakład robotniczy
+Kawiarnia z fortepianem
+Fabryka guzików
+Hodowla strusi
+Młyn nad strumieniem
+Karawana z pieprzem
+Kino w stajni
+Warsztat rowerowy
+Latająca poczta
+Fabryka radioodbiorników
+Konfitura z mleczy
+Windy do domów
+Maszyny elektroniczne
+Sklep w sieci
+Hotel w latarni morskiej
+Mydło o zapachu deszczu
+Był uścisk dłoni, potem jeszcze jeden, potem objęcia. Umowę spisano na serwetce, serwetkę ubezpieczono.
+Połowę pieniędzy {n} {upuścił|upuściła} z wrażenia prosto na stół. Zbierać trzeba było razem. Udział jest w «Sprawach».
+Wszystko sprawdzone: liczby się zgadzają i to niepokoi. Wygląda to znakomicie.
+Interes jak interes: pół marzeń, pół arytmetyki.
+W kosztorysie dwa razy policzono stróża i ani razu podatków. Pachnie kłopotami.
+Zasn<ąłeś|ęłaś> na trzeciej stronie. Kwiatek ładny.
+{b}: wojna cenowa skończona. Obie strony odetchnęły i policzyły straty.
+{b}: zmowa wyszła na jaw. Kot milczał, przemówił księgowy.
+{b}: {n} po cichu {obniżył|obniżyła} cenę. I tyle ze zmowy.
+{b}: umowa wygasła, każdy znów ma swoje ceny.
+Kolejka dostała swoje {s}. Ostatni odchodzili, przeliczając. Zaufanie do banku rośnie.
+Twój bank padł: własnych pieniędzy zabrakło, cudze też się skończyły.
+Za mało pieniędzy, potrzeba: 
+Masz już cztery udziały: więcej nie upilnujesz.
+Firma nie jest już twoja. Wysłuchał<eś|aś> i posz<edłeś|łaś> na obiad.
+sąd
+ (ryzyko sądu)
+bogato i spokojnie
+stoi mocno
+liczy każdą monetę
+ledwo się trzyma
+{1}: zarządca odszedł, nie było mu czym płacić.
+{1}: zamknięte, włożono {2}.
+{1}: twoja część zysku {2}.
+Działka jest twoja. Budują: {1}. Do otwarcia tygodni: {2}.
+Za mało tu ludzi. Trzeba większego miasta.
+Nie ma tu na to odpowiedniej ziemi.
+Wszystko tu wybrane do dna: nie ma już czego brać.
+Gotowe. Nowe rusza od poniedziałku.
+Dział sklepu.
+Jeszcze jedna hala
+Jeszcze jedna sala
+Najpierw remont: sprzęt jest w rozsypce.
+Firma zamrożona: wydatków nie ma.
+Firma znów otwarta.
+Na dziś zabrakło sił do uśmiechu.
+Rozmowy z ludźmi. W tym miesiącu wszyscy chcą jednego: 
+Sprzedano: 
+Własny interes
+To już nie jest twoje.
+Własnego interesu na razie nie masz. Można go zbudować na wolnej ziemi albo kupić gotowy budynek na planie miasta. Dochód przychodzi w poniedziałki z kasy właścicieli miasta.
+Moje firmy: 
+Otworzyć nową firmę
+Udziały w cudzych firmach
+Wysokie stawki: bank i gazeta
+Budynek jest w budowie. Firma ruszy, kiedy odejdą budowlańcy.
+Zeszły tydzień
+Konkurencja -
+ · firma rodzinna +5%
+Stan
+Otworzyć znowu
+ tygodniowo: 
+Zarządcy nie ma. Kupuje surowiec i prowadzi firmę, kiedy ciebie nie ma w mieście.
+Bez zarządcy
+Ceny:
+Dobre imię
+Co miesiąc miasto chce czegoś innego. Pytaj. Co dać ludziom:
+ · tego chcą
+Pobyć z ludźmi · 2 h
+Nowa hala: 
+Rozbudować
+Od drugiej hali potrzebny jest zarządca. Halę dobudowuje się na planie budynku: znak +.
+Budynek: sprzęt i pomieszczenia
+Konkurencja naprzeciwko: twój udział 
+Konkurencji na razie brak
+Zaufanie
+Wkłady ludzi
+Leży w sejfie
+Jak pożyczać. Im chciwiej rozdajesz pożyczki, tym większy zysk i tym mniej zostaje w sejfie.
+Nakład
+Zaufanie
+Do następnej kampanii dni: 
+2 godziny · 
+Nie masz konkurencji.
+Nie masz własnego banku.
+Zamrozić firmę (bez wydatków i zysku)
+Sprzedać firmę
+Sprzedać firmę?
+Dostaniesz 
+. Cofnąć się nie da.
+Sprzedać można tylko na miejscu.
+Konkurencja
+Ulica jest twoja. Ceny można trzymać wyżej, ale puste miejsce długo puste nie stoi.
+Na razie nie masz tu konkurencji. Na długo?
+Trwa wojna cenowa
+Tajna umowa o cenie
+Handluje jak zwykle
+Twój udział
+O udziale decydują stan firmy, cena, zarządca i siła konkurencji.
+Do następnego ruchu dni: 
+bez pieniędzy
+na pewno
+ · 1.5 godziny
+Teraz to niemożliwe.
+Wykupić firmę konkurencji. Ile dać?
+Sprzęt
+Pomieszczenia: 
+. Jedna para oczu nie wystarczy: przepada trzecia część utargu.
+Plan budynku: dobudować pomieszczenie
+Otworzyć firmę
+Firmę buduje się na wolnej ziemi tego miasta: za działkę płaci się miastu, za budowę budowlańcom. Gotowy budynek można kupić na planie miasta.
+Branża: 
+Surowiec: 
+Jest w mieście, taniej.
+Tylko przywozowy, drożej.
+ Branża dotyczy warsztatu, fabryki i kombinatu.
+Wysokie stawki
+Można tu zostać pierwszą osobą w kraju albo zostać w jednym bucie.
+Otworzyć bank
+Ludzie przynoszą pieniądze, a ty pożyczasz je drożej. Póki ci wierzą, to najlepszy interes na świecie. Kiedy przestają, jednego dnia przychodzą wszyscy.
+Założyć gazetę
+Wielka gazeta na cały kraj. Pieniędzy przynosi niewiele, za to robi burmistrzów, topi konkurencję i broni twojego banku. I za każde słowo można trafić do sądu.
+Gazeta
+nakład 
+Na razie żadnego. Przyjaciele i znajomi z zaufaniem od 36 sami przyjdą z pomysłami, jeśli masz choć trochę pieniędzy. Im lepiej ich znasz, tym uczciwsze pomysły.
+włożono 
+ · warte 
+ · zysk 
+Sprzedać udział
+Sprzedać udział?
+Od ręki kupują ze zniżką. Dobra oferta czasem przychodzi sama.
+Prowadzić firmę
+klęska żywiołowa
+Debata
+Sala pełna, w pierwszym rzędzie panie z drutami. Rywal uśmiecha się i mówi: «A co <pan właściwie zrobił|pani właściwie zrobiła> dla miasta?» Sala odwraca się do ciebie.
+Podać liczby
+Panie w pierwszym rzędzie odłożyły druty.
+Przy trzeciej liczbie ktoś ziewnął.
+Zażartować
+Śmiał się nawet rywal. Potem pożałował.
+Żart zrozumiano dosłownie.
+Wypomnieć mu dawne sprawki
+W odpowiedzi wypomniał ci twoje. Sali spodobały się i jedne, i drugie.
+Opowiedzieć o wojnie
+Sala wstała.
+Spytali, gdzie służył<eś|aś>. Wyszło niezręcznie.
+Koperta
+Wykonawca chwali widok z okna i niby przez zapomnienie zostawia na stole kopertę. W niej {$15} i kosztorys mostu, w którym most kosztuje jak dwa.
+Most zbudują. Jeden. Chyba.
+Zwrócić przy świadkach
+Wykonawca powiedział, że to były fotografie. Świadkowie zapisali.
+Oddać do kasy miasta
+Księgowy długo szukał, jak to nazwać. Nazwał «różne».
+Białe fartuchy
+Pielęgniarki przyszły pod okna bez krzyku, z termosami. To gorsze niż krzyk. Chcą podwyżki i nowego autoklawu.
+Dać {$60} z kasy miasta
+Zostawiły ci termos. Herbata była znakomita.
+Obiecać na wiosnę
+Zapisały twoją obietnicę. Z datą.
+Zwolnić prowodyrki
+Po tygodniu nie miał kto w szpitalu robić zastrzyków.
+Czarny śnieg
+Pranie na Zarzeczu schnie na szaro. Kombinat daje trzecią część podatków i połowę dymu. Dyrektor już siedzi w poczekalni i patrzy na zegarek.
+Zmusić do założenia filtrów
+Śnieg pobielał. Dyrektor też.
+Wziąć od kombinatu {$80} do kasy
+Teraz nazywa się to «opłata ekologiczna».
+Kupić wszystkim mydło
+Mydło skończyło się szybciej niż dym.
+Psia sprawa
+Sfora zajęła targ. Połowa miasta żąda, żeby ją usunąć, druga połowa karmi i nadała wszystkim imiona.
+Zbudować schronisko · {$40} z kasy
+Dyrektorką została kobieta, która pamięta wszystkie po imieniu.
+Rozdać po domach
+Jednego psa wzi<ąłeś|ęłaś> do siebie. Na jakiś czas. On tak nie uważa.
+Nic nie robić
+Przywódca sfory wita cię teraz pod ratuszem jak równy z równym.
+Młody reporter pyta, ile kosztowała nowa fontanna i dlaczego jest podobna do twojego teścia. Ołówek w pogotowiu.
+Pokazać wszystkie rachunki
+Artykuł wyszedł nudny i uczciwy. Uwierzono ci.
+Znalazł w nich coś zbędnego.
+Wyrzucić za drzwi
+Nazajutrz fontanna była na pierwszej stronie.
+Zaproponować mu posadę
+Zgodził się. I zaczął pisać wyraźnie gorzej.
+Dom do rozbiórki
+Pod nową ulicę trzeba zburzyć dom, w którym mieszka staruszka z pelargonią. Projekt podpisany, robotnicy już ostrzą łomy.
+Poprowadzić ulicę dookoła
+Ulica wyszła krzywa i najładniejsza w mieście.
+Przenieść ją tam, gdzie lepiej
+Pelargonia jechała na przednim siedzeniu.
+Burzyć
+Ulica jest prosta. Ludzie nie wiedzieć czemu chodzą nią szybko.
+Gość ze stolicy
+Minister wpadnie na godzinę. Mówią, że to on decyduje, komu dać pieniądze. Mówią też, że lubi wędkować i nie lubi przemówień.
+Zawieźć nad rzekę
+Złowił but i był szczęśliwy. Pieniądze przyszły w piątek.
+Pokazać szpital i dziury w jezdni
+Uczciwie wpadł w dziurę. To pomogło.
+Parada i przemówienia
+Spał z otwartymi oczami. Widać doświadczenie.
+Handel nocą
+Właściciel [1950:karczmy|baru] prosi o zgodę na handel do rana. Pod kartą dań leży {$25}. Sąsiedzi [1950:karczmy|baru] źle śpią i dobrze piszą.
+Wziąć i pozwolić
+[1950:Karczma|Bar] huczy do świtu. Sąsiedzi kupili zatyczki do uszu i papier.
+Pozwolić za opłatą do kasy
+Opłatę wniesiono, ściszono też hałas. Prawie.
+[1950:Karczma|Bar] zamyka się o północy. Właściciel też.
+Miejsce przy wejściu
+Kupiec chce najlepszego miejsca na targu, przy samej bramie, i napomyka o {$30}.
+Oddać mu miejsce
+Pozostali handlarze witają się z tobą teraz przez zęby.
+Wystawić na licytację
+Miejsce poszło drożej, niż dawał. Kupiec sam je kupił.
+Brama została bramą.
+Brat wykonawcy
+O zlecenie na bruk prosi brat głównego wykonawcy. Kosztorys jest okrągły, tak jak koperta: {$60}.
+Wziąć kopertę
+Kamienie legły pięknie. Do pierwszego deszczu.
+Otwarty przetarg
+Wygrała brygada z sąsiedniego miasta. Brat wykonawcy obraził się na całą rodzinę.
+Odłożyć remont
+Dziury zostały. Ludzie się do nich przyzwyczaili.
+Sklepik wdowy
+Wdowa prosi, żeby na rok zdjąć podatek ze sklepiku. Jej syn bez słowa kładzie na stole {$20}.
+Zdjąć podatek, pieniądze oddać
+Wdowa płakała. Syn długo ściskał ci rękę.
+Zdjąć podatek i wziąć
+Sklepik działa. Syn już się nie kłania.
+Jedno prawo dla wszystkich
+Sklepik zamknięto przed jesienią.
+Stara kaplica
+Przedsiębiorcy budowlanemu przeszkadza kaplica na rogu. Gotów jest się odwdzięczyć: {$70}.
+Podpisać rozbiórkę
+Na rogu stoi teraz biuro. Staruszki żegnają się przed nim z przyzwyczajenia.
+Sprzedać działkę jawnie
+Pieniądze są w kasie miasta, kaplicy nie ma. Spierają się do dziś.
+Kaplica stoi. Przedsiębiorca buduje w sąsiednim mieście.
+Zwłoka dla kombinatu
+Kombinat prosi o pół roku zwłoki z podatkiem. Dyrektor zostawił teczkę, w teczce {$45}.
+Wziąć teczkę
+Kombinat dymi, kasa miasta chudnie.
+Raty zgodnie z prawem
+Płacą po trochu, ale płacą.
+Zażądać wszystkiego od razu
+Zapłacili. Zwolnili czterdzieści osób.
+Syn bankiera
+Syn bankiera po pijanemu wjechał w witrynę apteki. Bankier dzwoni osobiście i wymienia sumę: {$50}.
+Zatuszować
+Syn jest na wolności. Po miesiącu złapali go znowu.
+Niech go sądzą
+Bankier przestał ci się kłaniać. Miasto zaczęło.
+Grzywna do kasy miasta
+Bankier zapłacił i długo na ciebie patrzył.
+Przybudówka bez papierów
+Sąsiad dobudował werandę bez pozwolenia i prosi, żeby tego nie widzieć. Na werandzie pachnie ciastem i {$12}.
+Nie widzieć
+Weranda znakomita. Zapraszają cię na herbatę.
+Grzywna i legalizacja
+Papiery w porządku, ciasto też.
+Niech rozbiera
+Werandę rozebrano. Ciasta nie zaproponowano.
+Kolejka na korytarzu
+Właściciel tartaku trzeci tydzień czeka na papier. Dziś przyszedł z tortem. Tort jest ciężki i szeleści.
+Wziąć tort
+Papier znalazł się od razu. Kremu w torcie nie było wcale.
+Wydać papier bez tortu
+Zgłupiał i zjadł tort sam, prosto na schodach.
+Niech czeka jak wszyscy
+Papier wyszedł po tygodniu. Tort do tego czasu trafił do innego wydziału.
+Czerwona teczka
+Przedsiębiorca budowlany prosi, żeby uznać skwer za nieużytek. Wystarczy jedna kropka na mapie. W teczce leży $90.
+Postawić kropkę
+Wiosną wywieźli ławki. Staruszek z gazetą teraz stoi.
+Zwołać w tej sprawie zebranie
+Przyszli wszyscy, nawet gołębie. Skwer został skwerem.
+Siostrzeniec
+Szef prosi, żeby przyjąć do pracy siostrzeńca. Siostrzeniec umie gwizdać i niczego więcej nie ukrywa.
+Przyjąć
+Gwiżdże w archiwum. Mówi, że akustyka jest tam wspaniała.
+Urządzić uczciwy egzamin
+Wygrała dziewczyna z Zarzecza. Siostrzeniec gwizdnął za nią, ale z szacunkiem.
+Cudze biurko
+Szukał<eś|aś> spinaczy, a w biurku kolegi z pokoju znalazł<eś|aś> listę: nazwiska, sumy, daty. Twoje nazwisko też jest, a przy nim uwaga: «na razie nie bierze».
+Zanieść listę prokuratorowi
+Kolega siedzi teraz w innym pokoju. Tam są kraty.
+Poprosić o udział
+Przy twoim nazwisku poprawiono uwagę. Charakter pisma ładny.
+Odłożyć na miejsce
+Spinaczy nie znalazł<eś|aś> do dziś.
+List bez podpisu
+«Wiemy wszystko o twojej kasie. $80 do dziupli przy stawie, bo inaczej dowie się reszta». Maszyna do pisania bez litery «ą».
+Włożyć pieniądze do dziupli
+Nazajutrz w dziupli leżało pokwitowanie. Porządni ludzie.
+Nie płacić
+List poszedł wyżej. Na razie go tam czytają.
+Przyznać się i oddać część
+Zbesztali cię przy wszystkich i wybaczyli. Sen przychodzi łatwiej.
+Ciasto na parapecie
+Ktoś zostawił ciasto z karteczką: «Przed tobą brali wszyscy». Karteczkę podpisała cała ulica.
+Podzielić się z wydziałem
+Ciasto było z kapustą. Wydział zamilkł pierwszy raz od roku.
+Oddać: prezenty są zabronione
+Ulica się obraziła, a potem nabrała jeszcze większego szacunku.
+Psy odchodzą
+Miasto {c}, wczesny ranek. Psy w milczeniu odchodzą drogą, za nimi koty. Ptaków nie ma od wczoraj. Starzy patrzą i wiążą tobołki.
+Schować pieniądze i rzeczy wyżej
+Sąsiedzi się śmiali. Jeden spytał, czy jego serwis też się zmieści.
+Wyjechać na tydzień
+Bilety są na dworcu, ścieżka jest na mapie. Decydować trzeba szybko.
+Ostrzec ratusz
+Wysłuchali cię i otworzyli piwnice. Na wszelki wypadek.
+Sekretarz zapisał: «Psy. Przyjęto do wiadomości».
+Miasto, którego nie ma
+Czytał<eś|aś> o tym, ale gazeta nie miała zapachu. {c}: ulica się zaczyna, a domów na niej nie ma. Przy studni kolejka. «Pomagać czy popatrzeć?»
+Odgruzowywać · 25 energii
+Pod wieczór odsłoniła się cała ulica. Pod gruzami znaleziono szyld «Otwarte».
+Dać pieniądze na chleb · $20
+Chleb rozdano w godzinę. Tobie też dali kawałek.
+Szukać rzeczy bez właścicieli
+Po prostu przejść się ulicami
+Na ścianie kredą: «Jesteśmy u cioci. Klucz tam, gdzie zawsze».
+Wyciągać ludzi spod gruzów (30 energii)
+Wyciągn<ąłeś|ęłaś> spod gruzów kilka osób. Jedna spytała, czy nakryto do stołu.
+Ratować swój dobytek
+Wyniosł<eś|aś> walizkę, kota i czyjś samowar.
+Odejść z uchodźcami
+Droga pełna wozów. Wybierz na mapie, dokąd iść.
+Otwarcie
+Orkiestra, wstęga, czterdzieści minut przemówienia. {n}: gotowe. Nożyczki nie tną, wstęgę przegryzła koza.
+Stanąć w pierwszym rzędzie
+Na wspólnym zdjęciu stoisz obok kozy. Kozę rozpoznają częściej.
+Przyjść nocą, kiedy nikogo nie ma
+Stróż powiedział: «Też lubię, jak jest cicho».
+Pod fundamentem
+Koparka wydobyła skrzyneczkę. W środku jest gliniany ptak, ma tysiąc lat i gwiżdże.
+Oddać do muzeum
+Budowa stanęła na tydzień. Ptak gwiżdże pod szkłem, jeśli go poprosić.
+Sprzedać antykwariuszowi
+Antykwariusz gwizdnął i wyszedł szybciej niż zwykle.
+Zamurować z powrotem, na szczęście
+Od tamtej pory ani jednego wypadku. W wietrzne noce ściana śpiewa.
+Termin się pali
+Kierownik budowy szepcze: można zdążyć na święto, byle nie czekać, aż beton zwiąże.
+Czekać tyle, ile trzeba
+Beton stężał. Kierownik budowy też, ale potem odtajał.
+Zdążyć na święto
+Udało się. Jeszcze długo omijał<eś|aś> tamten róg.
+Róg osiadł w nocy. Dobrze, że w nocy.
+Obiad na rusztowaniu
+Czterdzieści osób siedzi na belce i je cebulę. Ktoś zaśpiewał, a dźwig zatrzymał się, żeby posłuchać.
+Zaśpiewać
+Po obiedzie robota szła do taktu.
+Opowiedzieć o mieście w dole
+Słuchali i pokazywali palcem: «O, tam mój dom».
+Paliki w trawie
+{n}. Po trawie chodzą ludzie z taśmą mierniczą. Zamiast tego stanie tu {m}. Staruszka na ławce pyta, czy dadzą jej dosiedzieć.
+Zbierać podpisy
+Podpisał się nawet ten z taśmą. Paliki wyrwano, ławkę pomalowano.
+Podpisy przyjęto, wpięto do akt i zabudowano.
+Nająć się na budowie
+Dwa dni pracy, $14. Staruszce postawili krzesło przy płocie.
+Po tygodniu nie mogł<eś|aś> sobie przypomnieć, co tu rosło.
+Człowiek w szarym płaszczu
+Siada naprzeciwko i kładzie na stole twoje zdjęcie. «Miasto prosi o zwrot {m}. Ja proszę o mniej».
+Opłacić się piątą częścią
+Wyjść przez kuchnię
+Kucharz pokazał tylne wyjście i poprosił o przepis na sukces. Za parę miesięcy znajdą cię znowu.
+Przy tylnym wyjściu czekał drugi. Zabrali wszystko, co znaleźli.
+Oddać wszystko, co zostało
+Oddał<eś|aś>, co było. Śpi się lżej, żyje się drożej.
+Tsunami
+Najpierw morze odeszło i dzieci pobiegły zbierać ryby. Potem wróciło, wyższe niż dachy. Dolnego miasta {c} już nie ma.
+Trzęsienie ziemi
+Czterdzieści sekund. Najpierw naczynia zadzwoniły, potem zamilkły. W mieście {c} stoi co trzecia ściana.
+Erupcja
+Góra, na którą prowadzano wycieczki, obudziła się. Nad miastem {c} trzeci dzień trwa noc i z nieba pada szary śnieg.
+Huragan
+Wiatr zdjął dachy z miasta {c} i ułożył je na sąsiednim polu, prawie po kolei.
+Wielki pożar
+Zaczęło się w składzie świec. Do rana miasto {c} zmalało o połowę, a kominy stoją jak las.
+Pęknięcie tamy
+Tama powyżej miasta {c} nie wytrzymała wiosny. Woda przyszła nocą i zabrała mosty, sady i partery.
+Meteoryt
+W południe nad miastem {c} zrobiły się dwa słońca. Jedno spadło na rynek. Jadą profesorowie z całego świata.
+Kolej żelazna
+pociągi do samego miasta
+Wielka droga
+szosa: jedzie się szybciej i taniej
+Tama z elektrownią
+praca i światło dla całego kraju
+Latarnia morska
+bezpieczny brzeg i handel
+Wieża radiowa
+sława niesie się dalej
+Lotnisko
+samoloty w wielki świat
+Monument
+duma i przyjezdni z aparatami
+Rezerwat
+czyste powietrze i cisza
+Obserwatorium
+uczeni, szkoły i pogodne noce
+Most na rzece
+krótka droga na tamten brzeg
+Kanał żeglowny
+barki z towarem do samego miasta
+Katedra
+święta, pielgrzymi i bicie dzwonów
+Opera
+premiery i goście ze stolicy
+Zoo
+słonie, żyrafy i niedzielne tłumy
+Metro
+szybko przez całe miasto
+Wieża telewizyjna
+cały kraj ogląda wiadomości
+Nadrzecze
+Lipki
+Górka
+Sady
+Bellevue
+Dąbki
+Słoboda
+Zatoka
+Wysiółek
+Cegielnia
+Piaski
+Wąwozy
+Wiśniowa
+Podgrodzie
+Młyny
+Północna
+Południowa
+Furmańska
+Pomnik kota z dworca
+Pomnik nieznanego dozorcy
+Jeździec z brązu bez konia
+Pomnik pierwszego tramwaju
+Dziewczyna z parasolem
+Pomnik litery «Ń»
+Granitowy chleb
+Pomnik tych, którzy czekają
+Rozkwit
+Rozkwit i dobrobyt: hale i biura szukają ludzi (+18% do pensji).
+Stabilnie
+Spokojne życie: praca w mieście jest, stawki zwyczajne.
+Zastój
+W gospodarce zastój: wolnych posad mało, pensje skromne (-12%).
+Upadek
+Upadek i bezrobocie: posad prawie nie ma (-25% płacy), mieszkańcy szukają pracy u sąsiadów.
+Położył<eś|aś> sto dwanaście cegieł i jedną wyj<ąłeś|ęłaś>: spał pod nią jeż.
+Kierownik budowy narysował słońce zamiast podpisu.
+Z rusztowania widać sąsiednie miasto. Macha praniem.
+Nikt nie zauważył. Chyba.
+Zaksięgowano jako «remont fontanny». Fontanny w mieście nie ma.
+Walizka ledwo się domknęła. Nauczyciele dostaną pensje z opóźnieniem i o to zapytają.
+W sejfie został spinacz. Księgowy patrzy na niego i milczy. Do rewizji zostało parę dni.
+ patrzy na kopertę, potem na ciebie: «Proszę to zabrać. I zamknąć drzwi z tamtej strony».
+ wciska guzik pod biurkiem. Wchodzi policjant. Pieniądze zostały u ciebie, ale za tydzień sąd.
+ wstaje: «Marnujemy publiczny czas». Przez parę miesięcy lepiej się tu nie pokazywać.
+«To na herbatę? Nie pijam herbaty». Obraziła go suma.
+«Słabo słyszę. Proszę mówić głośniej, dużo głośniej».
+«Prawie dosłyszałem. Jeszcze odrobinkę głośniej».
+ podnosi słuchawkę: «Budynek uznać za grożący zawaleniem. Tak, dzisiaj». Działka jest twoja, reszta należy do wykonawcy.
+ stawia pieczątkę, nie patrząc: «Przyroda jest w dobrych rękach». Pozwolenie jest ważne pół roku.
+Uczciwie
+Ani tortów, ani kopert. Co trzy miesiące podwyżka i sława, burmistrzowi rośnie poparcie, stare ślady idą w niepamięć.
+Jak wyjdzie
+Nie prosisz, ale za każdym razem decydujesz na miejscu.
+Biorę
+Co tydzień przynoszą pieniądze, ale rośnie ryzyko rewizji, sądu i zwolnienia.
+Stary dom wyremontowano. Lokatorzy szukają swoich okien.
+Opustoszał jeszcze jeden dom. W oknach deski, na ganku kot.
+kamienica
+nowa fabryka
+centrum biznesowe
+dym i huk
+centrum bogatego miasta
+miasto niebiedne
+miasto potrzebuje pieniędzy
+ludzie potrzebują pracy
+dzielnica bogata
+dzielnica biedna
+centrum napisze skargę
+znają cię tutaj
+masz kartotekę
+raczej nie
+prawie bez szans
+Studnie i wywóz śmieci
+Nocna straż
+Pomoc dla szpitala
+Spółdzielnia
+Już zrobione.
+W mieście nie ma wolnego miejsca na budowę.
+{1}: zrobiono z twoją pomocą — {2}.
+Centrum
+{1}: dzielnice
+Na planie
+Zamożność
+Budynki
+Porządek
+Czystość
+Prestiż
+Usługi: miejsca
+Prestiż dzielnicy wpływa na ceny domów i czynsze. Dotknij nazwy, żeby otworzyć dzielnicę.
+Plan miasta
+Szaber
+Znalezione: {1}. Potem ciebie znalazł patrol.
+{1} znalezione w dziecięcej skarbonce.
+Pociągnęli za nitkę i wyciągnęli burmistrza. Miasto ma nowego.
+Budowę odwołano: mieszkańcy obronili zieleń.
+. Zdjęcie podarł. Strzępy zabrał ze sobą.
+. Przeliczył i skrzywił się: «Jeszcze tu zajrzę».
+Do kasy miasta wróciło {1}.
+Poparcie
+To może wyjść na jaw.
+Głosy
+świadectwo szkolne
+sława {1} z {2}
+pół roku stażu
+mieszkasz w tym mieście
+czysta kartoteka
+brak sprawy w sądzie
+kaucja {1}
+W dniu wyborów nie było cię w mieście: wybory przegrane.
+Wybory: masz {1}% (trzeba 51%). Zadbaj o sławę!
+Dawna praca już za tobą: teraz ty jesteś burmistrzem.
+ZWYCIĘSTWO ({1}%)! Zostajesz burmistrzem: {2}.
+Własnego ratusza tu nie ma: sprawy załatwia się w najbliższym mieście, które go ma.
+Budżet widzą tylko
+ludzie z ratusza i burmistrz.
+Twoja sława
+Głosy na ciebie
+Przemówić na rynku
+Przemawiał<eś|aś> na rynku! Sława: {1}/100.
+2 h, 10 energii
+Dziś już było przemówienie. Wróć jutro!
+Ulotki i gazeta
+Artykuły wyborcze w gazecie! Sława: {1}/100.
+Ulotki jeszcze wiszą. Następna partia za parę dni.
+Kandydujesz. Dni do głosowania: {1}. Przemawiaj, drukuj ulotki, czekaj na debatę.
+Kandydujesz już w innym mieście.
+Już jesteś burmistrzem.
+Następne wybory za {1} dn.
+Niespełniony warunek: 
+Kandydować na burmistrza
+Kandydować na burmistrza?
+Kampania trwa 4 tygodnie, w dniu wyborów trzeba być w mieście. Teraz jest za tobą około {1}%, potrzeba 51%. Po wygranej odchodzisz z obecnej pracy.
+Kandydować
+Kandydujesz na burmistrza. Głosowanie za 4 tygodnie, konkurencja: {1} {2}.
+kaucja 
+Czego trzeba kandydatowi
+Wolne posady
+Dać na miasto
+Wielkie budowy
+Jak służysz
+Zasiłki i przytułki
+Utrzymanie budynków
+Medycyna
+Porządek
+Dzieci i starzy
+Biedni
+{1}, średni {2}, bogaci {3}
+Przez rok
+narodziny {1}, zgony {2}
+Od Nowego Roku
+miastu przybyło ludzi: 
+miastu ubyło ludzi: 
+Szpitale: medycyna
+Woda i sprzątanie: czystość
+Patrole: porządek
+Ratusz
+Gabinet burmistrza czeka na ciebie w twoim mieście.
+Ratusz: 
+kasa miasta {1} · poparcie {2}%
+Budżet
+Budowa
+w mieście brak, ludzie jeżdżą do sąsiadów
+Podatek
+Podatek zmienia się najwyżej raz dziennie.
+Zmieniono podatek miejski: {1}% (poparcie {2}%).
+Oprócz miejskiego jest podatek kraju: {1}%. Ustala go kraj, nie burmistrz.
+według planu: wpływy {1} · wydatki {2} · wynik {3} na tydzień
+Wpływ budżetu na nastrój: {1} dziesiątych procenta na tydzień. Obetniesz pieniądze, to i służb będzie mniej.
+jest: 
+W kasie miasta brakuje środków.
+Ziemia dla miasta
+Puste działki: {1}. Można wykupić ruiny i zamknięte budynki: zostaną, jakie są, zburzyć albo naprawić można je potem.
+ · ruina
+ · zamknięte
+Wykupić dla miasta?
+ z kasy miasta.
+W kasie miasta brakuje pieniędzy.
+Działka jest teraz miejska. Budynek na niej został, jaki był.
+Zarządzenia burmistrza: pieniądze z kasy na pół roku prac.
+ z kasy
+Prace już trwają. Nowe zarządzenie za dwa tygodnie.
+Wszystkie budynki
+Tygodni do wyborów: {1} · pensja {2} na tydz. · kadencja {3} z 3
+Przyjąć mieszkańców
+Czterdzieści osób, trzydzieści osiem próśb i jedno podziękowanie.
+3 h · poparcie +4
+Dzień przyjęć jest raz w tygodniu.
+Prosić stolicę o pieniądze
+Stolica odpowiedziała: «Trzymajcie się».
+Stolica dała {1}.
+2 h
+Prosić można raz na trzy miesiące. Jeszcze {1} dn.
+Pożyczka miejska: zostało 
+Wziąć pożyczkę miejską 
+Kasa miasta uzupełniona. Spłata po {1} na tydzień, z odsetkami.
+Spłaca się po {1} na tydzień.
+Wziąć z kasy dla siebie
+Uciec za granicę
+Podać się do dymisji
+Odejść z urzędu burmistrza?
+Następne wybory najwcześniej za pół roku.
+Odejść
+Podał<eś|aś> się do dymisji.
+Poparcie poniżej 22%: rada cię odwoła. Dwa tygodnie poza miastem też kosztują głosy.
+Szukają pracy
+Zakłady pracy
+Pełne zestawienie
+Kasa miasta: wzięte dla siebie {1}.
+Wziąć z kasy miasta
+Nie jesteś burmistrzem tego miasta.
+w kasie 
+Masz już stąd {1}. Ile jeszcze?
+Ile? Im większa część kasy, tym szybciej zauważą jej brak.
+Zauważą prawie od razu. Jest dokąd uciec?
+Wkrótce zauważą
+Mogą zauważyć
+Zginie w papierach
+Wziąć 
+Pieniądze są twoje, póki nie przyjdzie rewizja. Potem sąd, a skradzione zabiorą. Poza krajem prawo cię nie dosięgnie, ale powrotu do domu nie będzie.
+Dać na miasto
+masz 
+Twoje pieniądze przyspieszą budowę, a nazwisko wpiszą do księgi darczyńców.
+Choćby sto, choćby dziesięć tysięcy: sumę podajesz ty.
+Dać 
+Pieniądze poszły w beton. Wpisano cię do księgi darczyńców.
+Miasto pamięta: twoje nazwisko jest teraz na tabliczce.
+Na takie miasto to drobiazg, ale podziękują.
+Burmistrz wyjechał<|a> i nie wrócił<|a>. Na biurku zostały klucze i niedopita herbata.
+Burmistrza zatrzymano na granicy razem z walizką.
+Sprzeniewierzenie
+Ucieczka z urzędu
+Granica za tobą. {1}, {2}: nowe miasto, stara walizka. Prawo dawnego kraju tu nie sięga, ale do domu już nie można: tam czeka sąd.
+Uciekać trzeba z własnego miasta.
+przy tobie {1} · z kasy {2}
+Innych krajów na tym świecie już nie ma. Nie ma dokąd uciekać.
+Dokąd
+Jak
+Szanse: 
+Uciec
+Uciec?
+Szanse: {1}. Do domu nie da się wrócić: tam czeka sąd. Jeśli cię złapią, pieniądze zabiorą.
+Nie pracujesz w ratuszu.
+Ślady
+Tygodni do podwyżki: {1}. 
+Porządek w kraju: 
+słaby
+surowy
+. Im surowszy, tym szybciej znajdują ślady.
+Służba: za uczciwą służbę podwyższono pensję.
+Kontrola znalazła ślady łapówek: tracisz posadę, czeka cię sąd.
+Łapówki
+Rewizja znalazła ślady łapówek. Czeka cię sąd.
+Ratusz: kasa pusta ({1}): służbom się nie płaci, czystość i poparcie spadają.
+Ratusz: pękł kolektor: ulice w błocie, poparcie -4%.
+Ratusz: jarmark przyniósł kasie {1}, poparcie +3%.
+Rada uchwaliła wotum nieufności: nie jesteś już burmistrzem.
+Trzy kadencje za tobą: więcej prawo nie pozwala. Miasto ci dziękuje.
+Wybory: jeszcze jedna kadencja, {1}%.
+Kadencja skończona, wybory przegrane.
+{1}: burmistrz {2} {3} zabiera z kasy miasta {4} i ucieka za granicę: {5}. Prawo własnego kraju tam nie sięga. Nowy burmistrz: {6} {7}.
+{1}: {2}. Miasto na wiele miesięcy leży w gruzach: połowa urzędów zamknięta, potrzeba rąk, a ceny i ludzie są źli.
+Straty: {1}. Twój budynek jest uszkodzony.
+Straty: pod gruzami zostało {1}.
+ Przed nieszczęściem ludność liczyła {1}.
+Wielka budowa: {1}, {2}. Prace ruszyły.
+Ukończono: {1}, {2}. Na płycie jest twoje nazwisko.
+Wielka budowa: {1}, {2}: otwarto. Teraz jest tu: {3}.
+Wielka budowa niszczeje: {1}, {2}. Na utrzymanie nie ma pieniędzy i nie ma już z niej żadnego pożytku.
+medycyna
+porządek
+drogi
+Gospodarka miasta ruszy, zarobki w nim wzrosną ({1} do gospodarki).
+Miasto: {1} {2} na 10.
+Droga do sąsiedniego miasta na linii kolejowej zmieni się w tory: pociąg, dworzec, tania podróż.
+to, co zostaje na mapie
+ · otwarcie: 
+ · początek: 
+Gotowe
+Kiedy skończą: 
+Cała budowa kosztuje
+Utrzymanie
+Niszczeje: póki nie naprawią, nie ma z niej pożytku.
+Twoje zmiany i datki
+Twoje nazwisko wykują na płycie: sława w mieście i duma na całe życie.
+Każda zmiana i każde {1} datków to jeden punkt. Uzbiera się 25 i twoje nazwisko wykują na płycie: sława w mieście i duma na całe życie.
+Zmiana na budowie: +{1}. 
+5 h
+Budowa jest w innym mieście: 
+Zmiana już odrobiona.
+Dać pieniądze na budowę
+Wszystkie budowy
+W toku i gotowe
+Zaproponować
+Kraj i miasto
+Wielką budowę stawia się raz na zawsze: droga, tama, latarnia morska, obserwatorium. Płacą miasto i kraj, prace trwają od roku do trzech lat. Gotowa na zawsze wzbogaca miasto, a niejedna daje też czystość, zdrowie albo spokój. Możesz pomóc zmianą (płaci kasa miasta, rośnie fach) albo pieniędzmi: budowa pójdzie szybciej, a nazwiska najgorliwszych wykuwają na płycie.
+Na razie nikt nie buduje niczego wielkiego. Raz na rok albo dwa bierze się za to kraj, ale można też wystąpić z własną propozycją.
+od 
+. Za plany i starania płacisz ty: {1}. Za samą budowę płacą miasto i kraj, od roku do trzech lat. Z twoją pomocą pójdzie szybciej.
+Miasto już buduje. Dwóch wielkich budów naraz nie udźwignie.
+Wysłuchają cię, kiedy będą cię znać: potrzebna sława 25.
+Miastu to da: {1} Cała budowa kosztuje {2}. Od ciebie za plany {3}.
+Plan przyjęty. Pierwszy palik wbił<eś|aś> ty.
+{1}: zlikwidowano park. W tym miejscu stanie {2}.
+{1}: wkrótce odsłonięcie: {2}.
+{1}: rozebrano na kamień: {2}.
+Skandal: burmistrza odwołano za łapówki, {1}. Twoja łapówka wyszła na jaw: czeka cię sąd.
+Przekupstwo
+Sąd: jesteś z powrotem w kraju, w którym cię szukają. Skradzione wróciło do kasy miasta: {1}.
+Burmistrz
+Gospodarka
+Miasto podnosi się po klęsce.
+Z twoją pomocą
+Pomnik
+Dzielnice
+Kupić przez burmistrza
+Budynek
+Okazja już przepadła.
+Wykupić: {1}
+Budynki miejskie sprzedaje się tylko przez ratusz. W papierach będzie «sprzedaż zbędnego mienia», a różnica trafi do burmistrza osobiście.
+Do kasy miasta
+Burmistrzowi do ręki
+O burmistrzu mówią: bierze i się nie krępuje.
+O burmistrzu mówią: człowiek ostrożny, bierze tylko od tych, których zna.
+O burmistrzu mówią: uczciwy człowiek. Z takimi propozycjami się tam nie chodzi.
+W tym tygodniu już tam był<eś|aś>.
+Złożyć propozycję
+Burmistrz wzywa policję. Będzie sąd.
+Burmistrz pokazuje ci drzwi i opowiada o tym całemu miastu.
+Burmistrz udaje, że nie rozumie. Mało cię tu znają.
+Ratusz sprzedaje: {1}. W papierach «zbędne mienie».
+Umowa zawarta. Budynek jest twój: {1}. Dochód z tego, co się tu zarabia.
+Opór wobec policji
+Podpalenie
+Zabójstwo
+Ciężka zbrodnia
+Napad z bronią
+Napad
+Próba napadu
+Rabunek
+Próba rabunku
+Rozbój i wymuszenie
+Wymuszenie
+Włamanie
+Nielegalny proceder
+Próba przekupstwa
+Dezercja
+Przewóz kradzionego
+Ukrywanie kradzionego
+Przyznanie się
+Donos dawnego wspólnika
+Kradzież
+Ucieczka
+Kradzież z kasy miasta
+Dług
+Porcja chleba
+Osiłek z sąsiedniej celi zabrał ci chleb i patrzy, co będzie. Cały stół też patrzy. Łyżki zamarły.
+Odebrać siłą
+Nie dał<eś|aś> się.
+Zabolało.
+Oddać mu i drugą połowę
+Zgłupiał. Nazajutrz przyniósł cukier.
+Zawołać strażnika
+Chleb wrócił. Rozmowy przy stole ucichły na długo.
+Koperta była otwarta i zaklejona krzywo. Pismo znajome, dwie linijki zamazane atramentem, za to reszta jest cała twoja: w domu deszcz, sąsiad sprawił sobie gęś, czekają na ciebie.
+Przeczytać znów i odpisać
+Odpowiedź pisał<eś|aś> trzy wieczory. Najlepiej wyszło o gęsi.
+Czytać na głos całej celi
+O gęś martwili się wszyscy. Imię wybrano jej w głosowaniu.
+Rewizja
+W nocy przewrócili całą celę do góry nogami. Pod twoim materacem leży zaostrzony pręt. Widzisz go pierwszy raz, a człowiek z kotwicą nie wiedzieć czemu patrzy w sufit.
+Wziąć na siebie
+Karcer, zimno i wrzątek dwa razy dziennie. Za to plecy masz teraz kryte.
+«Nie moje»
+Nie uwierzyli, ale i nie udowodnili.
+Wskazać sąsiada
+Przeniesiono cię do innej celi. Plotka dotarła tam wcześniej.
+Partia z naczelnikiem
+Naczelnik więzienia szuka kogoś do szachów. Wszyscy odmówili: wygrać niebezpiecznie, przegrać przykro. Figury już stoją.
+Grać uczciwie
+Mat w trzydziestym ruchu. Pomilczał minutę, potem poprosił o rewanż.
+Przegrał<eś|aś> pięknie. Umiał to docenić.
+Dać mu wygrać
+Zauważył. Ale było mu przyjemnie.
+Cela pochwaliła. Szachownica do wieczora stała pusta.
+Karty z chleba
+Talia ulepiona z ośródki i podbarwiona burakiem. Stawką jest cukier, skarpetki i kolejka do prysznica.
+Siąść do gry
+Wygrał<eś|aś> damę pik i ją zjadł<eś|aś>.
+Skarpetki przepadły. Dobre były skarpetki.
+Sędziować
+Sędzia śpi najspokojniej ze wszystkich.
+Bunt
+Ze stołówki lecą miski. Ktoś podpalił materac, ktoś otworzył cudze drzwi. Straż cofnęła się do bramy i staje w szeregu.
+Wyprowadzić rannego strażnika
+Uścisnął ci rękę przez kraty. Papiery poszły w górę.
+Zamknąć się i czekać
+Rano pachniało spalenizną i kaszą.
+Stanąć na czele
+Wytrzymał<eś|aś> jedną noc. Opowiadać o niej będą dłużej.
+Abecadło
+Stary z sąsiedniej pryczy wyznał szeptem: nie umie czytać. Czterdzieści lat czytali mu inni i podejrzewa, że kłamali.
+Uczyć go wieczorami
+Najpierw przeczytał własny wyrok. Powiedział: «Składnie napisane».
+Czytać mu na głos
+Czytał<eś|aś> uczciwie. Nawet nudne miejsca.
+Człowiek w dobrym palcie przyszedł na widzenie, chociaż go nie znasz. «Wyjdziesz, to zawieziesz walizkę. Raz. A do tego czasu nikt cię tu nie ruszy».
+Zgodzić się
+Przekazano ci papierosy i cudze nazwisko.
+Nie obraził się. Zapisał.
+Szczurzyca Matylda
+Szczurzyca przychodzi co wieczór, siada przy drzwiach i słucha rozmów. Cela się spiera: donosi czy się nudzi.
+Dzielić się skórką
+Trzeciego wieczoru przyniosła guzik. Od naczelnika.
+Nauczyć ją nosić liściki
+Poczta ruszyła. Bierze w serze.
+Liścik zjadła. Widocznie przeczytała.
+Ząb
+Sąsiadowi spuchł policzek. Lekarz będzie w czwartek, a dziś jest piątek. Są nitka, drzwi i sześciu doradców.
+Ząb wyleciał na korytarz. Straż podniosła alarm.
+Żądać lekarza
+Waliła cała cela. Lekarz przyszedł w kapciach.
+Chór
+Ksiądz zbiera chór na święto. Tenorów nie ma, jest dwóch włamywaczy i jeden bardzo głośny oszust.
+Śpiewać
+Na wysokiej nucie pękła szyba. Kraty, niestety, nie.
+Przewracać nuty
+Przewrócił<eś|aś> dwie kartki naraz. Nikt nie zauważył.
+Stukanie w ścianie
+Za ścianą ktoś wystukuje litery. Trzecią noc z rzędu to samo słowo.
+Odczytać słowo
+«Trzecia cegła od lewej». Cegła naprawdę się rusza.
+Wychodzi «kasza». Możliwe, że jest po prostu głodny.
+Poszedł dowcip za dowcip. Śmiech był po obu stronach, przez metr cegły.
+Powiedzieć strażnikom
+Stukanie ustało. Cisza okazała się gorsza.
+Kucharz zachorował
+Kucharz zległ, kiedy spróbował swojego. W kuchni jest trzysta misek, worek kaszy i pół cebuli.
+Stanąć przy kotle
+O dokładkę prosili nawet z wieżyczki.
+Wynieść cebulę
+Dzielono ją nitką, na osiem części.
+Mundur naczelnika
+Naczelnik utył, a przegląd jest jutro. Stoi na korytarzu i trzyma spodnie rękami.
+Popuścić szwy
+Na przeglądzie oddychał. Pierwszy raz od roku.
+Zaszyć w podszewce skargę
+Inspektor znalazł ją, kiedy wieszał mundur. Kaszę zaczęto solić.
+Podwórze
+Na spacerze rozdano łopaty. Podwórze jest małe, niebo duże, strażnik marznie bardziej niż ty.
+Popracować z ochotą
+Ręce przypomniały sobie, że są rękami.
+Ulepić naczelnika
+Wyszedł podobny. Zwłaszcza brzuch. Sam przychodził popatrzeć.
+Sąsiad sędzia
+Nowy sąsiad sam był sędzią. Mówi, że wsadzał za mniejsze rzeczy, i prosi o górną pryczę.
+Oddać za lekcje prawa
+Rozbierał twoją sprawę dwa wieczory i znalazł w niej trzy błędy. Dwa twoje.
+Urządzić nad nim sąd
+Skazano go na mycie podłóg. Apelacji nie wniósł.
+Buty
+Człowiek wychodzi na wolność i zostawia buty. Dobre, prawie bez historii. Patrzą na nie wszyscy.
+Bić się o nie
+Zaproponować losowanie
+Wygrał człowiek z drewnianą nogą. Wziął jeden.
+Izba chorych
+Doktor jest zmęczony i dobry. «Coś dolega?» Mają tam czyste prześcieradła i okno na rzekę.
+Kaszleć przekonująco
+Tydzień nad rzeką. Parowce buczały osobiście dla ciebie.
+«Kaszel teatralny, piąty rząd», zapisał doktor.
+Pomóc mu przy chorych
+Nauczył cię bandażować i milczeć.
+Portret
+Strażnik prosi, żeby narysować jego narzeczoną z opisu. Opis: «ładna».
+Narysować
+Narzeczona powiedziała, że podobna. Ślubu nie odwołano.
+Wziąć chleb z góry
+Rysowały cztery osoby. Nos wyszedł zbiorowy.
+Ptak na korytarzu
+Na oddział wleciała kawka i nie może znaleźć wyjścia. Całe więzienie w milczeniu trzyma za nią kciuki.
+Wypuścić oknem pralni
+Odleciała. Tego wieczoru nikt nie klął.
+Zapamiętać, gdzie jest okno
+Ptak pokazał drogę. Pozostaje schudnąć.
+Cudza paczka
+Dostał<eś|aś> paczkę na cudze nazwisko. W środku skarpetki, słonina i ciasto z napisem «Dla Koli». Kolę przeniesiono w marcu.
+Wysłać za nim
+Ciasto zostało u ciebie: i tak by nie dojechało. Skarpetki doszły.
+Podzielić na całą celę
+Jedzono w milczeniu. Potem wszyscy chórem: «Dziękujemy, mamo».
+Okno
+Celę malują i na dwa dni przeniesiono cię do innej. Tam jest okno. Nie szpara, tylko okno: widać komin, róg targu i kobietę, która wiesza pranie.
+Patrzeć oba dni
+Pod wieczór wiedział<eś|aś>, że ma troje dzieci i nie ma klamerek.
+Wystrugać klamerkę i rzucić
+Doleciała. Następnego dnia powiesiła koszulę osobno, rękawem w twoją stronę.
+Klamerka trafiła wartownika. Do kolacji szukał snajpera.
+Spis ludności
+Przyszedł człowiek z ankietą: spisują wszystkich. Przy rubryce «miejsce zamieszkania» podniósł wzrok i czekał, co powiesz.
+«Tymczasowo tutaj»
+Tak zapisał. Tymczasowo. Przeczytał<eś|aś> to słowo dwa razy.
+Podać adres domowy
+Podał<eś|aś> ulicę, dom i który stopień skrzypi. Stopień też wpisał.
+Spacer w deszczu
+Na spacerze lunęło. Straż schowała się pod daszek i macha: do środka. Nikt się nie ruszył. Czterdzieści osób stoi z podniesionymi twarzami.
+Stać ze wszystkimi
+Przeziębiło się jedenaście osób. Nie żałował nikt.
+Odprowadzić starego, kaszle
+Szedł i trzymał dłoń na deszczu, do samych drzwi.
+Nowy
+Przyprowadzili chłopaka. Usiadł na brzegu pryczy w palcie i pyta, czy niedługo obiad. Dostał cztery lata. Wszyscy patrzą na ciebie: jesteś tu dłużej.
+Wyjaśnić, jak się tu żyje
+Pod wieczór zdjął palto.
+Oddać mu swój obiad
+Zjadł i się rozpłakał. Zupa nie ma tu nic do rzeczy.
+Odwrócić się
+Siedział w palcie trzy dni.
+Drzewo za murem
+Kiedy cię tu przyprowadzono, za murem sterczała gałązka. Dziś nad murem pokazał się czubek. Ktoś buduje w nim gniazdo.
+Patrzeć codziennie
+Pisklęta były cztery. Całe podwórze spierało się, które poleci pierwsze.
+Nie patrzeć: tak jest lżej
+I tak ci opowiadali. Co wieczór.
+Ostatni dyżur
+Stary strażnik ma dziś ostatni dyżur. «Odsiedziałem tu więcej niż ty», mówi i częstuje papierosem przez kraty.
+Pogratulować wyjścia na wolność
+Zaśmiał się i zapomniał zamknąć. Potem wrócił i przeprosił.
+Poprosić, żeby przekazał list
+List doszedł bez cenzury, pierwszy raz. Ani jednej zamazanej linijki.
+Nacięcia
+Bielono ściany i zamalowano twoje nacięcia. Ile dni minęło, wie teraz tylko kancelaria.
+Zacząć liczyć od nowa
+Pierwsze nacięcie wyszło najładniejsze.
+Więcej nie liczyć
+Dni stały się po prostu dniami. Niektóre nawet dobrymi.
+Napisać do kancelarii
+Odpowiedź przyszła po miesiącu: «Dużo».
+Świat na zewnątrz
+W strzępie gazety jest reklama rzeczy, której nigdy nie widział<eś|aś>. Wszyscy się spierają, do czego służy. Pani na obrazku jest szczęśliwa.
+«To do zupy»
+Przegłosowano: do zupy. Nowy znał prawdę i zmilczał.
+Spytać nowego
+Wyjaśnił. Zrozumiał<eś|aś> każde słowo z osobna.
+Ogródek
+Na podwórzu pozwolono skopać grządkę: metr na dwa. Nasiona są jedne, a jakie, nikt nie wie.
+Kopać
+Wyrosła rzodkiewka. Dzielono uczciwie, przy świadkach.
+Pilnować nocami
+Kraść przyszło dwóch. Rzodkiewki nie ruszyli: podlewali.
+Sąsiad nie umie czytać. Przyszedł do niego list i prosi ciebie. W liście jest napisane, że nikt już nie będzie na niego czekać.
+Przeczytać, jak jest
+Kiwnął głową. W nocy powiedział w ciemność: «Dziękuję, że bez kłamstwa».
+Przeczytać co innego
+Wymyślił<eś|aś> krowę i siostrę. Prosił, żeby o krowie jeszcze raz.
+Nauczyć go czytać
+Do wiosny przeczytał sam. I siadł pisać odpowiedź, drukowanymi literami.
+Ostatnia strona
+We wszystkich powieściach z więziennej biblioteki wyrwano ostatnią stronę. Trzeci wieczór cela się spiera, kto zabił ogrodnika, i tylko ty doczytał<eś|aś> do miejsca, w którym to już prawie jasne.
+Wymyślić zakończenie
+Zabił kamerdyner, ale z litości. Cela płakała. Teraz przynoszą ci wszystkie książki po kolei.
+Powiedzieć szczerze: «Nie wiem»
+Spór wszedł w drugi miesiąc i zrobił się prawniczy. Ogrodnika prawie uniewinniono.
+Komisja
+Przyjechała komisja i pyta, czy są skargi. Za plecami komisji stoi naczelnik i uśmiecha się tylko do ciebie.
+«Jest: zupa»
+Zupę poprawiono. Naczelnik uśmiecha się teraz rzadziej.
+«Skarg nie ma»
+Komisja zapisała i pojechała na obiad. Nie tutaj.
+Poskarżyć się na pogodę
+To też zapisali. Wiosną przyszła odpowiedź: podjęto kroki.
+Dziś mija równo tyle a tyle lat, odkąd cię tu przyprowadzono. Ktoś z celi pamięta datę lepiej niż ty i daje ci guzik.
+Przyszyć go
+Palto już się zapina. Zostaje doczekać pogody.
+Postawić go w kartach
+Wygrał<eś|aś> drugi.
+Guzik pojechał transportem wcześniej niż ty.
+Cela
+Drzwi zamknęły się tak, jakby na zawsze. Sześć prycz, pięć par oczu. Starszy, z wytatuowaną kotwicą, wskazuje głową miejsce przy drzwiach: «Kto nowy, śpi w przeciągu. A może masz coś do powiedzenia?»
+Położyć się przy drzwiach
+Przez tydzień badał<eś|aś> przeciąg. Przychodził punktualnie o trzeciej.
+Opowiedzieć historię
+Słuchali do rana. Dali ci miejsce przy oknie: za ciąg dalszy.
+«Mam: posuń się»
+Znowu tutaj
+Starszy z kotwicą nawet się nie zdziwił. «Pryczę trzymaliśmy. Poduszkę, co prawda, przegraliśmy». Na ścianie nadal są twoje nacięcia.
+Uściskać starszyznę
+Nalali ci herbaty, czarnej jak wyrok.
+Odegrać poduszkę
+Poduszka wróciła, a z nią koc.
+Teraz i koc nie jest twój.
+Lec twarzą do ściany
+Nacięcia trzeba było ciągnąć dalej.
+Ostatni wieczór
+Strażnik przyniósł herbatę w szklance, nie w kubku, i długo nie odchodził. Jutro rano. Za oknem ktoś uczy się grać na harmonii.
+Napisać do domu
+List wyszedł długi. O jutrze nie ma w nim ani słowa.
+Słuchać harmonii
+Pod noc melodia wreszcie wyszła.
+Siedzieć cicho
+nerwy spokojniejsze, straż zadowolona
+Pracować w hali
+$1 dziennie, straż +, rośnie fach
+Biblioteka
+prawo i nauka rosną, nerwy spokojniejsze
+Podwórze i ciężary
+siła i walka, zdrowie
+Trzymać z bandą
+szacunek +, straż -, przydatne znajomości
+Szykować ucieczkę
+podkop rośnie, ale mogą złapać: wyrok +10%
+Fiodor Kriaż
+Uprowadził z rynku osła z brązu. Osioł waży tyle co prawdziwy.
+Taczka Kriaża
+Koło smarowano wczoraj, na obręczy jest pył z brązu.
+Kalendarz księżycowy
+Tamtej nocy był nów: ciemno choć oko wykol.
+Czapka
+Takie czapki sprzedają na targu setkami.
+Ślad koła
+Prowadzi z rynku do rzeki i tam się urywa.
+Zamiatacz
+Zamiatałem rynek koło północy.
+Osioł odjechał na taczce, a taczka skrzypiała.
+Przy pełni księżyca wyraźnie widziałem twarz Kriaża.
+Rano osła już nie było.
+Twarzy nie widziałem, tylko czapkę, taką jak u Kriaża.
+Żona Kriaża
+Mąż cały wieczór naprawiał dach.
+Taczki nie ruszał: jest zepsuta od wiosny.
+O dziesiątej piliśmy herbatę z sąsiadką.
+W nocy chrapał jak zawsze.
+Taczkę pożyczył sąsiad, oddał rano.
+Klara Miller
+Sprzedawała bilety na koniec świata. Koniec nie nastąpił, pieniędzy nie zwróciła.
+Kwit z drukarni
+Afisze zamówione 3 maja, podpis Klary, złożony w mieście.
+Tabliczka na kiosku
+«W środy zamknięte».
+Bilet
+Na odwrocie pieczątka «Towarzystwo Astronomów».
+Afisz
+«Koniec świata 12 maja. Wstęp $1».
+Kupujący
+Afisz zobaczyłem przy dworcu.
+Bilet kupiłem u niej osobiście, w środę, w kiosku.
+Dwunastego czekałem do nocy. Nic.
+Pieniędzy mi nie zwrócono.
+Bilet kupiłem w kiosku, sprzedawcy nie dojrzałem.
+Siostra Klary
+Klara jest dobra, karmi gołębie.
+Całą wiosnę mieszkała u mnie nad morzem i nigdzie nie wyjeżdżała.
+O astronomach nic nie wie.
+Pieniędzy nie ma do dziś.
+Do miasta jeździła raz, do dentysty.
+Roman Strigun
+Obrabował bank i zastrzelił stróża. Wziął akurat na nowy kapelusz.
+Rewolwer Romana
+Przerdzewiały na wylot, nie strzelał od dwudziestu lat.
+Zegar bankowy
+Zatrzymany przez kulę o 22:40.
+Rozkład jazdy
+Ostatni pociąg z Zarzecza przyjeżdża o 23:30.
+Kapelusz
+Rozmiar 62, znaleziony przy banku.
+Kasjer
+Bandyta wszedł przed zamknięciem.
+Zastrzelił stróża z tego oto zardzewiałego rewolweru.
+Uciekając, zgubił kapelusz.
+Głos miał niski.
+Strzelał z czegoś nowiutkiego, błyszczącego.
+Siostra Romana
+Roman jeździł do Zarzecza, do ciotki.
+Wrócił ostatnim pociągiem o dziewiątej wieczorem.
+Od razu się położył i nie wychodził.
+Kapeluszy nie nosi, nie jest mu w nich do twarzy.
+Wrócił ostatnim pociągiem, koło północy, cały w sadzy.
+Agata Wieriesk
+Dosypała soli do konfitur rywalek na jarmarku. Troje sędziów jest w szpitalu.
+Protokół
+Słoiki zapieczętowano o 11. Wszystkie pieczęcie całe.
+Zdjęcie z jarmarku
+Agata w chustce przy stołach. Zdjęcie nie jest kolorowe.
+Sklepikarz
+W piątek sól kupiła kobieta w niebieskiej chustce.
+Przepis zwyciężczyni
+Maliny, cukier i szczypta soli.
+Sędzia konkursu
+Próbowaliśmy po łyżce z każdego słoika.
+O trzeciej zrobiło nam się niedobrze.
+O pierwszej widziałem, jak Agata otwiera cudzy słoik.
+Tylko jej słoik był słodki.
+Rano Agata kręciła się przy cudzych słoikach, zanim je zapieczętowano.
+Przyjaciółka Agaty
+Agata smaży konfitury od czterdziestu lat.
+Chustek nie nosi, od wełny kicha.
+Rywalek jej żal.
+Nagroda jej niepotrzebna, potrzebna jej sława.
+Chustek ma pięć, wszystkie niebieskie, jak u każdej.
+Tichon Gracz
+Ukradł ulubioną gęś burmistrza. Gęś zniknęła we wtorek.
+Pióro
+Szare, gęsie, z kieszeni Gracza.
+Weterynarz
+Gęś burmistrza jest biała, bez jednej plamki.
+Most
+Zamknięty do remontu od poniedziałku.
+Rachunek [1950:z karczmy|z baru]
+Gracz, wtorek: kapuśniak i pieróg, 14:10.
+Stróż burmistrza
+Gęś spacerowała przy stawie do obiadu.
+We wtorek Gracz niósł białą gęś przez most.
+Gęś krzyczała «gę», poznałem głos.
+Potem poszedłem do burmistrza.
+We wtorek Gracz kręcił się przy stawie z workiem.
+Karczmarz
+Gracz to mój stały gość.
+We wtorek siedział od rana do nocy i nic nie zamawiał.
+Gęsi przy nim nie widziałem.
+Worek? On zawsze jest z workiem.
+We wtorek przyszedł na obiad, zjadł kapuśniak i wyszedł o trzeciej.
+Nina Łastoczkina
+Podpaliła sklep z kapeluszami konkurenta. Spłonęło czterdzieści kapeluszy.
+Strażacy
+Ogień zaczął się w piwnicy. Okien w piwnicy nie ma.
+Klucz od piwnicy
+Jest jeden, właściciel nosi go na szyi.
+Komunikat o pogodzie
+Całą noc lał deszcz.
+Bilet do kinematografu
+Na 21:00, na nazwisko Niny, naddarty.
+Właściciel sklepu
+Z Niną od dawna jesteśmy pokłóceni.
+Wrzuciła pochodnię przez okno piwnicy, widziałem.
+To były najlepsze kapelusze w mieście.
+Klucz mam zawsze przy sobie.
+Wieczorem widziałem ją przy sklepie, uśmiechała się.
+Brat Niny
+Nina muchy by nie skrzywdziła.
+Cały wieczór spacerowaliśmy pod gwiazdami.
+Kapelusze szyje najlepiej ze wszystkich.
+Właścicielowi dawno wybaczyła.
+Cały wieczór była w kinematografie, wróciła przemoczona.
+Puścić z upomnieniem
+Grzywna
+Roboty publiczne
+Więzienie
+Najwyższa kara
+W domu troje dzieci i babcia z charakterem. Nikt w rodzie nie stawał dotąd przed sądem.
+Szkodę już naprawiono, nawet z ciastem.
+Całe miasto prosi o łagodność. Jeden podpis łapą.
+To już trzeci raz. Poprzednie dwie sprawy leżą w grubszej teczce.
+Poszkodowana została bez drew i bez wiary w ludzi.
+Na przesłuchaniu był śmiech. Głośny, według protokołu.
+Odpowiada spokojnie i patrzy prosto w oczy.
+Powtarza słowo w słowo.
+Wzrusza ramionami: tak właśnie było.
+Ociera czoło i prosi o wodę.
+Zaczyna opowiadać o pogodzie.
+Patrzy na ławę oskarżonych, potem w podłogę.
+Sprzeciw uwzględniony: to nie ma nic do sprawy. Sędzia marszczy brwi.
+Świadek tylko wzruszył ramionami. Przysięgli ziewają.
+Dowód dobry, ale nie na to. Sala chichocze.
+Mowa obrony
+Twój klient jest niewinny, a świadek oskarżenia gdzieś kłamie. Złap go na tym.
+Wybierz zdanie świadka, potem dowód, który mu przeczy, i naciśnij «Przedstawić». Przykład: świadek widział twarz przy księżycu, a dowód mówi, że księżyca nie było.
+Błąd kosztuje zaufanie sądu: po trzech (w trudnej sprawie po dwóch) sprawa przegrana. «Naciskać» podpowiada: kto kłamie, częściej się denerwuje, ale uczciwy czasem też. Im mniej błędów, tym więcej gwiazdek.
+Klient jest niewinny, ale świadek oskarżenia przysięga, że nie. Gdzieś kłamie.
+Twój dawny klient otworzył sklepik i nazwał ciasto twoim imieniem. Ciasto z kapustą.
+Rozprawa sądowa
+Jeden z dwóch świadków kłamie. Znajdź kłamstwo, a będzie jasne, czy ten człowiek jest winny. Potem wybierz karę.
+U góry jest przełącznik: świadek oskarżenia i świadek obrony. Wybierz zdanie, potem dowód, który mu przeczy, i naciśnij «Przedstawić». Kłamało oskarżenie: człowiek niewinny. Kłamała obrona: winny. Po trzech błędach trzeba rozstrzygać na ślepo.
+Prawo zaleca zwykłą karę. Okoliczności łagodzące obniżają ją o stopień, obciążające podnoszą o stopień, ale nie wyżej niż do więzienia, chyba że samo prawo zaleca najwyższą karę. Każdy źle przedstawiony dowód kosztuje gwiazdkę.
+Sprawa na dziś: dwóch świadków i jeden z nich trochę skłamie. Sala już pełna, bufet też.
+Na ulicy ukłonili ci się obaj: i skazany, i ten drugi. Mówią, że wyszło sprawiedliwie.
+egzekucja z wyroku sądu
+nadziei prawie nie ma
+mało nadziei
+jak się poszczęści
+jest nadzieja
+duża nadzieja
+dożywotnio
+ dn.
+ rok
+ lat
+ lata
+ lat
+ mies.
+ mies.
+Porządku prawie nikt tu nie pilnuje.
+Policja patrzy tu jednym okiem.
+Policja tu nie śpi.
+Tutaj policjant stoi na każdym rogu.
+{1}. Zatrzymanie! Rozprawa sądowa za 3 dni.
+dni do egzekucji: 
+dożywotnio · odsiedziane 
+zostało 
+Jesteś w areszcie: posada przepadła.
+W twoim mieście nie ma więzienia. Transportem, w wagonie z kratą, przewieziono cię do miasta {1}.
+Wyrok się uprawomocnił: nie jesteś już burmistrzem.
+Skazanych na śmierć komisja nie wysłuchuje.
+Prosić można za: 
+Komisja zbiera się raz na dwa tygodnie.
+Komisja się zgodziła: jutro wychodzisz na wolność.
+Komisja odmówiła. Pomagają praca i dobre stosunki ze strażą.
+Skargę oddalono. Papier ładny, z herbem.
+Karę śmierci zamieniono na dożywocie.
+Sąd wyższy wyznaczył inny wyrok: {1}.
+Sąd wyższy skrócił wyrok. Zostało: {1}.
+Odpowiedź: «Rozpatrzono». Więcej w liście nic nie ma.
+Ułaskawienie: dożywocie zamiast śmierci.
+Ułaskawienie: zamiast dożywocia zostało 15 lat.
+Ułaskawienie: resztę wyroku skrócono o połowę.
+Jesteś na wolności. W ciągu dziesięciu dni lepiej przekroczyć granicę.
+Złapano cię na podwórzu. Wyrok +{1}.
+Sąd cię uniewinnił: {1}. Sędzia poprosił, żeby więcej nie wchodzić mu w oczy.
+Sąd skazał cię na śmierć. Jest czas na skargę i prośbę o łaskę.
+Wyrok: dożywotnie więzienie.
+Pierwszy raz: wyrok w zawieszeniu. Przez pół roku lepiej się nie narażać, bo dołożą.
+Sąd poprzestał na grzywnie: {1}.
+Wyrok: {1} więzienia.
+Sąd odbył się bez ciebie: wrócisz, to wyrok wykonają surowiej.
+Sprawa się przedawniła: w domu już cię nie szukają. Śledczy przysłał nawet pocztówkę.
+ Szacunek 
+ Straż 
+ Wyrok, dni: 
+Dzień sądu
+Sala pełna, ktoś przyniósł kanapki. Sekretarz czyta: {1}. Sędzia podnosi wzrok: «Co oskarżon<y|a> ma do powiedzenia?» Do rana sąd zdecyduje.
+Nie przyznaję się. Głos ma obrona
+Mówiono długo. Jeden przysięgły płakał, drugi liczył muchy.
+Adwokata nie było, mówił<eś|aś> we własnej sprawie. Wyszło krótko i po ludzku.
+Adwokata nie było, mówił<eś|aś> we własnej sprawie. Sędzia dwa razy spojrzał na zegarek.
+Przyznaję się i żałuję
+Na sali zrobiło się cicho. Uniewinnienia nie będzie, ale wyrok będzie krótszy.
+Oddać pieniądze: 
+Walizka wróciła do kasy miasta. Sędzia uśmiechnął się pierwszy raz tego dnia.
+Kara śmierci. Za trzy, cztery miesiące wyrok zostanie wykonany. Do tego czasu można wnieść skargę i prosić o łaskę. Albo wyjść wcześniej.
+Dożywotnie więzienie. Komisja pierwszy raz wysłucha cię za wiele lat. Od wyroku można się odwołać.
+Wyrok: 
+. Odwołać się można w ciągu miesiąca.
+ Powtórzono. Bez zmian.
+Wyrok
+{1}. Wstali wszyscy, nawet ci, którzy spali. Sędzia czytał równo, bez przecinków.
+Wysłuchać na stojąco
+Poprosić o powtórzenie
+Jesteś w więzieniu.
+Dni mijają…
+O świcie przybiegł kurier, zdyszany i bez czapki: egzekucja odwołana. Teraz to dożywocie.
+Amnestia: dożywocie zamieniono na dwadzieścia lat.
+Amnestia: wyrok skrócono o jedną piątą.
+Amnestia: w kraju święto, wyroki się skraca.
+Podkop znaleziono. Wyrok +{1}.
+W nocy zabrano ci koc i paczkę.
+Jesteś na wolności. To miasto {1}, na drogę do domu wydano ci {2}.
+Wyrok odsiedziany, jesteś na wolności.
+Sprawa: 
+Wyrok
+ albo grzywna 
+Możliwa kara śmierci
+Możliwe dożywocie
+Najwyższa kara nie grozi
+wyrok zaoczny, do domu nie wolno
+za granicą nikt cię nie szuka
+rozprawa za 
+sąd na ciebie czeka
+Znany adwokat
+Adwokat
+Potrzeba 
+Sławny adwokat ostrzy pióro.
+Adwokat przygotowuje się do rozprawy.
+Przygotować własną mowę · 2 h
+Sędzia zapisał «obstaje przy swoim» i podkreślił.
+Mowę dołączono do akt. Pomoże w dniu rozprawy.
+Potrzeba 20 energii.
+Uniewinnienie: 
+ · adwokat
+ · twoja mowa
+ · twoje nazwisko
+ · znajomość prawa
+ · dawne wyroki
+Sąd i prawo
+Zakłady są dozwolone. 
+Zakłady tylko z licencją. 
+Zakłady są zakazane. 
+Za długi mogą wsadzić na tydzień. 
+Za długi nie wsadzają. 
+Sąd jest niezależny, adwokat często pomaga.
+Sąd jest zależny, na adwokata nie ma co liczyć.
+Kodeks kraju
+Wyrok w zawieszeniu: zostało dni 
+Ciemne sprawki
+Drobna kradzież
+Łapówki na urzędzie
+Nielegalny interes
+Kasa miasta: wziąć 
+Kodeks karny
+Prawo jest łagodne. 
+Prawo jest zwyczajne. 
+Prawo jest surowe. 
+Jest kara śmierci: za zabójstwo
+ kilku osób
+, za dezercję w czasie wojny
+ i za kradzież całej kasy miasta. 
+Kary śmierci nie ma. 
+Jest dożywocie. 
+Dożywocia nie ma. 
+Najdłuższy wyrok: 
+Drugi wyrok jest o ćwierć dłuższy. Kilka spraw się sumuje. Przyznanie się, adwokat, mowa i zwrot pieniędzy skracają. Za granicą sprawa się starzeje: po kilku latach ją zamkną, jeśli nikt nie zginął.
+Jesteś na wolności
+Skargi i prośby
+Wyrok: 
+Kara śmierci.
+Dożywotnie więzienie.
+Odwołać się od wyroku
+Skargę już rozpatrzono, drugi raz nie przyjmują.
+Skargę przyjmują w pierwszym miesiącu. Już minął.
+Jedna próba. Jeśli się uda: wyrok krótszy o połowę, śmierć zamieniają na dożywocie, dożywocie na zwykły wyrok.
+Sławny · 
+Zwykły adwokat · 
+Prosić o ułaskawienie
+Za darmo, raz na pół roku. Pomagają odsiedziane lata, sława, zasługi wojenne i dobre stosunki ze strażą.
+Napisać prośbę · 
+Prośby czytają raz na pół roku. Dni do następnej: 
+Warunkowe zwolnienie
+Komisja wysłucha cię za: 
+Komisja jest gotowa cię wysłuchać.
+Prosić o zwolnienie · 
+Uciekać dziś w nocy?
+Jeśli cię złapią, wyrok wzrośnie o jedną dziesiątą. Jeśli się uda, będą cię szukać w tym kraju.
+Uciec
+Wyjść za bramę
+Więzienie: 
+ · wyrok numer 
+Stres
+Szacunek
+Straż
+Czym zapełnić dni
+Miesiąc
+Rok
+Do końca
+Uciekać!
+Zwolnienie
+Prośby
+Jedenaście osób już się zgadza. Dwunasta to ty, a wszyscy chcą na obiad.
+Przysięgł<y|a> na jeden dzień
+Winny, a kara na miarę. Sala wstała bez słowa.
+Skazano niewinnego. Po tygodniu znalazł się prawdziwy.
+ h
+Z kartoteką do ławy przysięgłych nie biorą.
+W tym tygodniu już zasiadał<eś|aś>.
+zawalenie się ruin
+Węgla starczy
+{1}: ostatnia zmiana w kopalni. Węgla już nie ma. Górnicy w milczeniu oddali lampy.
+{1}: w kopalni coraz głębiej i coraz biedniej. Mówią, że węgla zostało na parę lat.
+Drewna starczy
+{1}: tartak stanął. Dookoła same pnie, po horyzont.
+{1}: las dookoła wycinają szybciej, niż rośnie. Tartakowi zostało niewiele czasu.
+Ryb starczy
+{1}: sieci wracają puste. Rybakówkę zamknięto.
+{1}: połów z roku na rok mniejszy. Starzy mówią, że ryba odeszła.
+nic nie zostało
+na parę lat
+na jakieś pięć lat
+na jakieś dziesięć lat
+na długo
+Cholera
+{1}: cholera. Studnie zabite deskami, wodę wożą beczkami zza rzeki.
+Tyfus
+{1}: tyfus. Szpitale pełne, szkoły zamknięte, na targu pusto.
+Ospa
+{1}: ospa. Na drzwiach chorych rysują kredą krzyż, lekarze chodzą po domach z igłą.
+Hiszpanka
+{1}: hiszpanka. Kaszlą wszyscy, pogrzeby są codziennie. Ludzie witają się przez chustkę.
+Błonica
+{1}: błonica. Chorują dzieci. Matki nie śpią, lekarze też nie.
+Grypa
+{1}: wielka grypa. Pół miasta na zwolnieniu, tramwaje jeżdżą na wpół puste.
+stary stróż kopalni
+Stróż pokazuje pęk kluczy do drzwi, których nikt już nie otworzy. «Płacą mi do dziś. Widać zapomnieli skreślić. Ja nie przypominam».
+para staruszków
+Staruszkowie posadzili cię do herbaty z samowara. «Dzieci wołały nas do miasta. A gdzie nam od tych grobów? I jabłoń nasza jeszcze rodzi».
+wdowa po majstrze
+Wdowa po majstrze pamięta, gdzie stał każdy sklepik i kto w nim handlował. Opowiada tak, jakby ulica za oknem wciąż hałasowała.
+myśliwy odludek
+Myśliwy długo patrzył na ciebie zza płotu, potem jednak otworzył. «Cicho tu. I ma być cicho, o to mi chodzi». Dał ci na drogę suszonej dziczyzny.
+włóczęga z ruin [1950:karczmy|baru]
+[1950:W dawnej karczmie|W dawnym barze] włóczęga urządził całe gospodarstwo: piecyk z beczki, fotel bez nogi. «Czynszu nie ma, sąsiedzi nie hałasują. Czego chcieć więcej?»
+malarz, który szuka ciszy
+Malarz już trzeci rok maluje puste ulice. «W żywym mieście wszystko się rusza. A tutaj domy wreszcie stoją spokojnie».
+{1}: gołe ściany, stłuczone szkło, na podłodze zeszłoroczne liście. Nie ma tu czego brać.
+{1}: ktoś już wszystko wyniósł, nawet klamki. Na ścianie węglem: «Byliśmy tu».
+{1}: pod deską w podłodze blaszana puszka z monetami, {2}. Ktoś odkładał i nie wrócił.
+{1}: w szufladzie biurka zapomniana kasetka: {2}.
+{1}: w piwniczce skrzynka konserw. Nie wszystkie puszki się wydęły: jedzenia starczy na parę dni.
+{1}: paczka listów z {2} roku, przewiązana wstążką. Czytał<eś|aś> do zmroku: o weselu, o żniwach, o tym, jak wszyscy czekają na kolej.
+{1}: na ścianie zdjęcie: wesele, wszyscy się śmieją. Zostało na swoim miejscu.
+{1}: spróchniała deska pękła pod nogą. Otarcia i skręcona kostka.
+{1}: z sufitu runęła belka, cudem obok. Pył, kaszel, rozbity łokieć.
+{1}: w kącie ktoś śpi na szmatach. Obudził się, popatrzył na ciebie i odwrócił do ściany.
+Stróż z ratusza przyłapał cię w opuszczonym budynku. Grzywna za wejście: {1}.
+Właściciel działki przyłapał cię w swoich ruinach. Trzeba było zapłacić {1}, żeby nie wzywał policji.
+Noc w ruinach: {1}. Dach przecieka, po kątach szeleści, ale nie ma wiatru.
+Noc w ruinach: {1}. Zimą jest tu prawie jak na ulicy, tylko bez śniegu na kocu.
+{1}: ruiny opuszczonego miasta rozebrano na cegłę. Gdzie były ulice, teraz jest pole i chwasty.
+{1}: do opuszczonego miasta przyjechali nowi ludzie: {2}. Nad dachami znów jest dym.
+{1}: zamknięto ostatni sklep, wyjechali wszyscy, którzy mogli. Miasto jest opuszczone: okna zabite deskami, na rynku rośnie trawa.
+{1}: do opuszczonego miasta wrócili ludzie. Najpierw otworzyli [1950:karczmę|bar].
+W tłoku przy targu ktoś wyciągnął ci portfel: {1}. Policji w mieście prawie nie widać.
+W nocy do domu wleźli złodzieje: zniknęło {1}. Sąsiad wszystko słyszał, ale uznał, że to kot.
+W ciemnym zaułku zatrzymało cię dwóch i grzecznie poprosiło o {1}. Nie było o co się spierać.
+{1}: {2} idzie drogą z miasta {3}.
+Choroba: {1}. Potrzebny lekarz.
+składka na upiększenie miasta
+podatki mieszkańców i firm
+pensje służb
+utrzymanie budynków
+do kasy kraju
+pomoc z kasy kraju
+nadwyżka do kasy kraju
+służby ponad zwykłą miarę
+sprzedaż ziemi
+grzywny
+budowa
+remont
+dług
+przepisy miejskie
+Zestawienie kasy będzie za tydzień.
+Kasa miasta w zeszłym tygodniu
+{1}: zamknięto — {2}. Towar nie zarabiał na drogę do rynku zbytu{3}.
+ ({1})
+Przeszukać opuszczony budynek
+Tu nie jest opuszczone.
+Dziś już wszystko tu przeszukał<eś|aś>.
+Przenocować w ruinach
+Noc trzeba było spędzić na ulicy.
+Zajrzeć do ostatnich mieszkańców
+Nie ma tu kogo odwiedzić.
+Był<eś|aś> u nich w tym tygodniu.
+Miasto stoi opuszczone od {1} roku.
+ Ruiny rozebrano na cegłę.
+Mieszkają tu jeszcze: 
+ i 
+W pustych domach można poszukać, co zostało, i przenocować pod dachem. Nie ma tu kto cię łapać.
+W mieście jest {1}. Ostrożnie: można się zarazić.
+Podatek miejski
+Podatek kraju
+Dróg nie ma: towar sprzedają tylko tym, którzy sami przyjadą.
+Towar sprzedają na miejscu i wożą dalej po własnych drogach.
+Rynek zbytu dla tutejszego towaru: {1}, {2} km koleją: droga prawie nic nie zjada.
+Rynek zbytu dla tutejszego towaru: {1}, {2} km traktem: część utargu idzie na drogę.
+Rynek zbytu dla tutejszego towaru: {1}, {2} km złą drogą: droga zjada sporą część utargu.
+Roztopy: wozy grzęzną, handel w połowie stoi.
+Podatek łagodny: ludzie chętnie tu przyjeżdżają.
+Podatek ciężki: ludzie i interesy wyjeżdżają tam, gdzie lżej.
+Podatek zwyczajny.
+Kasa miasta jest pusta: policji płacą z opóźnieniem, na ulicach niespokojnie.
+Kasa miasta jest chuda: policji i lekarzom płacą co drugi raz.
+Chleb jest teraz drogi.
+Po żniwach chleb jest tańszy.
+Miasto puste: wchodzi, kto chce.
+Budynek jest miejski. Zastaną w środku, to będzie grzywna.
+Ruiny mają właściciela. Zastanie w środku, to trzeba będzie zapłacić.
+o sporną granicę
+o kopalnie
+o cieśninę i cła
+przez strzał na defiladzie
+o ziemie zbożowe
+Wojna: {1} kontra {2}, {3}. Trwała lat: {4}.
+{1}, kraj {2}. Pogrzeby były codziennie, szkoły stały zamknięte.
+Krach bankowy, kraj {1}: banki zamknięto na miesiąc, fabryki stanęły.
+Nieurodzaj, kraj {1}. Chleb na kartki, po wsiach jedli lebiodę.
+Wielki pożar: w mieście {1} spłonęła cała dzielnica.
+Kronika: lata przed tobą
+To, co było przed twoimi narodzinami. Starzy pamiętają to lepiej niż wczorajszy dzień.
+Dzieje
+szeregowy
+sierżant
+porucznik
+pułkownik
+generał
+Pierwszy tydzień: uczą kopać. Kopanie okazało się głównym rzemiosłem wojennym.
+Kuchnia została w tyle, za to orkiestra dogoniła. Maszerujesz przy marszu i o głodzie.
+W sztabie jest nowa mapa. Starą oddano kucharzowi, zostały na niej plamy zaopatrzenia.
+Deszcz trzeci tydzień. Buty żyją własnym życiem i chodzą osobno.
+W nocy po tamtej stronie śpiewali. Melodia znajoma, słowa obce.
+Przyszła poczta. Komuś przysłali skarpetki i omawia je cała kompania.
+Mówią, że to ostatnia ofensywa. Poprzednim razem też mówili.
+Wiosna, a nad ziemią niczyją śpiewa skowronek. Obie strony słuchają.
+Ktoś posadził na przedpiersiu cebulę. Wzeszła wcześniej niż rozkaz.
+medal «Za odwagę»
+medal za uratowanie towarzysza broni
+order, ciężki i na szpilce
+Dalej pamiętasz tylko niebo i czyjeś ręce pod pachami.
+Ściemniło się. Obie strony wróciły tam, skąd ruszyły, i obie nazwały to sukcesem.
+Okop zdobyty. Znalazła się w nim herbata, jeszcze ciepła, i list w obcym języku.
+Front przerwany. Sztab wyjeżdżał [1940:furmankami|ciężarówkami], mapę zapomniano na stole.
+Wszystko zostało prawie na swoim miejscu. Oprócz ludzi.
+Linia przesunęła się do przodu. Na mapie to grubość ołówka.
+Przełom! Wróg się cofa i porzuca kuchnie. Kuchnie są gorące.
+Siła i zręczność niższe o 2. Ciężka praca i kierownica nie dla ciebie, póki nie ma protezy.
+Zręczność i wytrzymałość niższe. Każdy krok jest dwa razy cięższy, z protezą lżej.
+Szczęście niższe o 2. Kierowcą nie zostaniesz i do szeregu nie wezmą.
+Ślepota
+Szczęście niższe o 3. Praca tylko taka, gdzie się słucha i mówi: szkoła, radio, telefon, muzyka, ratusz. Za kierownicę nie wolno.
+Boks
+Rękawice, sędzia i gong. Cenią szybkich.
+Zapasy
+Mata, chwyty, uczciwe zasady. Cenią silnych.
+Walki w piwnicy
+Bez zasad i bez lekarza. Płacą potrójnie, za drzwiami policja.
+Student w okularach
+zdjął okulary i nie widzi przeciwnika
+Piekarz Sawwa
+ugniata wszystko, co mu wpadnie w ręce
+Listonosz Ryś
+kibicują mu wszystkie psy z dzielnicy
+Tragarz Tichon
+milczy, bo liczy ciosy
+Młynarz Żarno
+głuchy na oba uszy, gongu nie słyszy
+Marynarz Kotwica
+kołysze się nawet na lądzie
+Kowal Gromow
+wita się tak, że palców szuka się potem
+Rzeźnik Głaz
+przed walką przeprasza
+Mistrz Żelazny Marek
+przegrał raz, z zegarem
+Pieśni ludowe
+Walce i romanse
+Orkiestra dęta
+Jazz
+Tango
+Rock and roll
+Ballady z gitarą
+Muzyka elektroniczna
+skrzypce
+perkusja
+bas
+trąbka
+akordeon
+fortepian
+głos
+szybka
+wolna
+żartobliwa
+Trzy Walizki
+Późny Tramwaj
+Północny Wiatr
+Miedziany Czajnik
+Sąsiedzi z Dołu
+Księżycowi Stolarze
+Drugi Oddech
+Wyjście Awaryjne
+Rudy Kot
+Pełny Wagon
+Ostatni
+Mokry
+Sąsiedzki
+Nocny
+Papierowy
+Stary
+Zakochany
+Cudzy
+Niebieski
+Pijany
+tramwaj
+parasol
+peron
+śnieg
+listonosz
+walc
+latarnik
+kufer
+lampion
+deszcz
+adres
+bęben
+Na ulicy, przy fontannie
+Kawiarnia
+Klub
+Teatr
+Stadion
+Podłoga chodzi. Bufetowa tańczy z gaśnicą.
+Przy ostatniej nucie nikt nie klaszcze: boją się ją spłoszyć.
+O zegarkach zapomniano. O suficie też.
+Śmiech, potem cisza, potem są twoi.
+Śpiewają wszyscy. Ty tylko trzymasz mikrofon.
+Szybka była szybsza niż sala.
+Wolno. Za wolno. Ktoś ziewnął w tonacji.
+Solo podobało się temu, kto je grał.
+Żart doszedł do piątego rzędu i tam został.
+Główna piosenka poszła nie w porę.
+Inne życie
+{n} Przez pierwszy tydzień wszyscy mówią szeptem, jakby cię nie chcieli obudzić. Potem nudzi się to i im, i tobie.
+Uczyć się od nowa
+Trzeciego dnia zawiązał<eś|aś> sznurowadło. Dziesiątego cudze.
+Znaleźć takich samych i pogadać
+Uzbierała się ich cała kawiarnia. Żartują tak, że zdrowi się rumienią.
+Zasłonić okna
+Po tygodniu zasłony rozsunęła sąsiadka. Bez pukania, za to z zupą.
+Renta
+Przyszło pismo z trzema pieczęciami: przyznano ci rentę inwalidzką. W rubryce «przyczyna» ktoś wykaligrafował: «Ojczyzna».
+Podpisać
+Pieniądze będą przychodzić co tydzień.
+Alarm w jednostce
+Wojna. Twoja jednostka wyrusza dzisiaj. Na placu jest dziwnie cicho, nawet starszy sierżant mówi zwykłym głosem.
+Iść razem ze wszystkimi
+Podać się do dymisji
+Raport przyjęli w milczeniu. Atramentu użyczyli swojego.
+Wezwanie do wojska
+Listonosz wręczył je za podpisem i nie wiadomo czemu przeprosił. Stawić się z łyżką, kubkiem i zmianą bielizny. Trwa wojna i kraj przypomniał sobie, jak masz na imię.
+Stawić się w punkcie zbornym
+Ukryć się u znajomych
+Trzy tygodnie na cudzym strychu. Wezwanie wróciło z dopiskiem «adresat wyjechał». Na rynku lepiej się nie pokazywać.
+Patrol przyszedł trzeciego dnia: ktoś z sąsiadów umie liczyć talerze.
+Papiery chodzą po kancelariach z dziesięć dni. Jeśli do tego czasu będziesz po drugiej stronie granicy, prawo tego kraju cię nie dosięgnie. Jeśli nie, przyjdzie patrol.
+Patrol
+Dwóch z opaskami i trzeci z papierem. W papierze twoje nazwisko, napisane bez błędów.
+Iść z nimi
+Propozycja przed walką
+Człowiek pachnie cygarem i cudzymi pieniędzmi. «W sobotę kładziesz się w drugiej rundzie. Tu jest {n}. Jak się nie położysz, to położysz się w niedzielę».
+Wziąć i się położyć
+Upadł<eś|aś> pięknie. Chłopiec na galerii się rozpłakał: postawił na ciebie piątaka.
+Wzruszył ramionami i postawił na ciebie.
+W niedzielę czekało na ciebie trzech. Za to w sobotę wygrał<eś|aś>.
+Wziąć pieniądze i wygrać
+Wygrał<eś|aś> i zarobił<eś|aś> podwójnie. W nocy ktoś długo milczał pod twoimi oknami.
+Pobili cię uczciwie i to boli najbardziej.
+Spór o nazwę
+{n} uważa, że nazwiska na afiszu trzeba pisać według alfabetu. {Jego|Jej} nazwisko zaczyna się, rzecz jasna, na właściwą literę.
+Pisać według alfabetu
+Afisz zrobił się dłuższy, a zespół zgodniejszy.
+Pisać tylko nazwę
+Wszyscy obrazili się po równo. To też jest jedność.
+Wielbiciel
+Jeździ za tobą już trzecie miasto z rzędu, zna wszystkie słowa i poprawia, kiedy się mylisz.
+Niech nosi instrumenty
+Nosi ostrożnie i opowiada o tobie na wszystkich dworcach.
+Podpisać zdjęcie
+Poprosił, żeby napisać: «Słowa w drugiej linijce się zgadzają».
+Krytyk
+W gazecie piszą: «Muzycy śmiało obeszli się bez talentu». Podpis nieczytelny.
+Wydrukować to na afiszu
+Ludzie poszli sprawdzić osobiście.
+Ćwiczyć na złość
+Krytyk przyszedł znowu i zapomniał ołówka.
+Walizka bez rączki
+Instrument pojechał wagonem bagażowym nie tam, gdzie trzeba. Przyszła depesza: «Gra dobrze, oddamy jutro».
+Grać na tym, co jest
+Garnek brzmiał uczciwie. Prosili o bis, z garnkiem.
+Wypożyczyć · $9
+Na wypożyczonym ktoś wydrapał: «Głowa do góry».
+Radio zaprasza
+Dają sześć minut na żywo, między prognozą pogody a cenami zboża.
+Zagrać coś nowego
+Słychać cię było w każdej kuchni.
+Zboże podobało się bardziej.
+Zagrać coś pewnego
+Spiker zapomniał podać ceny i nikt tego nie zauważył.
+Sobowtóry
+W sąsiednim mieście występuje zespół pod twoją nazwą. Fałszują, podobno, ale z duszą.
+Przyjechać i wyjść razem z nimi
+Publiczność wybierała prawdziwych i się pomyliła. Za to było wesoło.
+Podać do sądu · $12
+Sędzia poprosił, żeby zaśpiewać. Wygrał<eś|aś> ze słuchu.
+Podkupują
+{n}: propozycja od słynnej orkiestry. Pensja, frak i własny haczyk na kapelusz.
+Dopłacić $30 i powiesić haczyk
+Przesądził haczyk.
+Puścić do orkiestry
+Na pożegnanie był duet. Potem jedno miejsce na scenie opustoszało.
+Piosenka na podwórku
+Dzieci śpiewają twoją piosenkę. Słowa mają inne, o kozie, i trzeba przyznać: zgrabniejsze.
+Wziąć zwrotkę o kozie
+Autorom wydano lody. Następnego dnia autorów było dwudziestu.
+Zaśpiewać im, jak trzeba
+Wysłuchały. «Z kozą lepiej».
+Brak sił. Najpierw odpocznij.
+rzecz pewna
+raczej się uda
+{1}: {2}. {3}To już na zawsze.
+{1}: to już na zawsze.
+Z pracą trzeba było się pożegnać.
+wojna
+Proteza ręki · 
+Proteza nogi · 
+Operacja oczu · 
+dla weteranów za darmo
+Wzrok wrócił.
+Zdjęli opatrunek. Pierwsze, co zobaczył<eś|aś>, to czyjeś okulary i uśmiech nad nimi.
+Nie pomogło. Lekarz długo mył ręce i milczał.
+Proteza skrzypi i pierwsza podaje rękę. Przyzwyczaisz się w tydzień.
+Proteza stuka o bruk głośniej niż but. Za to chodzisz o własnych siłach.
+Dostał<eś|aś> buty, łyżkę i numer. Buty są za małe.
+Burmistrza do wojska nie biorą.
+Zza krat do wojska nie biorą.
+Nie masz osiemnastu lat. «Podrośnij», powiedział [1950:pisarz|dyżurny] i oddał papier.
+Komisja popatrzyła i westchnęła: 
+do szeregu się nie nadaje
+. Puścili cię do domu.
+Posz<edłeś|łaś> na front.
+Wstąpił<eś|aś> do wojska.
+Nie wróci<ł|ła> z pola bitwy.
+Rana na froncie.
+: to już na zawsze.
+Miesiąc w szpitalu i znów jesteś w jednym kawałku.
+Pocisk trafił w sztab.
+Awans: 
+Dali ci pułk: masz stopień pułkownika.
+Front masz za sobą. Stopień: {1}, odznaczenie: {2}.
+Front masz za sobą. Stopień: {1}.
+Jednostka wróciła do koszar, a ty z nią.
+Pożegnali cię w wojsku z honorami i emeryturą.
+Miejsce w pracy na ciebie czekało.
+Opuści<ł|ła> front bez pozwolenia.
+Trzy noce lasem i cudzymi stodołami. Nie znaleźli cię, ale na rynku lepiej się nie pokazywać.
+Patrol czekał na ciebie przy drugiej stodole.
+Starszy sierżant spojrzał na ciebie i nic nie powiedział. Wyższej pochwały nie zna.
+Musztra, strzelnica, tor przeszkód. Pod wieczór buty zrobiły się w sam raz.
+Na torze utkn<ąłeś|ęłaś> pod drutem. Kompania czekała i dawała rady.
+Wprawa 
+Służba
+Nie jesteś w służbie.
+Zdezerterować?
+Odejść z wojska?
+Jak złapią, będzie sąd, a w surowym kraju w czas wojny za to wieszają. Jak nie złapią, i tak będziesz pamiętać.
+Stopień ci zostanie, żołd nie.
+Odejść
+Złożyć raport
+Front
+stopień: 
+ · bitwy za tobą: 
+ z 3
+ · żołd 
+Koszary, plac, warta. W czas pokoju wojsko ma jedno zajęcie: przygotowuje się.
+Zdrowie 
+ · wprawa 
+Ćwiczenia · 3 h
+Twoja jednostka stoi w innym mieście.
+Dla ciebie wojna się skończyła: nosze, pociąg, białe prześcieradła.
+Twoja służba dobiegła końca. Na dworcu gra orkiestra i nikt nie wie, w jakim tempie.
+Do domu jedzie z tobą 
+Do domu
+Przed tobą bitwa. Wojskiem dowodzisz ty.
+Za trzy tygodnie atak. Twoje zadanie: dojść do tamtego okopu.
+Do boju
+Dni do ataku: {1}. Czas płynie, gdy naciśniesz u góry «Dzień» lub «Tydzień».
+Uciec nocą przez las
+Minęło dni: {1}.
+W tym mieście nie ma ringu.
+Siniaki jeszcze nie zeszły. Dni do walki: 
+Lekarz przy drzwiach uścisnął ci ramię: na ring nie wolno.
+Z urazem nie wypuszczą.
+Lekarz przy drzwiach kręci głową: zdrowie poniżej 45.
+Trzeba mieć choć 35 energii.
+Leży i liczy lampy. 
+Sędzia podniósł twoją rękę. 
+Dla ciebie 
+Pierwsze miejsce w piwnicach kraju.
+Mistrzostwo kraju: {1}.
+ Jesteś <mistrzem|mistrzynią>!
+Sufit okazał się bliżej, niż się zdawało. 
+Sędzia podniósł cudzą rękę. 
+Za odwagę 
+Walka skończyła się wcześniej niż cios.
+ Zdrowie -
+ Obława! Wszystkich spisali, będzie sąd.
+wygrana
+przegrana
+Walki
+wygrane 
+ · przegrane 
+ · zarobek 
+ · tytuł jest twój
+ · szczebel 
+ z 9
+, moc 
+ · nagroda 
+Twoje szanse: 
+Do walki
+Ze stawką 
+Walka trwa dwie godziny. Przegrany traci stawkę, zwycięzca bierze drugie tyle od publiczności.
+legenda
+gwiazdy
+sława w okolicy
+miejscowa sława
+na razie bez sławy
+Trzeba mieć choć dwie własne piosenki.
+Afisze jeszcze nie wyschły. Daj miastu parę dni albo jedź do innego.
+Tu zapraszają tych, których miasto zna: trzeba 
+, masz 
+Wynajem kosztuje 
+Za późno: publiczność już śpi.
+Godzina bisów
+Udany wieczór
+Jakoś poszło
+Klapa
+Publiczność: 
+. Twoja część: 
+. Sława w mieście 
+, teraz 
+Trasa: pięć miast w jednej podróży.
+Pięć miast w jednej podróży: trasa się udała. Premia 
+, mówią o tobie wszędzie.
+Koncert: {1}, publiczność: {2}, {3}.
+Grał<eś|aś> dwie godziny. Kotka została do końca.
+Zgranie 
+wszyscy ucichli, a potem poprosili jeszcze raz.
+dobra piosenka.
+da się śpiewać.
+zrozumie ją tylko mama.
+Płyt jeszcze nie wymyślono. Za to piosenki śpiewa ulica.
+Na płytę trzeba czterech piosenek.
+Poprzednia płyta jeszcze nie ostygła. Dni do nowej: 
+Studio kosztuje {1}.
+Studia są tylko w miastach.
+Wyszła płyta.
+Płyta 
+ wyszła. Pieniądze idą co tydzień, póki ją pamiętają.
+własne nazwisko na afiszu
+Piosenki, próby, koncerty. W jednym mieście człowiek szybko się przejada, więc muzycy żyją w drodze: im więcej miast, tym głośniejsze nazwisko. Pracy rzucać nie trzeba.
+Nazwa: 
+Grać: 
+Wyjść do ludzi
+Pierwszy występ: «{1}».
+ · koncerty: 
+ · kunszt 
+ · zgranie 
+Sława
+Płyty przynoszą 
+Trasa: pięć różnych miast w 70 dni
+Koncert
+Droga
+Piosenki
+Zespół
+Twoja sława w tym mieście: 
+ na 100. 
+Niedawno tu grał<eś|aś>: przyjdzie niewielu.
+Dawno cię tu nie słyszeli.
+przyjdzie 
+ · wynajem 
+Próba · 2 h
+Na dziś wystarczy: sąsiedzi już stukają.
+Stąd nie ma biletów. Na mapie można wybrać drogę pieszo albo podwózkę.
+sława 
+ · niedawny koncert
+Piosenek jeszcze nie ma. Najlepiej pisze się w wielkiej radości i w wielkim smutku.
+Słowa nie idą. Dni do nowej piosenki: 
+Nowa 
+Nagrać płytę · {1}
+Piosenka zajmuje 3 godziny. Więcej niż ośmiu nikt nie pamięta.
+ na 100
+ · humor 
+Pożegnać
+Pożegnać się?
+ odejdzie z zespołu. Reszcie będzie przykro.
+W tym mieście chcą z tobą grać:
+Więcej muzyków tu nie ma do przyszłego miesiąca.
+, poziom 
+Zaprosić
+«Z <panem|panią>? Kiedyś. Jak ludzie o <panu|pani> usłyszą».
+ gra teraz z tobą.
+Jest was już pięcioro. Szóste nazwisko nie zmieści się na afiszu.
+Nie ma dokąd uciekać: dookoła jeden kraj.
+{1} {2}: bez koncertów nudno. Już nie w zespole.
+Świat mętniał rok po roku jak stare lustro i pewnego ranka zgasł.
+Wydalili cię z wojska za samowolne oddalenie.
+Wezwanie zostało po tamtej stronie granicy. Tutaj to tylko papier.
+Wojna się skończyła. Górą jest kraj {1}.
+Boks, zapasy i walki w piwnicy
+Muzyka: założyć zespół i jeździć z koncertami
+Punkt poborowy: iść na ochotnika
+Punkt poborowy: wstąpić do wojska
+Zakaz picia w miejscach publicznych
+Pić można w domu i [1950:w karczmie|w barze], ale nie na ulicy, nie w parku i nie na dworcu.
+Mniej pijackich bójek i urazów, na ulicach spokojniej.
+[1950:Karczmy|Bary] tracą utarg, a ludzie burczą: «już nawet piwa na ławce nie można wypić».
+{1}: na ulicach zakazano picia. Policjanci zabierają butelki, butelki się obrażają.
+Zakaz palenia w miejscach publicznych
+Nie palić w tramwaju, w biurach, w szpitalu i na sali kinowej.
+Miasto zdrowsze: mniej kaszlu, lżej w szpitalach, czystsze powietrze.
+Palaczy w mieście jest wielu i wszyscy są niezadowoleni. Trafiki tracą utarg.
+{1}: zakazano palenia w miejscach publicznych. Pod drzwiami każdego biura stoi teraz tłum z papierosami.
+Prohibicja
+Alkoholu nie sprzedaje się wcale: ani w sklepie, ani [1950:w karczmie|w barze].
+Mniej pijaństwa i chorób od niego.
+[1950:Karczmy|Bary] pustoszeją, wódkę wożą po cichu, przemytnicy się bogacą, na ulicach jest groźniej. Bardzo niepopularne.
+{1}: prohibicja. W aptekach niesłychany popyt na «miksturę od kaszlu».
+Godzina policyjna
+Po północy nie wolno być na ulicy bez powodu.
+Nocą prawie nie rabują, chuliganów brak.
+Nocny handel i rozrywki stanęły. Ludziom się to nie podoba.
+{1}: wprowadzono godzinę policyjną. Zakochani żegnają się punkt o północy.
+Niedziela bez handlu
+W niedziele sklepy są zamknięte.
+Ludzie odpoczywają z rodziną, Kościół jest zadowolony.
+Sklepy tracą dzień utargu.
+{1}: w niedziele sklepy zamknięte. Sklepikarze piją herbatę z żonami i nie wiedzą, o czym rozmawiać.
+Obowiązkowe szczepienia
+Wszystkie dzieci i wszystkich dorosłych szczepi się na ospę i inne choroby zakaźne.
+Epidemie przychodzą dwa razy rzadziej i zabierają mniej ludzi.
+Kosztuje to kasę miasta, a wielu boi się igły i kłóci z lekarzami.
+{1}: obowiązkowe szczepienia. Kolejka do felczera jest dłuższa niż po chleb.
+Oświetlenie ulic
+Latarnie na wszystkich ulicach do rana.
+Nocą jasno i bezpieczniej, wieczorem dłużej się handluje. Ludziom się podoba.
+Latarnicy i nafta kosztują kasę miasta co tydzień.
+{1}: na wszystkich ulicach zapalono latarnie. Gwiazd już nie widać, za to widać kałuże.
+Darmowe obiady w szkołach
+Każdy uczeń dostaje gorący obiad na koszt miasta.
+Dzieci zdrowsze, rodzice wdzięczni. Bardzo popularne.
+Drogo: kasa płaci co tydzień.
+{1}: w szkołach darmowe obiady. Wagarów ubyło, dokładek — nie.
+Zezwolić na domy gry
+Karty, ruletka i zakłady, z licencją miasta.
+Kasa pobiera opłatę od domów gry, przyjezdni wydają pieniądze w mieście.
+Rośnie przestępczość, ktoś przegrywa ostatni grosz. Porządni mieszczanie są przeciw.
+{1}: otwarto domy gry. Wieczorem na rynku jasno i głośno, rano — cicho i wstyd.
+Zezwolić na handel uliczny
+Stragany i wózki na ulicach, bez sklepu i czynszu.
+Więcej handlu, tańsze drobiazgi, ludziom się podoba.
+Na ulicach brudniej, a w ścisku więcej kieszonkowców.
+{1}: zezwolono na handel uliczny. Teraz pierogi same cię doganiają.
+Łapanie bezpańskich psów
+Służba miejska łapie bezdomne psy.
+Czyściej na ulicach, mniej ugryzień i chorób.
+Kosztuje, a wielu żal psów.
+{1}: zaczęto łapać bezpańskie psy. Psy w odpowiedzi przeszły na nocny tryb życia.
+Cisza po jedenastej
+Po 23 [1950:w karczmach|w barach] i klubach nie gra muzyka.
+Mieszkańcy się wysypiają i są zadowoleni.
+[1950:Karczmy|Bary] i kluby tracą wieczorny utarg.
+{1}: po jedenastej w mieście cisza. Harmonista przeszedł na szept.
+Prohibicja: alkoholu w mieście się nie sprzedaje.
+Przepisy miejskie
+Przepisy wprowadza burmistrz, w swoim mieście.
+Zakazy i zezwolenia. Każdy przepis ma swój pożytek i swoją szkodę: miasto będzie zdrowsze albo spokojniejsze, ale ktoś będzie niezadowolony, a coś kosztuje kasę miasta. Do przepisu się przywyka: niechęć do nowego cichnie w ciągu roku.
+Poparcie {1}% · kasa {2}
+Pożytek: 
+Szkoda: 
+Kosztuje kasę
+Przynosi kasie
+Przepis dopiero co wprowadzono: za wcześnie go znosić.
+Dziś już zmieniano przepisy.
+Znieść
+Wprowadzić
+Przepis zniesiony. Poparcie {1}%.
+Przepis wprowadzony. Poparcie {1}%.
+obowiązuje
+Przepisy miejskie: zakazy i zezwolenia
+Przepisy miasta: 
+droga
+Samochód
+Wóz
+Łódka
+[1940:Dogonił cię wóz. Woźnica|Dogoniła cię ciężarówka. Kierowca] przesuwa się: «Siadaj, w pojedynkę i tak nudno milczeć».
+Wsiąść
+Milczał całą drogę. Ale nie sam.
+Iść dalej pieszo
+[1940:Wóz zniknął|Ciężarówka zniknęła] za zakrętem. Po godzinie [1940:go|ją] wyprzedził<eś|aś>.
+Kładka przez strumień się zawaliła. Została jedna deska i czyjś napis «trzyma».
+Po desce
+Trzyma. Autor napisu wiedział, co pisze.
+Trzymała. Do ciebie. Schniesz i myślisz o autorze.
+Bród znalazła krowa. <Szedłeś|Szłaś> za nią.
+Z naprzeciwka idzie dwóch. Idą zbyt zgodnie i patrzą na twoją torbę.
+Iść prosto i patrzeć w oczy
+Przypomnieli sobie, że im w drugą stronę.
+Oczy im się spodobały. Portfel bardziej.
+Uciekać przez pole
+Po zoranym gonić nie chcieli: buty mieli nowe.
+Dogonili przy drugiej bruździe. Czapkę oddali.
+Przy drodze jabłoń. Niczyja, jeśli nie liczyć tabliczki «moja».
+Nabrać do kieszeni
+Kwaśne. Za to dużo.
+Tabliczka nie kłamała. Właściciel ma też psa.
+Przejść obok
+Zza drzewa cię pochwalono.
+Chmura położyła się na drodze i pierwsza kropla trafiła prosto za kołnierz.
+Przeczekać pod drzewem
+Pod drzewem stali już zając i listonosz. Posunęli się.
+Iść, nie z cukru jesteś
+Nie z cukru. A jednak rozmokł<eś|aś>.
+Staruszka niesie dwa kosze i udaje, że jej lekko.
+Wziąć kosze
+W koszach były cegły. Nakarmiła cię plackiem, też ważył swoje.
+Przywitać się
+«A dużo zdrowia», powiedziała z wyrzutem.
+Ślady na drodze są świeże i z pazurami. Krzaki przed tobą przycichły.
+Głośno śpiewać
+Krzaki sobie poszły. Słuch miały dobry.
+Piosenka się nie spodobała. Trzeba było bronić się kijem.
+Obejść polem
+W polu był spokój, a śladów więcej.
+Na kamieniu siedzi człowiek i naprawia but. «Idę dookoła świata, do waszej okolicy trzeci rok».
+Podzielić się jedzeniem
+Oddał ci mapę. Zaznaczone są na niej wszystkie studnie i jedna piekarnia.
+Życzyć powodzenia
+Zapisał życzenie. Ma ich cały zeszyt.
+W rowie leży portfel. Ładny. Podejrzanie suchy.
+Podnieść
+W środku cztery dolary i karteczka «nie wydawaj na głupstwa».
+Sznureczek, śmiech w krzakach. Zapłacił<eś|aś> chłopakom za naukę.
+Nie ruszać
+Krzaki westchnęły z zawodem.
+Rozstaje. Drogowskaz ktoś przekręcił, i widać, że niedawno.
+Iść według słońca
+Słońce nie zawiodło. Drogowskaz wyprostował<eś|aś>.
+Słońce zaszło za chmurę, a ty na bagno.
+Czekać na przechodnia
+Przechodzień wskazał drogę i spytał, kto przekręcił drogowskaz.
+Gwóźdź. Jeden na całą drogę, i to ty go znalazł<eś|aś>.
+Stanąć i zmienić koło
+Gwóźdź zabrał<eś|aś> ze sobą, żeby nie trafił się innym.
+Dojechać na tym
+Udało się dojechać. Koło ma teraz charakter.
+Stado przechodzi przez drogę. Pastuch śpi na ostatniej krowie.
+Czekać
+Przeszły sześćdziesiąt dwie. Jedna wróciła popatrzeć jeszcze raz.
+Przecisnąć się
+Udało się. Krowa polizała szybę.
+Rogi zostawiły autograf na błotniku.
+Na poboczu macha człowiek z wiolonczelą. Wiolonczela jest wyższa od niego.
+Podwieźć
+Grał całą drogę. Na wybojach wychodziło lepiej.
+W futerale była strzelba. I bardzo uprzejma prośba.
+Minąć
+Wiolonczela odprowadziła cię wzrokiem.
+Pod maską stukanie. Równe, jakby ktoś prosił, żeby go wypuścić.
+Stanąć i zajrzeć
+Śrubokręt poprzedniego właściciela. Pewnie szukał.
+Śpiewać głośniej niż stuk
+Przy drugiej zwrotce stuk się poddał.
+Przy drugiej zwrotce odpadło.
+Drogę rozmyło. Chłopi z koniem już czekają i nawet się z tym nie kryją.
+Zapłacić i przejechać · $2
+Wyciągnęli. Koń dostał swoją część.
+Z rozpędu
+Udało się przelecieć. Chłopi bili brawo, koń nie.
+Utkn<ąłeś|ęłaś> pośrodku. Cena wzrosła.
+Z mgły ktoś wyjechał naprzeciw. Jedzie środkiem i chyba czyta.
+Trąbić i trzymać się pobocza
+Udało się minąć. Pomachał książką.
+Książka okazała się ciekawsza. Leżysz w rowie.
+Stanąć i przeczekać
+Zatrzymał się obok i doczytał rozdział.
+Chłopaki sprzedają wodę przy studni, która jest darmowa.
+Kupić · $1
+Do wody dodali radę: za wzgórzem jest dziura. Nie skłamali.
+Nabrać na własną rękę
+Wiadro też było ich. Stanęło na ugodzie.
+Przy moście stoi człowiek w czapce służbowej i pobiera opłatę. Czapka jest od innego munduru.
+Zapłacić · $2
+Wypisał pokwitowanie. Na odwrocie czyjaś klasówka.
+Poprosić o papiery
+Papierów nie było. Most otworzył się sam.
+Papiery były. Z grzywną wyszło drożej.
+słoik z czymś żywym
+list z trzema pieczęciami
+tort, którego nie wolno przechylać
+okulary dla czyjejś babci
+skrzypce bez futerału
+Strata: 
+Wypadek w drodze.
+pogodnie
+mgła
+gołoledź
+, kratek: 
+, potem 
+, i tak do końca
+Paczka spóźniła się tak, że już na nią nie czekali. Nie zapłacili.
+Paczka się spóźniła. Zapłacili połowę: 
+Paczka dojechała na czas: 
+Na granicy poznali cię po rysopisie. Dalej jedziesz pod strażą.
+Zatrzymali cię na granicy: {1}. Grzywna {2} i dzień na komisariacie.
+W pobliżu nie ma sprawnego pojazdu
+Łódka po drodze nie pojedzie.
+Trasa niedostępna
+Zawrócił<eś|aś>.
+Dalej tylko pieszo.
+Dalej nie jedzie. Koniec trasy, ale nie twojej.
+Bak pusty. Samochód można zostawić tutaj i iść pieszo, on poczeka.
+Już późno. Trzeba nocować.
+Brak sił. Zrób postój albo zanocuj.
+Coś chrupnęło i pojechało osobno.
+Oś skrzypnęła i przysiadła.
+Pośpiech, kamień, kolano. Kamień cały.
+<Wszedłeś|Weszłaś> do miasta 
+Naokoło: las blisko, nogi lekkie, powinno się udać.
+Naokoło: jak się poszczęści. Patrole chodzą i tam.
+Naokoło: miejsce otwarte, wprawy mało. Raczej cię zauważą.
+Posterunek. Obejrzeli papiery i ciebie też. «{1}. Proszę przechodzić».
+Dwie godziny rowami i krzakami. Granica została z tyłu i niczego nie zauważyła.
+Patrol wyszedł z tych samych krzaków. Papiery były w porządku, droga nie: grzywna {1}.
+Tyle nie masz.
+Nie masz jedzenia na zapas.
+Za późno na postój, czas nocować.
+Masz siły i pełny żołądek.
+Ognisko, prowiant i godzina ciszy.
+Godzina na trawie. Chmura na górze była podobna do szefa.
+Noc pod dachem.
+Noc na tylnym siedzeniu. Masz teraz ten sam kształt.
+Noc w namiocie. Ktoś chodził dookoła i wzdychał.
+Noc pod gołym niebem. Gwiazdy dobre, ziemia nie.
+Rozłożyła cię choroba w drodze. Szukaj lekarza w najbliższym mieście.
+Benzyna jest tylko w miastach.
+Trzeba $5 na paliwo
+Wszystko w porządku.
+W drodze naprawia się własnymi częściami, a tych brak.
+Trzeba części albo 
+Gotowe, można jechać.
+Autobus dalekobieżny
+Taniej
+Pociąg osobowy
+Najszybciej lądem
+Parowiec
+Wodą
+Samolot
+Najszybciej
+Na dziś nie ma miejsc
+Brakuje pieniędzy na bilet
+Lot odwołany z powodu pogody — pieniądze za bilet oddano co do grosza!
+Nie ma tu drogi, na której można złapać podwózkę.
+Nocą na szosie nikogo. Lepiej poszukać noclegu.
+Przez godzinę nikt się nie zatrzymał (można czekać następną).
+Zatrzymał się kierowca, jedzie do miasta 
+Za oknem idą słupy, wszystkie w przeciwną stronę.
+Sąsiad rozkłada jedzenie, jakby jechał tydzień.
+Na przejeździe ktoś macha do wszystkich naraz.
+Droga skręciła i słońce przesiadło się na drugą stronę.
+W dole pola podobne do kołdry, którą szyli różni ludzie.
+Samolot ominął chmurę. Obraziła się.
+Stewardesa rozdaje landrynki i spokój.
+Brzeg odchodzi powoli, jakby jemu też było żal.
+Mewy sprawdzają bilety wszystkim, którzy jedzą.
+Na pokładzie spierają się, gdzie jest północ. Kapitan się nie wtrąca.
+około 
+Granica: {1}. Obejrzeli papiery i oddali.
+Dalej
+Od razu na miejsce
+Pieszo: 
+zostało kratek: 
+Paliwo
+Prowiant: 
+Jest namiot
+Bez namiotu
+Granica: {1}. Przy szlabanie patrzą w papiery i w twarze.
+Szukają cię tam: na posterunku cię zatrzymają.
+Przez posterunek
+Naokoło, polem i lasem
+Zawrócić
+Pogoda: 
+góry
+wzgórza
+las
+most
+droga
+granica
+noc
+Przed tobą: 
+Paczka: zdążyć w 
+ drogi
+Paczka się spóźnia, minut: 
+Proszą, żeby zawieźć: 
+Szybko
+Powoli
+Średnio
+Krokiem
+bez ryzyka
+małe ryzyko
+ryzykownie
+niebezpiecznie
+, energia 
+Postój
+Nocleg
+Benzyna
+Naprzód
+Iść dalej
+Zostać: 
+Zostawić tu pojazd i wysiąść
+Wziąć paczkę · 
+Dojść lub dojechać na miejsce. Każdy ruch to jedna kratka mapy.
+Wybierz ruch: pieszo krokiem albo szybko, za kierownicą powoli, średnio albo szybko. Im szybciej, tym więcej sił, paliwa i ryzyka. «Postój» zwraca siły w godzinę, «Nocleg» przenosi do rana. Pogodę widać z wyprzedzeniem: przy śniegu i gołoledzi jest wolniej i groźniej. W mieście po drodze można zatankować, naprawić pojazd albo zostać. «Iść dalej» (za kierownicą «Naprzód») trzyma to samo tempo, póki nie trzeba będzie podjąć decyzji.
+W drodze spotyka się ludzi, zwierzęta i pogodę. Jak to się skończy, zależy od twoich cech.
+Na granicy dwóch krajów patrzą w papiery. Kogo w kraju szukają, tego na posterunku zatrzymają. Naokoło, polem i lasem, jest dłużej i jak się poszczęści.
+Droga: {1}
+Jesteś już w drodze.
+Już tu jesteś.
+{1}, ludność {2}, {3}. Drogą {4} km.
+Droga wiedzie przez: {1}.
+To inny kraj: na granicy patrzą w papiery.
+Szukają cię tam.
+Iść pieszo
+Jechać: 
+Kasa
+Pojazdy
+Autostop
+Odnoga kolejowa (tylko składy towarowe)
+Biletów pasażerskich nie ma
+Z noclegiem
+na dziś nie ma miejsc
+w drodze 
+, z noclegiem
+wolne miejsca: 
+Nie ma stąd nic bezpośredniego: tych miejsc nie łączy droga ani tory. Można przesiąść się w innym mieście.
+Bilety sprzedają tam, gdzie stoi dworzec, dworzec autobusowy albo przystań, i tylko do takiego samego miejsca.
+Inne miasta
+ · paliwo 
+Benzyna $5
+Targ: samochody, wozy, łódki
+Droga tu ruchliwa, a ty budzisz zaufanie.
+Rzadko tu ktoś jeździ. Jak się poszczęści.
+Droga pusta. Można długo czekać.
+Wsiąść, do miasta 
+Czekać na poboczu jeszcze godzinę
+Dokąd można stąd pojechać:
+Stąd nic nie jeździ. Zostaje podwózka, własny pojazd albo droga pieszo.
+Łąka
+Pole
+Chatka leśniczego
+Drzwi nie są zamknięte. Na stole sól, zapałki i kartka: «Drewno po sobie uzupełnić».
+Dąb z dziuplą
+W dziupli zmieszczą się trzy osoby, jeśli się przyjaźnią. W środku wycięto imiona, najstarsze prawie zarosło.
+Zagubiony staw
+Tego stawu nie ma na żadnej mapie. Czapla spojrzała na ciebie jak na kartografa.
+Stary młyn
+Skrzydła nie kręcą się od roku, którego nikt nie pamięta. Kamień młyński jest ciepły od słońca.
+Kamienne baby
+Pięć kamieni stoi w kręgu i patrzy do środka. Stanąć pośrodku jest jakoś niezręcznie.
+Sucha studnia
+Na dnie coś błyszczało. <Zszedłeś|Zeszłaś> na dół: garść monet i czyjeś życzenie.
+Jaskinia
+W środku sucho i niesie się echo. Na ścianie ktoś węglem narysował byka. Dobry byk.
+Gorące źródło
+Woda jest ciepła nawet w mróz. Żaby wiedziały o tym miejscu i nikomu nie powiedziały.
+Opuszczona sztolnia
+Wagonik stoi tak, jakby zaraz mieli po niego wrócić. W nim kask i dobre narzędzia.
+Kamień z widokiem
+Stąd widać trzy miasta naraz i żadne nie wydaje się ważne.
+na wschodzie
+na południowym wschodzie
+na południowym zachodzie
+na zachodzie
+na północnym zachodzie
+na północnym wschodzie
+Wędkowanie · 2 h
+Trzy płotki i jeden okoń z charakterem. Zupa powstała na miejscu, reszta na zapas.
+Ryby brały tak, jakby też się nudziły.
+Szczupak porwał spławik, ale wrócił po dokładkę.
+Ryby przychodziły na ciebie popatrzeć i opowiadały innym.
+Złapał<eś|aś> but. Lewy. Prawy jest widocznie mądrzejszy.
+Grzyby · 1.5 h
+Borowiki stały rodziną, najstarszy w kapeluszu na bakier.
+Kurki znalazły się tam, gdzie chciał<eś|aś> usiąść.
+Pełna torba koźlarzy i jeden bardzo spokojny ślimak.
+Wszystkie grzyby okazały się liśćmi. Liście były dobre.
+Przed tobą była tu czyjaś babcia. Po babciach nie zostaje nic.
+Jagody · 1 h
+Jedna do torby, dwie do ust. Pod wieczór język był granatowy i uczciwy.
+Poziomki rosły wzdłuż zwalonej sosny jak pod linijkę.
+Jeżyny oddały owoce, a sobie zostawiły kawałek rękawa.
+Zioła · 1.5 h
+Dziurawiec, rumianek i mięta. Pachnie apteką, w której nikt nie choruje.
+Wywar wyszedł gorzki i przekonujący.
+Uzbierała się cała naręcz. Kto się zna, powiedziałby, że to siano.
+Jedno zioło było pokrzywą. Poznał<eś|aś> ją dotykiem.
+Tropy · 1.5 h
+Lis stał na skraju lasu, rudy na białym, i nigdzie się nie spieszył. Ty też nie.
+Tropy doprowadziły do łosia. Łoś udał, że się nie znacie.
+Po godzinie dotarło do ciebie, że idziesz po własnych śladach. Chód masz całkiem niezły.
+Zając poplątał ślady i chyba sam zapomniał, gdzie jest wejście.
+Kąpiel · 45 min
+Woda jest zimna dokładnie do tej sekundy, w której się zanurkuje.
+Ważka usiadła ci na głowie i została do samego brzegu.
+Na górę · 1 h
+Z góry cała twoja przeszłość mieści się między dwoma wzgórzami.
+Chmura przeszła niżej od ciebie. Nikt jej nie popychał.
+Sianokosy · 3 h
+Stóg wyszedł krzywy, ale stoi. Gospodarz powiedział to samo o swoim domu.
+Zapłacili monetami, chlebem i radą, żeby założyć rodzinę. O radę nikt nie prosił.
+Obchód · 1 h
+Obsz<edłeś|łaś> wszystko dookoła. Trawa, wiatr i jeden pewny siebie żuk.
+Nic szczególnego, ale teraz wiesz to na pewno.
+Jest tu ślad cudzego ogniska. Ktoś też niczego tu nie szukał.
+Ścieżka skończyła się przy mrowisku. Dalej tylko dla swoich.
+Ognisko · 1 h
+Ogień opowiadał długo i ani razu się nie powtórzył.
+Milczał<eś|aś> godzinę. Okazało się, że dobrze się z tobą rozmawia.
+Herbata pachniała dymem, dym pachniał herbatą.
+Polano pękło w najciekawszym miejscu.
+Iskry szły w górę i próbowały zostać gwiazdami.
+Na dziś wystarczy. Do jutra miejsce odpocznie.
+Już późno. Pora nocować.
+Coś majaczy {1}. Na mapie zaznaczono, dokąd iść.
+Jeden grzyb nie był tym, za kogo się podawał. Długo z nim pertraktował<eś|aś>.
+Z naprzeciwka idzie człowiek z drzwiami na plecach. «Dom spłonął, drzwi zostały. Szukam, do czego by je przystawić».
+Pomóc je donieść
+Donieśliście je na wzgórze. Postawił drzwi, wszedł i podziękował z tamtej strony.
+Zapukać
+«Otwarte», powiedział. Pośmialiście się i rozeszliście w swoje strony.
+Ścieżka się rozdwoiła i obie połowy są pewne, że to one są główne.
+Tą, gdzie mech
+Mech doprowadził do leszczyny. Wiewiórka protestowała.
+Przez godzinę chodził<eś|aś> w kółko i kłaniał<eś|aś> się temu samemu pniakowi.
+Tą wydeptaną
+Wydeptały ją krowy, więc doprowadziła do krowy.
+Niedźwiedź. Je maliny i na razie nie bierze cię w rachubę.
+Wycofać się tyłem
+Pół godziny tyłem naprzód. Świat z tej strony też jest niczego sobie.
+Stać i śpiewać
+Niedźwiedź wysłuchał zwrotki do końca i odszedł pierwszy.
+Piosenka mu się nie spodobała. Biegł<eś|aś> szybciej, niż śpiewał<eś|aś>.
+Na łące stoi fortepian. Obok wóz bez woźniców i kartka: «Nie grać, niech przeschnie».
+Zagrać jedną nutę
+Nuta poszła daleko i wróciła z krową.
+Okryć kurtką przed rosą
+Wrócili właściciele i nakarmili cię wprost na klapie.
+Pasterz stracił rachubę owiec i prosi, żeby policzyć. «Ja ciągle zasypiam».
+Policzyć
+Czterdzieści siedem. Dał sera i nie uwierzył.
+Przy dwudziestej sen zmógł i jego, i ciebie. Owce trzymały wartę.
+Powiedzieć «wszystkie są»
+Pasterz się uspokoił. Owce spojrzały po sobie.
+Przy wodzie uwiązana łódka, a w łódce śpi pies i leży klucz na sznurku.
+Poczekać na właściciela
+Właściciel okazał się rybakiem i podzielił się zupą. Klucz był od psa.
+Pogłaskać psa
+Pies się nie obudził, ale ogon odpowiedział.
+Na brzegu butelka z listem. Atrament się rozlał, zostało «przyjeżdżaj» i «ser».
+Napisać odpowiedź i wrzucić z powrotem
+Napisał<eś|aś>: «Jadę». Teraz gdzieś tam czekają.
+Oddać do skupu
+W gospodarstwie butelka więcej warta niż romantyzm.
+Na kamieniu siedzi orzeł i patrzy na twoją torbę. Nie na ciebie.
+Oddać prowiant
+Orzeł wziął grzecznie, dwoma palcami.
+Nie mrugnąć
+Mrugnął. Świadków nie było, ale ty wiesz.
+Mrugn<ąłeś|ęłaś> <pierwszy|pierwsza>, i to dwojgiem oczu naraz.
+Śnieg wali ścianą. Z przodu coś majaczy: stodoła albo niedźwiedź.
+Iść w tamtą stronę
+Stodoła. W środku siano i troje takich samych podróżnych z kartami.
+To był krzak. Krzak też zmarzł.
+Okopać się i czekać
+Pod śniegiem cicho i prawie ciepło. Zamieć przeszła nad tobą na palcach.
+Na polanie ślady tańców: dużo, w kółko, i ani jednego, który by odchodził.
+Przetańczyć jedno koło
+Zrobiło się gorąco. Teraz śladów jest o jedne więcej.
+Obejść bokiem
+Obejrzał<eś|aś> się dwa razy. Polana się nie obejrzała.
+Burza idzie prosto na ciebie i błyska jak ktoś, kto ma coś do powiedzenia.
+Położyć się w zagłębieniu
+Piorun uderzył w drzewo, pod którym nie chciał<eś|aś> stać.
+Biec do lasu
+Udało się zdążyć. Pod świerkiem siedziały już dwie kuropatwy i się posunęły.
+Deszcz biega szybciej. W butach też był pierwszy.
+Balon usiadł na krzaku. Aeronauta pyta, jaki to kraj.
+Pomóc wystartować
+Odleciał i zamiast balastu zrzucił ci puszkę sardynek.
+Podać inny
+Zmartwił się, ale zapisał. Gdzieś jest teraz mapa z twoim żartem.

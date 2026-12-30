@@ -24,7 +24,7 @@ local function day() return S.st.day end
 -- 43-48 the works { c crafts, cn their names, t, x, s steps, r results }; 49-53 their pages (48 + step);
 -- 54-57 the secrets { t, x, s }; 58 empty (the old search by hand is not ported); 59-74 their pages (54 + secret * 4 + n:
 -- three clues, then the last); 75 the first names of people
--- (men, then women) in two Russian cases, "вместо Ивана", "уговорить Ивана"; 76 lines for the papers. Answers of the other pages: { label, c = { quality or 0, base, needs understanding },
+-- (men, then women) in two cases, "вместо Ивана", "уговорить Ивана"; 76 lines for the papers. Answers of the other pages: { label, c = { quality or 0, base, needs understanding },
 -- y what it does, n what it does when the chance fails }
 local D = S.data({
   { id = 'th', t = {'Свой театр','A theatre of my own'}, x = {'Двести мест, красный занавес и город, который перестал скучать. Нужны деньги, люди и имя.','Two hundred seats, a red curtain and a town that is no longer bored. It takes money, people and a name.'}, cost = 2500,
@@ -265,7 +265,7 @@ local D = S.data({
     { {'Взять и попросить рассказать об отце','Take it and ask him about your father'}, c = { 0, 100, 1 }, y = { fin = 3, gain = 1, mood = 15, kin = {'друг отца','your father\'s friend'}, rel = 80, x = {'Рассказ занял три вечера. Отец, оказалось, тоже не умел варить кашу. Деньги ваши: {s}.','The story took three evenings. Your father, it turned out, could not cook porridge either. The money is yours: {s}.'} },
       n = { fin = 2, gain = 1, mood = 15, kin = {'друг отца','your father\'s friend'}, rel = 80, x = {'Рассказ занял три вечера. Отец, оказалось, тоже не умел варить кашу. Деньги ваши: {s}.','The story took three evenings. Your father, it turned out, could not cook porridge either. The money is yours: {s}.'} } },
     { {'Попросить уйти','Ask him to leave'}, y = { fin = 1, mood = -15, stress = 10, x = {'Он кивнул, будто ждал этого все годы. Осенью перевода не было.','He nodded as if he had expected it all these years. In autumn no money came.'} } } } },
-  { { 'Ивана', 'Петра', 'Фёдора', 'Степана', 'Григория', 'Захара', 'Николая', 'Матвея', 'Осипа', 'Саввы', 'Тимофея', 'Якова', 'Анны', 'Марии', 'Веры', 'Ольги', 'Дарьи', 'Зои', 'Нины', 'Татьяны', 'Глафиры', 'Ксении', 'Раисы', 'Софьи' }, { 'Ивана', 'Петра', 'Фёдора', 'Степана', 'Григория', 'Захара', 'Николая', 'Матвея', 'Осипа', 'Савву', 'Тимофея', 'Якова', 'Анну', 'Марию', 'Веру', 'Ольгу', 'Дарью', 'Зою', 'Нину', 'Татьяну', 'Глафиру', 'Ксению', 'Раису', 'Софью' } },
+  { 0 }, -- 75 was a table of the names in two cases: P.cases makes them now
   { {'Дело жизни удалось: {1}.','A life\'s work, a triumph: {1}.'}, {'Дело жизни закончено: {1}.','A life\'s work completed: {1}.'}, {'Дело жизни вышло скромным: {1}.','A life\'s work, a modest one: {1}.'}, {'Появилась мечта: {1}.','A dream was born: {1}.'}, {'Мечта оставлена: {1}.','A dream was given up: {1}.'}, {'Начато дело жизни: {1}.','A life\'s work begun: {1}.'}, {'Мечта сбылась: {1}.','A dream came true: {1}.'}, {'Мечта почти сбылась: {1}.','A dream almost came true: {1}.'}, {'Мечта не сбылась: {1}.','A dream did not come true: {1}.'}, {'ваш брат','your brother'}, {'Тайна: {1}.','A secret: {1}.'} },
 })
 
@@ -279,14 +279,15 @@ end
 local function note(i, t) local p = D:get(76)[i]; S.Press.note('life', { p[1], p[2] }, 0, { t[1], t[2] }) end
 
 -- ---------------------------------------------------------------- words
--- {n} the name, {g} {v} the first name in two Russian cases (the deck, 75), {m} what the page is
+-- {n} the name, {g} {v} the first name in two cases (P.cases), {m} what the page is
 -- about, {s} the sum, {a|b} by the person, <a|b> by the hero
 local function say(v, a, s)
   local str = T(v)
   if str:find('{', 1, true) then
-    local i, c, m = (a.f and 12 or 0) + (a.n or 1), D:get(75), a.m
+    local name, m = a.n and P.name(a) or '', a.m
+    local gen, acc = P.cases(P.first(name), a.f)
     m = type(m) == 'number' and S.money(m) or T(m) or ''
-    str = str:gsub('{(%a)}', { n = a.n and P.name(a) or '', g = c[1][i], v = c[2][i], m = m, s = S.money(s or a.v or 0) }):gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
+    str = str:gsub('{(%a)}', { n = name, g = gen, v = acc, m = m, s = S.money(s or a.v or 0) }):gsub('{([^{}|]*)|([^{}|]*)}', a.f and '%2' or '%1')
   end
   return (str:gsub('<([^<>|]*)|([^<>|]*)>', hero().sex == 2 and '%2' or '%1'))
 end
