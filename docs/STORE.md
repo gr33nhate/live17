@@ -3,7 +3,8 @@
 Порядок: соглашение → профиль → проект в Studio → карточка → проверка на читалке → отправка на модерацию.
 
 **Состояние на 30 декабря 2026 года.** Life17 0.51.0 одобрена и стоит в магазине (`listed`). Разделы ниже нужны для обновлений.
-**Следующая версия: 0.52.1** (испанский язык, язык по читалке). Собрана, в проект Studio (498db2cb) не загружена, на проверку не отправлена.
+**Следующая версия: 0.52.1** (испанский язык, язык по читалке). 30 декабря 2026 года сохранена в проекте Studio (498db2cb), черновик карточки
+заполнен текстами ниже, отмечен испанский язык. На проверку не отправлена.
 Держите открытой одну вкладку Studio: две вкладки хранят разные копии проекта и затирают настройки друг друга.
 
 ## 1. Соглашение и профиль (делаете вы)
@@ -44,7 +45,7 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 **Номер версии.** Второе сохранение той же версии поднимает её само (0.49.0 → 0.49.1), а игра показывает прежнюю. Тогда вернуть номер
 в настройках проекта и сохранить ещё раз.
 
-## 3. Карточка (языки English, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
+## 3. Карточка (языки English, Español, 中文 и Русский; устройства X4 Pro, Neo, X6, Ultra)
 
 Заполнять на странице выпуска: https://inkapp.xteink.com/merchant?project=498db2cb-1505-43bb-8b5f-fe747dbe9013. Там есть все четыре читалки и
 русский язык. Инструмент плагина `xtapp_store_listing` знает только X4 Pro, Classic, Neo и X6 и языки zh-CN и en, русский через него потеряется.
@@ -103,7 +104,15 @@ agreement yet»: принимать нечего, кнопка «Agree and conti
 >
 > The game saves by itself. Five more slots are in Menu, Saves. The language is on the start screen and in the menu.
 
-По-китайски и по-русски там же, через `---`. Китайский текст:
+По-испански, по-китайски и по-русски там же, через `---`. Испанский текст:
+
+> Todo se maneja tocando la pantalla. La barra de abajo abre el mapa, la ciudad, tu personaje y tus asuntos. Toca un edificio para ver qué se puede hacer allí; un botón gris te dice qué falta.
+>
+> Dos botones, Día y Semana, mueven el tiempo. Primero come, duerme y gana dinero: el hambre y el frío son los verdaderos enemigos del primer año. A lo largo de la vida aparecen páginas con una elección, y lo que respondas volverá años después.
+>
+> El juego se guarda solo. Hay cinco espacios más en Menú, Partidas. El idioma se cambia en la pantalla de inicio y en el menú.
+
+Китайский текст:
 
 > 全部用手指点。底部的栏打开地图、城市、主角和事务。点一栋楼，就能看到在那儿能做什么；灰色的按钮会告诉你还缺什么。
 >
